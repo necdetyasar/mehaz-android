@@ -27,6 +27,6 @@
 ### 10.12.2026 · Görev 0.2 · Sabit imza
 - Yapılan: `app/build.gradle.kts` release imzasını ortam değişkenlerinden alır (anahtar depoda yok). CI, `MEHAZ_KEYSTORE_BASE64` ve `MEHAZ_KEYSTORE_PASSWORD` secret'ları varsa imzalı release APK üretir, `apksigner` ile doğrular, INTERNET iznini kontrol eder, SHA-256 ve sertifika parmak izini özete yazar (`mehaz-release-apk`). Secret yoksa uyarı verir, debug yine üretilir. Elle çalışan "İmza anahtarı oluştur (tek sefer)" işi eklendi; anahtar varsa çalışmaz. Sürüm 0.2.0 (2).
 - Kullanıcı adımları: `docs/07_KALITE/DERLEME.md` > İmza > Kurulum.
-- Test: CI bekleniyor.
+- Test: Actions 48638405215 (commit d5b8f2c) başarılı: derleme, birim test, lint, INTERNET kontrolü geçti. Release adımları secret henüz olmadığı için atlandı (beklenen); imzalı derleme ve `apksigner` doğrulaması anahtar eklenince ilk kez çalışacak.
 - Açık kalan: kullanıcı anahtarı oluşturunca parmak izi `imza/sertifika-sha256.txt` dosyasına yazılacak (CI o andan sonra başka anahtarı reddeder). "Run workflow" düğmesi yalnız main dalındaki iş dosyaları için görünür; bu yüzden değişikliklerin main'e alınması gerekiyor.
 - Telefonda onay: bekleniyor
