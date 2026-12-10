@@ -12,6 +12,17 @@
 - `versionCode` her sürümde artar.
 - Mağaza yayını yok. Google'ın geliştirici doğrulaması yandan yüklemeyi de kapsayacak şekilde yayılıyor; paket adı ve imza ücretsiz sınırlı dağıtım hesabıyla kaydedilmeli (şartlar kayıt sırasında kontrol edilir).
 
+### Kurulum (Görev 0.2, telefondan, bir kez)
+Anahtar GitHub Actions'ta oluşturulur (`.github/workflows/imza-anahtari-olustur.yml`). Dosya PKCS12 biçimindedir ve şifreyle korunur; şifresiz hâli hiçbir yere yazılmaz, şifre günlüğe basılmaz.
+1. **Şifre:** En az 16 karakterlik bir şifre belirleyin. İki ayrı yere yazın (ör. şifre yöneticisi + kâğıt).
+2. **Secret 1:** GitHub > depo > Settings > Secrets and variables > Actions > New repository secret. Ad: `MEHAZ_KEYSTORE_PASSWORD`, değer: şifre.
+3. **Anahtarı oluştur:** Actions > "İmza anahtarı oluştur (tek sefer)" > Run workflow. Bitince sayfanın altındaki `mehaz-imza-anahtari` dosyasını indirin.
+4. **Yedek:** İndirilen zip'i (içinde `mehaz-imza.p12`) iki ayrı yere koyun (ör. Google Drive + bilgisayar/USB veya e-postanızdaki taslak). Şifreyi zip'in yanına yazmayın.
+5. **Secret 2:** Zip'teki `MEHAZ_KEYSTORE_BASE64.txt` dosyasının tüm metnini kopyalayıp `MEHAZ_KEYSTORE_BASE64` adıyla yeni secret olarak ekleyin.
+6. **Temizlik:** Actions'taki o çalışmayı silin (dosya 1 gün sonra kendiliğinden silinir).
+
+Sonrasında her gönderimde `mehaz-release-apk` (imzalı) üretilir. Sertifikanın SHA-256 parmak izi `imza/sertifika-sha256.txt` içinde kayıtlıdır (gizli değildir); CI farklı anahtarla imzalanmış release APK'yı reddeder. Anahtar oluşturma işi, `MEHAZ_KEYSTORE_BASE64` zaten varsa çalışmaz.
+
 ## Teslim
 Kurulabilir APK, SHA-256, CI sonucu, bilinen sınırlar, üçüncü taraf lisans bildirimi (Hakkında ekranı).
 

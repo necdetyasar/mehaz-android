@@ -3,8 +3,8 @@
 - Tarih: 10 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
 - Kod: Görev 0.1 — boş uygulama (`:app`) ve GitHub Actions
-- Sıradaki: **Görev 0.1 telefonda onayı**, sonra Görev 0.2
-- Son onaylanan görev: —
+- Sıradaki: **Görev 0.2 — kullanıcının imza kurulumu ve telefonda onay**, sonra Görev 1.1
+- Son onaylanan görev: 0.1 (10.12.2026, telefonda)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
 ## Kullanıcıdan beklenenler (ilgili görev gelince)
@@ -22,4 +22,11 @@
 - Bu ortamda derleme: **çalışmıyor.** Bulut oturumunda Android SDK yok, `dl.google.com` ve `maven.google.com` ağ kuralıyla kapalı (AGP indirilemedi: `could not resolve plugin artifact 'com.android.application...'`). Derleme ve APK'nın tek kaynağı GitHub Actions.
 - Test: GitHub Actions çalışması 48635928843 başarılı (commit e517749): `assembleDebug`, `testDebugUnitTest` (AppInfoTest, 2 test), `lintDebug` (hata yok) ve INTERNET kontrolü (APK izinlerinde yok) geçti. APK SHA-256: `72041e76ce071f880f30a53dcb25fd16991646cd7fbfaeb2cce4d5f16b2dc66b`. Telefonda henüz denenmedi. Not: `actions/setup-java@v4` için "eski sürüm" uyarısı var, işi etkilemiyor.
 - Açık kalan: uygulama simgesi ve tema Görev 1.1'de (şimdilik varsayılan simge). İmza Görev 0.2'de; debug APK'nın imzası her derlemede değişebilir, bu yüzden 0.2'ye kadar güncelleme yerine kaldırıp yeniden kurmak gerekebilir.
+- Telefonda onay: **onaylandı** 10.12.2026 (Xiaomi 14; "Me'haz" ve "Sürüm 0.1.0 (1)" göründü)
+
+### 10.12.2026 · Görev 0.2 · Sabit imza
+- Yapılan: `app/build.gradle.kts` release imzasını ortam değişkenlerinden alır (anahtar depoda yok). CI, `MEHAZ_KEYSTORE_BASE64` ve `MEHAZ_KEYSTORE_PASSWORD` secret'ları varsa imzalı release APK üretir, `apksigner` ile doğrular, INTERNET iznini kontrol eder, SHA-256 ve sertifika parmak izini özete yazar (`mehaz-release-apk`). Secret yoksa uyarı verir, debug yine üretilir. Elle çalışan "İmza anahtarı oluştur (tek sefer)" işi eklendi; anahtar varsa çalışmaz. Sürüm 0.2.0 (2).
+- Kullanıcı adımları: `docs/07_KALITE/DERLEME.md` > İmza > Kurulum.
+- Test: CI bekleniyor.
+- Açık kalan: kullanıcı anahtarı oluşturunca parmak izi `imza/sertifika-sha256.txt` dosyasına yazılacak (CI o andan sonra başka anahtarı reddeder). "Run workflow" düğmesi yalnız main dalındaki iş dosyaları için görünür; bu yüzden değişikliklerin main'e alınması gerekiyor.
 - Telefonda onay: bekleniyor

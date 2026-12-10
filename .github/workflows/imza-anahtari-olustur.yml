@@ -1,0 +1,72 @@
+name: İmza anahtarı oluştur (tek sefer)
+
+# Yalnız elle çalıştırılır (Actions > bu iş > Run workflow).
+# Önce GitHub Secrets'a MEHAZ_KEYSTORE_PASSWORD eklenmiş olmalı.
+# Çıktı: şifreyle korunan anahtar dosyası (PKCS12) ve onun base64 metni; 1 gün sonra silinir.
+# Anahtarın şifresiz hâli hiçbir yere yazılmaz; şifre günlüğe basılmaz.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  olustur:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Ön kontroller
+        env:
+          MEHAZ_KEYSTORE_PASSWORD: ${{ secrets.MEHAZ_KEYSTORE_PASSWORD }}
+          VAR_OLAN: ${{ secrets.MEHAZ_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$VAR_OLAN" ]; then
+            echo "::error::MEHAZ_KEYSTORE_BASE64 zaten kayıtlı. Anahtar bir kez oluşturulur; yenisi eski kurulumların güncellenmesini bozar."
+            exit 1
+          fi
+          if [ -z "$MEHAZ_KEYSTORE_PASSWORD" ]; then
+            echo "::error::Önce GitHub Secrets'a MEHAZ_KEYSTORE_PASSWORD ekleyin."
+            exit 1
+          fi
+          if [ "${#MEHAZ_KEYSTORE_PASSWORD}" -lt 16 ]; then
+            echo "::error::Şifre en az 16 karakter olmalı."
+            exit 1
+          fi
+
+      - name: Anahtarı oluştur
+        env:
+          MEHAZ_KEYSTORE_PASSWORD: ${{ secrets.MEHAZ_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          mkdir cikti
+          keytool -genkeypair -noprompt \
+            -storetype PKCS12 -keystore cikti/mehaz-imza.p12 \
+            -alias mehaz -keyalg RSA -keysize 4096 -validity 10950 \
+            -dname "CN=Mehaz, O=Mehaz, C=TR" \
+            -storepass:env MEHAZ_KEYSTORE_PASSWORD
+          base64 -w0 cikti/mehaz-imza.p12 > cikti/MEHAZ_KEYSTORE_BASE64.txt
+          FP=$(keytool -list -v -keystore cikti/mehaz-imza.p12 -storetype PKCS12 \
+                 -storepass:env MEHAZ_KEYSTORE_PASSWORD -alias mehaz \
+               | grep -m1 'SHA256:' | awk '{print $2}' | tr -d ':' | tr 'A-F' 'a-f')
+          echo "$FP" > cikti/sertifika-sha256.txt
+          {
+            echo "### İmza anahtarı oluşturuldu"
+            echo "Sertifika SHA-256 (gizli değildir): \`$FP\`"
+            echo ""
+            echo "1. Aşağıdaki **mehaz-imza-anahtari** dosyasını indirin ve iki ayrı yere yedekleyin."
+            echo "2. İçindeki MEHAZ_KEYSTORE_BASE64.txt metnini aynı adla GitHub Secrets'a ekleyin."
+            echo "3. Sonra bu çalışmayı silin (dosya 1 gün sonra kendiliğinden de silinir)."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Dosyayı yükle (1 gün)
+        uses: actions/upload-artifact@v4
+        with:
+          name: mehaz-imza-anahtari
+          path: cikti/
+          retention-days: 1
