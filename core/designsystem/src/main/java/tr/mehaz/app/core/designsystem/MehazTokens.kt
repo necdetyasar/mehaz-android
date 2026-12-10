@@ -1,0 +1,79 @@
+package tr.mehaz.app.core.designsystem
+
+/**
+ * docs/02_TASARIM/DESIGN_TOKENS.json değerleri. Renkler 0xRRGGBB.
+ * Belgeyle eşliği birim test denetler (MehazTokensParityTest); değiştirirken ikisini birlikte değiştirin.
+ */
+data class ThemeTokens(
+    val background: Long,
+    val surface: Long,
+    val surfaceRaised: Long,
+    val surfaceDeep: Long,
+    val text: Long,
+    val secondary: Long,
+    val primary: Long,
+    val onPrimary: Long,
+    val accent: Long,
+    val onAccent: Long,
+    val border: Long,
+    val selected: Long,
+    val success: Long,
+    val warning: Long,
+    val error: Long,
+    val glassTint: Long,
+) {
+    /** JSON'daki adlarla aynı sırada; eşlik testi için. */
+    fun asMap(): Map<String, Long> = linkedMapOf(
+        "background" to background, "surface" to surface, "surfaceRaised" to surfaceRaised,
+        "surfaceDeep" to surfaceDeep, "text" to text, "secondary" to secondary,
+        "primary" to primary, "onPrimary" to onPrimary, "accent" to accent,
+        "onAccent" to onAccent, "border" to border, "selected" to selected,
+        "success" to success, "warning" to warning, "error" to error, "glassTint" to glassTint,
+    )
+}
+
+object MehazTokens {
+    val light = ThemeTokens(
+        background = 0xF8F7F2, surface = 0xFFFFFF, surfaceRaised = 0xEEF2EB, surfaceDeep = 0xE1E9DF,
+        text = 0x202820, secondary = 0x526359, primary = 0x1B4332, onPrimary = 0xFFFFFF,
+        accent = 0xB89B5E, onAccent = 0x202820, border = 0xD9E0D6, selected = 0xDFEADB,
+        success = 0x236344, warning = 0x875714, error = 0xA64C4C, glassTint = 0xF8F7F2,
+    )
+    val dark = ThemeTokens(
+        background = 0x0B2017, surface = 0x142C20, surfaceRaised = 0x1E382A, surfaceDeep = 0x10271D,
+        text = 0xE8EAE6, secondary = 0xB1C6B7, primary = 0x81B29A, onPrimary = 0x10271D,
+        accent = 0xD4B978, onAccent = 0x142C20, border = 0x40584A, selected = 0x2A3F2C,
+        success = 0x81B29A, warning = 0xE4B775, error = 0xEF8585, glassTint = 0x1B3527,
+    )
+    val sepia = ThemeTokens(
+        background = 0xF2E7D5, surface = 0xF6ECD9, surfaceRaised = 0xE9DCC5, surfaceDeep = 0xE3D4B8,
+        text = 0x493827, secondary = 0x725A41, primary = 0x5A5131, onPrimary = 0xFFFFFF,
+        accent = 0xA48244, onAccent = 0x302418, border = 0xD1BE9F, selected = 0xE6D7BA,
+        success = 0x385F37, warning = 0x855418, error = 0x963A35, glassTint = 0xF2E7D5,
+    )
+
+    object Space {
+        const val XS = 4; const val S = 8; const val M = 12; const val L = 16
+        const val XL = 20; const val XXL = 24; const val XXXL = 32
+    }
+
+    object Radius {
+        const val SMALL = 10; const val FIELD = 16; const val CARD = 20
+        const val SHEET = 28; const val COVER = 6
+    }
+
+    object TypeSp {
+        const val BRAND = 34; const val SCREEN_TITLE = 24; const val SECTION_TITLE = 18
+        const val BODY = 16; const val LABEL = 14; const val CAPTION = 12; const val NAV = 12
+    }
+
+    object Layout {
+        const val SCREEN_EDGE = 16; const val CARD_GAP = 12; const val TOUCH_MIN = 48
+        const val NAV_HEIGHT = 68; const val NAV_OUTER_HORIZONTAL = 12; const val NAV_BOTTOM_MARGIN = 8
+        const val NAV_INNER_PADDING = 4; const val NAV_ICON = 24
+    }
+
+    object MotionMs {
+        const val MICRO = 180; const val SCREEN = 260; const val SHEET = 280; const val INDICATOR = 200
+    }
+}

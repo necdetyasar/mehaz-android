@@ -3,7 +3,7 @@
 - Tarih: 10 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
 - Kod: Görev 0.1 — boş uygulama (`:app`) ve GitHub Actions
-- Sıradaki: **Görev 1.1** (APK'sı 0.2.0 silinmeden üzerine kurulmalı: imzanın asıl denemesi)
+- Sıradaki: **Görev 1.1 telefonda onayı**, sonra Görev 1.2
 - Son onaylanan görev: 0.2 (10.12.2026, telefonda)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
@@ -34,3 +34,14 @@
 - Kullanıcı iki secret'ı ekledi ve yedekledi (10.12.2026). Oturumdaki anahtar, şifre ve base64 kopyaları silindi.
 - İmzalı derleme: Actions 48642539749 (commit 640cdcd) başarılı. Release APK imzalı; `apksigner` doğrulaması ve parmak izi karşılaştırması (`imza/sertifika-sha256.txt`) geçti, INTERNET izni yok. app-release.apk SHA-256: `8245ea88f1c70465e85482efbbb9482a3739d635107d2a2c5589907d3541761b`. Telefonda kuruldu.
 - Telefonda onay: **onaylandı** 10.12.2026 (imzalı 0.2.0 kuruldu ve açıldı). Üzerine kurulum denemesi Görev 1.1'in APK'sıyla yapılacak.
+
+### 10.12.2026 · Görev 1.1 · Tema, yazı tipi, simge, sekmeler
+- Yapılan: `:core:designsystem` modülü (Android kütüphanesi). Tokenlar `MehazTokens` (DESIGN_TOKENS.json ile eşliği birim testte), Material renk şemasına eşleme, ek renkler (`LocalMehazColors`). Temalar: Sistem · Açık · Koyu · Sepya; dinamik renk yok; seçim cihazda saklanır (SharedPreferences, ayar veritabanı gelince taşınacak). Sistem çubuğu simgeleri seçili temaya uyar.
+- Yazı tipleri resmî tam dosyalar: Google Sans Flex (değişken), Amiri Regular/Bold, Amiri Quran; google/fonts deposundan (commit 021c06b). OFL metinleri ve Google Sans Flex marka notu APK'da `assets/lisanslar/`. Referanstaki alt küme dosyaları kullanılmadı.
+- Simgeler: brand/ çizgisel simgeler; Hıfz simgesi (rahle üzerinde açık mushaf) yeni çizildi, **öneri**dir. Uygulama simgesi logodan uyarlanabilir simge (orman yeşili zemin, krem + altın logo, tek renkli tema simgesi dahil).
+- Alt çubuk `MehazFloatingDock`: yüzen hap, 68dp, kenarlardan 12dp, 4 veya 5 eşit hücre, seçili hücrede yaylı kayan opak kapsül. Şimdilik opak; cam Görev 1.2. Sekmeler: Ara · Araştır · Kütüphane · Menü (Hıfz tanımlı, gizli). Her sekmenin durumu ayrı saklanır; Ara dışında geri → Ara.
+- Sekme içerikleri bilinçli olarak boş: Ara'da logo + "Me'haz"; Araştır "Sonraki sürümde"; Kütüphane "Henüz kitap yok."; Menü'de yalnız Görünüm (tema seçimi) ve sürüm. Ekranların asıl içeriği Görev 1.3.
+- Sürüm 0.3.0 (3).
+- Test: CI bekleniyor.
+- Açık kalan: Hıfz simgesi tasarım onayı (Görev 5.6'ya kadar görünmez). Yazı tipleri APK'yı ~5 MB büyüttü.
+- Telefonda onay: bekleniyor
