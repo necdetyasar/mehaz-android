@@ -9,10 +9,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Stable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -28,10 +26,17 @@ import dev.chrisbanes.haze.hazeSource
  * Cam durumu: bulanıklaştırılacak arka plan (Haze) ve camın açık olup olmadığı.
  * Kapalıyken cam yüzeyler aynı yerleşimle opak çizilir (TASARIM.md 5).
  */
-@Stable
-class MehazGlassState(enabled: Boolean) {
-    internal val haze = HazeState(initialBlurEnabled = true)
-    var enabled: Boolean by mutableStateOf(enabled)
+@Immutable
+class MehazGlassState internal constructor(
+    internal val haze: HazeState,
+    val enabled: Boolean,
+)
+
+/** Bulanıklık kaynağı kalıcıdır; açık/kapalı değişince yalnız durum nesnesi yenilenir. */
+@Composable
+fun rememberMehazGlassState(enabled: Boolean): MehazGlassState {
+    val haze = remember { HazeState(initialBlurEnabled = true) }
+    return remember(enabled) { MehazGlassState(haze, enabled) }
 }
 
 /** Cam yüzeylerin okuduğu durum; yoksa her şey opaktır. */
@@ -40,8 +45,12 @@ val LocalMehazGlass = staticCompositionLocalOf<MehazGlassState?> { null }
 /** Sistem "animasyonları kapat" açıksa true: geçişler anında olur (TASARIM.md 6). */
 val LocalMehazReducedMotion = staticCompositionLocalOf { false }
 
-/** Camın arkasında bulanıklaşacak içerik bu değiştiriciyi taşır. Cam yüzeyler bunun dışında olmalıdır. */
-fun Modifier.mehazGlassSource(state: MehazGlassState): Modifier = hazeSource(state.haze)
+/**
+ * Camın arkasında bulanıklaşacak içerik bu değiştiriciyi taşır. Cam yüzeyler bunun dışında olmalıdır.
+ * Cam kapalıyken içerik ayrı katmana çizilmez (maliyet yok).
+ */
+fun Modifier.mehazGlassSource(state: MehazGlassState): Modifier =
+    if (state.enabled) hazeSource(state.haze) else this
 
 /** Hareket süresi; azaltılmış harekette anında. */
 @Composable

@@ -66,8 +66,12 @@ class MehazTokensParityTest {
 
     @Test
     fun motionValues() {
-        fun int(key: String) = Regex("\"$key\":\\s*(\\d+)").find(json)!!.groupValues[1].toInt()
+        // Yalnız "motionMs" bloğunda ara ("sheet" radiiDp'de de geçiyor).
+        val block = json.substring(json.indexOf("\"motionMs\""))
+        fun int(key: String) = Regex("\"$key\":\\s*(\\d+)").find(block)!!.groupValues[1].toInt()
         assertEquals(int("micro"), MehazTokens.MotionMs.MICRO)
+        assertEquals(int("screen"), MehazTokens.MotionMs.SCREEN)
+        assertEquals(int("sheet"), MehazTokens.MotionMs.SHEET)
         assertEquals(int("indicator"), MehazTokens.MotionMs.INDICATOR)
     }
 }

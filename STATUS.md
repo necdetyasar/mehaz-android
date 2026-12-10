@@ -2,7 +2,7 @@
 
 - Tarih: 10 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
-- Kod: Görev 0.1 — boş uygulama (`:app`) ve GitHub Actions
+- Kod: Görev 1.2 — `:app` + `:core:designsystem`; tema, sekmeler, cam alt çubuk ve panel, lisans ekranı
 - Sıradaki: **Görev 1.2 telefonda onayı**, sonra Görev 1.3
 - Son onaylanan görev: 1.1 (11.12.2026, telefonda)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
@@ -56,5 +56,7 @@
 - Hareket: sekme geçişinde 180ms solma; panel 280ms; sistemde animasyonlar kapalıysa geçişler anında.
 - Paneli gerçek bir işte kullanmak için Menü'ye **Hakkında > Lisanslar** eklendi (CLAUDE.md "uygulama içi lisans ekranı" kuralı): her bileşen ve tam lisans metni cam panelde açılır. Bu, Menü'yü alt çubuğun altından kaydırılabilecek kadar uzatır.
 - Sürüm 0.4.0 (5).
+- İlk CI (f173127) derleme hatası verdi: `AnimatedContent.transitionSpec` içinde @Composable çağrı; düzeltildi (2d5e2c1).
+- Denetçi (bağımsız ajan) bulguları ve yapılanlar: (1) aynı derleme hatası — düzeltildi; (2) panel kapanırken içerik boşalıp çöküyordu — son açılan lisans kapanış boyunca gösteriliyor; (3) sürükleme bırakılınca panel sıçrıyordu — kapanırken konum korunuyor, eşik aşılmazsa yumuşakça geri dönüyor; (4) hareket süreleri eşlik testinde eksikti — dördü de test ediliyor; (5) lisans ekranında Compose sürümü eksik/yanlış ve geçişli bileşenler yoktu — düzeltildi; (6) cam kapalıyken içerik yine ayrı katmana çiziliyordu — artık çizilmiyor, durum gecikmesiz; (8) karartıya erişilebilirlik etiketi, kullanılmayan import. Açık bırakılan (7): sistem "animasyonları kaldır" ayarı yalnız açılışta okunuyor; uygulama içi hareket tercihi yok (kart istemiyor).
 - Test: CI bekleniyor.
 - Telefonda onay: bekleniyor

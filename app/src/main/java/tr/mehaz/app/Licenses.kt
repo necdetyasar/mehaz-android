@@ -7,10 +7,16 @@ object Licenses {
     private const val APACHE = "lisanslar/apache-2.0.txt"
 
     val entries = listOf(
-        LicenseEntry("Jetpack Compose (ui, foundation, material3)", "BOM 2025.09.00", "Apache-2.0", APACHE),
+        LicenseEntry("Jetpack Compose", "BOM 2025.09.00; ui ve foundation 1.9.3 (Haze gereği)", "Apache-2.0", APACHE),
         LicenseEntry("AndroidX Activity", "1.11.0", "Apache-2.0", APACHE),
         LicenseEntry("Kotlin standart kütüphanesi", "2.2.21", "Apache-2.0", APACHE),
         LicenseEntry("Haze (chrisbanes/haze)", "1.7.1", "Apache-2.0", APACHE),
+        LicenseEntry(
+            "Diğer AndroidX ve Kotlin bileşenleri",
+            "core, lifecycle, savedstate, collection, kotlinx-coroutines…; bağımlılıklarla gelir",
+            "Apache-2.0",
+            APACHE,
+        ),
         LicenseEntry("Google Sans Flex", "google/fonts 021c06b", "OFL-1.1", "lisanslar/google-sans-flex-OFL.txt"),
         LicenseEntry("Amiri", "google/fonts 021c06b", "OFL-1.1", "lisanslar/amiri-OFL.txt"),
         LicenseEntry("Amiri Quran", "google/fonts 021c06b", "OFL-1.1", "lisanslar/amiri-quran-OFL.txt"),

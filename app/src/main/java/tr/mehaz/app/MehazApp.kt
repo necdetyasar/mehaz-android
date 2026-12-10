@@ -21,11 +21,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
@@ -41,10 +39,10 @@ import tr.mehaz.app.core.designsystem.LocalMehazReducedMotion
 import tr.mehaz.app.core.designsystem.MehazDock
 import tr.mehaz.app.core.designsystem.MehazFloatingDock
 import tr.mehaz.app.core.designsystem.MehazGlassPanel
-import tr.mehaz.app.core.designsystem.MehazGlassState
 import tr.mehaz.app.core.designsystem.MehazTokens
 import tr.mehaz.app.core.designsystem.mehazGlassSource
 import tr.mehaz.app.core.designsystem.mehazTween
+import tr.mehaz.app.core.designsystem.rememberMehazGlassState
 
 /**
  * Uygulama kabuğu: sekme içerikleri (cam kaynağı) + yüzen cam alt çubuk + cam panel.
@@ -68,14 +66,15 @@ fun MehazApp(
         powerSave = rememberPowerSaveMode(),
         thermalStatus = rememberThermalStatus(),
     )
-    val glass = remember { MehazGlassState(enabled = blocker == GlassBlocker.NONE) }
-    LaunchedEffect(blocker) { glass.enabled = blocker == GlassBlocker.NONE }
+    val glass = rememberMehazGlassState(enabled = blocker == GlassBlocker.NONE)
 
-    var openLicense by rememberSaveable { mutableStateOf<Int?>(null) }
+    // Panel kapanırken (kayma animasyonu boyunca) son açılan lisans görünmeye devam eder.
+    var licenseIndex by rememberSaveable { mutableStateOf(0) }
+    var licenseOpen by rememberSaveable { mutableStateOf(false) }
 
-    BackHandler(enabled = openLicense != null) { openLicense = null }
+    BackHandler(enabled = licenseOpen) { licenseOpen = false }
     // Ara dışındaki bir sekmede geri: Ara'ya dön. Ara'da geri: uygulamadan çık (sistem).
-    BackHandler(enabled = openLicense == null && destination != MainDestination.START) {
+    BackHandler(enabled = !licenseOpen && destination != MainDestination.START) {
         current = MainDestination.START.route
     }
 
@@ -119,7 +118,10 @@ fun MehazApp(
                                 onGlassUserEnabledChange = onGlassUserEnabledChange,
                                 glassExplanation = GlassPolicy.explanation(blocker),
                                 versionText = versionText,
-                                onOpenLicense = { openLicense = it },
+                                onOpenLicense = {
+                                    licenseIndex = it
+                                    licenseOpen = true
+                                },
                             )
                         }
                     }
@@ -134,13 +136,13 @@ fun MehazApp(
                         .padding(bottom = nav.calculateBottomPadding() + MehazDock.bottomMargin),
                 )
 
-                val entry = openLicense?.let { Licenses.entries.getOrNull(it) }
+                val entry = Licenses.entries.getOrElse(licenseIndex) { Licenses.entries.first() }
                 MehazGlassPanel(
-                    visible = entry != null,
-                    onDismiss = { openLicense = null },
-                    title = entry?.name.orEmpty(),
+                    visible = licenseOpen,
+                    onDismiss = { licenseOpen = false },
+                    title = entry.name,
                 ) {
-                    if (entry != null) LicenseText(entry)
+                    LicenseText(entry)
                 }
             }
         }
