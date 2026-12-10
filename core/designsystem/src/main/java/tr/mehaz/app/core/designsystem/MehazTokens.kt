@@ -73,6 +73,16 @@ object MehazTokens {
         const val NAV_INNER_PADDING = 4; const val NAV_ICON = 24
     }
 
+    /** Cam (TASARIM.md 5, DESIGN_TOKENS.json "glass"). */
+    object Glass {
+        const val BLUR_RADIUS_DP = 22
+        const val TINT_ALPHA_LIGHT = 0.60f
+        const val TINT_ALPHA_DARK = 0.72f
+        const val TINT_ALPHA_SEPIA = 0.71f
+        const val STROKE_DP = 1
+        const val SHADOW_DP = 6
+    }
+
     object MotionMs {
         const val MICRO = 180; const val SCREEN = 260; const val SHEET = 280; const val INDICATOR = 200
     }

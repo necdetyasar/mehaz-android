@@ -1,10 +1,7 @@
 package tr.mehaz.app.core.designsystem
 
 import androidx.annotation.DrawableRes
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
@@ -27,7 +24,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -57,7 +53,7 @@ object MehazDock {
 
 /**
  * Yüzen hap biçimli alt çubuk; 4 veya 5 eşit hücre, seçili hücrede yatay kayan opak kapsül.
- * Bu sürüm opaktır; cam (Haze) Görev 1.2'de eklenir.
+ * Cam açıksa arka plan bulanık (MehazGlassSurface), kapalıysa aynı yerleşimde opak.
  */
 @Composable
 fun MehazFloatingDock(
@@ -71,16 +67,12 @@ fun MehazFloatingDock(
     val selectedIndex = items.indexOfFirst { it.key == selectedKey }.coerceAtLeast(0)
     val pill = RoundedCornerShape(percent = 50)
 
-    Surface(
+    MehazGlassSurface(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = MehazDock.outerHorizontal)
             .height(MehazDock.height),
         shape = pill,
-        color = MaterialTheme.colorScheme.surface,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        border = BorderStroke(1.dp, extra.border),
-        shadowElevation = 6.dp,
     ) {
         BoxWithConstraints(
             Modifier
@@ -88,9 +80,10 @@ fun MehazFloatingDock(
                 .padding(MehazTokens.Layout.NAV_INNER_PADDING.dp),
         ) {
             val cell = maxWidth / items.size
+            // Seçili kapsül opaktır ve 200ms'de kayar (TASARIM.md 5, 6).
             val capsuleOffset by animateDpAsState(
                 targetValue = cell * selectedIndex,
-                animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow),
+                animationSpec = mehazTween(MehazTokens.MotionMs.INDICATOR),
                 label = "kapsul",
             )
             Box(

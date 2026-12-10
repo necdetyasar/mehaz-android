@@ -1,6 +1,7 @@
 package tr.mehaz.app
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -16,11 +17,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -89,22 +92,17 @@ fun MenuScreen(
     padding: PaddingValues,
     theme: AppTheme,
     onThemeChange: (AppTheme) -> Unit,
+    glassUserEnabled: Boolean,
+    onGlassUserEnabledChange: (Boolean) -> Unit,
+    glassExplanation: String?,
     versionText: String,
+    onOpenLicense: (Int) -> Unit,
 ) {
     ScreenColumn(padding) {
         ScreenTitle("Menü")
-        Text(
-            text = "Görünüm",
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.semantics { heading() },
-        )
-        Surface(
-            shape = RoundedCornerShape(MehazTokens.Radius.CARD.dp),
-            color = MaterialTheme.colorScheme.surface,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Column(Modifier.selectableGroup().padding(vertical = MehazTokens.Space.S.dp)) {
+        SectionTitle("Görünüm")
+        CardColumn {
+            Column(Modifier.selectableGroup()) {
                 THEME_OPTIONS.forEach { (option, label) ->
                     Row(
                         modifier = Modifier
@@ -125,12 +123,86 @@ fun MenuScreen(
                 }
             }
         }
-        Spacer(Modifier.height(MehazTokens.Space.S.dp))
+        CardColumn {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)
+                    .toggleable(
+                        value = glassUserEnabled,
+                        role = Role.Switch,
+                        onValueChange = onGlassUserEnabledChange,
+                    )
+                    .padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("Cam görünümü", style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        text = glassExplanation ?: "Alt çubuk ve panellerde arka plan bulanık görünür.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Spacer(Modifier.width(MehazTokens.Space.M.dp))
+                Switch(checked = glassUserEnabled, onCheckedChange = null)
+            }
+        }
+
+        SectionTitle("Hakkında")
+        CardColumn {
+            Text(
+                text = "${AppInfo.NAME} · $versionText",
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.M.dp),
+            )
+        }
         Text(
-            text = versionText,
-            style = MaterialTheme.typography.bodySmall,
+            text = "Lisanslar",
+            style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        CardColumn {
+            Licenses.entries.forEachIndexed { index, entry ->
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)
+                        .clickable(role = Role.Button) { onOpenLicense(index) }
+                        .padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.M.dp),
+                ) {
+                    Text(entry.name, style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        text = "${entry.version} · ${entry.license}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SectionTitle(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.onBackground,
+        modifier = Modifier
+            .padding(top = MehazTokens.Space.S.dp)
+            .semantics { heading() },
+    )
+}
+
+@Composable
+private fun CardColumn(content: @Composable () -> Unit) {
+    Surface(
+        shape = RoundedCornerShape(MehazTokens.Radius.CARD.dp),
+        color = MaterialTheme.colorScheme.surface,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(vertical = MehazTokens.Space.S.dp)) { content() }
     }
 }
 

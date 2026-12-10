@@ -49,4 +49,25 @@ class MehazTokensParityTest {
         assertEquals(int("card"), MehazTokens.Radius.CARD)
         assertEquals(int("sheet"), MehazTokens.Radius.SHEET)
     }
+
+    @Test
+    fun glassValues() {
+        fun num(key: String) = Regex("\"$key\":\\s*([0-9.]+)").find(json)!!.groupValues[1].toFloat()
+        assertEquals(num("blurRadiusDp"), MehazTokens.Glass.BLUR_RADIUS_DP.toFloat(), 0f)
+        assertEquals(num("tintAlphaLight"), MehazTokens.Glass.TINT_ALPHA_LIGHT, 0f)
+        assertEquals(num("tintAlphaDark"), MehazTokens.Glass.TINT_ALPHA_DARK, 0f)
+        assertEquals(num("tintAlphaSepia"), MehazTokens.Glass.TINT_ALPHA_SEPIA, 0f)
+        assertEquals(num("strokeDp"), MehazTokens.Glass.STROKE_DP.toFloat(), 0f)
+        assertEquals(num("shadowElevationDp"), MehazTokens.Glass.SHADOW_DP.toFloat(), 0f)
+        assertEquals(MehazTokens.Glass.TINT_ALPHA_LIGHT, ResolvedTheme.LIGHT.glassTintAlpha, 0f)
+        assertEquals(MehazTokens.Glass.TINT_ALPHA_DARK, ResolvedTheme.DARK.glassTintAlpha, 0f)
+        assertEquals(MehazTokens.Glass.TINT_ALPHA_SEPIA, ResolvedTheme.SEPIA.glassTintAlpha, 0f)
+    }
+
+    @Test
+    fun motionValues() {
+        fun int(key: String) = Regex("\"$key\":\\s*(\\d+)").find(json)!!.groupValues[1].toInt()
+        assertEquals(int("micro"), MehazTokens.MotionMs.MICRO)
+        assertEquals(int("indicator"), MehazTokens.MotionMs.INDICATOR)
+    }
 }

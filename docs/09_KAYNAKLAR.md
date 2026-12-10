@@ -37,13 +37,14 @@ Sürümler `gradle/libs.versions.toml` ve `gradle/wrapper/gradle-wrapper.propert
 | Android Gradle Plugin | 8.13.0 | 0.1 | Apache-2.0 |
 | Kotlin (+ Compose derleyici eklentisi) | 2.2.21 | 0.1 | Apache-2.0 |
 | Jetpack Compose BOM (ui, material3, ui-tooling) | 2025.09.00 | 0.1 | Apache-2.0 |
-| AndroidX Activity Compose | 1.10.1 | 0.1 | Apache-2.0 |
+| AndroidX Activity Compose | 1.11.0 (1.2'de 1.10.1'den; Haze 1.11.0 istiyor) | 0.1 | Apache-2.0 |
 | JUnit (yalnız test) | 4.13.2 | 0.1 | EPL-1.0 |
+| Haze (dev.chrisbanes.haze:haze) | 1.7.1 (Compose UI/foundation'ı 1.9.3'e çeker) | 1.2 | Apache-2.0 |
 | Google Sans Flex (değişken, tam dosya) | google/fonts @ 021c06b · SHA-256 a9ac7707… | 1.1 | OFL-1.1 (+ Google marka notu, `assets/lisanslar/google-sans-flex-TRADEMARKS.md`) |
 | Amiri Regular, Bold | google/fonts @ 021c06b (aliftype/amiri 04d40ee) | 1.1 | OFL-1.1 |
 | Amiri Quran | google/fonts @ 021c06b (aliftype/amiri 480bb74) | 1.1 | OFL-1.1 |
 
-Yazı tipi lisans metinleri `core/designsystem/src/main/assets/lisanslar/` içinde APK'ya girer; Hakkında ekranında gösterilecek.
+Lisans metinleri APK'ya girer (`app/src/main/assets/lisanslar/apache-2.0.txt`, `core/designsystem/src/main/assets/lisanslar/`) ve Menü > Hakkında > Lisanslar'da gösterilir (`Licenses.kt`; listesi bu tabloyla aynı tutulur).
 
 ## İncelenecek örnek projeler (kod kopyalanmaz, fikir ve yapı)
 | Proje | Neden |
