@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "mdf-manifest v1 (draft)",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "documentId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "workId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "editionId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "volumeId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "originalName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "mime": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "fileSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "authors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "languages": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "categoryIds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      }
+    },
+    "unitCount": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "pipelineVersion": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "metadataStatus": {
+      "enum": [
+        "suggested",
+        "userReviewed",
+        "unknown"
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "documentId",
+    "workId",
+    "editionId",
+    "originalName",
+    "mime",
+    "fileSha256",
+    "title",
+    "authors",
+    "languages",
+    "categoryIds",
+    "unitCount",
+    "pipelineVersion",
+    "metadataStatus"
+  ]
+}

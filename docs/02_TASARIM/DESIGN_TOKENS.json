@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 1,
+  "status": "initial-values; physical-device visual approval required",
+  "brand": {
+    "forest": "#1B4332",
+    "deep": "#0B2017",
+    "gold": "#B89B5E",
+    "goldDark": "#D4B978"
+  },
+  "themes": {
+    "light": {
+      "background": "#F8F7F2",
+      "surface": "#FFFFFF",
+      "surfaceRaised": "#EEF2EB",
+      "surfaceDeep": "#E1E9DF",
+      "text": "#202820",
+      "secondary": "#526359",
+      "primary": "#1B4332",
+      "onPrimary": "#FFFFFF",
+      "accent": "#B89B5E",
+      "onAccent": "#202820",
+      "border": "#D9E0D6",
+      "selected": "#DFEADB",
+      "success": "#236344",
+      "warning": "#875714",
+      "error": "#A64C4C",
+      "glassTint": "#F8F7F2"
+    },
+    "dark": {
+      "background": "#0B2017",
+      "surface": "#142C20",
+      "surfaceRaised": "#1E382A",
+      "surfaceDeep": "#10271D",
+      "text": "#E8EAE6",
+      "secondary": "#B1C6B7",
+      "primary": "#81B29A",
+      "onPrimary": "#10271D",
+      "accent": "#D4B978",
+      "onAccent": "#142C20",
+      "border": "#40584A",
+      "selected": "#2A3F2C",
+      "success": "#81B29A",
+      "warning": "#E4B775",
+      "error": "#EF8585",
+      "glassTint": "#1B3527"
+    },
+    "sepia": {
+      "background": "#F2E7D5",
+      "surface": "#F6ECD9",
+      "surfaceRaised": "#E9DCC5",
+      "surfaceDeep": "#E3D4B8",
+      "text": "#493827",
+      "secondary": "#725A41",
+      "primary": "#5A5131",
+      "onPrimary": "#FFFFFF",
+      "accent": "#A48244",
+      "onAccent": "#302418",
+      "border": "#D1BE9F",
+      "selected": "#E6D7BA",
+      "success": "#385F37",
+      "warning": "#855418",
+      "error": "#963A35",
+      "glassTint": "#F2E7D5"
+    }
+  },
+  "systemTheme": "follow Android light/dark",
+  "readerThemes": {
+    "source": "referans/okuyucu/reader.css",
+    "auto": "sistem: açıkta paper, koyuda night",
+    "paper": {
+      "background": "#F6F2E9",
+      "text": "#2A2823",
+      "accent": "#3B6FD8"
+    },
+    "sepia": {
+      "background": "#EADDBF",
+      "text": "#46382A",
+      "accent": "#3B6FD8"
+    },
+    "night": {
+      "background": "#121826",
+      "text": "#D5DBE6",
+      "accent": "#4A7DE0"
+    },
+    "oled": {
+      "background": "#000000",
+      "text": "#BFC5CF",
+      "accent": "#4A7DE0"
+    }
+  },
+  "spaceDp": [
+    4,
+    8,
+    12,
+    16,
+    20,
+    24,
+    32,
+    40,
+    48
+  ],
+  "radiiDp": {
+    "small": 10,
+    "field": 16,
+    "card": 20,
+    "sheet": 28,
+    "cover": 6,
+    "pill": 999
+  },
+  "typographySp": {
+    "brand": 34,
+    "screenTitle": 24,
+    "sectionTitle": 18,
+    "body": 16,
+    "label": 14,
+    "caption": 12,
+    "nav": 12,
+    "readerTurkishDefault": 18,
+    "readerArabicDefault": 28
+  },
+  "typographyWeights": {
+    "regular": 400,
+    "medium": 500,
+    "semibold": 600,
+    "bold": 700
+  },
+  "fontRoles": {
+    "latin": "Google Sans Flex",
+    "arabic": "Amiri",
+    "arabicQuran": "Amiri Quran",
+    "fallback": "Android sans-serif and Arabic compatible font; do not silently replace approved assets"
+  },
+  "layout": {
+    "referenceWidthDp": 360,
+    "compactWidthDp": 320,
+    "mediumWidthDp": 600,
+    "expandedWidthDp": 840,
+    "screenEdgeDp": 16,
+    "cardGapDp": 12,
+    "touchMinDp": 48,
+    "navigationHeightDp": 68,
+    "navOuterHorizontalDp": 12,
+    "navBottomMarginDp": 8,
+    "navInnerPaddingDp": 4,
+    "navIconDp": 24,
+    "navSelectedMinWidthDp": 64,
+    "coverAspectRatio": "2:3",
+    "coverCompactColumns": 3
+  },
+  "glass": {
+    "blurRadiusDp": 22,
+    "rangeDp": [
+      16,
+      28
+    ],
+    "tintAlphaLight": 0.6,
+    "tintAlphaDark": 0.72,
+    "tintAlphaSepia": 0.71,
+    "minTextContrast": 4.5,
+    "strokeDp": 1,
+    "shadowElevationDp": 6,
+    "fallbackAlpha": 1,
+    "note": "true sampled backdrop only; never blur foreground; opaque fallback if unsupported or expensive"
+  },
+  "motionMs": {
+    "micro": 180,
+    "screen": 260,
+    "sheet": 280,
+    "indicator": 200,
+    "reduced": 0
+  },
+  "categoryCovers": {
+    "cat-01": "#173D2A",
+    "cat-02": "#174D4B",
+    "cat-03": "#213B59",
+    "cat-04": "#344B5B",
+    "cat-05": "#652E35",
+    "cat-06": "#593A25",
+    "cat-07": "#453653",
+    "cat-08": "#79602D",
+    "cat-09": "#59493B",
+    "cat-10": "#455B38",
+    "cat-11": "#3C465F",
+    "cat-12": "#354D49",
+    "cat-13": "#514039",
+    "cat-14": "#3A3D40"
+  },
+  "coverText": "#F5E9C9",
+  "coverBorder": "#D4B978"
+}

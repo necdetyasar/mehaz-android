@@ -1,0 +1,55 @@
+# Tasarım sistemi
+Renk ve ölçülerin tek kaynağı `DESIGN_TOKENS.json`; Kotlin tokenları ondan üretilir ve eşitlik testiyle korunur. Okuyucu kendi kurallarına sahiptir (`docs/03_OKUYUCU`); bu belge Compose ekranları içindir.
+
+## 1. Yön
+- Sade, sıcak bir kitaplık havası: derin orman yeşili, mat altın, sıcak krem. Gösterişli süs, desen ve gradyan yok.
+- Bileşen dili **Material 3 Expressive**, yalnız kararlı sürüm (material3 sürümü sabit). Yuvarlak, yumuşak biçimler; yay (spring) hareketleri; kenardan kenara (edge-to-edge) yerleşim; tahmini geri hareketi (predictive back).
+- Cam yalnız yüzen parçalarda: alt çubuk, alt paneller, okuyucu çubukları. İçerik, liste ve kartlar düz ve nettir.
+- Temalar: açık, koyu, sepya, sistem. Android dinamik rengi (duvar kâğıdından renk) kullanılmaz.
+- Görsel yön referansı: `referans/estetik/01_eski_acik_koyu_estetik.png` yalnız havası için; birebir hedef değildir.
+
+## 2. Ölçüler
+- Boşluk: 4 / 8 / 12 / 16 / 20 / 24 / 32. Kenar 16dp, kartlar arası 12dp.
+- Köşe: kart 20dp, giriş alanı 16dp, alt panel 28dp.
+- Yazı: başlık 24sp, bölüm 18sp, gövde 16sp, açıklama 12sp. Her metin kalın değildir.
+- Dokunma hedefi en az 48dp. Sistem yazı ölçeğine uyulur; büyük yazıda yerleşim sarar veya 2×2'ye geçer, taşma olmaz.
+- Düğme sırası: birincil dolu, ikincil tonlu/çerçeveli, üçüncül metin/simge. Bir grupta tek birincil.
+- Altın (accent) açık ve sepya temada metin rengi olarak kullanılmaz; yalnız süs ve büyük yüzey.
+
+## 3. Yazı tipleri
+Google Sans Flex (arayüz), Amiri (Arapça metin), Amiri Quran (Kur'an ve Arapça kitaplar). Resmî tam dosyalar OFL lisans metniyle eklenir; referanstaki dosyalar alt kümedir. Arapça şekillendirme, sağdan sola ve karışık yön (BiDi) desteklenir; Türkçe arayüz yönü ile Arapça içerik yönü ayrıdır.
+
+## 4. Simgeler ve alt çubuk
+- Tek aile, çizgisel 24dp vektör, çizgi ~1.75–2dp, yuvarlak uç. Emoji yok. Aynı işlev her yerde aynı simge; farklı işlevler farklı.
+- Alt çubuk: Ara büyüteç; Araştır `brand/ic_mehaz_research.xml`; Hıfz açık mushaf/rahle (tasarım aşamasında önerilir); Kütüphane iki dik bir eğik kitap; Menü iki yatay çizgi (üst uzun, alt kısa).
+- Diğerleri: Defterim not defteri-kalem, Görünüm palet, Yönetim kaydırıcılar, Sistem nabız, Hakkında bilgi, Nida ses dalgası, Model işlemci, Kitap ekle dosya-artı, OCR taranmış metin, yedek veritabanı-ok, yer imi, filtre, geçmiş, hata.
+- Alt çubuk: yüzen hap, 68dp, kenarlardan 12dp; 4 veya 5 eşit hücre; seçili hücrede opak kapsül, yatay kayarak geçer. Klavye, okuyucu ve tam ekran panellerde gizlenir. İçeriğin alt boşluğu çubuk yüksekliği + güvenli alandan büyüktür.
+- Logo: `brand/` klasöründeki biçim korunur; açık/koyu sürümler oradadır.
+
+## 5. Cam
+- Gerçek arka plan bulanıklığı: **Haze** kütüphanesi (github.com/chrisbanes/haze), kararlı sürüm, sabit, lisans kayıtlı. Kararlı sürüm uygun değilse kullanıcıya sorulur.
+- Başlangıç değerleri: bulanıklık 22dp (16–28), renk örtüsü saydamlığı açık 0.60 / koyu 0.72 / sepya 0.71, 1dp ince kenar, 6dp yumuşak gölge. Bu değerlerle en kötü arka planda bile ana metin 4.5:1 kontrastı korur.
+- Cam üzerindeki yazı ve simgeler ana metin rengini kullanır. Seçili kapsül opaktır.
+- `Modifier.blur` arka plan camı için kullanılmaz (elemanın kendisini bulanıklaştırır).
+- Opak yüzeye geçiş: kullanıcı kapatınca, pil tasarrufunda, ısınmada, yerel model çalışırken veya takılma ölçüldüğünde. İki hâlde yerleşim aynıdır; opak hâl tam kaliteli bir üretim hâlidir.
+- Kabul: Xiaomi 14'te uzun liste kayarken alt çubukta gözle görülür takılma yok, yazılar okunur.
+
+## 6. Hareket
+- Süreler: küçük geçiş 180ms, ekran 260ms, alt panel 280ms, sekme kapsülü 200ms. Sistem "hareketi azalt" veya kullanıcı tercihi açıksa sade veya sıfır.
+- Sekme değişiminde küçük solma/kayma; panellerde sürükleyerek kapatma. Sonsuz süs animasyonu yok.
+- İşlem düğmesi durumları gerçektir: hazır, yükleniyor, başarılı (dolu yeşil + tik + yazı), hata (satır içi sebep).
+- Dokunsal geri bildirim yalnız anlamlı seçimlerde; kapatılabilir.
+
+## 7. Kapak
+- Tek şablon, **2:3**. Bütün kitaplar aynı boy, çerçeve, yazı tipi, yerleşim. Kapak resmi indirilmez, yapay zekâ kullanılmaz.
+- Renk: kitabın birincil ilim dalının `coverColor` değeri (`docs/05_ARAMA_MIM/veri/taxonomy.json`, 14 dal). Alt dal aynı rengi taşır.
+- İçerik: derin mat cilt tonu, ince altın çerçeve, sade simetrik süs; eser adı (en çok 2–4 satır, gerekirse küçülür), müellif, varsa cilt; altta küçük Me'haz işareti. Arapça başlık sağdan sola.
+- Kitap bilgisi değişince kapak yeniden çizilir (önbellek anahtarı: şablon sürümü + bilgi + renk).
+- Renk tek ayırıcı değildir; erişilebilirlik açıklaması tam eser adını içerir.
+- Belgenin özgün kapağı kitabın içinde korunur.
+
+## 8. Erişilebilirlik
+Normal metinde 4.5:1 kontrast; renk tek gösterge değil (simge + yazı). TalkBack sırası, seçili/devre dışı/yükleniyor durumları, içerik açıklamaları. Döndürme ve tema değişiminde durum korunur. Güvenli alanlar, klavye, kenar hareketleri.
+
+## 9. Onay süreci
+Ekranlar önce uygulamanın içinde "Örnek" etiketli veriyle yapılır (Görev 1.3), kullanıcı telefonda onaylar. Onaylanan ekran görüntüleri görsel karşılaştırma (golden) testi olur. Ayrı bir "UI Lab" uygulaması yoktur. `native-kit-starter/` derlenmemiş başlangıç kodudur; Görev 1.1'de gerçek SDK ile derlenip tamamlanır.

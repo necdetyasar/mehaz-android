@@ -1,0 +1,37 @@
+# Karar kaydı
+Yeni karar eklenirken: kimlik, karar, gerekçe, tarih, durum. Görev sırasında verilen kararlar (ör. model seçimi) buraya yazılır. Önceki paketlerdeki (MEHAZ v2, HifzNida) karar kayıtları bu belgeyle **geçersizdir**.
+
+| ID | Karar | Gerekçe | Durum |
+|---|---|---|---|
+| K01 | **Tek uygulama**: Me'haz; içinde Hıfz bölümü ve Nida eşlikçisi | Ortak model, RAM, kaynak motoru; tek kurulum ve yedek | onaylı (10.12.2026) |
+| K02 | MİM ve Nida: tek altyapı, ayrı görev/ekran/kişilik | Kullanımları farklı; altyapı tekrarlanmaz | onaylı |
+| K03 | Sekmeler: Ara · Araştır · Hıfz · Kütüphane · Menü; Hıfz v1.5'te görünür | Günlük alışkanlık tek dokunuşla; çalışmayan sekme gösterilmez | onaylı |
+| K04 | Sıra: tasarım → okuyucu+kitaplar → arama → v1.0 → Hıfz → model+MİM → Nida → PDF/TXT → OCR → ezber kontrolü | Model katmanı MİM ve Nida'yı birlikte açar; PDF/OCR yalnız yeni kitap getirir | onaylı |
+| K05 | Yalnız Android, Kotlin + Compose; okuyucu WebView (birebirlik) | Referans okuyucunun aynısı | onaylı |
+| K06 | minSdk 35; asgari 12 GB RAM; sabit bellek bütçesi yok | İleride 32–64 GB cihazlar; model kod değişmeden büyür | onaylı |
+| K07 | Paketli SQLite (FTS5; v2.0'da sqlite-vec), Room yok; iki veritabanı: library.db, hifz.db | FTS5 trigram ve vektör araması aynı derlemede; Hıfz verisi ayrı | onaylı |
+| K08 | INTERNET izni yok; kişisel kullanım, mağaza yok | Mahremiyet | onaylı |
+| K09 | Kütüphane.html telefonda içe aktarılır; tek kitap biçimi; kitap uygulama alanına kopyalanır | Tek okuyucu; dış dosyaya bağımlılık yok | onaylı |
+| K10 | Arama adları: Lafız · Hibrit · Nakil + Filtre; MİM: Tahkik · Mütalaa · Sohbet | Kısa, ilmî terimler | onaylı |
+| K11 | Eser başına üç pasaj, devamı yüklenir | Referans okuyucuya uyum | onaylı |
+| K12 | Kanıt kapısı: alıntı ve kaynak kimliği koddan; desteksiz iddia yayınlanmaz; kontrol edilmemiş OCR etiketli | İlmî güvenilirlik | onaylı |
+| K13 | Standart 2:3 kapak, ilim dalı rengi, tek şablon; resim indirme yok | Düzenli raf görünümü | onaylı |
+| K14 | Hıfz düzeni: Yeni Ders / Yakın Tekrar / Eski Tekrar + FSRS-6 (resmî FSRS-Kotlin) | Hoca düzenine uyum + bilimsel zamanlama | onaylı |
+| K15 | Namaz vakti hesabı yok | Sadelik; Nida saatle hatırlatır | onaylı |
+| K16 | Kur'an metni Tanzil; tilavet yalnız insan sesi, kullanıcı ekler; ayet TTS ile okunmaz | Metin güvenilirliği ve lisans | onaylı |
+| K17 | Nida hafızası OpenAmika yaklaşımının Kotlin uyarlaması; varsayılan kapalı; modelle çıkarım ayrı onaylı | Kullanıcı denetimi | onaylı |
+| K18 | Model adayları: Gemma 4 E4B / Qwen3.5 4B; EmbeddingGemma (arama + hafıza); sherpa-onnx (seda, Whisper-TR, Zerre, Okur); FastConformer-Quran / Tilawi | Aralık 2026 araştırması; nihai seçim telefonda ölçümle | aday — Görev 6.1, 7.4, 7.5, 10.1'de kesinleşir |
+| K19 | llama.cpp resmî Android bağlamasından uyarlama | Sıfırdan JNI yazmaktan daha az risk | onaylı |
+| K20 | Cam: Haze; opak yedek aynı yerleşim | Gerçek arka plan bulanıklığı | onaylı (sürüm Görev 1.2'de) |
+| K21 | Geliştirme: telefondan Claude Code; APK GitHub Actions'tan | Kullanıcının çalışma biçimi | onaylı |
+| K22 | Tek sabit imza anahtarı, ilk günden | Güncellemelerin üzerine kurulması | onaylı |
+| K23 | Sürekli mikrofon dinleme yok; bas-konuş | Pil, Android kısıtları, mahremiyet | onaylı |
+
+## Görevlerde verilecek kararlar
+- Görev 0.1: Claude Code ortamında derleme çalışıyor mu.
+- Görev 1.2: Haze sürümü.
+- Görev 2.2: SQLite sürümü ve derleme ayarları.
+- Görev 6.1: dil modeli seçimi ve varsayılan profil.
+- Görev 7.4 / 7.5: dinleme ve konuşma modeli.
+- Görev 8.1: PDF metin çıkarma yöntemi.
+- Görev 10.1: tilavet tanıma modeli.

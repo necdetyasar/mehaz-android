@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Okuyucu referansı (deneme verisi)</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<div id="app">
+<main id="v-lib" class="view bgmesh on"><div class="scroll" id="libc"></div></main>
+<main id="v-search" class="view bgmesh"><div class="scroll">
+ <h1 class="t">Ara</h1><p class="sub">Türkçe ve Arapça kitapların hepsinde</p>
+ <form id="qform" class="sin glass"><input id="q" type="search" enterkeyhint="search" placeholder="Kelime veya ifade yaz…" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="go" id="qgo" type="submit" aria-label="Ara"></button></form>
+ <div class="chips" id="scope"></div>
+ <div class="seg" style="margin-bottom:6px"><button data-mode="phrase" class="on">Tam ifade</button><button data-mode="all">Tüm kelimeler (sırasız)</button></div>
+ <div class="pbar" id="sprog" style="display:none"><i></i></div>
+ <p class="hint" style="padding-top:6px">Arapçada harekeler ve elif/yâ/tâ marbûta farkları, Türkçede ş/s, ı/i, ğ/g farkları yok sayılır.</p>
+ <div id="sres"></div></div></main>
+<main id="v-marks" class="view bgmesh"><div class="scroll" id="marksc"></div></main>
+<main id="v-reader" class="view">
+ <header id="rTop" class="glass"><button class="ib" id="back" aria-label="Geri"></button><div id="rTitle"></div><button class="ib" id="rsearch" aria-label="Kitapta ara"></button><button class="ib" id="tocb" aria-label="İçindekiler"></button><button class="ib" id="bmb" aria-label="Yer imi"></button><button class="ib" id="aab" aria-label="Okuma ayarları"></button></header>
+ <div id="rScroll"><article id="page"></article></div>
+ <div id="pill" class="glass"><button class="ib" id="pm2" aria-label="Önceki eşleşme"></button><span id="pc" style="position:relative;z-index:1;padding:0 4px"></span><button class="ib" id="pm" aria-label="Sonraki eşleşme"></button></div>
+ <footer id="rBot" class="glass"><button class="ib" id="prv" aria-label="Önceki sayfa"></button><input id="slider" type="range" min="0" max="1" value="0" aria-label="Sayfa"><button id="pn" aria-label="Sayfaya git"></button><button class="ib" id="nxt" aria-label="Sonraki sayfa"></button></footer>
+</main>
+<nav id="tabs" class="glass"><button data-v="lib" class="on"><span id="ico-bk"></span>Kütüphane</button><button data-v="search"><span id="ico-s"></span>Ara</button><button data-v="marks"><span id="ico-n"></span>İşaretler</button><button data-v="set"><span id="ico-sl"></span>Ayarlar</button></nav>
+</div>
+<div id="selbar" class="glass"></div>
+<div id="bd"></div><div id="sheet" class="glass"></div><div id="toast"></div>
+<script type="application/json" id="meta">[{"id": "ornektr", "title": "Örnek Türkçe Kitap", "ar": "", "author": "Deneme verisi", "lang": "tr", "hue": 215, "ch": 8, "ns": [], "nums": [1, 2, 3], "toc": [[1, "BİRİNCİ BÖLÜM", 1], [2, "Örnek başlık", 1], [2, "Soru ve cevap", 2], [1, "İKİNCİ BÖLÜM", 3]]}, {"id": "ornekar", "title": "Örnek Arapça Kitap", "ar": "كتاب تجريبي", "author": "Deneme verisi", "lang": "ar", "hue": 222, "ch": 8, "ns": [], "nums": [1, 2], "toc": [[1, "الباب الأول", 1], [2, "فصل تجريبي", 2]]}, {"id": "ornekzengin", "title": "Örnek Zengin İçerik", "ar": "", "author": "Deneme verisi", "lang": "tr", "hue": 160, "ch": 8, "ns": [], "unit": "yazı", "at": ["Zengin örnek yazı", "Bağlantılı yazı"], "nums": [1, 2], "toc": [[1, "Zengin örnek yazı", 1], [1, "Bağlantılı yazı", 2]]}]</script>
+<script type="text/plain" id="d-ornektr-0">eJztVD1PwzAQ/SunzBHqx8aCVMRUYKBjyHBtTBsldsMRVyQ/pBNSxq7JwsRm939xdhCqEBMLqpQpts/3/N69y0XROIQoCjbjIIRgZtsH295f2xZmZn9r3u6CmMPBZuKiZk9KZLDEY5PbLutDhc/TsDIfMhdQYa5sV0MilJACUnNIVZIS7ARseLPkZZaWWJSoABlFSZS2Ozal7egCFui+gORCtrFdyIC17WC5rXSpQ8iEQuIdM9C20T1sjTlKBKyQciTG5IS1eSfJZD0B0LVW4N4uGHpN+ARrQSJL+ckzpn5iwKMejUbjuafVG8SQyp9OvjMvz18sObFD4/27F7GzYNJPjqkzYrElj7wSOyx6g56/DGJUPzYY6sXdkjrRdHVi4s1OlOHPKjA7c2BFiRd51sVyQl/7xvV1m55MXNvOfxu4Q3MP1P/2X8afsMVGvg==</script>
+<script type="text/plain" id="d-ornekar-0">eJztlEEKwjAQRa8Ssi5Ce53SvUuvoKZVqsbaKwg2lCKKeJf5t/FPxBO4bBZJJjOTPw8ySVnmmSlLu8xtZqwMcBJkkGCiecUezlbMsCuNYwcvD47BoOHyxhEXIyPNCb080aGVoHMMwKGj2J2hkVbQg5oUxbH5beVGFyt5Oj2P9vKCN6i5adAz76wYOGjVmuJ0GqJpaqdVtpQYo1jAaWES5KwgU3vOFdJWld598f3AitgBa6I6gsrEgorYpv5IkAny/5dWfQDGVmWr</script>
+<script type="text/plain" id="d-ornekzengin-0">eJzVVD2P00AQ/SsjV4eUD3IlMi6OE6KBAjpyKcbxXrLKemPW60BSwt2BgAvhCtoUSOR0QggLQUUX33/w/htm7SQ4cCBaijiemTezb55ntt1u1aDddvotpwbOQyZ7XMLym5JsAGOcZKnTobhz10b3mWQhgxFTPOal/471uwEfQVdgHN88cB75wycHjudG3vJdUSUeqgRCpiVvuM3Ic5uE9rZSUKBvU8pI5N1iI4zKFDdOog3uUB44EKDGuiSrRSktt0kArwF7CXSX30PBiLSQWTqBoCTLlwsuA66INfTJ8Ol1wDVGGiWgyFIZYpill3OdpaoBD9D+AyobyuZZWitVAH84TnRSgwGTqMi6nIskmydl2Ql1ECLgGJVARTUpoUcihtR+QQCSSSLBnh1R6Z7CQ+gxxQacjixEwZgHbNNoF1VA1Zi2qsQRMV1HSqVWyg5QadixOIg1F/waqUHgX8RV6PMuJZnnZpp/pt8CzAn9fTWvzVvIL+j1oznLUzMzL/Nz+ywC5sjM8kX+iUIX9HZuEy0I8gWFnq7N/AO5zAszJeeUUs/yL2YK5piME3NGuDcUPDKv7KnHVJyckL8voDN7yjMqcVEUOzenVozfpiNkKLYGyjro0yGp/KeJilW3KtNYIs1h8WmzdAVvFpJfqXwfAx7/i/QF8C/aX0Fdc1klvWZRzRoqO+eoONb7PKA5Jp9WCausyAb7WPD1ToQDuxQNMmM9FoyMel2MblyntHtJWE70erNLLSyPco1vl2vMNHIRV/atVCEJKX3s7fNIDjUNOOy0bLsrtzsUniv49mK6vt1Nf7uxQ/1TwKAotrkXSjEEp4ct11xRWdG7b+ntOp2OtXYr99UeZnMaBGrGNle5r6Ii+v9eCrbXzg8mW0Zt</script>
+<script src="reader.js"></script>
+</body></html>

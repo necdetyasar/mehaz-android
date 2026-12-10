@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "job v1 (draft)",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "jobId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "documentId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "idempotencyKey": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "state": {
+      "enum": [
+        "queued",
+        "running",
+        "paused",
+        "blocked",
+        "failed",
+        "cancelled",
+        "completed"
+      ]
+    },
+    "step": {
+      "enum": [
+        "import",
+        "probe",
+        "metadata",
+        "analyze",
+        "extract",
+        "structure",
+        "quality",
+        "index",
+        "finalize"
+      ]
+    },
+    "unitTotal": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "processedUnits": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "errorCode": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "checkpoint": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "leaseUntil": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "jobId",
+    "documentId",
+    "idempotencyKey",
+    "state",
+    "step",
+    "unitTotal",
+    "processedUnits",
+    "attempt"
+  ]
+}

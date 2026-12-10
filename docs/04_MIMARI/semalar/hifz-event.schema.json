@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hıfz/Nida olay zarfı v1 (taslak)",
+  "description": "Hıfz ve Nida olayları bu zarfla kaydedilir. Bilinmeyen şema veya tür reddedilir/karantinaya alınır. Aynı eventId ikinci kez uygulanmaz.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "eventId", "type", "occurredAt", "payload", "consentScope"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "eventId": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "type": {
+      "enum": [
+        "STUDY_STARTED", "STUDY_COMPLETED", "STUDY_ABANDONED",
+        "REVIEW_RATED", "REVIEW_REVERTED",
+        "TASK_SNOOZED", "TASK_SKIPPED",
+        "REMINDER_SHOWN", "REMINDER_SUPPRESSED",
+        "FEEDBACK_HELPFUL", "FEEDBACK_NOT_HELPFUL",
+        "PREFERENCE_STATED", "MEMORY_CONFIRMED", "MEMORY_DELETED"
+      ]
+    },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "payload": { "type": "object" },
+    "consentScope": { "enum": ["study", "reminder", "memory"] }
+  },
+  "examples": [
+    { "schemaVersion": 1, "eventId": "ornek-001", "type": "STUDY_STARTED", "occurredAt": "2026-12-10T06:00:00Z", "payload": { "taskId": "ornek-gorev" }, "consentScope": "study" }
+  ]
+}

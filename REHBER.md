@@ -1,0 +1,141 @@
+# Me'haz Rehberi
+Uygulamanın bütün özellikleri, ekran ekran, sade dille. Bu belge senin okuman içindir; kodlama için kaynak `PLAN.md` ve `docs/`'tur.
+
+## Kısaca Me'haz
+Telefonunda çalışan, internete hiç bağlanmayan bir İslami ilimler kütüphanesi. Üç parçadan oluşur:
+- **Kütüphane ve okuyucu:** Kitaplarını eklersin, eski HTML okuyucunun birebir aynısıyla okursun.
+- **MİM:** Kitaplarında araştırma yapan, cevabını sayfa ve kaynağıyla veren asistan.
+- **Hıfz ve Nida:** Hafızlık düzenin, tekrarların ve sana sesle eşlik eden Nida.
+
+Alt çubukta beş sekme vardır: **Ara · Araştır · Hıfz · Kütüphane · Menü.**
+
+## Sürümler (neyin ne zaman geleceği)
+| Sürüm | Gelenler |
+|---|---|
+| v1.0 | Kitaplar, okuyucu, Lafız araması, Defterim, yedek |
+| v1.5 | Hıfz sekmesi (plan, tekrar, ezber, hatırlatma) |
+| v2.0 | Yapay zekâ: Hibrit ve Nakil arama, MİM |
+| v2.5 | Nida: sesli sohbet, hafıza |
+| v3.0 | PDF/TXT ekleme, taranmış kitaplar (OCR) |
+| v3.5 | Ezber kontrolü (okumanı dinleyip hata gösterme) |
+
+Henüz gelmemiş özellik ekranda görünmez; çalışmayan düğme olmaz.
+
+---
+## 1. Ara
+Uygulama bu ekranla açılır. Ortada logo ve büyük "Me'haz" yazısı, altında geniş bir arama çubuğu.
+
+**Arama modları**
+- **Lafız:** Yazdığını kitaplarda harfiyen arar. Türkçe ve Arapça; harekeden, ş/s gibi farklardan etkilenmez. Altında iki seçenek: *Tam ifade* (kelimeler yan yana) · *Tüm kelimeler* (aynı sayfada, sırası önemsiz). (v1.0)
+- **Hibrit:** Lafız + anlam araması. "Sabır" yazınca "tahammül" geçen sayfayı da bulabilir. Model yüklüyse varsayılan budur. (v2.0)
+- **Nakil:** Yorum yok; yalnız doğrulanmış özgün pasajlar. (v2.0)
+- **Filtre:** İlim dalı, müellif, eser, dil.
+
+**Sonuçlar:** Her kitap bir kart; içinde en iyi üç pasaj, eşleşen kelime boyalı, sayfa numarası yanında. "Diğer eşleşmeler" ile devamı. Pasaja dokununca kitap tam o sayfada, kelime boyalı açılır; geri dönünce sonuçlar yerinde durur.
+
+**MİM kısayolu:** Sağ altta küçük düğme; aradığın şeyi MİM'e sorar. (v2.0)
+
+## 2. Araştır (MİM)
+Kitaplarına soru sorduğun yer. Üç mod:
+- **Tahkik:** Bütün kütüphanende arar, cevabı kaynaklarıyla verir. Her alıntının altında eser, müellif, cilt, sayfa ve özgün metin bulunur; dokununca kitap o sayfada açılır.
+- **Mütalaa:** Tek kitapla ya da seçtiğin birkaç kitapla sohbet. "Bu bölümde ne anlatılıyor?" gibi.
+- **Sohbet:** Genel konuşma. Cevaplar "Kütüphane kaynağı değil" etiketiyle gelir.
+
+Güvenceler:
+- MİM'in yazdığı alıntı, uygulama tarafından kitaptaki metinle tek tek karşılaştırılır. Tutmazsa cevap gösterilmez, yerine özgün pasaj gelir.
+- Kaynak bulamazsa "yeterli destek bulunamadı" der; uydurmaz.
+- Hadis hükmü veya fetva kesin hüküm diye sunulmaz.
+- Cevap yazılırken "taslak" görünür, kontrol bitince kesinleşir. İstediğin an durdurabilirsin.
+- Sohbetleri kaydedebilir, Defterim'e ekleyebilir, silebilirsin.
+
+## 3. Hıfz
+Hafızlık bölümü. Yapay zekâ olmadan da tam çalışır. Üstte dört bölüm: **Bugün · Ezber · Gelişim · Hafızam.**
+
+**Kurulum (ilk açılış):** Ne kadar ezberin var, günde kaç dakika ayırabilirsin, hocanın düzeni ne (günlük yeni ders miktarı, eski tekrar dönüşü). Kur'an metnini (Tanzil) ve istediğin kârinin tilavet seslerini telefondan seçersin.
+
+**Bugün:** Günün planı. Tek büyük düğme: "2 dakikayla başla". Altında bugünkü görevler:
+- **Yeni Ders** — bugün ezberleyeceğin yer.
+- **Yakın Tekrar** — son iki haftada ezberlediklerin.
+- **Eski Tekrar** — eski ezberin sırayla tekrarı.
+Kaçırdığın günler için üst üste bildirim gelmez; plan sakince yeniden düzenlenir.
+
+**Ezber:** Ayetler büyük ve okunaklı (Amiri Quran). Ayetleri gizleyip ilk kelime ipucuyla ezberden okuyabilirsin. Tilavet oynatıcı:
+- Her ayeti 1, 3, 5, 7 veya 10 kez tekrar,
+- İki ayet arasını döngüye alma (A–B),
+- Ayetler arası duraklama, hız.
+Ekran kapansa da ses devam eder. Bölüm bitince kendini değerlendirirsin: **Tekrar · Zor · İyi · Kolay** (bitiremediysen *Yarım kaldı*). Uygulama buna göre o bölümü ne zaman tekrar önüne getireceğini hesaplar (FSRS). Yanlış bastıysan geri alırsın.
+
+**Gelişim:** Son 7 ve 30 gün, ezber haritası (cüz ve sure), zorlandığın yerler. Veri azsa "Henüz yeterli veri yok" der; uydurma grafik yok.
+
+**Hatırlatmalar:** Sen açarsan gelir. Sessiz saatlerde (varsayılan 22:00–07:00) gelmez, günde en çok 3 kez, aralarında en az yarım saat. Ertele (10/30 dk), bugün durdur veya tamamen kapat. Kilit ekranında kişisel bilgi görünmez.
+
+**Hafızam:** Nida'nın senin hakkında hatırladıkları. Her birinin ne zaman ve nereden geldiğini görür, düzeltir ya da silersin. (v2.5)
+
+## 4. Nida
+Hıfz yolculuğunda yanındaki ses. (v2.5) Hıfz ekranının sağ üstündeki düğmeyle veya telefonda uygulama simgesine uzun basarak açılır.
+- **Sesli konuşma:** Düğmeye basıp konuşursun, Nida yazıya çevirir (düzeltebilirsin), cevaplar ve istersen sesli okur. Konuşurken araya girebilirsin. Her şey telefonda olur; birkaç saniye sürebilir.
+- **Motivasyon:** "Planladığımız vakit geldi, iki dakikayla başlayalım mı?" gibi kısa, suçlamayan sözler. Seni ve hedeflerini hatırlar.
+- **Tekrar yardımı:** Hangi bölümün zayıf olduğunu, bugün neye öncelik vermen gerektiğini söyler.
+- **Sohbet:** Canın sıkıldığında konuşabilirsin. Bir dostun ya da hocanın yerini tutmaz; bunu bilir ve gerektiğinde söyler.
+- **Dinî soru:** Nida cevap uydurmaz. Soruyu MİM'in Tahkik moduna gönderir, kaynaklı cevabı gösterir ve sesli okur.
+- **Ayetler:** Ayetler yapay sesle okunmaz; senin eklediğin kârinin sesiyle çalınır.
+- **Haftalık muhasebe:** Haftada bir, istediğin zaman, son haftanı özetler ve tek küçük öneri yapar (ör. "Akşam oturumların daha verimli, saati değiştirelim mi?"). Kabul etmezsen bir şey değişmez.
+- **Hafıza:** Varsayılan kapalıdır. Açarsan Nida tercihlerini ve verdiğin sözleri hatırlar ("yarın Mülk'ü bitireceğim"). Konuşmadan bir şey öğrenmek isterse önce "Hatırlayayım mı?" diye sorar. Sağlık, ibadet veya duygu hakkında kendiliğinden bir şey kaydetmez.
+- Mikrofon yalnız sen bastığında açılır; açıkken ekranda görünür.
+
+## 5. Kütüphane
+Kitapların raflarda.
+- En üstte **"Kaldığın yerden devam et"**: son kitap, sayfası ve yüzde çubuğu.
+- Her ilim dalı (Kur'an ve Mealler, Tefsir, Hadis, Fıkıh… 14 dal) ayrı bir raf; yanında "Tümünü gör".
+- **Kapaklar:** Bütün kitaplar aynı boy ve tasarımda (2:3). Rengi ilim dalından gelir; üzerinde eser adı, müellif, varsa cilt numarası yazar. Sen yalnız bilgileri girersin ya da önerilenleri onaylarsın; kapak kendiliğinden oluşur. Bilgiyi değiştirirsen kapak da değişir.
+- Kapağa dokun: kitap kaldığın yerden açılır. Uzun bas: kitap bilgileri, düzenle, arşivle.
+- Ara, filtrele, sırala.
+
+## 6. Okuyucu
+Eski `Kütüphane.html` okuyucunun birebir aynısı; aynı kod kullanılıyor.
+- Üstte ve altta yüzen buzlu cam çubuklar; boş yere dokununca gizlenir.
+- Üst: geri, kitap ve bölüm adı, kitapta ara, içindekiler, yer imi, **aA** (okuma ayarları).
+- Alt: önceki/sonraki, sayfa kaydırıcısı, "sayfa / son" (dokununca sayfaya git).
+- Kaydırarak sayfa çevirme; Arapça kitapta sağdan sola.
+- **Okuma ayarları:** 5 tema (Otomatik, Kâğıt, Sepya, Gece, Siyah), Türkçe ve Arapça için ayrı yazı boyutu, satır aralığı, yazı kalınlığı, kenar boşluğu, hizalama, kaydırma yönü, kopyalarken kaynak ekleme, ekran açık kalsın.
+- **Metin seçince:** sarı/yeşil/pembe vurgu, not, kaynaklı kopyala ("— Kitap adı, s. 45"); v2.0'dan sonra "MİM'e sor".
+- İçindekiler, dipnotlar, ilgili yazılar, kitapta arama ("3 / 17" ile eşleşmeler arası gezinme).
+- Kapatıp açınca aynı sayfadan devam.
+
+## 7. Menü
+- **Defterim:** Notların, vurguların, yer imlerin, kayıtlı pasajların ve MİM araştırmaların tek yerde. Ara, filtrele; dokununca tam yerine gider. Kitap silinse bile notların kalır.
+- **Görünüm:** Uygulama teması (açık, koyu, sepya, sistem), yazı büyüklüğü, cam efektini kapatma, hareketleri azaltma.
+- **Yönetim:**
+  - *Kitap Ekle* — v1.0'da Kütüphane.html; v3.0'da PDF ve TXT.
+  - *Model Merkezi* — yapay zekâ modellerini eklersin, test edersin, etkinleştirirsin. Telefonun RAM'ini, pilini, ısısını gösterir; sığmayan modeli yüklemez, sebebini söyler. (v2.0)
+  - *İşlem Merkezi* — kitap işleme adımları ve ilerlemesi; duraklat, sürdür, iptal. (v3.0)
+  - *Kaynak Kalitesi* — taranmış kitaplarda şüpheli sayfalar. (v3.0)
+  - *Depolama ve Yedek* — ne kadar yer kullanıldığı; yedek al, yedekten geri yükle. Geri yüklemeden önce ne olacağını gösterir, mevcut veriyi önce yedekler.
+- **Sistem:** Uygulamanın sağlık durumu. Gerçek bir sorun varsa sebebini ve güvenli çözümünü gösterir (ör. "Arama dizini bozuk, yeniden kurayım mı?"); onaylamadan hiçbir şey yapmaz. Gereksiz geçici dosyaları temizler, kişisel verine dokunmaz.
+- **Hakkında:** Sürüm, kullanılan bütün açık kaynak bileşenlerin ve modellerin lisansları, Tanzil bildirimi, gizlilik.
+
+## Yapay zekâ modelleri (v2.0 ve sonrası)
+Uygulamanın içinde model gelmez; dosyalarını sen telefona indirip Model Merkezi'nden eklersin. Plandaki adaylar (telefonda denenip en iyisi seçilecek):
+| İş | Model |
+|---|---|
+| MİM ve Nida'nın beyni | Gemma 4 E4B veya Qwen3.5 4B |
+| Anlam araması ve Nida'nın hafızası | EmbeddingGemma |
+| Türkçe dinleme | seda-v0.2-tiny veya Türkçe Whisper |
+| Türkçe konuşma | Zerre, Okur veya seda-tts (sen dinleyip seçersin) |
+| Ezber kontrolü | FastConformer-Quran veya Tilawi |
+Telefonun RAM'i büyüdükçe daha büyük model kullanılabilir; kod değişmez.
+
+## Gizlilik
+İnternet izni yoktur. Kitapların, notların, sohbetlerin, Nida'nın hafızası ve modeller yalnız telefonunda durur; buluta gitmez. Yedeği nereye alacağını sen seçersin.
+
+## Senden beklenenler
+| Ne zaman | Ne |
+|---|---|
+| Görev 0.2 | İmza anahtarını GitHub'a ekleme (adım adım anlatılacak) ve iki yere yedekleme |
+| Görev 1.3 | Ekran tasarımını beğenip onaylama |
+| Görev 2.2 | Kütüphane.html dosyasını telefonda seçme |
+| Görev 5.1–5.3 | Tanzil Kur'an metni, tilavet sesleri, hocanın düzeni |
+| Görev 5.6 | Motivasyon metinlerini okuyup onaylama |
+| Görev 6.1 | İki model dosyasını indirip verme |
+| Görev 7.5 | Ses adaylarını dinleyip seçme |
+| Görev 10.2 | Ezber kontrolünü hocanla deneme |
