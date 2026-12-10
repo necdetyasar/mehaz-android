@@ -3,8 +3,8 @@
 - Tarih: 10 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
 - Kod: Görev 0.1 — boş uygulama (`:app`) ve GitHub Actions
-- Sıradaki: **Görev 1.1 telefonda onayı**, sonra Görev 1.2
-- Son onaylanan görev: 0.2 (10.12.2026, telefonda)
+- Sıradaki: **Görev 1.2** (Cam alt çubuk ve paneller · Zor)
+- Son onaylanan görev: 1.1 (11.12.2026, telefonda)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
 ## Kullanıcıdan beklenenler (ilgili görev gelince)
@@ -47,4 +47,4 @@
 - Telefonda deneme (11.12.2026, Xiaomi 14): 0.3.0 kaldırılmadan 0.2.0'ın üzerine kuruldu, tema seçimi korundu → **sabit imza ile güncelleme çalışıyor**. Sekmeler ve temalar görüldü; tema kapat-aç sonrası hatırlanıyor. **Sorun:** büyük sistem yazısında alt çubukta "Kütüphane" etiketi iki yandan kesiliyordu.
 - Düzeltme 0.3.1 (4): alt çubuk etiketleri sığmazsa kesilmek yerine küçülüyor (Compose `TextAutoSize`, en az 8sp). Actions 48648061925 (2. deneme, commit 9aefc65) başarılı: derleme, testler, lint, INTERNET ve imza kontrolleri geçti.
 - 10.12.2026: GitHub Actions'ın ücretsiz aylık hakkı (çoğunu başka depo kullanmış) bittiği için ilk deneme başlamadı; kullanıcı depoyu **herkese açık** yaptı (açık depoda Actions ücretsiz). Gizli bilgi taraması yapıldı, depoda anahtar/şifre yok; commit'lerde kullanıcının e-postası görünür.
-- Telefonda onay: bekleniyor (büyük yazı kontrolü tekrar)
+- Telefonda onay: **onaylandı** 11.12.2026 (0.3.1 üzerine kuruldu; büyük yazı dahil)
