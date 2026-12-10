@@ -6,6 +6,8 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -26,7 +28,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
@@ -36,9 +38,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 @Immutable
 data class DockItem(val key: String, val label: String, @param:DrawableRes val icon: Int)
@@ -116,12 +119,24 @@ fun MehazFloatingDock(
                             modifier = Modifier.size(MehazTokens.Layout.NAV_ICON.dp),
                         )
                         Spacer(Modifier.height(2.dp))
-                        Text(
+                        // Büyük sistem yazısında etiket hücreye sığmazsa kesilmez; sığana kadar küçülür
+                        // (TASARIM.md 2: taşma olmaz).
+                        val labelStyle = MaterialTheme.typography.labelMedium
+                        BasicText(
                             text = item.label,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
+                            modifier = Modifier.padding(horizontal = 2.dp),
+                            style = labelStyle.copy(
+                                color = LocalContentColor.current,
+                                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
+                                textAlign = TextAlign.Center,
+                            ),
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                            softWrap = false,
+                            autoSize = TextAutoSize.StepBased(
+                                minFontSize = 8.sp,
+                                maxFontSize = labelStyle.fontSize,
+                                stepSize = 0.5.sp,
+                            ),
                         )
                     }
                 }

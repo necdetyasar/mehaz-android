@@ -44,4 +44,6 @@
 - Sürüm 0.3.0 (3).
 - Test: Actions 48645400826 (commit 15963f1) başarılı: iki modülde derleme, birim testler (`:app` AppInfoTest + MainDestinationTest; `:core:designsystem` MehazTokensParityTest + AppThemeTest), iki modülde lint, INTERNET kontrolü, imzalı release + parmak izi doğrulaması geçti. app-release.apk SHA-256 `129c5c5bd50e3064ae6c80f0b1a040822c0035514e3e1d0ee43b02fee7b1ee8d`. Telefonda henüz denenmedi.
 - Açık kalan: Hıfz simgesi tasarım onayı (Görev 5.6'ya kadar görünmez). Yazı tipleri APK'yı ~5 MB büyüttü.
-- Telefonda onay: bekleniyor
+- Telefonda deneme (11.12.2026, Xiaomi 14): 0.3.0 kaldırılmadan 0.2.0'ın üzerine kuruldu, tema seçimi korundu → **sabit imza ile güncelleme çalışıyor**. Sekmeler ve temalar görüldü; tema kapat-aç sonrası hatırlanıyor. **Sorun:** büyük sistem yazısında alt çubukta "Kütüphane" etiketi iki yandan kesiliyordu.
+- Düzeltme 0.3.1 (4): alt çubuk etiketleri sığmazsa kesilmek yerine küçülüyor (Compose `TextAutoSize`, en az 8sp). CI bekleniyor.
+- Telefonda onay: bekleniyor (büyük yazı kontrolü tekrar)
