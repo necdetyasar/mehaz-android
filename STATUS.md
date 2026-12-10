@@ -3,8 +3,7 @@
 - Tarih: 10 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
 - Kod: Görev 0.1 — boş uygulama (`:app`) ve GitHub Actions
-- Sıradaki: **Görev 1.1** (kullanıcı başlatınca)
-- Ertelenen: Görev 0.2'nin anahtar kurulumu — kullanıcı kararıyla sona (K22). O zamana kadar debug APK kullanılır; her sürümde eski uygulama silinip yeniden kurulur, uygulama içi veri silinir.
+- Sıradaki: **Görev 0.2 — kullanıcı iki secret'ı ekleyecek, imzalı APK telefonda denenecek**, sonra Görev 1.1
 - Son onaylanan görev: 0.1 (10.12.2026, telefonda)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
@@ -30,4 +29,7 @@
 - Kullanıcı adımları: `docs/07_KALITE/DERLEME.md` > İmza > Kurulum.
 - Test: Actions 48638405215 (commit d5b8f2c) başarılı: derleme, birim test, lint, INTERNET kontrolü geçti. Release adımları secret henüz olmadığı için atlandı (beklenen); imzalı derleme ve `apksigner` doğrulaması anahtar eklenince ilk kez çalışacak.
 - Açık kalan: kullanıcı anahtarı oluşturunca parmak izi `imza/sertifika-sha256.txt` dosyasına yazılacak (CI o andan sonra başka anahtarı reddeder). "Run workflow" düğmesi yalnız main dalındaki iş dosyaları için görünür; bu yüzden değişikliklerin main'e alınması gerekiyor.
-- Telefonda onay: **ertelendi** (10.12.2026, kullanıcı kararı). Kod hazır; anahtar eklenince imzalı release APK üretilir. Kurulum adımları `docs/07_KALITE/DERLEME.md` > İmza > Kurulum. PR #2 (main'e alma) açık, birleştirilmedi.
+- Erteleme kararı aynı gün geri alındı (kullanıcı: "şimdi yapalım").
+- Anahtar bulut oturumunda oluşturuldu (GitHub, oturumun Secrets'a yazmasına izin vermiyor; bu yüzden anahtar oluşturma işi kullanılmadı). Anahtar dosyası, şifre ve base64 metni yalnız kullanıcıya iletildi; depoya girmedi. Parmak izi `imza/sertifika-sha256.txt` dosyasında.
+- Kullanıcıdan beklenen: `MEHAZ_KEYSTORE_PASSWORD` ve `MEHAZ_KEYSTORE_BASE64` secret'larını eklemek, anahtar dosyasını ve şifreyi iki ayrı yere yedeklemek.
+- Telefonda onay: bekleniyor
