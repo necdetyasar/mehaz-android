@@ -9,6 +9,17 @@ object MehazIcons {
     @DrawableRes val hifz = R.drawable.ic_mehaz_hifz
     @DrawableRes val library = R.drawable.ic_mehaz_library
     @DrawableRes val menu = R.drawable.ic_mehaz_menu
+    @DrawableRes val filter = R.drawable.ic_mehaz_filter
+    @DrawableRes val sort = R.drawable.ic_mehaz_sort
+    @DrawableRes val chevronRight = R.drawable.ic_mehaz_chevron_right
+    @DrawableRes val back = R.drawable.ic_mehaz_back
+    @DrawableRes val close = R.drawable.ic_mehaz_close
+    @DrawableRes val check = R.drawable.ic_mehaz_check
+    @DrawableRes val notebook = R.drawable.ic_mehaz_notebook
+    @DrawableRes val palette = R.drawable.ic_mehaz_palette
+    @DrawableRes val sliders = R.drawable.ic_mehaz_sliders
+    @DrawableRes val pulse = R.drawable.ic_mehaz_pulse
+    @DrawableRes val info = R.drawable.ic_mehaz_info
     @DrawableRes val markLight = R.drawable.mehaz_mark
     @DrawableRes val markDark = R.drawable.mehaz_mark_dark
 }

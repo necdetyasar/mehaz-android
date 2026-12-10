@@ -2,8 +2,8 @@
 
 - Tarih: 10 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
-- Kod: Görev 1.2 — `:app` + `:core:designsystem`; tema, sekmeler, cam alt çubuk ve panel, lisans ekranı
-- Sıradaki: **Görev 1.3** (Ara, Kütüphane, Menü ekranları, örnek veriyle)
+- Kod: Görev 1.3 — `:app` + `:core:designsystem`; tema, sekmeler, cam, kapak şablonu, Ara/Kütüphane/Menü ekranları (örnek veri)
+- Sıradaki: **Görev 1.3 görünüm onayı** (kullanıcı beğenmeden Aşama 2'ye geçilmez)
 - Son onaylanan görev: 1.2 (11.12.2026, telefonda)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
@@ -60,3 +60,13 @@
 - Denetçi (bağımsız ajan) bulguları ve yapılanlar: (1) aynı derleme hatası — düzeltildi; (2) panel kapanırken içerik boşalıp çöküyordu — son açılan lisans kapanış boyunca gösteriliyor; (3) sürükleme bırakılınca panel sıçrıyordu — kapanırken konum korunuyor, eşik aşılmazsa yumuşakça geri dönüyor; (4) hareket süreleri eşlik testinde eksikti — dördü de test ediliyor; (5) lisans ekranında Compose sürümü eksik/yanlış ve geçişli bileşenler yoktu — düzeltildi; (6) cam kapalıyken içerik yine ayrı katmana çiziliyordu — artık çizilmiyor, durum gecikmesiz; (8) karartıya erişilebilirlik etiketi, kullanılmayan import. Açık bırakılan (7): sistem "animasyonları kaldır" ayarı yalnız açılışta okunuyor; uygulama içi hareket tercihi yok (kart istemiyor).
 - Test: Actions 48653165486 (commit 40733b7) başarılı (bir önceki deneme Maven Central 429 hatasıyla bağımlılık indiremeden durmuştu): iki modülde derleme, birim testler (yeni: GlassPolicyTest, LicensesTest, cam ve hareket eşlik testleri), lint, INTERNET kontrolü, imzalı release + parmak izi geçti. app-release.apk SHA-256 `6f37ebe68cdd2c420f6bc94fb5b7751f9ab4c299da6bb1e72f9f85aed8dd3c97`. Telefonda henüz denenmedi.
 - Telefonda onay: **onaylandı** 11.12.2026
+
+### 11.12.2026 · Görev 1.3 · Ara, Kütüphane, Menü ekranları (örnek veriyle)
+- Kapak şablonu `MehazCover` (designsystem): 2:3, ilim dalı rengi (14 dal, taxonomy.json ile eşlik testi), çift ince altın çerçeve, sade eşkenar dörtgen süs, eser adı (en çok 4 satır, sığmazsa küçülür; Arapça başlık Amiri + sağdan sola), müellif, cilt, altta küçük Me'haz işareti; erişilebilirlik açıklaması tam ad. Çok küçük kapakta yazısız.
+- Ara: logo + "Me'haz" (34sp), altında yazı yok; 56dp hap arama alanı (klavyede "Ara"); hücreler **Lafız** (v1.0'da tek kip, seçili) · **Filtre** (seçili dal sayısıyla, cam panelde ilim dalı seçimi); Lafız altında *Tam ifade* · *Tüm kelimeler*. Sorgu gönderilince **Örnek sonuçlar** (etiketli, "sorgunuz kullanılmadı" notuyla): küçük kapak, eser, müellif, eşleşme sayısı, boyalı pasajlar, cilt/sayfa, "Diğer N eşleşme". Klavye açıkken alt çubuk gizlenir. Büyük yazıda hücreler alt alta.
+- Kütüphane (Örnek): başlık + ara/filtre/sırala (örnek veride gerçekten çalışır; Türkçe harf duyarsız arama, dal filtresi, eklenme/ad/müellif sırası — birim testli), "Kaldığın yerden devam et" kartı (cilt, sayfa, yüzde çubuğu), ilim dalı rafları (360dp'de 3, büyük yazıda 2 kapak; yatay kayar), "Tümünü gör" → dal ızgarası. Kapağa dokunma → eser ayrıntısı cam panelde ("Okuyucu sonraki sürümde").
+- Menü: Defterim · Görünüm · Yönetim · Sistem · Hakkında (simge, ad, alt yazı, ok). Görünüm (tema, cam) ve Hakkında (sürüm, lisanslar) gerçek; Defterim (Örnek notlar, sekmeler), Yönetim ve Sistem (Örnek) yalnız bilgi satırları — düğme yok, "Sonraki sürümde".
+- Geri tuşu tek yerden: panel > alt sayfa/sonuçlar > Ara.
+- Sürüm 0.5.0 (6).
+- Test: CI bekleniyor.
+- Telefonda onay: bekleniyor (görünüm onayı)

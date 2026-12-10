@@ -51,6 +51,19 @@ class MehazTokensParityTest {
     }
 
     @Test
+    fun coverValues() {
+        val start = json.indexOf("\"categoryCovers\"")
+        val block = json.substring(start, json.indexOf('}', start))
+        val expected = Regex("\"(cat-\\d+)\":\\s*\"#([0-9A-Fa-f]{6})\"").findAll(block)
+            .associate { it.groupValues[1] to it.groupValues[2].toLong(16) }
+        assertEquals(14, expected.size)
+        assertEquals(expected, MehazTokens.Cover.categoryColors)
+        fun hex(key: String) = Regex("\"$key\":\\s*\"#([0-9A-Fa-f]{6})\"").find(json)!!.groupValues[1].toLong(16)
+        assertEquals(hex("coverText"), MehazTokens.Cover.TEXT)
+        assertEquals(hex("coverBorder"), MehazTokens.Cover.BORDER)
+    }
+
+    @Test
     fun glassValues() {
         fun num(key: String) = Regex("\"$key\":\\s*([0-9.]+)").find(json)!!.groupValues[1].toFloat()
         assertEquals(num("blurRadiusDp"), MehazTokens.Glass.BLUR_RADIUS_DP.toFloat(), 0f)
