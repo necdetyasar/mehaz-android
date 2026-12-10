@@ -68,5 +68,5 @@
 - Menü: Defterim · Görünüm · Yönetim · Sistem · Hakkında (simge, ad, alt yazı, ok). Görünüm (tema, cam) ve Hakkında (sürüm, lisanslar) gerçek; Defterim (Örnek notlar, sekmeler), Yönetim ve Sistem (Örnek) yalnız bilgi satırları — düğme yok, "Sonraki sürümde".
 - Geri tuşu tek yerden: panel > alt sayfa/sonuçlar > Ara.
 - Sürüm 0.5.0 (6).
-- Test: CI bekleniyor.
+- Test: Actions 48656875851 (commit 56bf656) başarılı: derleme, birim testler (yeni: IlimDallariTest, OrnekVeriTest, KutuphaneListesiTest, kapak renk eşliği), lint, INTERNET ve imza kontrolleri geçti. app-release.apk SHA-256 `47151a3bf0159e9818d640bf36355c78ed40e768fd50c95c0e6fba1cf5efdf2d`. Telefonda henüz denenmedi.
 - Telefonda onay: bekleniyor (görünüm onayı)
