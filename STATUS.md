@@ -31,5 +31,6 @@
 - Açık kalan: kullanıcı anahtarı oluşturunca parmak izi `imza/sertifika-sha256.txt` dosyasına yazılacak (CI o andan sonra başka anahtarı reddeder). "Run workflow" düğmesi yalnız main dalındaki iş dosyaları için görünür; bu yüzden değişikliklerin main'e alınması gerekiyor.
 - Erteleme kararı aynı gün geri alındı (kullanıcı: "şimdi yapalım").
 - Anahtar bulut oturumunda oluşturuldu (GitHub, oturumun Secrets'a yazmasına izin vermiyor; bu yüzden anahtar oluşturma işi kullanılmadı). Anahtar dosyası, şifre ve base64 metni yalnız kullanıcıya iletildi; depoya girmedi. Parmak izi `imza/sertifika-sha256.txt` dosyasında.
-- Kullanıcıdan beklenen: `MEHAZ_KEYSTORE_PASSWORD` ve `MEHAZ_KEYSTORE_BASE64` secret'larını eklemek, anahtar dosyasını ve şifreyi iki ayrı yere yedeklemek.
+- Kullanıcı iki secret'ı ekledi ve yedekledi (10.12.2026). Oturumdaki anahtar, şifre ve base64 kopyaları silindi.
+- İmzalı derleme: CI bekleniyor.
 - Telefonda onay: bekleniyor
