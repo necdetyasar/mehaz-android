@@ -3,8 +3,8 @@
 - Tarih: 10 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
 - Kod: Görev 0.1 — boş uygulama (`:app`) ve GitHub Actions
-- Sıradaki: **Görev 0.2 — kullanıcı iki secret'ı ekleyecek, imzalı APK telefonda denenecek**, sonra Görev 1.1
-- Son onaylanan görev: 0.1 (10.12.2026, telefonda)
+- Sıradaki: **Görev 1.1** (APK'sı 0.2.0 silinmeden üzerine kurulmalı: imzanın asıl denemesi)
+- Son onaylanan görev: 0.2 (10.12.2026, telefonda)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
 ## Kullanıcıdan beklenenler (ilgili görev gelince)
@@ -32,5 +32,5 @@
 - Erteleme kararı aynı gün geri alındı (kullanıcı: "şimdi yapalım").
 - Anahtar bulut oturumunda oluşturuldu (GitHub, oturumun Secrets'a yazmasına izin vermiyor; bu yüzden anahtar oluşturma işi kullanılmadı). Anahtar dosyası, şifre ve base64 metni yalnız kullanıcıya iletildi; depoya girmedi. Parmak izi `imza/sertifika-sha256.txt` dosyasında.
 - Kullanıcı iki secret'ı ekledi ve yedekledi (10.12.2026). Oturumdaki anahtar, şifre ve base64 kopyaları silindi.
-- İmzalı derleme: Actions 48642539749 (commit 640cdcd) başarılı. Release APK imzalı; `apksigner` doğrulaması ve parmak izi karşılaştırması (`imza/sertifika-sha256.txt`) geçti, INTERNET izni yok. app-release.apk SHA-256: `8245ea88f1c70465e85482efbbb9482a3739d635107d2a2c5589907d3541761b`. Telefonda henüz kurulmadı.
-- Telefonda onay: bekleniyor
+- İmzalı derleme: Actions 48642539749 (commit 640cdcd) başarılı. Release APK imzalı; `apksigner` doğrulaması ve parmak izi karşılaştırması (`imza/sertifika-sha256.txt`) geçti, INTERNET izni yok. app-release.apk SHA-256: `8245ea88f1c70465e85482efbbb9482a3739d635107d2a2c5589907d3541761b`. Telefonda kuruldu.
+- Telefonda onay: **onaylandı** 10.12.2026 (imzalı 0.2.0 kuruldu ve açıldı). Üzerine kurulum denemesi Görev 1.1'in APK'sıyla yapılacak.
