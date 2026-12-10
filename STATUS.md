@@ -42,6 +42,6 @@
 - Alt çubuk `MehazFloatingDock`: yüzen hap, 68dp, kenarlardan 12dp, 4 veya 5 eşit hücre, seçili hücrede yaylı kayan opak kapsül. Şimdilik opak; cam Görev 1.2. Sekmeler: Ara · Araştır · Kütüphane · Menü (Hıfz tanımlı, gizli). Her sekmenin durumu ayrı saklanır; Ara dışında geri → Ara.
 - Sekme içerikleri bilinçli olarak boş: Ara'da logo + "Me'haz"; Araştır "Sonraki sürümde"; Kütüphane "Henüz kitap yok."; Menü'de yalnız Görünüm (tema seçimi) ve sürüm. Ekranların asıl içeriği Görev 1.3.
 - Sürüm 0.3.0 (3).
-- Test: CI bekleniyor.
+- Test: Actions 48645400826 (commit 15963f1) başarılı: iki modülde derleme, birim testler (`:app` AppInfoTest + MainDestinationTest; `:core:designsystem` MehazTokensParityTest + AppThemeTest), iki modülde lint, INTERNET kontrolü, imzalı release + parmak izi doğrulaması geçti. app-release.apk SHA-256 `129c5c5bd50e3064ae6c80f0b1a040822c0035514e3e1d0ee43b02fee7b1ee8d`. Telefonda henüz denenmedi.
 - Açık kalan: Hıfz simgesi tasarım onayı (Görev 5.6'ya kadar görünmez). Yazı tipleri APK'yı ~5 MB büyüttü.
 - Telefonda onay: bekleniyor
