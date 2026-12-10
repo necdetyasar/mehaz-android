@@ -2,9 +2,9 @@
 
 - Tarih: 10 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
-- Kod: henüz yok
-- Sıradaki: **Görev 0.1**
-- Son onaylanan görev: —
+- Kod: Görev 0.1 — boş uygulama (`:app`) ve GitHub Actions
+- Sıradaki: **Görev 1.2** (Cam alt çubuk ve paneller · Zor)
+- Son onaylanan görev: 1.1 (11.12.2026, telefonda)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
 ## Kullanıcıdan beklenenler (ilgili görev gelince)
@@ -15,3 +15,36 @@
 
 ## Görev günlüğü
 (Her görev sonunda: tarih · görev · yapılan · test sonucu · açık kalan · telefonda onay durumu)
+
+### 10.12.2026 · Görev 0.1 · Boş uygulama ve otomatik APK
+- Yapılan: Gradle 8.14.3 wrapper, Kotlin DSL ve version catalog; AGP 8.13.0, Kotlin 2.2.21, Compose BOM 2025.09.00 (sürümler sabit, lisanslar `docs/09_KAYNAKLAR.md`). Yalnız `:app`; `tr.mehaz.app`, minSdk 35, compile/target 36, ABI arm64-v8a + x86_64. Ekranda "Me'haz" ve "Sürüm 0.1.0 (1)". `allowBackup="false"`, bulut yedeği/aktarım kapalı. INTERNET izni manifestte `tools:node="remove"` ile engelli.
+- CI (`.github/workflows/android.yml`): her gönderimde derleme, birim test, lint; APK'da ve birleştirilmiş manifestte INTERNET izni varsa başarısız; debug APK + SHA-256 `mehaz-debug-apk` adıyla indirilebilir.
+- Bu ortamda derleme: **çalışmıyor.** Bulut oturumunda Android SDK yok, `dl.google.com` ve `maven.google.com` ağ kuralıyla kapalı (AGP indirilemedi: `could not resolve plugin artifact 'com.android.application...'`). Derleme ve APK'nın tek kaynağı GitHub Actions.
+- Test: GitHub Actions çalışması 48635928843 başarılı (commit e517749): `assembleDebug`, `testDebugUnitTest` (AppInfoTest, 2 test), `lintDebug` (hata yok) ve INTERNET kontrolü (APK izinlerinde yok) geçti. APK SHA-256: `72041e76ce071f880f30a53dcb25fd16991646cd7fbfaeb2cce4d5f16b2dc66b`. Telefonda henüz denenmedi. Not: `actions/setup-java@v4` için "eski sürüm" uyarısı var, işi etkilemiyor.
+- Açık kalan: uygulama simgesi ve tema Görev 1.1'de (şimdilik varsayılan simge). İmza Görev 0.2'de; debug APK'nın imzası her derlemede değişebilir, bu yüzden 0.2'ye kadar güncelleme yerine kaldırıp yeniden kurmak gerekebilir.
+- Telefonda onay: **onaylandı** 10.12.2026 (Xiaomi 14; "Me'haz" ve "Sürüm 0.1.0 (1)" göründü)
+
+### 10.12.2026 · Görev 0.2 · Sabit imza
+- Yapılan: `app/build.gradle.kts` release imzasını ortam değişkenlerinden alır (anahtar depoda yok). CI, `MEHAZ_KEYSTORE_BASE64` ve `MEHAZ_KEYSTORE_PASSWORD` secret'ları varsa imzalı release APK üretir, `apksigner` ile doğrular, INTERNET iznini kontrol eder, SHA-256 ve sertifika parmak izini özete yazar (`mehaz-release-apk`). Secret yoksa uyarı verir, debug yine üretilir. Elle çalışan "İmza anahtarı oluştur (tek sefer)" işi eklendi; anahtar varsa çalışmaz. Sürüm 0.2.0 (2).
+- Kullanıcı adımları: `docs/07_KALITE/DERLEME.md` > İmza > Kurulum.
+- Test: Actions 48638405215 (commit d5b8f2c) başarılı: derleme, birim test, lint, INTERNET kontrolü geçti. Release adımları secret henüz olmadığı için atlandı (beklenen); imzalı derleme ve `apksigner` doğrulaması anahtar eklenince ilk kez çalışacak.
+- Açık kalan: kullanıcı anahtarı oluşturunca parmak izi `imza/sertifika-sha256.txt` dosyasına yazılacak (CI o andan sonra başka anahtarı reddeder). "Run workflow" düğmesi yalnız main dalındaki iş dosyaları için görünür; bu yüzden değişikliklerin main'e alınması gerekiyor.
+- Erteleme kararı aynı gün geri alındı (kullanıcı: "şimdi yapalım").
+- Anahtar bulut oturumunda oluşturuldu (GitHub, oturumun Secrets'a yazmasına izin vermiyor; bu yüzden anahtar oluşturma işi kullanılmadı). Anahtar dosyası, şifre ve base64 metni yalnız kullanıcıya iletildi; depoya girmedi. Parmak izi `imza/sertifika-sha256.txt` dosyasında.
+- Kullanıcı iki secret'ı ekledi ve yedekledi (10.12.2026). Oturumdaki anahtar, şifre ve base64 kopyaları silindi.
+- İmzalı derleme: Actions 48642539749 (commit 640cdcd) başarılı. Release APK imzalı; `apksigner` doğrulaması ve parmak izi karşılaştırması (`imza/sertifika-sha256.txt`) geçti, INTERNET izni yok. app-release.apk SHA-256: `8245ea88f1c70465e85482efbbb9482a3739d635107d2a2c5589907d3541761b`. Telefonda kuruldu.
+- Telefonda onay: **onaylandı** 10.12.2026 (imzalı 0.2.0 kuruldu ve açıldı). Üzerine kurulum denemesi Görev 1.1'in APK'sıyla yapılacak.
+
+### 10.12.2026 · Görev 1.1 · Tema, yazı tipi, simge, sekmeler
+- Yapılan: `:core:designsystem` modülü (Android kütüphanesi). Tokenlar `MehazTokens` (DESIGN_TOKENS.json ile eşliği birim testte), Material renk şemasına eşleme, ek renkler (`LocalMehazColors`). Temalar: Sistem · Açık · Koyu · Sepya; dinamik renk yok; seçim cihazda saklanır (SharedPreferences, ayar veritabanı gelince taşınacak). Sistem çubuğu simgeleri seçili temaya uyar.
+- Yazı tipleri resmî tam dosyalar: Google Sans Flex (değişken), Amiri Regular/Bold, Amiri Quran; google/fonts deposundan (commit 021c06b). OFL metinleri ve Google Sans Flex marka notu APK'da `assets/lisanslar/`. Referanstaki alt küme dosyaları kullanılmadı.
+- Simgeler: brand/ çizgisel simgeler; Hıfz simgesi (rahle üzerinde açık mushaf) yeni çizildi, **öneri**dir. Uygulama simgesi logodan uyarlanabilir simge (orman yeşili zemin, krem + altın logo, tek renkli tema simgesi dahil).
+- Alt çubuk `MehazFloatingDock`: yüzen hap, 68dp, kenarlardan 12dp, 4 veya 5 eşit hücre, seçili hücrede yaylı kayan opak kapsül. Şimdilik opak; cam Görev 1.2. Sekmeler: Ara · Araştır · Kütüphane · Menü (Hıfz tanımlı, gizli). Her sekmenin durumu ayrı saklanır; Ara dışında geri → Ara.
+- Sekme içerikleri bilinçli olarak boş: Ara'da logo + "Me'haz"; Araştır "Sonraki sürümde"; Kütüphane "Henüz kitap yok."; Menü'de yalnız Görünüm (tema seçimi) ve sürüm. Ekranların asıl içeriği Görev 1.3.
+- Sürüm 0.3.0 (3).
+- Test: Actions 48645400826 (commit 15963f1) başarılı: iki modülde derleme, birim testler (`:app` AppInfoTest + MainDestinationTest; `:core:designsystem` MehazTokensParityTest + AppThemeTest), iki modülde lint, INTERNET kontrolü, imzalı release + parmak izi doğrulaması geçti. app-release.apk SHA-256 `129c5c5bd50e3064ae6c80f0b1a040822c0035514e3e1d0ee43b02fee7b1ee8d`. Telefonda henüz denenmedi.
+- Açık kalan: Hıfz simgesi tasarım onayı (Görev 5.6'ya kadar görünmez). Yazı tipleri APK'yı ~5 MB büyüttü.
+- Telefonda deneme (11.12.2026, Xiaomi 14): 0.3.0 kaldırılmadan 0.2.0'ın üzerine kuruldu, tema seçimi korundu → **sabit imza ile güncelleme çalışıyor**. Sekmeler ve temalar görüldü; tema kapat-aç sonrası hatırlanıyor. **Sorun:** büyük sistem yazısında alt çubukta "Kütüphane" etiketi iki yandan kesiliyordu.
+- Düzeltme 0.3.1 (4): alt çubuk etiketleri sığmazsa kesilmek yerine küçülüyor (Compose `TextAutoSize`, en az 8sp). Actions 48648061925 (2. deneme, commit 9aefc65) başarılı: derleme, testler, lint, INTERNET ve imza kontrolleri geçti.
+- 10.12.2026: GitHub Actions'ın ücretsiz aylık hakkı (çoğunu başka depo kullanmış) bittiği için ilk deneme başlamadı; kullanıcı depoyu **herkese açık** yaptı (açık depoda Actions ücretsiz). Gizli bilgi taraması yapıldı, depoda anahtar/şifre yok; commit'lerde kullanıcının e-postası görünür.
+- Telefonda onay: **onaylandı** 11.12.2026 (0.3.1 üzerine kuruldu; büyük yazı dahil)

@@ -1,0 +1,145 @@
+name: Android
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # Gradle önbelleği ve gradle-wrapper.jar doğrulaması
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Derle, birim testler, lint
+        run: ./gradlew --no-daemon assembleDebug testDebugUnitTest lintDebug
+
+      - name: INTERNET izni kontrolü
+        run: |
+          set -euo pipefail
+          BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
+          AAPT2="$ANDROID_HOME/build-tools/$BT/aapt2"
+          APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
+          echo "APK: $APK"
+          "$AAPT2" dump permissions "$APK" | tee permissions.txt
+          if grep -q "android.permission.INTERNET" permissions.txt; then
+            echo "::error::APK INTERNET izni içeriyor. Me'haz ağa çıkmamalı."
+            exit 1
+          fi
+          # Birleştirilmiş manifest(ler) de kontrol edilir
+          MERGED=$(find app/build/intermediates -path '*merged_manifest*' -name AndroidManifest.xml)
+          test -n "$MERGED"
+          if grep -l "android.permission.INTERNET" $MERGED; then
+            echo "::error::Birleştirilmiş manifestte INTERNET izni var."
+            exit 1
+          fi
+          echo "INTERNET izni yok."
+
+      - name: APK özeti (SHA-256)
+        run: |
+          cd app/build/outputs/apk/debug
+          sha256sum *.apk | tee SHA256SUMS.txt
+          echo "### Debug APK" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          cat SHA256SUMS.txt >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Debug APK'yı yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: mehaz-debug-apk
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            app/build/outputs/apk/debug/SHA256SUMS.txt
+          retention-days: 30
+
+      # ---- Release: sabit anahtarla imzalı (Görev 0.2) ----
+      - name: İmza anahtarı var mı?
+        id: imza
+        env:
+          KS_B64: ${{ secrets.MEHAZ_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.MEHAZ_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ]; then
+            echo "var=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "var=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::İmza anahtarı GitHub Secrets'ta yok; imzalı release APK üretilmedi (bkz. docs/07_KALITE/DERLEME.md, İmza)."
+          fi
+
+      - name: Release APK (imzalı)
+        if: steps.imza.outputs.var == 'true'
+        env:
+          KS_B64: ${{ secrets.MEHAZ_KEYSTORE_BASE64 }}
+          MEHAZ_KEYSTORE_PASSWORD: ${{ secrets.MEHAZ_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          export MEHAZ_KEYSTORE_FILE="$RUNNER_TEMP/mehaz-imza.p12"
+          printf '%s' "$KS_B64" | tr -d '[:space:]' | base64 -d > "$MEHAZ_KEYSTORE_FILE"
+          ./gradlew --no-daemon assembleRelease
+          rm -f "$MEHAZ_KEYSTORE_FILE"
+
+      - name: Release imzasını doğrula
+        if: steps.imza.outputs.var == 'true'
+        run: |
+          set -euo pipefail
+          BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
+          APK=app/build/outputs/apk/release/app-release.apk
+          "$ANDROID_HOME/build-tools/$BT/apksigner" verify --print-certs "$APK" | tee certs.txt
+          FP=$(grep -m1 'certificate SHA-256 digest' certs.txt | awk '{print $NF}')
+          test -n "$FP"
+          # Anahtar sabit: kayıtlı parmak izi varsa farklı anahtar kabul edilmez.
+          if [ -f imza/sertifika-sha256.txt ]; then
+            BEKLENEN=$(tr -d '[:space:]' < imza/sertifika-sha256.txt)
+            if [ "$FP" != "$BEKLENEN" ]; then
+              echo "::error::Release APK farklı bir anahtarla imzalanmış ($FP). Beklenen: $BEKLENEN"
+              exit 1
+            fi
+          fi
+          "$ANDROID_HOME/build-tools/$BT/aapt2" dump permissions "$APK" | tee rel-perms.txt
+          if grep -q "android.permission.INTERNET" rel-perms.txt; then
+            echo "::error::Release APK INTERNET izni içeriyor."
+            exit 1
+          fi
+          cd app/build/outputs/apk/release
+          sha256sum app-release.apk | tee SHA256SUMS.txt
+          {
+            echo "### Release APK (imzalı)"
+            echo '```'
+            cat SHA256SUMS.txt
+            echo "Sertifika SHA-256: $FP"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Release APK'yı yükle
+        if: steps.imza.outputs.var == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: mehaz-release-apk
+          path: |
+            app/build/outputs/apk/release/app-release.apk
+            app/build/outputs/apk/release/SHA256SUMS.txt
+          retention-days: 30
+
+      - name: Raporları yükle (test ve lint)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: raporlar
+          path: |
+            app/build/reports/
+            app/build/test-results/
+          retention-days: 14
+          if-no-files-found: ignore

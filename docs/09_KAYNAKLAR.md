@@ -28,6 +28,23 @@ Aralık 2026 araştırmasıdır; sürüm ve commit'ler kullanıldıkları görev
 | Google Sans Flex, Amiri, Amiri Quran | Yazı tipleri | OFL |
 | OpenAmika (github.com/zeekk0/OpenAmika) | Nida hafızası mimarisi (Kotlin uyarlaması) | Kod MIT; avatar/ses varlıkları ayrı ve kısıtlı — alınmaz |
 
+## Sabitlenmiş derleme bağımlılıkları
+Sürümler `gradle/libs.versions.toml` ve `gradle/wrapper/gradle-wrapper.properties` içinde sabittir.
+
+| Bileşen | Sürüm | Görev | Lisans |
+|---|---|---|---|
+| Gradle (wrapper) | 8.14.3 | 0.1 | Apache-2.0 |
+| Android Gradle Plugin | 8.13.0 | 0.1 | Apache-2.0 |
+| Kotlin (+ Compose derleyici eklentisi) | 2.2.21 | 0.1 | Apache-2.0 |
+| Jetpack Compose BOM (ui, material3, ui-tooling) | 2025.09.00 | 0.1 | Apache-2.0 |
+| AndroidX Activity Compose | 1.10.1 | 0.1 | Apache-2.0 |
+| JUnit (yalnız test) | 4.13.2 | 0.1 | EPL-1.0 |
+| Google Sans Flex (değişken, tam dosya) | google/fonts @ 021c06b · SHA-256 a9ac7707… | 1.1 | OFL-1.1 (+ Google marka notu, `assets/lisanslar/google-sans-flex-TRADEMARKS.md`) |
+| Amiri Regular, Bold | google/fonts @ 021c06b (aliftype/amiri 04d40ee) | 1.1 | OFL-1.1 |
+| Amiri Quran | google/fonts @ 021c06b (aliftype/amiri 480bb74) | 1.1 | OFL-1.1 |
+
+Yazı tipi lisans metinleri `core/designsystem/src/main/assets/lisanslar/` içinde APK'ya girer; Hakkında ekranında gösterilecek.
+
 ## İncelenecek örnek projeler (kod kopyalanmaz, fikir ve yapı)
 | Proje | Neden |
 |---|---|

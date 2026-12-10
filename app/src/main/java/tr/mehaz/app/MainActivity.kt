@@ -1,0 +1,51 @@
+package tr.mehaz.app
+
+import android.graphics.Color
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import tr.mehaz.app.core.designsystem.MehazTheme
+import tr.mehaz.app.core.designsystem.resolve
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        val preferences = ThemePreferences(applicationContext)
+        val versionText = AppInfo.versionText(BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
+
+        setContent {
+            var theme by remember { mutableStateOf(preferences.load()) }
+            val resolved = theme.resolve(systemDark = isSystemInDarkTheme())
+
+            // Sistem çubuğu simgeleri seçili temaya uysun (ör. sistem koyu, uygulama sepya).
+            LaunchedEffect(resolved.isDark) {
+                val style = if (resolved.isDark) {
+                    SystemBarStyle.dark(Color.TRANSPARENT)
+                } else {
+                    SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                }
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+            }
+
+            MehazTheme(resolved) {
+                MehazApp(
+                    theme = theme,
+                    onThemeChange = {
+                        theme = it
+                        preferences.save(it)
+                    },
+                    versionText = versionText,
+                )
+            }
+        }
+    }
+}

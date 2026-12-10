@@ -24,7 +24,7 @@ Yeni karar eklenirken: kimlik, karar, gerekçe, tarih, durum. Görev sırasında
 | K19 | llama.cpp resmî Android bağlamasından uyarlama | Sıfırdan JNI yazmaktan daha az risk | onaylı |
 | K20 | Cam: Haze; opak yedek aynı yerleşim | Gerçek arka plan bulanıklığı | onaylı (sürüm Görev 1.2'de) |
 | K21 | Geliştirme: telefondan Claude Code; APK GitHub Actions'tan | Kullanıcının çalışma biçimi | onaylı |
-| K22 | Tek sabit imza anahtarı, ilk günden | Güncellemelerin üzerine kurulması | onaylı |
+| K22 | Tek sabit imza anahtarı, ilk günden (10.12.2026'da oluşturuldu; parmak izi `imza/sertifika-sha256.txt`) | Güncellemelerin üzerine kurulması | onaylı |
 | K23 | Sürekli mikrofon dinleme yok; bas-konuş | Pil, Android kısıtları, mahremiyet | onaylı |
 
 ## Görevlerde verilecek kararlar
