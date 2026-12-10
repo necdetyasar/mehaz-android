@@ -58,5 +58,5 @@
 - Sürüm 0.4.0 (5).
 - İlk CI (f173127) derleme hatası verdi: `AnimatedContent.transitionSpec` içinde @Composable çağrı; düzeltildi (2d5e2c1).
 - Denetçi (bağımsız ajan) bulguları ve yapılanlar: (1) aynı derleme hatası — düzeltildi; (2) panel kapanırken içerik boşalıp çöküyordu — son açılan lisans kapanış boyunca gösteriliyor; (3) sürükleme bırakılınca panel sıçrıyordu — kapanırken konum korunuyor, eşik aşılmazsa yumuşakça geri dönüyor; (4) hareket süreleri eşlik testinde eksikti — dördü de test ediliyor; (5) lisans ekranında Compose sürümü eksik/yanlış ve geçişli bileşenler yoktu — düzeltildi; (6) cam kapalıyken içerik yine ayrı katmana çiziliyordu — artık çizilmiyor, durum gecikmesiz; (8) karartıya erişilebilirlik etiketi, kullanılmayan import. Açık bırakılan (7): sistem "animasyonları kaldır" ayarı yalnız açılışta okunuyor; uygulama içi hareket tercihi yok (kart istemiyor).
-- Test: CI bekleniyor.
+- Test: Actions 48653165486 (commit 40733b7) başarılı (bir önceki deneme Maven Central 429 hatasıyla bağımlılık indiremeden durmuştu): iki modülde derleme, birim testler (yeni: GlassPolicyTest, LicensesTest, cam ve hareket eşlik testleri), lint, INTERNET kontrolü, imzalı release + parmak izi geçti. app-release.apk SHA-256 `6f37ebe68cdd2c420f6bc94fb5b7751f9ab4c299da6bb1e72f9f85aed8dd3c97`. Telefonda henüz denenmedi.
 - Telefonda onay: bekleniyor
