@@ -2,8 +2,8 @@
 
 - Tarih: 10 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
-- Kod: henüz yok
-- Sıradaki: **Görev 0.1**
+- Kod: Görev 0.1 — boş uygulama (`:app`) ve GitHub Actions
+- Sıradaki: **Görev 0.1 telefonda onayı**, sonra Görev 0.2
 - Son onaylanan görev: —
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
@@ -15,3 +15,11 @@
 
 ## Görev günlüğü
 (Her görev sonunda: tarih · görev · yapılan · test sonucu · açık kalan · telefonda onay durumu)
+
+### 10.12.2026 · Görev 0.1 · Boş uygulama ve otomatik APK
+- Yapılan: Gradle 8.14.3 wrapper, Kotlin DSL ve version catalog; AGP 8.13.0, Kotlin 2.2.21, Compose BOM 2025.09.00 (sürümler sabit, lisanslar `docs/09_KAYNAKLAR.md`). Yalnız `:app`; `tr.mehaz.app`, minSdk 35, compile/target 36, ABI arm64-v8a + x86_64. Ekranda "Me'haz" ve "Sürüm 0.1.0 (1)". `allowBackup="false"`, bulut yedeği/aktarım kapalı. INTERNET izni manifestte `tools:node="remove"` ile engelli.
+- CI (`.github/workflows/android.yml`): her gönderimde derleme, birim test, lint; APK'da ve birleştirilmiş manifestte INTERNET izni varsa başarısız; debug APK + SHA-256 `mehaz-debug-apk` adıyla indirilebilir.
+- Bu ortamda derleme: **çalışmıyor.** Bulut oturumunda Android SDK yok, `dl.google.com` ve `maven.google.com` ağ kuralıyla kapalı (AGP indirilemedi: `could not resolve plugin artifact 'com.android.application...'`). Derleme ve APK'nın tek kaynağı GitHub Actions.
+- Test: CI_SONUCU
+- Açık kalan: uygulama simgesi ve tema Görev 1.1'de (şimdilik varsayılan simge). İmza Görev 0.2'de; debug APK'nın imzası her derlemede değişebilir, bu yüzden 0.2'ye kadar güncelleme yerine kaldırıp yeniden kurmak gerekebilir.
+- Telefonda onay: bekleniyor
