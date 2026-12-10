@@ -32,5 +32,5 @@
 - Erteleme kararı aynı gün geri alındı (kullanıcı: "şimdi yapalım").
 - Anahtar bulut oturumunda oluşturuldu (GitHub, oturumun Secrets'a yazmasına izin vermiyor; bu yüzden anahtar oluşturma işi kullanılmadı). Anahtar dosyası, şifre ve base64 metni yalnız kullanıcıya iletildi; depoya girmedi. Parmak izi `imza/sertifika-sha256.txt` dosyasında.
 - Kullanıcı iki secret'ı ekledi ve yedekledi (10.12.2026). Oturumdaki anahtar, şifre ve base64 kopyaları silindi.
-- İmzalı derleme: CI bekleniyor.
+- İmzalı derleme: Actions 48642539749 (commit 640cdcd) başarılı. Release APK imzalı; `apksigner` doğrulaması ve parmak izi karşılaştırması (`imza/sertifika-sha256.txt`) geçti, INTERNET izni yok. app-release.apk SHA-256: `8245ea88f1c70465e85482efbbb9482a3739d635107d2a2c5589907d3541761b`. Telefonda henüz kurulmadı.
 - Telefonda onay: bekleniyor
