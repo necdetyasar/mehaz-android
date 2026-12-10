@@ -25,6 +25,7 @@ Yeni karar eklenirken: kimlik, karar, gerekçe, tarih, durum. Görev sırasında
 | K20 | Cam: Haze; opak yedek aynı yerleşim | Gerçek arka plan bulanıklığı | onaylı (sürüm Görev 1.2'de) |
 | K21 | Geliştirme: telefondan Claude Code; APK GitHub Actions'tan | Kullanıcının çalışma biçimi | onaylı |
 | K22 | Tek sabit imza anahtarı, ilk günden (10.12.2026'da oluşturuldu; parmak izi `imza/sertifika-sha256.txt`) | Güncellemelerin üzerine kurulması | onaylı |
+| K22a | Cam için Haze **1.7.1** (2.x değil) | 2.2.0 Kotlin 2.4 + Compose 1.12 istiyor; 1.7.1 mevcut Kotlin 2.2.21 ile uyumlu kararlı sürüm. Yükseltme, Kotlin/Compose yükseltmesiyle birlikte ayrı görevde | onaylı (11.12.2026, Görev 1.2) |
 | K23 | Sürekli mikrofon dinleme yok; bas-konuş | Pil, Android kısıtları, mahremiyet | onaylı |
 
 ## Görevlerde verilecek kararlar

@@ -2,9 +2,9 @@
 
 - Tarih: 10 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
-- Kod: Görev 0.1 — boş uygulama (`:app`) ve GitHub Actions
-- Sıradaki: **Görev 1.2** (Cam alt çubuk ve paneller · Zor)
-- Son onaylanan görev: 1.1 (11.12.2026, telefonda)
+- Kod: Görev 1.2 — `:app` + `:core:designsystem`; tema, sekmeler, cam alt çubuk ve panel, lisans ekranı
+- Sıradaki: **Görev 1.3** (Ara, Kütüphane, Menü ekranları, örnek veriyle)
+- Son onaylanan görev: 1.2 (11.12.2026, telefonda)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
 ## Kullanıcıdan beklenenler (ilgili görev gelince)
@@ -48,3 +48,15 @@
 - Düzeltme 0.3.1 (4): alt çubuk etiketleri sığmazsa kesilmek yerine küçülüyor (Compose `TextAutoSize`, en az 8sp). Actions 48648061925 (2. deneme, commit 9aefc65) başarılı: derleme, testler, lint, INTERNET ve imza kontrolleri geçti.
 - 10.12.2026: GitHub Actions'ın ücretsiz aylık hakkı (çoğunu başka depo kullanmış) bittiği için ilk deneme başlamadı; kullanıcı depoyu **herkese açık** yaptı (açık depoda Actions ücretsiz). Gizli bilgi taraması yapıldı, depoda anahtar/şifre yok; commit'lerde kullanıcının e-postası görünür.
 - Telefonda onay: **onaylandı** 11.12.2026 (0.3.1 üzerine kuruldu; büyük yazı dahil)
+
+### 11.12.2026 · Görev 1.2 · Cam alt çubuk ve paneller (Zor)
+- Önce: PR #2 (Görev 0.1–1.1) main'e birleştirildi (kullanıcı birleştirme onayını Claude'a bıraktı).
+- Yapılan: Haze 1.7.1 ile gerçek arka plan bulanıklığı (K22a). `MehazGlassSurface`: 22dp bulanıklık, tema örtüsü (açık 0.60 / koyu 0.72 / sepya 0.71), 1dp kenar, 6dp gölge; cam kapalıysa aynı ölçülerde opak. Alt çubuk bunu kullanır; seçili kapsül opak, 200ms kayar. `MehazGlassPanel`: alttan cam panel (28dp köşe, en çok %85 yükseklik), tutamaçtan sürükleyerek / karartıya dokunarak / geri ile kapanır.
+- Cam ne zaman kapalı: kullanıcı Menü > Görünüm > "Cam görünümü"nü kapatınca (kalıcı), pil tasarrufu açıkken, ısı durumu MODERATE ve üstündeyken (açıklama ayarın altında yazar). Yerel model ve takılma ölçümüne bağlı kapanma ilgili görevlerde.
+- Hareket: sekme geçişinde 180ms solma; panel 280ms; sistemde animasyonlar kapalıysa geçişler anında.
+- Paneli gerçek bir işte kullanmak için Menü'ye **Hakkında > Lisanslar** eklendi (CLAUDE.md "uygulama içi lisans ekranı" kuralı): her bileşen ve tam lisans metni cam panelde açılır. Bu, Menü'yü alt çubuğun altından kaydırılabilecek kadar uzatır.
+- Sürüm 0.4.0 (5).
+- İlk CI (f173127) derleme hatası verdi: `AnimatedContent.transitionSpec` içinde @Composable çağrı; düzeltildi (2d5e2c1).
+- Denetçi (bağımsız ajan) bulguları ve yapılanlar: (1) aynı derleme hatası — düzeltildi; (2) panel kapanırken içerik boşalıp çöküyordu — son açılan lisans kapanış boyunca gösteriliyor; (3) sürükleme bırakılınca panel sıçrıyordu — kapanırken konum korunuyor, eşik aşılmazsa yumuşakça geri dönüyor; (4) hareket süreleri eşlik testinde eksikti — dördü de test ediliyor; (5) lisans ekranında Compose sürümü eksik/yanlış ve geçişli bileşenler yoktu — düzeltildi; (6) cam kapalıyken içerik yine ayrı katmana çiziliyordu — artık çizilmiyor, durum gecikmesiz; (8) karartıya erişilebilirlik etiketi, kullanılmayan import. Açık bırakılan (7): sistem "animasyonları kaldır" ayarı yalnız açılışta okunuyor; uygulama içi hareket tercihi yok (kart istemiyor).
+- Test: Actions 48653165486 (commit 40733b7) başarılı (bir önceki deneme Maven Central 429 hatasıyla bağımlılık indiremeden durmuştu): iki modülde derleme, birim testler (yeni: GlassPolicyTest, LicensesTest, cam ve hareket eşlik testleri), lint, INTERNET kontrolü, imzalı release + parmak izi geçti. app-release.apk SHA-256 `6f37ebe68cdd2c420f6bc94fb5b7751f9ab4c299da6bb1e72f9f85aed8dd3c97`. Telefonda henüz denenmedi.
+- Telefonda onay: **onaylandı** 11.12.2026

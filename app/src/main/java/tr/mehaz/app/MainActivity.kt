@@ -19,11 +19,12 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val preferences = ThemePreferences(applicationContext)
+        val preferences = AppearancePreferences(applicationContext)
         val versionText = AppInfo.versionText(BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
 
         setContent {
-            var theme by remember { mutableStateOf(preferences.load()) }
+            var theme by remember { mutableStateOf(preferences.loadTheme()) }
+            var glassEnabled by remember { mutableStateOf(preferences.loadGlass()) }
             val resolved = theme.resolve(systemDark = isSystemInDarkTheme())
 
             // Sistem çubuğu simgeleri seçili temaya uysun (ör. sistem koyu, uygulama sepya).
@@ -41,7 +42,12 @@ class MainActivity : ComponentActivity() {
                     theme = theme,
                     onThemeChange = {
                         theme = it
-                        preferences.save(it)
+                        preferences.saveTheme(it)
+                    },
+                    glassUserEnabled = glassEnabled,
+                    onGlassUserEnabledChange = {
+                        glassEnabled = it
+                        preferences.saveGlass(it)
                     },
                     versionText = versionText,
                 )

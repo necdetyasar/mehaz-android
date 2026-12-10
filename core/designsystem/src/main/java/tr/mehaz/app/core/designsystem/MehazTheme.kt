@@ -20,10 +20,10 @@ enum class AppTheme(val storageKey: String) {
 }
 
 /** Sistem teması çözülmüş hâli. */
-enum class ResolvedTheme(val tokens: ThemeTokens, val isDark: Boolean) {
-    LIGHT(MehazTokens.light, false),
-    DARK(MehazTokens.dark, true),
-    SEPIA(MehazTokens.sepia, false),
+enum class ResolvedTheme(val tokens: ThemeTokens, val isDark: Boolean, val glassTintAlpha: Float) {
+    LIGHT(MehazTokens.light, false, MehazTokens.Glass.TINT_ALPHA_LIGHT),
+    DARK(MehazTokens.dark, true, MehazTokens.Glass.TINT_ALPHA_DARK),
+    SEPIA(MehazTokens.sepia, false, MehazTokens.Glass.TINT_ALPHA_SEPIA),
 }
 
 fun AppTheme.resolve(systemDark: Boolean): ResolvedTheme = when (this) {
@@ -45,17 +45,19 @@ data class MehazExtraColors(
     val success: Color,
     val warning: Color,
     val glassTint: Color,
+    /** Cam renk örtüsü saydamlığı (açık 0.60 / koyu 0.72 / sepya 0.71). */
+    val glassTintAlpha: Float,
     val isDark: Boolean,
 )
 
 val LocalMehazColors = staticCompositionLocalOf {
-    MehazTokens.light.toExtraColors(isDark = false)
+    MehazTokens.light.toExtraColors(isDark = false, glassTintAlpha = MehazTokens.Glass.TINT_ALPHA_LIGHT)
 }
 
-internal fun ThemeTokens.toExtraColors(isDark: Boolean) = MehazExtraColors(
+internal fun ThemeTokens.toExtraColors(isDark: Boolean, glassTintAlpha: Float) = MehazExtraColors(
     accent = accent.toColor(), onAccent = onAccent.toColor(), border = border.toColor(),
     selected = selected.toColor(), success = success.toColor(), warning = warning.toColor(),
-    glassTint = glassTint.toColor(), isDark = isDark,
+    glassTint = glassTint.toColor(), glassTintAlpha = glassTintAlpha, isDark = isDark,
 )
 
 internal fun ThemeTokens.toColorScheme(isDark: Boolean): ColorScheme {
@@ -82,7 +84,7 @@ internal fun ThemeTokens.toColorScheme(isDark: Boolean): ColorScheme {
 
 @Composable
 fun MehazTheme(theme: ResolvedTheme, content: @Composable () -> Unit) {
-    CompositionLocalProvider(LocalMehazColors provides theme.tokens.toExtraColors(theme.isDark)) {
+    CompositionLocalProvider(LocalMehazColors provides theme.tokens.toExtraColors(theme.isDark, theme.glassTintAlpha)) {
         MaterialTheme(
             colorScheme = theme.tokens.toColorScheme(theme.isDark),
             typography = MehazTypography,
