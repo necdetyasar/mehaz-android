@@ -96,12 +96,10 @@ fun MehazApp(
                 )
 
                 // Camın arkasında bulanıklaşan içerik.
+                val fadeSpec = mehazTween<Float>(MehazTokens.MotionMs.MICRO)
                 AnimatedContent(
                     targetState = destination,
-                    transitionSpec = {
-                        fadeIn(mehazTween(MehazTokens.MotionMs.MICRO)) togetherWith
-                            fadeOut(mehazTween(MehazTokens.MotionMs.MICRO))
-                    },
+                    transitionSpec = { fadeIn(fadeSpec) togetherWith fadeOut(fadeSpec) },
                     modifier = Modifier
                         .fillMaxSize()
                         .mehazGlassSource(glass),
