@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./**/*.jks)",
+      "Read(./**/*.keystore)",
+      "Read(./**/*.p12)",
+      "Read(./**/.env)",
+      "Read(./**/Kütüphane.html)",
+      "Read(./**/Kutuphane.html)"
+    ]
+  }
+}

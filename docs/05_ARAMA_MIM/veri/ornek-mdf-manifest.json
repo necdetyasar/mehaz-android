@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "documentId": "synthetic-document",
+  "workId": "synthetic-work",
+  "editionId": "synthetic-edition",
+  "volumeId": null,
+  "originalName": "ornek.txt",
+  "mime": "text/plain",
+  "fileSha256": "0d41daab0dd2ce75734ecde7951c19aefcb0761fc9c356236afa7ce5638ce084",
+  "title": "Sentetik test eseri",
+  "authors": [],
+  "languages": [
+    "tr"
+  ],
+  "categoryIds": [
+    "cat-14"
+  ],
+  "unitCount": 1,
+  "pipelineVersion": "draft-1",
+  "metadataStatus": "suggested"
+}

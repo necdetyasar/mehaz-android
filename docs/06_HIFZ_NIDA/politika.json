@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "aciklama": "Başlangıç değerleri; kullanıcı Hıfz ayarlarından değiştirir. Ölçülmüş değer değildir.",
+  "dailyStudyMinutes": 15,
+  "reviewBudgetFraction": 0.65,
+  "desiredRetention": 0.9,
+  "recentWindowDays": 14,
+  "microStartMinutes": 2,
+  "sessionMinMinutes": 2,
+  "sessionMaxMinutes": 30,
+  "maxSuggestedDailyBudgetChangeFraction": 0.2,
+  "proactiveEnabledByDefault": false,
+  "voiceEnabledByDefault": false,
+  "quietStartLocal": "22:00",
+  "quietEndLocal": "07:00",
+  "dailyReminderCap": 3,
+  "maxReminderAttemptsPerTask": 2,
+  "globalCooldownMinutes": 30,
+  "retryAfterMinutes": 15,
+  "snoozeOptionsMinutes": [
+    10,
+    30
+  ],
+  "strategyOutcomeWindowMinutes": 30,
+  "strategyMinimumSamples": 5,
+  "maxTrialStrategiesPerDay": 1,
+  "memoryEnabledByDefault": false,
+  "memoryExtractionByModelEnabledByDefault": false,
+  "saveTranscriptByDefault": false,
+  "saveAudioByDefault": false,
+  "memoryRecallMaxItems": 5,
+  "memoryRecallThreshold": 0.45,
+  "memoryRecallTokenBudget": 1200,
+  "memoryRecallWeights": {
+    "relevance": 0.45,
+    "confidence": 0.25,
+    "recency": 0.15,
+    "priority": 0.15
+  },
+  "memoryRecencyHalfScaleDays": 90,
+  "maxVoiceInputSeconds": 30
+}

@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "aciklama": "Nida'nın hazır motivasyon ve hatırlatma metinleri. Ayet veya hadis içermez. Kullanıcı okuyup onaylar; düzenleyebilir veya kendi metnini ekleyebilir.",
+  "durum": "kullanici-onayi-bekliyor",
+  "gruplar": {
+    "baslangic": [
+      "Planladığımız vakit geldi. İstersen yalnızca iki dakikayla başlayalım.",
+      "Kısa bir başlangıç yeter; gerisi kendiliğinden gelir.",
+      "Bugünkü dersin seni bekliyor. Önce bir kez dinleyelim mi?",
+      "Hazır olduğunda buradayım. Küçük bir adımla açalım."
+    ],
+    "erteleme": [
+      "Olur, sonra hatırlatırım. Ne zaman uygun olur?",
+      "Bugün yoğunsan iki dakikalık bir tekrar da kıymetli.",
+      "Ara vermek de düzenin parçası. Yarın kaldığımız yerden devam ederiz."
+    ],
+    "devam": [
+      "Güzel gidiyor. Bir ayet daha mı, yoksa burada mı duralım?",
+      "Bu bölüm dün zorlamıştı; bugün daha akıcı.",
+      "Tekrar ettikçe yerine oturuyor."
+    ],
+    "bitis": [
+      "Bugünkü dersi tamamladın. Emeğine sağlık.",
+      "Kısa da olsa düzenli tekrar ezberi korur. Yarın görüşmek üzere.",
+      "Bugün eski tekrarın da yapıldı; bu çok değerli."
+    ],
+    "zorlanma": [
+      "Zorlanmak ezberin bir parçası. Bu bölümü yarın yeniden önüne getireceğim.",
+      "İstersen bu kısmı önce dinleyerek tekrar edelim.",
+      "Hocanla da bu bölümün üzerinden geçmek iyi olabilir."
+    ],
+    "uzun_ara": [
+      "Seni özledik. Kaldığın yerden, küçük bir tekrarla başlayalım mı?",
+      "Ara uzadıysa sorun değil; önce eski ezberden kısa bir tekrar yapalım."
+    ]
+  }
+}

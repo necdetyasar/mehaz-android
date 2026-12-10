@@ -1,0 +1,106 @@
+{
+ "rule": "match: sorgu bu sayfayı bulmalı mı; mode yoksa tam ifade",
+ "cases": [
+  {
+   "indexed": "Kur'an",
+   "query": "kuran",
+   "match": true
+  },
+  {
+   "indexed": "Kur’an",
+   "query": "Kuran",
+   "match": true
+  },
+  {
+   "indexed": "Kuran",
+   "query": "Kur'an",
+   "match": true
+  },
+  {
+   "indexed": "Ankara’nın",
+   "query": "ankara",
+   "match": true
+  },
+  {
+   "indexed": "İMAN",
+   "query": "iman",
+   "match": true
+  },
+  {
+   "indexed": "IŞIK",
+   "query": "isik",
+   "match": true
+  },
+  {
+   "indexed": "Şam",
+   "query": "sam",
+   "match": true
+  },
+  {
+   "indexed": "âlim",
+   "query": "alim",
+   "match": true
+  },
+  {
+   "indexed": "dağ",
+   "query": "dag",
+   "match": true
+  },
+  {
+   "indexed": "ﻛﺘﺎﺏ",
+   "query": "كتاب",
+   "match": true
+  },
+  {
+   "indexed": "كِتَابٌ",
+   "query": "كتاب",
+   "match": true
+  },
+  {
+   "indexed": "أَحْكَام",
+   "query": "احكام",
+   "match": true
+  },
+  {
+   "indexed": "صلاة",
+   "query": "صلاه",
+   "match": true
+  },
+  {
+   "indexed": "صفحة ١٢",
+   "query": "12",
+   "match": true
+  },
+  {
+   "indexed": "ʿİlm",
+   "query": "ilm",
+   "match": true
+  },
+  {
+   "indexed": "a´lâ",
+   "query": "ala",
+   "match": true
+  },
+  {
+   "indexed": "namaz ve oruç",
+   "query": "oruç namaz",
+   "match": false
+  },
+  {
+   "indexed": "namaz ve oruç",
+   "query": "oruç namaz",
+   "match": true,
+   "mode": "all"
+  },
+  {
+   "indexed": "namaz",
+   "query": "oruç",
+   "match": false
+  },
+  {
+   "indexed": "namaz",
+   "query": "n",
+   "match": false
+  }
+ ]
+}

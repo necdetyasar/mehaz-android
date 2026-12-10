@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 1,
+  "note": "Tasarım test verileri; tüm veriler sentetik. Görev 5.3, 5.5, 7.2, 7.3, 10.2'de birim testine dönüştürülür.",
+  "cases": [
+    {
+      "id": "T05-a",
+      "input": {
+        "budgetMinutes": 15,
+        "dueEstimatedMinutes": [
+          5,
+          5,
+          5
+        ],
+        "newEstimatedMinutes": 5
+      },
+      "expected": {
+        "totalMinutesAtMost": 15,
+        "duplicates": 0
+      }
+    },
+    {
+      "id": "T05-b",
+      "input": {
+        "missedDays": 3,
+        "budgetMinutes": 15
+      },
+      "expected": {
+        "remindersSentAtOnce": 0,
+        "totalMinutesAtMost": 15
+      }
+    },
+    {
+      "id": "T06-a",
+      "input": {
+        "result": "INCOMPLETE"
+      },
+      "expected": {
+        "cardAdvanced": false
+      }
+    },
+    {
+      "id": "T07-a",
+      "input": {
+        "localTime": "23:15",
+        "quietStart": "22:00",
+        "quietEnd": "07:00",
+        "enabled": true,
+        "paused": false
+      },
+      "expected": {
+        "decision": "SUPPRESS_OR_DEFER",
+        "audio": false,
+        "notification": false
+      }
+    },
+    {
+      "id": "T07-b",
+      "input": {
+        "activeSession": true
+      },
+      "expected": {
+        "decision": "SUPPRESS"
+      }
+    },
+    {
+      "id": "T08-a",
+      "input": {
+        "deliveredToday": 3,
+        "dailyCap": 3,
+        "taskState": "DUE"
+      },
+      "expected": {
+        "decision": "DENY_CAP"
+      }
+    },
+    {
+      "id": "T08-b",
+      "input": {
+        "minutesSinceReminder": 12,
+        "cooldownMinutes": 30
+      },
+      "expected": {
+        "decision": "DEFER_OR_SUPPRESS"
+      }
+    },
+    {
+      "id": "T08-c",
+      "input": {
+        "alarmPlanVersion": 1,
+        "currentPlanVersion": 2
+      },
+      "expected": {
+        "decision": "NOOP"
+      }
+    },
+    {
+      "id": "T13-a",
+      "input": {
+        "eventIds": [
+          "e1",
+          "e1"
+        ]
+      },
+      "expected": {
+        "uniqueApplied": 1
+      }
+    },
+    {
+      "id": "T14-a",
+      "input": {
+        "oldOrigin": "INFERRED",
+        "oldValue": "sabah",
+        "userCorrection": "akşam"
+      },
+      "expected": {
+        "activeValue": "akşam",
+        "oldStatus": "SUPERSEDED"
+      }
+    },
+    {
+      "id": "T16-a",
+      "input": {
+        "success": 3,
+        "failure": 2
+      },
+      "expected": {
+        "strategyScore": 0.5555555555555556
+      }
+    },
+    {
+      "id": "T16-b",
+      "input": {
+        "samples": 4
+      },
+      "expected": {
+        "strategy": "SAFE_DEFAULT"
+      }
+    },
+    {
+      "id": "T21-a",
+      "input": {
+        "availableCitationIds": [
+          "source-demo:1"
+        ],
+        "candidateCitationIds": [
+          "invented:999"
+        ]
+      },
+      "expected": {
+        "candidateAccepted": false,
+        "fallback": "EVIDENCE_ONLY_OR_ABSTAIN"
+      }
+    },
+    {
+      "id": "T23-a",
+      "input": {
+        "expectedTokens": [
+          "tokenA",
+          "tokenB",
+          "tokenC"
+        ],
+        "heardTokens": [
+          "tokenA"
+        ],
+        "stoppedEarly": true
+      },
+      "expected": {
+        "labels": [
+          "DOGRU",
+          "OKUNMADI",
+          "OKUNMADI"
+        ]
+      }
+    }
+  ]
+}

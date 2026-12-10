@@ -1,0 +1,41 @@
+# Derleme ve yerel dosyalar
+.gradle/
+**/build/
+.kotlin/
+local.properties
+.idea/
+*.iml
+.DS_Store
+__pycache__/
+*.pyc
+
+# Gizli anahtarlar
+*.jks
+*.keystore
+*.p12
+*.pem
+.env
+
+# Model ağırlıkları ve ses
+*.gguf
+*.onnx
+*.ort
+*.traineddata
+*.safetensors
+*.bin
+*.mp3
+*.opus
+*.wav
+!referans/**
+
+# Çıktılar
+*.apk
+*.aab
+
+# Kitap ve içerik dosyaları depoya girmez
+Kütüphane.html
+Kutuphane.html
+*.mehazkitap
+kitaplar/
+tanzil/
+tilavet/
