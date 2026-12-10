@@ -20,6 +20,6 @@
 - Yapılan: Gradle 8.14.3 wrapper, Kotlin DSL ve version catalog; AGP 8.13.0, Kotlin 2.2.21, Compose BOM 2025.09.00 (sürümler sabit, lisanslar `docs/09_KAYNAKLAR.md`). Yalnız `:app`; `tr.mehaz.app`, minSdk 35, compile/target 36, ABI arm64-v8a + x86_64. Ekranda "Me'haz" ve "Sürüm 0.1.0 (1)". `allowBackup="false"`, bulut yedeği/aktarım kapalı. INTERNET izni manifestte `tools:node="remove"` ile engelli.
 - CI (`.github/workflows/android.yml`): her gönderimde derleme, birim test, lint; APK'da ve birleştirilmiş manifestte INTERNET izni varsa başarısız; debug APK + SHA-256 `mehaz-debug-apk` adıyla indirilebilir.
 - Bu ortamda derleme: **çalışmıyor.** Bulut oturumunda Android SDK yok, `dl.google.com` ve `maven.google.com` ağ kuralıyla kapalı (AGP indirilemedi: `could not resolve plugin artifact 'com.android.application...'`). Derleme ve APK'nın tek kaynağı GitHub Actions.
-- Test: CI_SONUCU
+- Test: GitHub Actions çalışması 48635928843 başarılı (commit e517749): `assembleDebug`, `testDebugUnitTest` (AppInfoTest, 2 test), `lintDebug` (hata yok) ve INTERNET kontrolü (APK izinlerinde yok) geçti. APK SHA-256: `72041e76ce071f880f30a53dcb25fd16991646cd7fbfaeb2cce4d5f16b2dc66b`. Telefonda henüz denenmedi. Not: `actions/setup-java@v4` için "eski sürüm" uyarısı var, işi etkilemiyor.
 - Açık kalan: uygulama simgesi ve tema Görev 1.1'de (şimdilik varsayılan simge). İmza Görev 0.2'de; debug APK'nın imzası her derlemede değişebilir, bu yüzden 0.2'ye kadar güncelleme yerine kaldırıp yeniden kurmak gerekebilir.
 - Telefonda onay: bekleniyor
