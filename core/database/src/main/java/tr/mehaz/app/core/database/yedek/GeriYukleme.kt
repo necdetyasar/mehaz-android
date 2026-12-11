@@ -20,6 +20,9 @@ import java.io.File
  */
 class GeriYukleme(private val vt: Veritabani) {
 
+    /** Deneme gösteriminden sonra veri değişti; onaylanan plan artık doğru değil. Hiçbir şey değişmedi. */
+    class PlanDegisti(val yeni: Plan) : Exception("Deneme gösteriminden sonra veri değişti.")
+
     /** Bir kayıt türünde: eklenecek, yedektekiyle değişecek ve (tam yedekte) silinecek sayısı. */
     data class Degisim(val eklenecek: Int, val degisecek: Int, val silinecek: Int) {
         val bos: Boolean get() = eklenecek == 0 && degisecek == 0 && silinecek == 0
@@ -90,7 +93,7 @@ class GeriYukleme(private val vt: Veritabani) {
             vurgu = Degisim(n("SELECT count(*) FROM y.highlight s WHERE NOT EXISTS (SELECT 1 FROM main.highlight m WHERE m.id=s.id)"), n(VURGU_FARKLI), 0),
             pasaj = Degisim(
                 n("SELECT count(*) FROM y.saved_passage s WHERE NOT EXISTS (SELECT 1 FROM main.saved_passage m WHERE m.id=s.id OR (m.book_id=s.book_id AND m.page_no=s.page_no AND m.quote=s.quote))"),
-                n(PASAJ_FARKLI), 0,
+                n(PASAJ_FARKLI_BIRLESTIRME), 0,
             ),
             ayar = Degisim(n("SELECT count(*) FROM y.pref s WHERE NOT EXISTS (SELECT 1 FROM main.pref m WHERE m.key=s.key)"), n(AYAR_FARKLI), 0),
             gidecekKitaplar = emptyList(),
@@ -104,7 +107,12 @@ class GeriYukleme(private val vt: Veritabani) {
      * değişmez). Değişiklik tek işlemdedir: yabancı anahtar denetimi geçmezse veya herhangi bir adım hata verirse
      * hepsi geri alınır. Dönen değer uygulamadan sonraki sayılardır.
      */
-    fun uygula(yedekVt: File, kapsam: YedekKapsami, oncekiKopya: File): YedekSayilari {
+    fun uygula(yedekVt: File, kapsam: YedekKapsami, oncekiKopya: File, onaylanan: Plan? = null): YedekSayilari {
+        // Kullanıcının gördüğü plan hâlâ geçerli mi (bu arada not, kitap vb. eklenmiş olabilir)?
+        if (onaylanan != null) {
+            val yeni = plan(yedekVt, kapsam)
+            if (yeni.copy(gerekenYer = 0) != onaylanan.copy(gerekenYer = 0)) throw PlanDegisti(yeni)
+        }
         vt.yedekle(oncekiKopya)
         ekli(yedekVt) {
             vt.islem {
@@ -157,12 +165,21 @@ class GeriYukleme(private val vt: Veritabani) {
     /** Yedek kopyasını `y` adıyla bağlar; iş bitince ayırır. ATTACH işlem içinde yapılamaz. */
     private fun <T> ekli(yedekVt: File, blok: () -> T): T {
         vt.calistir("ATTACH DATABASE ? AS y", yedekVt.absolutePath)
+        var asil: Throwable? = null
         try {
             val surum = vt.tek("PRAGMA y.user_version") { it.int(0) }
             if (surum != KutuphaneSemasi.GECISLER.size) throw YedekHatasi("Yedek hazırlanmadan uygulanamaz.")
             return blok()
+        } catch (e: Throwable) {
+            asil = e
+            throw e
         } finally {
-            vt.calistir("DETACH DATABASE y")
+            // Ayırma hatası asıl hatanın yerine geçmesin (asıl hata yoksa bildirilir).
+            try {
+                vt.calistir("DETACH DATABASE y")
+            } catch (d: Throwable) {
+                if (asil != null) asil.addSuppressed(d) else throw d
+            }
         }
     }
 
@@ -188,8 +205,12 @@ class GeriYukleme(private val vt: Veritabani) {
             "SELECT count(*) FROM main.position m JOIN y.position s ON s.book_id=m.book_id WHERE m.page_no<>s.page_no"
         const val VURGU_FARKLI =
             "SELECT count(*) FROM main.highlight m JOIN y.highlight s ON s.id=m.id WHERE m.book_id IS NOT s.book_id OR m.page_no<>s.page_no OR m.block<>s.block OR m.start<>s.start OR m.\"end\"<>s.\"end\" OR m.color<>s.color OR m.quote IS NOT s.quote OR m.note IS NOT s.note"
-        const val PASAJ_FARKLI =
-            "SELECT count(*) FROM main.saved_passage m JOIN y.saved_passage s ON s.id=m.id WHERE m.book_id IS NOT s.book_id OR m.page_no<>s.page_no OR m.quote IS NOT s.quote OR m.marks IS NOT s.marks OR m.terms IS NOT s.terms"
+        const val PASAJ_FARKLI_ICIN =
+            "SELECT count(*) FROM main.saved_passage m JOIN y.saved_passage s ON s.id=m.id WHERE (m.book_id IS NOT s.book_id OR m.page_no<>s.page_no OR m.quote IS NOT s.quote OR m.marks IS NOT s.marks OR m.terms IS NOT s.terms)"
+        const val PASAJ_FARKLI = PASAJ_FARKLI_ICIN
+        /** Birleştirmede, başka bir kayıtla çakışacağı için atlanan güncellemeler sayılmaz ([birlestir] ile aynı koşul). */
+        const val PASAJ_FARKLI_BIRLESTIRME =
+            "$PASAJ_FARKLI_ICIN AND NOT EXISTS (SELECT 1 FROM main.saved_passage o WHERE o.book_id=s.book_id AND o.page_no=s.page_no AND o.quote=s.quote AND o.id<>s.id)"
         const val AYAR_FARKLI =
             "SELECT count(*) FROM main.pref m JOIN y.pref s ON s.key=m.key WHERE m.value IS NOT s.value"
     }

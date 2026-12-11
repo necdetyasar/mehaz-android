@@ -196,8 +196,20 @@ object Yedek {
         calisma: File,
         hedefKlasor: File,
         iptal: () -> Boolean = { false },
+        bosYer: Long = Long.MAX_VALUE,
         ilerleme: (YedekIlerlemesi) -> Unit = {},
-    ): AcilmisYedek = dogrula(zip, calisma, hedefKlasor, iptal, ilerleme)
+    ): AcilmisYedek = dogrula(zip, calisma, hedefKlasor, iptal, ilerleme, bosYer)
+
+    /** Manifestteki kapsam içerikle tutmalı: kişiselde sayfa yok; tamda her kitabın sayfası var ve sayı beyanla aynı. */
+    private fun kapsamDenetle(s: Veritabani, m: YedekManifesti) {
+        val sayfa = s.tek("SELECT count(*) FROM page") { it.int(0) } ?: 0
+        val sayfasiz = s.tek("SELECT count(*) FROM book b WHERE NOT EXISTS (SELECT 1 FROM page p WHERE p.book_id=b.id)") { it.int(0) } ?: 0
+        val tutar = when (m.kapsam) {
+            YedekKapsami.KISISEL -> sayfa == 0
+            YedekKapsami.TAM -> sayfasiz == 0 && sayfa == m.sayilar.sayfa
+        }
+        if (!tutar) throw YedekHatasi("Yedek bozuk: içerik yedeğin türüyle (${m.kapsam.ad}) uyuşmuyor.")
+    }
 
     private fun dogrula(
         zip: File,
@@ -205,6 +217,7 @@ object Yedek {
         hedefKlasor: File?,
         iptal: () -> Boolean,
         ilerleme: (YedekIlerlemesi) -> Unit,
+        bosYer: Long = Long.MAX_VALUE,
     ): AcilmisYedek {
         calisma.deleteRecursively()
         calisma.mkdirs()
@@ -221,6 +234,11 @@ object Yedek {
                 val m = z.getEntry(MANIFEST) ?: throw YedekHatasi("Bu dosya bir Me'haz yedeği değil (manifest yok).")
                 val manifest = manifestOku(z.getInputStream(m).use { oku(it, EN_BUYUK_MANIFEST) })
                 var ayarlar = ""
+                // Açılmış veritabanı ve sonraki yükseltme kopyası için yer: manifestteki beyana göre, açmadan önce.
+                val vtBoyutu = manifest.dosyalar.firstOrNull { it.yol == VT_YOLU }?.boyut ?: 0L
+                if (vtBoyutu > bosYer / 2) {
+                    throw YedekHatasi("Telefonda yeterli boş yer yok: yaklaşık ${vtBoyutu * 2 / 1048576 + 1} MB gerekir.")
+                }
                 val beklenen = manifest.dosyalar.map { it.yol }.toSet() + MANIFEST
                 if (adlar.toSet() != beklenen) throw YedekHatasi("Yedek bozuk: dosya listesi manifestle uyuşmuyor.")
                 for (d in manifest.dosyalar) {
@@ -254,6 +272,7 @@ object Yedek {
                         val tablolar = s.sorgu("SELECT name FROM sqlite_master WHERE type='table'") { it.metin(0) }.toSet()
                         val gerekli = setOf("book", "position", "bookmark", "highlight", "pref")
                         if (!tablolar.containsAll(gerekli)) throw YedekHatasi("Yedek bozuk: veritabanında gerekli tablolar yok.")
+                        kapsamDenetle(s, manifest)
                     }
                 } catch (e: tr.mehaz.app.core.database.SqliteHatasi) {
                     throw YedekHatasi("Yedek bozuk: veritabanı açılamadı.")

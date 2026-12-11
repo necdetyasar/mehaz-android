@@ -52,12 +52,21 @@ object GeriYuklemeMetni {
         return l
     }
 
+    /** Uygulama için gereken boş yer (deneme gösteriminde). */
+    fun yer(p: GeriYukleme.Plan): String {
+        val mb = p.gerekenYer / 1048576 + 1
+        return "Gereken boş yer: yaklaşık ${sayi(mb.toInt())} MB (şimdiki verinin kopyası dahil)."
+    }
+
     /** Kayıp veya atlanacak şeyler (kırmızı gösterilir). */
     fun uyarilar(p: GeriYukleme.Plan): List<String> {
         val l = ArrayList<String>()
         if (p.gidecekKitaplar.isNotEmpty()) {
             l += "Yedekte olmayan ${sayi(p.gidecekKitaplar.size)} kitap silinecek: ${p.gidecekKitaplar.take(5).joinToString(", ")}" +
                 (if (p.gidecekKitaplar.size > 5) " …" else "") + "."
+        }
+        if (p.kapsam == YedekKapsami.TAM && p.yedek.sayfa < p.mevcut.sayfa) {
+            l += "Kitap sayfaları ${sayi(p.mevcut.sayfa)} → ${sayi(p.yedek.sayfa)} olacak."
         }
         val kisiselKayip = p.yerImi.silinecek + p.vurgu.silinecek + p.pasaj.silinecek
         if (kisiselKayip > 0) l += "Yedekte olmayan ${sayi(kisiselKayip)} kişisel kayıt (yer imi, vurgu, not, pasaj) silinecek."

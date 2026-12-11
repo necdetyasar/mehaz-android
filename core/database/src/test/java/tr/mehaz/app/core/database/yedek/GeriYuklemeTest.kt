@@ -189,4 +189,63 @@ class GeriYuklemeTest {
             assertEquals("eski kopya", onceki.readText())
         }
     }
+
+    @Test fun tamUygulamaYaridaHataVerirseHicbirSeyDegismez() {
+        val (dosya, v) = yeniVt("cihaz")
+        v.use {
+            kitaplar(v, "k1", "k2")
+            kisisel(v)
+            val a = yedekle(dosya, YedekKapsami.TAM, "fk")
+            val g = GeriYukleme(v)
+            g.hazirla(a.vt)
+            // Yedek kopyasında kitabı olmayan bir son sayfa (yabancı anahtar ihlali).
+            Veritabani.ac(a.vt).use { y ->
+                y.calistir("PRAGMA foreign_keys=OFF")
+                y.calistir("INSERT INTO position VALUES('yok',3,3)")
+            }
+            v.calistir("INSERT INTO bookmark(id,book_id,page_no,created_at) VALUES('b2','k2',1,1)")
+            val once = anlik(v)
+            try {
+                g.uygula(a.vt, YedekKapsami.TAM, File(klasor.root, "onceki/x.db"))
+                fail("hata bekleniyordu")
+            } catch (e: Exception) {
+                // Yabancı anahtar hatası (SQLite) veya son denetim (YedekHatasi): ikisinde de işlem geri alınır.
+                assertTrue(e is tr.mehaz.app.core.database.SqliteHatasi || e is YedekHatasi)
+            }
+            assertEquals(once, anlik(v))
+            assertEquals(40, v.tek("SELECT count(*) FROM page") { it.int(0) })
+            assertEquals(1, v.sorgu("PRAGMA database_list") { it.metin(1) }.size)
+            assertFalse(v.islemde)
+        }
+    }
+
+    @Test fun denemeGosteriminden_sonraVeriDegisirseUygulanmaz() {
+        val (dosya, v) = yeniVt("cihaz")
+        v.use {
+            kitaplar(v, "k1", "k2")
+            kisisel(v)
+            val a = yedekle(dosya, YedekKapsami.TAM, "degisti")
+            val g = GeriYukleme(v)
+            g.hazirla(a.vt)
+            val gosterilen = g.plan(a.vt, YedekKapsami.TAM)
+            assertTrue(gosterilen.degisiklikYok)
+            // Kullanıcı deneme gösterimi açıkken okuyucuda yer imi ekledi.
+            v.calistir("INSERT INTO bookmark(id,book_id,page_no,created_at) VALUES('b9','k2',9,1)")
+            val once = anlik(v)
+            val onceki = File(klasor.root, "onceki/d.db")
+            try {
+                g.uygula(a.vt, YedekKapsami.TAM, onceki, onaylanan = gosterilen)
+                fail("PlanDegisti bekleniyordu")
+            } catch (e: GeriYukleme.PlanDegisti) {
+                assertEquals(1, e.yeni.yerImi.silinecek)
+            }
+            assertEquals(once, anlik(v))
+            assertFalse(onceki.exists())
+            // Yeni planla onaylanınca uygulanır.
+            val yeni = g.plan(a.vt, YedekKapsami.TAM)
+            g.uygula(a.vt, YedekKapsami.TAM, onceki, onaylanan = yeni)
+            assertEquals(0, v.tek("SELECT count(*) FROM bookmark WHERE id='b9'") { it.int(0) })
+            assertTrue(onceki.exists())
+        }
+    }
 }

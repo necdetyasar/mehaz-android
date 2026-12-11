@@ -23,7 +23,13 @@ sealed interface GeriYuklemeDurumu {
     data object Bos : GeriYuklemeDurumu
     data class Calisiyor(val asama: String, val islenen: Long, val toplam: Long) : GeriYuklemeDurumu
     /** Deneme gösterimi: hiçbir şey değişmedi; kullanıcı onaylarsa uygulanır. */
-    data class Onizleme(val manifest: YedekManifesti, val plan: GeriYukleme.Plan, val ayarDegisecek: Boolean) : GeriYuklemeDurumu
+    data class Onizleme(
+        val manifest: YedekManifesti,
+        val plan: GeriYukleme.Plan,
+        val ayarDegisecek: Boolean,
+        /** Önceki deneme gösteriminden sonra veri değişti; bu yeni plandır, yeniden onay gerekir. */
+        val degisti: Boolean = false,
+    ) : GeriYuklemeDurumu
     data class Bitti(val sayilar: YedekSayilari, val oncekiKopya: String, val ayarlarYazilamadi: Boolean) : GeriYuklemeDurumu
     data class Hata(val mesaj: String) : GeriYuklemeDurumu
     data object Iptal : GeriYuklemeDurumu
@@ -93,10 +99,11 @@ object GeriYuklemeIsi {
                         Yedek.ozetle(g, o, { iptalIstendi }) { n -> yaz(GeriYuklemeDurumu.Calisiyor("Dosya kopyalanıyor", n, toplam)) }
                     }
                 }
-                val y = Yedek.ac(zip, File(k, "calisma"), File(k, "acik"), { iptalIstendi }) { i ->
+                val y = Yedek.ac(zip, File(k, "calisma"), File(k, "acik"), { iptalIstendi }, bosYer = app.cacheDir.usableSpace) { i ->
                     yaz(GeriYuklemeDurumu.Calisiyor(i.asama, i.islenen, i.toplam))
                 }
                 zip.delete()
+                if (iptalIstendi) throw IptalEdildi()
                 yaz(GeriYuklemeDurumu.Calisiyor("Deneme gösterimi hazırlanıyor", 0, 0))
                 val g = GeriYukleme(KutuphaneDeposu.vt(app))
                 g.hazirla(y.vt)
@@ -106,6 +113,7 @@ object GeriYuklemeIsi {
                         g.plan(y.vt, y.manifest.kapsam)
                     },
                 ).get()
+                if (iptalIstendi) throw IptalEdildi()
                 acik = y
                 yaz(GeriYuklemeDurumu.Onizleme(y.manifest, plan, AyarYedegi.farkliMi(app, y.ayarlarJson)))
             } catch (e: Throwable) {
@@ -127,6 +135,7 @@ object GeriYuklemeIsi {
         durum = GeriYuklemeDurumu.Calisiyor("Şimdiki verinin kopyası alınıyor, sonra yedek uygulanıyor", 0, 0)
         isci.execute {
             val y = acik
+            var sakla = false
             try {
                 if (y == null) throw YedekHatasi("Deneme gösterimi süresi doldu; dosyayı yeniden seçin.")
                 val vt = KutuphaneDeposu.vt(app)
@@ -140,7 +149,7 @@ object GeriYuklemeIsi {
                 val sayilar = KutuphaneDeposu.yazici.submit(
                     java.util.concurrent.Callable {
                         KutuphaneDeposu.bekleyenleriYaz(app)
-                        GeriYukleme(vt).uygula(y.vt, y.manifest.kapsam, onceki)
+                        GeriYukleme(vt).uygula(y.vt, y.manifest.kapsam, onceki, onaylanan = d.plan)
                     },
                 ).get()
                 // Kütüphane geri geldi; ayarlar yazılamazsa bu ayrıca bildirilir (kütüphane geri alınmaz).
@@ -149,10 +158,19 @@ object GeriYuklemeIsi {
                     .isFailure
                 yaz(GeriYuklemeDurumu.Bitti(sayilar, "files/yedek/${onceki.name}", ayarHatasi))
             } catch (e: Throwable) {
-                yaz(hata(e, "Yedek uygulanamadı"))
+                val degisti = (e as? java.util.concurrent.ExecutionException)?.cause as? GeriYukleme.PlanDegisti
+                if (degisti != null && y != null) {
+                    // Bu arada veri değişti: hiçbir şey yapılmadı; yeni deneme gösterimi yeniden onaya sunulur.
+                    sakla = true
+                    yaz(GeriYuklemeDurumu.Onizleme(y.manifest, degisti.yeni, AyarYedegi.farkliMi(app, y.ayarlarJson), degisti = true))
+                } else {
+                    yaz(hata(e, "Yedek uygulanamadı"))
+                }
             } finally {
-                acik = null
-                klasor(app).deleteRecursively()
+                if (!sakla) {
+                    acik = null
+                    klasor(app).deleteRecursively()
+                }
                 // Raflar, Defterim, kütüphane özeti ve arama dizini yeni veriyle.
                 Kitaplar.yenile(app)
                 Defterim.yenile(app)

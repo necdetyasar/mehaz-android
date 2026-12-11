@@ -177,8 +177,8 @@ fun GeriYukleBolumu() {
                 )
                 if (oran != null) LinearProgressIndicator(progress = { oran.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
                 else LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                // Uygulama aşaması tek işlemdir; yarıda kesilmez (iptal yalnız denetleme sırasında).
-                if (!durum.asama.startsWith("Şimdiki verinin kopyası")) {
+                // İptal yalnız dosya kopyalanırken ve doğrulanırken; uygulama tek işlemdir, yarıda kesilmez.
+                if (durum.asama == "Dosya kopyalanıyor" || durum.asama == "Yedek doğrulanıyor") {
                     OutlinedButton(onClick = { GeriYuklemeIsi.iptal() }, modifier = Modifier.fillMaxWidth()) { Text("İptal") }
                 }
             }
@@ -240,10 +240,18 @@ private fun DenemeGosterimi(d: GeriYuklemeDurumu.Onizleme) {
         Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp),
         verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.XS.dp),
     ) {
+        if (d.degisti) {
+            Text(
+                "Bu arada verin değişti; geri yükleme yapılmadı. Aşağıdaki güncel duruma yeniden bak.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
         Text("Deneme gösterimi — henüz hiçbir şey değişmedi", style = MaterialTheme.typography.titleSmall)
         Text(GeriYuklemeMetni.baslik(d.manifest), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         GeriYuklemeMetni.satirlar(d.plan, d.ayarDegisecek).forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
         GeriYuklemeMetni.uyarilar(d.plan).forEach { Text("! $it", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
+        Text(GeriYuklemeMetni.yer(d.plan), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -259,7 +267,7 @@ private fun GeriYuklemeSonucu(d: GeriYuklemeDurumu.Bitti) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
-            "Önceki verinin kopyası: ${d.oncekiKopya}",
+            "Önceki verinin kopyası uygulamanın içinde saklandı (${d.oncekiKopya}).",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

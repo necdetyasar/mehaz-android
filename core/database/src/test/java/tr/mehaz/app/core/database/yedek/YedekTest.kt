@@ -169,6 +169,25 @@ class YedekTest {
         val yanlis = File(klasor.root, "yanlis.zip")
         yenidenYaz(zip, yanlis) { ad, b -> if (ad == Yedek.MANIFEST) String(b).replace("\"sema\":4", "\"sema\":3").toByteArray() else b }
         hataBekle("veritabanı sürümü manifestle uyuşmuyor") { Yedek.dogrula(yanlis, File(klasor.root, "d")) }
+        // Kişisel yedeğin kapsamı "tam" diye değiştirilirse (sayfasız "tam" yedek) içerik denetimi yakalar.
+        val sahteTam = File(klasor.root, "sahte-tam.zip")
+        yenidenYaz(zip, sahteTam) { ad, b -> if (ad == Yedek.MANIFEST) String(b).replace("\"kisisel\"", "\"tam\"").toByteArray() else b }
+        hataBekle("türüyle (tam) uyuşmuyor") { Yedek.ac(sahteTam, File(klasor.root, "d"), File(klasor.root, "acik")) }
+        assertFalse(File(klasor.root, "acik/library.db").exists())
+        // Açılacak veritabanı için yer yoksa açmadan önce reddedilir.
+        hataBekle("yeterli boş yer yok") { Yedek.ac(zip, File(klasor.root, "d"), File(klasor.root, "acik"), bosYer = 1000) }
+    }
+
+    @Test fun tamYedegeSayfaEklenirseReddedilir() {
+        val (dosya, v) = kutuphane()
+        v.use {
+            val (_, zip) = al(YedekKapsami.TAM, dosya)
+            Yedek.ac(zip, File(klasor.root, "d"), File(klasor.root, "acik"))
+            // Beyandaki sayfa sayısı içerikle tutmazsa.
+            val yanlis = File(klasor.root, "sayfa.zip")
+            yenidenYaz(zip, yanlis) { ad, b -> if (ad == Yedek.MANIFEST) String(b).replace(Regex("\"sayfa\":(\\d+)")) { "\"sayfa\":" + (it.groupValues[1].toInt() + 1) }.toByteArray() else b }
+            hataBekle("türüyle (tam) uyuşmuyor") { Yedek.dogrula(yanlis, File(klasor.root, "d2")) }
+        }
     }
 
     @Test fun iptalVeHataYarimDosyaBirakmaz() {
