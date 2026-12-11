@@ -169,7 +169,11 @@ fun MehazApp(
                     MehazFloatingDock(
                         items = tabs.map { it.toDockItem() },
                         selectedKey = destination.route,
-                        onSelect = { current = it.key },
+                        onSelect = {
+                            // Menü'ye her girişte ana liste açılır (alt sayfada kalınmaz). Ara ve Kütüphane yerini korur.
+                            if (it.key == MainDestination.MENU.route) menu.sayfa = null
+                            current = it.key
+                        },
                     )
                 }
 

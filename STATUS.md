@@ -3,7 +3,7 @@
 - Tarih: 10 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
 - Kod: Görev 1.3 — `:app` + `:core:designsystem`; tema, sekmeler, cam, kapak şablonu, Ara/Kütüphane/Menü ekranları (örnek veri)
-- Sıradaki: **Görev 1.3 görünüm onayı — revizyon 0.5.1** (kullanıcı beğenmeden Aşama 2'ye geçilmez)
+- Sıradaki: **Görev 1.3 görünüm onayı — 0.5.2** (0.5.1 telefonda beğenildi) · açık soru: Ara + Araştır birleşmesi (aşağıda) (kullanıcı beğenmeden Aşama 2'ye geçilmez)
 - Son onaylanan görev: 1.2 (11.12.2026, telefonda)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
@@ -81,3 +81,7 @@
 - Sürüm 0.5.1 (7).
 - Test: Actions 48693468539 (commit 7162014) başarılı: derleme, birim testler, lint, INTERNET ve imza kontrolleri. app-release.apk SHA-256 `b9497f217a1f525c5e7fca8dee36806343fa5ba102ef563e6ad594d22fee3610`. Telefonda henüz denenmedi.
 - Telefonda onay: bekleniyor (görünüm onayı)
+
+### 11.12.2026 · Görev 1.3 revizyonu 2
+- Telefonda (0.5.1): "çok güzel". İstek: Menü'ye her girişte ana liste gelsin. Yapıldı: alt çubuktan Menü seçilince alt sayfa kapanır (Ara ve Kütüphane yerini korur). EKRANLAR.md Menü'ye not. Sürüm 0.5.2 (8).
+- **Açık soru (kullanıcı önerisi, karar bekliyor):** Ara ve Araştır sekmeleri birleşsin; tek sekme, aynı arama kutusu. + paneli: arama türleri (Lafız · Hibrit · Nakil) ve MİM modları (Tahkik · Mütalaa · Sohbet). Sekme adı (Ara / Araştır) kullanıcıya soruldu. Onaylanırsa: PLAN.md (1.1 sekme listesi, 6.x MİM görevleri), URUN.md (Gezinme, Adlandırma, Görünürlük), EKRANLAR.md (Ara, Araştır), MainDestination ve testleri değişir; karar K27 olarak yazılır. Onaylanmadan uygulanmaz.

@@ -41,7 +41,7 @@
 `docs/03_OKUYUCU/OKUYUCU.md` ve `referans/okuyucu/` ile birebir. Tam ekran.
 
 ## Menü
-Sırasıyla: **Defterim · Görünüm · Yönetim · Sistem · Hakkında** (K26).
+Sırasıyla: **Defterim · Görünüm · Yönetim · Sistem · Hakkında** (K26). Alt çubuktan Menü'ye her girişte ana liste açılır; alt sayfada kalınmaz.
 - En üstte **Defterim kartı**: simge, ad, kısa alt yazı; altında 2×2 kutucuk (Notlar · Vurgular · Yer İmleri · Pasajlar), her birinde gerçek kayıt sayısı; kutucuk doğrudan o bölümü açar.
 - Altında ayrı kutulu gruplar (Android 16 ayar düzeni: kutular arası 2dp, grubun dış köşeleri yuvarlak): Görünüm · Yönetim · Sistem; ayrıca Hakkında. Her satır: simge, ad, kısa alt yazı, ok. Sistem satırında yalnız gerçek sorun varsa rozet.
 - **Defterim:** tek sırada eşit bölüm seçici Notlar · Vurgular · Yer İmleri · Pasajlar (Araştırmalar v2.0). Bölüm içinde ara; sıra *Esere göre* (küçük kapak, eser adı, kayıt sayısı başlığı altında) veya *En yeni*. Filtre (eser, tarih, renk) sonra. Kartlar: **Not** — üstte soluk, tırnaklı ilgili cümle, altında not; **Vurgu** — solda vurgu renginde şerit, metin; **Yer imi** — bölüm adı; **Pasaj** — alıntı. Altta cilt/sayfa ve tarih. Dokununca tam yere döner. Kaynak metin değiştiyse not korunur, "konum belirsiz" uyarısı. Dışa aktarma: metin / Markdown.
