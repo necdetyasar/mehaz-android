@@ -3,8 +3,8 @@
 - Tarih: 10 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
 - Kod: Görev 1.3 — `:app` + `:core:designsystem`; tema, sekmeler (Araştır · Kütüphane · Menü), cam, kapak şablonu, Araştır/Kütüphane/Menü ekranları (örnek veri)
-- Sıradaki: **Görev 1.3 görünüm onayı — 0.5.4** (Ara + Araştır birleşti, K27) (kullanıcı beğenmeden Aşama 2'ye geçilmez)
-- Son onaylanan görev: 1.2 (11.12.2026, telefonda)
+- Sıradaki: **Görev 2.1** (Okuyucu WebView'de · Zor)
+- Son onaylanan görev: 1.3 (11.12.2026, telefonda, 0.5.4)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
 ## Kullanıcıdan beklenenler (ilgili görev gelince)
@@ -96,3 +96,4 @@
 - Düzeltme 0.5.4 (10): kabul edilen aralık `MehazDock.SUPPORTED_TAB_COUNTS = 3..4`; yeni test (`dockAcceptsEveryVisibleTabCount`) görünen sekme sayılarının bu aralıkta olduğunu denetler. Çubuğun yerleşimi sekme sayısından bağımsız (hücre = genişlik / sekme sayısı).
 
 - Test: Actions 48698209691 (commit a65fc70) başarılı: derleme, birim testler (yeni test dahil), lint, INTERNET ve imza kontrolleri. app-release.apk SHA-256 `767156e1314db4c1df642d5ee0495029f6976dacdb0d99cd4214db2809be41c3`. Telefonda henüz denenmedi.
+- Telefonda onay: **onaylandı** 11.12.2026 (0.5.4 açıldı, çalışıyor; görünüm onayı verildi)
