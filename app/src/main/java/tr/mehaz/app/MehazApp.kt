@@ -66,7 +66,6 @@ fun MehazApp(
     val okuyucuyuAc: (String) -> Unit = { OkuyucuActivity.ac(context, it) }
 
     val ara = remember { AraState() }
-    remember { AramaGecmisi.yukle(context) }
 
     // Okuyucudaki "Kitapta ara" (Görev 3.2): Araştır bu kitapla açılır.
     val kitaptaAra = OkuyucuActivity.kitaptaAra

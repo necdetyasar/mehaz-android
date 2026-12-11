@@ -21,6 +21,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val preferences = AppearancePreferences(applicationContext)
+        // Arama geçmişi (Görev 3.2) küçük bir ayar dosyasıdır; ekran kurulmadan bir kez okunur.
+        AramaGecmisi.yukle(applicationContext)
         val versionText = AppInfo.versionText(BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
 
         setContent {
