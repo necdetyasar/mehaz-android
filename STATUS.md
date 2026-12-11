@@ -3,7 +3,7 @@
 - Tarih: 10 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
 - Kod: Görev 1.3 — `:app` + `:core:designsystem`; tema, sekmeler, cam, kapak şablonu, Ara/Kütüphane/Menü ekranları (örnek veri)
-- Sıradaki: **Görev 1.3 görünüm onayı** (kullanıcı beğenmeden Aşama 2'ye geçilmez)
+- Sıradaki: **Görev 1.3 görünüm onayı — revizyon 0.5.1** (kullanıcı beğenmeden Aşama 2'ye geçilmez)
 - Son onaylanan görev: 1.2 (11.12.2026, telefonda)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
@@ -69,4 +69,15 @@
 - Geri tuşu tek yerden: panel > alt sayfa/sonuçlar > Ara.
 - Sürüm 0.5.0 (6).
 - Test: Actions 48656875851 (commit 56bf656) başarılı: derleme, birim testler (yeni: IlimDallariTest, OrnekVeriTest, KutuphaneListesiTest, kapak renk eşliği), lint, INTERNET ve imza kontrolleri geçti. app-release.apk SHA-256 `47151a3bf0159e9818d640bf36355c78ed40e768fd50c95c0e6fba1cf5efdf2d`. Telefonda henüz denenmedi.
+- Telefonda (0.5.0): kapaklar ve Kütüphane beğenildi; Ara, kategoriler, Menü ve Defterim için revizyon istendi.
+
+### 11.12.2026 · Görev 1.3 revizyonu (kullanıcı geri bildirimi)
+- Ara: sohbet kutusu biçimli arama (üstte yazı; altta **+**, "Lafız · Tam ifade" hapı, **↑ Ara**). + ve hap "Arama seçenekleri" panelini açar: arama türü (v1'de yalnız Lafız), eşleşme, ilim dalı. Sonuç ekranında alt çubuk gizli.
+- Sonuçlar ana dal → alt dal (K25): dal başlığı kart dışında, her alt dal ayrı kart, en çok 3 pasaj + "Devamı (N)" (örnek veride açılıp kapanır). Birim test: SonucDuzeniTest.
+- İlim dalları 14 → 12 ana dal, 59 alt dal, kısa adlar (K24); taxonomy.json schemaVersion 2, DESIGN_TOKENS ve kapak renkleri eşlendi. Örnek eserler alt dala bağlandı; Kur'an-ı Kerim rafı için 2 örnek eser eklendi.
+- Filtre (Ara ve Kütüphane): ana dal üç durumlu kutu (hiç/kısmen/tamamı) + okla açılan alt dal çipleri.
+- Menü: Defterim büyük kart (4 bölüm kısayolu, örnek sayılar) + ayrı kutulu gruplar (K26). Defterim: tek sıra bölüm seçici (Notlar · Vurgular · Yer İmleri · Pasajlar), bölüm içinde arama, Esere göre / En yeni; not, vurgu, yer imi, pasaj kartları; dokununca eser paneli.
+- Belgeler: EKRANLAR, ARAMA §5, URUN, TEST, KARARLAR (K24–K26), REHBER, TASARIM, BELGE_ISLEME.
+- Sürüm 0.5.1 (7).
+- Test: Actions 48693468539 (commit 7162014) başarılı: derleme, birim testler, lint, INTERNET ve imza kontrolleri. app-release.apk SHA-256 `b9497f217a1f525c5e7fca8dee36806343fa5ba102ef563e6ad594d22fee3610`. Telefonda henüz denenmedi.
 - Telefonda onay: bekleniyor (görünüm onayı)
