@@ -1,4 +1,4 @@
-package tr.mehaz.app.okuyucu
+package tr.mehaz.app.core.database
 
 /**
  * Köprü mesajları ve kitap verisi için küçük, bağımlılıksız JSON okuyucu/yazıcı.

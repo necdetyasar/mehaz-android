@@ -39,6 +39,8 @@ Sürümler `gradle/libs.versions.toml` ve `gradle/wrapper/gradle-wrapper.propert
 | Jetpack Compose BOM (ui, material3, ui-tooling) | 2025.09.00 | 0.1 | Apache-2.0 |
 | AndroidX Activity Compose | 1.11.0 (Görev 1.2'de 1.10.1'den yükseltildi: Haze, Activity 1.11.0 istiyor) | 0.1 | Apache-2.0 |
 | AndroidX WebKit (androidx.webkit:webkit) | 1.14.0 | 2.1 | Apache-2.0 |
+| SQLite (resmî amalgamation, `core/database/src/main/cpp/sqlite`, değiştirilmemiş; kaynağı ve özetleri `KAYNAK.md`) | 3.54.1 | 2.2 | Kamu malı (public domain) |
+| Android NDK / CMake (yalnız derleme) | 27.3.13750724 / 3.22.1 | 2.2 | Apache-2.0 ve diğerleri (derleme aracı; APK'ya NDK'dan yalnız sistem kütüphanelerine bağlantı girer) |
 | JUnit (yalnız test) | 4.13.2 | 0.1 | EPL-1.0 |
 | Haze (dev.chrisbanes.haze:haze) | 1.7.1 (Compose ui/foundation'ı 1.9.3'e çeker; Gradle bunu sabit çözer) | 1.2 | Apache-2.0 |
 | Geçişli AndroidX/Kotlin bileşenleri (core, lifecycle, savedstate, collection, kotlinx-coroutines…) | bağımlılıklarla gelen sürümler | 0.1+ | Apache-2.0 |
@@ -46,7 +48,7 @@ Sürümler `gradle/libs.versions.toml` ve `gradle/wrapper/gradle-wrapper.propert
 | Amiri Regular, Bold | google/fonts @ 021c06b (aliftype/amiri 04d40ee) | 1.1 | OFL-1.1 |
 | Amiri Quran | google/fonts @ 021c06b (aliftype/amiri 480bb74) | 1.1 | OFL-1.1 |
 
-Lisans metinleri APK'ya girer (`app/src/main/assets/lisanslar/apache-2.0.txt`, `core/designsystem/src/main/assets/lisanslar/`) ve Menü > Hakkında > Lisanslar'da gösterilir (`Licenses.kt`; listesi bu tabloyla aynı tutulur).
+Lisans metinleri APK'ya girer (`app/src/main/assets/lisanslar/apache-2.0.txt`, `core/designsystem/src/main/assets/lisanslar/`, `core/database/src/main/assets/lisanslar/`) ve Menü > Hakkında > Lisanslar'da gösterilir (`Licenses.kt`; listesi bu tabloyla aynı tutulur).
 
 ## İncelenecek örnek projeler (kod kopyalanmaz, fikir ve yapı)
 | Proje | Neden |

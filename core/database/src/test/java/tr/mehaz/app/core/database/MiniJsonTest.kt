@@ -1,4 +1,4 @@
-package tr.mehaz.app.okuyucu
+package tr.mehaz.app.core.database
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

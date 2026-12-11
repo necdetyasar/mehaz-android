@@ -3,6 +3,7 @@ package tr.mehaz.app.okuyucu
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import tr.mehaz.app.core.database.MiniJson
 
 class KopruTest {
     @Test
