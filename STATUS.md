@@ -3,8 +3,8 @@
 - Tarih: 10 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
 - Kod: Görev 2.1 — `:app` + `:core:designsystem`; tema, sekmeler (Araştır · Kütüphane · Menü), cam, kapak şablonu, Araştır/Kütüphane/Menü ekranları (örnek veri), okuyucu (WebView, örnek kitaplar)
-- Sıradaki: **Görev 2.2 telefonda deneme — 0.7.1** (Kütüphane.html içe aktarma; onay gelmeden 2.3'e geçilmez)
-- Son onaylanan görev: 2.1 (11.12.2026, telefonda, 0.6.2)
+- Sıradaki: **Görev 2.3 — Okuyucuyu gerçek kitaplara bağlama ve kapaklar** (Görev 2.2 telefonda onaylandı, 0.7.1)
+- Son onaylanan görev: 2.2 (11.12.2026, telefonda, 0.7.1)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
 ## Kullanıcıdan beklenenler (ilgili görev gelince)
@@ -156,4 +156,6 @@
 - Bu ortamda core:database: 64/64 geçti.
 - Açık / sonraki görevlere not: (1) Meta denetimi gerçek dosyada henüz denenmedi; beklenmeyen bir alan biçimi bir kitabı veya dosyayı reddedebilir; telefondaki denemede rapor bunu gösterir. (2) İçe aktarma bir kitap boyunca bağlantıyı kilitler; 2.3'te okuyucu için ayrı okuma bağlantısı düşünülmeli. (3) Geçiş yedekleri (`files/yedek/`) temizlenmiyor; "Depolama ve Yedek" görevinde ele alınacak. (4) Uygulama tamamen kapanırsa içe aktarma durur (arka plan hizmeti yok); yarım kitap geri alınır.
 - Test: Actions 48724833832 (commit b7a562b) başarılı: NDK derlemesi, birim testler (app, core:database, core:designsystem), lint, INTERNET ve imza kontrolleri. app-release.apk SHA-256 `70604b516daf4d20a0132a4c5faf83faaf3225926f00e520bc26b2e1203ea431`. Telefonda henüz denenmedi.
+- **Telefonda onaylandı (0.7.1, 11.12.2026):** gerçek Kütüphane.html içe aktarıldı: **9 kitap, 10.647 sayfa eklendi** (kabul şartı). Kitap başına: Fetvalar 558, Şafiî İlmihali 387, Minhâcü't-Tâlibîn 374, el-Mecmû' Şerhu'l-Mühezzeb 5.285, Muğni'l-Muhtâc 2.433, Halis ECE Arşivi 1.551, Seminer Mevzuları ve Sualleri 7, İtikadi ve Ameli Mühim Meseleler 30, Tasavvufî Meselelere Fıkhî Bakış 22. Güvenlik temizliği 3 izinsiz HTML öğesi attı (hangi kitapta olduğu raporlanmıyor; 2.3'te o sayfalar okuyucuda görülünce kontrol edilebilir). Aynı dosya ikinci kez: "Bu dosya zaten eklenmiş; kopya oluşturulmadı", sayılar değişmedi. Meta denetimi gerçek dosyada sorunsuz geçti.
+- 2.3 için kullanıcıyla konuşulan: Kütüphane.html'de ilim dalı bilgisi yok; kitaplar şimdilik dalsız. 2.3'te kitap–dal bağı geçişle (yedekli) eklenecek, dal kullanıcı tarafından seçilecek, dalsızlar "dalı belirlenmemiş" görünecek; kullanıcı isterse 9 kitap için dal önerisi listesi hazırlanıp onaya sunulacak (model değil, kullanıcı onayı).
 
