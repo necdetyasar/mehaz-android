@@ -3,8 +3,8 @@
 - Tarih: 10 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
 - Kod: Görev 3.1 — arama normalizasyonu ve lafız dizini (arka planda); önceki: `:app` + `:core:designsystem` + `:core:database`; okuyucu (WebView) `library.db`'deki gerçek kitapları açar; Kütüphane rafları gerçek kitaplarla; kitap bilgisi düzenleme. Araştır hâlâ "Örnek" etiketli veriyle; Defterim 0.9.1'den beri gerçek yer imi, vurgu ve notları gösterir.
-- Sıradaki: Görev 3.1 telefonda onay bekliyor (0.10.0). Onaydan sonra **Görev 3.2**.
-- Son onaylanan görev: 2.5 (11.12.2026, telefonda)
+- Sıradaki: **Görev 3.2** (yeni sohbette `/gorev 3.2`).
+- Son onaylanan görev: 3.1 (11.12.2026, telefonda: dizin hazır 10.644 sayfa; 3 sayfa kitapta aranamaz işaretli olduğu için sayılmaz. Dizinleme sırasında kapatıp açma ve kitap okuma telefonda denenmedi; kaldığı yerden sürme birim testle doğrulandı)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
 ## Kullanıcıdan beklenenler (ilgili görev gelince)
