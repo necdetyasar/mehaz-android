@@ -202,5 +202,5 @@
   - Silmeden önce okuyucunun bekleyen kaydı yazılıyor; silinen kayıt geri gelmiyor.
 - Denetçi bulguları düzeltildi: okuyucu iki kez açılamıyor (singleTop + 1 sn çift dokunuş engeli; eski kopya silineni geri getirebilirdi); bekleyen kayıt yazılamasa da Defterim okunuyor; silme hata metni düzeltildi; arama doluyken "Tümünü sil" gizli; süreç yeniden kurulunca okuyucu Defterim sayfasında değil son sayfada açılıyor.
 - Kalan (Görev 4.1): kayda dokununca vurgunun kendisine kaydırma ve işaretleme (şimdilik yalnız o sayfa açılıyor; geri tuşu önce kitap kapağına gider), filtreler, dışa aktarma, "konum belirsiz" uyarısı, yedek dosyalarının temizliği (4.3).
-- Testler (bu ortamda): core:database 91/91 (yeni DefterTest 4), DefterListesiTest 4/4. Sürüm 0.9.1 (18).
+- Testler (bu ortamda): core:database 91/91 (yeni DefterTest 4), DefterListesiTest 4/4. Sürüm 0.9.1 (18). CI: 48741158100 (27f4d96) ve 48741824407 (18ed3e7, denetçi düzeltmeleriyle) başarılı; release APK artifact 16499821281. Telefonda henüz denenmedi.
 
