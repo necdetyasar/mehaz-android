@@ -237,7 +237,7 @@ textarea.fi{min-height:90px;resize:vertical}
 #page.home .kt{font-size:17px;margin:4px 0 6px}
 #page.home .ktl{margin-bottom:40px}
 /* Me'haz K29: panel tutamacı, solda ✕ ve ortada başlık, aşağı kaydırınca kapanma */
-#sheet .grip{width:40px;height:5px;border-radius:3px;background:var(--line);margin:9px auto 0;flex:none;position:relative;z-index:1}
+#sheet .grip{touch-action:none;width:40px;height:5px;border-radius:3px;background:var(--line);margin:9px auto 0;flex:none;position:relative;z-index:1}
 #sheet .grip::before{content:"";position:absolute;left:-30px;right:-30px;top:-10px;bottom:-12px}
 #sheet .sh{padding-top:6px;touch-action:none}
 #sheet .sh h3{text-align:center;margin-right:42px}

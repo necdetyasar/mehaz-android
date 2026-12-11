@@ -82,7 +82,7 @@ function blockHTML(bl,bi,hls,rx){const[ty,raw]=bl;if(ty==='H')return raw.replace
  const inner=spans(pl.t,rs),a=`data-b="${bi}"`;
  if(ty==='p')return`<p ${a}>${inner}</p>`;if(ty==='q')return`<p class="q" ${a}>${inner}</p>`;
  return`<h3 class="h ${ty==='h'?'h2':ty}" ${a}>${inner}</h3>`}
-async function renderPage(){const b=cur.b,pi=cur.pi;selbar.classList.remove('on');try{getSelection().removeAllRanges()}catch(e){}const pg=await getPage(b,pi);if(cur.pi!==pi||cur.b!==b||cur.home)return;if(!pg){toast('Sayfa açılamadı');return}const[n,rawBlocks]=pg;const blocks=expand(rawBlocks);cur.n=n;
+async function renderPage(){const b=cur.b,pi=cur.pi;selbar.classList.remove('on');try{getSelection().removeAllRanges()}catch(e){}const pg=await getPage(b,pi);if(cur.pi!==pi||cur.b!==b||cur.home)return;if(!pg){toast('Sayfa açılamadı');if(!cur.n)showHome();return}const[n,rawBlocks]=pg;const blocks=expand(rawBlocks);cur.n=n;
  const hls=S.hls.filter(h=>h.bk===b.id&&h.n===n);
  let html=blocks.map((bl,i)=>blockHTML(bl,i,hls,CTX.rx)).join('');
  const prev=pi>0,next=pi<b.nums.length-1,ar=b.rtl;
@@ -164,7 +164,7 @@ function settingsSheet(inReader){const p=S.prefs;
   $$('[data-s]',sh).forEach(e=>e.onclick=()=>{p[e.dataset.s]=e.dataset.val;$$(`[data-s=${e.dataset.s}]`,sh).forEach(x=>x.classList.toggle('on',x===e));applyPrefs()});
   $$('[data-t]',sh).forEach(e=>e.onclick=()=>{p[e.dataset.t]=!p[e.dataset.t];e.classList.toggle('on',p[e.dataset.t]);e.setAttribute('aria-checked',p[e.dataset.t]);applyPrefs();if(e.dataset.t==='wake')wake()});
   $('#rst').onclick=()=>send({t:'confirmReset'});$('#dflt').onclick=()=>{S.prefs={...DEF};applyPrefs();wake();settingsSheet(inReader);toast('Okuma ayarları varsayılana döndü')}})}
-function doReset(){S={prefs:{...DEF},pos:{},last:null,marks:[],hls:[]};save();applyPrefs();closeSheet();if(cur)renderPage();wake()}
+function doReset(){S={prefs:{...DEF},pos:{},last:null,marks:[],hls:[]};save();applyPrefs();closeSheet();if(cur)cur.home?showHome():renderPage();wake()}
 /* ---------- selection / highlights ---------- */
 const selbar=$('#selbar');let selT;
 function selInfo(){const s=getSelection();if(!s||s.isCollapsed||!s.rangeCount)return null;const r=s.getRangeAt(0);if(!pageEl.contains(r.commonAncestorContainer))return null;const blk=n=>{n=n.nodeType===3?n.parentElement:n;return n.closest('[data-b]')};const a=blk(r.startContainer),z=blk(r.endContainer);return{r,a,z,text:s.toString()}}
@@ -191,25 +191,25 @@ $('#pm').innerHTML=ic('down');$('#pm2').innerHTML=ic('up');
 /* K28: kitap kapağı (kitabın ana sayfası) ve geri tuşu. Geri: panel açıksa kapanır; İçindekiler'den
    atlandıysa veya ilk sayfadaysa kapağa; diğer sayfalarda önceki sayfaya; kapakta 2 sn içinde ikinci geri çıkar. */
 let exitT=0;
-function coverHTML(b){const h=b.hue;return `<div class="cover" style="background:linear-gradient(160deg,hsl(${h} 70% 44%),hsl(${h-16} 78% 58%))">${b.rtl?`<span class="ar">${esc(b.ar)}</span>`:`<span class="tr">${esc(b.title)}</span>`}</div>`}
-function leaveHome(){if(cur&&cur.home){cur.home=false;$('#v-reader').classList.remove('home')}}
-function showHome(){const b=cur.b;cur.home=true;cur.jumped=false;selbar.classList.remove('on');try{getSelection().removeAllRanges()}catch(e){}
+function coverHTML(b){const h=Number(b.hue)||210;return `<div class="cover" style="background:linear-gradient(160deg,hsl(${h} 70% 44%),hsl(${h-16} 78% 58%))">${b.rtl?`<span class="ar">${esc(b.ar||b.title||'')}</span>`:`<span class="tr">${esc(b.title||'')}</span>`}</div>`}
+function leaveHome(){exitT=0;if(cur&&cur.home){cur.home=false;$('#v-reader').classList.remove('home')}}
+function showHome(){const b=cur.b;cur.home=true;cur.jumped=false;exitT=0;selbar.classList.remove('on');try{getSelection().removeAllRanges()}catch(e){}
  barsHidden=false;const v=$('#v-reader');v.classList.remove('hide');v.classList.add('home');setPill(null);
  const n=S.pos[b.id],t=b.toc,rows=[];for(let i=0;i<t.length&&rows.length<300;i++)if(t[i][0]<=2)rows.push(i);
- $('#rTitle').innerHTML=`<b>${esc(b.title)}</b><small>Kitap kapağı</small>`;
+ $('#rTitle').innerHTML=`<b>${esc(b.title||'')}</b><small>Kitap kapağı</small>`;
  pageEl.className='home';pageEl.dir='ltr';
- pageEl.innerHTML=`<div class="kapak">${coverHTML(b)}<h1>${esc(b.title)}</h1>${b.ar?`<div class="ar2" dir="rtl">${esc(b.ar)}</div>`:''}<div class="a">${esc(b.author)}</div><div class="pg">${b.nums.length.toLocaleString('tr')} ${b.unit||'sayfa'}</div></div>`+
-  (n?`<button class="cont" id="hDevam"><div><small>Kaldığın yerden devam et</small><b>${PG(b)} ${n}</b>${secOf(b,n)?`<small class="${b.rtl?'ar':''}">${esc(secOf(b,n).slice(0,48))}</small>`:''}</div>${ic('fwd')}</button>`:'')+
+ pageEl.innerHTML=`<div class="kapak">${coverHTML(b)}<h1>${esc(b.title||'')}</h1>${b.ar?`<div class="ar2" dir="rtl">${esc(b.ar)}</div>`:''}${b.author?`<div class="a">${esc(b.author)}</div>`:''}<div class="pg">${b.nums.length.toLocaleString('tr')} ${esc(b.unit||'sayfa')}</div></div>`+
+  (n?`<button class="cont" id="hDevam"><div><small>Kaldığın yerden devam et</small><b>${esc(PG(b))} ${n}</b>${secOf(b,n)?`<small class="${b.rtl?'ar':''}">${esc(secOf(b,n).slice(0,48))}</small>`:''}</div>${ic('fwd')}</button>`:'')+
   `<button class="btn" id="hBas">Baştan oku</button>`+
   (rows.length?`<h2 class="kt">İçindekiler</h2><div class="ktl" dir="${b.rtl?'rtl':'ltr'}">${rows.map(i=>`<div class="tr l${t[i][0]}"><button class="tt ${b.rtl?'ar':''}" style="text-align:start;flex:1" data-hg="${t[i][2]}">${esc(t[i][1])}</button><span class="pp">${t[i][2]}</span></div>`).join('')}</div>`:'');
  const dv=$('#hDevam');if(dv)dv.onclick=()=>gotoPage(n);$('#hBas').onclick=()=>gotoPage(b.nums[0]);
  $$('[data-hg]',pageEl).forEach(e=>e.onclick=()=>{gotoPage(+e.dataset.hg);cur.jumped=true});rS.scrollTop=0}
-function navBack(){send({t:'ack'});
+function navBack(){try{
  if($('#sheet').classList.contains('on')){closeSheet();return}
  if(!cur){leave();return}
  if(cur.home){if(Date.now()-exitT<2000){leave();return}exitT=Date.now();toast('Çıkmak için tekrar geri',2000);return}
  if(cur.jumped||cur.pi===0){showHome();return}
- turn(-1)}
+ turn(-1)}finally{send({t:'ack'})}}
 /* K29: panel başlığından veya tutamaçtan aşağı kaydırınca panel kapanır. */
 {const sh=$('#sheet');let y0=null,dy=0,t0=0;
  sh.addEventListener('touchstart',e=>{const t=e.target;if(e.touches.length!==1||!t.closest('.grip,.sh')||t.closest('button,input')){y0=null;return}y0=e.touches[0].clientY;dy=0;t0=Date.now()},{passive:true});
@@ -228,6 +228,6 @@ ask({t:'init'}).then(m=>{if(!Array.isArray(m.meta)){fail();return}META=m.meta;BO
  FEAT=isObj(m.features)?m.features:{};$('#rsearch').style.display=FEAT.search===true?'':'none';
  const st=m.state;if(isObj(st))S={prefs:{...DEF,...(isObj(st.prefs)?st.prefs:{})},pos:isObj(st.pos)?st.pos:{},last:typeof st.last==='string'?st.last:null,marks:Array.isArray(st.marks)?st.marks:[],hls:Array.isArray(st.hls)?st.hls:[]};
  if(isObj(m.sa))setSa(m.sa);READY=true;applyPrefs();
- const o=isObj(m.open)?m.open:{},b=BY[o.bk];if(b){openBook(b,Number.isFinite(o.n)?o.n:null);if(!Number.isFinite(o.n)&&!S.pos[b.id])showHome()}else fail()}).catch(fail);
+ const o=isObj(m.open)?m.open:{},b=BY[o.bk];if(b){openBook(b,Number.isFinite(o.n)?o.n:null);if(Number.isFinite(o.n))cur.jumped=true;else if(!S.pos[b.id])showHome()}else fail()}).catch(fail);
 })();
 

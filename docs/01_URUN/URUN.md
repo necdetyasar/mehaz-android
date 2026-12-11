@@ -65,7 +65,7 @@ Araştır ekranında büyük logonun altında yalnız "Me'haz" yazar; slogan vey
 ## Akışlar
 - **İlk açılış:** kısa ve atlanabilir: tema seçimi, Kütüphane.html içe aktarma. Hesap yok, izin istenmez (bildirim izni ancak Hıfz hatırlatması açılırken istenir).
 - **Araştır → kaynak:** sorgu → arama türü → eser başına üç pasaj → pasaja dokun → okuyucu doğru sayfada, eşleşme boyalı → geri dönünce sonuçlar ve kaydırma yerinde.
-- **Kitap ekle → oku:** Menü › Yönetim › Kitap Ekle → dosya → önizleme ve bilgi düzeltme → içe aktarma → rafta kapak → dokun → son konum veya ilk sayfa.
+- **Kitap ekle → oku:** Menü › Yönetim › Kitap Ekle → dosya → önizleme ve bilgi düzeltme → içe aktarma → rafta kapak → dokun → son konum; kayıtlı konum yoksa kitap kapağı (K28).
 - **MİM:** Araştır → + panelinde MİM modu → kapsam → soru → gerçek ilerleme, durdurulabilir → kaynak kartlı cevap → sayfaya git veya Defterim'e kaydet. Model yoksa kaynak pasajları ve Model Merkezi kısayolu.
 - **Hıfz günü:** bildirim veya Bugün → "2 dakikayla başla" → Ezber ekranı → değerlendirme → plan güncellenir → Nida kısa bir söz söyler (açıksa).
 - **Okuma ve Defterim:** metne uzun bas → vurgu, not, kopyala (kaynaklı), MİM'e sor (v2.0) → Defterim'de nota dokun → tam yere dön.
