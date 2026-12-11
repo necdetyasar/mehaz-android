@@ -314,7 +314,7 @@
 - Uygulama: Menü › Yönetim › **Kur'an metni** kartı (Dosya seç, Ayetleri aç; sonuç tik/çarpı). Hakkında'da yüklü metnin başlığı, Tanzil kaynak/lisans satırı ve dosyanın kendi telif bloğu. Lisanslar'a Tanzil meta verisi. Kur'an metni depoda ve APK'da yok.
 - Denetçi bulguları düzeltildi: besmelenin iki kez görünme riski, ekran dönünce listenin başa atlaması, başarı mesajı ("sayı ve biçim denetlendi"; bilinen resmî Tanzil özetiyle karşılaştırma yok — elde güvenilir özet listesi yok), test girdisi (.so), yorumdaki gerçek ayet metni kaldırıldı.
 - Test (yerelde, kotlinc + gcc): domain:hifz 27/27 (MushafBilgisi 4, MushafSecimi 4, AyetGosterimi 4, TanzilOkuyucu 7, HifzSemasi 3, KuranMetni 5; uydurma 6.236 ayetlik Tanzil dosyalarıyla); core:database 145/145; LicensesTest geçti. Gerçek Tanzil dosyasının bir parçasıyla (yalnız oturumda, depoya girmedi) biçimin okunduğu görüldü. Compose ekranları yalnız CI'de derlenir.
-- CI: (aşağıda)
+- CI: 48831210738 (commit 9afc62a) başarılı; düzeltmelerle 48832393863 (commit 0dccea9) başarılı: derleme (yeni modüller dahil), birim testler, lint, INTERNET yok, imzalı release. app-release.apk SHA-256: `83354812037a445f09ed771fe6f071b093d0b9003a9852b890009cb68f59b877`.
 - Açık kalan / kullanıcıya soru: (1) Kur'an metni kartı ve ayet görünümü belgelerde Yönetim'de yok (URUN/EKRANLAR); Hıfz sekmesi 5.6'ya kadar gizli olduğu için geçici olarak buraya kondu — kullanıcı onaylarsa KARARLAR'a yazılacak. (2) `hifz.db` henüz Yedek'te yok (içinde yalnız yeniden yüklenebilir metin var); 5.3'te ezber verisi gelmeden eklenmeli. (3) Yazı boyutu ayarı yok.
 - Telefonda onay: bekleniyor.
 
