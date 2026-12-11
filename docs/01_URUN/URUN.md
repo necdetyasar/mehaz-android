@@ -44,13 +44,14 @@ Arayüzde bu adlar kullanılır. Kısa, anlaşılır; uygun yerde dinî/ilmî te
 | MİM modu | **Tahkik** | Tüm kütüphanede araştırma; kaynak ve sayfasıyla cevap |
 | MİM modu | **Mütalaa** | Tek kitap veya seçili kitaplarla sohbet |
 | MİM modu | **Sohbet** | Model bilgisi; "Kütüphane kaynağı değil" etiketli |
-| Hıfz | **Bugün · Ezber · Gelişim · Hafızam** | Hıfz sekmesinin üst bölümleri |
-| Tekrar türü | **Yeni Ders · Yakın Tekrar · Eski Tekrar** | Sabak · Sabki · Manzil karşılığı |
-| Değerlendirme | **Tekrar · Zor · İyi · Kolay** | Ezberden okuma sonucu; *Yarım kaldı* ayrı |
+| MİM (K42) | **Tahkik · Mütalaa · Sohbet · Nida** | MİM sekmesindeki kipler; Nida v2.5 |
+| Nida (K42) | **Ezber defteri · Hatırlatmalar · Hafızam** | Ezber Mushaf'tan yapılır; defter yalnız takip eder |
+| Tekrar türü | **Yeni Ders · Yakın Tekrar · Eski Tekrar** | Ezber defterinde; Sabak · Sabki · Manzil karşılığı |
 | Kalite etiketi | **OCR – kontrol edilmedi** | Taranmış ve okunup onaylanmamış metin |
 | Kaynak etiketi | **Kütüphane kaynağı değil** | Model bilgisi |
-| Menü | **Defterim · Görünüm · Yönetim · Sistem · Hakkında** | |
-| Yönetim | **Model Merkezi · Kitap Ekle · İşlem Merkezi · Kaynak Kalitesi · Depolama ve Yedek** | |
+| Menü | **Defterim · Görünüm · Yedek ve geri yükleme · Sistem · Hakkında** | K42 |
+| Kütüphane ⚙ | **Kitap Ekle · PDF veya TXT ekle · Taranmış PDF (OCR) · İşlem Merkezi · Arşiv · Depolama** | K42 |
+| MİM ⚙ | **Modeller · MİM · Nida** | K42; Model Merkezi'nin yerini alır |
 
 Araştır ekranında büyük logonun altında yalnız "Me'haz" yazar; slogan veya açıklama yoktur.
 
@@ -63,11 +64,11 @@ Araştır ekranında büyük logonun altında yalnız "Me'haz" yazar; slogan vey
 - **v3.0** — Kitap Ekle'de TXT/PDF, İşlem Merkezi, Kaynak Kalitesi.
 
 ## Akışlar
-- **İlk açılış:** kısa ve atlanabilir: tema seçimi, Kütüphane.html içe aktarma. Hesap yok, izin istenmez (bildirim izni ancak Hıfz hatırlatması açılırken istenir).
+- **İlk açılış:** kısa ve atlanabilir: tema seçimi, Kütüphane.html içe aktarma. Hesap yok, izin istenmez (bildirim izni ancak Nida hatırlatması açılırken istenir).
 - **Araştır → kaynak:** sorgu → arama türü → eser başına üç pasaj → pasaja dokun → okuyucu doğru sayfada, eşleşme boyalı → geri dönünce sonuçlar ve kaydırma yerinde.
-- **Kitap ekle → oku:** Menü › Yönetim › Kitap Ekle → dosya → önizleme ve bilgi düzeltme → içe aktarma → rafta kapak → dokun → son konum; kayıtlı konum yoksa kitap kapağı (K28).
-- **MİM:** Araştır → + panelinde MİM modu → kapsam → soru → gerçek ilerleme, durdurulabilir → kaynak kartlı cevap → sayfaya git veya Defterim'e kaydet. Model yoksa kaynak pasajları ve Model Merkezi kısayolu.
-- **Hıfz günü:** bildirim veya Bugün → "2 dakikayla başla" → Ezber ekranı → değerlendirme → plan güncellenir → Nida kısa bir söz söyler (açıksa).
+- **Kitap ekle → oku:** Kütüphane › ⚙ › Kitap Ekle → dosya → önizleme ve bilgi düzeltme → içe aktarma → rafta kapak → dokun → son konum; kayıtlı konum yoksa kitap kapağı (K28).
+- **MİM:** MİM sekmesi → kip (Tahkik · Mütalaa · Sohbet) → kapsam → soru → gerçek ilerleme, durdurulabilir → kaynak kartlı cevap → sayfaya git veya Defterim'e kaydet. Model yoksa kaynak pasajları ve MİM ⚙ › Modeller kısayolu.
+- **Ezber günü (v2.5):** Nida hatırlatır → kullanıcı Mushaf'tan çalışır → Ezber defterinde "Yaptım" → Nida kısa bir söz söyler.
 - **Okuma ve Defterim:** metne uzun bas → vurgu, not, kopyala (kaynaklı), MİM'e sor (v2.0) → Defterim'de nota dokun → tam yere dön.
 - **Silme, yedek, sistem:** her yıkıcı işlemde önce etkisi gösterilir, ayrı onay alınır. Yedekten geri yüklemede önce deneme gösterimi.
 

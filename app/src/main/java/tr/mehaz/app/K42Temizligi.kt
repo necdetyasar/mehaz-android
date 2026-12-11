@@ -22,6 +22,8 @@ object K42Temizligi {
         val kok = context.filesDir
         sil(kok)
         context.deleteSharedPreferences("hifz_tilavet")
+        // Bayrak yalnız gerçekten silindiyse yazılır; silinemediyse sonraki açılışta yeniden denenir.
+        if (kaldi(kok)) return
         prefs.edit().putBoolean(ANAHTAR, true).apply()
     }
 
@@ -30,4 +32,6 @@ object K42Temizligi {
         dosyalar.forEach { File(kok, it).delete() }
         File(kok, KLASOR).deleteRecursively()
     }
+
+    fun kaldi(kok: File): Boolean = dosyalar.any { File(kok, it).exists() } || File(kok, KLASOR).exists()
 }

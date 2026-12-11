@@ -79,12 +79,18 @@ fun OnizlemeSatiri(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)
-            .clickable(role = Role.Button) {
-                when {
-                    onClick != null -> onClick()
-                    surum != null -> gelecekUyarisi(context, surum)
-                }
-            }
+            .then(
+                if (onClick == null && surum == null) {
+                    Modifier
+                } else {
+                    Modifier.clickable(role = Role.Button) {
+                        when {
+                            onClick != null -> onClick()
+                            surum != null -> gelecekUyarisi(context, surum)
+                        }
+                    }
+                },
+            )
             .padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp),
     ) {
         Column(Modifier.weight(1f)) {

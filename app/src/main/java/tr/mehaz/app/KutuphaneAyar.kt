@@ -34,7 +34,7 @@ fun KutuphaneAyarSayfasi(
     CardColumn {
         OnizlemeSatiri("PDF veya TXT ekle", "Metinli PDF ve düz metin kitaba dönüşür", Surum.V3_0)
         OnizlemeSatiri("Taranmış PDF (OCR)", "Resim sayfalar metne çevrilir", Surum.V3_5)
-        OnizlemeSatiri("İşlem Merkezi", "Süren dönüştürme ve OCR işleri · Önizleme · v3.0", null, onClick = onIslemMerkezi)
+        OnizlemeSatiri("İşlem Merkezi", "Süren dönüştürme ve OCR işleri", Surum.V3_0, onClick = onIslemMerkezi)
     }
     SectionTitle("Kitaplar")
     CardColumn {

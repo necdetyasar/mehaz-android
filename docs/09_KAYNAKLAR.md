@@ -19,7 +19,7 @@ Aralık 2026 araştırmasıdır; sürüm ve commit'ler kullanıldıkları görev
 | SQLite | Veritabanı | Kamu malı |
 | FSRS-Kotlin (open-spaced-repetition) | Tekrar zamanlaması (FSRS-6) | MIT |
 | py-fsrs / ts-fsrs | Altın test verisi üretimi (yalnız test) | MIT |
-| Tanzil Kur'an metni | Kanonik metin | CC BY 3.0, değiştirmeme ve kaynak bildirimi koşulu |
+| ~~Tanzil Kur'an metni~~ | K42 ile kaldırıldı (uygulamada Kur'an metni yok) | — |
 | FastConformer-Quran (Muno459) | Tilavet tanıma adayı | NPL-1.1: kâr amacı yasak; taban model NVIDIA CC-BY-4.0 atıf |
 | Tilawi Quran ASR | Tilavet tanıma adayı | Kod MIT; model hakları ayrıca |
 | Tesseract + tessdata | OCR | Apache-2.0 |

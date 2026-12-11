@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -23,6 +24,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
@@ -47,6 +49,8 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextDirection
@@ -195,7 +199,7 @@ private fun Rozet(kip: MimKip, boyut: Int = 30) {
 @Composable
 private fun MimAna(padding: PaddingValues, state: MimState) {
     val context = LocalContext.current
-    Column(Modifier.fillMaxSize().padding(padding)) {
+    Column(Modifier.fillMaxSize().padding(padding).imePadding()) {
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(MehazTokens.Layout.CARD_GAP.dp),
@@ -286,12 +290,9 @@ private fun NidaKarti(state: MimState) {
                 Spacer(Modifier.width(MehazTokens.Space.S.dp))
                 OnizlemeEtiketi(Surum.V2_5)
                 Spacer(Modifier.weight(1f))
-                Text(
-                    "Ezber defteri ›",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = NIDA_YAZI,
-                    modifier = Modifier.clickable(role = Role.Button) { state.git(MimSayfa.DEFTER) }.padding(MehazTokens.Space.XS.dp),
-                )
+                TextButton(onClick = { state.git(MimSayfa.DEFTER) }) {
+                    Text("Ezber defteri ›", style = MaterialTheme.typography.labelLarge, color = NIDA_YAZI)
+                }
             }
             Text(
                 "Selamün aleyküm. Bugün sırada Bakara 5. sayfa tekrarı var. İstersen yalnızca iki dakikayla başlayalım.",
@@ -313,9 +314,11 @@ private fun NidaHapi(yazi: String, onClick: (() -> Unit)?) {
     Surface(
         shape = RoundedCornerShape(50),
         color = Color(0xFFFFFFFF).copy(alpha = 0.7f),
-        modifier = if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier,
+        modifier = if (onClick != null) Modifier.heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp).clickable(role = Role.Button, onClick = onClick) else Modifier,
     ) {
-        Text(yazi, style = MaterialTheme.typography.labelMedium, color = NIDA_YAZI, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
+        Box(contentAlignment = Alignment.Center, modifier = if (onClick != null) Modifier.heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp) else Modifier) {
+            Text(yazi, style = MaterialTheme.typography.labelMedium, color = NIDA_YAZI, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
+        }
     }
 }
 
@@ -382,7 +385,7 @@ private fun SohbetSayfasi(padding: PaddingValues, state: MimState, s: SohbetDuru
     val kaydirma = rememberScrollState()
     LaunchedEffect(s.mesajlar.size, s.mesajlar.lastOrNull()?.asama) { kaydirma.animateScrollTo(kaydirma.maxValue) }
 
-    Column(Modifier.fillMaxSize().padding(padding)) {
+    Column(Modifier.fillMaxSize().padding(padding).imePadding()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             MehazIconButton(MehazIcons.back, "Geri") { s.durdur(); state.geri() }
             Column(Modifier.weight(1f)) {
@@ -438,6 +441,7 @@ private fun SohbetSayfasi(padding: PaddingValues, state: MimState, s: SohbetDuru
                 MimKip.entries.forEach { k ->
                     Hap(k.ad, secili = s.kip == k) {
                         if (k == MimKip.NIDA) {
+                            s.durdur()
                             state.geri()
                             state.nida.ornekleAc(MimKip.NIDA, "Nida")
                             state.git(MimSayfa.NIDA)
@@ -470,9 +474,9 @@ private fun Hap(yazi: String, secili: Boolean, onClick: () -> Unit) {
         shape = RoundedCornerShape(18.dp),
         color = if (secili) LocalMehazColors.current.selected else MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, if (secili) MaterialTheme.colorScheme.primary else LocalMehazColors.current.border),
-        modifier = Modifier.heightIn(min = 40.dp).clickable(role = Role.Button, onClick = onClick),
+        modifier = Modifier.heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp).clickable(role = Role.Button, onClick = onClick),
     ) {
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.heightIn(min = 40.dp).padding(horizontal = 14.dp)) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp).padding(horizontal = 14.dp)) {
             Text(
                 yazi,
                 style = MaterialTheme.typography.labelLarge,
@@ -566,12 +570,7 @@ private fun KaynakKarti(k: MimKaynak, ilkAcik: Boolean) {
                         style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Rtl),
                         modifier = Modifier.fillMaxWidth().padding(vertical = MehazTokens.Space.S.dp),
                     )
-                    Text(
-                        "Kitapta aç ›",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.clickable(role = Role.Button) { gelecekUyarisi(context, Surum.V2_0) }.padding(vertical = 4.dp),
-                    )
+                    TextButton(onClick = { gelecekUyarisi(context, Surum.V2_0) }) { Text("Kitapta aç ›") }
                 }
             }
         }
@@ -628,7 +627,8 @@ private fun SoruAlani(
                 shape = RoundedCornerShape(50),
                 color = colors.primary,
                 modifier = Modifier
-                    .size(44.dp)
+                    .size(48.dp)
+                    .semantics { contentDescription = if (bekliyor) "Durdur" else "Gönder" }
                     .clickable(role = Role.Button, onClick = if (bekliyor) onDurdur else onGonder),
             ) {
                 Box(contentAlignment = Alignment.Center) {
@@ -656,7 +656,7 @@ private fun ColumnScope.GecmisSayfasi(state: MimState) {
         CardColumn { ogeler.forEach { o -> GecmisSatiri(o) { gecmisiAc(state, o) } } }
     }
     Text(
-        "Sohbetler yalnız telefonda saklanır; Menü › Yedek ile yedeklenir. Örnek sohbetler kaydedilmez.",
+        "v2.0'dan sonra sohbetler yalnız telefonda saklanacak ve yedeğe girecek. Bu örnek sohbetler kaydedilmez.",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -676,6 +676,7 @@ private fun DurumRozeti(durum: String) {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ColumnScope.DefterSayfasi(state: MimState) {
     val context = LocalContext.current
@@ -699,6 +700,7 @@ private fun ColumnScope.DefterSayfasi(state: MimState) {
                 }
                 Hap(if (yapildi) "✓ Yaptım" else "Yaptım", secili = yapildi) {
                     if (yapildi) state.yapilanlar.remove(i) else state.yapilanlar.add(i)
+                    ornekUyarisi(context)
                 }
             }
         }
@@ -779,6 +781,7 @@ private fun ColumnScope.HatirlatmaSayfasi(state: MimState) {
 
 @Composable
 private fun ColumnScope.HafizaSayfasi(state: MimState) {
+    val context = LocalContext.current
     OnizlemeBasligi("Hafızam", Surum.V2_5, onBack = { state.geri() }, ornek = true)
     Text(
         "Nida'nın senin hakkında hatırladıkları. Hepsini görürsün; istediğini silersin. Yalnız telefonda durur.",
@@ -799,7 +802,7 @@ private fun ColumnScope.HafizaSayfasi(state: MimState) {
                         Text(k.metin, style = MaterialTheme.typography.bodyLarge)
                         Text(k.koken, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    TextButton(onClick = { state.silinenHafiza.add(k.id) }) { Text("Sil", color = MaterialTheme.colorScheme.error) }
+                    TextButton(onClick = { state.silinenHafiza.add(k.id); ornekUyarisi(context) }) { Text("Sil", color = MaterialTheme.colorScheme.error) }
                 }
             }
         }
@@ -811,6 +814,7 @@ private fun ColumnScope.HafizaSayfasi(state: MimState) {
 
 // ───────────────────────── MİM ayarları ─────────────────────────
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ColumnScope.MimAyarSayfasi(state: MimState) {
     val context = LocalContext.current
@@ -876,7 +880,7 @@ private fun ColumnScope.MimAyarSayfasi(state: MimState) {
     CardColumn {
         AnahtarSatiri("Sesli cevap", "Nida cevaplarını okur", true, Surum.V2_5)
         OnizlemeSatiri("Konuşma hızı", "Normal", Surum.V2_5)
-        OnizlemeSatiri("Sohbetleri sakla", "Her zaman", Surum.V2_5)
+        OnizlemeSatiri("Sohbetleri sakla", "Saklanmaz (varsayılan)", Surum.V2_5)
         OnizlemeSatiri("Ezber defteri", null, null, onClick = { state.git(MimSayfa.DEFTER) })
         OnizlemeSatiri("Hatırlatmalar", null, null, onClick = { state.git(MimSayfa.HATIRLATMA) })
         OnizlemeSatiri("Hafızam", "Nida'nın hatırladıkları", null, onClick = { state.git(MimSayfa.HAFIZA) })
@@ -896,4 +900,8 @@ private fun AnahtarSatiri(baslik: String, alt: String, acik: Boolean, surum: Sur
         }
         Switch(checked = acik, onCheckedChange = { gelecekUyarisi(context, surum) })
     }
+}
+
+private fun ornekUyarisi(context: android.content.Context) {
+    android.widget.Toast.makeText(context, "Örnek – kaydedilmez.", android.widget.Toast.LENGTH_SHORT).show()
 }
