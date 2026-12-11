@@ -129,4 +129,86 @@ object AramaNormu {
         if (q.length < 2) return false
         return if (kip == Kip.TAM_IFADE) q in p else q.split(' ').all { it in p }
     }
+
+    /**
+     * Normalize metin ve özgün metindeki yeri (Görev 3.2: pasajda eşleşmeyi boyamak için). [metin]'in her
+     * normalize karakteri için özgün metindeki başlangıç ([bas]) ve bitiş ([son], hariç) konumu tutulur.
+     * Metin karakter karakter normalize edilir; sonuç [normallestir] ile aynıdır (tek fark: Yunanca Σ kelime
+     * sonunda σ kalabilir, boyamayı etkilemez). Silinen karakterler (hareke, kesme) önceki harfin yerine katılır;
+     * böylece boyama harfin harekesini de kapsar.
+     */
+    class Esli(val metin: String, val bas: IntArray, val son: IntArray)
+
+    fun esle(orjinal: String): Esli {
+        val sb = StringBuilder(orjinal.length)
+        var bas = IntArray(orjinal.length + 8)
+        var son = IntArray(orjinal.length + 8)
+        fun ekle(c: Char, a: Int, z: Int) {
+            if (sb.length == bas.size) {
+                bas = bas.copyOf(bas.size * 2)
+                son = son.copyOf(son.size * 2)
+            }
+            bas[sb.length] = a
+            son[sb.length] = z
+            sb.append(c)
+        }
+        var boslukBas = -1 // bekleyen ayırıcının özgün konumu
+        var boslukSon = -1
+        var i = 0
+        while (i < orjinal.length) {
+            val j = i + Character.charCount(orjinal.codePointAt(i))
+            val n = kumeNormu(orjinal, i, j)
+            when {
+                // Hareke, tatvil, kesme işareti: silinir, kelime bölünmez; önceki harfin yerine katılır.
+                n == null -> if (sb.isNotEmpty() && boslukBas < 0 && son[sb.length - 1] == i) {
+                    var k = sb.length - 1
+                    while (k >= 0 && son[k] == i) son[k--] = j
+                }
+                n.isEmpty() -> if (sb.isNotEmpty() && boslukBas < 0) {
+                    boslukBas = i
+                    boslukSon = j
+                }
+                else -> {
+                    if (boslukBas >= 0) {
+                        ekle(' ', boslukBas, boslukSon)
+                        boslukBas = -1
+                    }
+                    for (c in n) ekle(c, i, j)
+                }
+            }
+            i = j
+        }
+        return Esli(sb.toString(), bas.copyOf(sb.length), son.copyOf(sb.length))
+    }
+
+    /** Bir karakterin normali: null = silinir (kelimeyi bölmez), "" = ayırıcı (boşluk), aksi halde metin. */
+    private fun kumeNormu(t: String, i: Int, j: Int): String? {
+        if (j == i + 1) {
+            val c = t[i]
+            if (c < '\u0080') {
+                return when (c) {
+                    in 'a'..'z', in '0'..'9' -> c.toString()
+                    in 'A'..'Z' -> (c + 32).toString()
+                    '\'', '`', '\u0001', '\u0002' -> null
+                    else -> ""
+                }
+            }
+        }
+        val cp = t.codePointAt(i)
+        val onbellek = TEK[cp]
+        if (onbellek != null) return onbellek.takeIf { it !== SILINIR }
+        val kume = t.substring(i, j)
+        val n = normallestir(kume).ifEmpty {
+            // Boş çıktı: yalnız kesme ve işaretlerden oluşuyorsa silinir, yoksa ayırıcıdır.
+            var k = Normalizer.normalize(KESME.replace(kume, ""), Normalizer.Form.NFKC)
+            k = ISARET.replace(Normalizer.normalize(k, Normalizer.Form.NFD), "")
+            if (k.isEmpty()) SILINIR else ""
+        }
+        if (TEK.size < 20_000) TEK[cp] = n
+        return n.takeIf { it !== SILINIR }
+    }
+
+    /** Tek karakterin normali bağlamdan bağımsızdır (Σ hariç; o da tek başına σ olur); sonuç saklanır. */
+    private val TEK = java.util.concurrent.ConcurrentHashMap<Int, String>()
+    private val SILINIR = String(charArrayOf('\u0000'))
 }

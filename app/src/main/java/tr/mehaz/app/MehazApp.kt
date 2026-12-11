@@ -19,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -65,6 +66,17 @@ fun MehazApp(
     val okuyucuyuAc: (String) -> Unit = { OkuyucuActivity.ac(context, it) }
 
     val ara = remember { AraState() }
+    remember { AramaGecmisi.yukle(context) }
+
+    // Okuyucudaki "Kitapta ara" (Görev 3.2): Araştır bu kitapla açılır.
+    val kitaptaAra = OkuyucuActivity.kitaptaAra
+    LaunchedEffect(kitaptaAra) {
+        if (kitaptaAra != null) {
+            ara.kitaptaAra(kitaptaAra)
+            current = MainDestination.ARASTIR.route
+            OkuyucuActivity.kitaptaAra = null
+        }
+    }
     val kutuphane = remember { KutuphaneState() }
     val menu = remember { MenuState() }
 
@@ -88,7 +100,7 @@ fun MehazApp(
         destination == MainDestination.MENU && menu.sayfa != null -> { { menu.sayfa = null } }
         destination == MainDestination.KUTUPHANE && kutuphane.duzenle != null && Kitaplar.kitap(kutuphane.duzenle!!) != null -> { { kutuphane.duzenle = null } }
         destination == MainDestination.KUTUPHANE && kutuphane.dal != null -> { { kutuphane.dal = null } }
-        destination == MainDestination.ARASTIR && ara.gonderildi -> { { ara.gonderildi = false } }
+        destination == MainDestination.ARASTIR && ara.gonderildi -> { { ara.kapat() } }
         else -> null
     }
     BackHandler(enabled = panelOpen) { panelOpen = false }
@@ -139,7 +151,8 @@ fun MehazApp(
                                 padding = if (araSonucu) noDockPadding else contentPadding,
                                 state = ara,
                                 onOpenOptions = { openPanel(Panel.AraSecenekleri) },
-                                onOpenEser = { openPanel(Panel.Eser(it)) },
+                                // Sonuç okuyucuda o sayfada, eşleşmeler boyalı açılır; geri ile sonuçlara dönülür.
+                                onOpenBulgu = { kitap, sayfa, terimler -> OkuyucuActivity.ac(context, kitap, sayfa, terimler) },
                             )
                             MainDestination.KUTUPHANE -> KutuphaneScreen(
                                 padding = contentPadding,

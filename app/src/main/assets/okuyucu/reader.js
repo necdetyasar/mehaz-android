@@ -127,7 +127,8 @@ $('#pm').onclick=()=>stepMatch(1);$('#pm2').onclick=()=>stepMatch(-1);
 $('#bmb').onclick=()=>{const b=cur.b,n=cur.n,i=S.marks.findIndex(m=>m.bk===b.id&&m.n===n);if(i>=0){S.marks.splice(i,1);toast('Yer imi kaldırıldı')}else{S.marks.push({id:Date.now(),bk:b.id,n,ts:Date.now()});toast('Yer imi eklendi')}save();updBars()};
 $('#tocb').onclick=()=>tocSheet();
 $('#aab').onclick=()=>settingsSheet(true);
-$('#rsearch').onclick=()=>send({t:'search',bk:cur.b.id});
+/* Görev 3.2: kitapta ara uygulamanın Araştır ekranında, kapsam bu kitap. Bekleyen kayıt önce gönderilir. */
+$('#rsearch').onclick=()=>{flush();send({t:'search',bk:cur.b.id})};
 function wake(){send({t:'wake',on:!!S.prefs.wake})}
 /* ---------- sheets ---------- */
 function openSheet(html,o={},cb){const sh=$('#sheet');sh.innerHTML=html;sh.style.translate='';const hd=$('.sh',sh);if(hd){const x=$('[data-close]',hd);if(x)hd.prepend(x)}sh.insertAdjacentHTML('afterbegin','<div class="grip"></div>');sh.className='glass on'+(o.full?' full':'');$('#bd').className='on'+(o.clear?' clear':'');$$('[data-close]',sh).forEach(e=>e.onclick=closeSheet);if(cb)cb();send({t:'sheet',open:true})}
@@ -208,6 +209,8 @@ function navBack(){try{
  if($('#sheet').classList.contains('on')){closeSheet();return}
  if(!cur){leave();return}
  if(cur.home){if(Date.now()-exitT<2000){leave();return}exitT=Date.now();toast('Çıkmak için tekrar geri',2000);return}
+ /* Görev 3.2 (kullanıcı kararı): Araştır sonucundan açıldıysa ilk geri sonuç sayfasına (boyalı) döner, o sayfada geri sonuçlara çıkar. */
+ if(cur.arama!=null){if(cur.pi===cur.arama){leave();return}leaveHome();cur.pi=cur.arama;CTX={rx:cur.araRx};renderPage();return}
  if(cur.jumped||cur.pi===0){showHome();return}
  turn(-1)}finally{send({t:'ack'})}}
 /* K29: panel başlığından veya tutamaçtan aşağı kaydırınca panel kapanır. */
@@ -228,6 +231,10 @@ ask({t:'init'}).then(m=>{if(!Array.isArray(m.meta)){fail();return}META=m.meta;BO
  FEAT=isObj(m.features)?m.features:{};$('#rsearch').style.display=FEAT.search===true?'':'none';
  const st=m.state;if(isObj(st))S={prefs:{...DEF,...(isObj(st.prefs)?st.prefs:{})},pos:isObj(st.pos)?st.pos:{},last:typeof st.last==='string'?st.last:null,marks:Array.isArray(st.marks)?st.marks:[],hls:Array.isArray(st.hls)?st.hls:[]};
  if(isObj(m.sa))setSa(m.sa);READY=true;applyPrefs();
- const o=isObj(m.open)?m.open:{},b=BY[o.bk];if(b){openBook(b,Number.isFinite(o.n)?o.n:null);if(Number.isFinite(o.n))cur.jumped=true;else if(!S.pos[b.id])showHome()}else fail()}).catch(fail);
+ const o=isObj(m.open)?m.open:{},b=BY[o.bk];
+ /* Görev 3.2: Araştır sonucundan açılış; o.q normalize arama terimleri, eşleşmeler boyanır (k / n). */
+ const q=Array.isArray(o.q)&&o.q.length&&o.q.length<=20&&o.q.every(x=>typeof x==='string'&&x.length>0&&x.length<=200)?o.q:null;
+ if(b){if(q&&Number.isFinite(o.n)){const rx=mkRx(q);openBook(b,o.n,{rx});cur.arama=cur.pi;cur.araRx=rx;return}
+  openBook(b,Number.isFinite(o.n)?o.n:null);if(Number.isFinite(o.n))cur.jumped=true;else if(!S.pos[b.id])showHome()}else fail()}).catch(fail);
 })();
 

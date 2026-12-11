@@ -25,6 +25,8 @@ import tr.mehaz.app.core.database.kitap.Kitaplik
 import tr.mehaz.app.kutuphane.KutuphaneDeposu
 import java.util.concurrent.Executors
 import kotlin.math.roundToInt
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 /**
  * Okuyucu kendi ekranında (Activity) çalışır. Görev 2.3'ten beri kitaplar `library.db`'den gelir:
@@ -46,6 +48,9 @@ class OkuyucuActivity : ComponentActivity() {
     private lateinit var kitapId: String
     /** Defterim'den açılınca gidilecek sayfa; yoksa son okunan sayfa. */
     private var acilacakSayfa: Int? = null
+
+    /** Araştır sonucundan açılınca boyanacak normalize arama terimleri (Görev 3.2); yoksa null. */
+    private var aramaTerimleri: List<String>? = null
 
     /** Okuyucuya giden kitap bilgisi (içindekiler, sayfa numaraları); açılışta bir kez okunur. */
     @Volatile private var metaJson: String? = null
@@ -86,6 +91,7 @@ class OkuyucuActivity : ComponentActivity() {
         kitapId = id
         // Süreç kapanıp ekran yeniden kurulursa Defterim sayfası değil son okunan sayfa açılır.
         acilacakSayfa = if (savedInstanceState == null) intent.getIntExtra(EK_SAYFA, 0).takeIf { it > 0 } else null
+        aramaTerimleri = if (acilacakSayfa != null) Kopru.aramaTerimleri(intent.getStringArrayListExtra(EK_ARAMA)) else null
         depo = OkuyucuDurumDeposu(File(filesDir, "okuyucu"))
         // Kitap bilgisi ve son konum, WebView yüklenirken arka planda okunur (Görev 2.3).
         hazirlik = arkaPlan.submit<Unit> {
@@ -181,7 +187,8 @@ class OkuyucuActivity : ComponentActivity() {
                             sayfaNo = acilacakSayfa,
                             ustBosluk = ustBosluk,
                             altBosluk = altBosluk,
-                            kitaptaAra = false, // Lafız araması Görev 3.2'de; o zamana dek düğme gizli
+                            kitaptaAra = true,
+                            aramaTerimleri = aramaTerimleri,
                         ),
                     )
                 }
@@ -203,7 +210,11 @@ class OkuyucuActivity : ComponentActivity() {
             is KopruIstegi.Kaydet -> kaydet(istek.durumJson)
             KopruIstegi.Geri -> finish()
             KopruIstegi.GeriAlindi -> yanitsizGeri = 0
-            is KopruIstegi.KitaptaAra -> Unit // Görev 3.2
+            // Okuyucu bekleyen kaydı önce gönderdi; Araştır bu kitapla açılır (Görev 3.2).
+            is KopruIstegi.KitaptaAra -> if (istek.kitap == kitapId) {
+                kitaptaAra = kitapId
+                finish()
+            }
             is KopruIstegi.Kopyala -> getSystemService(ClipboardManager::class.java)
                 ?.setPrimaryClip(ClipData.newPlainText("Me'haz", istek.metin))
             KopruIstegi.SifirlamaOnayi -> sifirlamaSor()
@@ -302,16 +313,26 @@ class OkuyucuActivity : ComponentActivity() {
         private const val ETIKET = "Okuyucu"
         private const val EK_KITAP = "kitap"
         private const val EK_SAYFA = "sayfa"
+        private const val EK_ARAMA = "arama"
         private var sonAcilis = -10_000L
 
-        /** [sayfaNo] verilirse kitap o sayfada açılır (Defterim); verilmezse son okunan sayfada. */
-        fun ac(context: Context, kitapId: String, sayfaNo: Int? = null) {
+        /** Okuyucudaki "Kitapta ara" isteği; ana ekran Araştır'ı bu kitapla açar ve sıfırlar. */
+        var kitaptaAra: String? by androidx.compose.runtime.mutableStateOf(null)
+
+        /**
+         * [sayfaNo] verilirse kitap o sayfada açılır (Defterim, Araştır); verilmezse son okunan sayfada.
+         * [aramaTerimleri] (normalize) verilirse eşleşmeler boyanır ve geri tuşu sonuçlara döner.
+         */
+        fun ac(context: Context, kitapId: String, sayfaNo: Int? = null, aramaTerimleri: List<String>? = null) {
             // Hızlı çift dokunuşta iki okuyucu açılmasın (eski kopya sonra eski durumu yazıp silineni geri getirirdi).
             val simdi = android.os.SystemClock.elapsedRealtime()
             if (simdi - sonAcilis < 1000) return
             sonAcilis = simdi
             val i = Intent(context, OkuyucuActivity::class.java).putExtra(EK_KITAP, kitapId)
-            if (sayfaNo != null && sayfaNo > 0) i.putExtra(EK_SAYFA, sayfaNo)
+            if (sayfaNo != null && sayfaNo > 0) {
+                i.putExtra(EK_SAYFA, sayfaNo)
+                if (!aramaTerimleri.isNullOrEmpty()) i.putStringArrayListExtra(EK_ARAMA, ArrayList(aramaTerimleri))
+            }
             context.startActivity(i)
         }
     }

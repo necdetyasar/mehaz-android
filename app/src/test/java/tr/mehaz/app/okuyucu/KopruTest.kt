@@ -68,6 +68,21 @@ class KopruTest {
         assertNull(m["state"])
     }
 
+    /** Görev 3.2: Araştır sonucundan açılış; terimler okuyucuya gider, uygun olmayan terim atılır. */
+    @Test
+    fun initReplyCarriesSearchTermsOnlyWithPage() {
+        val m = MiniJson.oku(Kopru.baslatYaniti(1, "[]", null, "a", 12, 0, 0, true, listOf("kuran i kerim", "الصلاه"))) as Map<*, *>
+        assertEquals(mapOf("bk" to "a", "n" to 12.0, "q" to listOf("kuran i kerim", "الصلاه")), m["open"])
+        assertEquals(mapOf("search" to true), m["features"])
+        // Sayfa yoksa terim gönderilmez.
+        val m2 = MiniJson.oku(Kopru.baslatYaniti(1, "[]", null, "a", null, 0, 0, true, listOf("kuran"))) as Map<*, *>
+        assertEquals(mapOf("bk" to "a", "n" to null), m2["open"])
+        assertEquals(listOf("namaz"), Kopru.aramaTerimleri(listOf("namaz", "", "a\"b", "<script>", " x", "a  b", "x".repeat(201))))
+        assertNull(Kopru.aramaTerimleri(listOf("\"); alert(1); //")))
+        assertNull(Kopru.aramaTerimleri(null))
+        assertEquals(20, Kopru.aramaTerimleri(List(30) { "k$it" })!!.size)
+    }
+
     @Test
     fun readerStateMergesFileAndDatabasePosition() {
         // Kayıtlı dosyadaki eski konumlar (örnek kitaplar) okuyucuya gitmez; yalnız veritabanındaki konum.

@@ -29,6 +29,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TriStateCheckbox
@@ -48,9 +49,7 @@ import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import tr.mehaz.app.core.designsystem.MehazCover
 import tr.mehaz.app.core.designsystem.MehazIcons
-import tr.mehaz.app.core.designsystem.MehazSampleBadge
 import tr.mehaz.app.core.designsystem.MehazTokens
 
 /** Cam panelde açılabilen içerikler. */
@@ -64,10 +63,6 @@ sealed interface Panel {
     data object AraSecenekleri : Panel { override val title = "Arama seçenekleri" }
     data object KutuphaneFiltre : Panel { override val title = "Filtre" }
     data object KutuphaneSira : Panel { override val title = "Sırala" }
-    data class Eser(val id: String) : Panel {
-        override val title get() = OrnekVeri.eser(id).title
-    }
-
     /** Kütüphanedeki gerçek kitap (Görev 2.3). */
     data class Kitap(val id: String) : Panel {
         override val title get() = Kitaplar.kitap(id)?.baslik ?: "Kitap"
@@ -117,7 +112,6 @@ fun ColumnScope.PanelIcerigi(
                 }
             }
         }
-        is Panel.Eser -> EserAyrintisi(OrnekVeri.eser(panel.id))
         is Panel.Kitap -> {
             val k = Kitaplar.kitap(panel.id)
             if (k == null) {
@@ -169,9 +163,15 @@ private fun PanelBolumBasligi(text: String) {
     )
 }
 
-/** Ara kutusundaki + ve hap: arama türü, eşleşme, ilim dalı. Hibrit ve Nakil v2.0'da buraya eklenir. */
+/**
+ * Ara kutusundaki + ve hap: arama türü, eşleşme, kapsam (kitaplar), ilim dalı, geçmiş.
+ * Hibrit ve Nakil v2.0'da buraya eklenir (bu sürümde görünmez, URUN.md Görünürlük).
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AraSecenekleri(ara: AraState) {
+    val context = LocalContext.current
+    val kitaplar = (Kitaplar.liste as? KitapListesi.Hazir)?.kitaplar.orEmpty()
     PanelBolumBasligi("Arama türü")
     Column(Modifier.selectableGroup()) {
         SecimSatiri("Lafız", "Kelimesi kelimesine arama", selected = true, onClick = {})
@@ -187,7 +187,56 @@ private fun AraSecenekleri(ara: AraState) {
             )
         }
     }
-    DalSecimi(ara.dallar, sayac = { dalId -> OrnekVeri.eserler.count { it.branchId == dalId } }, onChange = { ara.dallar = it })
+    if (kitaplar.isNotEmpty()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { PanelBolumBasligi("Kapsam") }
+            TextButton(onClick = { ara.kitaplar = emptySet() }, enabled = ara.kitaplar.isNotEmpty()) { Text("Tümü") }
+        }
+        val hepsi = ara.kitaplar.isEmpty() || kitaplar.all { it.id in ara.kitaplar }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
+            FilterChip(selected = hepsi, onClick = { ara.kitaplar = emptySet() }, label = { Text("Tüm kitaplar") })
+            kitaplar.forEach { k ->
+                val secili = !hepsi && k.id in ara.kitaplar
+                FilterChip(
+                    selected = secili,
+                    onClick = { ara.kitaplar = AramaKapsami.degistir(ara.kitaplar, k.id, kitaplar.map { it.id }) },
+                    label = { Text(if (k.baslik.length > 30) k.baslik.take(29) + "…" else k.baslik, maxLines = 1) },
+                )
+            }
+        }
+    }
+    DalSecimi(ara.dallar, sayac = { dalId -> KutuphaneListesi.dalSayisi(kitaplar, dalId) }, onChange = { ara.dallar = it })
+    PanelBolumBasligi("Geçmiş")
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)
+            .toggleable(value = AramaGecmisi.acik, role = Role.Switch, onValueChange = { AramaGecmisi.acikYap(context, it) }),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text("Son aramaları hatırla", style = MaterialTheme.typography.bodyLarge)
+            Text(
+                "Yalnız bu telefonda tutulur. Kapatınca liste silinir.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Switch(checked = AramaGecmisi.acik, onCheckedChange = null)
+    }
+    if (AramaGecmisi.liste.isNotEmpty()) {
+        TextButton(onClick = { AramaGecmisi.temizle(context) }) { Text("Geçmişi sil (${AramaGecmisi.liste.size})") }
+    }
+}
+
+/** Kapsamdaki kitap seçimi (referans okuyucu kapsam düğmeleri gibi). Boş küme = tüm kitaplar. */
+object AramaKapsami {
+    fun degistir(secili: Set<String>, kitap: String, hepsi: List<String>): Set<String> {
+        // Tümü seçiliyken bir kitaba dokunmak yalnız onu seçer.
+        if (secili.isEmpty() || hepsi.all { it in secili }) return setOf(kitap)
+        val yeni = if (kitap in secili) secili - kitap else secili + kitap
+        return if (yeni.isEmpty() || hepsi.all { it in yeni }) emptySet() else yeni
+    }
 }
 
 /** Açılır ilim dalı listesi: ana dal kutusu (tamamı / kısmen / hiç) + ok ile alt dallar. */
@@ -262,41 +311,6 @@ private fun DalSecimi(secili: Set<String>, sayac: (String) -> Int, onChange: (Se
             }
         }
     }
-}
-
-@Composable
-private fun EserAyrintisi(eser: OrnekEser) {
-    Row {
-        MehazCover(
-            title = eser.title,
-            author = eser.author,
-            volume = if (eser.volumes > 1) "${eser.volumes} cilt" else null,
-            categoryColor = coverColor(eser.branchId),
-            arabicTitle = eser.arabicTitle,
-            modifier = Modifier.width(96.dp),
-        )
-        Spacer(Modifier.width(MehazTokens.Space.L.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.XS.dp)) {
-            MehazSampleBadge()
-            Text(eser.author, style = MaterialTheme.typography.bodyLarge)
-            Text(
-                "${IlimDallari.byId(eser.branchId).title} · ${IlimDallari.altDal(eser.altDalId).title}",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                if (eser.volumes > 1) "${eser.volumes} cilt" else "Tek cilt",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-    Text(
-        "Okuyucu sonraki sürümde açılacak.",
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(top = MehazTokens.Space.M.dp),
-    )
 }
 
 /** Kitap ayrıntısı: kapak, bilgi, ilerleme; Oku ve Bilgileri düzenle (Görev 2.3). */

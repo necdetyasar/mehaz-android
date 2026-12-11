@@ -25,6 +25,7 @@ import java.util.concurrent.TimeUnit
 object KutuphaneDeposu {
     @Volatile private var acik: Veritabani? = null
     @Volatile private var okumaAcik: Veritabani? = null
+    @Volatile private var aramaAcik: Veritabani? = null
 
     /** Konum kaydı gibi küçük yazmalar ve raf listesi okuması; okuyucu kapansa da iş yarıda kalmaz. */
     val yazici: ScheduledExecutorService = Executors.newSingleThreadScheduledExecutor()
@@ -183,6 +184,19 @@ object KutuphaneDeposu {
             vt(app)
             val v = Veritabani.ac(app.getDatabasePath(KutuphaneSemasi.DOSYA_ADI))
             okumaAcik = v
+            return v
+        }
+    }
+
+    /** Araştır'daki Lafız araması için üçüncü bağlantı (Görev 3.2): arama okuyucuyu ve rafları bekletmez. */
+    fun arama(context: Context): Veritabani {
+        aramaAcik?.let { return it }
+        synchronized(this) {
+            aramaAcik?.let { return it }
+            val app = context.applicationContext
+            vt(app)
+            val v = Veritabani.ac(app.getDatabasePath(KutuphaneSemasi.DOSYA_ADI))
+            aramaAcik = v
             return v
         }
     }

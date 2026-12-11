@@ -143,15 +143,28 @@ object Kopru {
         ustBosluk: Int,
         altBosluk: Int,
         kitaptaAra: Boolean,
+        aramaTerimleri: List<String>? = null,
     ): String = buildString {
         append("{\"id\":").append(id).append(",\"ok\":true")
         append(",\"meta\":").append(metaJson)
         append(",\"state\":").append(durumJson ?: "null")
         append(",\"open\":{\"bk\":").append(MiniJson.tirnakla(kitap))
-        append(",\"n\":").append(sayfaNo?.toString() ?: "null").append('}')
+        append(",\"n\":").append(sayfaNo?.toString() ?: "null")
+        val q = aramaTerimleri(aramaTerimleri)
+        if (q != null && sayfaNo != null) append(",\"q\":").append(MiniJson.yaz(q))
+        append('}')
         append(",\"sa\":{\"top\":").append(ustBosluk).append(",\"bottom\":").append(altBosluk).append('}')
         append(",\"features\":{\"search\":").append(kitaptaAra).append("}}")
     }
+
+    /**
+     * Okuyucuya giden arama terimleri (Görev 3.2): en çok 20 terim, her biri 1–200 karakter, yalnız normalize
+     * metin (harf, rakam, tek boşluk). Uymayan terim atılır; hiç kalmazsa null.
+     */
+    fun aramaTerimleri(l: List<String>?): List<String>? =
+        l?.filter { t -> t.length in 1..200 && t.all { it == ' ' || Character.isLetterOrDigit(it) } && t.trim() == t && "  " !in t }
+            ?.take(20)
+            ?.takeIf { it.isNotEmpty() }
 
     fun sayfaYaniti(id: Int, sayfaJson: String): String = "{\"id\":$id,\"ok\":true,\"page\":$sayfaJson}"
 
