@@ -387,3 +387,8 @@
 - Yapılan (kullanıcının referans görselleriyle): MİM sekmesi tek sohbet ekranı; sol üst yuvarlak menü → çekmece (MİM · Nida · Modeller, Geçmiş: Tümü · MİM · Nida); ortada temaya göre boyanan MİM harfi logosu (kullanıcının görselinden tek renk maske) ve "MİM'e sorun"; yazma alanında + ile kip (Kaynaklı soru · Kitap üzerine · Serbest sohbet · Nida ile konuş), yalnız Nida'da etkin mikrofon, ↑ gönder; sohbette etkin kip hapı. Nida kartı, 4 hızlı başlangıç ve son sohbetler kaldırıldı. Yeni dişli çark; Kütüphane ⚙ beyaz yuvarlak düğmede.
 - Test: Actions 48887964098 (3955b3c) başarılı (derleme, birim test, lint, INTERNET kontrolü). Release APK SHA-256 `4a875bdd1c6241d9be039dee45595ee579effab2a80320c6fd63dcc069ae3cb1` (artifact 16574234147). Telefonda denenmedi.
 - Telefonda onay: bekliyor
+
+### 11.12.2026 · Görev T.1 revizyon 2–3 · MİM gezinmesi (1.5.2 → 1.5.3)
+- Yapılan: MİM'de alt çubuk gizli; MİM'den çıkış iki kez geri kaydırma (2 sn); gönderince/boş yere dokununca klavye kapanır; Geçmiş'te uzun basışla onaylı silme (örnek, yalnız bellekte); çekmece sola kaydırınca kapanır; "Mim" adı; Mim · Nida · Modeller'den geri çekmeceye döner; sohbetteyken sol üst geri ok (ve geri kaydırma) çekmeceyi açar, çekmecede bir geri daha boş ekrana döner; "Mim'e sor", alt açıklama kaldırıldı.
+- Test: Actions 48890825667 (9d4c649) ve 48891273128 (c8bc1b1) başarılı. Release APK SHA-256 `8a7ac65779322117ff55243e80805b2f54b2a047a1d505803284bc14eb72720d` (artifact 16577816943). Telefonda denenmedi.
+- Telefonda onay: bekliyor
