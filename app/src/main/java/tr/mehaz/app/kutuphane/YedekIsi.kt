@@ -69,6 +69,10 @@ object YedekIsi {
 
     fun baslat(context: Context, kapsam: YedekKapsami, uri: Uri) {
         if (calisiyor) return
+        if (GeriYuklemeIsi.calisiyor) {
+            durum = YedekDurumu.Hata("Yedekten geri yükleme sürüyor; bitince yeniden deneyin.")
+            return
+        }
         val app = context.applicationContext
         iptalIstendi = false
         durum = YedekDurumu.Calisiyor("Hazırlanıyor", 0, 0)
@@ -145,6 +149,52 @@ object YedekIsi {
  * ayarları veritabanındadır (`pref`), ayrıca yazılmaz.
  */
 object AyarYedegi {
+    /** Geri yüklemede artar; ana ekran görünüm ayarlarını yeniden okur. */
+    var surum by mutableStateOf(0)
+        private set
+
+    /** Yedekteki ayarlar şimdikilerden farklı mı (deneme gösterimi için). */
+    fun farkliMi(context: Context, yedekJson: String): Boolean =
+        runCatching { MiniJson.oku(json(context)) != MiniJson.oku(normalize(yedekJson)) }.getOrDefault(true)
+
+    /** Yalnız tanınan alanlar ve sınırlı değerler alınır; bilinmeyen alan yok sayılır. */
+    private fun normalize(yedekJson: String): String {
+        val m = MiniJson.oku(yedekJson) as? Map<*, *> ?: return "{}"
+        val g = m["gorunum"] as? Map<*, *>
+        val a = m["arama_gecmisi"] as? Map<*, *>
+        return MiniJson.yaz(
+            linkedMapOf(
+                "gorunum" to linkedMapOf(
+                    "tema" to (g?.get("tema") as? String)?.takeIf { it.length <= 20 },
+                    "cam" to (g?.get("cam") as? Boolean ?: true),
+                ),
+                "arama_gecmisi" to linkedMapOf(
+                    "acik" to (a?.get("acik") as? Boolean ?: true),
+                    "liste" to ((a?.get("liste") as? List<*>)?.filterIsInstance<String>()?.map { it.take(200) }?.take(tr.mehaz.app.AramaGecmisi.EN_COK) ?: emptyList()),
+                ),
+            ),
+        )
+    }
+
+    /** Yedekteki ayarları yazar (ana iş parçacığı dışında çağrılabilir; ekran [surum] ile yenilenir). */
+    fun uygula(context: Context, yedekJson: String) {
+        val m = MiniJson.oku(normalize(yedekJson)) as Map<*, *>
+        val g = m["gorunum"] as Map<*, *>
+        val a = m["arama_gecmisi"] as Map<*, *>
+        context.getSharedPreferences("gorunum", Context.MODE_PRIVATE).edit()
+            .apply { (g["tema"] as? String)?.let { putString("tema", it) } ?: remove("tema") }
+            .putBoolean("cam", g["cam"] as Boolean)
+            .commit()
+        context.getSharedPreferences("arama", Context.MODE_PRIVATE).edit()
+            .putBoolean("gecmis_acik", a["acik"] as Boolean)
+            .putString("gecmis", org.json.JSONArray(a["liste"] as List<*>).toString())
+            .commit()
+        Handler(Looper.getMainLooper()).post {
+            tr.mehaz.app.AramaGecmisi.yenidenYukle(context)
+            surum++
+        }
+    }
+
     fun json(context: Context): String {
         val g = context.getSharedPreferences("gorunum", Context.MODE_PRIVATE)
         val a = context.getSharedPreferences("arama", Context.MODE_PRIVATE)

@@ -768,7 +768,7 @@ private fun Yonetim() {
         AramaDiziniSatiri()
         BilgiSatiri("Depolama", "Kitapların ve dizinin kapladığı yer burada görünecek.")
         YedekAlBolumu()
-        BilgiSatiri("Yedekten geri yükle", "Bir sonraki adımda (önce deneme gösterimi, sonra geri yükleme).")
+        GeriYukleBolumu()
     }
 }
 

@@ -204,6 +204,12 @@ object AramaGecmisi {
         private set
     private var yuklendi = false
 
+    /** Yedekten geri yüklemeden sonra (Görev 4.2b): ayar dosyası yeniden okunur. */
+    fun yenidenYukle(context: Context) {
+        yuklendi = false
+        yukle(context)
+    }
+
     fun yukle(context: Context) {
         if (yuklendi) return
         yuklendi = true

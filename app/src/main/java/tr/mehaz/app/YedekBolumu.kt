@@ -12,12 +12,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,6 +34,8 @@ import tr.mehaz.app.core.database.yedek.YedekKapsami
 import tr.mehaz.app.core.database.yedek.YedekManifesti
 import tr.mehaz.app.core.designsystem.LocalMehazColors
 import tr.mehaz.app.core.designsystem.MehazTokens
+import tr.mehaz.app.kutuphane.GeriYuklemeDurumu
+import tr.mehaz.app.kutuphane.GeriYuklemeIsi
 import tr.mehaz.app.kutuphane.YedekDurumu
 import tr.mehaz.app.kutuphane.YedekIsi
 
@@ -141,5 +145,126 @@ private fun YedekSonucu(m: YedekManifesti, boyut: Long) {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+/** Menü › Yönetim › Depolama ve Yedek › Yedekten geri yükle (Görev 4.2b): doğrula → deneme gösterimi → onay → uygula. */
+@Composable
+fun GeriYukleBolumu() {
+    val context = LocalContext.current
+    val durum = GeriYuklemeIsi.durum
+    var onaySor by rememberSaveable { mutableStateOf(false) }
+    val sec = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) GeriYuklemeIsi.ac(context, uri)
+    }
+    val bosluk = Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp)
+
+    Column(bosluk) {
+        Text("Yedekten geri yükle", style = MaterialTheme.typography.bodyLarge)
+        Text(
+            "Önce dosya denetlenir ve neyin değişeceği gösterilir; sen onaylamadan hiçbir şey değişmez. Onaylarsan şimdiki verinin bir kopyası telefonda saklanır.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    when (durum) {
+        is GeriYuklemeDurumu.Calisiyor -> {
+            Column(bosluk, verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
+                val oran = if (durum.toplam > 0) durum.islenen.toFloat() / durum.toplam else null
+                Text(
+                    durum.asama + if (durum.toplam > 0) "… ${mb(durum.islenen)} / ${mb(durum.toplam)}" else "…",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                if (oran != null) LinearProgressIndicator(progress = { oran.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
+                else LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                // Uygulama aşaması tek işlemdir; yarıda kesilmez (iptal yalnız denetleme sırasında).
+                if (!durum.asama.startsWith("Şimdiki verinin kopyası")) {
+                    OutlinedButton(onClick = { GeriYuklemeIsi.iptal() }, modifier = Modifier.fillMaxWidth()) { Text("İptal") }
+                }
+            }
+        }
+        is GeriYuklemeDurumu.Onizleme -> {
+            DenemeGosterimi(durum)
+            Row(bosluk.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
+                OutlinedButton(onClick = { GeriYuklemeIsi.kapat(context) }, modifier = Modifier.weight(1f)) { Text("Vazgeç") }
+                Button(
+                    onClick = { onaySor = true },
+                    enabled = !(durum.plan.degisiklikYok && !durum.ayarDegisecek),
+                    modifier = Modifier.weight(1f),
+                ) { Text("Geri yükle") }
+            }
+            if (onaySor) {
+                val uyarilar = GeriYuklemeMetni.uyarilar(durum.plan)
+                AlertDialog(
+                    onDismissRequest = { onaySor = false },
+                    title = { Text("Yedek geri yüklensin mi?") },
+                    text = {
+                        Text(
+                            (if (durum.manifest.kapsam == YedekKapsami.TAM) "Kütüphanenin tamamı yedektekiyle değiştirilecek. " else "Yedekteki kayıtlar şimdiki verine eklenecek; aynı kayıtlarda yedektekiler geçerli olacak. ") +
+                                (if (uyarilar.isEmpty()) "" else uyarilar.joinToString(" ") + " ") +
+                                "Öncesinde şimdiki verinin kopyası telefonda saklanır.",
+                        )
+                    },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            onaySor = false
+                            GeriYuklemeIsi.uygula(context)
+                        }) { Text("Geri yükle") }
+                    },
+                    dismissButton = { TextButton(onClick = { onaySor = false }) { Text("Vazgeç") } },
+                )
+            }
+        }
+        else -> {
+            Button(
+                onClick = {
+                    GeriYuklemeIsi.kapat(context)
+                    sec.launch(arrayOf("application/zip", "application/octet-stream", "application/x-zip-compressed"))
+                },
+                enabled = !YedekIsi.calisiyor,
+                modifier = bosluk.fillMaxWidth(),
+            ) { Text("Yedek dosyası seç") }
+            when (durum) {
+                is GeriYuklemeDurumu.Bitti -> GeriYuklemeSonucu(durum)
+                is GeriYuklemeDurumu.Hata -> Text(durum.mesaj, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium, modifier = bosluk)
+                GeriYuklemeDurumu.Iptal -> Text("İptal edildi. Hiçbir veri değişmedi.", style = MaterialTheme.typography.bodyMedium, modifier = bosluk)
+                else -> Unit
+            }
+        }
+    }
+}
+
+@Composable
+private fun DenemeGosterimi(d: GeriYuklemeDurumu.Onizleme) {
+    Column(
+        Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp),
+        verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.XS.dp),
+    ) {
+        Text("Deneme gösterimi — henüz hiçbir şey değişmedi", style = MaterialTheme.typography.titleSmall)
+        Text(GeriYuklemeMetni.baslik(d.manifest), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        GeriYuklemeMetni.satirlar(d.plan, d.ayarDegisecek).forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
+        GeriYuklemeMetni.uyarilar(d.plan).forEach { Text("! $it", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
+    }
+}
+
+@Composable
+private fun GeriYuklemeSonucu(d: GeriYuklemeDurumu.Bitti) {
+    val extra = LocalMehazColors.current
+    val s = d.sayilar
+    Column(Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp)) {
+        Text("✓ Yedek geri yüklendi", style = MaterialTheme.typography.titleSmall, color = extra.success)
+        Text(
+            "Şimdi: ${sayi(s.kitap)} kitap · ${sayi(s.konum)} son sayfa · ${sayi(s.yerImi)} yer imi · ${sayi(s.vurgu)} vurgu (${sayi(s.not)} not) · ${sayi(s.pasaj)} pasaj",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            "Önceki verinin kopyası: ${d.oncekiKopya}",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (d.ayarlarYazilamadi) {
+            Text("Görünüm ve arama ayarları geri yüklenemedi; kütüphane geri geldi.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+        }
     }
 }

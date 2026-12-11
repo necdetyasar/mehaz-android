@@ -66,6 +66,10 @@ object IceAktarma {
 
     fun baslat(context: Context, uri: Uri) {
         if (calisiyor) return
+        if (GeriYuklemeIsi.calisiyor) {
+            durum = IceAktarmaDurumu.Hata("Yedekten geri yükleme sürüyor; bitince yeniden deneyin.")
+            return
+        }
         val app = context.applicationContext
         iptalIstendi = false
         durum = IceAktarmaDurumu.Kopyalaniyor(0, null)

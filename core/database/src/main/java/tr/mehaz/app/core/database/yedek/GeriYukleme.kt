@@ -1,0 +1,196 @@
+package tr.mehaz.app.core.database.yedek
+
+import tr.mehaz.app.core.database.GecisYoneticisi
+import tr.mehaz.app.core.database.KutuphaneSemasi
+import tr.mehaz.app.core.database.Veritabani
+import java.io.File
+
+/**
+ * Yedekten geri yükleme (Görev 4.2b, VERI.md "Yedek"): doğrulanmış yedek → deneme gösterimi ([plan]) →
+ * mevcut verinin kopyası → tek işlem içinde değiştirme ([uygula]). Sessiz üzerine yazma yoktur: her değişiklik
+ * deneme gösteriminde sayıyla görünür.
+ *
+ * - **Tam** yedek: kütüphanenin tamamı (kitaplar, sayfalar, dizin, kişisel veri, okuyucu ayarları) yedektekiyle
+ *   değiştirilir. Cihazda olup yedekte olmayan kitap ve kayıtlar gider (deneme gösteriminde ayrıca yazılır).
+ * - **Kişisel** yedek: birleştirilir. Yedekteki kayıt cihazda yoksa eklenir; aynı kayıt farklıysa yedekteki gelir;
+ *   cihazda olup yedekte olmayan kayıt kalır. Kitap bilgisi (ad, müellif, ilim dalı, cilt) yalnız kütüphanede
+ *   bulunan kitaplara uygulanır; kütüphanede olmayan kitabın son sayfası atlanır, işaretleri yine eklenir.
+ *
+ * [yedekVt], [Yedek.ac] ile açılmış kopyadır; eski şemadaysa önce bu kopyada güncel şemaya yükseltilir.
+ */
+class GeriYukleme(private val vt: Veritabani) {
+
+    /** Bir kayıt türünde: eklenecek, yedektekiyle değişecek ve (tam yedekte) silinecek sayısı. */
+    data class Degisim(val eklenecek: Int, val degisecek: Int, val silinecek: Int) {
+        val bos: Boolean get() = eklenecek == 0 && degisecek == 0 && silinecek == 0
+    }
+
+    data class Plan(
+        val kapsam: YedekKapsami,
+        val mevcut: YedekSayilari,
+        val yedek: YedekSayilari,
+        val kitap: Degisim,
+        val konum: Degisim,
+        val yerImi: Degisim,
+        val vurgu: Degisim,
+        val pasaj: Degisim,
+        val ayar: Degisim,
+        /** Tam yedekte: cihazda olup yedekte olmayan, silinecek kitapların adları. */
+        val gidecekKitaplar: List<String>,
+        /** Kişisel yedekte: yedekte adı geçen ama kütüphanede olmayan kitaplar (bilgisi ve son sayfası uygulanmaz). */
+        val eksikKitaplar: List<String>,
+        /** Değişmeden önce alınacak kopyanın yaklaşık boyutu ve yedeğin uygulanması için gereken boş yer. */
+        val gerekenYer: Long,
+    ) {
+        val degisiklikYok: Boolean
+            get() = listOf(kitap, konum, yerImi, vurgu, pasaj, ayar).all { it.bos }
+    }
+
+    /** Yedek kopyasını güncel şemaya yükseltir (kopyada; özgün yedek dosyasına dokunulmaz). */
+    fun hazirla(yedekVt: File) {
+        Veritabani.ac(yedekVt).use { y ->
+            GecisYoneticisi.uygula(y, KutuphaneSemasi.GECISLER, File(yedekVt.parentFile, "gecis"))
+        }
+        File(yedekVt.parentFile, "gecis").deleteRecursively()
+    }
+
+    fun plan(yedekVt: File, kapsam: YedekKapsami): Plan = ekli(yedekVt) {
+        val mevcut = Yedek.say(vt)
+        val yedek = say("y")
+        fun n(sql: String) = vt.tek(sql) { it.int(0) } ?: 0
+        val gereken = (vt.dosya?.let { it.length() + File(it.path + "-wal").length() } ?: 0L) + yedekVt.length() * 2
+
+        if (kapsam == YedekKapsami.TAM) {
+            fun tablo(t: String, ayni: String) = Degisim(
+                eklenecek = n("SELECT count(*) FROM y.$t s WHERE NOT EXISTS (SELECT 1 FROM main.$t m WHERE $ayni)"),
+                degisecek = 0,
+                silinecek = n("SELECT count(*) FROM main.$t m WHERE NOT EXISTS (SELECT 1 FROM y.$t s WHERE $ayni)"),
+            )
+            return@ekli Plan(
+                kapsam, mevcut, yedek,
+                kitap = tablo("book", "m.id=s.id").copy(degisecek = n(KITAP_FARKLI)),
+                konum = tablo("position", "m.book_id=s.book_id").copy(degisecek = n(KONUM_FARKLI)),
+                yerImi = tablo("bookmark", "m.id=s.id"),
+                vurgu = tablo("highlight", "m.id=s.id").copy(degisecek = n(VURGU_FARKLI)),
+                pasaj = tablo("saved_passage", "m.id=s.id").copy(degisecek = n(PASAJ_FARKLI)),
+                ayar = tablo("pref", "m.key=s.key").copy(degisecek = n(AYAR_FARKLI)),
+                gidecekKitaplar = vt.sorgu("SELECT title FROM main.book m WHERE NOT EXISTS (SELECT 1 FROM y.book s WHERE s.id=m.id) ORDER BY title") { it.metin(0) ?: "" },
+                eksikKitaplar = emptyList(),
+                gerekenYer = gereken,
+            )
+        }
+        Plan(
+            kapsam, mevcut, yedek,
+            kitap = Degisim(0, n(KITAP_FARKLI), 0),
+            konum = Degisim(
+                n("SELECT count(*) FROM y.position s WHERE s.book_id IN (SELECT id FROM main.book) AND NOT EXISTS (SELECT 1 FROM main.position m WHERE m.book_id=s.book_id)"),
+                n(KONUM_FARKLI), 0,
+            ),
+            yerImi = Degisim(n("SELECT count(*) FROM y.bookmark s WHERE NOT EXISTS (SELECT 1 FROM main.bookmark m WHERE m.id=s.id OR (m.book_id=s.book_id AND m.page_no=s.page_no))"), 0, 0),
+            vurgu = Degisim(n("SELECT count(*) FROM y.highlight s WHERE NOT EXISTS (SELECT 1 FROM main.highlight m WHERE m.id=s.id)"), n(VURGU_FARKLI), 0),
+            pasaj = Degisim(
+                n("SELECT count(*) FROM y.saved_passage s WHERE NOT EXISTS (SELECT 1 FROM main.saved_passage m WHERE m.id=s.id OR (m.book_id=s.book_id AND m.page_no=s.page_no AND m.quote=s.quote))"),
+                n(PASAJ_FARKLI), 0,
+            ),
+            ayar = Degisim(n("SELECT count(*) FROM y.pref s WHERE NOT EXISTS (SELECT 1 FROM main.pref m WHERE m.key=s.key)"), n(AYAR_FARKLI), 0),
+            gidecekKitaplar = emptyList(),
+            eksikKitaplar = vt.sorgu("SELECT title FROM y.book s WHERE NOT EXISTS (SELECT 1 FROM main.book m WHERE m.id=s.id) ORDER BY title") { it.metin(0) ?: "" },
+            gerekenYer = gereken,
+        )
+    }
+
+    /**
+     * Yedeği uygular. Önce mevcut veritabanının tam kopyası [oncekiKopya] dosyasına yazılır (alınamazsa hiçbir şey
+     * değişmez). Değişiklik tek işlemdedir: yabancı anahtar denetimi geçmezse veya herhangi bir adım hata verirse
+     * hepsi geri alınır. Dönen değer uygulamadan sonraki sayılardır.
+     */
+    fun uygula(yedekVt: File, kapsam: YedekKapsami, oncekiKopya: File): YedekSayilari {
+        vt.yedekle(oncekiKopya)
+        ekli(yedekVt) {
+            vt.islem {
+                if (kapsam == YedekKapsami.TAM) tamDegistir() else birlestir()
+                val ihlal = vt.sorgu("PRAGMA main.foreign_key_check") { it.metin(0) }
+                if (ihlal.isNotEmpty()) throw YedekHatasi("Yedek uygulanamadı: kayıtlar birbirini tutmuyor. Hiçbir veri değişmedi.")
+            }
+        }
+        return Yedek.say(vt)
+    }
+
+    private fun tamDegistir() {
+        // Çocuk tablolardan başlayarak boşalt, sonra ana tablolardan başlayarak yedektekini yaz.
+        for (t in listOf("page_fts", "search_index", "position", "toc", "page", "book", "bookmark", "highlight", "saved_passage", "pref")) {
+            vt.calistir("DELETE FROM main.$t")
+        }
+        for (t in listOf("book", "page", "toc", "position", "search_index", "bookmark", "highlight", "saved_passage", "pref")) {
+            vt.calistir("INSERT INTO main.$t SELECT * FROM y.$t")
+        }
+        vt.calistir("INSERT INTO main.page_fts(rowid, text) SELECT rowid, text FROM y.page_fts")
+    }
+
+    private fun birlestir() {
+        vt.calistir(
+            """UPDATE main.book SET title=s.title, title_ar=s.title_ar, author=s.author, category=s.category, volume=s.volume
+               FROM y.book s WHERE main.book.id=s.id AND ($KITAP_FARK_KOSULU)""",
+        )
+        vt.calistir(
+            """INSERT INTO main.position(book_id,page_no,updated_at)
+               SELECT book_id,page_no,updated_at FROM y.position WHERE book_id IN (SELECT id FROM main.book)
+               ON CONFLICT(book_id) DO UPDATE SET page_no=excluded.page_no, updated_at=excluded.updated_at""",
+        )
+        vt.calistir("INSERT OR IGNORE INTO main.bookmark SELECT * FROM y.bookmark")
+        vt.calistir(
+            """UPDATE main.highlight SET book_id=s.book_id, page_no=s.page_no, block=s.block, start=s.start, "end"=s."end",
+                  color=s.color, quote=s.quote, note=s.note, text_revision=s.text_revision, created_at=s.created_at
+               FROM y.highlight s WHERE main.highlight.id=s.id""",
+        )
+        vt.calistir("INSERT OR IGNORE INTO main.highlight SELECT * FROM y.highlight")
+        vt.calistir(
+            """UPDATE main.saved_passage SET page_no=s.page_no, quote=s.quote, marks=s.marks, terms=s.terms,
+                  text_revision=s.text_revision, created_at=s.created_at, book_id=s.book_id
+               FROM y.saved_passage s WHERE main.saved_passage.id=s.id
+                 AND NOT EXISTS (SELECT 1 FROM main.saved_passage o WHERE o.book_id=s.book_id AND o.page_no=s.page_no AND o.quote=s.quote AND o.id<>s.id)""",
+        )
+        vt.calistir("INSERT OR IGNORE INTO main.saved_passage SELECT * FROM y.saved_passage")
+        vt.calistir("INSERT INTO main.pref(key,value) SELECT key,value FROM y.pref WHERE true ON CONFLICT(key) DO UPDATE SET value=excluded.value")
+    }
+
+    /** Yedek kopyasını `y` adıyla bağlar; iş bitince ayırır. ATTACH işlem içinde yapılamaz. */
+    private fun <T> ekli(yedekVt: File, blok: () -> T): T {
+        vt.calistir("ATTACH DATABASE ? AS y", yedekVt.absolutePath)
+        try {
+            val surum = vt.tek("PRAGMA y.user_version") { it.int(0) }
+            if (surum != KutuphaneSemasi.GECISLER.size) throw YedekHatasi("Yedek hazırlanmadan uygulanamaz.")
+            return blok()
+        } finally {
+            vt.calistir("DETACH DATABASE y")
+        }
+    }
+
+    private fun say(sema: String): YedekSayilari {
+        fun n(sql: String) = vt.tek(sql) { it.int(0) } ?: 0
+        return YedekSayilari(
+            kitap = n("SELECT count(*) FROM $sema.book"),
+            sayfa = n("SELECT count(*) FROM $sema.page"),
+            konum = n("SELECT count(*) FROM $sema.position"),
+            yerImi = n("SELECT count(*) FROM $sema.bookmark"),
+            vurgu = n("SELECT count(*) FROM $sema.highlight"),
+            not = n("SELECT count(*) FROM $sema.highlight WHERE note<>''"),
+            pasaj = n("SELECT count(*) FROM $sema.saved_passage"),
+        )
+    }
+
+    private companion object {
+        const val KITAP_FARK_KOSULU =
+            "main.book.title IS NOT s.title OR main.book.title_ar IS NOT s.title_ar OR main.book.author IS NOT s.author OR main.book.category IS NOT s.category OR main.book.volume IS NOT s.volume"
+        const val KITAP_FARKLI =
+            "SELECT count(*) FROM main.book m JOIN y.book s ON s.id=m.id WHERE m.title IS NOT s.title OR m.title_ar IS NOT s.title_ar OR m.author IS NOT s.author OR m.category IS NOT s.category OR m.volume IS NOT s.volume"
+        const val KONUM_FARKLI =
+            "SELECT count(*) FROM main.position m JOIN y.position s ON s.book_id=m.book_id WHERE m.page_no<>s.page_no"
+        const val VURGU_FARKLI =
+            "SELECT count(*) FROM main.highlight m JOIN y.highlight s ON s.id=m.id WHERE m.book_id IS NOT s.book_id OR m.page_no<>s.page_no OR m.block<>s.block OR m.start<>s.start OR m.\"end\"<>s.\"end\" OR m.color<>s.color OR m.quote IS NOT s.quote OR m.note IS NOT s.note"
+        const val PASAJ_FARKLI =
+            "SELECT count(*) FROM main.saved_passage m JOIN y.saved_passage s ON s.id=m.id WHERE m.book_id IS NOT s.book_id OR m.page_no<>s.page_no OR m.quote IS NOT s.quote OR m.marks IS NOT s.marks OR m.terms IS NOT s.terms"
+        const val AYAR_FARKLI =
+            "SELECT count(*) FROM main.pref m JOIN y.pref s ON s.key=m.key WHERE m.value IS NOT s.value"
+    }
+}

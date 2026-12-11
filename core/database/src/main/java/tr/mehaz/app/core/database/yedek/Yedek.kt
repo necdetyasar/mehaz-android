@@ -182,7 +182,30 @@ object Yedek {
         calisma: File,
         iptal: () -> Boolean = { false },
         ilerleme: (YedekIlerlemesi) -> Unit = {},
-    ): YedekManifesti {
+    ): YedekManifesti = dogrula(zip, calisma, null, iptal, ilerleme).manifest
+
+    /** Doğrulanmış yedeğin açılmış hâli: manifest, veritabanı kopyası ve ayarlar metni. */
+    class AcilmisYedek(val manifest: YedekManifesti, val vt: File, val ayarlarJson: String)
+
+    /**
+     * [dogrula] gibi denetler; geçerliyse veritabanı kopyasını [hedefKlasor] içine (`library.db`) bırakır ve
+     * ayarları döndürür (geri yükleme için). Geçersizse hiçbir şey bırakmaz.
+     */
+    fun ac(
+        zip: File,
+        calisma: File,
+        hedefKlasor: File,
+        iptal: () -> Boolean = { false },
+        ilerleme: (YedekIlerlemesi) -> Unit = {},
+    ): AcilmisYedek = dogrula(zip, calisma, hedefKlasor, iptal, ilerleme)
+
+    private fun dogrula(
+        zip: File,
+        calisma: File,
+        hedefKlasor: File?,
+        iptal: () -> Boolean,
+        ilerleme: (YedekIlerlemesi) -> Unit,
+    ): AcilmisYedek {
         calisma.deleteRecursively()
         calisma.mkdirs()
         try {
@@ -197,6 +220,7 @@ object Yedek {
                 if (adlar.size != adlar.toSet().size) throw YedekHatasi("Yedek bozuk: aynı adla iki dosya var.")
                 val m = z.getEntry(MANIFEST) ?: throw YedekHatasi("Bu dosya bir Me'haz yedeği değil (manifest yok).")
                 val manifest = manifestOku(z.getInputStream(m).use { oku(it, EN_BUYUK_MANIFEST) })
+                var ayarlar = ""
                 val beklenen = manifest.dosyalar.map { it.yol }.toSet() + MANIFEST
                 if (adlar.toSet() != beklenen) throw YedekHatasi("Yedek bozuk: dosya listesi manifestle uyuşmuyor.")
                 for (d in manifest.dosyalar) {
@@ -219,6 +243,7 @@ object Yedek {
                         val metin = z.getInputStream(e).use { oku(it, EN_BUYUK_AYAR.toInt()) }
                         val o = runCatching { MiniJson.oku(metin) }.getOrNull()
                         if (o !is Map<*, *>) throw YedekHatasi("Yedek bozuk: ayarlar okunamadı.")
+                        ayarlar = metin
                     }
                 }
                 ilerleme(YedekIlerlemesi("Veritabanı denetleniyor"))
@@ -233,7 +258,18 @@ object Yedek {
                 } catch (e: tr.mehaz.app.core.database.SqliteHatasi) {
                     throw YedekHatasi("Yedek bozuk: veritabanı açılamadı.")
                 }
-                return manifest
+                File(calisma, "library.db-wal").delete()
+                File(calisma, "library.db-shm").delete()
+                val vt = if (hedefKlasor != null) {
+                    hedefKlasor.deleteRecursively()
+                    hedefKlasor.mkdirs()
+                    val h = File(hedefKlasor, "library.db")
+                    if (!File(calisma, "library.db").renameTo(h)) throw YedekHatasi("Yedek açılamadı (geçici dosya taşınamadı).")
+                    h
+                } else {
+                    File(calisma, "library.db")
+                }
+                return AcilmisYedek(manifest, vt, ayarlar)
             }
         } finally {
             calisma.deleteRecursively()
