@@ -167,7 +167,6 @@ private fun PanelBolumBasligi(text: String) {
  * Ara kutusundaki + ve hap: arama türü, eşleşme, kapsam (kitaplar), ilim dalı, geçmiş.
  * Hibrit ve Nakil v2.0'da buraya eklenir (bu sürümde görünmez, URUN.md Görünürlük).
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AraSecenekleri(ara: AraState) {
     val context = LocalContext.current
@@ -187,25 +186,31 @@ private fun AraSecenekleri(ara: AraState) {
             )
         }
     }
-    if (kitaplar.isNotEmpty()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f)) { PanelBolumBasligi("Kapsam") }
-            TextButton(onClick = { ara.kitaplar = emptySet() }, enabled = ara.kitaplar.isNotEmpty()) { Text("Tümü") }
-        }
-        val hepsi = ara.kitaplar.isEmpty() || kitaplar.all { it.id in ara.kitaplar }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
-            FilterChip(selected = hepsi, onClick = { ara.kitaplar = emptySet() }, label = { Text("Tüm kitaplar") })
-            kitaplar.forEach { k ->
-                val secili = !hepsi && k.id in ara.kitaplar
-                FilterChip(
-                    selected = secili,
-                    onClick = { ara.kitaplar = AramaKapsami.degistir(ara.kitaplar, k.id, kitaplar.map { it.id }) },
-                    label = { Text(if (k.baslik.length > 30) k.baslik.take(29) + "…" else k.baslik, maxLines = 1) },
-                )
+    // Kapsam = ilim dalı seçimi (K32): hiçbiri seçili değilse bütün kitaplar. Tek kitap kapsamı yalnız
+    // okuyucudaki "Kitapta ara" ile gelir; burada gösterilir ve kaldırılabilir.
+    DalSecimi(
+        ara.dallar,
+        baslik = "Kapsam",
+        aciklama = "Hiçbiri seçili değilse bütün kitaplarda aranır.",
+        sayac = { dalId -> KutuphaneListesi.dalSayisi(kitaplar, dalId) },
+        onChange = {
+            ara.dallar = it
+            ara.kitaplar = emptySet()
+        },
+        ust = {
+            val tek = kitaplar.filter { it.id in ara.kitaplar }
+            if (tek.isNotEmpty()) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)) {
+                    Text(
+                        "Yalnız şu kitapta: " + tek.joinToString(", ") { it.baslik },
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.weight(1f),
+                    )
+                    TextButton(onClick = { ara.kitaplar = emptySet() }) { Text("Kaldır") }
+                }
             }
-        }
-    }
-    DalSecimi(ara.dallar, sayac = { dalId -> KutuphaneListesi.dalSayisi(kitaplar, dalId) }, onChange = { ara.dallar = it })
+        },
+    )
     PanelBolumBasligi("Geçmiş")
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -229,25 +234,26 @@ private fun AraSecenekleri(ara: AraState) {
     }
 }
 
-/** Kapsamdaki kitap seçimi (referans okuyucu kapsam düğmeleri gibi). Boş küme = tüm kitaplar. */
-object AramaKapsami {
-    fun degistir(secili: Set<String>, kitap: String, hepsi: List<String>): Set<String> {
-        // Tümü seçiliyken bir kitaba dokunmak yalnız onu seçer.
-        if (secili.isEmpty() || hepsi.all { it in secili }) return setOf(kitap)
-        val yeni = if (kitap in secili) secili - kitap else secili + kitap
-        return if (yeni.isEmpty() || hepsi.all { it in yeni }) emptySet() else yeni
-    }
-}
-
 /** Açılır ilim dalı listesi: ana dal kutusu (tamamı / kısmen / hiç) + ok ile alt dallar. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun DalSecimi(secili: Set<String>, sayac: (String) -> Int, onChange: (Set<String>) -> Unit) {
+private fun DalSecimi(
+    secili: Set<String>,
+    sayac: (String) -> Int,
+    onChange: (Set<String>) -> Unit,
+    baslik: String = "İlim dalı",
+    aciklama: String? = null,
+    ust: @Composable () -> Unit = {},
+) {
     var acik by remember { mutableStateOf(setOf<String>()) }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.weight(1f)) { PanelBolumBasligi("İlim dalı") }
+        Box(Modifier.weight(1f)) { PanelBolumBasligi(baslik) }
         TextButton(onClick = { onChange(emptySet()) }, enabled = secili.isNotEmpty()) { Text("Temizle") }
     }
+    if (aciklama != null) {
+        Text(aciklama, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    ust()
     IlimDallari.all.forEach { dal ->
         val durum = IlimDallari.secim(dal, secili)
         val genis = dal.id in acik

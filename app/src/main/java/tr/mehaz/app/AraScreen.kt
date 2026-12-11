@@ -440,7 +440,7 @@ private fun SonucDurumu(sonuc: AramaSonucu, onYenidenAra: () -> Unit) {
                         if (sonuc.sorgu.kip == AramaNormu.Kip.TAM_IFADE && ' ' in sonuc.sorgu.ifade) {
                             append(" Kelimeler arka arkaya geçmiyor olabilir: + ile “Tüm kelimeler”i seçin.")
                         }
-                        if (sonuc.kapsamBoyutu < sonuc.kitaplar.size) append(" Kapsamı genişletmek için + ile kitap ve ilim dalı seçimini değiştirin.")
+                        if (sonuc.kapsamBoyutu < sonuc.kitaplar.size) append(" Kapsamı genişletmek için + ile Kapsam seçimini değiştirin.")
                     },
                     style = MaterialTheme.typography.bodyLarge,
                     color = colors.onSurfaceVariant,

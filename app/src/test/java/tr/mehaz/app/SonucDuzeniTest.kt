@@ -85,15 +85,6 @@ class SonucDuzeniTest {
     }
 
     @Test
-    fun kapsamDugmeleriReferanstakiGibi() {
-        val hepsi = listOf("a", "b", "c")
-        assertEquals(setOf("b"), AramaKapsami.degistir(emptySet(), "b", hepsi))
-        assertEquals(setOf("a", "b"), AramaKapsami.degistir(setOf("b"), "a", hepsi))
-        assertEquals(emptySet<String>(), AramaKapsami.degistir(setOf("b"), "b", hepsi))
-        assertEquals(emptySet<String>(), AramaKapsami.degistir(setOf("a", "b"), "c", hepsi))
-    }
-
-    @Test
     fun gecmisEnYeniBastaTekrarsizSinirli() {
         var l = emptyList<String>()
         l = AramaGecmisi.eklenmis(l, "namaz")

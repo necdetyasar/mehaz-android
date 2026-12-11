@@ -29,9 +29,8 @@ Uygulama bu ekranla açılır. Kitaplarda arama ve MİM'e soru aynı kutudandır
 - **Lafız:** Yazdığını kitaplarda harfiyen arar. Türkçe ve Arapça; harekeden, ş/s gibi farklardan etkilenmez. Altında iki seçenek: *Tam ifade* (kelimeler yan yana) · *Tüm kelimeler* (aynı sayfada, sırası önemsiz). (v1.0)
 - **Hibrit:** Lafız + anlam araması. "Sabır" yazınca "tahammül" geçen sayfayı da bulabilir. (v2.0)
 - **Nakil:** Yorum yok; yalnız doğrulanmış özgün pasajlar. (v2.0)
-- **Filtre:** İlim dalı (açılır liste: ana dal ve alt dalları), müellif, eser, dil.
 
-- **Kapsam:** Tüm kitaplar veya seçtiğin kitaplar. Okuyucunun üstündeki büyüteç (*Kitapta ara*) Araştır'ı yalnız o kitapla açar.
+- **Kapsam:** İlim dalı listesi (ana dal ve alt dallar, tik ile). Hiçbiri seçili değilse bütün kitaplarda aranır. Okuyucunun üstündeki büyüteç (*Kitapta ara*) Araştır'ı yalnız o kitapla açar; bu sınır Kapsam'da "Kaldır" ile kalkar.
 - **Geçmiş:** Son aramalar kutunun altında görünür; tek tek veya hepsi silinebilir, + panelinden kapatılabilir. Yalnız telefonda tutulur.
 
 **Sonuçlar:** Alt çubuk gizlenir. Sonuçlar ilim dalına göre dizilir: ana dal başlığı (ör. Fıkıh), altında her alt dal ayrı kart (ör. Hanefî, Şâfiî); kartın içinde eser eser: eserin adı, kaç sayfada geçtiği ve en fazla üç pasaj (eşleşen kelime boyalı, sayfa numarası yanında); eserin altında "Devamı (N)" 20'şer pasaj daha getirir. Dalı belirlenmemiş kitaplar en sonda. Arama dizini henüz hazır değilse "kısmî sonuç" uyarısı çıkar. Pasaja dokununca kitap tam o sayfada, kelime boyalı açılır (altta "1 / 3" ve oklar). Okuyucuda geri: başka sayfaya geçtiysen önce bulunan sayfaya, oradan sonuçlara döner; sonuçlar ve kaydırma yerinde durur.

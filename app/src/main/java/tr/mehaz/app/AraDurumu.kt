@@ -122,7 +122,7 @@ class AraState {
         val kapsam = SonucDuzeni.kapsam(hepsi, kitaplar, dallar)
         if (kapsam != null && kapsam.isEmpty()) {
             AramaServisi.birak()
-            sonuc = AramaSonucu.Uyari("Seçili kitap ve ilim dallarında kitap yok. Arama seçeneklerinden (+) kapsamı genişletin.")
+            sonuc = AramaSonucu.Uyari("Seçili kapsamda kitap yok. Arama seçeneklerinden (+) Kapsam seçimini değiştirin.")
             return
         }
         sonuc = AramaSonucu.Calisiyor
