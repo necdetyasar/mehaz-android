@@ -21,11 +21,17 @@ import androidx.webkit.JavaScriptReplyProxy
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import java.io.File
+import tr.mehaz.app.core.database.kitap.Kitaplik
+import tr.mehaz.app.kutuphane.KutuphaneDeposu
 import java.util.concurrent.Executors
 import kotlin.math.roundToInt
 
 /**
- * Okuyucu kendi ekranında (Activity) çalışır: WebView doğrudan pencerededir, Compose içine gömülmez.
+ * Okuyucu kendi ekranında (Activity) çalışır. Görev 2.3'ten beri kitaplar `library.db`'den gelir:
+ * açılışta yalnız açılan kitabın bilgisi (içindekiler, sayfa numaraları) okunur, sayfalar tek tek istenir;
+ * son okunan sayfa veritabanına yazılır.
+ *
+ * Okuyucu kendi ekranında çalışır: WebView doğrudan pencerededir, Compose içine gömülmez.
  * Böylece dokunma ve kaydırma doğrudan WebView'e gider (Görev 2.1 telefon denemesi: Compose içinde
  * dikey kaydırma ve aA çalışmadı). Ekran dönünce yeniden yüklenmez (manifest configChanges).
  *
@@ -35,13 +41,19 @@ import kotlin.math.roundToInt
  */
 class OkuyucuActivity : ComponentActivity() {
     private lateinit var webView: OkuyucuWebView
-    private lateinit var paket: KitapPaketi
+    private lateinit var kitaplik: Kitaplik
     private lateinit var depo: OkuyucuDurumDeposu
     private lateinit var kitapId: String
+
+    /** Okuyucuya giden kitap bilgisi (içindekiler, sayfa numaraları); açılışta bir kez okunur. */
+    @Volatile private var metaJson: String? = null
+    @Volatile private var sonKonum: Int? = null
+    @Volatile private var yazilanKonum: Int? = null
 
     private val ana = Handler(Looper.getMainLooper())
     private val arkaPlan = Executors.newSingleThreadExecutor()
 
+    private var hazirlik: java.util.concurrent.Future<Unit>? = null
     private var yanitci: JavaScriptReplyProxy? = null
     private var yanitsizGeri = 0
     private var ustBosluk = 0
@@ -52,21 +64,23 @@ class OkuyucuActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         val id = intent.getStringExtra(EK_KITAP)
-        val p = runCatching {
-            KitapPaketi.oku(assets.open(KitapPaketi.ORNEK_VARLIK).bufferedReader().use { it.readText() })
-        }.getOrNull()
-        if (id == null || p == null || p.kitap(id) == null ||
-            !WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
-        ) {
-            if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+        if (id == null || !WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+            if (id != null) {
                 android.widget.Toast.makeText(this, "Okuyucu açılamadı: Android System WebView çok eski.", android.widget.Toast.LENGTH_LONG).show()
             }
             finish()
             return
         }
         kitapId = id
-        paket = p
         depo = OkuyucuDurumDeposu(File(filesDir, "okuyucu"))
+        // Kitap bilgisi ve son konum, WebView yüklenirken arka planda okunur (Görev 2.3).
+        hazirlik = arkaPlan.submit<Unit> {
+            val k = KutuphaneDeposu.kitaplik(applicationContext)
+            kitaplik = k
+            sonKonum = k.konum(id)
+            yazilanKonum = sonKonum
+            metaJson = k.okuyucuMeta(id)
+        }
 
         webView = OkuyucuWebView(this)
         webView.guvenliKur(onCokme = { finish() })
@@ -103,28 +117,49 @@ class OkuyucuActivity : ComponentActivity() {
 
     private fun isle(istek: KopruIstegi, yanit: JavaScriptReplyProxy) {
         when (istek) {
-            is KopruIstegi.Baslat -> yanit.postMessage(
-                Kopru.baslatYaniti(
-                    id = istek.id,
-                    metaJson = paket.metaJson,
-                    durumJson = depo.oku(),
-                    kitap = kitapId,
-                    sayfaNo = null,
-                    ustBosluk = ustBosluk,
-                    altBosluk = altBosluk,
-                    kitaptaAra = false, // Lafız araması Görev 3.2'de; o zamana dek düğme gizli
-                ),
-            )
+            // Kitap bilgisi arka planda okunur; hazır olunca cevap verilir (sıra korunur: tek iş parçacığı).
+            is KopruIstegi.Baslat -> arkaPlan.execute {
+                val meta = runCatching { hazirlik?.get() }.fold({ metaJson }, { e ->
+                    Log.e(ETIKET, "Kitap açılamadı", e)
+                    null
+                })
+                val durum = Kopru.okuyucuDurumu(depo.oku(), kitapId, sonKonum)
+                ana.post {
+                    if (isDestroyed) return@post
+                    if (meta == null) {
+                        android.widget.Toast.makeText(this, "Kitap açılamadı.", android.widget.Toast.LENGTH_LONG).show()
+                        finish()
+                        return@post
+                    }
+                    yanit.postMessage(
+                        Kopru.baslatYaniti(
+                            id = istek.id,
+                            metaJson = meta,
+                            durumJson = durum,
+                            kitap = kitapId,
+                            sayfaNo = null,
+                            ustBosluk = ustBosluk,
+                            altBosluk = altBosluk,
+                            kitaptaAra = false, // Lafız araması Görev 3.2'de; o zamana dek düğme gizli
+                        ),
+                    )
+                }
+            }
             is KopruIstegi.Sayfa -> arkaPlan.execute {
-                val sayfa = paket.sayfa(istek.kitap, istek.pi)
+                val sayfa = if (istek.kitap != kitapId || metaJson == null) {
+                    null
+                } else {
+                    runCatching { kitaplik.sayfa(istek.kitap, istek.pi) }
+                        .onFailure { Log.e(ETIKET, "Sayfa okunamadı", it) }
+                        .getOrNull()
+                }
                 ana.post {
                     if (!isDestroyed) {
                         yanit.postMessage(if (sayfa != null) Kopru.sayfaYaniti(istek.id, sayfa) else Kopru.hataYaniti(istek.id))
                     }
                 }
             }
-            // Küçük dosya; eşzamanlı yazılır ki okuyucu kapanırken kayıt yarıda kalmasın.
-            is KopruIstegi.Kaydet -> if (!depo.yaz(istek.durumJson)) Log.w(ETIKET, "Okuyucu durumu kaydedilemedi")
+            is KopruIstegi.Kaydet -> kaydet(istek.durumJson)
             KopruIstegi.Geri -> finish()
             KopruIstegi.GeriAlindi -> yanitsizGeri = 0
             is KopruIstegi.KitaptaAra -> Unit // Görev 3.2
@@ -142,6 +177,27 @@ class OkuyucuActivity : ComponentActivity() {
             }
             is KopruIstegi.Panel -> Unit // geri tuşu kararını okuyucu verir (K28)
             is KopruIstegi.Hata -> Log.e(ETIKET, "Okuyucu hatası: ${istek.mesaj}")
+        }
+    }
+
+    /**
+     * Ayar, yer imi ve vurgu dosyaya (küçük; eşzamanlı yazılır ki okuyucu kapanırken yarıda kalmasın);
+     * son konum veritabanına, uygulama ömürlü iş parçacığında (okuyucu kapansa da yazılır).
+     */
+    private fun kaydet(durumJson: String) {
+        val ayrik = Kopru.kaydiAyir(durumJson, kitapId)
+        if (!depo.yaz(ayrik.durumJson)) Log.w(ETIKET, "Okuyucu durumu kaydedilemedi")
+        val konum = ayrik.konum ?: return
+        if (konum == yazilanKonum || metaJson == null) return
+        yazilanKonum = konum
+        val k = kitaplik
+        val id = kitapId
+        KutuphaneDeposu.yazici.execute {
+            val tamam = runCatching { k.konumKaydet(id, konum) }
+                .onFailure { Log.w(ETIKET, "Son sayfa kaydedilemedi", it) }
+                .getOrDefault(false)
+            // Yazılamadıysa bir sonraki kayıtta yeniden denenir.
+            if (!tamam) ana.post { if (yazilanKonum == konum) yazilanKonum = null }
         }
     }
 

@@ -40,7 +40,7 @@ import tr.mehaz.app.core.designsystem.MehazTokens
 import tr.mehaz.app.core.designsystem.mehazGlassSource
 import tr.mehaz.app.core.designsystem.mehazTween
 import tr.mehaz.app.core.designsystem.rememberMehazGlassState
-import tr.mehaz.app.okuyucu.KitapPaketi
+import tr.mehaz.app.kutuphane.Kitaplar
 import tr.mehaz.app.okuyucu.OkuyucuActivity
 
 /**
@@ -61,12 +61,8 @@ fun MehazApp(
     val stateHolder = rememberSaveableStateHolder()
 
     val context = LocalContext.current
-    // Görev 2.1: APK içindeki uydurma örnek kitaplar (gerçek kitaplar Görev 2.2'de).
-    val ornekPaket = remember {
-        runCatching {
-            KitapPaketi.oku(context.assets.open(KitapPaketi.ORNEK_VARLIK).bufferedReader().use { it.readText() })
-        }.getOrNull()
-    }
+    // Kitap listesi (Görev 2.3) MainActivity.onResume'da yenilenir (okuyucudan dönünce son sayfa güncel).
+    val okuyucuyuAc: (String) -> Unit = { OkuyucuActivity.ac(context, it) }
 
     val ara = remember { AraState() }
     val kutuphane = remember { KutuphaneState() }
@@ -90,6 +86,7 @@ fun MehazApp(
     // Geri tuşu: panel > sekme içi alt sayfa > Araştır'a dönüş. Koşullar birbirini dışlar.
     val subpageBack: (() -> Unit)? = when {
         destination == MainDestination.MENU && menu.sayfa != null -> { { menu.sayfa = null } }
+        destination == MainDestination.KUTUPHANE && kutuphane.duzenle != null -> { { kutuphane.duzenle = null } }
         destination == MainDestination.KUTUPHANE && kutuphane.dal != null -> { { kutuphane.dal = null } }
         destination == MainDestination.ARASTIR && ara.gonderildi -> { { ara.gonderildi = false } }
         else -> null
@@ -149,9 +146,13 @@ fun MehazApp(
                                 state = kutuphane,
                                 onOpenFilter = { openPanel(Panel.KutuphaneFiltre) },
                                 onOpenSort = { openPanel(Panel.KutuphaneSira) },
-                                onOpenEser = { openPanel(Panel.Eser(it)) },
-                                ornekKitaplar = ornekPaket?.kitaplar.orEmpty(),
-                                onOpenKitap = { OkuyucuActivity.ac(context, it) },
+                                liste = Kitaplar.liste,
+                                onOpenKitap = { openPanel(Panel.Kitap(it)) },
+                                onOku = okuyucuyuAc,
+                                onKitapEkle = {
+                                    menu.sayfa = MenuSayfa.YONETIM
+                                    current = MainDestination.MENU.route
+                                },
                             )
                             MainDestination.MENU -> MenuScreen(
                                 padding = contentPadding,
@@ -194,7 +195,7 @@ fun MehazApp(
                     onDismiss = { panelOpen = false },
                     title = panel.title,
                 ) {
-                    PanelIcerigi(panel, ara, kutuphane, onClose = { panelOpen = false })
+                    PanelIcerigi(panel, ara, kutuphane, onClose = { panelOpen = false }, onOku = okuyucuyuAc)
                 }
             }
         }

@@ -3,8 +3,8 @@ package tr.mehaz.app.core.database
 import java.io.File
 
 /**
- * `library.db` şeması (docs/04_MIMARI/semalar/v1-reader.sql). Metin belgeyle birebir aynıdır;
- * birim testi ikisini karşılaştırır. Geçiş 1 bir kez yayımlandıktan sonra değiştirilmez.
+ * `library.db` şeması (docs/04_MIMARI/semalar/v1-reader.sql + v2-kitap-bilgisi.sql). Metinler belgelerle
+ * birebir aynıdır; birim testi karşılaştırır. Yayımlanmış bir geçiş değiştirilmez; yenisi eklenir.
  */
 object KutuphaneSemasi {
 
@@ -26,8 +26,17 @@ CREATE TABLE highlight(id TEXT PRIMARY KEY,book_id TEXT NOT NULL,page_no INTEGER
 CREATE TABLE pref(key TEXT PRIMARY KEY,value TEXT NOT NULL);
 """
 
+    /** v2 kitap bilgisi (ilim dalı, cilt) — `semalar/v2-kitap-bilgisi.sql` ile aynı (Görev 2.3). */
+    const val V2 = """-- v2: kitap bilgisi (Görev 2.3). Kullanıcının seçtiği ilim dalı ve cilt bilgisi.
+-- category: birincil ilim dalı kimliği (taxonomy.json; ana dal "cat-04" veya alt dal "cat-04-02"); NULL = dalı belirlenmemiş.
+-- volume: kapakta yazan cilt bilgisi (serbest kısa metin, ör. "3. cilt"); NULL = yok.
+ALTER TABLE book ADD COLUMN category TEXT CHECK(category IS NULL OR category GLOB 'cat-[0-9][0-9]' OR category GLOB 'cat-[0-9][0-9]-[0-9][0-9]');
+ALTER TABLE book ADD COLUMN volume TEXT CHECK(volume IS NULL OR length(volume) BETWEEN 1 AND 40);
+"""
+
     val GECISLER: List<Gecis> = listOf(
         Gecis(1, "v1 okuyucu şeması") { it.betik(V1) },
+        Gecis(2, "kitap bilgisi: ilim dalı ve cilt") { it.betik(V2) },
     )
 
     /**

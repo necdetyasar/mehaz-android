@@ -14,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import tr.mehaz.app.core.designsystem.MehazTheme
 import tr.mehaz.app.core.designsystem.resolve
+import tr.mehaz.app.kutuphane.Kitaplar
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -53,5 +54,11 @@ class MainActivity : ComponentActivity() {
                 )
             }
         }
+    }
+
+    // Kitap listesi her dönüşte yenilenir: okuyucudan gelince son okunan sayfa ve yüzde güncel olur (Görev 2.3).
+    override fun onResume() {
+        super.onResume()
+        Kitaplar.yenile(this)
     }
 }

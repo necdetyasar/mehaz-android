@@ -106,6 +106,34 @@ object Kopru {
         }
     }
 
+    /**
+     * Okuyucuya giden durum (Görev 2.3): ayar, yer imi ve vurgu kayıtlı dosyadan; son konum veritabanından,
+     * yalnız açılan kitap için. İkisi de yoksa null (okuyucu varsayılanlarla açılır).
+     */
+    fun okuyucuDurumu(kayitliDurum: String?, kitap: String, konum: Int?): String? {
+        val kayitli = kayitliDurum?.let { runCatching { MiniJson.oku(it) as? Map<*, *> }.getOrNull() }
+        if (kayitli == null && konum == null) return null
+        val m = LinkedHashMap<String, Any?>()
+        kayitli?.forEach { (k, v) -> if (k != "pos" && k != "last") m[k as String] = v }
+        m["pos"] = if (konum != null) mapOf(kitap to konum) else emptyMap<String, Any?>()
+        m["last"] = if (konum != null) kitap else null
+        return MiniJson.yaz(m)
+    }
+
+    /** Okuyucunun kaydı ikiye ayrılır: açık kitabın son konumu (veritabanına) ve kalan durum (dosyaya). */
+    data class AyrilmisKayit(val durumJson: String, val konum: Int?)
+
+    /** [durumJson] önceden [durum] ile doğrulanmış olmalıdır. */
+    fun kaydiAyir(durumJson: String, kitap: String): AyrilmisKayit {
+        val m = MiniJson.oku(durumJson) as Map<*, *>
+        val konum = ((m["pos"] as? Map<*, *>)?.get(kitap) as? Double)
+            ?.takeIf { it == Math.rint(it) && it >= Int.MIN_VALUE && it <= Int.MAX_VALUE }
+            ?.toInt()
+        val kalan = LinkedHashMap<String, Any?>()
+        m.forEach { (k, v) -> if (k != "pos" && k != "last") kalan[k as String] = v }
+        return AyrilmisKayit(MiniJson.yaz(kalan), konum)
+    }
+
     fun baslatYaniti(
         id: Int,
         metaJson: String,

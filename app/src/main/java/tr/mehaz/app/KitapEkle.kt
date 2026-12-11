@@ -102,7 +102,7 @@ fun KitapEkleBolumu() {
                 }
             }
             Text(
-                text = "Kitapların raflarda görünmesi ve okunması bir sonraki sürümde.",
+                text = "Kitaplar Kütüphane sekmesinde raflarda; ilim dalı ve diğer bilgiler kitaba dokunup \"Bilgileri düzenle\" ile seçilir.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = bosluk,

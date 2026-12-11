@@ -1,7 +1,8 @@
 package tr.mehaz.app
 
 /*
- * Görev 1.3 tasarım onayı için UYDURMA veri. Eser adları, müellifler ve pasajlar gerçek değildir.
+ * Görev 1.3 tasarım onayı için UYDURMA veri. Görev 2.3'ten beri yalnız Araştır sonuçları ve Defterim
+ * kullanır (kendi görevleri gelince kalkar); Kütüphane gerçek kitapları gösterir. Eser adları, müellifler ve pasajlar gerçek değildir.
  * Arayüzde her zaman "Örnek" etiketiyle gösterilir; gerçek veritabanı Görev 2.2'de gelir.
  */
 
@@ -18,8 +19,6 @@ data class OrnekEser(
 ) {
     val branchId: String get() = altDalId.substring(0, 6)
 }
-
-data class OrnekDevam(val eserId: String, val volume: Int, val page: Int, val percent: Int)
 
 data class OrnekPasaj(val text: String, val match: String, val volume: Int?, val page: Int) {
     val matchStart: Int get() = text.indexOf(match)
@@ -54,15 +53,7 @@ object OrnekVeri {
         OrnekEser("e14", "Kur’an İlimlerine Giriş", "Mehmed Sâlih Kâtib", 2, "cat-01-03", added = 14),
     )
 
-    val devam = OrnekDevam(eserId = "e07", volume = 1, page = 213, percent = 62)
-
     fun eser(id: String): OrnekEser = eserler.first { it.id == id }
-
-    /** Kütüphane rafları: eserlerin geçtiği ana dallar, taksonomi sırasıyla. */
-    fun raflar(eserler: List<OrnekEser>): List<Pair<IlimDali, List<OrnekEser>>> =
-        IlimDallari.all.mapNotNull { dal ->
-            eserler.filter { it.branchId == dal.id }.takeIf { it.isNotEmpty() }?.let { dal to it }
-        }
 
     private fun b(eserId: String, text: String, volume: Int?, page: Int) = OrnekBulgu(eserId, OrnekPasaj(text, "ilim", volume, page))
 
@@ -136,34 +127,5 @@ object SonucDuzeni {
                 .takeIf { it.isNotEmpty() }
                 ?.let { AnaGrup(dal, it) }
         }
-    }
-}
-
-/** Kütüphane sıralama seçenekleri. */
-enum class KutuphaneSirasi(val label: String) {
-    EKLENME("Eklenme sırası"),
-    AD("Ada göre"),
-    MUELLIF("Müellife göre"),
-}
-
-object KutuphaneListesi {
-    private val tr = java.util.Locale.forLanguageTag("tr")
-    private val collator = java.text.Collator.getInstance(tr).apply { strength = java.text.Collator.PRIMARY }
-
-    /** Türkçe büyük/küçük harf duyarsız; eser adında veya müellifte geçenler. */
-    fun ara(eserler: List<OrnekEser>, sorgu: String): List<OrnekEser> {
-        val q = sorgu.trim().lowercase(tr)
-        if (q.isEmpty()) return eserler
-        return eserler.filter { q in it.title.lowercase(tr) || q in it.author.lowercase(tr) }
-    }
-
-    /** [altDallar]: seçili alt dal kimlikleri; boşsa süzme yok. */
-    fun dalaGore(eserler: List<OrnekEser>, altDallar: Set<String>): List<OrnekEser> =
-        if (altDallar.isEmpty()) eserler else eserler.filter { it.altDalId in altDallar }
-
-    fun sirala(eserler: List<OrnekEser>, sira: KutuphaneSirasi): List<OrnekEser> = when (sira) {
-        KutuphaneSirasi.EKLENME -> eserler.sortedBy { it.added }
-        KutuphaneSirasi.AD -> eserler.sortedWith(compareBy(collator) { it.title })
-        KutuphaneSirasi.MUELLIF -> eserler.sortedWith(compareBy(collator) { it.author })
     }
 }

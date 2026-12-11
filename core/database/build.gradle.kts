@@ -61,7 +61,7 @@ android {
             test.systemProperty("mehaz.okuyucu", rootProject.file("app/src/main/assets/okuyucu").absolutePath)
             test.systemProperty(
                 "mehaz.ornek.kutuphane",
-                rootProject.file("app/src/main/assets/okuyucu-ornek/ornek-kutuphane.html").absolutePath,
+                file("src/test/ornek-kutuphane.html").absolutePath,
             )
         }
     }
