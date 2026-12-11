@@ -102,6 +102,17 @@ fun MehazApp(
     val subpageBack: (() -> Unit)? = when {
         destination == MainDestination.MENU && menu.sayfa != null -> { { menu.sayfa = null } }
         destination == MainDestination.MIM && mim.geriVar -> { { mim.geriTusu() } }
+        // MİM'den çıkış: iki kez geri kaydırma (alt çubuk MİM'de gizli olduğundan yanlışlıkla çıkılmasın).
+        destination == MainDestination.MIM -> { {
+            val simdi = android.os.SystemClock.uptimeMillis()
+            if (simdi - mim.cikisDenemesi < 2_000L) {
+                mim.cikisDenemesi = 0L
+                current = MainDestination.START.route
+            } else {
+                mim.cikisDenemesi = simdi
+                android.widget.Toast.makeText(context, "Çıkmak için bir kez daha kaydır", android.widget.Toast.LENGTH_SHORT).show()
+            }
+        } }
         destination == MainDestination.KUTUPHANE && kutuphane.duzenle != null && Kitaplar.kitap(kutuphane.duzenle!!) != null -> { { kutuphane.duzenle = null } }
         destination == MainDestination.KUTUPHANE && kutuphane.arsivAcik -> { { kutuphane.arsivAcik = false } }
         destination == MainDestination.KUTUPHANE && kutuphane.islemAcik -> { { kutuphane.islemAcik = false } }
@@ -119,9 +130,9 @@ fun MehazApp(
     val keyboardOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     // Araştır sonuçlarında alt çubuk gizlenir; geri veya ✕ ile başlangıca dönülünce geri gelir.
     val araSonucu = destination == MainDestination.ARASTIR && ara.gonderildi
-    // MİM çekmecesi açıkken alt çubuk gizlenir.
-    val mimCekmece = destination == MainDestination.MIM && mim.cekmeceAcik
-    val dockVisible = !keyboardOpen && !araSonucu && !mimCekmece
+    // MİM sekmesinde alt çubuk gizlidir; çıkış iki kez geri kaydırmayla.
+    val mimde = destination == MainDestination.MIM
+    val dockVisible = !keyboardOpen && !araSonucu && !mimde
 
     CompositionLocalProvider(
         LocalMehazGlass provides glass,
@@ -157,7 +168,7 @@ fun MehazApp(
                 ) { target ->
                     stateHolder.SaveableStateProvider(target.route) {
                         when (target) {
-                            MainDestination.MIM -> MimScreen(padding = contentPadding, state = mim)
+                            MainDestination.MIM -> MimScreen(padding = noDockPadding, state = mim)
                             MainDestination.ARASTIR -> AraScreen(
                                 padding = if (araSonucu) noDockPadding else contentPadding,
                                 state = ara,

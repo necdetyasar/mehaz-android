@@ -1,6 +1,19 @@
 package tr.mehaz.app
 
 import android.widget.Toast
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.offset
+import androidx.compose.material3.AlertDialog
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.unit.IntOffset
+import kotlin.math.roundToInt
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -77,6 +90,8 @@ import tr.mehaz.app.core.designsystem.MehazTokens
  */
 enum class MimSayfa { MIM_AYAR, NIDA, MODELLER, DEFTER, HATIRLATMA, HAFIZA }
 
+private val CEKMECE_SAYFALARI = setOf(MimSayfa.MIM_AYAR, MimSayfa.NIDA, MimSayfa.MODELLER)
+
 /** Sohbetin bellekteki örnek mesajları; kaydedilmez. */
 @Stable
 class SohbetDurumu {
@@ -141,6 +156,10 @@ class MimState {
     var defterGorunum by mutableStateOf("Sure")
     var acikModel by mutableStateOf(-1)
     var dinliyor by mutableStateOf(false)
+    /** Geçmişten uzun basışla silinen örnek sohbetler (yalnız bellekte). */
+    val silinenGecmis = mutableStateListOf<String>()
+    /** Çıkış için ilk geri kaydırmanın zamanı (iki kez kaydırınca MİM'den çıkılır). */
+    var cikisDenemesi = 0L
 
     fun git(s: MimSayfa) {
         cekmeceAcik = false
@@ -148,8 +167,17 @@ class MimState {
         if (sayfa != s) yigin.add(s)
     }
 
+    /** Bir geri. Çekmeceden açılan Mim · Nida · Modeller sayfasından dönünce çekmece yeniden açılır. */
     fun geri() {
-        if (yigin.isNotEmpty()) yigin.removeAt(yigin.lastIndex)
+        if (yigin.isEmpty()) return
+        val cikan = yigin.removeAt(yigin.lastIndex)
+        if (yigin.isEmpty() && cikan in CEKMECE_SAYFALARI) cekmeceAcik = true
+    }
+
+    /** Sohbet ekranına doğrudan dön (çekmece açılmaz). */
+    fun sohbeteDon() {
+        yigin.clear()
+        cekmeceAcik = false
     }
 
     /** Geri tuşu: çekmece > kip menüsü > alt sayfa. İş yapıldıysa true. */
@@ -198,6 +226,13 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
     val context = LocalContext.current
     val s = state.sohbet
     val nida = s.kip == MimKip.NIDA
+    // Gönderince ve boş yere dokununca klavye kapanır; yazma alanına dokununca yeniden açılır.
+    val klavye = LocalSoftwareKeyboardController.current
+    val odak = LocalFocusManager.current
+    val klavyeyiKapat = {
+        klavye?.hide()
+        odak.clearFocus()
+    }
 
     // Örnek cevap: aşamalar sırayla görünür, sonra hazır cevap gelir. "Durdur" bekleyeni silince iş iptal olur.
     val bekleyen = s.bekleyen
@@ -217,7 +252,13 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
     LaunchedEffect(s.mesajlar.size, s.mesajlar.lastOrNull()?.asama) { kaydirma.animateScrollTo(kaydirma.maxValue) }
 
     Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().padding(padding).imePadding()) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .imePadding()
+                .pointerInput(Unit) { detectTapGestures { klavyeyiKapat() } },
+        ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 YuvarlakDugme(MehazIcons.menu, "MİM menüsü") { state.kipMenusuAcik = false; state.cekmeceAcik = true }
                 Spacer(Modifier.weight(1f))
@@ -274,6 +315,10 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
             }
             YazmaAlani(
                 s = s,
+                onGonder = {
+                    s.sor(s.girdi)
+                    klavyeyiKapat()
+                },
                 genis = s.mesajlar.isNotEmpty() || s.girdi.isNotEmpty(),
                 dinliyor = nida && state.dinliyor,
                 onArti = { state.kipMenusuAcik = !state.kipMenusuAcik },
@@ -354,7 +399,7 @@ private fun DaireDugme(
 
 /** Yazma alanı: + (kip) · metin · Nida mikrofonu · MİM gönder (↑) / Durdur. Sohbet başlayınca iki satır olur, altta etkin kip görünür. */
 @Composable
-private fun YazmaAlani(s: SohbetDurumu, genis: Boolean, dinliyor: Boolean, onArti: () -> Unit, onMikrofon: () -> Unit) {
+private fun YazmaAlani(s: SohbetDurumu, onGonder: () -> Unit, genis: Boolean, dinliyor: Boolean, onArti: () -> Unit, onMikrofon: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val nida = s.kip == MimKip.NIDA
     val bekliyor = s.bekleyen != null
@@ -366,7 +411,7 @@ private fun YazmaAlani(s: SohbetDurumu, genis: Boolean, dinliyor: Boolean, onArt
             cursorBrush = SolidColor(colors.primary),
             maxLines = 5,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-            keyboardActions = KeyboardActions(onSend = { s.sor(s.girdi) }),
+            keyboardActions = KeyboardActions(onSend = { onGonder() }),
             modifier = mod,
             decorationBox = { inner ->
                 Box(contentAlignment = Alignment.CenterStart) {
@@ -398,7 +443,7 @@ private fun YazmaAlani(s: SohbetDurumu, genis: Boolean, dinliyor: Boolean, onArt
                 .size(48.dp)
                 .alpha(if (bekliyor || s.girdi.isNotBlank()) 1f else 0.45f)
                 .semantics { contentDescription = if (bekliyor) "Durdur" else "Gönder" }
-                .clickable(role = Role.Button, onClick = { if (bekliyor) s.durdur() else s.sor(s.girdi) }),
+                .clickable(role = Role.Button, onClick = { if (bekliyor) s.durdur() else onGonder() }),
         ) {
             Box(contentAlignment = Alignment.Center) {
                 if (bekliyor) {
@@ -499,9 +544,36 @@ private fun SimgeDugmesi(@androidx.annotation.DrawableRes icon: Int, aciklama: S
 
 // ───────────────────────── Çekmece: MİM · Nida · Modeller · Geçmiş ─────────────────────────
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun Cekmece(state: MimState) {
-    Box(Modifier.fillMaxSize()) {
+    // Parmakla sola kaydırınca kapanır.
+    var surukle by remember { mutableFloatStateOf(0f) }
+    val esik = with(LocalDensity.current) { 96.dp.toPx() }
+    val kaydirma = Modifier.pointerInput(Unit) {
+        detectHorizontalDragGestures(
+            onDragEnd = { if (surukle < -esik) state.cekmeceAcik = false; surukle = 0f },
+            onDragCancel = { surukle = 0f },
+        ) { _, d -> surukle = (surukle + d).coerceAtMost(0f) }
+    }
+    var silinecek by remember { mutableStateOf<MimOrnek.GecmisOgesi?>(null) }
+    val context = LocalContext.current
+    silinecek?.let { o ->
+        AlertDialog(
+            onDismissRequest = { silinecek = null },
+            title = { Text("Sohbeti sil?") },
+            text = { Text("“${o.ad}” geçmişten silinsin mi? (Örnek sohbet; kaydedilmez.)") },
+            confirmButton = {
+                TextButton(onClick = {
+                    state.silinenGecmis.add(o.ad)
+                    silinecek = null
+                    Toast.makeText(context, "Sohbet silindi.", Toast.LENGTH_SHORT).show()
+                }) { Text("Sil", color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = { TextButton(onClick = { silinecek = null }) { Text("Vazgeç") } },
+        )
+    }
+    Box(Modifier.fillMaxSize().then(kaydirma)) {
         Box(
             Modifier
                 .fillMaxSize()
@@ -511,7 +583,10 @@ private fun Cekmece(state: MimState) {
         Surface(
             color = MaterialTheme.colorScheme.background,
             shape = RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp),
-            modifier = Modifier.fillMaxHeight().fillMaxWidth(0.86f),
+            modifier = Modifier
+                .fillMaxHeight()
+                .fillMaxWidth(0.86f)
+                .offset { IntOffset(surukle.roundToInt(), 0) },
         ) {
             Column(
                 Modifier
@@ -521,9 +596,9 @@ private fun Cekmece(state: MimState) {
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = MehazTokens.Space.XXL.dp, vertical = MehazTokens.Space.XXL.dp),
             ) {
-                Text("MİM", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.SemiBold)
+                Text("Mim", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(MehazTokens.Space.XXL.dp))
-                CekmeceSatiri(MehazIcons.mim, "MİM") { state.git(MimSayfa.MIM_AYAR) }
+                CekmeceSatiri(MehazIcons.mim, "Mim") { state.git(MimSayfa.MIM_AYAR) }
                 CekmeceSatiri(MehazIcons.mic, "Nida") { state.git(MimSayfa.NIDA) }
                 CekmeceSatiri(MehazIcons.sliders, "Modeller") { state.git(MimSayfa.MODELLER) }
                 Spacer(Modifier.height(MehazTokens.Space.XXL.dp))
@@ -537,13 +612,23 @@ private fun Cekmece(state: MimState) {
                 Row(horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp), modifier = Modifier.padding(vertical = MehazTokens.Space.S.dp)) {
                     listOf("Tümü", "MİM", "Nida").forEach { ad -> Hap(ad, secili = state.gecmisSuzgec == ad) { state.gecmisSuzgec = ad } }
                 }
-                MimOrnek.gecmisSuz(state.gecmisSuzgec).forEach { o ->
+                val gorunen = MimOrnek.gecmisSuz(state.gecmisSuzgec).filter { it.ad !in state.silinenGecmis }
+                if (gorunen.isEmpty()) {
+                    Text("Sohbet yok.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else {
+                    Text("Silmek için uzun bas.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                gorunen.forEach { o ->
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 56.dp)
-                            .clickable(role = Role.Button) {
+                            .combinedClickable(
+                                role = Role.Button,
+                                onLongClickLabel = "Sohbeti sil",
+                                onLongClick = { silinecek = o },
+                            ) {
                                 state.sohbet.ornekleAc(o.kip)
                                 state.cekmeceAcik = false
                             },
@@ -580,7 +665,7 @@ private fun CekmeceSatiri(@androidx.annotation.DrawableRes icon: Int, ad: String
 @Composable
 private fun ColumnScope.MimAyarSayfasi(state: MimState) {
     val context = LocalContext.current
-    OnizlemeBasligi("MİM", Surum.V2_0, onBack = { state.geri() })
+    OnizlemeBasligi("Mim", Surum.V2_0, onBack = { state.geri() })
     Text(
         "Kitaplarına dayanan araştırma asistanı. Cevaplar kütüphanedeki pasajlardan, sayfasıyla gelir; alıntıyı model değil uygulama getirir.",
         style = MaterialTheme.typography.bodySmall,
@@ -620,7 +705,7 @@ private fun ColumnScope.NidaSayfasi(state: MimState) {
             )
             TextButton(onClick = {
                 state.sohbet.kip = MimKip.NIDA
-                state.geri()
+                state.sohbeteDon()
             }) { Text("Nida ile konuş ›", color = NIDA_YAZI) }
         }
     }
