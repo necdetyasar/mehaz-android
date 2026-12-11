@@ -26,6 +26,11 @@ jobs:
       - name: Derle, birim testler, lint
         run: ./gradlew --no-daemon assembleDebug testDebugUnitTest lintDebug
 
+      - name: Lint hatalarını yaz (başarısızsa)
+        if: failure()
+        run: |
+          for f in $(find . -path '*lint_intermediate_text_report*' -name '*.txt'); do echo "== $f"; grep -A3 ': Error:' "$f" || true; done
+
       - name: INTERNET izni kontrolü
         run: |
           set -euo pipefail

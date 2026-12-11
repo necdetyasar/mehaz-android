@@ -13,6 +13,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import androidx.media3.session.SessionCommand
+import androidx.media3.session.SessionError
 import androidx.media3.session.SessionResult
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
@@ -86,18 +87,18 @@ class TilavetServisi : MediaSessionService() {
             args: Bundle,
         ): ListenableFuture<SessionResult> {
             if (customCommand.customAction != KOMUT || controller.packageName != packageName) {
-                return Futures.immediateFuture(SessionResult(SessionResult.RESULT_ERROR_NOT_SUPPORTED))
+                return Futures.immediateFuture(SessionResult(SessionError.ERROR_NOT_SUPPORTED))
             }
             val idler = args.getStringArrayList(IDLER)
             val yollar = args.getStringArrayList(YOLLAR)
             val basliklar = args.getStringArrayList(BASLIKLAR)
             if (idler == null || yollar == null || basliklar == null || idler.isEmpty() || idler.size != yollar.size || idler.size != basliklar.size) {
-                return Futures.immediateFuture(SessionResult(SessionResult.RESULT_ERROR_BAD_VALUE))
+                return Futures.immediateFuture(SessionResult(SessionError.ERROR_BAD_VALUE))
             }
             val izinli = listOf(filesDir.canonicalPath + File.separator, cacheDir.canonicalPath + File.separator)
             val dosyalar = yollar.map { File(it).canonicalFile }
             if (dosyalar.any { f -> izinli.none { f.path.startsWith(it) } }) {
-                return Futures.immediateFuture(SessionResult(SessionResult.RESULT_ERROR_PERMISSION_DENIED))
+                return Futures.immediateFuture(SessionResult(SessionError.ERROR_PERMISSION_DENIED))
             }
             val kari = args.getString(KARI).orEmpty()
             val ogeler = idler.indices.map { i ->
