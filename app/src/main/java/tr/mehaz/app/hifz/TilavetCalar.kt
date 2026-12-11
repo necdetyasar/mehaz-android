@@ -37,6 +37,10 @@ object TilavetCalar {
     var hata: String? by mutableStateOf(null)
         private set
 
+    /** Son başlatılan planın kârîsi (o kârî silinirse çalma durur). */
+    var calanKari: String? = null
+        private set
+
     private var gelecek: ListenableFuture<MediaController>? = null
     private var denetleyici: MediaController? = null
     private val bekleyen = ArrayList<(MediaController) -> Unit>()
@@ -64,7 +68,21 @@ object TilavetCalar {
         bekleyen += blok
         if (gelecek != null) return
         val app = context.applicationContext
-        val f = MediaController.Builder(app, SessionToken(app, ComponentName(app, TilavetServisi::class.java))).buildAsync()
+        val f = MediaController.Builder(app, SessionToken(app, ComponentName(app, TilavetServisi::class.java)))
+            .setListener(object : MediaController.Listener {
+                // Servis kapanınca eski denetleyici bırakılır; sonraki işlem yeniden bağlanır.
+                override fun onDisconnected(controller: MediaController) {
+                    controller.removeListener(dinleyici)
+                    if (denetleyici === controller) {
+                        denetleyici = null
+                        gelecek = null
+                        etkin = false
+                        caliyor = false
+                        calan = null
+                    }
+                }
+            })
+            .buildAsync()
         gelecek = f
         f.addListener({
             try {
@@ -125,6 +143,7 @@ object TilavetCalar {
             putBoolean(TilavetServisi.DONGU, ayar.dongu)
             putFloat(TilavetServisi.HIZ, ayar.hiz)
         }
+        calanKari = kari
         ile(app) { c -> c.sendCustomCommand(SessionCommand(TilavetServisi.KOMUT, Bundle.EMPTY), args) }
     }
 
@@ -137,6 +156,7 @@ object TilavetCalar {
     }
 
     fun durdur() {
+        calanKari = null
         denetleyici?.run {
             stop()
             clearMediaItems()
@@ -154,8 +174,8 @@ object TilavetCalar {
 
     private fun sessizlik(app: Context, saniye: Int): File {
         val f = File(app.cacheDir, "tilavet-sessiz-$saniye.wav")
-        val veri = TilavetPlani.sessizWav(saniye)
-        if (!f.isFile || f.length() != veri.size.toLong()) f.writeBytes(veri)
+        // 8 kHz, mono, 16 bit: 44 bayt başlık + saniyede 16.000 bayt. Doğru boyuttaysa yeniden üretilmez.
+        if (!f.isFile || f.length() != 44L + 16_000L * saniye) f.writeBytes(TilavetPlani.sessizWav(saniye))
         return f
     }
 

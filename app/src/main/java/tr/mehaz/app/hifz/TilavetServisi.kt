@@ -4,6 +4,9 @@ import android.app.PendingIntent
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.os.Process
+import androidx.annotation.OptIn
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -26,8 +29,10 @@ import java.io.File
  * kulaklık çıkınca durur. Yalnız kullanıcının eklediği insan tilaveti dosyaları çalınır.
  *
  * Oynatma listesi yalnız bu uygulamadan gelen [KOMUT] ile kurulur ([TilavetCalar]); dosya yolları uygulama
- * alanının dışındaysa reddedilir. Başka denetleyiciler (sistem medya kontrolleri) yalnız çal/duraklat/atla yapabilir.
+ * alanının dışındaysa reddedilir. Başka denetleyiciler (sistem medya kontrolleri, kilit ekranı) listeyi
+ * değiştiremez, hızı değiştiremez; yalnız çal/duraklat/atla/durdur yapabilir.
  */
+@OptIn(UnstableApi::class)
 class TilavetServisi : MediaSessionService() {
     private var oturum: MediaSession? = null
 
@@ -73,9 +78,17 @@ class TilavetServisi : MediaSessionService() {
         super.onDestroy()
     }
 
+    /** Denetleyici bu uygulamanın kendisi mi (paket adı taklit edilemesin diye uid ile). */
+    private fun benMi(c: MediaSession.ControllerInfo) = c.uid == Process.myUid() && c.packageName == packageName
+
     private inner class Geri : MediaSession.Callback {
         override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult {
-            if (controller.packageName != packageName) return super.onConnect(session, controller)
+            if (!benMi(controller)) {
+                val oynatma = MediaSession.ConnectionResult.DEFAULT_PLAYER_COMMANDS.buildUpon()
+                    .removeAll(Player.COMMAND_SET_MEDIA_ITEM, Player.COMMAND_CHANGE_MEDIA_ITEMS, Player.COMMAND_SET_SPEED_AND_PITCH)
+                    .build()
+                return MediaSession.ConnectionResult.accept(MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS, oynatma)
+            }
             val komutlar = MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS.buildUpon().add(SessionCommand(KOMUT, Bundle.EMPTY)).build()
             return MediaSession.ConnectionResult.accept(komutlar, MediaSession.ConnectionResult.DEFAULT_PLAYER_COMMANDS)
         }
@@ -86,7 +99,7 @@ class TilavetServisi : MediaSessionService() {
             customCommand: SessionCommand,
             args: Bundle,
         ): ListenableFuture<SessionResult> {
-            if (customCommand.customAction != KOMUT || controller.packageName != packageName) {
+            if (customCommand.customAction != KOMUT || !benMi(controller)) {
                 return Futures.immediateFuture(SessionResult(SessionError.ERROR_NOT_SUPPORTED))
             }
             val idler = args.getStringArrayList(IDLER)

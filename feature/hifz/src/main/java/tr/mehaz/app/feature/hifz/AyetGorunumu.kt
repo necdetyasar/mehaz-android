@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -309,9 +310,10 @@ private fun AyetSatiri(
                     style = MaterialTheme.typography.labelSmall,
                     color = if (calaniyor) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
-                        .heightIn(min = 32.dp)
+                        .heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)
                         .clickable(role = Role.Button, onClickLabel = "Dinleme aralığı") { menu = true }
-                        .padding(vertical = MehazTokens.Space.XS.dp),
+                        .wrapContentHeight()
+                        .padding(end = MehazTokens.Space.M.dp),
                 )
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     DropdownMenuItem(text = { Text("Yalnız bu ayeti dinle") }, onClick = { menu = false; onTek() })

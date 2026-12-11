@@ -129,6 +129,7 @@ object TilavetIsi {
     private fun ekle(app: Context, kari: String, dosyalar: List<Pair<Uri, String>>): TilavetDurumu {
         if (dosyalar.isEmpty()) return TilavetDurumu.Hata("Seçilen yerde dosya yok.")
         if (dosyalar.size > EN_COK_DOSYA) return TilavetDurumu.Hata("Bir seferde en çok $EN_COK_DOSYA dosya eklenebilir.")
+        yarimlariSil(app)
         val t = Tilavetler(KuranMetniIsi.vt(app))
         val taninmayan = ArrayList<String>()
         val sesDegil = ArrayList<String>()
@@ -208,6 +209,8 @@ object TilavetIsi {
     fun sil(context: Context, kari: String) {
         val app = context.applicationContext
         if (durum is TilavetDurumu.Calisiyor) return
+        // Silinen kârî çalıyorsa önce durur (dosyası silinen ayette hata çıkmasın); başkası çalıyorsa sürer.
+        if (TilavetCalar.calanKari == kari) TilavetCalar.durdur()
         isci.execute {
             val sonuc = try {
                 val yollar = Tilavetler(KuranMetniIsi.vt(app)).sil(kari)
@@ -226,6 +229,13 @@ object TilavetIsi {
                 surum++
             }
         }
+    }
+
+    /** Önceki eklemede uygulama kapanırsa kalan yarım (`.yaziliyor`) dosyalar. Kayıtlı dosyalara dokunulmaz. */
+    private fun yarimlariSil(app: Context) {
+        File(app.filesDir, Tilavetler.KLASOR).walkTopDown().maxDepth(2)
+            .filter { it.isFile && it.name.endsWith(".yaziliyor") }
+            .forEach { it.delete() }
     }
 
     fun mesajiKapat() {

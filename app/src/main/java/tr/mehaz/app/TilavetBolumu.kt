@@ -33,7 +33,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import tr.mehaz.app.core.designsystem.MehazTokens
 import tr.mehaz.app.domain.hifz.Tilavetler
-import tr.mehaz.app.hifz.TilavetCalar
 import tr.mehaz.app.hifz.TilavetDurumu
 import tr.mehaz.app.hifz.TilavetIsi
 
@@ -139,7 +138,6 @@ fun TilavetBolumu() {
             text = { Text("Bu kârînin bütün ses dosyaları telefondan silinir. Asıl dosyaların yerinde kalır.") },
             confirmButton = {
                 TextButton(onClick = {
-                    if (TilavetCalar.etkin) TilavetCalar.durdur()
                     TilavetIsi.sil(context, ad)
                     silinecek = null
                 }) { Text("Sil", color = MaterialTheme.colorScheme.error) }
