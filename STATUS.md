@@ -83,5 +83,5 @@
 - Telefonda onay: bekleniyor (görünüm onayı)
 
 ### 11.12.2026 · Görev 1.3 revizyonu 2
-- Telefonda (0.5.1): "çok güzel". İstek: Menü'ye her girişte ana liste gelsin. Yapıldı: alt çubuktan Menü seçilince alt sayfa kapanır (Ara ve Kütüphane yerini korur). EKRANLAR.md Menü'ye not. Sürüm 0.5.2 (8).
+- Telefonda (0.5.1): "çok güzel". İstek: Menü'ye her girişte ana liste gelsin. Yapıldı: alt çubuktan Menü seçilince alt sayfa kapanır (Ara ve Kütüphane yerini korur). EKRANLAR.md Menü'ye not. Sürüm 0.5.2 (8). Test: Actions 48695581231 (commit cbb48ca) başarılı. Telefonda henüz denenmedi.
 - **Açık soru (kullanıcı önerisi, karar bekliyor):** Ara ve Araştır sekmeleri birleşsin; tek sekme, aynı arama kutusu. + paneli: arama türleri (Lafız · Hibrit · Nakil) ve MİM modları (Tahkik · Mütalaa · Sohbet). Sekme adı (Ara / Araştır) kullanıcıya soruldu. Onaylanırsa: PLAN.md (1.1 sekme listesi, 6.x MİM görevleri), URUN.md (Gezinme, Adlandırma, Görünürlük), EKRANLAR.md (Ara, Araştır), MainDestination ve testleri değişir; karar K27 olarak yazılır. Onaylanmadan uygulanmaz.
