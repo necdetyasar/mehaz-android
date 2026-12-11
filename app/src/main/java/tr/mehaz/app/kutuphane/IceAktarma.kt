@@ -64,8 +64,27 @@ object IceAktarma {
         iptalIstendi = true
     }
 
+    /** Kitap Ekle ekranından çıkınca (Görev 4.2c): başarılı sonuçlar kaybolur, eklenemeyenler kalır. */
+    fun basarililariKaldir() {
+        when (val d = durum) {
+            is IceAktarmaDurumu.Bitti -> {
+                val kalan = d.rapor.kitaplar.filter {
+                    it.durum == tr.mehaz.app.core.database.kitap.KitapSonucu.Durum.HATA ||
+                        it.durum == tr.mehaz.app.core.database.kitap.KitapSonucu.Durum.ATLANDI
+                }
+                durum = if (kalan.isEmpty()) IceAktarmaDurumu.Bos else IceAktarmaDurumu.Bitti(d.rapor.copy(kitaplar = kalan, temizlenenOge = 0, bilinmeyenBlok = 0))
+            }
+            IceAktarmaDurumu.IptalEdildiDurum -> durum = IceAktarmaDurumu.Bos
+            else -> Unit
+        }
+    }
+
     fun baslat(context: Context, uri: Uri) {
         if (calisiyor) return
+        if (GeriYuklemeIsi.calisiyor) {
+            durum = IceAktarmaDurumu.Hata("Yedekten geri yükleme sürüyor; bitince yeniden deneyin.")
+            return
+        }
         val app = context.applicationContext
         iptalIstendi = false
         durum = IceAktarmaDurumu.Kopyalaniyor(0, null)
@@ -78,6 +97,7 @@ object IceAktarma {
                 // Geçici kopya (1×) + veritabanında açılmış sayfalar (yaklaşık 3×).
                 val bosYer = minOf(app.cacheDir.usableSpace, app.getDatabasePath("x").parentFile?.usableSpace ?: Long.MAX_VALUE)
                 if (toplam != null && toplam * 4 > bosYer) {
+                    Sistem.olay(app, "ICE_AKTARMA_HATASI")
                     yaz(IceAktarmaDurumu.Hata("Telefonda yeterli boş yer yok: dosyanın yaklaşık dört katı kadar yer gerekir."))
                     return@execute
                 }
@@ -88,16 +108,21 @@ object IceAktarma {
                 val rapor = IceAktarici(KutuphaneDeposu.vt(app)).aktar(gecici, ozet, { iptalIstendi }) { i ->
                     yaz(IceAktarmaDurumu.Aktariliyor(i.kitapSirasi, i.kitapSayisi, i.kitapAdi, i.islenenSayfa, i.toplamSayfa))
                 }
+                if (rapor.eklenenKitap > 0) Sistem.olay(app, "KITAP_EKLENDI", mapOf("kitap" to rapor.eklenenKitap.toLong(), "sayfa" to rapor.eklenenSayfa.toLong()))
+                if (rapor.kitaplar.any { it.durum == tr.mehaz.app.core.database.kitap.KitapSonucu.Durum.HATA }) Sistem.olay(app, "ICE_AKTARMA_HATASI")
                 yaz(IceAktarmaDurumu.Bitti(rapor))
             } catch (e: IptalEdildi) {
                 yaz(IceAktarmaDurumu.IptalEdildiDurum)
             } catch (e: KitapDosyasiHatasi) {
+                Sistem.olay(app, "ICE_AKTARMA_HATASI")
                 yaz(IceAktarmaDurumu.Hata(e.message ?: "Dosya okunamadı."))
             } catch (e: OutOfMemoryError) {
                 Log.e(ETIKET, "İçe aktarma: bellek yetersiz", e)
+                Sistem.olay(app, "ICE_AKTARMA_HATASI")
                 yaz(IceAktarmaDurumu.Hata("Bellek yetersiz kaldı; içe aktarma durdu. Eklenen kitaplar korunur."))
             } catch (e: Exception) {
                 Log.e(ETIKET, "İçe aktarma hatası", e)
+                Sistem.olay(app, "ICE_AKTARMA_HATASI")
                 yaz(IceAktarmaDurumu.Hata("Beklenmeyen bir sorun oldu, içe aktarma durdu. Eklenen kitaplar korunur."))
             } finally {
                 gecici.delete()

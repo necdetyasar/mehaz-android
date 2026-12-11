@@ -73,6 +73,7 @@ object AramaDizinleyici {
         } catch (t: Throwable) {
             Log.e(ETIKET, "Arama dizini hazırlanamadı", t)
             ana.post {
+                if (durum !is DizinDurumu.Hata) Sistem.olay(app, "DIZIN_TAMAMLANAMADI")
                 durum = DizinDurumu.Hata("Arama dizini şimdi hazırlanamadı; uygulama yeniden açılınca kaldığı yerden sürer. Kitaplar etkilenmedi.")
             }
         }

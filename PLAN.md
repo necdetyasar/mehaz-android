@@ -120,6 +120,15 @@ Oku: `docs/04_MIMARI/VERI.md` (Yedek)
 
 Telefonda: yedekten kitap, not ve konum geri gelir.
 
+### 4.2c Yönetim ekranı sadeleştirme ve kitap silme · Tek seferde · Standart
+Oku: `docs/01_URUN/EKRANLAR.md` (Menü › Yönetim), K35, K36
+- Kitap Ekle kartı: tek satır özet + "Dosya seç"; ilerleme düğmenin içinde; sonuçta her kitap yeşil tik / kırmızı çarpı (sebep); ekrandan çıkınca başarılılar kaybolur, eklenemeyenler kalır. "Eklenen kitaplar" listesi yok.
+- Yedek ayrı kart: kapsam seçimi (Kişisel / Tam), "Yedek al" ve "Geri yükle"; ilerleme düğmenin içinde; başarı birkaç saniye tikle görünüp düğmeler geri gelir, hata kalır; deneme gösterimi alttan açılan panelde.
+- Depolama yer tutucusu kalkar (4.3'te gerçek veriyle gelir); arama dizini yalnız hazırlanırken veya sorun varsa görünür.
+- Kitap silme: Kütüphane'de kapağa uzun bas › "Kitabı sil". Onay penceresinde sayılar; kitaba ait not/vurgu/yer imi/pasaj yalnız kutu işaretlenirse silinir. Kitap, sayfalar, içindekiler, son sayfa, dizin tek işlemde gider; sonra veritabanı küçültülür.
+
+Telefonda: Yönetim sade; kitap silinir, notlar seçime göre kalır veya gider, kitap yeniden eklenince saklanan notlar geri gelir.
+
 ### 4.3 Sistem kaydı, depolama, temizlik · Tek seferde · Standart
 Oku: `docs/04_MIMARI/VERI.md` (Temizlik), `docs/01_URUN/EKRANLAR.md` (Sistem)
 

@@ -29,6 +29,7 @@ Kitap uygulamanın özel alanına kopyalanır; dış dosyaya bağlı kalınmaz. 
 - Kapsam: yalnız katalog ve kişisel veri / tam kütüphane. Sürümlü ZIP: manifest (şema, uygulama sürümü, dosya özetleri, güvenli göreli yollar), veritabanı anlık görüntüleri, kitaplar, kişisel veri, ayarlar, Hıfz verisi. Model ağırlıkları varsayılan olarak dahil değil (yalnız kayıtları).
 - Hedef kullanıcının seçtiği klasör. Önce geçici dosyaya yaz, doğrula, sonra tamamla; yarım yedek "başarılı" görünmez. Boş alan önceden kontrol edilir.
 - Geri yükleme: manifest ve özetleri doğrula → deneme gösterimi (kapsam, çakışma, gereken alan) → mevcut veriyi önce yedekle → işlem içinde değiştir. Sessiz üzerine yazma yok.
+- Uygulama (Görev 4.2, K35): kapsamlar "Kişisel veri ve katalog" ve "Tam kütüphane"; biçim sürümü 1, `manifest.json` içinde dosya adları, boyut ve SHA-256, şema sürümü ve sayılar. Eski şemalı yedek geri yüklemeden önce geçici kopyada yükseltilir; daha yeni şemalı yedek reddedilir. Tam = değiştir, Kişisel = birleştir (yedek kazanır, silme yok).
 - Şifreli yedek yalnız gerçekten uygulanıp test edildiğinde sunulur.
 - Testler: tam geri yükleme, yanlış özet, eski sürüm, yarıda kesilen yedek, izin yok, az depolama.
 
@@ -42,5 +43,6 @@ Kitap uygulamanın özel alanına kopyalanır; dış dosyaya bağlı kalınmaz. 
 - Hata kodu kayıt defteri; her kod için sade Türkçe açıklama ve uygun güvenli işlemler. Örnek: `MODEL_BELLEK_YETERSIZ`, `MODEL_OZET_UYUSMAZ`, `DIZIN_BOZUK`, `IS_KIRASI_ESKI`, `DEPOLAMA_AZ`, `IZIN_GERI_ALINDI`, `VT_BUTUNLUK_HATASI`, `ALARM_IZNI_YOK`, `YEREL_COKME`.
 - Güvenli işlemler (izin listesi): başarısız birimi yeniden dene, dizini yeniden kur (yeni kuşak, doğrula, geçiş), güvenli model profili, önbellek temizliği, kaynak yeniden doğrulama, eski işi kurtarma, alarmları yeniden kur.
 - Akış: sınıflandır → olgular + öneri → önizleme → kullanıcı onayı → işlem → son koşul doğrulama → başarı veya geri alma. Veritabanı bütünlük hatasında yazma durur, okunabilir veri yedeklenir; tablo silerek "onarma" yok.
+- Uygulama (Görev 4.3, K37): `core/database/sistem` — `HataKodlari` (kod defteri), `SistemKaydi` (izinli kod/sayı/iz dışında yazmaz), `Tanilama` (kurallar), `Temizlik`, `Depolama` (dbstat). Çökme, uygulama nesnesinde yakalanır; mesaj değil yalnız sınıf ve kod yeri yazılır.
 - MİM (model hazırsa) yalnız açıklama ve öneri üretir; çalıştırma yetkisi yoktur. Kural tabanlı tanılama modelsiz de çalışır.
 - Kayıtlar 14 gün veya 10 MiB (hangisi önce); kişisel metin, soru, tam dosya yolu, anahtar yazılmaz.

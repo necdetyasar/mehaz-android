@@ -8,6 +8,7 @@
 
 /* Arama dizini: FTS5 (trigram ayırıcı dahil). */
 #define SQLITE_ENABLE_FTS5 1
+#define SQLITE_ENABLE_DBSTAT_VTAB 1         /* salt okunur sayfa istatistiği: Depolama kartındaki dağılım (Görev 4.3) */
 
 /* Güvenli ve öngörülebilir davranış. */
 #define SQLITE_DQS 0                       /* çift tırnaklı metin dizgesi kabul edilmez */

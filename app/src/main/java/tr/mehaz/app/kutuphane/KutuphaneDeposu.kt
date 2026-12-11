@@ -124,6 +124,19 @@ object KutuphaneDeposu {
         synchronized(bekleyenKonum) { if (bekleyenDurum === durum) bekleyenDurum = null }
     }
 
+    /**
+     * Yedek almadan önce (Görev 4.2): okuyucunun bekleyen kaydı ve son sayfalar hemen yazılır. [yazici]
+     * iş parçacığında çağrılmalıdır. Yazılamazsa hata yukarı gider (yedek eksik alınmasın).
+     */
+    fun bekleyenleriYaz(app: Context) {
+        bekleyenDurumuYaz(app)
+        val isler = synchronized(bekleyenKonum) { LinkedHashMap(bekleyenKonum) }
+        for ((id, no) in isler) {
+            kitaplik(app).konumKaydet(id, no)
+            synchronized(bekleyenKonum) { if (bekleyenKonum[id] == no) bekleyenKonum.remove(id) }
+        }
+    }
+
     private fun bosalt(app: Context) {
         val isler = synchronized(bekleyenKonum) { LinkedHashMap(bekleyenKonum) }
         var kalanVar = false

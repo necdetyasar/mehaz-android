@@ -1,0 +1,251 @@
+package tr.mehaz.app.core.database.yedek
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import tr.mehaz.app.core.database.GecisYoneticisi
+import tr.mehaz.app.core.database.KutuphaneSemasi
+import tr.mehaz.app.core.database.Veritabani
+import tr.mehaz.app.core.database.arama.AramaDizini
+import tr.mehaz.app.core.database.kitap.Defter
+import java.io.File
+
+class GeriYuklemeTest {
+    @get:Rule val klasor = TemporaryFolder()
+
+    private fun kitaplar(v: Veritabani, vararg kimlikler: String) {
+        for (k in kimlikler) {
+            v.calistir("INSERT INTO book(id,title,author,lang,source_sha256,added_at) VALUES(?,?,?,?,?,?)", k, "Kitap $k", "Müellif", "tr", "00", 1L)
+            v.islem {
+                for (i in 1..20) v.calistir("INSERT INTO page(book_id,idx,no,blocks) VALUES(?,?,?,?)", k, i - 1, i, """[["p","$k sayfa $i abdest namaz oruç"]]""")
+            }
+            v.calistir("INSERT INTO toc(book_id,ord,level,title,page_no) VALUES(?,0,1,'Giriş',1)", k)
+        }
+    }
+
+    private fun yeniVt(ad: String): Pair<File, Veritabani> {
+        val f = File(klasor.root, "$ad/library.db")
+        return f to KutuphaneSemasi.ac(f, File(klasor.root, "$ad-gecis"))
+    }
+
+    private fun kisisel(v: Veritabani) {
+        v.calistir("UPDATE book SET category='cat-04', volume='1. cilt' WHERE id='k1'")
+        v.calistir("INSERT INTO position(book_id,page_no,updated_at) VALUES('k1',12,5),('k2',3,5)")
+        v.calistir("INSERT INTO bookmark(id,book_id,page_no,created_at) VALUES('b1','k1',4,5)")
+        v.calistir("INSERT INTO highlight(id,book_id,page_no,block,start,\"end\",color,quote,note,text_revision,created_at) VALUES('h1','k1',2,0,0,5,2,'Kitap','not 1',1,5),('h2','k2',1,0,0,4,1,'k2 s','',1,6)")
+        v.calistir("INSERT INTO pref(key,value) VALUES('fsTr','22')")
+        Defter(v).pasajKaydet("k1", 7, "… abdest namaz …", listOf(2..7), listOf("abdest"), 9)
+    }
+
+    /** Yedek alır, açar (doğrular) ve hazırlar; uygulanacak veritabanı kopyası döner. */
+    private fun yedekle(kaynak: File, kapsam: YedekKapsami, ad: String): Yedek.AcilmisYedek {
+        val zip = File(klasor.root, "zip/$ad.zip")
+        Yedek.al(kaynak, kapsam, """{"gorunum":{"tema":"koyu","cam":true}}""", "0.13.0", File(klasor.root, "calisma"), zip)
+        val acik = Yedek.ac(zip, File(klasor.root, "calisma"), File(klasor.root, "acik-$ad"))
+        return acik
+    }
+
+    private fun anlik(v: Veritabani): List<String> = listOf("book", "position", "bookmark", "highlight", "saved_passage", "pref").flatMap { t ->
+        v.sorgu("SELECT * FROM $t ORDER BY 1, 2") { s -> "$t:" + (0 until 6).joinToString("|") { runCatching { s.metin(it) }.getOrDefault("") ?: "" } }
+    }
+
+    @Test fun tamYedekCihaziAynenGeriGetirir() {
+        val (dosya, v) = yeniVt("cihaz")
+        v.use {
+            kitaplar(v, "k1", "k2")
+            kisisel(v)
+            AramaDizini(v).calis()
+            val once = anlik(v)
+            val sayfaOnce = v.tek("SELECT count(*) FROM page") { it.int(0) }
+            val acik = yedekle(dosya, YedekKapsami.TAM, "tam")
+            // Yedekten sonra değişiklikler: yeni kitap, silinen vurgu, değişen konum ve not.
+            kitaplar(v, "k3")
+            v.calistir("DELETE FROM highlight WHERE id='h2'")
+            v.calistir("UPDATE position SET page_no=19 WHERE book_id='k1'")
+            v.calistir("UPDATE highlight SET note='değişti' WHERE id='h1'")
+            v.calistir("INSERT INTO bookmark(id,book_id,page_no,created_at) VALUES('b9','k3',2,7)")
+
+            val g = GeriYukleme(v)
+            g.hazirla(acik.vt)
+            val p = g.plan(acik.vt, YedekKapsami.TAM)
+            assertEquals(listOf("Kitap k3"), p.gidecekKitaplar)
+            assertEquals(GeriYukleme.Degisim(0, 0, 1), p.kitap)
+            assertEquals(GeriYukleme.Degisim(1, 1, 0), p.vurgu)
+            assertEquals(GeriYukleme.Degisim(0, 1, 0), p.konum)
+            assertEquals(GeriYukleme.Degisim(0, 0, 1), p.yerImi)
+            assertFalse(p.degisiklikYok)
+
+            val onceki = File(klasor.root, "onceki/geri-yukleme-oncesi.db")
+            val sonra = g.uygula(acik.vt, YedekKapsami.TAM, onceki)
+            assertEquals(once, anlik(v))
+            assertEquals(sayfaOnce, v.tek("SELECT count(*) FROM page") { it.int(0) })
+            assertEquals(2, sonra.kitap)
+            // Arama dizini de geldi: tam ifade araması çalışır, dizin bütün.
+            assertEquals(40, v.tek("SELECT count(*) FROM page_fts WHERE page_fts MATCH ?", "\"abdest\"") { it.int(0) })
+            assertTrue(AramaDizini(v).butunlukDenetle())
+            assertTrue(AramaDizini(v).durum().hazir)
+            // Değişmeden önceki hâlin kopyası alındı (k3 orada).
+            Veritabani.ac(onceki, salt = true).use { o -> assertEquals(3, o.tek("SELECT count(*) FROM book") { it.int(0) }) }
+            // Aynı yedeği yeniden uygulamak bir şey değiştirmez.
+            assertTrue(g.plan(acik.vt, YedekKapsami.TAM).degisiklikYok)
+        }
+    }
+
+    @Test fun kisiselYedekBirlestirilir() {
+        val (dosyaA, a) = yeniVt("a")
+        val acik = a.use {
+            kitaplar(a, "k1", "k2")
+            kisisel(a)
+            yedekle(dosyaA, YedekKapsami.KISISEL, "kisisel")
+        }
+        // Yeni cihaz: yalnız k1 eklenmiş, kendi vurgusu ve aynı yerde başka kimlikli yer imi var.
+        val (_, c) = yeniVt("c")
+        c.use {
+            kitaplar(c, "k1")
+            c.calistir("INSERT INTO highlight(id,book_id,page_no,block,start,\"end\",color,quote,note,text_revision,created_at) VALUES('h9','k1',3,0,0,5,3,'yerel','yerel not',1,8)")
+            c.calistir("INSERT INTO bookmark(id,book_id,page_no,created_at) VALUES('b7','k1',4,8)")
+            c.calistir("INSERT INTO pref(key,value) VALUES('fsTr','18')")
+            val g = GeriYukleme(c)
+            g.hazirla(acik.vt)
+            val p = g.plan(acik.vt, YedekKapsami.KISISEL)
+            assertEquals(GeriYukleme.Degisim(0, 1, 0), p.kitap) // ilim dalı ve cilt
+            assertEquals(GeriYukleme.Degisim(1, 0, 0), p.konum) // k2 kütüphanede yok, atlanır
+            assertEquals(GeriYukleme.Degisim(0, 0, 0), p.yerImi) // aynı sayfada zaten var
+            assertEquals(GeriYukleme.Degisim(2, 0, 0), p.vurgu)
+            assertEquals(GeriYukleme.Degisim(1, 0, 0), p.pasaj)
+            assertEquals(GeriYukleme.Degisim(0, 1, 0), p.ayar)
+            assertEquals(listOf("Kitap k2"), p.eksikKitaplar)
+            assertTrue(p.gidecekKitaplar.isEmpty())
+
+            g.uygula(acik.vt, YedekKapsami.KISISEL, File(klasor.root, "onceki/c.db"))
+            assertEquals("cat-04", c.tek("SELECT category FROM book WHERE id='k1'") { it.metin(0) })
+            assertEquals("1. cilt", c.tek("SELECT volume FROM book WHERE id='k1'") { it.metin(0) })
+            assertEquals(listOf("h1", "h2", "h9"), c.sorgu("SELECT id FROM highlight ORDER BY id") { it.metin(0) })
+            assertEquals("yerel not", c.tek("SELECT note FROM highlight WHERE id='h9'") { it.metin(0) }) // cihazdaki kaldı
+            assertEquals(listOf("b7"), c.sorgu("SELECT id FROM bookmark") { it.metin(0) })
+            assertEquals(listOf("k1" to 12), c.sorgu("SELECT book_id, page_no FROM position") { (it.metin(0) ?: "") to it.int(1) })
+            assertEquals("22", c.tek("SELECT value FROM pref WHERE key='fsTr'") { it.metin(0) })
+            assertEquals(20, c.tek("SELECT count(*) FROM page") { it.int(0) }) // kitap sayfalarına dokunulmadı
+            assertEquals(1, Defter(c).pasajlar().size)
+            // Yedekteki not cihazda değiştirildiyse yedekteki gelir; deneme gösteriminde "değişecek" sayılır.
+            c.calistir("UPDATE highlight SET note='cihazda' WHERE id='h1'")
+            assertEquals(GeriYukleme.Degisim(0, 1, 0), g.plan(acik.vt, YedekKapsami.KISISEL).vurgu)
+            g.uygula(acik.vt, YedekKapsami.KISISEL, File(klasor.root, "onceki/c2.db"))
+            assertEquals("not 1", c.tek("SELECT note FROM highlight WHERE id='h1'") { it.metin(0) })
+            assertTrue(g.plan(acik.vt, YedekKapsami.KISISEL).degisiklikYok)
+        }
+    }
+
+    @Test fun eskiSemadakiYedekYukseltilipUygulanir() {
+        val eski = File(klasor.root, "eski/library.db")
+        Veritabani.ac(eski).use { v ->
+            GecisYoneticisi.uygula(v, KutuphaneSemasi.GECISLER.take(3))
+            v.calistir("INSERT INTO book(id,title,lang,source_sha256,added_at) VALUES('k1','Kitap k1','tr','00',1)")
+            v.calistir("INSERT INTO highlight(id,book_id,page_no,block,start,\"end\",color,quote,note,text_revision,created_at) VALUES('h1','k1',2,0,0,5,2,'Kitap','eski not',1,5)")
+        }
+        val acik = yedekle(eski, YedekKapsami.KISISEL, "eski")
+        assertEquals(3, acik.manifest.sema)
+        val (_, c) = yeniVt("c")
+        c.use {
+            kitaplar(c, "k1")
+            val g = GeriYukleme(c)
+            // Hazırlanmamış (eski şemadaki) yedek uygulanmaz.
+            try {
+                g.plan(acik.vt, YedekKapsami.KISISEL)
+                fail()
+            } catch (e: YedekHatasi) {
+                assertTrue("hazırlanmadan" in e.message!!)
+            }
+            g.hazirla(acik.vt)
+            assertEquals(GeriYukleme.Degisim(1, 0, 0), g.plan(acik.vt, YedekKapsami.KISISEL).vurgu)
+            g.uygula(acik.vt, YedekKapsami.KISISEL, File(klasor.root, "onceki/e.db"))
+            assertEquals("eski not", c.tek("SELECT note FROM highlight") { it.metin(0) })
+            // Yedek bağlantısı ayrıldı: ikinci bir bağlama yapılabilir.
+            assertEquals(1, c.sorgu("PRAGMA database_list") { it.metin(1) }.size)
+        }
+    }
+
+    @Test fun kopyaAlinamazsaHicbirSeyDegismez() {
+        val (dosya, v) = yeniVt("cihaz")
+        v.use {
+            kitaplar(v, "k1", "k2")
+            kisisel(v)
+            val acik = yedekle(dosya, YedekKapsami.TAM, "tam")
+            v.calistir("DELETE FROM highlight")
+            val g = GeriYukleme(v)
+            g.hazirla(acik.vt)
+            val onceki = File(klasor.root, "onceki/var.db").apply { parentFile.mkdirs(); writeText("eski kopya") }
+            try {
+                g.uygula(acik.vt, YedekKapsami.TAM, onceki)
+                fail()
+            } catch (e: IllegalArgumentException) {
+                // kopya dosyası zaten var
+            }
+            assertEquals(0, v.tek("SELECT count(*) FROM highlight") { it.int(0) })
+            assertEquals("eski kopya", onceki.readText())
+        }
+    }
+
+    @Test fun tamUygulamaYaridaHataVerirseHicbirSeyDegismez() {
+        val (dosya, v) = yeniVt("cihaz")
+        v.use {
+            kitaplar(v, "k1", "k2")
+            kisisel(v)
+            val a = yedekle(dosya, YedekKapsami.TAM, "fk")
+            val g = GeriYukleme(v)
+            g.hazirla(a.vt)
+            // Yedek kopyasında kitabı olmayan bir son sayfa (yabancı anahtar ihlali).
+            Veritabani.ac(a.vt).use { y ->
+                y.calistir("PRAGMA foreign_keys=OFF")
+                y.calistir("INSERT INTO position VALUES('yok',3,3)")
+            }
+            v.calistir("INSERT INTO bookmark(id,book_id,page_no,created_at) VALUES('b2','k2',1,1)")
+            val once = anlik(v)
+            try {
+                g.uygula(a.vt, YedekKapsami.TAM, File(klasor.root, "onceki/x.db"))
+                fail("hata bekleniyordu")
+            } catch (e: Exception) {
+                // Yabancı anahtar hatası (SQLite) veya son denetim (YedekHatasi): ikisinde de işlem geri alınır.
+                assertTrue(e is tr.mehaz.app.core.database.SqliteHatasi || e is YedekHatasi)
+            }
+            assertEquals(once, anlik(v))
+            assertEquals(40, v.tek("SELECT count(*) FROM page") { it.int(0) })
+            assertEquals(1, v.sorgu("PRAGMA database_list") { it.metin(1) }.size)
+            assertFalse(v.islemde)
+        }
+    }
+
+    @Test fun denemeGosteriminden_sonraVeriDegisirseUygulanmaz() {
+        val (dosya, v) = yeniVt("cihaz")
+        v.use {
+            kitaplar(v, "k1", "k2")
+            kisisel(v)
+            val a = yedekle(dosya, YedekKapsami.TAM, "degisti")
+            val g = GeriYukleme(v)
+            g.hazirla(a.vt)
+            val gosterilen = g.plan(a.vt, YedekKapsami.TAM)
+            assertTrue(gosterilen.degisiklikYok)
+            // Kullanıcı deneme gösterimi açıkken okuyucuda yer imi ekledi.
+            v.calistir("INSERT INTO bookmark(id,book_id,page_no,created_at) VALUES('b9','k2',9,1)")
+            val once = anlik(v)
+            val onceki = File(klasor.root, "onceki/d.db")
+            try {
+                g.uygula(a.vt, YedekKapsami.TAM, onceki, onaylanan = gosterilen)
+                fail("PlanDegisti bekleniyordu")
+            } catch (e: GeriYukleme.PlanDegisti) {
+                assertEquals(1, e.yeni.yerImi.silinecek)
+            }
+            assertEquals(once, anlik(v))
+            assertFalse(onceki.exists())
+            // Yeni planla onaylanınca uygulanır.
+            val yeni = g.plan(a.vt, YedekKapsami.TAM)
+            g.uygula(a.vt, YedekKapsami.TAM, onceki, onaylanan = yeni)
+            assertEquals(0, v.tek("SELECT count(*) FROM bookmark WHERE id='b9'") { it.int(0) })
+            assertTrue(onceki.exists())
+        }
+    }
+}

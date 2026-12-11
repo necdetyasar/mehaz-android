@@ -113,6 +113,7 @@ fun ColumnScope.PanelIcerigi(
             }
         }
         is Panel.Kitap -> {
+            val baglam = LocalContext.current
             val k = Kitaplar.kitap(panel.id)
             if (k == null) {
                 Text("Kitap bulunamadı.", style = MaterialTheme.typography.bodyLarge)
@@ -126,6 +127,10 @@ fun ColumnScope.PanelIcerigi(
                     onDuzenle = {
                         onClose()
                         kutuphane.duzenle = k.id
+                    },
+                    onSil = {
+                        onClose()
+                        tr.mehaz.app.kutuphane.KitapSilmeIsi.sor(baglam, k.id)
                     },
                 )
             }
@@ -321,7 +326,7 @@ private fun DalSecimi(
 
 /** Kitap ayrıntısı: kapak, bilgi, ilerleme; Oku ve Bilgileri düzenle (Görev 2.3). */
 @Composable
-private fun KitapAyrintisi(k: KitapKaydi, onOku: () -> Unit, onDuzenle: () -> Unit) {
+private fun KitapAyrintisi(k: KitapKaydi, onOku: () -> Unit, onDuzenle: () -> Unit, onSil: () -> Unit) {
     Row {
         KitapKapagi(k, Modifier.width(96.dp))
         Spacer(Modifier.width(MehazTokens.Space.L.dp))
@@ -354,6 +359,7 @@ private fun KitapAyrintisi(k: KitapKaydi, onOku: () -> Unit, onDuzenle: () -> Un
         Text(if (k.konum != null) "Kaldığın yerden devam et" else "Oku")
     }
     OutlinedButton(onClick = onDuzenle, modifier = Modifier.fillMaxWidth()) { Text("Bilgileri düzenle") }
+    TextButton(onClick = onSil, modifier = Modifier.fillMaxWidth()) { Text("Kitabı sil", color = MaterialTheme.colorScheme.error) }
 }
 
 @Composable

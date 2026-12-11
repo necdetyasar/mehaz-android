@@ -29,6 +29,11 @@ class MainActivity : ComponentActivity() {
             var theme by remember { mutableStateOf(preferences.loadTheme()) }
             var glassEnabled by remember { mutableStateOf(preferences.loadGlass()) }
             val resolved = theme.resolve(systemDark = isSystemInDarkTheme())
+            // Yedekten geri yüklenen görünüm ayarları hemen geçerli olsun (Görev 4.2b).
+            LaunchedEffect(tr.mehaz.app.kutuphane.AyarYedegi.surum) {
+                theme = preferences.loadTheme()
+                glassEnabled = preferences.loadGlass()
+            }
 
             // Sistem çubuğu simgeleri seçili temaya uysun (ör. sistem koyu, uygulama sepya).
             LaunchedEffect(resolved.isDark) {
