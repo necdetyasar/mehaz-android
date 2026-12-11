@@ -3,7 +3,7 @@
 - Tarih: 10 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
 - Kod: Görev 2.1 — `:app` + `:core:designsystem`; tema, sekmeler (Araştır · Kütüphane · Menü), cam, kapak şablonu, Araştır/Kütüphane/Menü ekranları (örnek veri), okuyucu (WebView, örnek kitaplar)
-- Sıradaki: **Görev 2.2b — Ayrıştırıcı ve HTML temizliği** (2.2a yapıldı; Görev 2.1 telefonda onaylandı, 0.6.2)
+- Sıradaki: **Görev 2.2c — Dosya seçici, ilerleme, iptal, rapor** (2.2a ve 2.2b yapıldı)
 - Son onaylanan görev: 2.1 (11.12.2026, telefonda, 0.6.2)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
@@ -136,4 +136,12 @@
 - Birim testleri bilgisayarda gerçek SQLite ile: Gradle aynı C dosyalarını bu makine için derler (`yerelSqliteDerle`), testler onu yükler. 26 test: motor sürümü/ayarları, metin gidiş-dönüş, türler, çoklu komut reddi, işlem geri alma, iç içe işlem, WAL, yedek, FTS5 trigram (Türkçe, Arapça, kelime içi, büyük/küçük harf, iki harf LIKE), geçişler (yedek, hata, yeni şema, sıra), şema kısıtları ve kitap silinince kişisel verinin kalması. Bu ortamda kotlinc + gcc ile çalıştırıldı: 26/26 geçti.
 - Uygulamada: Menü › Hakkında'da "Veritabanı: SQLite 3.54.1 · FTS5 açık" satırı (sürüm telefondaki kütüphaneden okunur; yüklenemezse "Veritabanı motoru yüklenemedi"). Lisanslar'a SQLite (kamu malı) eklendi. Sürüm 0.7.0 (14).
 - Henüz yok: kitap içe aktarma (2.2b, 2.2c). Okuyucu durumu hâlâ `durum.json`'da; veritabanına taşınması okuyucunun gerçek kitaplara bağlandığı göreve kalır (2.3; kartta bu iş ayrıca yazılı değilse kullanıcıya sorulacak).
+- 2.2a CI: Actions 48722574328 (commit 4991642): NDK derlemesi, birim testler (yeni modül dahil), lint ve INTERNET kontrolü geçti.
+
+### 11.12.2026 · Görev 2.2b · Ayrıştırıcı ve HTML temizliği
+- `KutuphaneDosyasi` (core:database, `kitap` paketi): Kütüphane.html'i belleğe almadan okur. Tarama bir kez baştan sona geçer, meta'yı okur ve denetler (kimlik, ad, dil, renk, parça boyu, artan sayfa numaraları, içindekiler düzey 1–5, ns, at, unit; aynı kimlik iki kez olamaz), parçaların dosyadaki yerini not eder. Sayfalar kitap kitap, parça parça açılır (base64 → zlib → JSON; boyut sınırlı); parça eksik/bozuksa veya sayfa sayısı/numarası meta ile uyuşmazsa sade Türkçe hata. Parçalar dosyada hangi sırada olursa olsun okunur.
+- `HtmlTemizleyici`: H ve F blokları KITAP_BICIMI izin listesine göre yeniden yazılır (script/style/iframe/svg içerikleriyle silinir; on* nitelikleri, dış bağlantı, `javascript:` (karakter kodlu olsa da), izinsiz stil ve dış resim silinir; bilinmeyen etiketin yazısı kalır). Ek güvenlik: okuyucunun kendi öğe kimlikleri (`sheet`, `page` …) kitapta kullanılamaz; test okuyucu dosyalarındaki bütün kimliklerin listede olduğunu denetler. Diğer bloklar değiştirilmez.
+- Örnek kitapların zengin içeriği temizlikten birebir aynı çıkıyor (karakter karakter karşılaştırıldı; testte silinen etiket/nitelik sayısı 0).
+- `MiniJson` app'ten core:database'e taşındı (okuyucu ve içe aktarma aynı JSON okuyucusunu kullanır).
+- Testler (uydurma veri; `UydurmaKutuphane` test dosyası üretir): bu ortamda core:database 51/51 geçti.
 

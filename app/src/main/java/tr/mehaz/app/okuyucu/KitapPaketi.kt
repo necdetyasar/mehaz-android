@@ -2,6 +2,7 @@ package tr.mehaz.app.okuyucu
 
 import java.util.Base64
 import java.util.zip.Inflater
+import tr.mehaz.app.core.database.MiniJson
 
 /**
  * Kütüphane.html biçimindeki kitap verisi (docs/03_OKUYUCU/KITAP_BICIMI.md).

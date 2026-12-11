@@ -1,13 +1,14 @@
 package tr.mehaz.app.okuyucu
 
+import java.io.File
+import java.util.Base64
+import java.util.zip.Deflater
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
-import java.util.Base64
-import java.util.zip.Deflater
+import tr.mehaz.app.core.database.MiniJson
 
 class KitapPaketiTest {
     private val ornek by lazy { KitapPaketi.oku(File("src/main/assets/${KitapPaketi.ORNEK_VARLIK}").readText()) }

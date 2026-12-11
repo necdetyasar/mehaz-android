@@ -1,5 +1,7 @@
 package tr.mehaz.app.okuyucu
 
+import tr.mehaz.app.core.database.MiniJson
+
 /**
  * Okuyucu (WebView) ile uygulama arasındaki mesajlar (ANDROID_UYARLAMA "Güvenlik": her mesaj doğrulanır).
  * Okuyucudan gelen her mesaj [cozumle] ile tür, alan ve boyut bakımından denetlenir;

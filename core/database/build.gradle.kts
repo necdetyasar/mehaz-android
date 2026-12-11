@@ -55,6 +55,11 @@ android {
             test.inputs.file(yerelSqliteKutuphanesi)
             test.systemProperty("mehaz.sqlite.yerel", yerelSqliteKutuphanesi.get().asFile.absolutePath)
             test.systemProperty("mehaz.semalar", rootProject.file("docs/04_MIMARI/semalar").absolutePath)
+            test.systemProperty("mehaz.okuyucu", rootProject.file("app/src/main/assets/okuyucu").absolutePath)
+            test.systemProperty(
+                "mehaz.ornek.kutuphane",
+                rootProject.file("app/src/main/assets/okuyucu-ornek/ornek-kutuphane.html").absolutePath,
+            )
         }
     }
 }
