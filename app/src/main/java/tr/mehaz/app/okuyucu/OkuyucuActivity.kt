@@ -31,7 +31,7 @@ import kotlin.math.roundToInt
  * açılışta yalnız açılan kitabın bilgisi (içindekiler, sayfa numaraları) okunur, sayfalar tek tek istenir;
  * son okunan sayfa veritabanına yazılır.
  *
- * Okuyucu kendi ekranında çalışır: WebView doğrudan pencerededir, Compose içine gömülmez.
+ * Okuyucu kendi ekranında çalışır: WebView basit bir kabın (FrameLayout) içindedir, Compose içine gömülmez.
  * Böylece dokunma ve kaydırma doğrudan WebView'e gider (Görev 2.1 telefon denemesi: Compose içinde
  * dikey kaydırma ve aA çalışmadı). Ekran dönünce yeniden yüklenmez (manifest configChanges).
  *
@@ -84,7 +84,8 @@ class OkuyucuActivity : ComponentActivity() {
             return
         }
         kitapId = id
-        acilacakSayfa = intent.getIntExtra(EK_SAYFA, 0).takeIf { it > 0 }
+        // Süreç kapanıp ekran yeniden kurulursa Defterim sayfası değil son okunan sayfa açılır.
+        acilacakSayfa = if (savedInstanceState == null) intent.getIntExtra(EK_SAYFA, 0).takeIf { it > 0 } else null
         depo = OkuyucuDurumDeposu(File(filesDir, "okuyucu"))
         // Kitap bilgisi ve son konum, WebView yüklenirken arka planda okunur (Görev 2.3).
         hazirlik = arkaPlan.submit<Unit> {
@@ -301,9 +302,14 @@ class OkuyucuActivity : ComponentActivity() {
         private const val ETIKET = "Okuyucu"
         private const val EK_KITAP = "kitap"
         private const val EK_SAYFA = "sayfa"
+        private var sonAcilis = -10_000L
 
         /** [sayfaNo] verilirse kitap o sayfada açılır (Defterim); verilmezse son okunan sayfada. */
         fun ac(context: Context, kitapId: String, sayfaNo: Int? = null) {
+            // Hızlı çift dokunuşta iki okuyucu açılmasın (eski kopya sonra eski durumu yazıp silineni geri getirirdi).
+            val simdi = android.os.SystemClock.elapsedRealtime()
+            if (simdi - sonAcilis < 1000) return
+            sonAcilis = simdi
             val i = Intent(context, OkuyucuActivity::class.java).putExtra(EK_KITAP, kitapId)
             if (sayfaNo != null && sayfaNo > 0) i.putExtra(EK_SAYFA, sayfaNo)
             context.startActivity(i)

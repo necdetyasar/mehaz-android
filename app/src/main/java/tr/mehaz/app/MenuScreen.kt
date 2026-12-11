@@ -376,6 +376,7 @@ private fun DefterimSayfasi(state: MenuState, onOpenKayit: (Defter.Kayit) -> Uni
     val extra = LocalMehazColors.current
     val context = LocalContext.current
     var silme by remember { mutableStateOf<SilmeIstegi?>(null) }
+    // Hata mesajı bölüm değişince kalkar.
     var siliniyor by remember { mutableStateOf(false) }
     var hata by remember { mutableStateOf<String?>(null) }
 
@@ -410,6 +411,7 @@ private fun DefterimSayfasi(state: MenuState, onOpenKayit: (Defter.Kayit) -> Uni
 
     val d = Defterim.durum
     val bolum = state.defterBolumu
+    androidx.compose.runtime.LaunchedEffect(bolum) { hata = null }
     val tur = bolum.silme()
     val hepsi: List<Defter.Kayit> = when {
         d !is DefterDurumu.Hazir -> emptyList()
@@ -430,6 +432,7 @@ private fun DefterimSayfasi(state: MenuState, onOpenKayit: (Defter.Kayit) -> Uni
         }
         is DefterDurumu.Hazir -> Unit
     }
+    hata?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
     if (bolum == DefterBolumu.PASAJLAR) {
         Text(
             "Bu bölümde henüz kayıt yok. Pasajlar, Araştır'da kaydetme geldiğinde burada toplanır.",
@@ -468,14 +471,14 @@ private fun DefterimSayfasi(state: MenuState, onOpenKayit: (Defter.Kayit) -> Uni
             KucukSecim(sira.label, selected = state.defterSira == sira, onClick = { state.defterSira = sira })
         }
         Spacer(Modifier.weight(1f))
-        if (tur != null) {
+        // Arama doluyken gizli: "Tümünü sil" yalnız görünenleri değil bölümün hepsini siler.
+        if (tur != null && state.defterSorgu.isBlank()) {
             TextButton(
                 onClick = { silme = tumSilme(tur, hepsi.size) },
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
             ) { Text("Tümünü sil") }
         }
     }
-    hata?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
 
     val kayitlar = DefterListesi.ara(hepsi, state.defterSorgu)
     if (kayitlar.isEmpty()) {

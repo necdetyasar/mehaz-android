@@ -200,6 +200,7 @@
   - Kayda dokununca kitap o sayfada açılıyor.
   - Her kartta "Sil" var (Notlar'da "Notu sil": vurgu kalır). Her bölümde "Tümünü sil" var; silmeden önce onay isteniyor ve `files/yedek/defterim-silme-<zaman>.json` kopyası alınıyor. Kopya alınamazsa hiçbir şey silinmiyor.
   - Silmeden önce okuyucunun bekleyen kaydı yazılıyor; silinen kayıt geri gelmiyor.
-- Kalan (Görev 4.1): filtreler, dışa aktarma, "konum belirsiz" uyarısı, yedek dosyalarının temizliği (4.3).
+- Denetçi bulguları düzeltildi: okuyucu iki kez açılamıyor (singleTop + 1 sn çift dokunuş engeli; eski kopya silineni geri getirebilirdi); bekleyen kayıt yazılamasa da Defterim okunuyor; silme hata metni düzeltildi; arama doluyken "Tümünü sil" gizli; süreç yeniden kurulunca okuyucu Defterim sayfasında değil son sayfada açılıyor.
+- Kalan (Görev 4.1): kayda dokununca vurgunun kendisine kaydırma ve işaretleme (şimdilik yalnız o sayfa açılıyor; geri tuşu önce kitap kapağına gider), filtreler, dışa aktarma, "konum belirsiz" uyarısı, yedek dosyalarının temizliği (4.3).
 - Testler (bu ortamda): core:database 91/91 (yeni DefterTest 4), DefterListesiTest 4/4. Sürüm 0.9.1 (18).
 

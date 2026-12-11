@@ -24,11 +24,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <!-- Okuyucu: WebView kendi ekranında. Dönünce yeniden yüklenmez. -->
+        <!-- Okuyucu: WebView kendi ekranında. Dönünce yeniden yüklenmez. singleTop: üstte açıkken ikinci kopya açılmaz. -->
         <activity
             android:name=".okuyucu.OkuyucuActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|fontScale"
             android:windowSoftInputMode="adjustResize"
+            android:launchMode="singleTop"
             android:exported="false" />
     </application>
 

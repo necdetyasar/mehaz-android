@@ -34,8 +34,10 @@ object Defterim {
     fun yenile(context: Context) {
         val app = context.applicationContext
         KutuphaneDeposu.yazici.execute {
+            // Okuyucunun bekleyen kaydı yazılamasa da (ör. kitap eklenirken) liste okunur.
+            runCatching { KutuphaneDeposu.bekleyenDurumuYaz(app) }
+                .onFailure { Log.w(ETIKET, "Bekleyen okuyucu kaydı şimdi yazılamadı", it) }
             val yeni = try {
-                KutuphaneDeposu.bekleyenDurumuYaz(app)
                 val d = Defter(KutuphaneDeposu.okuma(app))
                 DefterDurumu.Hazir(d.yerImleri(), d.vurgular())
             } catch (t: Throwable) {
@@ -79,7 +81,7 @@ object Defterim {
                 null
             } catch (t: Throwable) {
                 Log.e(ETIKET, "Defterim'de silinemedi", t)
-                "Silinemedi. Telefonda yer kalmamış olabilir; hiçbir kayıt silinmedi."
+                "Silinemedi; hiçbir kayıt silinmedi. Biraz sonra yeniden deneyin (kitap ekleniyorsa bitmesini bekleyin)."
             }
             ana.post { sonuc(hata) }
             yenile(app)
