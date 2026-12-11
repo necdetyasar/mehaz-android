@@ -64,6 +64,21 @@ object IceAktarma {
         iptalIstendi = true
     }
 
+    /** Kitap Ekle ekranından çıkınca (Görev 4.2c): başarılı sonuçlar kaybolur, eklenemeyenler kalır. */
+    fun basarililariKaldir() {
+        when (val d = durum) {
+            is IceAktarmaDurumu.Bitti -> {
+                val kalan = d.rapor.kitaplar.filter {
+                    it.durum == tr.mehaz.app.core.database.kitap.KitapSonucu.Durum.HATA ||
+                        it.durum == tr.mehaz.app.core.database.kitap.KitapSonucu.Durum.ATLANDI
+                }
+                durum = if (kalan.isEmpty()) IceAktarmaDurumu.Bos else IceAktarmaDurumu.Bitti(d.rapor.copy(kitaplar = kalan, temizlenenOge = 0, bilinmeyenBlok = 0))
+            }
+            IceAktarmaDurumu.IptalEdildiDurum -> durum = IceAktarmaDurumu.Bos
+            else -> Unit
+        }
+    }
+
     fun baslat(context: Context, uri: Uri) {
         if (calisiyor) return
         if (GeriYuklemeIsi.calisiyor) {

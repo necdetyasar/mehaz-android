@@ -80,6 +80,7 @@ fun KutuphaneScreen(
     onOku: (String) -> Unit,
     onKitapEkle: () -> Unit,
 ) {
+    KitapSilmePenceresi()
     ScreenColumn(padding) {
         val hepsi = when (liste) {
             KitapListesi.Yukleniyor -> {

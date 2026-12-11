@@ -48,9 +48,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.ui.platform.LocalContext
 import tr.mehaz.app.core.database.Veritabani
 import tr.mehaz.app.core.database.kitap.Defter
-import tr.mehaz.app.kutuphane.AramaDizinleyici
 import tr.mehaz.app.kutuphane.DefterDurumu
-import tr.mehaz.app.kutuphane.DizinDurumu
 import tr.mehaz.app.kutuphane.Defterim
 import tr.mehaz.app.core.designsystem.AppTheme
 import tr.mehaz.app.core.designsystem.LocalMehazColors
@@ -763,36 +761,7 @@ private fun BilgiSatiri(title: String, subtitle: String) {
 @Composable
 private fun Yonetim() {
     KitapEkleBolumu()
-    SectionTitle("Depolama ve Yedek")
-    CardColumn {
-        AramaDiziniSatiri()
-        BilgiSatiri("Depolama", "Kitapların ve dizinin kapladığı yer burada görünecek.")
-        YedekAlBolumu()
-        GeriYukleBolumu()
-    }
-}
-
-/** Depolama ve Yedek içinde: arama dizininin gerçek ilerlemesi (Görev 3.1). */
-@Composable
-private fun AramaDiziniSatiri() {
-    val tr = java.util.Locale.forLanguageTag("tr")
-    fun sayi(n: Int) = java.text.NumberFormat.getIntegerInstance(tr).format(n)
-    when (val d = AramaDizinleyici.durum) {
-        DizinDurumu.Bilinmiyor -> BilgiSatiri("Arama dizini", "Durum okunuyor…")
-        is DizinDurumu.Hazirlaniyor -> BilgiSatiri(
-            "Arama dizini hazırlanıyor: ${sayi(d.hazirSayfa)} / ${sayi(d.toplamSayfa)} sayfa",
-            "Arka planda sürer; uygulama kapanırsa kaldığı yerden devam eder.",
-        )
-        is DizinDurumu.Hazir -> BilgiSatiri(
-            "Arama dizini",
-            if (d.toplamSayfa == 0) "Dizinlenecek kitap yok." else "Dizin hazır: ${sayi(d.toplamSayfa)} sayfa.",
-        )
-        is DizinDurumu.YerYok -> BilgiSatiri(
-            "Arama dizini durdu: ${sayi(d.hazirSayfa)} / ${sayi(d.toplamSayfa)} sayfa",
-            "Telefonda yer az (dizin için en az 300 MB boş yer gerekir). Yer açınca uygulama yeniden açıldığında sürer. Kitaplar ve notlar etkilenmedi.",
-        )
-        is DizinDurumu.Hata -> BilgiSatiri("Arama dizini tamamlanamadı", d.mesaj)
-    }
+    YedekKarti()
 }
 
 @Composable
