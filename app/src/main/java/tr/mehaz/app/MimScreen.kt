@@ -182,13 +182,15 @@ class MimState {
 
     /** Geri tuşu: çekmece > kip menüsü > alt sayfa. İş yapıldıysa true. */
     fun geriTusu(): Boolean = when {
-        cekmeceAcik -> { cekmeceAcik = false; true }
+        // Sohbetten geri ile açılan menüde bir geri daha: menü kapanır, boş Mim ekranına dönülür.
+        cekmeceAcik -> { cekmeceAcik = false; if (sohbet.mesajlar.isNotEmpty()) sohbet.yeni(); true }
         kipMenusuAcik -> { kipMenusuAcik = false; true }
         sayfa != null -> { geri(); true }
+        sohbet.mesajlar.isNotEmpty() -> { cekmeceAcik = true; true }
         else -> false
     }
 
-    val geriVar: Boolean get() = cekmeceAcik || kipMenusuAcik || sayfa != null
+    val geriVar: Boolean get() = cekmeceAcik || kipMenusuAcik || sayfa != null || sohbet.mesajlar.isNotEmpty()
 }
 
 @Composable
@@ -260,7 +262,12 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
                 .pointerInput(Unit) { detectTapGestures { klavyeyiKapat() } },
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                YuvarlakDugme(MehazIcons.menu, "MİM menüsü") { state.kipMenusuAcik = false; state.cekmeceAcik = true }
+                // Sohbetteyken sol üst geri oktur; o da geri kaydırma da menüyü (çekmece) açar.
+                if (s.mesajlar.isEmpty()) {
+                    YuvarlakDugme(MehazIcons.menu, "Mim menüsü") { state.kipMenusuAcik = false; state.cekmeceAcik = true }
+                } else {
+                    YuvarlakDugme(MehazIcons.back, "Geri: Mim menüsü") { klavyeyiKapat(); state.kipMenusuAcik = false; state.cekmeceAcik = true }
+                }
                 Spacer(Modifier.weight(1f))
                 if (s.mesajlar.isNotEmpty()) OrnekEtiketi(Modifier.padding(end = MehazTokens.Space.XS.dp))
                 OnizlemeEtiketi(if (nida) Surum.V2_5 else Surum.V2_0)
@@ -276,15 +283,9 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
                         )
                         Spacer(Modifier.height(MehazTokens.Space.L.dp))
                         Text(
-                            if (nida) "Nida ile konuş" else "MİM'e sorun",
+                            if (nida) "Nida ile konuş" else "Mim'e sor",
                             style = MaterialTheme.typography.headlineMedium,
                             color = MaterialTheme.colorScheme.onBackground,
-                        )
-                        Text(
-                            s.kip.menuAdi + " · " + s.kip.aciklama,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(top = MehazTokens.Space.XS.dp),
                         )
                     }
                 }
@@ -416,7 +417,7 @@ private fun YazmaAlani(s: SohbetDurumu, onGonder: () -> Unit, genis: Boolean, di
             decorationBox = { inner ->
                 Box(contentAlignment = Alignment.CenterStart) {
                     if (s.girdi.isEmpty()) {
-                        Text(if (nida) "Nida'ya yaz" else "MİM'e sorun", style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant)
+                        Text(if (nida) "Nida'ya yaz" else "Mim'e sor", style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant)
                     }
                     inner()
                 }
