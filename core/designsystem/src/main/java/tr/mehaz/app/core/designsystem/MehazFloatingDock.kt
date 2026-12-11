@@ -66,7 +66,7 @@ fun MehazFloatingDock(
     selectedKey: String,
     onSelect: (DockItem) -> Unit,
     modifier: Modifier = Modifier,
-    /** false: yalnız simge (deneme, 0.11.2); sekme adı ekran okuyucuya yine söylenir. */
+    /** false: yalnız simge (K33); sekme adı ekran okuyucuya yine söylenir. */
     showLabels: Boolean = true,
 ) {
     require(items.size in MehazDock.SUPPORTED_TAB_COUNTS) { "Alt çubuk 3 veya 4 sekme alır: ${items.size}" }

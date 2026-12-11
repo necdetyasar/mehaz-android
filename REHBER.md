@@ -7,7 +7,7 @@ Telefonunda çalışan, internete hiç bağlanmayan bir İslami ilimler kütüph
 - **MİM:** Kitaplarında araştırma yapan, cevabını sayfa ve kaynağıyla veren asistan.
 - **Hıfz ve Nida:** Hafızlık düzenin, tekrarların ve sana sesle eşlik eden Nida.
 
-Alt çubukta dört sekme vardır: **Araştır · Hıfz · Kütüphane · Menü.** (Hıfz gelene kadar üç.)
+Alt çubukta dört sekme vardır: **Araştır · Hıfz · Kütüphane · Menü.** (Hıfz gelene kadar üç.) Çubukta yalnız simgeler görünür; adlar yazılmaz.
 
 ## Sürümler (neyin ne zaman geleceği)
 | Sürüm | Gelenler |
