@@ -16,7 +16,7 @@ object SayfaMetni {
     private val VARLIK = Regex("&(#[xX]?[0-9a-fA-F]+|[a-zA-Z]+);")
     /** JavaScript `\\s` kümesi (Java'nın `\\s`'i yalnız ASCII boşlukları kapsar). */
     private val BOSLUK = Regex("[\\t\\n\\u000B\\f\\r \\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF]+")
-    private val ADLI = mapOf("amp" to "&", "lt" to "<", "gt" to ">", "quot" to "\"", "apos" to "'", "nbsp" to " ")
+    private val ADLI = mapOf("amp" to "&", "lt" to "<", "gt" to ">", "quot" to "\"", "apos" to "'", "nbsp" to " ")
 
     /** [bloklarJson]: `page.blocks` (`[[tür, içerik], …]`). Geçersizse boş metin. */
     fun cikar(bloklarJson: String): String {
