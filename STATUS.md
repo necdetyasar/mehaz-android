@@ -3,7 +3,7 @@
 - Tarih: 10 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
 - Kod: Görev 2.1 — `:app` + `:core:designsystem`; tema, sekmeler (Araştır · Kütüphane · Menü), cam, kapak şablonu, Araştır/Kütüphane/Menü ekranları (örnek veri), okuyucu (WebView, örnek kitaplar)
-- Sıradaki: **Görev 2.1 telefonda deneme — 0.6.2** (uçak modunda; bu geçmeden 2.2'ye geçilmez)
+- Sıradaki: **Görev 2.2 — Veritabanı ve Kütüphane.html içe aktarma** (Görev 2.1 telefonda onaylandı, 0.6.2)
 - Son onaylanan görev: 1.3 (11.12.2026, telefonda, 0.5.4)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
@@ -126,4 +126,5 @@
   - Denetçi (0.6.2): engelleyici bulgu yok. Düzeltilenler: kapakta "2 sn" sayacı kapağa girip çıkınca sıfırlanıyor (yanlışlıkla çıkış önlendi); `ack` iş bittikten sonra gönderiliyor; eksik müellif/ad/renk bilgisinde kapak çökmüyor, birim adı kaçışlı; kapaktayken sıfırlama kapağı yeniliyor; ilk sayfa açılamazsa kapağa dönülüyor; tutamaçta `touch-action:none`. URUN.md "Kitap ekle → oku" akışı K28'e göre güncellendi.
   - **Açık (Görev 3.2'de karar):** Araştır sonucundan belirli sayfaya açılan okuyucuda geri: şimdilik o sayfa "atlama" sayılır → ilk geri kapağa, kapakta ikinci geri çıkış. URUN.md "geri dönünce sonuçlar yerinde" diyor; arama bağlanınca kullanıcıya sorulacak (ör. ilk geri doğrudan sonuçlara).
   - Test: Actions 48709100111 (commit 1fc64c0) başarılı: derleme, birim testler, lint, INTERNET ve imza kontrolleri. app-release.apk SHA-256 `94cf50688cf82c607ae4120c2c05dcbb7af00b886a45b510eb8bc94847c059bc`. Telefonda henüz denenmedi.
+  - **Telefonda onaylandı (0.6.2, 11.12.2026):** kapak, geri sırası, İçindekiler'den atlayıp geri, kapakta iki geri ile çıkış, panellerin dört kapanma yolu, varsayılana dönüş — kullanıcı "hepsi çalışıyor" dedi. Görev 2.1 tamam.
   - Kök neden hâlâ bilinmiyor (0.6.1'de panel durumu uygulamaya ulaşmamış olabilir). Yeni yolda okuyucu cevap vermezse üçüncü geri basışta çıkılır; telefonda bu durum görülürse bildirilmeli.
