@@ -3,8 +3,8 @@
 - Tarih: 10 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
 - Kod: Görev 2.3 — `:app` + `:core:designsystem` + `:core:database`; okuyucu (WebView) `library.db`'deki gerçek kitapları açar; Kütüphane rafları gerçek kitaplarla; kitap bilgisi düzenleme. Araştır hâlâ "Örnek" etiketli veriyle; Defterim 0.9.1'den beri gerçek yer imi, vurgu ve notları gösterir.
-- Sıradaki: Görev 2.4 telefonda onay bekliyor (0.9.1 düzeltmesi). Onaydan sonra **Görev 2.5 — Birebirlik turu**.
-- Son onaylanan görev: 2.3 (11.12.2026, telefonda, 0.8.0)
+- Sıradaki: Görev 2.5 telefonda onay bekliyor (karşılaştırma). Onaydan sonra **Görev 3.1 — Normalizasyon ve dizin**.
+- Son onaylanan görev: 2.4 (11.12.2026, telefonda, 0.9.1)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
 ## Kullanıcıdan beklenenler (ilgili görev gelince)
@@ -204,3 +204,24 @@
 - Kalan (Görev 4.1): kayda dokununca vurgunun kendisine kaydırma ve işaretleme (şimdilik yalnız o sayfa açılıyor; geri tuşu önce kitap kapağına gider), filtreler, dışa aktarma, "konum belirsiz" uyarısı, yedek dosyalarının temizliği (4.3).
 - Testler (bu ortamda): core:database 91/91 (yeni DefterTest 4), DefterListesiTest 4/4. Sürüm 0.9.1 (18). CI: 48741158100 (27f4d96) ve 48741824407 (18ed3e7, denetçi düzeltmeleriyle) başarılı; release APK artifact 16499821281. Telefonda henüz denenmedi.
 
+
+### 11.12.2026 · Görev 2.5 · Birebirlik turu
+- Yöntem: referans okuyucu (`referans/okuyucu/demo.html`) ile Me'haz okuyucusu aynı uydurma kitaplarla (demo'nun kendi verisi) tarayıcıda, telefon boyutunda (393×851) açıldı. 1) Kod farkı satır satır çıkarıldı, 2) `ekran/` klasöründeki 10 görüntünün aynısı iki okuyucuda çekilip piksel piksel karşılaştırıldı, 3) OKUYUCU.md "Davranışlar" maddeleri otomatik denendi. Betikler: `araclar/birebir/calistir.sh` (yeniden çalıştırılabilir). Uygulama kodu değişmedi; APK 0.9.1 ile aynı.
+- Sonuç: izinli uyarlamalar (ANDROID_UYARLAMA M1–M13, K28–K30) dışında fark bulunmadı. Davranış denemeleri 32/32 geçti.
+
+| Konu | Referans | Me'haz | Durum |
+|---|---|---|---|
+| Sayfa görünümü (Türkçe, Arapça, zengin, Kâğıt/Sepya/Gece/Siyah) | ekran/01, 06, 07, 08 | Aynı yazı tipiyle çizilince piksel piksel aynı (%0,00 fark) | Aynı |
+| Yazı tipi | Alt küme woff (ḥ ṣ ʿ yok) | Aynı ailelerin tam resmî dosyaları (OFL) | İzinli ("Yazı tipleri"); harf genişliği çok az farklı, bazı satırlar bir kelime önce/sonra kırılıyor |
+| Okuma ayarları paneli | ekran/02–03 | Aynı içerik; üstte tutamaç, ✕ solda, başlık ortada; sonda "Okuma ayarlarını varsayılanlara döndür" | İzinli (K29, K30) |
+| İçindekiler paneli | ekran/04 | Aynı; tutamaç ve ✕ solda | İzinli (K29) |
+| Seçim çubuğu | ekran/05 | Aynı (sarı, yeşil, pembe, not, kopyala); dokunmatik düzeltmesi | İzinli (M7) |
+| Kitap kapağı, geri tuşu | Yok (tarayıcı geçmişi) | Kapak; geri: panel → önceki sayfa / kapak → kapakta ikinci basış çıkar | İzinli (K28, M4) |
+| Kütüphane, arama, işaretler sekmeleri | Okuyucu içinde | Compose ekranlarında (Kütüphane, Araştır, Defterim) | İzinli (M1) |
+| Veri | Sayfa içine gömülü, localStorage | Sayfa sayfa köprüden, veritabanında | İzinli (M2, M3, M12) |
+| Kopyalama, sıfırlama onayı, ekran açık, sistem çubuğu rengi | Tarayıcı | Uygulama | İzinli (M5, M6, M13) |
+| Kitapta ara (üstteki büyüteç) | Var | Gizli | Görev 3.2'de gelir (bilinen eksik) |
+| Ek: hata bildirimi, "Sayfa açılamadı" uyarısı, komşu sayfa önbelleği 12 | Yok | Var | Telefonda tanı ve güvenlik için; görünüm/davranış değişmez |
+
+- Denenen davranışlar (hepsi ✔): kapak ve "Baştan oku"; kapakta çift geri ile çıkış; son sayfada açılma ve kaydedilme; dokununca çubukları gizle/göster; kaydırarak sayfa çevirme (kısa kaydırma çevirmez); önceki/sonraki; yer imi ekle/kaldır bildirimi; seçim çubuğu; kaynaklı kopya "— Kitap adı, s. N"; not = sarı vurgu + not paneli; vurgu paneli (alıntı, renk, not, Sil, Kaydet); panelin dışa dokunma, ✕ ve geri ile kapanması; sayfa değişince seçim çubuğunun kapanması; içindekilerde bulunulan başlık; içindekilerden atlayınca geri ile kapağa dönüş; gece temasının sistem çubuklarına bildirilmesi; varsayılanlara döndür; sıfırlamanın uygulama onayına gitmesi; dipnot paneli; "İlgili yazılar" bağlantısı; Arapça kitapta sağdan sola alt çubuk.
+- Tarayıcıda denenemeyenler (telefonda bakılmalı): cam bulanıklığı, gerçek parmakla seçim tutamakları, 5.285 sayfalık kitapta kaydırıcı ve içindekiler hızı, döndürme.
