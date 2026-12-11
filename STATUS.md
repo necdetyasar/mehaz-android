@@ -3,8 +3,8 @@
 - Tarih: 10 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
 - Kod: Görev 3.2 — Araştır'da gerçek Lafız araması (Tam ifade / Tüm kelimeler, kapsam, ilim dalı, eser başına 3 pasaj, Devamı, geçmiş); sonuçtan okuyucu boyalı açılır; okuyucuda "Kitapta ara". Önceki: arama dizini (3.1), okuyucu `library.db`'den, raflar ve Defterim gerçek veriyle. Araştır'da artık örnek veri yok.
-- Sıradaki: 0.11.2 alt çubuk denemesinin kararı; sonra **Görev 4.1** (yeni sohbette `/gorev 4.1`).
-- Son onaylanan görev: 3.1 (11.12.2026, telefonda: dizin hazır 10.644 sayfa; 3 sayfa kitapta aranamaz işaretli olduğu için sayılmaz. Dizinleme sırasında kapatıp açma ve kitap okuma telefonda denenmedi; kaldığı yerden sürme birim testle doğrulandı)
+- Sıradaki: **Görev 4.1 — Defterim** (yeni sohbette `/gorev 4.1`). Önce 0.11.3'ün telefonda kısa kontrolü (aşağıda).
+- Son onaylanan görev: 3.2 (11.12.2026, telefonda 0.11.0; Kapsam 0.11.1 ve yalnız simgeli alt çubuk 0.11.2 de denendi ve onaylandı)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
 ## Kullanıcıdan beklenenler (ilgili görev gelince)
@@ -247,8 +247,18 @@
 - Okuyucu: sonuçtan açılınca terimler köprüyle gider (denetlenir: en çok 20 terim, harf/rakam/boşluk), eşleşmeler boyalı, altta "k / n" ve oklar (referans davranışı). Üstteki büyüteç (Kitapta ara) artık görünür: Araştır o kitapla açılır.
 - Testler (bu ortamda, kotlinc + gcc): core:database 118/118 (yeni LafizAramaTest 11: normalize sorgu, tam ifade/tüm kelimeler, kısa kelime LIKE, Arapça hareke/elif, kapsam, ilk üç + 20'şer tekrarsız ve doğru sayfa, pasaj vurgusu (H bloğu, kalın imleri), uzun sayfa kesiti, esleme = normalizasyon, kısmî dizin, hız). App testlerinin saf Kotlin kısmı burada da: SonucDuzeniTest + KopruTest 12/12. reader.js sözdizimi `node --check` ile.
 - CI: 48751948904 (7f873c9) derleme ve testler geçti, lint 1 hata (remember Unit) → düzeltildi. 48770344927 (41ffa7a) ve 48770406265 (44c2850) başarılı: derleme, birim testler, lint, INTERNET ve imza kontrolleri. app-release.apk SHA-256 `7486813efded754775da29d0a3aa028f9fafe1d77d5b5df4ba8cfed050bbcf9a`. Sürüm 0.11.0 (20). Telefonda henüz denenmedi.
-- **Denetçi çalışmadı:** bağımsız denetim ajanı kullanım sınırına takılıp yarıda kaldı (bulgu üretmedi). Yerine elle gözden geçirme yapıldı (ekran döndürmede sonuçların kaybolması bulundu ve düzeltildi). Denetçi sınır kalkınca (11:00 UTC sonrası) çalıştırılmalı; onaydan önce yapılması önerilir.
-- Açık: telefonda hız ölçülmedi (bilgisayarda bir arama ~12 ms); iki harfli kelime LIKE ile bütün dizini tarar, büyük kütüphanede yavaşlayabilir. Okuyucunun boyaması kendi düzenli ifadesiyle (referans `mkRx`) yapılır; çok nadir harflerde (bitişik yazı biçimleri) pasajda boyalı olup sayfada boyanmayan eşleşme olabilir. Aramadan açılan sayfa "son okunan" olarak kaydedilir (referans gibi). Müellif ve dil süzgeci (ARAMA.md 4) bu kartta yok.
+- Denetçi ilk denemede kullanım sınırına takıldı; elle gözden geçirmede ekran döndürmede sonuçların kaybolması bulunup düzeltildi. Denetçi sonra tam çalıştı (aşağıda).
+- Açık: telefonda hız ölçülmedi (bilgisayarda bir arama ~12 ms); iki harfli kelime LIKE ile bütün dizini tarar, büyük kütüphanede yavaşlayabilir. Aramadan açılan sayfa "son okunan" olarak kaydedilir (referans gibi). Müellif ve dil süzgeci (ARAMA.md 4) bu kartta yok.
 - **Telefonda onaylandı (0.11.0, 11.12.2026):** kullanıcı bütün kontrol maddelerini denedi, "hepsi güzel çalışıyor" (tam ifade kelime içinde de buluyor).
 - 0.11.1 (K32, kullanıcı isteği): + panelindeki kitap düğmeleri kalktı; Araştır'da "İlim dalı" başlığı **Kapsam** oldu (tik yoksa tüm kitaplar). Tek kitap kapsamı yalnız "Kitapta ara" ile gelir, Kapsam'da "Kaldır" ile kalkar. Dalı belirlenmemiş kitaplar dal seçilince aranmaz (kullanıcı: kutu gerekmez; ileride her kitabın dalı zorunlu olacak — ilgili görevde konuşulacak). CI 48779098174 başarılı.
-- 0.11.2 **deneme** (kullanıcı isteği, kart dışı): alt çubukta yalnız simgeler (simge 28dp); ad ekran okuyucuya söylenir. Beğenilmezse `MehazApp.kt` içinde `showLabels = true`; ara çözüm: yalnız seçili sekmenin adı. CI 48779940340 başarılı; app-release.apk SHA-256 `67caa64278701aa5a422e9879c11200fe99e332f690d0fc29df809a62689d070`. Telefonda henüz denenmedi.
+- 0.11.2 **deneme** (kullanıcı isteği, kart dışı): alt çubukta yalnız simgeler (simge 28dp); ad ekran okuyucuya söylenir. CI 48779940340 başarılı; app-release.apk SHA-256 `67caa64278701aa5a422e9879c11200fe99e332f690d0fc29df809a62689d070`. **Telefonda denendi ve kalıcı yapıldı (K33):** kullanıcı "simgeler güzel, böyle daha sade".
+- **Denetçi (Görev 3.2, kritik bulgu yok) ve 0.11.3 düzeltmeleri:**
+  - Okuyucu boyaması aksanlı transliterasyonu (ḥadîs, Ṣaḥîḥ, Muṣṭafā), bütün birleşik işaretleri ve Arap/Farsça rakamları tanımıyordu → sonuç sayfası boyasız açılabiliyordu. `mkRx` genişletildi (Node ile denendi: hepsi boyanıyor). Kalan: ﷲ gibi tek karakterlik bağlı yazılar boyanmaz.
+  - Okuyucu değişiklikleri `araclar/okuyucu_uyarla.py` içine taşındı (betik çıktısı = asset); ANDROID_UYARLAMA madde 14.
+  - 0 numaralı sayfadaki sonuç yanlış yerde açılıyordu → sayfa varlığı ayrıca taşınıyor (okuyucu ve köprü).
+  - Dizini bitmemiş kitapta eser satırı "en az N sayfa" yazar.
+  - Tüm kelimelerde tek harfli kelime (ör. "Ebu l Kasım"daki "l") başka kelime varken atılır; bütün dizini taramaz (testli).
+  - Kütüphanede olmayan kitap kapsamda kalmaz.
+  - URUN.md Adlandırma ve EKRANLAR.md "Kapsam"a (K32) göre düzeltildi.
+  - Açık (sonraki görevlere): ilk sonuç ekranı, eşleşen her eserin ilk 3 pasajı hazırlanınca gelir; çok kitaplı kütüphanede yavaşlarsa pasajlar kart göründükçe yüklenmeli (ARAMA.md 5 "alt dallar sayfalı"). Müellif/eser/dil süzgeci yok. Telefonda hız ölçülmedi.
+  - Testler: core:database 118/118 (bu ortamda), SonucDuzeniTest + KopruTest 12/12; reader.js `node --check`. Sürüm 0.11.3 (23).

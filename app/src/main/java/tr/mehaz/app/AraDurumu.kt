@@ -119,6 +119,8 @@ class AraState {
             sonuc = AramaSonucu.Uyari("Kütüphanede kitap yok. Menü › Yönetim › Kitap Ekle'den Kütüphane.html dosyanızı ekleyin.")
             return
         }
+        // Kütüphanede artık olmayan kitap kapsamda kalmasın (panelde görünmez, kaldırılamaz).
+        kitaplar = kitaplar.filter { id -> hepsi.any { it.id == id } }.toSet()
         val kapsam = SonucDuzeni.kapsam(hepsi, kitaplar, dallar)
         if (kapsam != null && kapsam.isEmpty()) {
             AramaServisi.birak()

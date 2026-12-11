@@ -63,7 +63,12 @@ const normQ=q=>ARX.test(q)?normAr(q):normTr(q);
 const AC={'\u0627':'\u0627\u0623\u0625\u0622\u0671','\u064A':'\u064A\u0649\u0626\u06CC','\u0647':'\u0647\u0629','\u0648':'\u0648\u0624','\u0643':'\u0643\u06A9'};
 const TC={a:'aâáàäÂ',c:'cçÇ',e:'eéêèëÊ',g:'gğĞ',i:'iıİIîïÎ',o:'oöôóÖÔ',s:'sşŞ',u:'uüûúÜÛ'};
 const OPT='[\\u0640\\u064B-\\u065F\\u0670\\u06D6-\\u06ED\\u0300-\\u036f\'’‘´ʼʿʾ]*';
-function mkRx(words){const pats=words.map(w=>{let o='';for(const ch of w){if(ch===' '){o+='[^\\p{L}\\p{N}]+';continue}const c=AC[ch]||TC[ch]||null;const e=c?'['+c+']':ch.replace(/[.*+?^${}()|[\]\\\/-]/g,'\\$&');o+=e+OPT}return o});return new RegExp(pats.join('|'),'giu')}
+/* Görev 3.2: aksanlı Latin harfleri, bütün birleşik işaretler ve Arap/Farsça rakamlar da eşleşir. */
+const XC=(()=>{const m={...TC},add=(k,c)=>{if(!(m[k]||'').includes(c))m[k]=(m[k]||k)+c};
+ for(const[a,z]of[[0xC0,0x24F],[0x1E00,0x1EFF]])for(let cp=a;cp<=z;cp++){const ch=String.fromCodePoint(cp),d=ch.normalize('NFD')[0].toLowerCase();if(d>='a'&&d<='z'&&d!==ch)add(d,ch)}
+ for(let i=0;i<10;i++){add(String(i),String.fromCharCode(0x660+i));add(String(i),String.fromCharCode(0x6F0+i))}return m})();
+const OPT2='[\\p{M}\\u0640\'’‘´ʼʿʾ]*';
+function mkRx(words){const pats=words.map(w=>{let o='';for(const ch of w){if(ch===' '){o+='[^\\p{L}\\p{N}]+';continue}const c=AC[ch]||XC[ch]||null;const e=c?'['+c+']':ch.replace(/[.*+?^${}()|[\]\\\/-]/g,'\\$&');o+=e+OPT2}return o});return new RegExp(pats.join('|'),'giu')}
 /* ---------- prefs ---------- */
 const mq=matchMedia('(prefers-color-scheme: dark)');
 function applyPrefs(){const p=S.prefs,r=document.documentElement,th=p.theme==='auto'?(mq.matches?'night':'paper'):p.theme;r.dataset.theme=th;const st=r.style;st.setProperty('--fs-tr',p.fsTr+'px');st.setProperty('--fs-ar',p.fsAr+'px');st.setProperty('--lh',p.lh);st.setProperty('--wt',p.wt);st.setProperty('--mx',{s:'14px',m:'24px',l:'38px'}[p.mx]);st.setProperty('--al',p.al);send({t:'theme',dark:th==='night'||th==='oled'});save()}
@@ -98,7 +103,7 @@ function stepMatch(d){const sm=$$('.sm',pageEl);if(!sm.length)return;sm[CTX.k||0
 function updBars(){const b=cur.b,n=cur.n;$('#rTitle').innerHTML=`<b>${esc(b.title)}</b><small class="${b.rtl?'ar':''}">${esc(secOf(b,n)||('s. '+n))}</small>`;
  const sl=$('#slider');sl.max=b.nums.length-1;sl.value=cur.pi;$('#pn').innerHTML=`${n}<small>/ ${b.nums[b.nums.length-1]}</small>`;
  $('#bmb').classList.toggle('on',S.marks.some(m=>m.bk===b.id&&m.n===n));$('#bmb').innerHTML=ic('bm')}
-function openBook(b,n,ctx){$('#v-reader').classList.remove('home');S.fromSearch=!!(ctx&&ctx.rx);CTX=ctx||{rx:null};cur={b,pi:pidx(b,n||S.pos[b.id]||b.nums[0]),n:0};
+function openBook(b,n,ctx){$('#v-reader').classList.remove('home');S.fromSearch=!!(ctx&&ctx.rx);CTX=ctx||{rx:null};cur={b,pi:pidx(b,n!=null?n:(S.pos[b.id]||b.nums[0])),n:0};
  const bot=$('#rBot');bot.dir=b.rtl?'rtl':'ltr';$('#slider').style.direction=b.rtl?'rtl':'ltr';$('#prv').innerHTML=ic(b.rtl?'fwd':'back');$('#nxt').innerHTML=ic(b.rtl?'back':'fwd');
  barsHidden=false;$('#v-reader').classList.remove('hide');renderPage();wake()}
 async function turn(d,fromSwipe){if(cur.home)return;cur.jumped=false;const b=cur.b,ni=cur.pi+d;if(ni<0||ni>=b.nums.length){pageEl.animate([{transform:'translateX(0)'},{transform:`translateX(${d*-14}px)`},{transform:'translateX(0)'}],{duration:200});return}
@@ -209,7 +214,7 @@ function navBack(){try{
  if($('#sheet').classList.contains('on')){closeSheet();return}
  if(!cur){leave();return}
  if(cur.home){if(Date.now()-exitT<2000){leave();return}exitT=Date.now();toast('Çıkmak için tekrar geri',2000);return}
- /* Görev 3.2 (kullanıcı kararı): Araştır sonucundan açıldıysa ilk geri sonuç sayfasına (boyalı) döner, o sayfada geri sonuçlara çıkar. */
+ /* Görev 3.2 (K31): Araştır sonucundan açıldıysa ilk geri sonuç sayfasına (boyalı) döner, o sayfada geri sonuçlara çıkar. */
  if(cur.arama!=null){if(cur.pi===cur.arama){leave();return}leaveHome();cur.pi=cur.arama;CTX={rx:cur.araRx};renderPage();return}
  if(cur.jumped||cur.pi===0){showHome();return}
  turn(-1)}finally{send({t:'ack'})}}

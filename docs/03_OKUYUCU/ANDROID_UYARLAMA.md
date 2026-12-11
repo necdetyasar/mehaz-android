@@ -23,6 +23,7 @@ Okuyucu, uygulama içine gömülü HTML/CSS/JS’in **WebView** içinde çalış
 11. `textZoom=100`; yazı boyutu okuyucu ayarından gelir.
 12. `DecompressionStream` kullanılmaz; açma işlemi Kotlin tarafındadır.
 13. Sistem çubuklarının rengi okuyucu temasına uyar.
+14. Araştır'dan açılış (Görev 3.2, K31): açılış mesajındaki `open.q` (uygulamada denetlenmiş normalize terimler) ile eşleşmeler boyanır, "k / n" görünür; geri önce bulunan sayfaya, o sayfada uygulamaya döner. Boyama düzenli ifadesi uygulamanın normalizasyonu kadar geniştir (aksanlı Latin harfleri, bütün birleşik işaretler, Arap/Farsça rakamlar). "Kitapta ara" Araştır'ı o kitapla açar (bekleyen kayıt önce gönderilir). 0 numaralı sayfa da açılabilir. Hepsi `araclar/okuyucu_uyarla.py` içinde.
 
 ## Yazı tipleri
 `referans/okuyucu/fonts/` dosyaları referanstan çıkarılmış **alt kümelerdir** (ör. Google Sans Flex’te ḥ ṣ ʿ harfleri yok). Uygulamaya aynı ailelerin tam resmî dosyaları OFL lisans metniyle eklenir; indirilemiyorsa alt kümeler geçici kullanılır ve STATUS.md’ye yazılır. Arapça kitaplar Amiri Quran, zengin içerikteki Arapça Amiri kullanır (referanstaki gibi).

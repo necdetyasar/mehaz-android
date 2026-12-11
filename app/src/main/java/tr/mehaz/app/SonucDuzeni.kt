@@ -68,7 +68,8 @@ object SonucDuzeni {
         data class KartBasi(val grup: AltGrup) : Satir {
             override val anahtar get() = "k:${grup.id}"
         }
-        data class Eser(val eser: EserGrubu, val ilk: Boolean) : Satir {
+        /** [kismi]: kitabın arama dizini bitmemiş; sayı "en az"dır. */
+        data class Eser(val eser: EserGrubu, val ilk: Boolean, val kismi: Boolean = false) : Satir {
             override val anahtar get() = "e:${eser.kitap.id}"
         }
         data class Pasaj(val eser: EserGrubu, val bulgu: LafizArama.Bulgu) : Satir {
@@ -83,14 +84,19 @@ object SonucDuzeni {
         }
     }
 
-    fun satirlar(gruplar: List<AnaGrup>, bulgular: Map<String, List<LafizArama.Bulgu>>, yukleniyor: Set<String>): List<Satir> {
+    fun satirlar(
+        gruplar: List<AnaGrup>,
+        bulgular: Map<String, List<LafizArama.Bulgu>>,
+        yukleniyor: Set<String>,
+        eksik: Collection<String> = emptyList(),
+    ): List<Satir> {
         val l = ArrayList<Satir>()
         for (g in gruplar) {
             l += Satir.AnaBaslik(g)
             for (alt in g.altGruplar) {
                 l += Satir.KartBasi(alt)
                 alt.eserler.forEachIndexed { i, e ->
-                    l += Satir.Eser(e, i == 0)
+                    l += Satir.Eser(e, i == 0, e.kitap.id in eksik)
                     val b = bulgular[e.kitap.id].orEmpty()
                     b.forEach { l += Satir.Pasaj(e, it) }
                     val kalan = e.sayfa - b.size

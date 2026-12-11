@@ -63,6 +63,9 @@ class LafizAramaTest {
         assertNull(LafizSorgusu.olustur(" ;; ' ", tam))
         assertEquals(listOf("kuran i kerim"), sorgu("Kur'ân-ı Kerîm").terimler)
         assertEquals(listOf("namaz", "abdest"), sorgu("NAMAZ abdest namaz", tum).terimler)
+        // Tek harfli kelime, başka kelime varken atılır (bütün dizini taramasın).
+        assertEquals(listOf("ebu", "kasim"), sorgu("Ebu l Kasım", tum).terimler)
+        assertEquals(listOf("a", "b"), sorgu("a b", tum).terimler)
         assertEquals(listOf("الصلاه"), sorgu("الصَّلاة").terimler)
     }
 

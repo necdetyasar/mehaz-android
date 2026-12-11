@@ -318,7 +318,7 @@ private fun AraSonuclar(
     val context = LocalContext.current
     val sonuc = state.sonuc
     val satirlar = (sonuc as? AramaSonucu.Hazir)?.let {
-        SonucDuzeni.satirlar(it.gruplar, state.bulgular, state.yukleniyor.keys)
+        SonucDuzeni.satirlar(it.gruplar, state.bulgular, state.yukleniyor.keys, it.ozet.eksikKitaplar)
     }.orEmpty()
     val layoutDirection = LocalLayoutDirection.current
     LazyColumn(
@@ -504,7 +504,12 @@ private fun SonucSatiri(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    listOfNotNull(k.muellif, k.cilt, "${sayi(satir.eser.sayfa)} ${k.birim ?: "sayfa"}").joinToString(" · "),
+                    listOfNotNull(
+                        k.muellif,
+                        k.cilt,
+                        // Dizini bitmemiş kitapta sayı kesin değildir (ARAMA.md 5).
+                        (if (satir.kismi) "en az " else "") + "${sayi(satir.eser.sayfa)} ${k.birim ?: "sayfa"}",
+                    ).joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant,
                     maxLines = 1,

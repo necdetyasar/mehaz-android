@@ -7,7 +7,7 @@ Arama ve MİM tek sekmede, aynı kutuyla (K27). Kip + panelinden seçilir; uygul
 ### Kutu ve arama
 - Sade zemin. Ekranın üst-orta bölümünde logo (52–64dp) ve altında büyük "Me'haz" (34sp). Altında yazı yok. Klavye açılınca yukarı kayar.
 - **Arama kutusu** (sohbet kutusu biçimi, K25; tablette en çok 560dp, köşe 28dp): üstte metin (en çok 4 satır), altında solda **+**, yanında seçim hapı (ör. "Lafız · Tam ifade", filtre varsa dal özeti), sağda yuvarlak **↑ Ara** (boşken soluk). Klavyedeki Ara tuşu da arar. Türkçe ve Arapça klavye, sağdan sola giriş.
-- **+** ve hap aynı cam paneli açar: **Arama türü** (Lafız · Hibrit · Nakil; v1'de yalnız Lafız), **MİM** (Tahkik · Mütalaa · Sohbet; v2.0), **Eşleşme** (*Tam ifade* · *Tüm kelimeler*, Lafız için), **İlim dalı** (açılır liste: ana dal kutusu tamamı/kısmen/hiç, okla alt dallar). Nakil seçeneğinin altında: "Yalnız doğrulanmış özgün pasajlar."
+- **+** ve hap aynı cam paneli açar: **Arama türü** (Lafız · Hibrit · Nakil; v1'de yalnız Lafız), **MİM** (Tahkik · Mütalaa · Sohbet; v2.0), **Eşleşme** (*Tam ifade* · *Tüm kelimeler*, Lafız için), **Kapsam** (ilim dalı açılır listesi: ana dal kutusu tamamı/kısmen/hiç, okla alt dallar; tik yoksa bütün kitaplar; okuyucudaki "Kitapta ara" ile gelinmişse üstte "Yalnız şu kitapta: … [Kaldır]", K32). Nakil seçeneğinin altında: "Yalnız doğrulanmış özgün pasajlar."
 - Mikrofon yalnız sesli arama gerçekten çalışınca eklenir.
 - Seçim hapı kipi her zaman gösterir (ör. "Lafız · Tam ifade", "MİM · Tahkik"); hangi kipte olunduğu hiçbir zaman belirsiz kalmaz.
 - Geçmiş ve öneriler yereldir, kapatılabilir, silinebilir.

@@ -10,7 +10,13 @@ import tr.mehaz.app.core.database.Veritabani
 class LafizSorgusu private constructor(val ham: String, val kip: AramaNormu.Kip, val ifade: String) {
     /** Aranan terimler: tam ifadede tek terim, tüm kelimelerde tekrarsız kelimeler. Okuyucu boyamada da bunları kullanır. */
     val terimler: List<String> =
-        if (kip == AramaNormu.Kip.TAM_IFADE) listOf(ifade) else ifade.split(' ').filter { it.isNotEmpty() }.distinct()
+        if (kip == AramaNormu.Kip.TAM_IFADE) {
+            listOf(ifade)
+        } else {
+            val k = ifade.split(' ').filter { it.isNotEmpty() }.distinct()
+            // Tek harfli kelime neredeyse her sayfada geçer ve bütün dizini taratır; başka kelime varsa atılır.
+            k.filter { it.length >= 2 }.ifEmpty { k }
+        }
 
     companion object {
         const val EN_AZ_HARF = 2

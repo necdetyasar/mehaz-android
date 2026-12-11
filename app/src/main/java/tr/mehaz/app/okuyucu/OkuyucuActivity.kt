@@ -90,7 +90,8 @@ class OkuyucuActivity : ComponentActivity() {
         }
         kitapId = id
         // Süreç kapanıp ekran yeniden kurulursa Defterim sayfası değil son okunan sayfa açılır.
-        acilacakSayfa = if (savedInstanceState == null) intent.getIntExtra(EK_SAYFA, 0).takeIf { it > 0 } else null
+        // Sayfa numarası 0 veya eksi olabilir (KITAP_BICIMI 1'den başlamayı şart koşmaz); varlığı ayrıca bakılır.
+        acilacakSayfa = if (savedInstanceState == null && intent.hasExtra(EK_SAYFA)) intent.getIntExtra(EK_SAYFA, 0) else null
         aramaTerimleri = if (acilacakSayfa != null) Kopru.aramaTerimleri(intent.getStringArrayListExtra(EK_ARAMA)) else null
         depo = OkuyucuDurumDeposu(File(filesDir, "okuyucu"))
         // Kitap bilgisi ve son konum, WebView yüklenirken arka planda okunur (Görev 2.3).
@@ -329,7 +330,7 @@ class OkuyucuActivity : ComponentActivity() {
             if (simdi - sonAcilis < 1000) return
             sonAcilis = simdi
             val i = Intent(context, OkuyucuActivity::class.java).putExtra(EK_KITAP, kitapId)
-            if (sayfaNo != null && sayfaNo > 0) {
+            if (sayfaNo != null) {
                 i.putExtra(EK_SAYFA, sayfaNo)
                 if (!aramaTerimleri.isNullOrEmpty()) i.putStringArrayListExtra(EK_ARAMA, ArrayList(aramaTerimleri))
             }
