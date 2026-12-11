@@ -78,7 +78,7 @@ class AraState {
         get() = buildString {
             append("Lafız · ").append(kip.label)
             kapsamOzeti()?.let { append(" · ").append(it) }
-            if (dallar.isNotEmpty()) append(" · ").append(IlimDallari.ozet(dallar))
+            if (dallar.isNotEmpty()) append(" · ").append(KapsamSecimi.ozet(dallar))
             suzgec.ozet((Kitaplar.liste as? KitapListesi.Hazir)?.kitaplar.orEmpty())?.let { append(" · ").append(it) }
         }
 

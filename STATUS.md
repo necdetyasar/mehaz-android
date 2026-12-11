@@ -2,7 +2,7 @@
 
 - Tarih: 11 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
-- Kod: Görev 4.4 — Süzgeçler: Araştır (+ panelinde dil · müellif · eser) ve Defterim (eser · tarih · renk). Önceki: Görev 5.1 — hifz.db, Tanzil Kur'an metni, ayet görünümü Hıfz sekmesinde (K38).
+- Kod: 4.4 ek — seçenek panelleri satır + açılır liste düzeninde (K39, 0.18.1). Önceki: Görev 4.4 — Süzgeçler: Araştır (+ panelinde dil · müellif · eser) ve Defterim (eser · tarih · renk). Önceki: Görev 5.1 — hifz.db, Tanzil Kur'an metni, ayet görünümü Hıfz sekmesinde (K38).
 - Sıradaki (kullanıcının onayladığı sıra, 11.12.2026): 4.4 telefonda onayı → **4.5 Eksik kalanlar** → 5.2 → 5.3 (önce hifz.db yedeğe) → 5.4 → 5.5 → 5.6. Hıfz işleri Hıfz sekmesi üzerinden.
 - Son onaylanan görev: 4.4 (11.12.2026, telefonda 0.18.0)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
@@ -339,3 +339,12 @@
 - Açık: büyük kütüphanede müellif/eser listesi uzun olabilir. Takvim aralığı telefonun saat dilimine göre gün başı–gün sonu.
 - Telefonda onay: **onaylandı** 11.12.2026 (0.18.0, "hepsi iyi çalışıyor"). Kullanıcı: + paneli çok karışık → panel yeniden düzenlenecek; ileride gelecek bütün seçenekler şimdiden tasarımda görünsün istedi (önce yazılı konuşma).
 
+
+### 11.12.2026 · 4.4 ek · Seçenek panelleri yeniden düzenlendi (0.18.1, K39)
+- Kullanıcı kararları: gelecek seçenekler soluk + sürüm etiketli; Kapsam tek seçim (Claude'a bırakıldı → tek seçim); İlmî araçlar "sonra" etiketiyle; aynı düzen Defterim süzgeci ve Kütüphane filtresinde.
+- Araştır + paneli: üstte Arama | MİM (MİM soluk "v2.0'da": Tahkik · Mütalaa · Sohbet). Satırlar: Arama türü (Lafız; Hibrit, Nakil soluk), Eşleşme, Kapsam (Tüm kütüphane / ana dal / › alt dal, "Dal ara…", "Yalnız şu kitapta … Kaldır"), Müellif ve Eser (aramalı çoklu liste, "Tümü", "Tamam"), Dil (Tümü · Arapça · Türkçe), Kaynak kalitesi (soluk "v3.0'da"), İlmî araçlar (soluk "sonra"), Geçmiş, "Tümünü sıfırla". Alt listeler aynı panelde açılır; geri tuşu önce listeyi kapatır.
+- Kütüphane filtresi: aynı tek seçimli dal listesi; seçince panel kapanır. Defterim süzgeci: Eser · Tarih · Renk satırları, dokunulan satırın altında liste.
+- Eski sürümden kalan çoklu dal seçimi kaybolmaz: listede "önceki çoklu seçim" olarak görünür, yeni seçimle değişir.
+- Belgeler: K39 (KARARLAR), URUN Görünürlük istisnası ve Kapsam tanımı, EKRANLAR (+ paneli, Kütüphane filtre, Defterim süzgeci).
+- Test (yerelde, kotlinc): SecenekListesiTest 7/7 (kapsam tek seçim durumları, özet, dal araması Türkçe harf farkı, liste araması, gelecek seçenek etiketleri). Arayüz yalnız CI'de derlenir.
+- Telefonda onay: bekleniyor.

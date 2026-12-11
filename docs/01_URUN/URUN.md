@@ -39,7 +39,7 @@ Arayüzde bu adlar kullanılır. Kısa, anlaşılır; uygun yerde dinî/ilmî te
 | Arama türü | **Lafız** | Kelimesi kelimesine arama. Altında: *Tam ifade* · *Tüm kelimeler* |
 | Arama türü | **Hibrit** | Lafız + anlam araması |
 | Arama türü | **Nakil** | Yalnız kanıt kapısından geçmiş özgün pasajlar; yorum yok |
-| Araştır | **Kapsam** | İlim dalı (ana ve alt dal) seçimi; tik yoksa bütün kitaplar (K32). Arama kutusundaki + ile açılır. Müellif, eser, dil süzgeci henüz yok |
+| Araştır | **Kapsam** | Tek seçim: tüm kütüphane, bir ana dal veya bir alt dal (K32, K39). Arama kutusundaki + ile açılır. Yanında Müellif · Eser · Dil süzgeci (Görev 4.4) |
 | Defterim | **Notlar · Vurgular · Yer İmleri · Pasajlar** | Araştırmalar v2.0'da eklenir |
 | MİM modu | **Tahkik** | Tüm kütüphanede araştırma; kaynak ve sayfasıyla cevap |
 | MİM modu | **Mütalaa** | Tek kitap veya seçili kitaplarla sohbet |
@@ -55,7 +55,7 @@ Arayüzde bu adlar kullanılır. Kısa, anlaşılır; uygun yerde dinî/ilmî te
 Araştır ekranında büyük logonun altında yalnız "Me'haz" yazar; slogan veya açıklama yoktur.
 
 ## Görünürlük
-Çalışmayan düğme, sahte veri, sahte istatistik gösterilmez. Tasarım aşamasındaki örnekler yalnız "Örnek" etiketiyle durur.
+Çalışmayan düğme, sahte veri, sahte istatistik gösterilmez. Tasarım aşamasındaki örnekler yalnız "Örnek" etiketiyle durur. **İstisna (K39):** Araştır + panelinde gelecek seçenekler soluk, sürüm etiketli ("v2.0'da", "v3.0'da", "sonra") ve seçilemez olarak görünür.
 - **v1.0** — Araştır: Lafız (Tam ifade / Tüm kelimeler), kitap kapsamı, Filtre; + panelinde yalnız Lafız (MİM modları görünmez). Menü: Defterim, Görünüm, Yönetim (Kitap Ekle — yalnız Kütüphane.html, Depolama ve Yedek), Sistem, Hakkında.
 - **v1.5** — Hıfz sekmesi (Bugün, Ezber, Gelişim). Hafızam ve Nida görünmez.
 - **v2.0** — + panelinde Hibrit, Nakil ve MİM modları (Tahkik · Mütalaa · Sohbet), Model Merkezi.
