@@ -2,8 +2,8 @@
 
 - Tarih: 10 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
-- Kod: Görev 4.2 — Yedek al (Kişisel / Tam, tek .zip, denetimli) ve yedekten geri yükle (doğrulama → deneme gösterimi → önceki verinin kopyası → tek işlemde uygulama). Önceki: Görev 4.1 — Defterim tamam: Araştır'dan pasaj kaydetme, kayda dokununca tam yere (vurguya kayar, geri Defterim'e), "konum belirsiz" uyarısı, dışa aktarma (Metin/Markdown). Önceki: Görev 3.2 — Araştır'da gerçek Lafız araması (Tam ifade / Tüm kelimeler, kapsam, ilim dalı, eser başına 3 pasaj, Devamı, geçmiş); sonuçtan okuyucu boyalı açılır; okuyucuda "Kitapta ara". Önceki: arama dizini (3.1), okuyucu `library.db`'den, raflar ve Defterim gerçek veriyle. Araştır'da artık örnek veri yok.
-- Sıradaki: **Görev 4.4 — Süzgeçler: Araştır ve Defterim** (yeni sohbette).
+- Kod: Görev 4.4 — Süzgeçler (Araştır: dil/müellif/eser; Defterim: eser/tarih/renk). Önceki: Görev 4.2 — Yedek al (Kişisel / Tam, tek .zip, denetimli) ve yedekten geri yükle (doğrulama → deneme gösterimi → önceki verinin kopyası → tek işlemde uygulama). Önceki: Görev 4.1 — Defterim tamam: Araştır'dan pasaj kaydetme, kayda dokununca tam yere (vurguya kayar, geri Defterim'e), "konum belirsiz" uyarısı, dışa aktarma (Metin/Markdown). Önceki: Görev 3.2 — Araştır'da gerçek Lafız araması (Tam ifade / Tüm kelimeler, kapsam, ilim dalı, eser başına 3 pasaj, Devamı, geçmiş); sonuçtan okuyucu boyalı açılır; okuyucuda "Kitapta ara". Önceki: arama dizini (3.1), okuyucu `library.db`'den, raflar ve Defterim gerçek veriyle. Araştır'da artık örnek veri yok.
+- Sıradaki: Görev 4.4 telefonda onay bekliyor; sonra **Görev 5.1 — Hıfz veritabanı ve Kur'an metni** (yeni sohbette).
 - Son onaylanan görev: 4.3 (11.12.2026, telefonda 0.16.0)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
@@ -306,3 +306,12 @@
 - CI: 48816917473 (commit 6fcca75) başarılı; deneme gösterimi açıkken temizlik düzeltmesiyle 48818264298 başarılı. app-release.apk SHA-256: `64a8f6f70c565d7b8d2bc81fd8d0d1fadc4d936609753d49b97c0b3fde2e9122`.
 - Açık kalan: Performans bölümü; IZIN_GERI_ALINDI, MODEL_*, ALARM_* kodları ilgili sürümlerde. Depolama dağılımı her açılışta veritabanını tarar (büyük kütüphanede 1–2 sn arka planda).
 - Telefonda onay: **onaylandı** 11.12.2026 (0.16.0, "tamamını onaylıyorum").
+
+### 11.12.2026 · Görev 4.4 · Süzgeçler: Araştır ve Defterim (0.17.0)
+- Araştır: + panelinde Kapsam'ın altında **Süzgeç**: Dil (Arapça · Türkçe, gerçek kitap sayısıyla), Müellif ve Eser (dokununca açılan çoklu seçim; 8'den çok seçenekte arama kutusu, en çok 40 satır). Türler birlikte (ve), aynı türde biri yeter (veya); her tür öbür seçimlere ve Kapsam'a göre daralır. Müellifi boş kitaplar "Müellifi belirtilmemiş" seçeneğinde. Hapta "Süzgeç: Arapça · Müellif · …". Süzgece uyan kitap yoksa arama yapılmadan sebep + "Süzgeci kaldır"; arama sonuç vermezse ve süzgeç seçiliyse aynı sorgu süzgeçsiz sayılır, gerçekten varsa "süzgeç yüzünden bulunamadı … süzgeç olmadan N eserde M sayfada geçiyor" + "Süzgeci kaldır" (kaldırınca yeniden arar). "Kitapta ara" süzgeci de temizler. Kütüphanede olmayan seçim aramada bırakılır.
+- Defterim: arama satırının altında "Süzgeç" düğmesi → Eser (bölümdeki kayıtların kitapları, kayıt sayısıyla), Vurgu rengi (Sarı/Yeşil/Pembe, yalnız Notlar ve Vurgular), Tarih (Tüm zamanlar · Bugün · Son 7 gün · Son 30 gün · Son 1 yıl · Tarih aralığı = takvim). Süzgeç bölümler arası ortaktır (renk renksiz bölümde yok sayılır). Etkinse özet + "Kaldır", "k / n kayıt" sayısı, "Tümünü sil" gizli, boş sonuçta "Süzgece uyan kayıt yok" + "Süzgeci kaldır". "Bu bölüm" dışa aktarması arama + süzgeçten geçenleri alır (pencerede "süzgece uyanlar" yazar).
+- Mantık ekrandan ayrı: `Suzgecler.kt` (AramaSuzgeci, DefterSuzgeci); arayüz `SuzgecBolumleri.kt`. Veritabanı/şema değişmedi.
+- Test (yerelde, kotlinc 2.2.21 + JUnit): SuzgeclerTest 12 (müellif → yalnız onun kitapları, Arapça → yalnız Arapça, tür birleşimi, dal+süzgeç, müellifsiz, temizleme/özet, eser + yeşil sayıları, tarih gün sınırları, aralık iki uç dahil, arama+süzgeç dışa aktarma, eser seçenekleri) + SonucDuzeni, DefterListesi, DefterAktarimi, KutuphaneListesi, IlimDallari: 38/38. (SonucDuzeniTest'in geçmiş testi Compose'a bağlı dosyada olduğu için yerelde çalıştırılmadı; CI'de çalışır.) Compose ekranları yalnız CI'de derlenir.
+- CI: 48823644181 (commit 77ad2f4) başarılı: derleme, birim testler (SuzgeclerTest dahil), lint, INTERNET yok, imzalı release. app-release.apk SHA-256: `cae0e5f08ad7bfa2bb7f39b9317c5bc26b6b65d931bd8b96bc3d53308a110d0f`.
+- Açık: telefonda denenmedi; takvim (tarih aralığı) penceresinin küçük ekranda görünüşü ölçülmedi. Süzgeç seçimi uygulama kapanınca sıfırlanır (Kapsam gibi).
+- Telefonda onay: bekliyor.
