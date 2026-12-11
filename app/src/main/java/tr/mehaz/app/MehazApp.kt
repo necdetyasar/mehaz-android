@@ -164,7 +164,14 @@ fun MehazApp(
                                 glassExplanation = GlassPolicy.explanation(blocker),
                                 versionText = versionText,
                                 onOpenLicense = { openPanel(Panel.Lisans(it)) },
-                                onOpenEser = { openPanel(Panel.Eser(it)) },
+                                onOpenDefterKaydi = { k ->
+                                    // Kitap kütüphaneden kalktıysa okuyucu açılamaz; kayıt yine Defterim'de durur.
+                                    if (k.kitapAdi == null) {
+                                        android.widget.Toast.makeText(context, "Bu kitap artık kütüphanede yok.", android.widget.Toast.LENGTH_LONG).show()
+                                    } else {
+                                        OkuyucuActivity.ac(context, k.kitapId, k.sayfa)
+                                    }
+                                },
                             )
                         }
                     }

@@ -60,5 +60,6 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         Kitaplar.yenile(this)
+        tr.mehaz.app.kutuphane.Defterim.yenile(this)
     }
 }

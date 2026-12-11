@@ -113,6 +113,16 @@ object KutuphaneDeposu {
         false
     }
 
+    /**
+     * Defterim'de silme öncesi: okuyucunun yazılmayı bekleyen durumu önce yazılır; yoksa sonra yazılınca
+     * silinen kayıt geri gelirdi. [yazici] iş parçacığında çağrılmalıdır. Yazılamazsa hata yukarı gider.
+     */
+    fun bekleyenDurumuYaz(app: Context) {
+        val durum = synchronized(bekleyenKonum) { bekleyenDurum } ?: return
+        OkuyucuVerisi(okuma(app)).yaz(durum)
+        synchronized(bekleyenKonum) { if (bekleyenDurum === durum) bekleyenDurum = null }
+    }
+
     private fun bosalt(app: Context) {
         val isler = synchronized(bekleyenKonum) { LinkedHashMap(bekleyenKonum) }
         var kalanVar = false

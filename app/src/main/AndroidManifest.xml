@@ -28,6 +28,7 @@
         <activity
             android:name=".okuyucu.OkuyucuActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|fontScale"
+            android:windowSoftInputMode="adjustResize"
             android:exported="false" />
     </application>
 

@@ -2,8 +2,8 @@
 
 - Tarih: 10 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
-- Kod: Görev 2.3 — `:app` + `:core:designsystem` + `:core:database`; okuyucu (WebView) `library.db`'deki gerçek kitapları açar; Kütüphane rafları gerçek kitaplarla; kitap bilgisi düzenleme. Araştır ve Defterim hâlâ "Örnek" etiketli veriyle (kendi görevlerine kadar).
-- Sıradaki: Görev 2.4 telefonda onay bekliyor (0.9.0). Onaydan sonra **Görev 2.5 — Birebirlik turu**.
+- Kod: Görev 2.3 — `:app` + `:core:designsystem` + `:core:database`; okuyucu (WebView) `library.db`'deki gerçek kitapları açar; Kütüphane rafları gerçek kitaplarla; kitap bilgisi düzenleme. Araştır hâlâ "Örnek" etiketli veriyle; Defterim 0.9.1'den beri gerçek yer imi, vurgu ve notları gösterir.
+- Sıradaki: Görev 2.4 telefonda onay bekliyor (0.9.1 düzeltmesi). Onaydan sonra **Görev 2.5 — Birebirlik turu**.
 - Son onaylanan görev: 2.3 (11.12.2026, telefonda, 0.8.0)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
@@ -187,3 +187,19 @@
 - Testler (bu ortamda): core:database 87/87 (OkuyucuVerisi 13), uygulamanın saf Kotlin testleri 29/29. OkuyucuActivity ve KutuphaneDeposu'nun iş parçacığı mantığının birim testi yok (Android'e bağlı); telefonda denenmeli.
 - Sürüm 0.9.0 (17). CI: 48736729793 (cfd6f0a) ve 48737578889 (düzeltmelerle) başarılı: derleme, birim testler, lint, INTERNET ve imza kontrolleri. Telefonda henüz denenmedi.
 - Açık: Defterim ekranı hâlâ örnek veriyle; gerçek yer imi/vurgu/notları göstermesi kendi görevinde.
+
+### 11.12.2026 · Görev 2.4 düzeltmesi (0.9.1) · Telefondaki geri bildirim
+- Geri bildirim (0.9.0): eski işaretler ve aA ayarları çalışıyor. Okuyucuda vurgu ve yer imi Defterim'e düşmüyor; vurgu panelinde Kaydet ve Sil çalışmıyor; Defterim'deki notları istenince silebilmek gerekiyor.
+- İnceleme: okuyucu bilgisayardaki tarayıcıda (Playwright, telefon ekranı) uydurma kitapla denendi: vurgu ekleme, renk değiştirme, not yazıp Kaydet, Sil ve yer imi doğru kaydı gönderiyor. Gönderilen kayıt veritabanına yazılıp Defterim'den okunuyor (DefterTest). İki sebep bulundu:
+  1. Defterim örnek veriyle çalışıyordu, gerçek kayıtları hiç göstermiyordu.
+  2. Kenardan kenara ekranda (Android 15+) klavye okuyucunun üstüne açılıyor ve not alanıyla Kaydet/Sil düğmelerini örtüyordu. Klavyeyi kapatmak için geri tuşuna basınca panel kaydetmeden kapanıyordu. Telefonda bu ikinci sebep doğrulanmadı (cihaz kaydı yok); en olası açıklama budur.
+- Düzeltme: okuyucu bir kabın içinde; klavye açılınca kabın altı klavye kadar boşaltılıyor ve panel klavyenin üstünde kalıyor (manifestte `adjustResize`). Tarayıcıda ekran klavye kadar küçültülünce Kaydet görünür ve çalışır durumda.
+- Defterim gerçek veriyle (kullanıcı isteği; PLAN Görev 4.1'in bir kısmı öne alındı):
+  - Notlar, Vurgular ve Yer İmleri `library.db`'den; Pasajlar henüz kaydedilemediği için boş ve açıklamalı.
+  - Arama ve sıralama (Esere göre / En yeni) korunuyor. Menüdeki sayılar gerçek; "Örnek" etiketi kalktı.
+  - Kayda dokununca kitap o sayfada açılıyor.
+  - Her kartta "Sil" var (Notlar'da "Notu sil": vurgu kalır). Her bölümde "Tümünü sil" var; silmeden önce onay isteniyor ve `files/yedek/defterim-silme-<zaman>.json` kopyası alınıyor. Kopya alınamazsa hiçbir şey silinmiyor.
+  - Silmeden önce okuyucunun bekleyen kaydı yazılıyor; silinen kayıt geri gelmiyor.
+- Kalan (Görev 4.1): filtreler, dışa aktarma, "konum belirsiz" uyarısı, yedek dosyalarının temizliği (4.3).
+- Testler (bu ortamda): core:database 91/91 (yeni DefterTest 4), DefterListesiTest 4/4. Sürüm 0.9.1 (18).
+

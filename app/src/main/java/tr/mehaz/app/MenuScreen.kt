@@ -42,7 +42,14 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.remember
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.platform.LocalContext
 import tr.mehaz.app.core.database.Veritabani
+import tr.mehaz.app.core.database.kitap.Defter
+import tr.mehaz.app.kutuphane.DefterDurumu
+import tr.mehaz.app.kutuphane.Defterim
 import tr.mehaz.app.core.designsystem.AppTheme
 import tr.mehaz.app.core.designsystem.LocalMehazColors
 import tr.mehaz.app.core.designsystem.MehazCover
@@ -67,10 +74,6 @@ class MenuState {
     var defterSira by mutableStateOf(DefterSirasi.ESERE_GORE)
 }
 
-/** Defterim bölümleri (URUN.md Adlandırma). Araştırmalar v2.0'da eklenir. */
-enum class DefterBolumu(val label: String) { NOTLAR("Notlar"), VURGULAR("Vurgular"), YER_IMLERI("Yer İmleri"), PASAJLAR("Pasajlar") }
-
-enum class DefterSirasi(val label: String) { ESERE_GORE("Esere göre"), EN_YENI("En yeni") }
 
 @Composable
 fun MenuScreen(
@@ -83,7 +86,7 @@ fun MenuScreen(
     glassExplanation: String?,
     versionText: String,
     onOpenLicense: (Int) -> Unit,
-    onOpenEser: (String) -> Unit,
+    onOpenDefterKaydi: (Defter.Kayit) -> Unit,
 ) {
     ScreenColumn(padding) {
         val sayfa = state.sayfa
@@ -100,7 +103,7 @@ fun MenuScreen(
 
         SubpageHeader(sayfa.title, onBack = { state.sayfa = null })
         when (sayfa) {
-            MenuSayfa.DEFTERIM -> Defterim(state, onOpenEser)
+            MenuSayfa.DEFTERIM -> DefterimSayfasi(state, onOpenDefterKaydi)
             MenuSayfa.GORUNUM -> Gorunum(theme, onThemeChange, glassUserEnabled, onGlassUserEnabledChange, glassExplanation)
             MenuSayfa.YONETIM -> Yonetim()
             MenuSayfa.SISTEM -> Sistem()
@@ -208,18 +211,19 @@ private fun Hakkinda(versionText: String, onOpenLicense: (Int) -> Unit) {
     }
 }
 
-/** Kayıt sayıları; şimdilik örnek veriden (Görev 4.1'de veritabanından). */
-private fun DefterBolumu.sayi(): Int = when (this) {
-    DefterBolumu.NOTLAR -> OrnekVeri.notlar.size
-    DefterBolumu.VURGULAR -> OrnekVeri.vurgular.size
-    DefterBolumu.YER_IMLERI -> OrnekVeri.yerImleri.size
-    DefterBolumu.PASAJLAR -> OrnekVeri.kayitliPasajlar.size
+/** Kayıt sayıları: veritabanından (Defterim). Pasajlar henüz kaydedilemiyor (Araştır ile gelir). */
+private fun DefterBolumu.sayi(d: DefterDurumu.Hazir?): Int? = when (this) {
+    DefterBolumu.NOTLAR -> d?.notlar?.size
+    DefterBolumu.VURGULAR -> d?.vurgular?.size
+    DefterBolumu.YER_IMLERI -> d?.yerImleri?.size
+    DefterBolumu.PASAJLAR -> if (d != null) 0 else null
 }
 
 /** Menünün başında Defterim: kendi alanı gibi büyük kart, dört bölüme doğrudan geçiş. */
 @Composable
 private fun DefterimKarti(onOpen: (DefterBolumu) -> Unit) {
     val extra = LocalMehazColors.current
+    val hazir = Defterim.durum as? DefterDurumu.Hazir
     Surface(
         shape = RoundedCornerShape(MehazTokens.Radius.CARD.dp),
         color = MaterialTheme.colorScheme.surface,
@@ -243,7 +247,6 @@ private fun DefterimKarti(onOpen: (DefterBolumu) -> Unit) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                MehazSampleBadge()
             }
             DefterBolumu.entries.chunked(2).forEach { satir ->
                 Row(horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
@@ -255,7 +258,8 @@ private fun DefterimKarti(onOpen: (DefterBolumu) -> Unit) {
                             modifier = Modifier.weight(1f).heightIn(min = 64.dp),
                         ) {
                             Column(Modifier.padding(horizontal = MehazTokens.Space.M.dp, vertical = MehazTokens.Space.S.dp)) {
-                                Text("${bolum.sayi()}", style = MaterialTheme.typography.titleLarge)
+                                // Sayı okunana dek boş kalır (uydurma sayı gösterilmez).
+                                Text(bolum.sayi(hazir)?.toString() ?: "–", style = MaterialTheme.typography.titleLarge)
                                 Text(bolum.label, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
                             }
                         }
@@ -305,56 +309,6 @@ private fun MenuGrubu(sayfalar: List<MenuSayfa>, onOpen: (MenuSayfa) -> Unit) {
     }
 }
 
-/** Defterim'de tek kayıt (dört türün ortak biçimi). */
-private data class DefterKaydi(
-    val eserId: String,
-    val gun: Int,
-    val tarih: String,
-    val konum: String,
-    val aranacak: String,
-    val icerik: @Composable () -> Unit,
-)
-
-@Composable
-private fun defterKayitlari(bolum: DefterBolumu): List<DefterKaydi> {
-    val extra = LocalMehazColors.current
-    fun konum(volume: Int?, page: Int) = listOfNotNull(volume?.let { "Cilt $it" }, "s. $page").joinToString(" · ")
-    return when (bolum) {
-        DefterBolumu.NOTLAR -> OrnekVeri.notlar.map { n ->
-            DefterKaydi(n.eserId, n.gun, n.tarih, konum(null, n.page), n.alinti + " " + n.text) {
-                SolSeritli(extra.border) {
-                    Text(
-                        "“${n.alinti}”",
-                        style = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Spacer(Modifier.height(MehazTokens.Space.S.dp))
-                Text(n.text, style = MaterialTheme.typography.bodyLarge)
-            }
-        }
-        DefterBolumu.VURGULAR -> OrnekVeri.vurgular.map { v ->
-            DefterKaydi(v.eserId, v.gun, v.tarih, konum(null, v.page), v.text) {
-                SolSeritli(if (v.renk == VurguRengi.ALTIN) extra.accent else extra.success) {
-                    Text(v.text, style = MaterialTheme.typography.bodyLarge)
-                }
-            }
-        }
-        DefterBolumu.YER_IMLERI -> OrnekVeri.yerImleri.map { y ->
-            DefterKaydi(y.eserId, y.gun, y.tarih, konum(y.volume, y.page), y.baslik) {
-                Text(y.baslik, style = MaterialTheme.typography.bodyLarge)
-            }
-        }
-        DefterBolumu.PASAJLAR -> OrnekVeri.kayitliPasajlar.map { k ->
-            DefterKaydi(k.eserId, k.gun, k.tarih, konum(k.volume, k.page), k.text) {
-                SolSeritli(extra.accent) {
-                    Text("“${k.text}”", style = MaterialTheme.typography.bodyLarge)
-                }
-            }
-        }
-    }
-}
-
 @Composable
 private fun SolSeritli(renk: Color, content: @Composable () -> Unit) {
     Row(Modifier.height(IntrinsicSize.Min)) {
@@ -369,10 +323,62 @@ private fun SolSeritli(renk: Color, content: @Composable () -> Unit) {
     }
 }
 
+/** Okuyucudaki vurgu renkleri: 1 sarı, 2 yeşil, 3 pembe (reader.css `.d1`–`.d3`). */
+private fun vurguRengi(c: Int): Color = when (c) {
+    2 -> Color(0xFF4FB67B)
+    3 -> Color(0xFFE8607E)
+    else -> Color(0xFFF2B531)
+}
+
+private fun dalRengi(dal: String?): Long =
+    MehazTokens.Cover.categoryColors[dal?.take(6)] ?: MehazTokens.Cover.categoryColors.getValue("cat-12")
+
+/** Silme onayı bekleyen iş. */
+private data class SilmeIstegi(val baslik: String, val aciklama: String, val onay: String, val yap: (android.content.Context, (String?) -> Unit) -> Unit)
+
+private fun DefterBolumu.silme(): Defterim.Silme? = when (this) {
+    DefterBolumu.NOTLAR -> Defterim.Silme.NOT
+    DefterBolumu.VURGULAR -> Defterim.Silme.VURGU
+    DefterBolumu.YER_IMLERI -> Defterim.Silme.YER_IMI
+    DefterBolumu.PASAJLAR -> null
+}
+
+private fun tekSilme(tur: Defterim.Silme, k: Defter.Kayit): SilmeIstegi = when (tur) {
+    Defterim.Silme.NOT -> SilmeIstegi("Not silinsin mi?", "Yalnız not silinir; vurgu okuyucuda kalır.", "Notu sil") { c, s -> Defterim.sil(c, tur, k.id, s) }
+    Defterim.Silme.VURGU -> SilmeIstegi(
+        "Vurgu silinsin mi?",
+        if (k.not.isNotBlank()) "Vurgu ve ona yazdığınız not birlikte silinir." else "Vurgu okuyucudan da kalkar.",
+        "Sil",
+    ) { c, s -> Defterim.sil(c, tur, k.id, s) }
+    Defterim.Silme.YER_IMI -> SilmeIstegi("Yer imi silinsin mi?", "Yer imi okuyucudan da kalkar.", "Sil") { c, s -> Defterim.sil(c, tur, k.id, s) }
+}
+
+private fun tumSilme(tur: Defterim.Silme, sayi: Int): SilmeIstegi = when (tur) {
+    Defterim.Silme.NOT -> SilmeIstegi(
+        "Bütün notlar silinsin mi?",
+        "$sayi not silinir; vurgular kalır. Silmeden önce bir kopya alınır.",
+        "Hepsini sil",
+    ) { c, s -> Defterim.tumunuSil(c, tur, s) }
+    Defterim.Silme.VURGU -> SilmeIstegi(
+        "Bütün vurgular silinsin mi?",
+        "$sayi vurgu ve bunlara yazılmış bütün notlar silinir. Silmeden önce bir kopya alınır.",
+        "Hepsini sil",
+    ) { c, s -> Defterim.tumunuSil(c, tur, s) }
+    Defterim.Silme.YER_IMI -> SilmeIstegi(
+        "Bütün yer imleri silinsin mi?",
+        "$sayi yer imi silinir. Silmeden önce bir kopya alınır.",
+        "Hepsini sil",
+    ) { c, s -> Defterim.tumunuSil(c, tur, s) }
+}
+
 @Composable
-private fun Defterim(state: MenuState, onOpenEser: (String) -> Unit) {
+private fun DefterimSayfasi(state: MenuState, onOpenKayit: (Defter.Kayit) -> Unit) {
     val extra = LocalMehazColors.current
-    MehazSampleBadge()
+    val context = LocalContext.current
+    var silme by remember { mutableStateOf<SilmeIstegi?>(null) }
+    var siliniyor by remember { mutableStateOf(false) }
+    var hata by remember { mutableStateOf<String?>(null) }
+
     // Tek sırada eşit dört bölüm; büyük yazıda yazı küçülür, taşmaz.
     Surface(
         shape = RoundedCornerShape(percent = 50),
@@ -401,84 +407,192 @@ private fun Defterim(state: MenuState, onOpenEser: (String) -> Unit) {
             }
         }
     }
-    MehazSearchField(
-        value = state.defterSorgu,
-        onValueChange = { state.defterSorgu = it },
-        placeholder = "${state.defterBolumu.label} içinde ara",
-        onSearch = {},
-        onClear = { state.defterSorgu = "" },
-        height = 48.dp,
-    )
-    Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
-        DefterSirasi.entries.forEach { sira ->
-            KucukSecim(sira.label, selected = state.defterSira == sira, onClick = { state.defterSira = sira })
-        }
+
+    val d = Defterim.durum
+    val bolum = state.defterBolumu
+    val tur = bolum.silme()
+    val hepsi: List<Defter.Kayit> = when {
+        d !is DefterDurumu.Hazir -> emptyList()
+        bolum == DefterBolumu.NOTLAR -> d.notlar
+        bolum == DefterBolumu.VURGULAR -> d.vurgular
+        bolum == DefterBolumu.YER_IMLERI -> d.yerImleri
+        else -> emptyList()
     }
 
-    val tr = java.util.Locale.forLanguageTag("tr")
-    val q = state.defterSorgu.trim().lowercase(tr)
-    val kayitlar = defterKayitlari(state.defterBolumu).filter {
-        q.isEmpty() || q in it.aranacak.lowercase(tr) || q in OrnekVeri.eser(it.eserId).title.lowercase(tr)
+    when (d) {
+        DefterDurumu.Yukleniyor -> {
+            Text("Yükleniyor…", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            return
+        }
+        is DefterDurumu.Hata -> {
+            Text(d.mesaj, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.error)
+            return
+        }
+        is DefterDurumu.Hazir -> Unit
     }
-    if (kayitlar.isEmpty()) {
+    if (bolum == DefterBolumu.PASAJLAR) {
         Text(
-            if (q.isEmpty()) "Bu bölümde henüz kayıt yok." else "Sonuç yok.",
+            "Bu bölümde henüz kayıt yok. Pasajlar, Araştır'da kaydetme geldiğinde burada toplanır.",
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         return
     }
-    when (state.defterSira) {
-        DefterSirasi.EN_YENI -> kayitlar.sortedByDescending { it.gun }.forEach { k ->
-            DefterKarti(k, eserAdiyla = true, onOpenEser)
+    if (hepsi.isEmpty()) {
+        Text(
+            when (bolum) {
+                DefterBolumu.NOTLAR -> "Henüz not yok. Okurken bir vurguya dokunup not yazınca burada görünür."
+                DefterBolumu.VURGULAR -> "Henüz vurgu yok. Okurken metni seçip bir renge dokununca burada görünür."
+                else -> "Henüz yer imi yok. Okurken üstteki yer imi düğmesine dokununca burada görünür."
+            },
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        return
+    }
+
+    MehazSearchField(
+        value = state.defterSorgu,
+        onValueChange = { state.defterSorgu = it },
+        placeholder = "${bolum.label} içinde ara",
+        onSearch = {},
+        onClear = { state.defterSorgu = "" },
+        height = 48.dp,
+    )
+    Row(
+        Modifier.fillMaxWidth().selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        DefterSirasi.entries.forEach { sira ->
+            KucukSecim(sira.label, selected = state.defterSira == sira, onClick = { state.defterSira = sira })
         }
-        DefterSirasi.ESERE_GORE -> kayitlar.groupBy { it.eserId }.forEach { (eserId, liste) ->
-            val eser = OrnekVeri.eser(eserId)
+        Spacer(Modifier.weight(1f))
+        if (tur != null) {
+            TextButton(
+                onClick = { silme = tumSilme(tur, hepsi.size) },
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+            ) { Text("Tümünü sil") }
+        }
+    }
+    hata?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
+
+    val kayitlar = DefterListesi.ara(hepsi, state.defterSorgu)
+    if (kayitlar.isEmpty()) {
+        Text("Sonuç yok.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    } else when (state.defterSira) {
+        DefterSirasi.EN_YENI -> DefterListesi.enYeni(kayitlar).forEach { k ->
+            DefterKarti(k, bolum, eserAdiyla = true, onOpen = { onOpenKayit(k) }, onSil = { tur?.let { silme = tekSilme(it, k) } })
+        }
+        DefterSirasi.ESERE_GORE -> DefterListesi.esereGore(kayitlar).forEach { (_, liste) ->
+            val ilk = liste.first()
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(top = MehazTokens.Space.S.dp),
             ) {
                 MehazCover(
-                    title = eser.title,
-                    author = eser.author,
+                    title = DefterListesi.kitapAdi(ilk),
+                    author = ilk.muellif.orEmpty(),
                     volume = null,
-                    categoryColor = coverColor(eser.branchId),
-                    arabicTitle = eser.arabicTitle,
+                    categoryColor = dalRengi(ilk.dal),
                     showText = false,
                     modifier = Modifier.width(28.dp),
                 )
                 Spacer(Modifier.width(MehazTokens.Space.M.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(eser.title, style = MaterialTheme.typography.titleSmall)
+                    Text(DefterListesi.kitapAdi(ilk), style = MaterialTheme.typography.titleSmall)
                     Text(
-                        "${eser.author} · ${liste.size} kayıt",
+                        listOfNotNull(ilk.muellif?.takeIf { it.isNotBlank() }, "${liste.size} kayıt").joinToString(" · "),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
-            liste.sortedByDescending { it.gun }.forEach { k -> DefterKarti(k, eserAdiyla = false, onOpenEser) }
+            liste.forEach { k ->
+                DefterKarti(k, bolum, eserAdiyla = false, onOpen = { onOpenKayit(k) }, onSil = { tur?.let { silme = tekSilme(it, k) } })
+            }
         }
+    }
+
+    silme?.let { s ->
+        AlertDialog(
+            onDismissRequest = { if (!siliniyor) silme = null },
+            title = { Text(s.baslik) },
+            text = { Text(s.aciklama) },
+            confirmButton = {
+                TextButton(
+                    enabled = !siliniyor,
+                    onClick = {
+                        siliniyor = true
+                        hata = null
+                        s.yap(context) { sonuc ->
+                            siliniyor = false
+                            silme = null
+                            hata = sonuc
+                        }
+                    },
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                ) { Text(if (siliniyor) "Siliniyor…" else s.onay) }
+            },
+            dismissButton = {
+                TextButton(enabled = !siliniyor, onClick = { silme = null }) { Text("Vazgeç") }
+            },
+        )
     }
 }
 
 @Composable
-private fun DefterKarti(kayit: DefterKaydi, eserAdiyla: Boolean, onOpenEser: (String) -> Unit) {
+private fun DefterKarti(k: Defter.Kayit, bolum: DefterBolumu, eserAdiyla: Boolean, onOpen: () -> Unit, onSil: () -> Unit) {
+    val extra = LocalMehazColors.current
     Surface(
-        onClick = { onOpenEser(kayit.eserId) },
+        onClick = onOpen,
         shape = RoundedCornerShape(MehazTokens.Radius.CARD.dp),
         color = MaterialTheme.colorScheme.surface,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.M.dp)) {
-            kayit.icerik()
-            Spacer(Modifier.height(MehazTokens.Space.S.dp))
-            Text(
-                listOfNotNull(if (eserAdiyla) OrnekVeri.eser(kayit.eserId).title else null, kayit.konum, kayit.tarih)
-                    .joinToString(" · "),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        Column(Modifier.padding(start = MehazTokens.Space.L.dp, end = MehazTokens.Space.S.dp, top = MehazTokens.Space.M.dp)) {
+            Box(Modifier.padding(end = MehazTokens.Space.S.dp)) {
+                when (bolum) {
+                    DefterBolumu.NOTLAR -> Column {
+                        SolSeritli(extra.border) {
+                            Text(
+                                "“${k.alinti}”",
+                                style = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 4,
+                            )
+                        }
+                        Spacer(Modifier.height(MehazTokens.Space.S.dp))
+                        Text(k.not, style = MaterialTheme.typography.bodyLarge)
+                    }
+                    DefterBolumu.VURGULAR -> SolSeritli(vurguRengi(k.renk)) {
+                        Column {
+                            Text(k.alinti, style = MaterialTheme.typography.bodyLarge, maxLines = 8)
+                            if (k.not.isNotBlank()) {
+                                Text(
+                                    "Not: ${k.not}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 2,
+                                )
+                            }
+                        }
+                    }
+                    else -> Text(k.bolum?.takeIf { it.isNotBlank() } ?: "Sayfa ${k.sayfa}", style = MaterialTheme.typography.bodyLarge)
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    DefterListesi.altSatir(k, eserAdiyla),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(
+                    onClick = onSil,
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                ) { Text(if (bolum == DefterBolumu.NOTLAR) "Notu sil" else "Sil") }
+            }
         }
     }
 }

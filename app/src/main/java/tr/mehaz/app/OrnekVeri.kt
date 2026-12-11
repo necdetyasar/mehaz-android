@@ -1,7 +1,7 @@
 package tr.mehaz.app
 
 /*
- * Görev 1.3 tasarım onayı için UYDURMA veri. Görev 2.3'ten beri yalnız Araştır sonuçları ve Defterim
+ * Görev 1.3 tasarım onayı için UYDURMA veri. Görev 2.3'ten beri yalnız Araştır sonuçları
  * kullanır (kendi görevleri gelince kalkar); Kütüphane gerçek kitapları gösterir. Eser adları, müellifler ve pasajlar gerçek değildir.
  * Arayüzde her zaman "Örnek" etiketiyle gösterilir; gerçek veritabanı Görev 2.2'de gelir.
  */
@@ -26,14 +26,6 @@ data class OrnekPasaj(val text: String, val match: String, val volume: Int?, val
 
 /** Tek arama bulgusu: bir eserden bir pasaj. */
 data class OrnekBulgu(val eserId: String, val pasaj: OrnekPasaj)
-
-/** Defterim kayıtları. [gun] sıralama içindir (yyyyMMdd), [tarih] gösterim içindir. */
-data class OrnekNot(val eserId: String, val page: Int, val alinti: String, val text: String, val gun: Int, val tarih: String)
-data class OrnekVurgu(val eserId: String, val page: Int, val text: String, val renk: VurguRengi, val gun: Int, val tarih: String)
-data class OrnekYerImi(val eserId: String, val volume: Int?, val page: Int, val baslik: String, val gun: Int, val tarih: String)
-data class OrnekKayitliPasaj(val eserId: String, val volume: Int?, val page: Int, val text: String, val gun: Int, val tarih: String)
-
-enum class VurguRengi { ALTIN, YESIL }
 
 object OrnekVeri {
     val eserler = listOf(
@@ -76,27 +68,6 @@ object OrnekVeri {
         b("e09", "Alışverişte ilim, haram ile helali ayırt etmek içindir.", 1, 30),
         b("e09", "Müellif, ticaret ehlinin ilim öğrenmesini farz sayar.", 2, 144),
         b("e11", "Edep, ilim ile amelin birleştiği yerde kendini gösterir.", null, 12),
-    )
-
-    val notlar = listOf(
-        OrnekNot("e07", 213, "Mesele, ilim ehli arasında ihtilaflıdır.", "Bu meselede iki görüş var; delilleri karşılaştır.", 20261209, "9 Ara 2026"),
-        OrnekNot("e01", 42, "Müfessir bu âyeti açıklarken ilim ehlinin görüşlerini nakleder.", "Âyetin nüzul sebebiyle ilgili rivayete bak.", 20261207, "7 Ara 2026"),
-        OrnekNot("e11", 12, "Edep, ilim ile amelin birleştiği yerde kendini gösterir.", "Edep tarifi güzel; derste kullan.", 20261202, "2 Ara 2026"),
-        OrnekNot("e07", 56, "Bu hükmün ilim meclislerinde nasıl tartışıldığı.", "Hanefî ve Şâfiî görüşlerini tabloya dök.", 20261201, "1 Ara 2026"),
-    )
-
-    val vurgular = listOf(
-        OrnekVurgu("e01", 118, "Kelimenin sözlük anlamı verildikten sonra ıstılahî karşılığına geçilir.", VurguRengi.ALTIN, 20261208, "8 Ara 2026"),
-        OrnekVurgu("e11", 30, "Edep, ilim ile amelin birleştiği yerde kendini gösterir.", VurguRengi.YESIL, 20261203, "3 Ara 2026"),
-    )
-
-    val yerImleri = listOf(
-        OrnekYerImi("e07", 1, 213, "Taharet bahsi", 20261209, "9 Ara 2026"),
-        OrnekYerImi("e10", 1, 77, "Hicret", 20261205, "5 Ara 2026"),
-    )
-
-    val kayitliPasajlar = listOf(
-        OrnekKayitliPasaj("e05", null, 22, "Hadisteki ilim kelimesi burada amelle birlikte zikredilmiştir.", 20261206, "6 Ara 2026"),
     )
 }
 

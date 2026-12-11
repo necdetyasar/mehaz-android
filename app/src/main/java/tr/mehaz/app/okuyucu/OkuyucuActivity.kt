@@ -44,6 +44,8 @@ class OkuyucuActivity : ComponentActivity() {
     private lateinit var kitaplik: Kitaplik
     private lateinit var depo: OkuyucuDurumDeposu
     private lateinit var kitapId: String
+    /** Defterim'den açılınca gidilecek sayfa; yoksa son okunan sayfa. */
+    private var acilacakSayfa: Int? = null
 
     /** Okuyucuya giden kitap bilgisi (içindekiler, sayfa numaraları); açılışta bir kez okunur. */
     @Volatile private var metaJson: String? = null
@@ -82,6 +84,7 @@ class OkuyucuActivity : ComponentActivity() {
             return
         }
         kitapId = id
+        acilacakSayfa = intent.getIntExtra(EK_SAYFA, 0).takeIf { it > 0 }
         depo = OkuyucuDurumDeposu(File(filesDir, "okuyucu"))
         // Kitap bilgisi ve son konum, WebView yüklenirken arka planda okunur (Görev 2.3).
         hazirlik = arkaPlan.submit<Unit> {
@@ -106,16 +109,29 @@ class OkuyucuActivity : ComponentActivity() {
         webView = OkuyucuWebView(this)
         webView.guvenliKur(onCokme = { finish() })
         webView.setBackgroundColor(Color.TRANSPARENT)
-        setContentView(webView)
+        // Kenardan kenara ekranda klavye sayfanın üstüne açılır ve paneldeki not alanı ile Kaydet/Sil
+        // düğmelerini örter. Bu yüzden okuyucu bir kabın içindedir; klavye açıkken kabın altı klavye kadar
+        // boşaltılır, okuyucu klavyenin üstünde kalır (tarayıcıdaki gibi).
+        val kap = android.widget.FrameLayout(this)
+        kap.addView(webView, android.widget.FrameLayout.LayoutParams(-1, -1))
+        setContentView(kap)
 
-        // Üst/alt boşluk uygulamadan verilir (madde 10): sistem çubukları + çentik, klavye hariç. CSS pikseli = dp.
-        ViewCompat.setOnApplyWindowInsetsListener(webView) { v, insets ->
+        // Üst/alt boşluk uygulamadan verilir (madde 10): sistem çubukları + çentik. CSS pikseli = dp.
+        // Klavye açıkken alt boşluk 0'dır (gezinme çubuğu klavyenin altında kalır).
+        ViewCompat.setOnApplyWindowInsetsListener(kap) { v, insets ->
             val b = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            val klavye = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+            v.setPadding(0, 0, 0, klavye)
             val d = v.resources.displayMetrics.density
-            ustBosluk = (b.top / d).roundToInt()
-            altBosluk = (b.bottom / d).roundToInt()
-            yanitci?.postMessage(Kopru.bosluklar(ustBosluk, altBosluk))
-            insets
+            val ust = (b.top / d).roundToInt()
+            val alt = if (klavye > 0) 0 else (b.bottom / d).roundToInt()
+            if (ust != ustBosluk || alt != altBosluk) {
+                ustBosluk = ust
+                altBosluk = alt
+                yanitci?.postMessage(Kopru.bosluklar(ustBosluk, altBosluk))
+            }
+            // Boşluklar burada verildi; okuyucu ayrıca kenar boşluğu uygulamasın.
+            WindowInsetsCompat.CONSUMED
         }
 
         WebViewCompat.addWebMessageListener(webView, Kopru.NESNE_ADI, setOf(Kopru.KOKEN)) { _, mesaj, kaynak, anaCerceve, yanit ->
@@ -161,7 +177,7 @@ class OkuyucuActivity : ComponentActivity() {
                             metaJson = meta,
                             durumJson = durum,
                             kitap = kitapId,
-                            sayfaNo = null,
+                            sayfaNo = acilacakSayfa,
                             ustBosluk = ustBosluk,
                             altBosluk = altBosluk,
                             kitaptaAra = false, // Lafız araması Görev 3.2'de; o zamana dek düğme gizli
@@ -284,9 +300,13 @@ class OkuyucuActivity : ComponentActivity() {
     companion object {
         private const val ETIKET = "Okuyucu"
         private const val EK_KITAP = "kitap"
+        private const val EK_SAYFA = "sayfa"
 
-        fun ac(context: Context, kitapId: String) {
-            context.startActivity(Intent(context, OkuyucuActivity::class.java).putExtra(EK_KITAP, kitapId))
+        /** [sayfaNo] verilirse kitap o sayfada açılır (Defterim); verilmezse son okunan sayfada. */
+        fun ac(context: Context, kitapId: String, sayfaNo: Int? = null) {
+            val i = Intent(context, OkuyucuActivity::class.java).putExtra(EK_KITAP, kitapId)
+            if (sayfaNo != null && sayfaNo > 0) i.putExtra(EK_SAYFA, sayfaNo)
+            context.startActivity(i)
         }
     }
 }

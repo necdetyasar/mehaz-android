@@ -11,10 +11,6 @@ class OrnekVeriTest {
         assertEquals("kimlikler tekil", OrnekVeri.eserler.size, ids.size)
         OrnekVeri.eserler.forEach { IlimDallari.altDal(it.altDalId) }
         OrnekVeri.bulgular.forEach { assertTrue(it.eserId in ids) }
-        OrnekVeri.notlar.forEach { assertTrue(it.eserId in ids) }
-        OrnekVeri.vurgular.forEach { assertTrue(it.eserId in ids) }
-        OrnekVeri.yerImleri.forEach { assertTrue(it.eserId in ids) }
-        OrnekVeri.kayitliPasajlar.forEach { assertTrue(it.eserId in ids) }
     }
 
     @Test
