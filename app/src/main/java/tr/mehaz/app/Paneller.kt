@@ -216,6 +216,8 @@ private fun AraSecenekleri(ara: AraState) {
             }
         },
     )
+    // Süzgeç: müellif, eser, dil (Görev 4.4).
+    AramaSuzgecBolumu(ara, kitaplar)
     PanelBolumBasligi("Geçmiş")
     Row(
         verticalAlignment = Alignment.CenterVertically,

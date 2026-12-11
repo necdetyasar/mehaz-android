@@ -49,12 +49,17 @@ object SonucDuzeni {
     }
 
     /**
-     * Aranacak kitaplar: seçili kitaplar (boşsa hepsi), ilim dalı süzgecinden geçenler.
-     * Kapsam bütün kütüphaneyse null (sorgu kitap süzmeden çalışır).
+     * Aranacak kitaplar: seçili kitaplar (boşsa hepsi), ilim dalından ve [suzgec]ten (müellif, eser, dil;
+     * Görev 4.4) geçenler. Kapsam bütün kütüphaneyse null (sorgu kitap süzmeden çalışır).
      */
-    fun kapsam(kitaplar: List<KitapKaydi>, seciliKitaplar: Set<String>, dallar: Set<String>): List<KitapKaydi>? {
+    fun kapsam(
+        kitaplar: List<KitapKaydi>,
+        seciliKitaplar: Set<String>,
+        dallar: Set<String>,
+        suzgec: AramaSuzgeci = AramaSuzgeci(),
+    ): List<KitapKaydi>? {
         val secili = if (seciliKitaplar.isEmpty()) kitaplar else kitaplar.filter { it.id in seciliKitaplar }
-        val sonuc = KutuphaneListesi.dalaGore(secili, dallar)
+        val sonuc = suzgec.uygula(KutuphaneListesi.dalaGore(secili, dallar))
         return if (sonuc.size == kitaplar.size) null else sonuc
     }
 
