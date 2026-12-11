@@ -3,8 +3,8 @@
 - Tarih: 10 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
 - Kod: Görev 2.1 — `:app` + `:core:designsystem`; tema, sekmeler (Araştır · Kütüphane · Menü), cam, kapak şablonu, Araştır/Kütüphane/Menü ekranları (örnek veri), okuyucu (WebView, örnek kitaplar)
-- Sıradaki: **Görev 2.2 — Veritabanı ve Kütüphane.html içe aktarma** (Görev 2.1 telefonda onaylandı, 0.6.2)
-- Son onaylanan görev: 1.3 (11.12.2026, telefonda, 0.5.4)
+- Sıradaki: **Görev 2.2b — Ayrıştırıcı ve HTML temizliği** (2.2a yapıldı; Görev 2.1 telefonda onaylandı, 0.6.2)
+- Son onaylanan görev: 2.1 (11.12.2026, telefonda, 0.6.2)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
 ## Kullanıcıdan beklenenler (ilgili görev gelince)
@@ -128,3 +128,12 @@
   - Test: Actions 48709100111 (commit 1fc64c0) başarılı: derleme, birim testler, lint, INTERNET ve imza kontrolleri. app-release.apk SHA-256 `94cf50688cf82c607ae4120c2c05dcbb7af00b886a45b510eb8bc94847c059bc`. Telefonda henüz denenmedi.
   - **Telefonda onaylandı (0.6.2, 11.12.2026):** kapak, geri sırası, İçindekiler'den atlayıp geri, kapakta iki geri ile çıkış, panellerin dört kapanma yolu, varsayılana dönüş — kullanıcı "hepsi çalışıyor" dedi. Görev 2.1 tamam.
   - Kök neden hâlâ bilinmiyor (0.6.1'de panel durumu uygulamaya ulaşmamış olabilir). Yeni yolda okuyucu cevap vermezse üçüncü geri basışta çıkılır; telefonda bu durum görülürse bildirilmeli.
+
+### 11.12.2026 · Görev 2.2a · Paketli SQLite (Zor, parçalı)
+- Yapılan: yeni modül `:core:database`. Resmî SQLite 3.54.1 amalgamation (değiştirilmemiş; kaynak ve SHA-256 `core/database/src/main/cpp/sqlite/KAYNAK.md`) NDK + CMake ile `libmehaz_sqlite.so` olarak derlenir. Ayarlar tek başlıkta (`mehaz_sqlite_ayar.h`): FTS5 açık, dış eklenti yükleme kapalı, çift tırnaklı dizge kapalı, yabancı anahtar varsayılan açık, API zırhı, geçici tablolar bellekte. 16 KB sayfa uyumlu bağlama.
+- İnce erişim katmanı (Room yok, K07): `Veritabani` (WAL, yabancı anahtar, 5 sn bekleme; yalnız parametreli sorgu; bir ifadede tek komut; işlem + iç içe SAVEPOINT; `VACUUM INTO` ile yarım kalmayan yedek), `Ifade` (toplu ekleme), `Satir`. Metinler JNI'de UTF-16 geçer (Arapça, emoji, sıfır karakteri bozulmaz).
+- Geçiş altyapısı: `GecisYoneticisi` (`user_version`; 1'den boşluksuz; veri varken önce yedek, yedeksiz yükseltme yok; her geçiş kendi işleminde, hata olursa geri alınır; yeni şemaya dokunulmaz). `KutuphaneSemasi`: `library.db` geçiş 1 = `semalar/v1-reader.sql` (test birebir karşılaştırır).
+- Birim testleri bilgisayarda gerçek SQLite ile: Gradle aynı C dosyalarını bu makine için derler (`yerelSqliteDerle`), testler onu yükler. 26 test: motor sürümü/ayarları, metin gidiş-dönüş, türler, çoklu komut reddi, işlem geri alma, iç içe işlem, WAL, yedek, FTS5 trigram (Türkçe, Arapça, kelime içi, büyük/küçük harf, iki harf LIKE), geçişler (yedek, hata, yeni şema, sıra), şema kısıtları ve kitap silinince kişisel verinin kalması. Bu ortamda kotlinc + gcc ile çalıştırıldı: 26/26 geçti.
+- Uygulamada: Menü › Hakkında'da "Veritabanı: SQLite 3.54.1 · FTS5 açık" satırı (sürüm telefondaki kütüphaneden okunur; yüklenemezse "Veritabanı motoru yüklenemedi"). Lisanslar'a SQLite (kamu malı) eklendi. Sürüm 0.7.0 (14).
+- Henüz yok: kitap içe aktarma (2.2b, 2.2c). Okuyucu durumu hâlâ `durum.json`'da; veritabanına taşınması okuyucunun gerçek kitaplara bağlandığı göreve kalır (2.3; kartta bu iş ayrıca yazılı değilse kullanıcıya sorulacak).
+

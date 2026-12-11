@@ -41,6 +41,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.runtime.remember
+import tr.mehaz.app.core.database.Veritabani
 import tr.mehaz.app.core.designsystem.AppTheme
 import tr.mehaz.app.core.designsystem.LocalMehazColors
 import tr.mehaz.app.core.designsystem.MehazCover
@@ -171,6 +173,18 @@ private fun Hakkinda(versionText: String, onOpenLicense: (Int) -> Unit) {
             text = "${AppInfo.NAME} · $versionText",
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.M.dp),
+        )
+        // Paketli SQLite'ın gerçekten yüklendiğini gösterir (Görev 2.2a); sürüm kütüphanenin kendisinden okunur.
+        val motor = remember { veritabaniMotoru() }
+        Text(
+            text = motor,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(
+                start = MehazTokens.Space.L.dp,
+                end = MehazTokens.Space.L.dp,
+                bottom = MehazTokens.Space.M.dp,
+            ),
         )
     }
     SectionTitle("Lisanslar")
@@ -516,3 +530,8 @@ private fun Sistem() {
         }
     }
 }
+
+private fun veritabaniMotoru(): String = runCatching {
+    val fts5 = if (Veritabani.derlemeAyariVar("ENABLE_FTS5")) "FTS5 açık" else "FTS5 yok"
+    "Veritabanı: SQLite ${Veritabani.motorSurumu} · $fts5"
+}.getOrElse { "Veritabanı motoru yüklenemedi" }

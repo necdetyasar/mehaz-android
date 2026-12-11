@@ -17,3 +17,4 @@ dependencyResolutionManagement {
 rootProject.name = "mehaz-android"
 include(":app")
 include(":core:designsystem")
+include(":core:database")

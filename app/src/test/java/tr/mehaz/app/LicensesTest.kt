@@ -5,10 +5,10 @@ import org.junit.Test
 import java.io.File
 
 class LicensesTest {
-    /** Her lisans dosyası APK varlıklarında gerçekten var (app veya designsystem). */
+    /** Her lisans dosyası APK varlıklarında gerçekten var (app, designsystem veya database). */
     @Test
     fun everyLicenseTextExists() {
-        val roots = listOf("src/main/assets", "../core/designsystem/src/main/assets")
+        val roots = listOf("src/main/assets", "../core/designsystem/src/main/assets", "../core/database/src/main/assets")
         Licenses.entries.forEach { entry ->
             assertTrue(
                 "Lisans metni yok: ${entry.asset}",

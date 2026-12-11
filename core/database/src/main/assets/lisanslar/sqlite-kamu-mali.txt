@@ -1,0 +1,15 @@
+SQLite 3.54.1
+
+SQLite kamu malıdır (public domain). Yazarlarının bildirimi:
+
+  The author disclaims copyright to this source code. In place of
+  a legal notice, here is a blessing:
+
+     May you do good and not evil.
+     May you find forgiveness for yourself and forgive others.
+     May you share freely, never taking more than you give.
+
+Ayrıntı: https://sqlite.org/copyright.html
+
+Me'haz, SQLite'ın değiştirilmemiş resmî kaynağını (amalgamation) uygulamayla birlikte derler
+(FTS5 açık, dış eklenti yükleme kapalı).

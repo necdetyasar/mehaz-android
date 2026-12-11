@@ -1,0 +1,47 @@
+package tr.mehaz.app.core.database
+
+import java.io.File
+
+/**
+ * `library.db` şeması (docs/04_MIMARI/semalar/v1-reader.sql). Metin belgeyle birebir aynıdır;
+ * birim testi ikisini karşılaştırır. Geçiş 1 bir kez yayımlandıktan sonra değiştirilmez.
+ */
+object KutuphaneSemasi {
+
+    const val DOSYA_ADI = "library.db"
+
+    /** v1 okuyucu şeması — `semalar/v1-reader.sql` ile aynı. */
+    const val V1 = """-- v1 şeması (okuyucu ve arama). Uzun vadeli model için core-draft.sql.
+PRAGMA foreign_keys=ON;
+CREATE TABLE book(id TEXT PRIMARY KEY,title TEXT NOT NULL,title_ar TEXT,author TEXT,lang TEXT NOT NULL CHECK(lang IN ('tr','ar')),unit TEXT,hue INTEGER,source_sha256 TEXT NOT NULL,text_revision INTEGER NOT NULL DEFAULT 1,added_at INTEGER NOT NULL);
+-- blocks: kitap biçimindeki blok dizisi, olduğu gibi (JSON).
+CREATE TABLE page(id INTEGER PRIMARY KEY,book_id TEXT NOT NULL REFERENCES book(id) ON DELETE CASCADE,idx INTEGER NOT NULL,no INTEGER NOT NULL,title TEXT,blocks TEXT NOT NULL,searchable INTEGER NOT NULL DEFAULT 1,UNIQUE(book_id,idx),UNIQUE(book_id,no));
+CREATE TABLE toc(book_id TEXT NOT NULL REFERENCES book(id) ON DELETE CASCADE,ord INTEGER NOT NULL,level INTEGER NOT NULL,title TEXT NOT NULL,page_no INTEGER NOT NULL,PRIMARY KEY(book_id,ord));
+-- rowid = page.id. text = normalize(sayfa metni). Üç harf ve üzeri MATCH, iki harf LIKE.
+CREATE VIRTUAL TABLE page_fts USING fts5(text,tokenize='trigram');
+CREATE TABLE position(book_id TEXT PRIMARY KEY REFERENCES book(id) ON DELETE CASCADE,page_no INTEGER NOT NULL,updated_at INTEGER NOT NULL);
+-- Kişisel veri kitap silinse de korunur; bu yüzden yabancı anahtar yok.
+CREATE TABLE bookmark(id TEXT PRIMARY KEY,book_id TEXT NOT NULL,page_no INTEGER NOT NULL,created_at INTEGER NOT NULL,UNIQUE(book_id,page_no));
+CREATE TABLE highlight(id TEXT PRIMARY KEY,book_id TEXT NOT NULL,page_no INTEGER NOT NULL,block INTEGER NOT NULL,start INTEGER NOT NULL,end INTEGER NOT NULL CHECK(end>start),color INTEGER NOT NULL CHECK(color IN (1,2,3)),quote TEXT NOT NULL,note TEXT NOT NULL DEFAULT '',text_revision INTEGER NOT NULL,created_at INTEGER NOT NULL);
+CREATE TABLE pref(key TEXT PRIMARY KEY,value TEXT NOT NULL);
+"""
+
+    val GECISLER: List<Gecis> = listOf(
+        Gecis(1, "v1 okuyucu şeması") { it.betik(V1) },
+    )
+
+    /**
+     * Kütüphane veritabanını açar ve şemayı günceller. Yükseltmeden önce yedek `yedekKlasoru`na
+     * yazılır. Hata olursa bağlantı kapatılır ve hata yukarı iletilir (veri silinmez).
+     */
+    fun ac(dosya: File, yedekKlasoru: File): Veritabani {
+        val vt = Veritabani.ac(dosya)
+        try {
+            GecisYoneticisi.uygula(vt, GECISLER, yedekKlasoru)
+        } catch (t: Throwable) {
+            vt.close()
+            throw t
+        }
+        return vt
+    }
+}
