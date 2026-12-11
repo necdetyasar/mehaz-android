@@ -106,6 +106,34 @@ object Kopru {
         }
     }
 
+    /**
+     * Okuyucuya giden durum: ayar, yer imi, vurgu ve not (Görev 2.4) ile son konum veritabanından;
+     * konum yalnız açılan kitap için. İkisi de yoksa null (okuyucu varsayılanlarla açılır).
+     */
+    fun okuyucuDurumu(kayitliDurum: String?, kitap: String, konum: Int?): String? {
+        val kayitli = kayitliDurum?.let { runCatching { MiniJson.oku(it) as? Map<*, *> }.getOrNull() }
+        if (kayitli == null && konum == null) return null
+        val m = LinkedHashMap<String, Any?>()
+        kayitli?.forEach { (k, v) -> if (k != "pos" && k != "last") m[k as String] = v }
+        m["pos"] = if (konum != null) mapOf(kitap to konum) else emptyMap<String, Any?>()
+        m["last"] = if (konum != null) kitap else null
+        return MiniJson.yaz(m)
+    }
+
+    /** Okuyucunun kaydı ikiye ayrılır: açık kitabın son konumu (`position`) ve kalan durum (ayar, yer imi, vurgu, not). */
+    data class AyrilmisKayit(val durumJson: String, val konum: Int?)
+
+    /** [durumJson] önceden [durum] ile doğrulanmış olmalıdır. */
+    fun kaydiAyir(durumJson: String, kitap: String): AyrilmisKayit {
+        val m = MiniJson.oku(durumJson) as Map<*, *>
+        val konum = ((m["pos"] as? Map<*, *>)?.get(kitap) as? Double)
+            ?.takeIf { it == Math.rint(it) && it >= Int.MIN_VALUE && it <= Int.MAX_VALUE }
+            ?.toInt()
+        val kalan = LinkedHashMap<String, Any?>()
+        m.forEach { (k, v) -> if (k != "pos" && k != "last") kalan[k as String] = v }
+        return AyrilmisKayit(MiniJson.yaz(kalan), konum)
+    }
+
     fun baslatYaniti(
         id: Int,
         metaJson: String,
@@ -115,15 +143,35 @@ object Kopru {
         ustBosluk: Int,
         altBosluk: Int,
         kitaptaAra: Boolean,
+        aramaTerimleri: List<String>? = null,
+        defterden: Boolean = false,
+        vurguId: String? = null,
     ): String = buildString {
         append("{\"id\":").append(id).append(",\"ok\":true")
         append(",\"meta\":").append(metaJson)
         append(",\"state\":").append(durumJson ?: "null")
         append(",\"open\":{\"bk\":").append(MiniJson.tirnakla(kitap))
-        append(",\"n\":").append(sayfaNo?.toString() ?: "null").append('}')
+        append(",\"n\":").append(sayfaNo?.toString() ?: "null")
+        val q = aramaTerimleri(aramaTerimleri)
+        if (q != null && sayfaNo != null) append(",\"q\":").append(MiniJson.yaz(q))
+        // Görev 4.1: Defterim'den açılış; geri o sayfada Defterim'e döner, vurgu varsa ona kaydırılır.
+        if (defterden && sayfaNo != null) {
+            append(",\"df\":true")
+            kimlik(vurguId)?.let { append(",\"hl\":").append(MiniJson.tirnakla(it)) }
+        }
+        append('}')
         append(",\"sa\":{\"top\":").append(ustBosluk).append(",\"bottom\":").append(altBosluk).append('}')
         append(",\"features\":{\"search\":").append(kitaptaAra).append("}}")
     }
+
+    /**
+     * Okuyucuya giden arama terimleri (Görev 3.2): en çok 20 terim, her biri 1–200 karakter, yalnız normalize
+     * metin (harf, rakam, tek boşluk). Uymayan terim atılır; hiç kalmazsa null.
+     */
+    fun aramaTerimleri(l: List<String>?): List<String>? =
+        l?.filter { t -> t.length in 1..200 && t.all { it == ' ' || Character.isLetterOrDigit(it) } && t.trim() == t && "  " !in t }
+            ?.take(20)
+            ?.takeIf { it.isNotEmpty() }
 
     fun sayfaYaniti(id: Int, sayfaJson: String): String = "{\"id\":$id,\"ok\":true,\"page\":$sayfaJson}"
 

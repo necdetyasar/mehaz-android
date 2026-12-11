@@ -18,11 +18,18 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.OutlinedButton
+import tr.mehaz.app.core.database.kitap.KitapKaydi
+import tr.mehaz.app.kutuphane.KitapListesi
+import tr.mehaz.app.kutuphane.Kitaplar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TriStateCheckbox
@@ -42,9 +49,7 @@ import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import tr.mehaz.app.core.designsystem.MehazCover
 import tr.mehaz.app.core.designsystem.MehazIcons
-import tr.mehaz.app.core.designsystem.MehazSampleBadge
 import tr.mehaz.app.core.designsystem.MehazTokens
 
 /** Cam panelde açılabilen içerikler. */
@@ -58,8 +63,9 @@ sealed interface Panel {
     data object AraSecenekleri : Panel { override val title = "Arama seçenekleri" }
     data object KutuphaneFiltre : Panel { override val title = "Filtre" }
     data object KutuphaneSira : Panel { override val title = "Sırala" }
-    data class Eser(val id: String) : Panel {
-        override val title get() = OrnekVeri.eser(id).title
+    /** Kütüphanedeki gerçek kitap (Görev 2.3). */
+    data class Kitap(val id: String) : Panel {
+        override val title get() = Kitaplar.kitap(id)?.baslik ?: "Kitap"
     }
 }
 
@@ -69,6 +75,7 @@ fun ColumnScope.PanelIcerigi(
     ara: AraState,
     kutuphane: KutuphaneState,
     onClose: () -> Unit,
+    onOku: (String) -> Unit = {},
 ) {
     when (panel) {
         is Panel.Lisans -> LisansMetni(Licenses.entries.getOrElse(panel.index) { Licenses.entries.first() })
@@ -84,7 +91,8 @@ fun ColumnScope.PanelIcerigi(
                 .weight(1f, fill = false)
                 .verticalScroll(rememberScrollState()),
         ) {
-            DalSecimi(kutuphane.dallar, onChange = { kutuphane.dallar = it })
+            val kitaplar = (Kitaplar.liste as? KitapListesi.Hazir)?.kitaplar.orEmpty()
+            DalSecimi(kutuphane.dallar, sayac = { KutuphaneListesi.dalSayisi(kitaplar, it) }, onChange = { kutuphane.dallar = it })
         }
         Panel.KutuphaneSira -> Column(Modifier.selectableGroup()) {
             KutuphaneSirasi.entries.forEach { sira ->
@@ -104,7 +112,24 @@ fun ColumnScope.PanelIcerigi(
                 }
             }
         }
-        is Panel.Eser -> EserAyrintisi(OrnekVeri.eser(panel.id))
+        is Panel.Kitap -> {
+            val k = Kitaplar.kitap(panel.id)
+            if (k == null) {
+                Text("Kitap bulunamadı.", style = MaterialTheme.typography.bodyLarge)
+            } else {
+                KitapAyrintisi(
+                    k,
+                    onOku = {
+                        onClose()
+                        onOku(k.id)
+                    },
+                    onDuzenle = {
+                        onClose()
+                        kutuphane.duzenle = k.id
+                    },
+                )
+            }
+        }
     }
 }
 
@@ -138,9 +163,14 @@ private fun PanelBolumBasligi(text: String) {
     )
 }
 
-/** Ara kutusundaki + ve hap: arama türü, eşleşme, ilim dalı. Hibrit ve Nakil v2.0'da buraya eklenir. */
+/**
+ * Ara kutusundaki + ve hap: arama türü, eşleşme, kapsam (kitaplar), ilim dalı, geçmiş.
+ * Hibrit ve Nakil v2.0'da buraya eklenir (bu sürümde görünmez, URUN.md Görünürlük).
+ */
 @Composable
 private fun AraSecenekleri(ara: AraState) {
+    val context = LocalContext.current
+    val kitaplar = (Kitaplar.liste as? KitapListesi.Hazir)?.kitaplar.orEmpty()
     PanelBolumBasligi("Arama türü")
     Column(Modifier.selectableGroup()) {
         SecimSatiri("Lafız", "Kelimesi kelimesine arama", selected = true, onClick = {})
@@ -156,22 +186,78 @@ private fun AraSecenekleri(ara: AraState) {
             )
         }
     }
-    DalSecimi(ara.dallar, onChange = { ara.dallar = it })
+    // Kapsam = ilim dalı seçimi (K32): hiçbiri seçili değilse bütün kitaplar. Tek kitap kapsamı yalnız
+    // okuyucudaki "Kitapta ara" ile gelir; burada gösterilir ve kaldırılabilir.
+    DalSecimi(
+        ara.dallar,
+        baslik = "Kapsam",
+        aciklama = "Hiçbiri seçili değilse bütün kitaplarda aranır.",
+        sayac = { dalId -> KutuphaneListesi.dalSayisi(kitaplar, dalId) },
+        onChange = {
+            ara.dallar = it
+            ara.kitaplar = emptySet()
+        },
+        ust = {
+            val tek = kitaplar.filter { it.id in ara.kitaplar }
+            if (tek.isNotEmpty()) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)) {
+                    Text(
+                        "Yalnız şu kitapta: " + tek.joinToString(", ") { it.baslik },
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.weight(1f),
+                    )
+                    TextButton(onClick = { ara.kitaplar = emptySet() }) { Text("Kaldır") }
+                }
+            }
+        },
+    )
+    PanelBolumBasligi("Geçmiş")
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)
+            .toggleable(value = AramaGecmisi.acik, role = Role.Switch, onValueChange = { AramaGecmisi.acikYap(context, it) }),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text("Son aramaları hatırla", style = MaterialTheme.typography.bodyLarge)
+            Text(
+                "Yalnız bu telefonda tutulur. Kapatınca liste silinir.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Switch(checked = AramaGecmisi.acik, onCheckedChange = null)
+    }
+    if (AramaGecmisi.liste.isNotEmpty()) {
+        TextButton(onClick = { AramaGecmisi.temizle(context) }) { Text("Geçmişi sil (${AramaGecmisi.liste.size})") }
+    }
 }
 
 /** Açılır ilim dalı listesi: ana dal kutusu (tamamı / kısmen / hiç) + ok ile alt dallar. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun DalSecimi(secili: Set<String>, onChange: (Set<String>) -> Unit) {
+private fun DalSecimi(
+    secili: Set<String>,
+    sayac: (String) -> Int,
+    onChange: (Set<String>) -> Unit,
+    baslik: String = "İlim dalı",
+    aciklama: String? = null,
+    ust: @Composable () -> Unit = {},
+) {
     var acik by remember { mutableStateOf(setOf<String>()) }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.weight(1f)) { PanelBolumBasligi("İlim dalı") }
+        Box(Modifier.weight(1f)) { PanelBolumBasligi(baslik) }
         TextButton(onClick = { onChange(emptySet()) }, enabled = secili.isNotEmpty()) { Text("Temizle") }
     }
+    if (aciklama != null) {
+        Text(aciklama, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    ust()
     IlimDallari.all.forEach { dal ->
         val durum = IlimDallari.secim(dal, secili)
         val genis = dal.id in acik
-        val eserSayisi = OrnekVeri.eserler.count { it.branchId == dal.id }
+        val eserSayisi = sayac(dal.id)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -233,39 +319,41 @@ private fun DalSecimi(secili: Set<String>, onChange: (Set<String>) -> Unit) {
     }
 }
 
+/** Kitap ayrıntısı: kapak, bilgi, ilerleme; Oku ve Bilgileri düzenle (Görev 2.3). */
 @Composable
-private fun EserAyrintisi(eser: OrnekEser) {
+private fun KitapAyrintisi(k: KitapKaydi, onOku: () -> Unit, onDuzenle: () -> Unit) {
     Row {
-        MehazCover(
-            title = eser.title,
-            author = eser.author,
-            volume = if (eser.volumes > 1) "${eser.volumes} cilt" else null,
-            categoryColor = coverColor(eser.branchId),
-            arabicTitle = eser.arabicTitle,
-            modifier = Modifier.width(96.dp),
-        )
+        KitapKapagi(k, Modifier.width(96.dp))
         Spacer(Modifier.width(MehazTokens.Space.L.dp))
         Column(verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.XS.dp)) {
-            MehazSampleBadge()
-            Text(eser.author, style = MaterialTheme.typography.bodyLarge)
+            k.arapcaBaslik?.takeIf { it != k.baslik }?.let {
+                Text(it, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.fillMaxWidth())
+            }
+            Text(k.muellif ?: "Müellif belirtilmemiş", style = MaterialTheme.typography.bodyLarge)
             Text(
-                "${IlimDallari.byId(eser.branchId).title} · ${IlimDallari.altDal(eser.altDalId).title}",
+                KutuphaneListesi.dalAdi(k),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                if (eser.volumes > 1) "${eser.volumes} cilt" else "Tek cilt",
+                listOfNotNull(k.cilt, boyutYazisi(k)).joinToString(" · "),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            val no = k.konum
+            if (no != null) {
+                Text(
+                    "Son okunan: ${konumYazisi(k, no)}" + (k.yuzde?.let { " · %$it" } ?: ""),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
         }
     }
-    Text(
-        "Okuyucu sonraki sürümde açılacak.",
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(top = MehazTokens.Space.M.dp),
-    )
+    Spacer(Modifier.height(MehazTokens.Space.L.dp))
+    Button(onClick = onOku, modifier = Modifier.fillMaxWidth()) {
+        Text(if (k.konum != null) "Kaldığın yerden devam et" else "Oku")
+    }
+    OutlinedButton(onClick = onDuzenle, modifier = Modifier.fillMaxWidth()) { Text("Bilgileri düzenle") }
 }
 
 @Composable

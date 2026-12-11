@@ -33,6 +33,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -64,6 +66,8 @@ fun MehazFloatingDock(
     selectedKey: String,
     onSelect: (DockItem) -> Unit,
     modifier: Modifier = Modifier,
+    /** false: yalnız simge (K33); sekme adı ekran okuyucuya yine söylenir. */
+    showLabels: Boolean = true,
 ) {
     require(items.size in MehazDock.SUPPORTED_TAB_COUNTS) { "Alt çubuk 3 veya 4 sekme alır: ${items.size}" }
     val extra = LocalMehazColors.current
@@ -105,35 +109,38 @@ fun MehazFloatingDock(
                             .weight(1f)
                             .fillMaxHeight()
                             .clip(pill)
-                            .selectable(selected = active, role = Role.Tab, onClick = { onSelect(item) }),
+                            .selectable(selected = active, role = Role.Tab, onClick = { onSelect(item) })
+                            .then(if (showLabels) Modifier else Modifier.semantics { contentDescription = item.label }),
                         verticalArrangement = Arrangement.Center,
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Icon(
                             painter = painterResource(item.icon),
                             contentDescription = null,
-                            modifier = Modifier.size(MehazTokens.Layout.NAV_ICON.dp),
+                            modifier = Modifier.size(if (showLabels) MehazTokens.Layout.NAV_ICON.dp else MehazTokens.Layout.NAV_ICON.dp + 4.dp),
                         )
-                        Spacer(Modifier.height(2.dp))
-                        // Büyük sistem yazısında etiket hücreye sığmazsa kesilmez; sığana kadar küçülür
-                        // (TASARIM.md 2: taşma olmaz).
-                        val labelStyle = MaterialTheme.typography.labelMedium
-                        BasicText(
-                            text = item.label,
-                            modifier = Modifier.padding(horizontal = 2.dp),
-                            style = labelStyle.copy(
-                                color = LocalContentColor.current,
-                                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
-                                textAlign = TextAlign.Center,
-                            ),
-                            maxLines = 1,
-                            softWrap = false,
-                            autoSize = TextAutoSize.StepBased(
-                                minFontSize = 8.sp,
-                                maxFontSize = labelStyle.fontSize,
-                                stepSize = 0.5.sp,
-                            ),
-                        )
+                        if (showLabels) {
+                            Spacer(Modifier.height(2.dp))
+                            // Büyük sistem yazısında etiket hücreye sığmazsa kesilmez; sığana kadar küçülür
+                            // (TASARIM.md 2: taşma olmaz).
+                            val labelStyle = MaterialTheme.typography.labelMedium
+                            BasicText(
+                                text = item.label,
+                                modifier = Modifier.padding(horizontal = 2.dp),
+                                style = labelStyle.copy(
+                                    color = LocalContentColor.current,
+                                    fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
+                                    textAlign = TextAlign.Center,
+                                ),
+                                maxLines = 1,
+                                softWrap = false,
+                                autoSize = TextAutoSize.StepBased(
+                                    minFontSize = 8.sp,
+                                    maxFontSize = labelStyle.fontSize,
+                                    stepSize = 0.5.sp,
+                                ),
+                            )
+                        }
                     }
                 }
             }

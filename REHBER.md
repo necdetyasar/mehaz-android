@@ -7,7 +7,7 @@ Telefonunda çalışan, internete hiç bağlanmayan bir İslami ilimler kütüph
 - **MİM:** Kitaplarında araştırma yapan, cevabını sayfa ve kaynağıyla veren asistan.
 - **Hıfz ve Nida:** Hafızlık düzenin, tekrarların ve sana sesle eşlik eden Nida.
 
-Alt çubukta dört sekme vardır: **Araştır · Hıfz · Kütüphane · Menü.** (Hıfz gelene kadar üç.)
+Alt çubukta dört sekme vardır: **Araştır · Hıfz · Kütüphane · Menü.** (Hıfz gelene kadar üç.) Çubukta yalnız simgeler görünür; adlar yazılmaz.
 
 ## Sürümler (neyin ne zaman geleceği)
 | Sürüm | Gelenler |
@@ -29,9 +29,11 @@ Uygulama bu ekranla açılır. Kitaplarda arama ve MİM'e soru aynı kutudandır
 - **Lafız:** Yazdığını kitaplarda harfiyen arar. Türkçe ve Arapça; harekeden, ş/s gibi farklardan etkilenmez. Altında iki seçenek: *Tam ifade* (kelimeler yan yana) · *Tüm kelimeler* (aynı sayfada, sırası önemsiz). (v1.0)
 - **Hibrit:** Lafız + anlam araması. "Sabır" yazınca "tahammül" geçen sayfayı da bulabilir. (v2.0)
 - **Nakil:** Yorum yok; yalnız doğrulanmış özgün pasajlar. (v2.0)
-- **Filtre:** İlim dalı (açılır liste: ana dal ve alt dalları), müellif, eser, dil.
 
-**Sonuçlar:** Alt çubuk gizlenir. Sonuçlar ilim dalına göre dizilir: ana dal başlığı (ör. Fıkıh), altında her alt dal ayrı kart (ör. Hanefî, Şâfiî); her kartta en fazla üç pasaj, eşleşen kelime boyalı, eser ve sayfa yanında; "Devamı" ile kalanlar. Pasaja dokununca kitap tam o sayfada, kelime boyalı açılır; geri dönünce sonuçlar yerinde durur.
+- **Kapsam:** İlim dalı listesi (ana dal ve alt dallar, tik ile). Hiçbiri seçili değilse bütün kitaplarda aranır. Okuyucunun üstündeki büyüteç (*Kitapta ara*) Araştır'ı yalnız o kitapla açar; bu sınır Kapsam'da "Kaldır" ile kalkar.
+- **Geçmiş:** Son aramalar kutunun altında görünür; tek tek veya hepsi silinebilir, + panelinden kapatılabilir. Yalnız telefonda tutulur.
+
+**Sonuçlar:** Alt çubuk gizlenir. Sonuçlar ilim dalına göre dizilir: ana dal başlığı (ör. Fıkıh), altında her alt dal ayrı kart (ör. Hanefî, Şâfiî); kartın içinde eser eser: eserin adı, kaç sayfada geçtiği ve en fazla üç pasaj (eşleşen kelime boyalı, sayfa numarası yanında); eserin altında "Devamı (N)" 20'şer pasaj daha getirir. Dalı belirlenmemiş kitaplar en sonda. Arama dizini henüz hazır değilse "kısmî sonuç" uyarısı çıkar. Pasaja dokununca kitap tam o sayfada, kelime boyalı açılır (altta "1 / 3" ve oklar). Okuyucuda geri: başka sayfaya geçtiysen önce bulunan sayfaya, oradan sonuçlara döner; sonuçlar ve kaydırma yerinde durur.
 
 ## 2. MİM (Araştır içinde, v2.0)
 **+** panelinden MİM modunu seçince kitaplarına soru sorarsın. Kutunun altındaki hap hangi kipte olduğunu hep gösterir (ör. "MİM · Tahkik"); MİM cevabı kitap sonuç listesinden farklı görünür. Üç mod:
@@ -101,7 +103,7 @@ Eski `Kütüphane.html` okuyucunun birebir aynısı; aynı kod kullanılıyor.
 - Kapatıp açınca aynı sayfadan devam.
 
 ## 7. Menü
-- **Defterim:** Menünün en üstünde büyük bir kart. Notlar, Vurgular, Yer İmleri, Pasajlar ve (v2.0) MİM araştırmaların tek yerde; kitaba göre gruplu. Ara, filtrele; dokununca tam yerine gider. Kitap silinse bile notların kalır.
+- **Defterim:** Menünün en üstünde büyük bir kart. Notlar, Vurgular, Yer İmleri, Pasajlar ve (v2.0) MİM araştırmaların tek yerde; kitaba göre gruplu. Ara, sırala; dokununca tam yerine gider (vurguya kayar, geri tuşu Defterim'e döner). Pasajları Araştır sonuçlarındaki kaydet simgesiyle eklersin. Metin veya Markdown dosyası olarak dışa aktarabilirsin. Kitap silinse bile notların kalır; kitabın metni değiştiyse kayıtta "konum belirsiz" yazar.
 - **Görünüm:** Uygulama teması (açık, koyu, sepya, sistem), yazı büyüklüğü, cam efektini kapatma, hareketleri azaltma.
 - **Yönetim:**
   - *Kitap Ekle* — v1.0'da Kütüphane.html; v3.0'da PDF ve TXT.

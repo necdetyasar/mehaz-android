@@ -39,7 +39,7 @@ Arayüzde bu adlar kullanılır. Kısa, anlaşılır; uygun yerde dinî/ilmî te
 | Arama türü | **Lafız** | Kelimesi kelimesine arama. Altında: *Tam ifade* · *Tüm kelimeler* |
 | Arama türü | **Hibrit** | Lafız + anlam araması |
 | Arama türü | **Nakil** | Yalnız kanıt kapısından geçmiş özgün pasajlar; yorum yok |
-| Araştır | **Filtre** | İlim dalı (ana ve alt dal), müellif, eser, dil… Arama kutusundaki + ile açılır |
+| Araştır | **Kapsam** | İlim dalı (ana ve alt dal) seçimi; tik yoksa bütün kitaplar (K32). Arama kutusundaki + ile açılır. Müellif, eser, dil süzgeci henüz yok |
 | Defterim | **Notlar · Vurgular · Yer İmleri · Pasajlar** | Araştırmalar v2.0'da eklenir |
 | MİM modu | **Tahkik** | Tüm kütüphanede araştırma; kaynak ve sayfasıyla cevap |
 | MİM modu | **Mütalaa** | Tek kitap veya seçili kitaplarla sohbet |

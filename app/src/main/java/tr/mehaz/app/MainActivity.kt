@@ -14,12 +14,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import tr.mehaz.app.core.designsystem.MehazTheme
 import tr.mehaz.app.core.designsystem.resolve
+import tr.mehaz.app.kutuphane.Kitaplar
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val preferences = AppearancePreferences(applicationContext)
+        // Arama geçmişi (Görev 3.2) küçük bir ayar dosyasıdır; ekran kurulmadan bir kez okunur.
+        AramaGecmisi.yukle(applicationContext)
         val versionText = AppInfo.versionText(BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
 
         setContent {
@@ -53,5 +56,14 @@ class MainActivity : ComponentActivity() {
                 )
             }
         }
+    }
+
+    // Kitap listesi her dönüşte yenilenir: okuyucudan gelince son okunan sayfa ve yüzde güncel olur (Görev 2.3).
+    override fun onResume() {
+        super.onResume()
+        Kitaplar.yenile(this)
+        tr.mehaz.app.kutuphane.Defterim.yenile(this)
+        // Arama dizini eksikse arka planda tamamlanır; kesildiyse kaldığı yerden sürer (Görev 3.1).
+        tr.mehaz.app.kutuphane.AramaDizinleyici.baslat(this)
     }
 }

@@ -1,5 +1,7 @@
 package tr.mehaz.app
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -12,7 +14,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,55 +30,104 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import tr.mehaz.app.core.database.kitap.KitapKaydi
 import tr.mehaz.app.core.designsystem.MehazCover
 import tr.mehaz.app.core.designsystem.MehazIcons
-import tr.mehaz.app.core.designsystem.MehazSampleBadge
 import tr.mehaz.app.core.designsystem.MehazTokens
-import tr.mehaz.app.okuyucu.KitapPaketi
+import tr.mehaz.app.kutuphane.KitapListesi
+import java.text.NumberFormat
+import java.util.Locale
 
 /** Kütüphane sekmesinin durumu (sekme değişince korunur). */
 @Stable
 class KutuphaneState {
-    /** "Tümünü gör" ile açılan ilim dalı; null ise raflar. */
+    /** "Tümünü gör" ile açılan raf (ana dal kimliği veya [KutuphaneListesi.DALSIZ_ID]); null ise raflar. */
     var dal by mutableStateOf<String?>(null)
     var araAcik by mutableStateOf(false)
     var sorgu by mutableStateOf("")
     var sira by mutableStateOf(KutuphaneSirasi.EKLENME)
     var dallar by mutableStateOf(setOf<String>())
 
-    fun gorunenEserler(): List<OrnekEser> =
-        KutuphaneListesi.sirala(
-            KutuphaneListesi.dalaGore(KutuphaneListesi.ara(OrnekVeri.eserler, sorgu), dallar),
-            sira,
-        )
+    /** Bilgisi düzenlenen kitabın kimliği; null ise düzenleme kapalı. */
+    var duzenle by mutableStateOf<String?>(null)
+
+    fun gorunenKitaplar(hepsi: List<KitapKaydi>): List<KitapKaydi> =
+        KutuphaneListesi.sirala(KutuphaneListesi.dalaGore(KutuphaneListesi.ara(hepsi, sorgu), dallar), sira)
 }
+
+private val TR = Locale.forLanguageTag("tr")
+internal fun sayiYaz(n: Number): String = NumberFormat.getIntegerInstance(TR).format(n)
+
+/** "s. 213" veya birimli kitapta "yazı 213". */
+internal fun konumYazisi(k: KitapKaydi, no: Int): String = if (k.birim != null) "${k.birim} $no" else "s. $no"
+
+/** "5.285 sayfa" veya "1.551 yazı". */
+internal fun boyutYazisi(k: KitapKaydi): String = "${sayiYaz(k.sayfaSayisi)} ${k.birim ?: "sayfa"}"
 
 @Composable
 fun KutuphaneScreen(
     padding: PaddingValues,
     state: KutuphaneState,
+    liste: KitapListesi,
     onOpenFilter: () -> Unit,
     onOpenSort: () -> Unit,
-    onOpenEser: (String) -> Unit,
-    ornekKitaplar: List<KitapPaketi.KitapBilgisi> = emptyList(),
-    onOpenKitap: (String) -> Unit = {},
+    /** Uzun basış: kitap bilgileri paneli. */
+    onOpenKitap: (String) -> Unit,
+    /** Dokunuş: okuyucu (kaldığı yerden; hiç açılmadıysa kitap kapağıyla). */
+    onOku: (String) -> Unit,
+    onKitapEkle: () -> Unit,
 ) {
-    val eserler = state.gorunenEserler()
     ScreenColumn(padding) {
-        val dalId = state.dal
-        if (dalId != null) {
-            SubpageHeader(IlimDallari.byId(dalId).title, onBack = { state.dal = null })
-            MehazSampleBadge()
-            KapakIzgarasi(eserler.filter { it.branchId == dalId }, onOpenEser)
+        val hepsi = when (liste) {
+            KitapListesi.Yukleniyor -> {
+                ScreenTitle("Kütüphane")
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    CircularProgressIndicator(Modifier.width(24.dp).height(24.dp), strokeWidth = 2.dp)
+                    Spacer(Modifier.width(MehazTokens.Space.M.dp))
+                    Text("Kitaplar okunuyor…", style = MaterialTheme.typography.bodyLarge)
+                }
+                return@ScreenColumn
+            }
+            is KitapListesi.Hata -> {
+                ScreenTitle("Kütüphane")
+                Text(liste.mesaj, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.error)
+                return@ScreenColumn
+            }
+            is KitapListesi.Hazir -> liste.kitaplar
+        }
+        if (hepsi.isEmpty()) {
+            ScreenTitle("Kütüphane")
+            BosKutuphane(onKitapEkle)
+            return@ScreenColumn
+        }
+
+        val duzenlenen = state.duzenle?.let { id -> hepsi.firstOrNull { it.id == id } }
+        if (duzenlenen != null) {
+            // Kayıt gecikip bu arada başka kitabın düzenlemesi açıldıysa o kapanmaz.
+            KitapDuzenleme(duzenlenen, onBitti = { if (state.duzenle == duzenlenen.id) state.duzenle = null })
+            return@ScreenColumn
+        }
+
+        val kitaplar = state.gorunenKitaplar(hepsi)
+        val rafId = state.dal
+        if (rafId != null) {
+            val raf = KutuphaneListesi.raflar(kitaplar).firstOrNull { it.id == rafId }
+            val baslik = if (rafId == KutuphaneListesi.DALSIZ_ID) KutuphaneListesi.DALSIZ else IlimDallari.all.firstOrNull { it.id == rafId }?.title ?: ""
+            SubpageHeader(baslik, onBack = { state.dal = null })
+            if (rafId == KutuphaneListesi.DALSIZ_ID) DalsizAciklamasi()
+            if (raf == null) {
+                Text("Bu rafta kitap kalmadı.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else {
+                KapakIzgarasi(raf.kitaplar, onOku, onOpenKitap)
+            }
             return@ScreenColumn
         }
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             ScreenTitle("Kütüphane")
-            Spacer(Modifier.width(MehazTokens.Space.S.dp))
-            MehazSampleBadge()
             Spacer(Modifier.weight(1f))
             MehazIconButton(MehazIcons.search, "Kütüphanede ara") {
                 state.araAcik = !state.araAcik
@@ -113,11 +166,10 @@ fun KutuphaneScreen(
         }
 
         if (state.sorgu.isBlank() && state.dallar.isEmpty()) {
-            OkuyucuDenemesi(ornekKitaplar, onOpenKitap)
-            DevamKarti(onOpenEser)
+            KutuphaneListesi.devam(hepsi)?.let { DevamKarti(it, onOku) }
         }
 
-        val raflar = OrnekVeri.raflar(eserler)
+        val raflar = KutuphaneListesi.raflar(kitaplar)
         if (raflar.isEmpty()) {
             Text(
                 "Sonuç yok.",
@@ -125,10 +177,49 @@ fun KutuphaneScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        raflar.forEach { (dal, rafEserleri) ->
-            Raf(dal, rafEserleri, onSeeAll = { state.dal = dal.id }, onOpenEser = onOpenEser)
+        if (hepsi.any { it.dal == null }) {
+            Text(
+                "Kapağa dokununca kitap açılır; uzun basınca bilgileri ve \"Bilgileri düzenle\" (ilim dalı, cilt) açılır.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        raflar.forEach { raf ->
+            RafGorunumu(raf, onSeeAll = { state.dal = raf.id }, onOku = onOku, onOpenKitap = onOpenKitap)
+        }
+        Text(
+            "${sayiYaz(hepsi.size)} kitap · ${sayiYaz(hepsi.sumOf { it.sayfaSayisi })} sayfa",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun BosKutuphane(onKitapEkle: () -> Unit) {
+    CardColumn {
+        Column(
+            Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.M.dp),
+            verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp),
+        ) {
+            Text("Henüz kitap yok", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Kütüphane.html dosyanı Menü › Yönetim › Kitap Ekle bölümünden ekleyebilirsin. Dosya telefonda kalır, hiçbir yere gönderilmez.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Button(onClick = onKitapEkle, modifier = Modifier.fillMaxWidth()) { Text("Kitap ekle") }
         }
     }
+}
+
+@Composable
+private fun DalsizAciklamasi() {
+    Text(
+        "Bu kitapların ilim dalı henüz seçilmedi. Kapağa uzun basıp \"Bilgileri düzenle\" ile dalını seçebilirsin; kapak rengi dala göre değişir.",
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 /** 360dp'de üç eşit kapak; büyük yazıda iki. */
@@ -136,9 +227,21 @@ fun KutuphaneScreen(
 private fun kapakSutunu(): Int = if (LocalDensity.current.fontScale >= 1.3f) 2 else 3
 
 @Composable
-private fun DevamKarti(onOpenEser: (String) -> Unit) {
-    val d = OrnekVeri.devam
-    val eser = OrnekVeri.eser(d.eserId)
+fun KitapKapagi(k: KitapKaydi, modifier: Modifier = Modifier, showText: Boolean = true) {
+    MehazCover(
+        title = k.baslik,
+        author = k.muellif ?: "",
+        volume = k.cilt,
+        categoryColor = KutuphaneListesi.kapakRengi(k),
+        arabicTitle = KutuphaneListesi.arapcaMi(k.baslik),
+        showText = showText,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun DevamKarti(k: KitapKaydi, onOku: (String) -> Unit) {
+    val no = k.konum ?: return
     CardColumn {
         Text(
             "Kaldığın yerden devam et",
@@ -149,31 +252,28 @@ private fun DevamKarti(onOpenEser: (String) -> Unit) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .selectable(selected = false, role = Role.Button, onClick = { onOpenEser(eser.id) })
+                .clickable(role = Role.Button, onClick = { onOku(k.id) })
                 .padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            MehazCover(
-                title = eser.title,
-                author = eser.author,
-                volume = "Cilt ${d.volume}",
-                categoryColor = coverColor(eser.branchId),
-                showText = false,
-                modifier = Modifier.width(56.dp),
-            )
+            KitapKapagi(k, showText = false, modifier = Modifier.width(56.dp))
             Spacer(Modifier.width(MehazTokens.Space.M.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(eser.title, style = MaterialTheme.typography.titleMedium)
-                Text(eser.author, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("Cilt ${d.volume} · s. ${d.page}", style = MaterialTheme.typography.bodySmall)
-                Spacer(Modifier.height(MehazTokens.Space.XS.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    LinearProgressIndicator(
-                        progress = { d.percent / 100f },
-                        modifier = Modifier.weight(1f),
-                    )
-                    Spacer(Modifier.width(MehazTokens.Space.S.dp))
-                    Text("%${d.percent}", style = MaterialTheme.typography.bodySmall)
+                Text(k.baslik, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                k.muellif?.let {
+                    Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                Text(
+                    listOfNotNull(k.cilt, "${konumYazisi(k, no)} / ${sayiYaz(k.sonSayfa)}").joinToString(" · "),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                k.yuzde?.let { y ->
+                    Spacer(Modifier.height(MehazTokens.Space.XS.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        LinearProgressIndicator(progress = { y / 100f }, modifier = Modifier.weight(1f))
+                        Spacer(Modifier.width(MehazTokens.Space.S.dp))
+                        Text("%$y", style = MaterialTheme.typography.bodySmall)
+                    }
                 }
             }
         }
@@ -181,10 +281,10 @@ private fun DevamKarti(onOpenEser: (String) -> Unit) {
 }
 
 @Composable
-private fun Raf(dal: IlimDali, eserler: List<OrnekEser>, onSeeAll: () -> Unit, onOpenEser: (String) -> Unit) {
+private fun RafGorunumu(raf: Raf, onSeeAll: () -> Unit, onOku: (String) -> Unit, onOpenKitap: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SectionTitle(dal.title, Modifier.weight(1f))
+            SectionTitle(raf.baslik, Modifier.weight(1f))
             TextButton(onClick = onSeeAll) { Text("Tümünü gör") }
         }
         val columns = kapakSutunu()
@@ -192,71 +292,54 @@ private fun Raf(dal: IlimDali, eserler: List<OrnekEser>, onSeeAll: () -> Unit, o
             val gap = MehazTokens.Layout.CARD_GAP.dp
             val w = (maxWidth - gap * (columns - 1)) / columns
             LazyRow(horizontalArrangement = Arrangement.spacedBy(gap)) {
-                items(eserler, key = { it.id }) { eser -> KapakOgesi(eser, w, onOpenEser) }
+                items(raf.kitaplar, key = { it.id }) { k -> KapakOgesi(k, w, onOku, onOpenKitap) }
             }
         }
     }
 }
 
 @Composable
-private fun KapakIzgarasi(eserler: List<OrnekEser>, onOpenEser: (String) -> Unit) {
+private fun KapakIzgarasi(kitaplar: List<KitapKaydi>, onOku: (String) -> Unit, onOpenKitap: (String) -> Unit) {
     val columns = kapakSutunu()
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val gap = MehazTokens.Layout.CARD_GAP.dp
         val w = (maxWidth - gap * (columns - 1)) / columns
         Column(verticalArrangement = Arrangement.spacedBy(gap)) {
-            eserler.chunked(columns).forEach { satir ->
+            kitaplar.chunked(columns).forEach { satir ->
                 Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-                    satir.forEach { KapakOgesi(it, w, onOpenEser) }
+                    satir.forEach { KapakOgesi(it, w, onOku, onOpenKitap) }
                 }
             }
         }
     }
 }
 
+/** Kapak + altında ilerleme (okunduysa). Dokunuş kitabı açar, uzun basış bilgileri (REHBER "Kütüphane"). */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun KapakOgesi(eser: OrnekEser, width: Dp, onOpenEser: (String) -> Unit) {
-    MehazCover(
-        title = eser.title,
-        author = eser.author,
-        volume = if (eser.volumes > 1) "${eser.volumes} cilt" else null,
-        categoryColor = coverColor(eser.branchId),
-        arabicTitle = eser.arabicTitle,
+private fun KapakOgesi(k: KitapKaydi, width: Dp, onOku: (String) -> Unit, onOpenKitap: (String) -> Unit) {
+    Column(
         modifier = Modifier
             .width(width)
-            .selectable(selected = false, role = Role.Button, onClick = { onOpenEser(eser.id) }),
-    )
-}
-
-/**
- * Görev 2.1: okuyucuyu APK içindeki uydurma örnek kitaplarla denemek için.
- * Gerçek kitaplar Görev 2.2'de içe aktarılınca raflarda açılır.
- */
-@Composable
-private fun OkuyucuDenemesi(kitaplar: List<KitapPaketi.KitapBilgisi>, onOpen: (String) -> Unit) {
-    if (kitaplar.isEmpty()) return
-    CardColumn {
-        Row(
-            Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text("Okuyucu denemesi", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-            MehazSampleBadge()
+            .combinedClickable(
+                role = Role.Button,
+                onClickLabel = "Oku",
+                onLongClickLabel = "Kitap bilgileri",
+                onLongClick = { onOpenKitap(k.id) },
+                onClick = { onOku(k.id) },
+            ),
+        verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.XS.dp),
+    ) {
+        KitapKapagi(k, Modifier.fillMaxWidth())
+        val y = k.yuzde
+        if (y != null) {
+            LinearProgressIndicator(progress = { y / 100f }, modifier = Modifier.fillMaxWidth())
         }
-        kitaplar.forEach { k ->
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .selectable(selected = false, role = Role.Button, onClick = { onOpen(k.id) })
-                    .padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp),
-            ) {
-                Text(k.baslik, style = MaterialTheme.typography.bodyLarge)
-                Text(
-                    "${k.muellif} · ${k.sayfaSayisi} ${k.birim ?: "sayfa"}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
+        Text(
+            if (y != null) "%$y · ${boyutYazisi(k)}" else boyutYazisi(k),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+        )
     }
 }

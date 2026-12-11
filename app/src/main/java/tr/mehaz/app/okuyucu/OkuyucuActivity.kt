@@ -21,11 +21,19 @@ import androidx.webkit.JavaScriptReplyProxy
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import java.io.File
+import tr.mehaz.app.core.database.kitap.Kitaplik
+import tr.mehaz.app.kutuphane.KutuphaneDeposu
 import java.util.concurrent.Executors
 import kotlin.math.roundToInt
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 /**
- * Okuyucu kendi ekranında (Activity) çalışır: WebView doğrudan pencerededir, Compose içine gömülmez.
+ * Okuyucu kendi ekranında (Activity) çalışır. Görev 2.3'ten beri kitaplar `library.db`'den gelir:
+ * açılışta yalnız açılan kitabın bilgisi (içindekiler, sayfa numaraları) okunur, sayfalar tek tek istenir;
+ * son okunan sayfa veritabanına yazılır.
+ *
+ * Okuyucu kendi ekranında çalışır: WebView basit bir kabın (FrameLayout) içindedir, Compose içine gömülmez.
  * Böylece dokunma ve kaydırma doğrudan WebView'e gider (Görev 2.1 telefon denemesi: Compose içinde
  * dikey kaydırma ve aA çalışmadı). Ekran dönünce yeniden yüklenmez (manifest configChanges).
  *
@@ -35,13 +43,38 @@ import kotlin.math.roundToInt
  */
 class OkuyucuActivity : ComponentActivity() {
     private lateinit var webView: OkuyucuWebView
-    private lateinit var paket: KitapPaketi
+    private lateinit var kitaplik: Kitaplik
     private lateinit var depo: OkuyucuDurumDeposu
     private lateinit var kitapId: String
+    /** Defterim'den açılınca gidilecek sayfa; yoksa son okunan sayfa. */
+    private var acilacakSayfa: Int? = null
+
+    /** Araştır sonucundan açılınca boyanacak normalize arama terimleri (Görev 3.2); yoksa null. */
+    private var aramaTerimleri: List<String>? = null
+
+    /** Defterim'den açıldı (Görev 4.1): geri o sayfada Defterim'e döner; [vurguId] varsa vurguya kaydırılır. */
+    private var defterden = false
+    private var vurguId: String? = null
+
+    /** Okuyucuya giden kitap bilgisi (içindekiler, sayfa numaraları); açılışta bir kez okunur. */
+    @Volatile private var metaJson: String? = null
+    @Volatile private var sonKonum: Int? = null
+    @Volatile private var yazilanKonum: Int? = null
+
+    /** Veritabanındaki ayar ve işaretler (Görev 2.4); okunamadıysa null. */
+    @Volatile private var kayitliDurum: String? = null
+
+    /**
+     * Kayıtlı durum okunabildi mi? Okunamadıysa okuyucu varsayılanlarla açılır ve onun gönderdiği (boş)
+     * durum veritabanına YAZILMAZ; yoksa var olan yer imi ve notlar silinirdi.
+     */
+    @Volatile private var durumYuklendi = false
+    @Volatile private var yazilanDurum: String? = null
 
     private val ana = Handler(Looper.getMainLooper())
     private val arkaPlan = Executors.newSingleThreadExecutor()
 
+    private var hazirlik: java.util.concurrent.Future<Unit>? = null
     private var yanitci: JavaScriptReplyProxy? = null
     private var yanitsizGeri = 0
     private var ustBosluk = 0
@@ -52,35 +85,67 @@ class OkuyucuActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         val id = intent.getStringExtra(EK_KITAP)
-        val p = runCatching {
-            KitapPaketi.oku(assets.open(KitapPaketi.ORNEK_VARLIK).bufferedReader().use { it.readText() })
-        }.getOrNull()
-        if (id == null || p == null || p.kitap(id) == null ||
-            !WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
-        ) {
-            if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+        if (id == null || !WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+            if (id != null) {
                 android.widget.Toast.makeText(this, "Okuyucu açılamadı: Android System WebView çok eski.", android.widget.Toast.LENGTH_LONG).show()
             }
             finish()
             return
         }
         kitapId = id
-        paket = p
+        // Süreç kapanıp ekran yeniden kurulursa Defterim sayfası değil son okunan sayfa açılır.
+        // Sayfa numarası 0 veya eksi olabilir (KITAP_BICIMI 1'den başlamayı şart koşmaz); varlığı ayrıca bakılır.
+        acilacakSayfa = if (savedInstanceState == null && intent.hasExtra(EK_SAYFA)) intent.getIntExtra(EK_SAYFA, 0) else null
+        aramaTerimleri = if (acilacakSayfa != null) Kopru.aramaTerimleri(intent.getStringArrayListExtra(EK_ARAMA)) else null
+        defterden = acilacakSayfa != null && intent.getBooleanExtra(EK_DEFTER, false)
+        vurguId = if (defterden) intent.getStringExtra(EK_VURGU) else null
         depo = OkuyucuDurumDeposu(File(filesDir, "okuyucu"))
+        // Kitap bilgisi ve son konum, WebView yüklenirken arka planda okunur (Görev 2.3).
+        hazirlik = arkaPlan.submit<Unit> {
+            val k = KutuphaneDeposu.kitaplik(applicationContext)
+            kitaplik = k
+            // Konum, bekleyen yazmalarla aynı sırada okunur (ör. ekran yeniden kurulunca son sayfa kaybolmasın).
+            sonKonum = KutuphaneDeposu.bekleyenKonum(id)
+                ?: KutuphaneDeposu.yazici.submit<Int?> { KutuphaneDeposu.bekleyenKonum(id) ?: k.konum(id) }.get()
+            yazilanKonum = sonKonum
+            // Ayar ve işaretler de bekleyen yazmalarla aynı sırada okunur; eski durum.json bir kez taşınır.
+            val app = applicationContext
+            kayitliDurum = runCatching {
+                KutuphaneDeposu.yazici.submit<String> { KutuphaneDeposu.okuyucuDurumuOku(app, depo) }.get()
+            }.onFailure { Log.e(ETIKET, "Okuyucu ayar ve işaretleri okunamadı", it) }.getOrNull()
+            durumYuklendi = kayitliDurum != null
+            yazilanDurum = kayitliDurum
+            // Okuyucunun kitap kapağı da ilim dalının rengini taşır (TASARIM 7).
+            val dal = k.kitap(id)?.dal
+            metaJson = k.okuyucuMeta(id, tr.mehaz.app.KutuphaneListesi.okuyucuTonu(dal))
+        }
 
         webView = OkuyucuWebView(this)
         webView.guvenliKur(onCokme = { finish() })
         webView.setBackgroundColor(Color.TRANSPARENT)
-        setContentView(webView)
+        // Kenardan kenara ekranda klavye sayfanın üstüne açılır ve paneldeki not alanı ile Kaydet/Sil
+        // düğmelerini örter. Bu yüzden okuyucu bir kabın içindedir; klavye açıkken kabın altı klavye kadar
+        // boşaltılır, okuyucu klavyenin üstünde kalır (tarayıcıdaki gibi).
+        val kap = android.widget.FrameLayout(this)
+        kap.addView(webView, android.widget.FrameLayout.LayoutParams(-1, -1))
+        setContentView(kap)
 
-        // Üst/alt boşluk uygulamadan verilir (madde 10): sistem çubukları + çentik, klavye hariç. CSS pikseli = dp.
-        ViewCompat.setOnApplyWindowInsetsListener(webView) { v, insets ->
+        // Üst/alt boşluk uygulamadan verilir (madde 10): sistem çubukları + çentik. CSS pikseli = dp.
+        // Klavye açıkken alt boşluk 0'dır (gezinme çubuğu klavyenin altında kalır).
+        ViewCompat.setOnApplyWindowInsetsListener(kap) { v, insets ->
             val b = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            val klavye = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+            v.setPadding(0, 0, 0, klavye)
             val d = v.resources.displayMetrics.density
-            ustBosluk = (b.top / d).roundToInt()
-            altBosluk = (b.bottom / d).roundToInt()
-            yanitci?.postMessage(Kopru.bosluklar(ustBosluk, altBosluk))
-            insets
+            val ust = (b.top / d).roundToInt()
+            val alt = if (klavye > 0) 0 else (b.bottom / d).roundToInt()
+            if (ust != ustBosluk || alt != altBosluk) {
+                ustBosluk = ust
+                altBosluk = alt
+                yanitci?.postMessage(Kopru.bosluklar(ustBosluk, altBosluk))
+            }
+            // Boşluklar burada verildi; okuyucu ayrıca kenar boşluğu uygulamasın.
+            WindowInsetsCompat.CONSUMED
         }
 
         WebViewCompat.addWebMessageListener(webView, Kopru.NESNE_ADI, setOf(Kopru.KOKEN)) { _, mesaj, kaynak, anaCerceve, yanit ->
@@ -103,31 +168,62 @@ class OkuyucuActivity : ComponentActivity() {
 
     private fun isle(istek: KopruIstegi, yanit: JavaScriptReplyProxy) {
         when (istek) {
-            is KopruIstegi.Baslat -> yanit.postMessage(
-                Kopru.baslatYaniti(
-                    id = istek.id,
-                    metaJson = paket.metaJson,
-                    durumJson = depo.oku(),
-                    kitap = kitapId,
-                    sayfaNo = null,
-                    ustBosluk = ustBosluk,
-                    altBosluk = altBosluk,
-                    kitaptaAra = false, // Lafız araması Görev 3.2'de; o zamana dek düğme gizli
-                ),
-            )
+            // Kitap bilgisi arka planda okunur; hazır olunca cevap verilir (sıra korunur: tek iş parçacığı).
+            is KopruIstegi.Baslat -> arkaPlan.execute {
+                val meta = runCatching { hazirlik?.get() }.fold({ metaJson }, { e ->
+                    Log.e(ETIKET, "Kitap açılamadı", e)
+                    null
+                })
+                val durum = Kopru.okuyucuDurumu(kayitliDurum, kitapId, sonKonum)
+                if (!durumYuklendi) ana.post {
+                    android.widget.Toast.makeText(this, "Okuma ayarları, yer imleri ve notlar okunamadı; bu oturumda bunlardaki değişiklikler kaydedilmeyecek.", android.widget.Toast.LENGTH_LONG).show()
+                }
+                ana.post {
+                    if (isDestroyed) return@post
+                    if (meta == null) {
+                        android.widget.Toast.makeText(this, "Kitap açılamadı.", android.widget.Toast.LENGTH_LONG).show()
+                        finish()
+                        return@post
+                    }
+                    yanit.postMessage(
+                        Kopru.baslatYaniti(
+                            id = istek.id,
+                            metaJson = meta,
+                            durumJson = durum,
+                            kitap = kitapId,
+                            sayfaNo = acilacakSayfa,
+                            ustBosluk = ustBosluk,
+                            altBosluk = altBosluk,
+                            kitaptaAra = true,
+                            aramaTerimleri = aramaTerimleri,
+                            defterden = defterden,
+                            vurguId = vurguId,
+                        ),
+                    )
+                }
+            }
             is KopruIstegi.Sayfa -> arkaPlan.execute {
-                val sayfa = paket.sayfa(istek.kitap, istek.pi)
+                val sayfa = if (istek.kitap != kitapId || metaJson == null) {
+                    null
+                } else {
+                    runCatching { kitaplik.sayfa(istek.kitap, istek.pi) }
+                        .onFailure { Log.e(ETIKET, "Sayfa okunamadı", it) }
+                        .getOrNull()
+                }
                 ana.post {
                     if (!isDestroyed) {
                         yanit.postMessage(if (sayfa != null) Kopru.sayfaYaniti(istek.id, sayfa) else Kopru.hataYaniti(istek.id))
                     }
                 }
             }
-            // Küçük dosya; eşzamanlı yazılır ki okuyucu kapanırken kayıt yarıda kalmasın.
-            is KopruIstegi.Kaydet -> if (!depo.yaz(istek.durumJson)) Log.w(ETIKET, "Okuyucu durumu kaydedilemedi")
+            is KopruIstegi.Kaydet -> kaydet(istek.durumJson)
             KopruIstegi.Geri -> finish()
             KopruIstegi.GeriAlindi -> yanitsizGeri = 0
-            is KopruIstegi.KitaptaAra -> Unit // Görev 3.2
+            // Okuyucu bekleyen kaydı önce gönderdi; Araştır bu kitapla açılır (Görev 3.2).
+            is KopruIstegi.KitaptaAra -> if (istek.kitap == kitapId) {
+                kitaptaAra = kitapId
+                finish()
+            }
             is KopruIstegi.Kopyala -> getSystemService(ClipboardManager::class.java)
                 ?.setPrimaryClip(ClipData.newPlainText("Me'haz", istek.metin))
             KopruIstegi.SifirlamaOnayi -> sifirlamaSor()
@@ -145,6 +241,22 @@ class OkuyucuActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * Ayar, yer imi, vurgu ve not (Görev 2.4) ile son konum veritabanına, uygulama ömürlü iş parçacığında
+     * yazılır (okuyucu kapansa da yazılır; yazılamazsa yeniden denenir).
+     */
+    private fun kaydet(durumJson: String) {
+        val ayrik = Kopru.kaydiAyir(durumJson, kitapId)
+        if (durumYuklendi && ayrik.durumJson != yazilanDurum) {
+            yazilanDurum = ayrik.durumJson
+            KutuphaneDeposu.durumYaz(applicationContext, ayrik.durumJson)
+        }
+        val konum = ayrik.konum ?: return
+        if (konum == yazilanKonum || metaJson == null) return
+        yazilanKonum = konum
+        KutuphaneDeposu.konumYaz(applicationContext, kitapId, konum)
+    }
+
     private fun geri() {
         val y = yanitci
         if (y == null || yanitsizGeri >= 2) {
@@ -157,9 +269,30 @@ class OkuyucuActivity : ComponentActivity() {
 
     // Sıfırlama onayı uygulama penceresiyle (madde 6).
     private fun sifirlamaSor() {
+        if (!durumYuklendi) {
+            AlertDialog.Builder(this)
+                .setMessage("Kayıtlı yer imleri, notlar ve ayarlar okunamadığı için şimdi sıfırlanamaz. Okuyucuyu kapatıp yeniden açın.")
+                .setPositiveButton("Tamam", null)
+                .show()
+            return
+        }
         AlertDialog.Builder(this)
-            .setMessage("Yer imleri, vurgular, notlar ve ayarlar silinsin mi?")
-            .setPositiveButton("Sil") { _, _ -> yanitci?.postMessage(Kopru.SIFIRLA) }
+            .setMessage("Yer imleri, vurgular, notlar, okuma ayarları ve son okunan sayfalar silinsin mi? Silmeden önce bir kopya alınır.")
+            .setPositiveButton("Sil") { _, _ ->
+                // Silmeden önce kopya alınır; alınamazsa silinmez.
+                val app = applicationContext
+                KutuphaneDeposu.yazici.execute {
+                    val tamam = KutuphaneDeposu.sifirlamayaHazirla(app)
+                    ana.post {
+                        if (isDestroyed) return@post
+                        if (tamam) {
+                            yanitci?.postMessage(Kopru.SIFIRLA)
+                        } else {
+                            android.widget.Toast.makeText(this, "Önce kopya alınamadı; hiçbir şey silinmedi.", android.widget.Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }
+            }
             .setNegativeButton("Vazgeç", null)
             .show()
     }
@@ -188,9 +321,42 @@ class OkuyucuActivity : ComponentActivity() {
     companion object {
         private const val ETIKET = "Okuyucu"
         private const val EK_KITAP = "kitap"
+        private const val EK_SAYFA = "sayfa"
+        private const val EK_ARAMA = "arama"
+        private const val EK_DEFTER = "defter"
+        private const val EK_VURGU = "vurgu"
+        private var sonAcilis = -10_000L
 
-        fun ac(context: Context, kitapId: String) {
-            context.startActivity(Intent(context, OkuyucuActivity::class.java).putExtra(EK_KITAP, kitapId))
+        /** Okuyucudaki "Kitapta ara" isteği; ana ekran Araştır'ı bu kitapla açar ve sıfırlar. */
+        var kitaptaAra: String? by androidx.compose.runtime.mutableStateOf(null)
+
+        /**
+         * [sayfaNo] verilirse kitap o sayfada açılır (Defterim, Araştır); verilmezse son okunan sayfada.
+         * [aramaTerimleri] (normalize) verilirse eşleşmeler boyanır ve geri tuşu sonuçlara döner.
+         * [defterden]: Defterim'den açıldı; geri o sayfada Defterim'e döner, [vurguId] varsa vurguya kaydırılır.
+         */
+        fun ac(
+            context: Context,
+            kitapId: String,
+            sayfaNo: Int? = null,
+            aramaTerimleri: List<String>? = null,
+            defterden: Boolean = false,
+            vurguId: String? = null,
+        ) {
+            // Hızlı çift dokunuşta iki okuyucu açılmasın (eski kopya sonra eski durumu yazıp silineni geri getirirdi).
+            val simdi = android.os.SystemClock.elapsedRealtime()
+            if (simdi - sonAcilis < 1000) return
+            sonAcilis = simdi
+            val i = Intent(context, OkuyucuActivity::class.java).putExtra(EK_KITAP, kitapId)
+            if (sayfaNo != null) {
+                i.putExtra(EK_SAYFA, sayfaNo)
+                if (!aramaTerimleri.isNullOrEmpty()) i.putStringArrayListExtra(EK_ARAMA, ArrayList(aramaTerimleri))
+                if (defterden) {
+                    i.putExtra(EK_DEFTER, true)
+                    if (vurguId != null) i.putExtra(EK_VURGU, vurguId)
+                }
+            }
+            context.startActivity(i)
         }
     }
 }

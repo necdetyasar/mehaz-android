@@ -19,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,7 +41,7 @@ import tr.mehaz.app.core.designsystem.MehazTokens
 import tr.mehaz.app.core.designsystem.mehazGlassSource
 import tr.mehaz.app.core.designsystem.mehazTween
 import tr.mehaz.app.core.designsystem.rememberMehazGlassState
-import tr.mehaz.app.okuyucu.KitapPaketi
+import tr.mehaz.app.kutuphane.Kitaplar
 import tr.mehaz.app.okuyucu.OkuyucuActivity
 
 /**
@@ -61,14 +62,21 @@ fun MehazApp(
     val stateHolder = rememberSaveableStateHolder()
 
     val context = LocalContext.current
-    // Görev 2.1: APK içindeki uydurma örnek kitaplar (gerçek kitaplar Görev 2.2'de).
-    val ornekPaket = remember {
-        runCatching {
-            KitapPaketi.oku(context.assets.open(KitapPaketi.ORNEK_VARLIK).bufferedReader().use { it.readText() })
-        }.getOrNull()
-    }
+    // Kitap listesi (Görev 2.3) MainActivity.onResume'da yenilenir (okuyucudan dönünce son sayfa güncel).
+    val okuyucuyuAc: (String) -> Unit = { OkuyucuActivity.ac(context, it) }
 
-    val ara = remember { AraState() }
+    // Arama durumu süreç boyunca tutulur: okuyucudayken ekran döndürülüp ana ekran yeniden kurulsa da sonuçlar ve kaydırma yerinde kalır.
+    val ara = AraState.SUREC
+
+    // Okuyucudaki "Kitapta ara" (Görev 3.2): Araştır bu kitapla açılır.
+    val kitaptaAra = OkuyucuActivity.kitaptaAra
+    LaunchedEffect(kitaptaAra) {
+        if (kitaptaAra != null) {
+            ara.kitaptaAra(kitaptaAra)
+            current = MainDestination.ARASTIR.route
+            OkuyucuActivity.kitaptaAra = null
+        }
+    }
     val kutuphane = remember { KutuphaneState() }
     val menu = remember { MenuState() }
 
@@ -90,8 +98,9 @@ fun MehazApp(
     // Geri tuşu: panel > sekme içi alt sayfa > Araştır'a dönüş. Koşullar birbirini dışlar.
     val subpageBack: (() -> Unit)? = when {
         destination == MainDestination.MENU && menu.sayfa != null -> { { menu.sayfa = null } }
+        destination == MainDestination.KUTUPHANE && kutuphane.duzenle != null && Kitaplar.kitap(kutuphane.duzenle!!) != null -> { { kutuphane.duzenle = null } }
         destination == MainDestination.KUTUPHANE && kutuphane.dal != null -> { { kutuphane.dal = null } }
-        destination == MainDestination.ARASTIR && ara.gonderildi -> { { ara.gonderildi = false } }
+        destination == MainDestination.ARASTIR && ara.gonderildi -> { { ara.kapat() } }
         else -> null
     }
     BackHandler(enabled = panelOpen) { panelOpen = false }
@@ -142,16 +151,21 @@ fun MehazApp(
                                 padding = if (araSonucu) noDockPadding else contentPadding,
                                 state = ara,
                                 onOpenOptions = { openPanel(Panel.AraSecenekleri) },
-                                onOpenEser = { openPanel(Panel.Eser(it)) },
+                                // Sonuç okuyucuda o sayfada, eşleşmeler boyalı açılır; geri ile sonuçlara dönülür.
+                                onOpenBulgu = { kitap, sayfa, terimler -> OkuyucuActivity.ac(context, kitap, sayfa, terimler) },
                             )
                             MainDestination.KUTUPHANE -> KutuphaneScreen(
                                 padding = contentPadding,
                                 state = kutuphane,
                                 onOpenFilter = { openPanel(Panel.KutuphaneFiltre) },
                                 onOpenSort = { openPanel(Panel.KutuphaneSira) },
-                                onOpenEser = { openPanel(Panel.Eser(it)) },
-                                ornekKitaplar = ornekPaket?.kitaplar.orEmpty(),
-                                onOpenKitap = { OkuyucuActivity.ac(context, it) },
+                                liste = Kitaplar.liste,
+                                onOpenKitap = { openPanel(Panel.Kitap(it)) },
+                                onOku = okuyucuyuAc,
+                                onKitapEkle = {
+                                    menu.sayfa = MenuSayfa.YONETIM
+                                    current = MainDestination.MENU.route
+                                },
                             )
                             MainDestination.MENU -> MenuScreen(
                                 padding = contentPadding,
@@ -163,7 +177,22 @@ fun MehazApp(
                                 glassExplanation = GlassPolicy.explanation(blocker),
                                 versionText = versionText,
                                 onOpenLicense = { openPanel(Panel.Lisans(it)) },
-                                onOpenEser = { openPanel(Panel.Eser(it)) },
+                                onOpenDefterKaydi = { k ->
+                                    // Kitap kütüphaneden kalktıysa okuyucu açılamaz; kayıt yine Defterim'de durur.
+                                    if (k.kitapAdi == null) {
+                                        android.widget.Toast.makeText(context, "Bu kitap artık kütüphanede yok.", android.widget.Toast.LENGTH_LONG).show()
+                                    } else {
+                                        // Görev 4.1: tam yere: vurgu/nota kaydırılır, pasajda arama terimleri boyanır.
+                                        OkuyucuActivity.ac(
+                                            context,
+                                            k.kitapId,
+                                            k.sayfa,
+                                            aramaTerimleri = k.terimler.takeIf { k.tur == tr.mehaz.app.core.database.kitap.Defter.Tur.PASAJ },
+                                            defterden = true,
+                                            vurguId = k.id.takeIf { k.tur == tr.mehaz.app.core.database.kitap.Defter.Tur.VURGU },
+                                        )
+                                    }
+                                },
                             )
                         }
                     }
@@ -181,6 +210,8 @@ fun MehazApp(
                     MehazFloatingDock(
                         items = tabs.map { it.toDockItem() },
                         selectedKey = destination.route,
+                        // K33: alt çubukta yalnız simgeler (kullanıcı onayı 0.11.2).
+                        showLabels = false,
                         onSelect = {
                             // Menü'ye her girişte ana liste açılır (alt sayfada kalınmaz). Araştır ve Kütüphane yerini korur.
                             if (it.key == MainDestination.MENU.route) menu.sayfa = null
@@ -194,7 +225,7 @@ fun MehazApp(
                     onDismiss = { panelOpen = false },
                     title = panel.title,
                 ) {
-                    PanelIcerigi(panel, ara, kutuphane, onClose = { panelOpen = false })
+                    PanelIcerigi(panel, ara, kutuphane, onClose = { panelOpen = false }, onOku = okuyucuyuAc)
                 }
             }
         }

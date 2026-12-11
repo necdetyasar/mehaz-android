@@ -4,22 +4,19 @@ import java.io.File
 import java.io.IOException
 
 /**
- * Okuyucu durumu (ayarlar, son sayfa, yer imleri, vurgular, notlar).
- * Görev 2.1'de uygulamanın özel klasöründe tek JSON dosyasıdır; Görev 2.2'de veritabanına
- * geçiş (migration) ile taşınır, kaybolmaz.
+ * Eski sürümlerin (Görev 2.1–2.3) okuyucu dosyası `files/okuyucu/durum.json`: ayarlar, yer imleri,
+ * vurgular, notlar. Görev 2.4'ten beri bunlar `library.db`'dedir; bu sınıf yalnız eski dosyayı bir kez
+ * okuyup taşımaya yarar. Dosya silinmez: taşınınca `durum.json.tasindi-<zaman>` adıyla yedek kalır.
  *
- * - Yazma atomiktir: önce geçici dosya, sonra yeniden adlandırma; yarım dosya kalmaz.
- * - Okunamayan veya doğrulamadan geçemeyen dosya silinmez: üzerine yazılmadan önce
- *   `durum.json.bozuk-<zaman>` olarak saklanır (CLAUDE.md: kullanıcı verisini kaybetme).
+ * Okunamayan veya doğrulamadan geçemeyen dosya silinmez: `durum.json.bozuk-<zaman>` olarak saklanır
+ * (CLAUDE.md: kullanıcı verisini kaybetme).
  */
 class OkuyucuDurumDeposu(klasor: File, private val saat: () -> Long = System::currentTimeMillis) {
     private val klasor = klasor.apply { mkdirs() }
     private val dosya = File(this.klasor, "durum.json")
     private val gecici = File(this.klasor, "durum.json.yeni")
 
-    /** Bozuk dosya yedeklenemediyse üzerine yazılmaz. */
-    private var yazmaKapali = false
-
+    /** Taşınmamış eski dosya varsa doğrulanmış içeriği; yoksa veya bozuksa null. */
     @Synchronized
     fun oku(): String? {
         // Yarıda kalmış bir yazmanın geçici dosyası asıl dosyaya dokunmaz; atılır.
@@ -28,33 +25,26 @@ class OkuyucuDurumDeposu(klasor: File, private val saat: () -> Long = System::cu
         val gecerli = try {
             Kopru.kayitliDurum(dosya.readText(Charsets.UTF_8))
         } catch (e: IOException) {
-            null
+            // Geçici okuma hatası: dosya bozuk sayılmaz, yerinde kalır; sonraki açılışta yeniden denenir.
+            return null
         }
-        if (gecerli == null) yedekle()
+        if (gecerli == null) kenaraKoy("bozuk")
         return gecerli
     }
 
-    /** [json] önceden [Kopru.durum] ile doğrulanmış olmalıdır. Başarısızsa false. */
+    /** İçerik veritabanına taşındı: dosya yedek adıyla kenara konur, bir daha taşınmaz. */
     @Synchronized
-    fun yaz(json: String): Boolean = if (yazmaKapali) false else try {
-        gecici.writeText(json, Charsets.UTF_8)
-        if (!gecici.renameTo(dosya)) throw IOException("yeniden adlandırılamadı")
-        true
-    } catch (e: IOException) {
-        gecici.delete()
-        false
-    }
+    fun tasindi() = kenaraKoy("tasindi")
 
-    private fun yedekle() {
-        val yedek = File(klasor, "durum.json.bozuk-${saat()}")
+    private fun kenaraKoy(ek: String) {
+        val yedek = File(klasor, "durum.json.$ek-${saat()}")
         if (!dosya.renameTo(yedek)) {
-            // Yeniden adlandırılamazsa kopyala; asıl dosya yine de yerinde kalır.
+            // Yeniden adlandırılamazsa kopyala; kopyalanamazsa dosyaya dokunulmaz.
             try {
                 dosya.copyTo(yedek, overwrite = true)
                 dosya.delete()
             } catch (e: IOException) {
-                // Kopyalanamadıysa dosyaya dokunulmaz ve üzerine yazılmaz.
-                yazmaKapali = true
+                Unit
             }
         }
     }

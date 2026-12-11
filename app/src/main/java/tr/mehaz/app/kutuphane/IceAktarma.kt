@@ -103,6 +103,10 @@ object IceAktarma {
                 gecici.delete()
                 val o = runCatching { KutuphaneDeposu.vt(app).kutuphaneOzeti() }.getOrNull()
                 ana.post { ozet = o }
+                // Yeni kitaplar raflarda görünsün (Görev 2.3).
+                Kitaplar.yenile(app)
+                // Yeni kitaplar arama dizinine eklenir (Görev 3.1).
+                AramaDizinleyici.baslat(app)
             }
         }
     }

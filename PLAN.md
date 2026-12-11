@@ -123,6 +123,14 @@ Telefonda: yedekten kitap, not ve konum geri gelir.
 ### 4.3 Sistem kaydı, depolama, temizlik · Tek seferde · Standart
 Oku: `docs/04_MIMARI/VERI.md` (Temizlik), `docs/01_URUN/EKRANLAR.md` (Sistem)
 
+### 4.4 Süzgeçler: Araştır ve Defterim · Tek seferde · Standart
+Oku: `docs/05_ARAMA_MIM/ARAMA.md` (4), `docs/01_URUN/EKRANLAR.md` (Araştır, Defterim)
+- Araştır: + panelinde Kapsam'ın altında süzgeç: müellif, eser, dil (ilim dalı Kapsam'da, K32). Seçim hapında özet; süzgeç yüzünden sonuç yoksa sebep ve "Süzgeci kaldır".
+- Defterim: filtre (eser, tarih aralığı, vurgu rengi); arama ve sıralamayla birlikte çalışır; "Bu bölüm" dışa aktarması süzülmüş kayıtları alır.
+- Kullanıcı isteğiyle eklendi (11.12.2026): belgede vardı, hiçbir kartta yoktu.
+
+Telefonda: müellif seçince yalnız onun kitaplarından sonuç; dil "Arapça" seçince yalnız Arapça kitaplar; Defterim'de bir eser ve yeşil renk süzülünce sayılar doğru.
+
 **v1.0: uygulama günlük kullanıma hazır.**
 
 ## Aşama 5 — Hıfz çekirdeği (modelsiz)

@@ -22,6 +22,8 @@ object MehazIcons {
     @DrawableRes val info = R.drawable.ic_mehaz_info
     @DrawableRes val plus = R.drawable.ic_mehaz_plus
     @DrawableRes val arrowUp = R.drawable.ic_mehaz_arrow_up
+    @DrawableRes val bookmark = R.drawable.ic_mehaz_bookmark
+    @DrawableRes val bookmarkFilled = R.drawable.ic_mehaz_bookmark_filled
     @DrawableRes val markLight = R.drawable.mehaz_mark
     @DrawableRes val markDark = R.drawable.mehaz_mark_dark
 }

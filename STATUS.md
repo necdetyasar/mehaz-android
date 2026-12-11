@@ -2,9 +2,9 @@
 
 - Tarih: 10 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
-- Kod: Görev 2.1 — `:app` + `:core:designsystem`; tema, sekmeler (Araştır · Kütüphane · Menü), cam, kapak şablonu, Araştır/Kütüphane/Menü ekranları (örnek veri), okuyucu (WebView, örnek kitaplar)
-- Sıradaki: **Görev 2.3 — Okuyucuyu gerçek kitaplara bağlama ve kapaklar** (Görev 2.2 telefonda onaylandı, 0.7.1)
-- Son onaylanan görev: 2.2 (11.12.2026, telefonda, 0.7.1)
+- Kod: Görev 4.1 — Defterim tamam: Araştır'dan pasaj kaydetme, kayda dokununca tam yere (vurguya kayar, geri Defterim'e), "konum belirsiz" uyarısı, dışa aktarma (Metin/Markdown). Önceki: Görev 3.2 — Araştır'da gerçek Lafız araması (Tam ifade / Tüm kelimeler, kapsam, ilim dalı, eser başına 3 pasaj, Devamı, geçmiş); sonuçtan okuyucu boyalı açılır; okuyucuda "Kitapta ara". Önceki: arama dizini (3.1), okuyucu `library.db`'den, raflar ve Defterim gerçek veriyle. Araştır'da artık örnek veri yok.
+- Sıradaki: **Görev 4.2 — Yedek ve geri yükleme**; ardından 4.3 ve yeni eklenen 4.4 (süzgeçler). 0.11.3 düzeltmeleri de 0.12.0 ile birlikte denenir.
+- Son onaylanan görev: 4.1 (11.12.2026, telefonda 0.12.0; 0.11.3 düzeltmeleri de denendi)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
 ## Kullanıcıdan beklenenler (ilgili görev gelince)
@@ -159,3 +159,124 @@
 - **Telefonda onaylandı (0.7.1, 11.12.2026):** gerçek Kütüphane.html içe aktarıldı: **9 kitap, 10.647 sayfa eklendi** (kabul şartı). Kitap başına: Fetvalar 558, Şafiî İlmihali 387, Minhâcü't-Tâlibîn 374, el-Mecmû' Şerhu'l-Mühezzeb 5.285, Muğni'l-Muhtâc 2.433, Halis ECE Arşivi 1.551, Seminer Mevzuları ve Sualleri 7, İtikadi ve Ameli Mühim Meseleler 30, Tasavvufî Meselelere Fıkhî Bakış 22. Güvenlik temizliği 3 izinsiz HTML öğesi attı (hangi kitapta olduğu raporlanmıyor; 2.3'te o sayfalar okuyucuda görülünce kontrol edilebilir). Aynı dosya ikinci kez: "Bu dosya zaten eklenmiş; kopya oluşturulmadı", sayılar değişmedi. Meta denetimi gerçek dosyada sorunsuz geçti.
 - 2.3 için kullanıcıyla konuşulan: Kütüphane.html'de ilim dalı bilgisi yok; kitaplar şimdilik dalsız. 2.3'te kitap–dal bağı geçişle (yedekli) eklenecek, dal kullanıcı tarafından seçilecek, dalsızlar "dalı belirlenmemiş" görünecek; kullanıcı isterse 9 kitap için dal önerisi listesi hazırlanıp onaya sunulacak (model değil, kullanıcı onayı).
 
+
+### 11.12.2026 · Görev 2.3 · Okuyucuyu gerçek kitaplara bağlama ve kapaklar (Zor)
+- Veritabanı: `library.db` geçiş 2 (`semalar/v2-kitap-bilgisi.sql`, kodla birebir, testli): `book.category` (birincil ilim dalı, `cat-NN` veya `cat-NN-MM`; boş = dalı belirlenmemiş) ve `book.volume` (cilt, kısa metin). Yükseltmeden önce tam yedek `files/yedek/` altına alınır (v1 verisinin korunması testli). Not: yedek kütüphane boyutundadır ve silinmez ("Depolama ve Yedek" görevine).
+- `Kitaplik` (core:database): raf listesi (sayfa sayısı, ilk/son sayfa, son konum, yüzde), okuyucu bilgisi (Kütüphane.html meta biçimi: nums, toc, ns, unit, `at` sayfa numarasıyla), sayfa (sıra ile, bloklar değiştirilmeden), son konum okuma/yazma (kitapta olmayan sayfa yazılmaz), bilgi düzenleme (ad, müellif, dal, cilt; doğrulamalı; metne dokunmaz).
+- Okuyucu: APK içindeki örnek kitaplar kaldırıldı (dosya test verisine taşındı: `core/database/src/test/ornek-kutuphane.html`). Açılışta yalnız açılan kitabın bilgisi okunur, sayfalar tek tek veritabanından gelir. İkinci veritabanı bağlantısı (WAL): içe aktarma sürerken de okuma bekletilmez (testli). `reader.js` değişmedi.
+- Son konum veritabanında (`position`). Ayar, yer imi ve vurgu şimdilik `durum.json`'da kalır; veritabanına taşınmaları Görev 2.4'ün işi (kart "Kişisel işaretler ve ayarlar"). Eski `durum.json`'daki konumlar yalnız örnek kitaplara aitti, okuyucuya gönderilmez. Konum yazılamazsa (ör. içe aktarma veritabanını kilitlerken) bellekte bekler, 3 sn sonra yeniden denenir; her kitap için yalnız son sayfa tutulur.
+- Okuyucunun kendi kapak sayfası (K28) da ilim dalı seçiliyse dalın renk tonunu alır (veri değişikliği; okuyucu kodu aynı).
+- Kütüphane: raflar 12 ana dal sırasıyla + en sonda "Dalı belirlenmemiş"; "Kaldığın yerden devam et" (en son okunan kitap, sayfa, yüzde); kapak altında yüzde ve sayfa sayısı; ara/filtre/sırala gerçek kitaplarla; kitap yoksa "Kitap ekle" yönlendirmesi. Kapağa dokunmak okuyucuyu açar, uzun basmak bilgi panelini (Oku, Bilgileri düzenle). Liste uygulamaya her dönüşte ve içe aktarma bitince yenilenir.
+- Bilgileri düzenle: eser adı, müellif, cilt, ilim dalı (ana dal + isteğe bağlı alt dal, renk örnekli); canlı kapak önizlemesi. Kapak Compose ile çizildiği için resim önbelleği yok; bilgi değişince her yerde kendiliğinden yeniden çizilir.
+- Sürüm 0.8.0 (16).
+- Testler (bu ortamda, kotlinc + gcc): core:database 74/74 (yeni: Kitaplik 8, geçiş 2 ve kısıtlar 2); uygulamanın saf Kotlin testleri 25/25 (KutuphaneListesi, Kopru durum birleştirme/ayırma, okuyucu kapak tonu). Compose ekranları burada derlenemez → CI.
+- Denetçi: engelleyici bulgu yok. Düzeltilenler: içe aktarma sırasında konum yazımının düşmesi (bekleyen kayıt + yeniden deneme), okuyucu kapak renginin dala uyması, Kitap Ekle'deki yanlış "dokunup" metni, yer kalmadığında doğru ileti, konum okumasının yazmalarla aynı sırada olması, devam kartı erişilebilirliği, gecikmiş kaydın başka düzenlemeyi kapatması, `at` için üst sınır.
+- İlk CI (48731170719) derleme ve testleri geçti, lint bir karakterde (Arapça harf aralığında BOM) durdu; düzeltildi.
+- Test: Actions 48732143056 (commit 94ae8ba) başarılı: derleme, birim testler (app, core:database, core:designsystem), lint, INTERNET ve imza kontrolleri. Telefonda henüz denenmedi.
+- Açık: (1) Ana sistem teması değişince (uiMode) okuyucu ekranı yeniden kurulur; konum kaybolmaz ama çok kısa bir an kapak/sayfa yeniden yüklenir. (2) Araştır sonucundan okuyucuya açma Görev 3.2'de. (3) Güvenlik temizliğinin attığı 3 öğenin hangi kitapta olduğu hâlâ raporlanmıyor.
+- **Telefonda onaylandı (0.8.0, 11.12.2026):** kullanıcı kontrol listesinin tamamı için "hepsi çalışıyor" dedi (raflar, 5.285 sayfalık kitap, kapatıp açınca aynı sayfa, ilim dalı → kapak rengi, bilgi düzenleme, uçak modu). Görev 2.3 tamam.
+
+### 11.12.2026 · Görev 2.4 · Kişisel işaretler ve ayarlar (Parçalı, Zor)
+- a–b–c aynı mekanizmayı paylaştığı için birlikte yapıldı; her biri ayrı testli. Şema değişikliği yok (`pref`, `bookmark`, `highlight` v1'de vardı). `reader.js` değişmedi.
+- a) Okuma ayarları `pref` tablosunda (`okuyucu.<ad>`). Her ayar OKUYUCU.md tablosuna göre doğrulanır (tema 5 değer, yazı boyutları, satır aralığı 0.05 adım, kalınlık 25 adım, kenar, hizalama, 4 anahtar); geçersiz değer saklanmaz, okuyucu varsayılanı kullanır. "Varsayılanlara döndür" yalnız ayarları değiştirir (testli).
+- b) Yer imleri `bookmark`, vurgu ve notlar `highlight` tablosunda (metin sürümü ile). Okuyucu her kayıtta durumun tamamını gönderir; veritabanı buna eşitlenir, yalnız değişen satır yazılır. Kitap silinse de işaretler kalır.
+- Eski `files/okuyucu/durum.json` (0.6–0.8'de oluşturulan yer imi, vurgu, not ve ayarlar) ilk açılışta bir kez veritabanına taşınır; dosya silinmez, `durum.json.tasindi-<zaman>` adıyla kalır. Taşıma bir kez yapılır (veritabanında işaretli); var olanın üzerine yazmaz. Taşınamazsa okuyucu o oturumda ayar/işaret yazmaz (eksik veriyle açılıp varsayılanları kaydetmesin), sonraki açılışta yeniden dener.
+- Yazma, son sayfa gibi: uygulama ömürlü iş parçacığında; yazılamazsa (ör. kitap eklenirken) bekler ve yeniden denenir; ardışık kayıtlarda yalnız sonuncusu yazılır.
+- c) Kopyalama (uygulama panosu, kaynaklı), ekran açık kalsın (FLAG_KEEP_SCREEN_ON), geri tuşu (K28) önceki görevlerden çalışıyor. Sıfırlama: onaydan sonra önce yer imi, vurgu, not, ayar ve son okunan sayfaların kopyası `files/yedek/okuyucu-sifirlama-<zaman>.json` dosyasına yazılır, kopya alınamazsa hiçbir şey silinmez. Sonra hepsi silinir; referans okuyucudaki gibi son okunan sayfalar da silinir (kitaplar kapakla açılır).
+- Denetçi bulguları düzeltildi: doğrulamadan geçemeyen gelen öğe artık var olan vurgu/notu silmiyor (en önemlisi; çok uzun not kesiliyor, kaybolmuyor); taşıma hatasında yazma kapalı; taşıma bir kez ve ayarlar anahtar anahtar; geçici okuma hatasında eski dosya "bozuk" sayılmıyor; durum okunamadıysa sıfırlama reddediliyor; güncellemede metin sürümü ve oluşturma zamanı korunuyor.
+- Testler (bu ortamda): core:database 87/87 (OkuyucuVerisi 13), uygulamanın saf Kotlin testleri 29/29. OkuyucuActivity ve KutuphaneDeposu'nun iş parçacığı mantığının birim testi yok (Android'e bağlı); telefonda denenmeli.
+- Sürüm 0.9.0 (17). CI: 48736729793 (cfd6f0a) ve 48737578889 (düzeltmelerle) başarılı: derleme, birim testler, lint, INTERNET ve imza kontrolleri. Telefonda henüz denenmedi.
+- Açık: Defterim ekranı hâlâ örnek veriyle; gerçek yer imi/vurgu/notları göstermesi kendi görevinde.
+
+### 11.12.2026 · Görev 2.4 düzeltmesi (0.9.1) · Telefondaki geri bildirim
+- Geri bildirim (0.9.0): eski işaretler ve aA ayarları çalışıyor. Okuyucuda vurgu ve yer imi Defterim'e düşmüyor; vurgu panelinde Kaydet ve Sil çalışmıyor; Defterim'deki notları istenince silebilmek gerekiyor.
+- İnceleme: okuyucu bilgisayardaki tarayıcıda (Playwright, telefon ekranı) uydurma kitapla denendi: vurgu ekleme, renk değiştirme, not yazıp Kaydet, Sil ve yer imi doğru kaydı gönderiyor. Gönderilen kayıt veritabanına yazılıp Defterim'den okunuyor (DefterTest). İki sebep bulundu:
+  1. Defterim örnek veriyle çalışıyordu, gerçek kayıtları hiç göstermiyordu.
+  2. Kenardan kenara ekranda (Android 15+) klavye okuyucunun üstüne açılıyor ve not alanıyla Kaydet/Sil düğmelerini örtüyordu. Klavyeyi kapatmak için geri tuşuna basınca panel kaydetmeden kapanıyordu. Telefonda bu ikinci sebep doğrulanmadı (cihaz kaydı yok); en olası açıklama budur.
+- Düzeltme: okuyucu bir kabın içinde; klavye açılınca kabın altı klavye kadar boşaltılıyor ve panel klavyenin üstünde kalıyor (manifestte `adjustResize`). Tarayıcıda ekran klavye kadar küçültülünce Kaydet görünür ve çalışır durumda.
+- Defterim gerçek veriyle (kullanıcı isteği; PLAN Görev 4.1'in bir kısmı öne alındı):
+  - Notlar, Vurgular ve Yer İmleri `library.db`'den; Pasajlar henüz kaydedilemediği için boş ve açıklamalı.
+  - Arama ve sıralama (Esere göre / En yeni) korunuyor. Menüdeki sayılar gerçek; "Örnek" etiketi kalktı.
+  - Kayda dokununca kitap o sayfada açılıyor.
+  - Her kartta "Sil" var (Notlar'da "Notu sil": vurgu kalır). Her bölümde "Tümünü sil" var; silmeden önce onay isteniyor ve `files/yedek/defterim-silme-<zaman>.json` kopyası alınıyor. Kopya alınamazsa hiçbir şey silinmiyor.
+  - Silmeden önce okuyucunun bekleyen kaydı yazılıyor; silinen kayıt geri gelmiyor.
+- Denetçi bulguları düzeltildi: okuyucu iki kez açılamıyor (singleTop + 1 sn çift dokunuş engeli; eski kopya silineni geri getirebilirdi); bekleyen kayıt yazılamasa da Defterim okunuyor; silme hata metni düzeltildi; arama doluyken "Tümünü sil" gizli; süreç yeniden kurulunca okuyucu Defterim sayfasında değil son sayfada açılıyor.
+- Kalan (Görev 4.1): kayda dokununca vurgunun kendisine kaydırma ve işaretleme (şimdilik yalnız o sayfa açılıyor; geri tuşu önce kitap kapağına gider), filtreler, dışa aktarma, "konum belirsiz" uyarısı, yedek dosyalarının temizliği (4.3).
+- Testler (bu ortamda): core:database 91/91 (yeni DefterTest 4), DefterListesiTest 4/4. Sürüm 0.9.1 (18). CI: 48741158100 (27f4d96) ve 48741824407 (18ed3e7, denetçi düzeltmeleriyle) başarılı; release APK artifact 16499821281. Telefonda henüz denenmedi.
+
+
+### 11.12.2026 · Görev 2.5 · Birebirlik turu
+- Yöntem: referans okuyucu (`referans/okuyucu/demo.html`) ile Me'haz okuyucusu aynı uydurma kitaplarla (demo'nun kendi verisi) tarayıcıda, telefon boyutunda (393×851) açıldı. 1) Kod farkı satır satır çıkarıldı, 2) `ekran/` klasöründeki 10 görüntünün aynısı iki okuyucuda çekilip piksel piksel karşılaştırıldı, 3) OKUYUCU.md "Davranışlar" maddeleri otomatik denendi. Betikler: `araclar/birebir/calistir.sh` (yeniden çalıştırılabilir). Uygulama kodu değişmedi; APK 0.9.1 ile aynı.
+- Sonuç: izinli uyarlamalar (ANDROID_UYARLAMA M1–M13, K28–K30) dışında fark bulunmadı. Davranış denemeleri 32/32 geçti.
+
+| Konu | Referans | Me'haz | Durum |
+|---|---|---|---|
+| Sayfa görünümü (Türkçe, Arapça, zengin, Kâğıt/Sepya/Gece/Siyah) | ekran/01, 06, 07, 08 | Aynı yazı tipiyle çizilince piksel piksel aynı (%0,00 fark) | Aynı |
+| Yazı tipi | Alt küme woff (ḥ ṣ ʿ yok) | Aynı ailelerin tam resmî dosyaları (OFL) | İzinli ("Yazı tipleri"); harf genişliği çok az farklı, bazı satırlar bir kelime önce/sonra kırılıyor |
+| Okuma ayarları paneli | ekran/02–03 | Aynı içerik; üstte tutamaç, ✕ solda, başlık ortada; sonda "Okuma ayarlarını varsayılanlara döndür" | İzinli (K29, K30) |
+| İçindekiler paneli | ekran/04 | Aynı; tutamaç ve ✕ solda | İzinli (K29) |
+| Seçim çubuğu | ekran/05 | Aynı (sarı, yeşil, pembe, not, kopyala); dokunmatik düzeltmesi | İzinli (M7) |
+| Kitap kapağı, geri tuşu | Yok (tarayıcı geçmişi) | Kapak; geri: panel → önceki sayfa / kapak → kapakta ikinci basış çıkar | İzinli (K28, M4) |
+| Kütüphane, arama, işaretler sekmeleri | Okuyucu içinde | Compose ekranlarında (Kütüphane, Araştır, Defterim) | İzinli (M1) |
+| Veri | Sayfa içine gömülü, localStorage | Sayfa sayfa köprüden, veritabanında | İzinli (M2, M3, M12) |
+| Kopyalama, sıfırlama onayı, ekran açık, sistem çubuğu rengi | Tarayıcı | Uygulama | İzinli (M5, M6, M13) |
+| Kitapta ara (üstteki büyüteç) | Var | Gizli | Görev 3.2'de gelir (bilinen eksik) |
+| Ek: hata bildirimi, "Sayfa açılamadı" uyarısı, komşu sayfa önbelleği 12 | Yok | Var | Telefonda tanı ve güvenlik için; görünüm/davranış değişmez |
+
+- Denenen davranışlar (hepsi ✔): kapak ve "Baştan oku"; kapakta çift geri ile çıkış; son sayfada açılma ve kaydedilme; dokununca çubukları gizle/göster; kaydırarak sayfa çevirme (kısa kaydırma çevirmez); önceki/sonraki; yer imi ekle/kaldır bildirimi; seçim çubuğu; kaynaklı kopya "— Kitap adı, s. N"; not = sarı vurgu + not paneli; vurgu paneli (alıntı, renk, not, Sil, Kaydet); panelin dışa dokunma, ✕ ve geri ile kapanması; sayfa değişince seçim çubuğunun kapanması; içindekilerde bulunulan başlık; içindekilerden atlayınca geri ile kapağa dönüş; gece temasının sistem çubuklarına bildirilmesi; varsayılanlara döndür; sıfırlamanın uygulama onayına gitmesi; dipnot paneli; "İlgili yazılar" bağlantısı; Arapça kitapta sağdan sola alt çubuk.
+- Tarayıcıda denenemeyenler (telefonda bakılmalı): cam bulanıklığı, gerçek parmakla seçim tutamakları, 5.285 sayfalık kitapta kaydırıcı ve içindekiler hızı, döndürme.
+
+### 11.12.2026 · Görev 3.1 · Normalizasyon ve dizin (Zor)
+- Normalizasyon: `core/database/.../arama/AramaNormu.kt`, `normalize_reference.py`'nin adım adım karşılığı (NFKC, kesme işaretleri, I/İ/ı, hareke ve tatvil, elif/yâ/tâ marbûta/kâf katlama, Arap rakamları, harf-rakam dışı → boşluk). `normalization-tests.json`'daki 20 örneğin hepsi aynı sonuç. Ayrıca 3.000 rastgele metinde (Türkçe, Arapça, sunum biçimleri, hareke, Yunanca, işaretler) Python ile birebir aynı çıktı (vakalar `core/database/src/test/arama/`, üretici `araclar/arama/normalizasyon_vakalari.py`; elde 20.000 vakada da 0 fark). Yunanca Σ'nın kelime sonu kuralında Java ile Python farklıydı; Python gibi elle yazıldı.
+- Sayfa metni: `SayfaMetni.kt` (referans `buildIdx`/`h2t`): p, q, h, H aranır; M, F, R, r, x ve aramaya girmeyen sayfalar (ns) girmez; H'de etiket ve dipnot numarası atılır.
+- Dizin: `AramaDizini.kt`, `page_fts` (FTS5 trigram, rowid = page.id) normalize metinle. Kitap kitap, 200 sayfalık partiler; her parti dizini ve ilerlemeyi tek işlemde yazar → kesilirse kaldığı yerden sürer, tekrar çalışması bir şey değiştirmez. Metin sürümü veya normalizasyon sürümü değişirse o kitap baştan dizinlenir; olmayan sayfaların dizini silinir; FTS5 bütünlük denetimi başarısızsa dizin güvenle yeniden kurulur (kaynak metne dokunulmaz). "Hazır" yalnız bütün kitaplar bitince.
+- Şema v3 (`semalar/v3-arama-dizini.sql`): yalnız yeni `search_index` tablosu (ilerleme kaydı). Geçişten önce yedek alınır; v2→v3 geçişinde veri korunuyor (test).
+- Uygulama: dizinleme her açılışta ve kitap eklenince arka planda (düşük öncelik) çalışır. Menü → Yönetim → Depolama ve Yedek → "Arama dizini" satırı gerçek ilerlemeyi gösterir (hazır/toplam sayfa). Arama ekranı henüz bağlı değil (Görev 3.2).
+- Hız (bilgisayarda, 9 kitap / 10.647 uydurma sayfa, sayfa başı ~2.500 harf): dizinleme 6,3 sn; hazırken tekrar çalışma 34 ms (bütünlük denetimiyle 0,9 sn, oturumda bir kez); bir arama 12 ms; veritabanı 119 MB (dizin dahil). Telefonda daha yavaş olacaktır; ölçülmedi.
+- Testler (bu ortamda): core:database 107/107 (yeni: AramaNormu 3, SayfaMetni 3, AramaDizini 9, v2→v3 geçişi). CI 48746293376 (122a131) ve 48747951516 (2c326c3, denetçi düzeltmeleriyle) başarılı; release APK artifact 16501677934. Telefonda henüz denenmedi. Sürüm 0.10.0 (19).
+- Denetçi bulguları düzeltildi: dizin yalnız gerçekten bozuksa (SQLITE_CORRUPT) yeniden kurulur, kilit beklemesi gibi hatalarda dizine dokunulmaz; bütünlük denetimi artık kendiliğinden çalışmaz (yazma kilidini saniyelerce tutuyordu); dizinleme 300 MB'tan az boş yer kalınca durur ve "yer az" gösterir; ilerleme bellekte sayılır (büyük kütüphanede gereksiz sayım yok); normalizasyon bağlantı kilidi dışında; sayfa metninde nbsp, Unicode boşluklar ve yarım HTML kodları referans `h2t` gibi; dizin satırı URUN.md adlarına uysun diye "Depolama ve Yedek" içine taşındı.
+- Not (Görev 4.3): şema geçişleri her seferinde `library.db`'nin tam yedeğini alıyor; eski yedekler birikiyor, temizlik o görevde.
+- Açık: Android'in Unicode tablosu bilgisayardakinden biraz farklı olabilir (çok nadir harflerde); Türkçe ve Arapça için fark beklenmez. Telefonda denenmedi.
+
+
+### 11.12.2026 · Görev 3.2 · Araştır'da Lafız ve kitapta ara (Zor)
+- Not: 2.3–3.1 işleri `ccr-9ee20410-t8w3ne` dalındaydı (main'e alınmamış); bu dal onun üzerine kuruldu.
+- Kullanıcı kararları (K31, 11.12.2026): (1) PLAN "eser başına üç pasaj" ile K25 "alt dal başına üç" çelişiyordu → ikisi birlikte: ana dal → alt dal kartı, kartın içinde eser eser (eşleşen sayfa sayısı, en çok 3 pasaj, "Devamı (N)" 20'şer). (2) Aramadan açılan okuyucuda geri: başka sayfaya geçildiyse önce bulunan sayfaya (boyalı), o sayfada geri doğrudan sonuçlara (kapak atlanır). 2.1'deki açık soru böylece kapandı.
+- Çekirdek (`core/database/.../arama/LafizArama.kt`): `LafizSorgusu` (normalize; en az 2 harf; Tüm kelimelerde tekrarsız kelimeler), `LafizArama.ozet` (kitap başına kesin eşleşen sayfa sayısı + dizini bitmemiş kitaplar → "kısmî"), `bulgular` (sayfa sırasıyla, imleçle; tüm sonuç belleğe alınmaz), `Pasaj` (ilk eşleşme çevresinde kesit, özgün metinde vurgu konumları, sayfadaki geçiş sayısı). 3+ harf FTS5 trigram MATCH (tırnak kaçışlı), daha kısa kelime LIKE; değerler hep parametreli. `AramaNormu.esle`: normalize metnin her harfinin özgün metindeki yeri (hareke ve kesme önceki harfe katılır); 3.000 rastgele vakada `normallestir` ile aynı (Yunanca Σ hariç).
+- Uygulama: Araştır sonuçları gerçek (alt çubuk gizli, LazyColumn, kaydırma yeri süreç boyunca korunur). Sayı satırı "“q” için N eserde M sayfa"; dizin eksikse "kısmî sonuç" kartı, hangi kitapların aranamadığı ve dizin ilerlemesi; dizin bitince "yeniden ara". Boş sonuçta sebep ve öneri (Tüm kelimeler, kapsamı genişlet). + paneli: Arama türü (yalnız Lafız; Hibrit/Nakil görünmez), Eşleşme, **Kapsam** (Tüm kitaplar / kitap seçimi), İlim dalı (gerçek kitap sayılarıyla), **Geçmiş** (aç/kapat, sil). Başlangıç ekranında son 5 arama (tek tek silinir). Ayrı veritabanı bağlantısı ve arka plan iş parçacığı; eski aramanın geç gelen sonucu atılır. `OrnekVeri` ve "Örnek sonuçlar" kaldırıldı.
+- Okuyucu: sonuçtan açılınca terimler köprüyle gider (denetlenir: en çok 20 terim, harf/rakam/boşluk), eşleşmeler boyalı, altta "k / n" ve oklar (referans davranışı). Üstteki büyüteç (Kitapta ara) artık görünür: Araştır o kitapla açılır.
+- Testler (bu ortamda, kotlinc + gcc): core:database 118/118 (yeni LafizAramaTest 11: normalize sorgu, tam ifade/tüm kelimeler, kısa kelime LIKE, Arapça hareke/elif, kapsam, ilk üç + 20'şer tekrarsız ve doğru sayfa, pasaj vurgusu (H bloğu, kalın imleri), uzun sayfa kesiti, esleme = normalizasyon, kısmî dizin, hız). App testlerinin saf Kotlin kısmı burada da: SonucDuzeniTest + KopruTest 12/12. reader.js sözdizimi `node --check` ile.
+- CI: 48751948904 (7f873c9) derleme ve testler geçti, lint 1 hata (remember Unit) → düzeltildi. 48770344927 (41ffa7a) ve 48770406265 (44c2850) başarılı: derleme, birim testler, lint, INTERNET ve imza kontrolleri. app-release.apk SHA-256 `7486813efded754775da29d0a3aa028f9fafe1d77d5b5df4ba8cfed050bbcf9a`. Sürüm 0.11.0 (20). Telefonda henüz denenmedi.
+- Denetçi ilk denemede kullanım sınırına takıldı; elle gözden geçirmede ekran döndürmede sonuçların kaybolması bulunup düzeltildi. Denetçi sonra tam çalıştı (aşağıda).
+- Açık: telefonda hız ölçülmedi (bilgisayarda bir arama ~12 ms); iki harfli kelime LIKE ile bütün dizini tarar, büyük kütüphanede yavaşlayabilir. Aramadan açılan sayfa "son okunan" olarak kaydedilir (referans gibi). Müellif ve dil süzgeci (ARAMA.md 4) bu kartta yok.
+- **Telefonda onaylandı (0.11.0, 11.12.2026):** kullanıcı bütün kontrol maddelerini denedi, "hepsi güzel çalışıyor" (tam ifade kelime içinde de buluyor).
+- 0.11.1 (K32, kullanıcı isteği): + panelindeki kitap düğmeleri kalktı; Araştır'da "İlim dalı" başlığı **Kapsam** oldu (tik yoksa tüm kitaplar). Tek kitap kapsamı yalnız "Kitapta ara" ile gelir, Kapsam'da "Kaldır" ile kalkar. Dalı belirlenmemiş kitaplar dal seçilince aranmaz (kullanıcı: kutu gerekmez; ileride her kitabın dalı zorunlu olacak — ilgili görevde konuşulacak). CI 48779098174 başarılı.
+- 0.11.2 **deneme** (kullanıcı isteği, kart dışı): alt çubukta yalnız simgeler (simge 28dp); ad ekran okuyucuya söylenir. CI 48779940340 başarılı; app-release.apk SHA-256 `67caa64278701aa5a422e9879c11200fe99e332f690d0fc29df809a62689d070`. **Telefonda denendi ve kalıcı yapıldı (K33):** kullanıcı "simgeler güzel, böyle daha sade".
+- **Denetçi (Görev 3.2, kritik bulgu yok) ve 0.11.3 düzeltmeleri:**
+  - Okuyucu boyaması aksanlı transliterasyonu (ḥadîs, Ṣaḥîḥ, Muṣṭafā), bütün birleşik işaretleri ve Arap/Farsça rakamları tanımıyordu → sonuç sayfası boyasız açılabiliyordu. `mkRx` genişletildi (Node ile denendi: hepsi boyanıyor). Kalan: ﷲ gibi tek karakterlik bağlı yazılar boyanmaz.
+  - Okuyucu değişiklikleri `araclar/okuyucu_uyarla.py` içine taşındı (betik çıktısı = asset); ANDROID_UYARLAMA madde 14.
+  - 0 numaralı sayfadaki sonuç yanlış yerde açılıyordu → sayfa varlığı ayrıca taşınıyor (okuyucu ve köprü).
+  - Dizini bitmemiş kitapta eser satırı "en az N sayfa" yazar.
+  - Tüm kelimelerde tek harfli kelime (ör. "Ebu l Kasım"daki "l") başka kelime varken atılır; bütün dizini taramaz (testli).
+  - Kütüphanede olmayan kitap kapsamda kalmaz.
+  - URUN.md Adlandırma ve EKRANLAR.md "Kapsam"a (K32) göre düzeltildi.
+  - Açık (sonraki görevlere): ilk sonuç ekranı, eşleşen her eserin ilk 3 pasajı hazırlanınca gelir; çok kitaplı kütüphanede yavaşlarsa pasajlar kart göründükçe yüklenmeli (ARAMA.md 5 "alt dallar sayfalı"). Müellif/eser/dil süzgeci yok. Telefonda hız ölçülmedi.
+  - Testler: core:database 118/118 (bu ortamda), SonucDuzeniTest + KopruTest 12/12; reader.js `node --check`. Sürüm 0.11.3 (23).
+  - CI 48782876378 (b95430c) başarılı: derleme, birim testler, lint, INTERNET ve imza kontrolleri. app-release.apk SHA-256 `46282d75fbf3bacf6c8b6dd4cd5fe9a9c4ab27f1890ffe1a09f89dc2995b32f9`. Telefonda henüz denenmedi.
+
+### 11.12.2026 · Görev 4.1 · Defterim (0.12.0)
+- Not: Bu oturum ana daldan (main, Görev 2.2) başladı; 2.3–3.2 işleri `ccr-63b3a7c5-moc458` dalında, main'e birleştirilmemişti. Kullanıcıyla kontrol edildi; görev dalı o dalın üzerine alındı (ileri sarma, kayıp yok). **Main'e birleştirme (PR) henüz yapılmadı.**
+- 2.4'te öne alınan kısım (gerçek Notlar/Vurgular/Yer İmleri, arama, sıralama, silme) olduğu gibi kaldı. Bu görevde eklenenler:
+  - **Pasajlar (K34, kullanıcı seçimi):** Araştır sonuçlarında her pasajın sağında kaydet simgesi; dolu = kayıtlı, dokununca kaldırılır. Ekranda görünen kesit, boyalı yerleri ve arama terimleri `saved_passage` tablosuna yazılır (library.db geçiş 4, yükseltmeden önce yedek; `semalar/v4-pasaj.sql`). Aynı kesit iki kez kaydedilmez. Kitap silinse de pasaj kalır. Defterim › Pasajlar: boyalı alıntı kartı, sil, tümünü sil (önce kopya; kopyaya pasajlar da yazılır). Menü kutucuğundaki sayı gerçek.
+  - **Tam yere dönüş:** vurgu/nota dokununca okuyucu o sayfada açılır, vurguya kayar ve vurgu kısa süre çerçevelenir; vurgu sayfada yoksa "Vurgu bu sayfada bulunamadı (konum belirsiz)." Pasaj, kaydedildiği arama terimleriyle boyalı açılır. Geri tuşu o sayfada doğrudan Defterim'e döner; başka sayfaya geçildiyse önce o sayfaya (K31 gibi). ANDROID_UYARLAMA 15, `araclar/okuyucu_uyarla.py`.
+  - **Konum belirsiz:** kitap duruyor ama kaydın sayfası yoksa ya da kitabın metin sürümü değiştiyse kartta kırmızı uyarı; kayıt silinmez.
+  - **Dışa aktar (K34, kullanıcı seçimi):** "Bu bölüm" (ekranda görünen, aramaya uyanlar) veya "Tüm Defterim" (Vurgular ve notlar · Yer İmleri · Pasajlar); Metin (.txt) veya Markdown (.md); eser eser, sayfa, bölüm, renk, tarih ve "konum belirsiz". Dosya, Android'in kaydetme penceresiyle kullanıcının seçtiği yere yazılır (ağ yok).
+  - Kartta yazmayan: Filtre (eser, tarih, renk) EKRANLAR'da "sonra" diye geçiyor, yapılmadı.
+- Testler (bu ortamda, kotlinc + gcc): core:database 124/124 (yeni: v3→v4 yedekli geçiş, pasaj kısıtları, pasaj kaydet/göster/sil, geçersiz pasaj, kitap silinince pasaj kalır, konum belirsiz). Uygulamanın saf Kotlin testleri 16/16 (DefterAktarimiTest 3, DefterListesiTest +1, KopruTest +1). Okuyucu: `node --check` ve tarayıcıda (Playwright, telefon boyutu, köprü taklidi) 4 senaryo: vurguya kayma (vurgu ekranın üst kısmında), ilk geri → Defterim'e çıkış, ileri sonra geri → önce o sayfa, olmayan vurgu → uyarı, eski açılış (df yok) → kapak (değişmedi).
+- Compose ekranları burada derlenemez. CI 48786047626 (commit 28c599b) başarılı: derleme, birim testler (app, core:database, core:designsystem), lint, INTERNET ve imza kontrolleri. app-release.apk SHA-256 `9bb419ef7ff0d266bde539d3079f4948e39d9043f99fc67a8939dce7154510e0`. Sürüm 0.12.0 (24). Telefonda henüz denenmedi.
+- **Telefonda onaylandı (0.12.0, 11.12.2026):** pasaj kaydetme, pasajdan ve vurgudan tam yere gitme, geri sırası, eski kayıtlar, Markdown dışa aktarma ve aksanlı arama (0.11.3) — kullanıcı "hepsi tamam".
+- Açık: dışa aktarmada dosya seçiliyken uygulama sistemce kapatılırsa metin kaybolur; dosyaya yazılmaz, "yarım kaldı" iletisi çıkar. Kayıtlı pasaj, kitabın metni değişirse yine eski kesiti gösterir (uyarıyla).
+
+### 11.12.2026 · Aşama 0–4 arası açık işler taraması (kullanıcı isteği)
+- Kartı olup yapılmamış görev yok: 0.1–3.2 telefonda onaylı; 4.1 telefonda onay bekliyor; 4.2, 4.3 sırada.
+- Bulunan boşluklar: (1) 2.3–4.1 işi ana dala (main) birleştirilmemişti → kullanıcı onayıyla birleştirme isteği açıldı. (2) ARAMA.md 4'teki müellif/eser/dil süzgeci ve EKRANLAR'daki Defterim filtresi hiçbir kartta yoktu → kullanıcı isteğiyle PLAN'a **Görev 4.4** eklendi. (3) Küçük açıklar: temizlenen 3 HTML öğesinin kitabı raporlanmıyor; geçiş yedekleri birikiyor (4.3); tema değişince okuyucu kısa an yeniden yükleniyor. (4) Telefonda ölçülmemiş: arama hızı, dizinleme sırasında kapatıp açma.

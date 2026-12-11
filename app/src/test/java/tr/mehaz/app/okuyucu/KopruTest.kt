@@ -67,4 +67,63 @@ class KopruTest {
         assertEquals(mapOf("search" to false), m["features"])
         assertNull(m["state"])
     }
+
+    /** Görev 3.2: Araştır sonucundan açılış; terimler okuyucuya gider, uygun olmayan terim atılır. */
+    @Test
+    fun initReplyCarriesSearchTermsOnlyWithPage() {
+        val m = MiniJson.oku(Kopru.baslatYaniti(1, "[]", null, "a", 12, 0, 0, true, listOf("kuran i kerim", "الصلاه"))) as Map<*, *>
+        assertEquals(mapOf("bk" to "a", "n" to 12.0, "q" to listOf("kuran i kerim", "الصلاه")), m["open"])
+        assertEquals(mapOf("search" to true), m["features"])
+        // Sayfa yoksa terim gönderilmez.
+        val m2 = MiniJson.oku(Kopru.baslatYaniti(1, "[]", null, "a", null, 0, 0, true, listOf("kuran"))) as Map<*, *>
+        assertEquals(mapOf("bk" to "a", "n" to null), m2["open"])
+        assertEquals(listOf("namaz"), Kopru.aramaTerimleri(listOf("namaz", "", "a\"b", "<script>", " x", "a  b", "x".repeat(201))))
+        assertNull(Kopru.aramaTerimleri(listOf("\"); alert(1); //")))
+    }
+
+    @Test fun defterdenAcilis() {
+        fun ac(sayfa: Int?, hl: String?, q: List<String>? = null) =
+            (MiniJson.oku(Kopru.baslatYaniti(1, "[]", null, "a", sayfa, 0, 0, true, q, defterden = true, vurguId = hl)) as Map<*, *>)["open"]
+        assertEquals(mapOf("bk" to "a", "n" to 4.0, "df" to true, "hl" to "h1796975721558"), ac(4, "h1796975721558"))
+        // Pasaj: terimlerle boyanır ve Defterim'e döner.
+        assertEquals(mapOf("bk" to "a", "n" to 4.0, "q" to listOf("abdest"), "df" to true), ac(4, null, listOf("abdest")))
+        // Geçersiz kimlik gönderilmez; sayfa yoksa Defterim bayrağı da yok.
+        assertEquals(mapOf("bk" to "a", "n" to 4.0, "df" to true), ac(4, "x\"><script>"))
+        assertEquals(mapOf("bk" to "a", "n" to null), ac(null, "h1"))
+        assertNull(Kopru.aramaTerimleri(null))
+        assertEquals(20, Kopru.aramaTerimleri(List(30) { "k$it" })!!.size)
+    }
+
+    @Test
+    fun readerStateMergesFileAndDatabasePosition() {
+        // Kayıtlı dosyadaki eski konumlar (örnek kitaplar) okuyucuya gitmez; yalnız veritabanındaki konum.
+        val dosya = """{"prefs":{"fsTr":20},"pos":{"eski":5},"last":"eski","marks":[],"hls":[]}"""
+        val d = MiniJson.oku(Kopru.okuyucuDurumu(dosya, "kitap", 560)!!) as Map<*, *>
+        assertEquals(mapOf("fsTr" to 20.0), d["prefs"])
+        assertEquals(mapOf("kitap" to 560.0), d["pos"])
+        assertEquals("kitap", d["last"])
+        assertEquals(emptyList<Any>(), d["marks"])
+        // Kayıtlı yer yoksa pos boş: okuyucu kitabı kapakla açar (K28).
+        val bos = MiniJson.oku(Kopru.okuyucuDurumu(dosya, "kitap", null)!!) as Map<*, *>
+        assertEquals(emptyMap<String, Any>(), bos["pos"])
+        assertNull(bos["last"])
+        assertNull(Kopru.okuyucuDurumu(null, "kitap", null))
+        assertEquals("""{"pos":{"kitap":3},"last":"kitap"}""", Kopru.okuyucuDurumu(null, "kitap", 3))
+        // Üretilen durum okuyucu denetiminden geçer.
+        assertEquals(Kopru.okuyucuDurumu(dosya, "kitap", 560), Kopru.kayitliDurum(Kopru.okuyucuDurumu(dosya, "kitap", 560)))
+    }
+
+    @Test
+    fun savedStateSplitsPositionFromRest() {
+        val istek = Kopru.cozumle(
+            """{"t":"save","state":{"prefs":{"theme":"sepia"},"pos":{"kitap":567,"baska":2},"last":"kitap","marks":[],"hls":[]}}""",
+        ) as KopruIstegi.Kaydet
+        val a = Kopru.kaydiAyir(istek.durumJson, "kitap")
+        assertEquals(567, a.konum)
+        assertEquals("""{"prefs":{"theme":"sepia"},"marks":[],"hls":[]}""", a.durumJson)
+        assertEquals(a.durumJson, Kopru.kayitliDurum(a.durumJson))
+        assertNull(Kopru.kaydiAyir(istek.durumJson, "yok").konum)
+        val kesirli = Kopru.cozumle("""{"t":"save","state":{"pos":{"kitap":1.5}}}""") as KopruIstegi.Kaydet
+        assertNull(Kopru.kaydiAyir(kesirli.durumJson, "kitap").konum)
+    }
 }

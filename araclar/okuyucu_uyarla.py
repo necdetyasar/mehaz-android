@@ -191,4 +191,62 @@ function navBack(){try{
 /* M10: üst/alt boşluk uygulamadan gelir. */""")
 rep("""else if(m.t==='close')leave()};""","""else if(m.t==='close')leave();else if(m.t==='navBack')navBack()};""")
 
+# ---------------------------------------------------------------------------
+# Görev 3.2 (docs/08_KARARLAR.md K31): Araştır'dan açılış ve kitapta ara.
+# ---------------------------------------------------------------------------
+
+# K31: "Kitapta ara" uygulamanın Araştır ekranında açılır; bekleyen kayıt önce gönderilir.
+rep("""$('#rsearch').onclick=()=>send({t:'search',bk:cur.b.id});""",
+"""/* Görev 3.2: kitapta ara uygulamanın Araştır ekranında, kapsam bu kitap. Bekleyen kayıt önce gönderilir. */
+$('#rsearch').onclick=()=>{flush();send({t:'search',bk:cur.b.id})};""")
+
+# K31: Araştır sonucundan açıldıysa geri önce bulunan sayfaya (boyalı), o sayfada sonuçlara döner.
+rep(""" if(cur.jumped||cur.pi===0){showHome();return}""",
+""" /* Görev 3.2 (K31): Araştır sonucundan açıldıysa ilk geri sonuç sayfasına (boyalı) döner, o sayfada geri sonuçlara çıkar. */
+ if(cur.arama!=null){if(cur.pi===cur.arama){leave();return}leaveHome();cur.pi=cur.arama;CTX={rx:cur.araRx};renderPage();return}
+ if(cur.jumped||cur.pi===0){showHome();return}""")
+
+# K31: açılışta o.q (normalize arama terimleri, uygulamada denetlenir) varsa eşleşmeler boyanır (k / n).
+rep("""const o=isObj(m.open)?m.open:{},b=BY[o.bk];if(b){openBook(b,Number.isFinite(o.n)?o.n:null);""",
+"""const o=isObj(m.open)?m.open:{},b=BY[o.bk];
+ /* Görev 3.2: Araştır sonucundan açılış; o.q normalize arama terimleri, eşleşmeler boyanır (k / n). */
+ const q=Array.isArray(o.q)&&o.q.length&&o.q.length<=20&&o.q.every(x=>typeof x==='string'&&x.length>0&&x.length<=200)?o.q:null;
+ if(b){if(q&&Number.isFinite(o.n)){const rx=mkRx(q);openBook(b,o.n,{rx});cur.arama=cur.pi;cur.araRx=rx;return}
+  openBook(b,Number.isFinite(o.n)?o.n:null);""")
+
+# Görev 3.2: 0 numaralı sayfa da açılabilsin (numara 1'den başlamak zorunda değil, KITAP_BICIMI).
+rep("""pidx(b,n||S.pos[b.id]||b.nums[0])""","""pidx(b,n!=null?n:(S.pos[b.id]||b.nums[0]))""")
+
+# Görev 3.2: boyama uygulamanın normalizasyonu kadar geniş: aksanlı Latin harfleri (ḥ ṣ ā î …),
+# her birleşik işaret ve Arap/Farsça rakamlar da eşleşir (aramanın bulduğu sayfa boyasız açılmasın).
+rep(r"""function mkRx(words){const pats=words.map(w=>{let o='';for(const ch of w){if(ch===' '){o+='[^\\p{L}\\p{N}]+';continue}const c=AC[ch]||TC[ch]||null;const e=c?'['+c+']':ch.replace(/[.*+?^${}()|[\]\\\/-]/g,'\\$&');o+=e+OPT}return o});return new RegExp(pats.join('|'),'giu')}""",
+r"""/* Görev 3.2: aksanlı Latin harfleri, bütün birleşik işaretler ve Arap/Farsça rakamlar da eşleşir. */
+const XC=(()=>{const m={...TC},add=(k,c)=>{if(!(m[k]||'').includes(c))m[k]=(m[k]||k)+c};
+ for(const[a,z]of[[0xC0,0x24F],[0x1E00,0x1EFF]])for(let cp=a;cp<=z;cp++){const ch=String.fromCodePoint(cp),d=ch.normalize('NFD')[0].toLowerCase();if(d>='a'&&d<='z'&&d!==ch)add(d,ch)}
+ for(let i=0;i<10;i++){add(String(i),String.fromCharCode(0x660+i));add(String(i),String.fromCharCode(0x6F0+i))}return m})();
+const OPT2='[\\p{M}\\u0640\'’‘´ʼʿʾ]*';
+function mkRx(words){const pats=words.map(w=>{let o='';for(const ch of w){if(ch===' '){o+='[^\\p{L}\\p{N}]+';continue}const c=AC[ch]||XC[ch]||null;const e=c?'['+c+']':ch.replace(/[.*+?^${}()|[\]\\\/-]/g,'\\$&');o+=e+OPT2}return o});return new RegExp(pats.join('|'),'giu')}""")
+
+# ---------------------------------------------------------------------------
+# Görev 4.1 (Defterim): Defterim'den açılış. open.df (sayfa verilince) → geri o sayfada Defterim'e döner
+# (K31'deki gibi: başka sayfaya geçildiyse önce o sayfaya). open.hl (vurgu kimliği, uygulamada denetlenir) →
+# sayfa açılınca vurguya kaydırılır ve kısa süre belirginleşir; vurgu sayfada yoksa bildirilir.
+# ---------------------------------------------------------------------------
+rep(""" if(CTX.rx&&sm.length){CTX.k=0;sm[0].classList.add('cur');rS.scrollTop=Math.max(0,sm[0].offsetTop-180)}else rS.scrollTop=0;""",
+""" if(CTX.rx&&sm.length){CTX.k=0;sm[0].classList.add('cur');rS.scrollTop=Math.max(0,sm[0].offsetTop-180)}else rS.scrollTop=0;
+ if(CTX.hl){const id=CTX.hl;CTX.hl=null;goHl(id)}""")
+rep("""function setPill(sm){""",
+"""/* Görev 4.1: Defterim'den açılınca vurguya kaydırılır, kısa süre çerçevelenir (hareket azaltmada çerçevesiz). */
+function goHl(id){const es=$$('.hl',pageEl).filter(e=>e.dataset.h===id);if(!es.length){toast('Vurgu bu sayfada bulunamadı (konum belirsiz).',3000);return}
+ rS.scrollTop=Math.max(0,es[0].offsetTop-180);if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ es.forEach(e=>e.animate([{boxShadow:'0 0 0 3px var(--a1)'},{boxShadow:'0 0 0 3px var(--a1)',offset:.6},{boxShadow:'0 0 0 3px transparent'}],{duration:2200,easing:'ease-out'}))}
+function setPill(sm){""")
+rep("""leaveHome();cur.pi=cur.arama;CTX={rx:cur.araRx};renderPage();return}""",
+"""leaveHome();cur.pi=cur.arama;CTX={rx:cur.araRx,hl:cur.araHl};renderPage();return}""")
+rep(""" if(b){if(q&&Number.isFinite(o.n)){const rx=mkRx(q);openBook(b,o.n,{rx});cur.arama=cur.pi;cur.araRx=rx;return}""",
+""" /* Görev 4.1: Defterim'den açılış (df); hl vurgu kimliği. Geri o sayfada Defterim'e döner. */
+ const hl=typeof o.hl==='string'&&/^[A-Za-z0-9_-]{1,64}$/.test(o.hl)?o.hl:null;
+ if(b){if(q&&Number.isFinite(o.n)){const rx=mkRx(q);openBook(b,o.n,{rx});cur.arama=cur.pi;cur.araRx=rx;return}
+  if(o.df===true&&Number.isFinite(o.n)){openBook(b,o.n,{rx:null,hl});cur.arama=cur.pi;cur.araRx=null;cur.araHl=hl;return}""")
+
 open(sys.argv[2],'w').write(out)
