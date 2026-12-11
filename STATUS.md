@@ -2,7 +2,7 @@
 
 - Tarih: 11 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
-- Kod: Aşama T (K42) başladı: plan ve kararlar yazıldı; nihai tasarım ve temizlik sürüyor. Önceki: Görev 5.2 — Ezber ekranı ve tilavet (0.20.0, K41; K42 ile kaldırılacak). Önceki: Görev 4.5 — ilk açılış, yazı ölçeği ve hareket azaltma, kitap arşivi (0.19.0). Önceki: 4.4 ek — panel düzeni (K39, 0.18.1); Görev 4.4 — Süzgeçler: Araştır (+ panelinde dil · müellif · eser) ve Defterim (eser · tarih · renk). Önceki: Görev 5.1 — hifz.db, Tanzil Kur'an metni, ayet görünümü Hıfz sekmesinde (K38).
+- Kod: Görev T.1 (K42) — nihai tasarım APK'da (1.5.0): Hıfz/Kur'an metni/tilavet kalktı, alt çubuk Araştır · MİM · Kütüphane · Menü, MİM önizlemesi örnek veriyle, Kütüphane ⚙, Menü › Yedek. Telefonda onay bekliyor. Önceki: Görev 5.2 — Ezber ekranı ve tilavet (0.20.0, K41; K42 ile kaldırılacak). Önceki: Görev 4.5 — ilk açılış, yazı ölçeği ve hareket azaltma, kitap arşivi (0.19.0). Önceki: 4.4 ek — panel düzeni (K39, 0.18.1); Görev 4.4 — Süzgeçler: Araştır (+ panelinde dil · müellif · eser) ve Defterim (eser · tarih · renk). Önceki: Görev 5.1 — hifz.db, Tanzil Kur'an metni, ayet görünümü Hıfz sekmesinde (K38).
 - Sıradaki (K42, kullanıcı kararı 11.12.2026): **T.1** nihai tasarım + temizlik + MİM önizlemesi (APK) → 6 MİM (v2.0) → 7 Nida (v2.5) → 8 TXT/PDF (v3.0) → 9 OCR (v3.5). Hıfz 5.3–5.6 ve 10 iptal.
 - Son onaylanan görev: 4.5 (11.12.2026, telefonda 0.19.0)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
@@ -10,8 +10,8 @@
 ## Kullanıcıdan beklenenler (ilgili görev gelince)
 - İmza anahtarı için GitHub Secrets kurulumu (Görev 0.2'de adım adım anlatılır).
 - `Kütüphane.html` (Görev 2.2'de telefonda içe aktarılır, depoya konmaz).
-- Kur'an metni (Tanzil) ve tilavet sesleri (Görev 5.1–5.2).
-- Hocanın hafızlık düzeni: günlük süre, mevcut ezber, yöntem (Görev 5.3).
+- Dil modeli, anlam modeli, Türkçe dinleme ve ses dosyaları (Aşama 6–7; adaylar telefonda ölçülerek seçilir).
+- Ezber defterinin başlangıç bilgisi: mevcut ezber ve günlük düzen (Görev 7.1).
 
 ## Görev günlüğü
 (Her görev sonunda: tarih · görev · yapılan · test sonucu · açık kalan · telefonda onay durumu)

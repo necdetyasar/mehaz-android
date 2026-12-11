@@ -79,12 +79,6 @@ object GelecekSecenekler {
         Oge("Nakil", "Yalnız doğrulanmış özgün pasajlar; yorum yok", V2),
     )
 
-    val mimModlari = listOf(
-        Oge("Tahkik", "Tüm kütüphanede araştırma; kaynak ve sayfasıyla cevap", V2),
-        Oge("Mütalaa", "Tek kitap veya seçili kitaplarla sohbet", V2),
-        Oge("Sohbet", "Model bilgisi; \"Kütüphane kaynağı değil\" etiketli", V2),
-    )
-
     val kaynakKalitesi = listOf(
         Oge("Tümü", "Bütün metinler", V3),
         Oge("Yalnız doğrulanmış", "Kontrol edilmiş metinler", V3),

@@ -60,7 +60,7 @@ fun MehazApp(
 ) {
     var current by rememberSaveable { mutableStateOf(MainDestination.START.route) }
     val destination = MainDestination.fromRoute(current)
-    val tabs = MainDestination.visible(hifzEnabled = MainDestination.HIFZ_ACIK)
+    val tabs = MainDestination.visible
     val stateHolder = rememberSaveableStateHolder()
 
     val context = LocalContext.current
@@ -81,7 +81,7 @@ fun MehazApp(
     }
     val kutuphane = remember { KutuphaneState() }
     val menu = remember { MenuState() }
-    val hifz = remember { HifzState() }
+    val mim = remember { MimState() }
 
     val blocker = GlassPolicy.blocker(
         userEnabled = glassUserEnabled,
@@ -101,10 +101,11 @@ fun MehazApp(
     // Geri tuşu: panel > sekme içi alt sayfa > Araştır'a dönüş. Koşullar birbirini dışlar.
     val subpageBack: (() -> Unit)? = when {
         destination == MainDestination.MENU && menu.sayfa != null -> { { menu.sayfa = null } }
-        destination == MainDestination.HIFZ && hifz.metinSayfasi -> { { hifz.metinSayfasi = false } }
-        destination == MainDestination.HIFZ && hifz.tilavetSayfasi -> { { hifz.tilavetSayfasi = false } }
+        destination == MainDestination.MIM && mim.sayfa != null -> { { mim.sohbet.durdur(); mim.nida.durdur(); mim.geri() } }
         destination == MainDestination.KUTUPHANE && kutuphane.duzenle != null && Kitaplar.kitap(kutuphane.duzenle!!) != null -> { { kutuphane.duzenle = null } }
         destination == MainDestination.KUTUPHANE && kutuphane.arsivAcik -> { { kutuphane.arsivAcik = false } }
+        destination == MainDestination.KUTUPHANE && kutuphane.islemAcik -> { { kutuphane.islemAcik = false } }
+        destination == MainDestination.KUTUPHANE && kutuphane.ayarAcik -> { { kutuphane.ayarAcik = false } }
         destination == MainDestination.KUTUPHANE && kutuphane.dal != null -> { { kutuphane.dal = null } }
         destination == MainDestination.ARASTIR && ara.gonderildi -> { { ara.kapat() } }
         else -> null
@@ -118,7 +119,9 @@ fun MehazApp(
     val keyboardOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     // Araştır sonuçlarında alt çubuk gizlenir; geri veya ✕ ile başlangıca dönülünce geri gelir.
     val araSonucu = destination == MainDestination.ARASTIR && ara.gonderildi
-    val dockVisible = !keyboardOpen && !araSonucu
+    // MİM sohbet ve Nida sayfalarında yazma alanı altta olduğundan alt çubuk gizlenir.
+    val mimTamEkran = destination == MainDestination.MIM && mim.tamEkran
+    val dockVisible = !keyboardOpen && !araSonucu && !mimTamEkran
 
     CompositionLocalProvider(
         LocalMehazGlass provides glass,
@@ -154,7 +157,7 @@ fun MehazApp(
                 ) { target ->
                     stateHolder.SaveableStateProvider(target.route) {
                         when (target) {
-                            MainDestination.HIFZ -> HifzScreen(padding = contentPadding, state = hifz)
+                            MainDestination.MIM -> MimScreen(padding = if (mimTamEkran) noDockPadding else contentPadding, state = mim)
                             MainDestination.ARASTIR -> AraScreen(
                                 padding = if (araSonucu) noDockPadding else contentPadding,
                                 state = ara,
@@ -170,10 +173,7 @@ fun MehazApp(
                                 liste = Kitaplar.liste,
                                 onOpenKitap = { openPanel(Panel.Kitap(it)) },
                                 onOku = okuyucuyuAc,
-                                onKitapEkle = {
-                                    menu.sayfa = MenuSayfa.YONETIM
-                                    current = MainDestination.MENU.route
-                                },
+                                onKitapEkle = { kutuphane.ayarAcik = true },
                             )
                             MainDestination.MENU -> MenuScreen(
                                 padding = contentPadding,
@@ -245,8 +245,8 @@ fun MehazApp(
                         onAtla = onIlkAcilisBitti,
                         onKitapEkle = {
                             onIlkAcilisBitti()
-                            menu.sayfa = MenuSayfa.YONETIM
-                            current = MainDestination.MENU.route
+                            kutuphane.ayarAcik = true
+                            current = MainDestination.KUTUPHANE.route
                         },
                     )
                 }

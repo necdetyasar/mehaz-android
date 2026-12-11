@@ -122,7 +122,7 @@ class AraState {
         }
         if (hepsi.isEmpty()) {
             AramaServisi.birak()
-            sonuc = AramaSonucu.Uyari("Kütüphanede kitap yok. Menü › Yönetim › Kitap Ekle'den Kütüphane.html dosyanızı ekleyin.")
+            sonuc = AramaSonucu.Uyari("Kütüphanede kitap yok. Kütüphane › ⚙ › Kitap Ekle'den Kütüphane.html dosyanızı ekleyin.")
             return
         }
         // Arşivdeki kitapta aranmaz (Görev 4.5): okuyucudaki "Kitapta ara" arşivdeki kitaptan geldiyse sebebi yazılır.

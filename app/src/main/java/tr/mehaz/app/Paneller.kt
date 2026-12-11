@@ -21,9 +21,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -35,7 +32,6 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -159,7 +155,6 @@ private fun AraSecenekleri(ara: AraState) {
     val context = LocalContext.current
     val kitaplar = (Kitaplar.liste as? KitapListesi.Hazir)?.kitaplar.orEmpty()
     var sayfa by rememberSaveable { mutableStateOf<AraSayfasi?>(null) }
-    var mim by rememberSaveable { mutableStateOf(false) }
     BackHandler(enabled = sayfa != null) { sayfa = null }
     val geri = { sayfa = null }
 
@@ -275,29 +270,6 @@ private fun AraSecenekleri(ara: AraState) {
             return
         }
         null -> Unit
-    }
-
-    // Ana sayfa: Arama | MİM
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(bottom = MehazTokens.Space.S.dp)) {
-        SegmentedButton(selected = !mim, onClick = { mim = false }, shape = SegmentedButtonDefaults.itemShape(0, 2)) { Text("Arama") }
-        SegmentedButton(selected = mim, onClick = { mim = true }, shape = SegmentedButtonDefaults.itemShape(1, 2)) {
-            Text("MİM · " + GelecekSecenekler.V2, modifier = Modifier.alpha(SOLUK))
-        }
-    }
-    if (mim) {
-        GelecekNotu(GelecekSecenekler.V2)
-        Text(
-            "Kütüphanede kaynaklı araştırma asistanı. Cevaplar kitaplardan, sayfasıyla gelir.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        SecenekGrubu("Mod")
-        Column(Modifier.selectableGroup()) {
-            GelecekSecenekler.mimModlari.forEach {
-                TekSecimSatiri(it.ad, secili = false, onClick = {}, aciklama = it.aciklama, etiket = it.etiket)
-            }
-        }
-        return
     }
 
     val s = ara.suzgec

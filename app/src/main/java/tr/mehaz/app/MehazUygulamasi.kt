@@ -12,5 +12,7 @@ class MehazUygulamasi : Application() {
             Sistem.cokmeyiKaydet(this, hata)
             onceki?.uncaughtException(is_, hata)
         }
+        // K42: kaldırılan Hıfz ve tilavetin telefondaki dosyaları bir kez silinir (arka planda).
+        Thread({ runCatching { K42Temizligi.calistir(this) } }, "k42-temizlik").start()
     }
 }

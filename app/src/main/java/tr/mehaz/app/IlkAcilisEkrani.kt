@@ -35,7 +35,7 @@ import tr.mehaz.app.core.designsystem.MehazTokens
 
 /**
  * İlk açılış (Görev 4.5, URUN.md Akışlar): kısa ve atlanabilir. Tema seçimi (hemen uygulanır) ve Kütüphane.html
- * ekleme (Menü › Yönetim › Kitap Ekle'ye götürür). Hesap yok, izin istenmez. Bir kez gösterilir.
+ * ekleme (Kütüphane ⚙ › Kitap Ekle'ye götürür). Hesap yok, izin istenmez. Bir kez gösterilir.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

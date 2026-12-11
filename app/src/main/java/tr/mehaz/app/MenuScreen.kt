@@ -47,8 +47,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.runtime.saveable.rememberSaveable
-import tr.mehaz.app.hifz.KuranMetniIsi
 import tr.mehaz.app.core.database.Veritabani
 import tr.mehaz.app.core.database.kitap.Defter
 import tr.mehaz.app.kutuphane.DefterDurumu
@@ -63,7 +61,7 @@ import tr.mehaz.app.core.designsystem.MehazTokens
 enum class MenuSayfa(val title: String, val subtitle: String, val icon: Int) {
     DEFTERIM("Defterim", "Notlar, vurgular, yer imleri, pasajlar", MehazIcons.notebook),
     GORUNUM("Görünüm", "Tema, yazı ölçeği, cam, hareket", MehazIcons.palette),
-    YONETIM("Yönetim", "Kitap ekle, depolama ve yedek", MehazIcons.sliders),
+    YEDEK("Yedek ve geri yükleme", "Defterim, ayarlar ve kitap bilgileri", MehazIcons.sliders),
     SISTEM("Sistem", "Sağlık ve kayıtlar", MehazIcons.pulse),
     HAKKINDA("Hakkında", "Sürüm ve lisanslar", MehazIcons.info),
 }
@@ -105,7 +103,7 @@ fun MenuScreen(
                 state.defterBolumu = bolum
                 state.sayfa = MenuSayfa.DEFTERIM
             })
-            MenuGrubu(listOf(MenuSayfa.GORUNUM, MenuSayfa.YONETIM, MenuSayfa.SISTEM)) { state.sayfa = it }
+            MenuGrubu(listOf(MenuSayfa.GORUNUM, MenuSayfa.YEDEK, MenuSayfa.SISTEM)) { state.sayfa = it }
             MenuGrubu(listOf(MenuSayfa.HAKKINDA)) { state.sayfa = it }
             return@ScreenColumn
         }
@@ -114,7 +112,7 @@ fun MenuScreen(
         when (sayfa) {
             MenuSayfa.DEFTERIM -> DefterimSayfasi(state, onOpenDefterKaydi)
             MenuSayfa.GORUNUM -> Gorunum(theme, onThemeChange, glassUserEnabled, onGlassUserEnabledChange, glassExplanation)
-            MenuSayfa.YONETIM -> Yonetim()
+            MenuSayfa.YEDEK -> YedekKarti()
             MenuSayfa.SISTEM -> SistemSayfasi()
             MenuSayfa.HAKKINDA -> Hakkinda(versionText, onOpenLicense)
         }
@@ -259,7 +257,6 @@ private fun Hakkinda(versionText: String, onOpenLicense: (Int) -> Unit) {
             ),
         )
     }
-    KuranMetniBildirimi()
     SectionTitle("Lisanslar")
     CardColumn {
         Licenses.entries.forEachIndexed { index, entry ->
@@ -852,58 +849,7 @@ private fun DefterKarti(k: Defter.Kayit, bolum: DefterBolumu, eserAdiyla: Boolea
     }
 }
 
-/** Yalnız bilgi satırı (düğme değil): henüz çalışmayan işlevi açıkça söyler. */
-@Composable
-private fun BilgiSatiri(title: String, subtitle: String) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp)) {
-        Text(title, style = MaterialTheme.typography.bodyLarge)
-        Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-@Composable
-private fun Yonetim() {
-    KitapEkleBolumu()
-    YedekKarti()
-    DepolamaKarti()
-}
-
 private fun veritabaniMotoru(): String = runCatching {
     val fts5 = if (Veritabani.derlemeAyariVar("ENABLE_FTS5")) "FTS5 açık" else "FTS5 yok"
     "Veritabanı: SQLite ${Veritabani.motorSurumu} · $fts5"
 }.getOrElse { "Veritabanı motoru yüklenemedi" }
-
-/** Hakkında: Kur'an metni yüklüyse Tanzil kaynak ve lisans bildirimi (HIFZ.md §1; metnin kendi telif bloğu). */
-@Composable
-private fun KuranMetniBildirimi() {
-    val context = LocalContext.current
-    LaunchedEffect(Unit) { KuranMetniIsi.yenile(context) }
-    val baski = KuranMetniIsi.baski ?: return
-    var acik by rememberSaveable { mutableStateOf(false) }
-    SectionTitle("Kur'an metni")
-    CardColumn {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .clickable(role = Role.Button, onClickLabel = if (acik) "Bildirimi gizle" else "Bildirimin tamamı") { acik = !acik }
-                .padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.M.dp),
-        ) {
-            Text(baski.baslik, style = MaterialTheme.typography.bodyLarge)
-            Text(
-                "Kaynak: Tanzil Project (tanzil.net) · CC BY 3.0 · Metin değiştirilmeden gösterilir. " +
-                    "Güncellemeler için tanzil.net/updates.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            if (acik) {
-                Text(
-                    baski.lisansBildirimi,
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(top = MehazTokens.Space.S.dp),
-                )
-            } else {
-                Text("Bildirimin tamamı ›", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-            }
-        }
-    }
-}

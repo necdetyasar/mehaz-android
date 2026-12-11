@@ -12,8 +12,8 @@ android {
         applicationId = "tr.mehaz.app"
         minSdk = 35
         targetSdk = 36
-        versionCode = 35
-        versionName = "0.20.0"
+        versionCode = 36
+        versionName = "1.5.0"
 
         ndk {
             // Telefon: arm64-v8a. Emülatör testi: x86_64.
@@ -77,7 +77,6 @@ kotlin {
 dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":core:database"))
-    implementation(project(":feature:hifz"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
@@ -85,8 +84,6 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.webkit)
-    implementation(libs.androidx.media3.exoplayer)
-    implementation(libs.androidx.media3.session)
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     testImplementation(libs.junit)

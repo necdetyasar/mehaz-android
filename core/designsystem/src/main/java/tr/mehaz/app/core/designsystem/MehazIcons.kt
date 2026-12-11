@@ -6,7 +6,10 @@ import androidx.annotation.DrawableRes
 object MehazIcons {
     @DrawableRes val search = R.drawable.ic_mehaz_search
     @DrawableRes val research = R.drawable.ic_mehaz_research
-    @DrawableRes val hifz = R.drawable.ic_mehaz_hifz
+    @DrawableRes val mim = R.drawable.ic_mehaz_mim
+    @DrawableRes val settings = R.drawable.ic_mehaz_settings
+    @DrawableRes val mic = R.drawable.ic_mehaz_mic
+    @DrawableRes val history = R.drawable.ic_mehaz_history
     @DrawableRes val library = R.drawable.ic_mehaz_library
     @DrawableRes val menu = R.drawable.ic_mehaz_menu
     @DrawableRes val filter = R.drawable.ic_mehaz_filter

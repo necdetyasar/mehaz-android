@@ -7,15 +7,6 @@
     <uses-permission
         android:name="android.permission.INTERNET"
         tools:node="remove" />
-    <!-- Media3 bunu ekler (ağ türüne göre akış ayarı); Me'haz yalnız telefondaki dosyayı çalar, gerekmez.
-         İzin yoksa Media3 ağ türünü "bilinmiyor" sayar. -->
-    <uses-permission
-        android:name="android.permission.ACCESS_NETWORK_STATE"
-        tools:node="remove" />
-
-    <!-- Tilavet (Görev 5.2): ekran kapanınca da sürmesi için medya oynatma servisi. -->
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 
     <application
         android:name=".MehazUygulamasi"
@@ -41,16 +32,6 @@
             android:windowSoftInputMode="adjustResize"
             android:launchMode="singleTop"
             android:exported="false" />
-        <!-- Tilavet oynatıcısı (Media3). Dışa açık olması bildirim/kilit ekranı denetimleri içindir; özel komut
-             yalnız Me'haz'ın kendisinden kabul edilir ve yalnız uygulama içindeki dosyaları çalar. -->
-        <service
-            android:name=".hifz.TilavetServisi"
-            android:exported="true"
-            android:foregroundServiceType="mediaPlayback">
-            <intent-filter>
-                <action android:name="androidx.media3.session.MediaSessionService" />
-            </intent-filter>
-        </service>
     </application>
 
 </manifest>

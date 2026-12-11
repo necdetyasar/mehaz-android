@@ -50,6 +50,10 @@ class KutuphaneState {
     var dal by mutableStateOf<String?>(null)
     /** Kütüphane › Arşiv sayfası açık mı (Görev 4.5). */
     var arsivAcik by mutableStateOf(false)
+    /** Kütüphane ⚙ (K42): kitap ekle, depolama, önizlemeler. */
+    var ayarAcik by mutableStateOf(false)
+    /** Kütüphane ⚙ › İşlem Merkezi önizlemesi (v3.0). */
+    var islemAcik by mutableStateOf(false)
     var araAcik by mutableStateOf(false)
     var sorgu by mutableStateOf("")
     var sira by mutableStateOf(KutuphaneSirasi.EKLENME)
@@ -86,6 +90,19 @@ fun KutuphaneScreen(
 ) {
     KitapSilmePenceresi()
     ScreenColumn(padding) {
+        if (state.ayarAcik && !state.arsivAcik) {
+            if (state.islemAcik) {
+                IslemMerkeziOnizlemesi(onBack = { state.islemAcik = false })
+            } else {
+                KutuphaneAyarSayfasi(
+                    arsivSayisi = (liste as? KitapListesi.Hazir)?.arsiv?.size ?: 0,
+                    onBack = { state.ayarAcik = false },
+                    onArsiv = { state.arsivAcik = true },
+                    onIslemMerkezi = { state.islemAcik = true },
+                )
+            }
+            return@ScreenColumn
+        }
         val hepsi = when (liste) {
             KitapListesi.Yukleniyor -> {
                 ScreenTitle("Kütüphane")
@@ -97,7 +114,11 @@ fun KutuphaneScreen(
                 return@ScreenColumn
             }
             is KitapListesi.Hata -> {
-                ScreenTitle("Kütüphane")
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    ScreenTitle("Kütüphane")
+                    Spacer(Modifier.weight(1f))
+                    MehazIconButton(MehazIcons.settings, "Kütüphane ayarları") { state.ayarAcik = true }
+                }
                 Text(liste.mesaj, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.error)
                 return@ScreenColumn
             }
@@ -109,7 +130,11 @@ fun KutuphaneScreen(
             return@ScreenColumn
         }
         if (hepsi.isEmpty()) {
-            ScreenTitle("Kütüphane")
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ScreenTitle("Kütüphane")
+                Spacer(Modifier.weight(1f))
+                MehazIconButton(MehazIcons.settings, "Kütüphane ayarları") { state.ayarAcik = true }
+            }
             ArsivBildirimi()
             BosKutuphane(onKitapEkle)
             if (arsiv.isNotEmpty()) TextButton(onClick = { state.arsivAcik = true }) { Text("Arşiv (${sayiYaz(arsiv.size)})") }
@@ -147,6 +172,7 @@ fun KutuphaneScreen(
             }
             MehazIconButton(MehazIcons.filter, "Filtre", onOpenFilter)
             MehazIconButton(MehazIcons.sort, "Sırala", onOpenSort)
+            MehazIconButton(MehazIcons.settings, "Kütüphane ayarları") { state.ayarAcik = true }
         }
         ArsivBildirimi()
         if (state.araAcik) {
@@ -279,7 +305,7 @@ private fun BosKutuphane(onKitapEkle: () -> Unit) {
         ) {
             Text("Henüz kitap yok", style = MaterialTheme.typography.titleMedium)
             Text(
-                "Kütüphane.html dosyanı Menü › Yönetim › Kitap Ekle bölümünden ekleyebilirsin. Dosya telefonda kalır, hiçbir yere gönderilmez.",
+                "Kütüphane.html dosyanı sağ üstteki ⚙ › Kitap Ekle bölümünden ekleyebilirsin. Dosya telefonda kalır, hiçbir yere gönderilmez.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

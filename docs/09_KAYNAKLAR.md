@@ -24,7 +24,7 @@ Aralık 2026 araştırmasıdır; sürüm ve commit'ler kullanıldıkları görev
 | Tilawi Quran ASR | Tilavet tanıma adayı | Kod MIT; model hakları ayrıca |
 | Tesseract + tessdata | OCR | Apache-2.0 |
 | Haze (chrisbanes/haze) | Cam bulanıklığı | Apache-2.0 |
-| Media3, WorkManager, Compose, Material 3 | Android | Apache-2.0 |
+| Media3 (v2.5'te sesli hatırlatma için yeniden), WorkManager, Compose, Material 3 | Android | Apache-2.0 |
 | Google Sans Flex, Amiri, Amiri Quran | Yazı tipleri | OFL |
 | OpenAmika (github.com/zeekk0/OpenAmika) | Nida hafızası mimarisi (Kotlin uyarlaması) | Kod MIT; avatar/ses varlıkları ayrı ve kısıtlı — alınmaz |
 
@@ -43,13 +43,10 @@ Sürümler `gradle/libs.versions.toml` ve `gradle/wrapper/gradle-wrapper.propert
 | Android NDK / CMake (yalnız derleme) | 27.3.13750724 / 3.22.1 | 2.2 | Apache-2.0 ve diğerleri (derleme aracı; APK'ya NDK'dan yalnız sistem kütüphanelerine bağlantı girer) |
 | JUnit (yalnız test) | 4.13.2 | 0.1 | EPL-1.0 |
 | Haze (dev.chrisbanes.haze:haze) | 1.7.1 (Compose ui/foundation'ı 1.9.3'e çeker; Gradle bunu sabit çözer) | 1.2 | Apache-2.0 |
-| AndroidX Media3 (media3-exoplayer, media3-session; geçişli media3-common, media3-container, media3-decoder, media3-extractor, androidx.media) | 1.8.0 | 5.2 | Apache-2.0 |
-| Guava (com.google.guava:guava, Android sürümü; Media3 ile gelir) ve failureaccess | Media3 1.8.0'ın istediği sürüm | 5.2 | Apache-2.0 |
 | Geçişli AndroidX/Kotlin bileşenleri (core, lifecycle, savedstate, collection, kotlinx-coroutines…) | bağımlılıklarla gelen sürümler | 0.1+ | Apache-2.0 |
 | Google Sans Flex (değişken, tam dosya) | google/fonts @ 021c06b · SHA-256 a9ac7707… | 1.1 | OFL-1.1 (+ Google marka notu, `assets/lisanslar/google-sans-flex-TRADEMARKS.md`) |
 | Amiri Regular, Bold | google/fonts @ 021c06b (aliftype/amiri 04d40ee) | 1.1 | OFL-1.1 |
 | Amiri Quran | google/fonts @ 021c06b (aliftype/amiri 480bb74) | 1.1 | OFL-1.1 |
-| Tanzil Quran Metadata (quran-data.js 1.0; yalnız sure ayet sayıları, Arapça adlar, Medenî/Mekkî, 30 cüz ve 604 sayfa başı → `domain/hifz/.../MushafVerisi.kt`) | 1.0 (© 2008-2009 Tanzil.info; iki bağımsız kopya birebir aynı, üretici `araclar/hifz/`) | 5.1 | CC BY 3.0 (`assets/lisanslar/tanzil-cc-by-3.0.txt`) |
 
 Lisans metinleri APK'ya girer (`app/src/main/assets/lisanslar/apache-2.0.txt`, `core/designsystem/src/main/assets/lisanslar/`, `core/database/src/main/assets/lisanslar/`) ve Menü > Hakkında > Lisanslar'da gösterilir (`Licenses.kt`; listesi bu tabloyla aynı tutulur).
 
