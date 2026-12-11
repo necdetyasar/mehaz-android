@@ -9,11 +9,11 @@ Aşama sırası ve kapsamın **tek yetkili belgesi** budur. Kullanım: Claude Co
 | Sürüm | Aşamalar | Ne olur |
 |---|---|---|
 | v1.0 | 0–4 | Kitaplar içe aktarılır, birebir okuyucu, Lafız araması, Defterim, yedek. Günlük kullanıma hazır. |
-| v1.5 | 5 | Hıfz sekmesi: plan, tekrar, ezber, hatırlatma, gelişim. Modelsiz çalışır. |
-| v2.0 | 6 | Yerel model, Hibrit ve Nakil arama, MİM (Tahkik · Mütalaa · Sohbet). |
-| v2.5 | 7 | Nida: yazılı ve sesli sohbet, hafıza, davranış motoru, sesli hatırlatma. |
-| v3.0 | 8–9 | Yeni kitap ekleme: TXT, PDF, OCR. |
-| v3.5 | 10 | Ezber kontrolü (tilavet tanıma). |
+| v1.5 | T | Nihai tasarım: bütün ekranların son hâli (K42). Henüz çalışmayan bölümler "Önizleme · vX" etiketiyle görünür. Hıfz ve tilavet kalktı. |
+| v2.0 | 6 | MİM sekmesi: yerel model, Model Merkezi, Hibrit ve Nakil arama, Tahkik · Mütalaa · Sohbet, sohbet geçmişi. |
+| v2.5 | 7 | Nida (MİM sekmesinin içinde): ezber defteri, hatırlatmalar, yazılı ve sesli sohbet, hafıza, haftalık değerlendirme. |
+| v3.0 | 8 | Yeni kitap ekleme: TXT, PDF, İşlem Merkezi. |
+| v3.5 | 9 | OCR: taranmış PDF'yi metne çevirme. |
 | sonrası | — | `docs/VIZYON.md` (EPUB/DOCX, ilmî araçlar, kırık mana…) |
 
 ## Her görevin bitiş şartı
@@ -151,48 +151,19 @@ Telefonda: uygulama verisi silinince ilk açılış görünür, atlanabilir, bir
 
 **v1.0: uygulama günlük kullanıma hazır.**
 
-## Aşama 5 — Hıfz çekirdeği (modelsiz)
-Bu aşamanın her görevinde oku: `docs/06_HIFZ_NIDA/HIFZ.md` ilgili bölüm ve `docs/04_MIMARI/semalar/hifz.sql`.
+## Aşama 5 — Hıfz çekirdeği (K42 ile kapandı)
+5.1 yapıldı (Kur'an metni, ayet görünümü). 5.2 (ezber ekranı ve tilavet) yapıldı ama telefonda onaylanmadan kullanıcı kararıyla kaldırıldı; 5.3–5.6 iptal. Kullanıcı ezberi Mushaf'tan yapar; uygulamada Arapça Kur'an metni ve tilavet oynatıcısı yoktur. Ezber takibi ve hatırlatmalar Nida'ya taşındı (Aşama 7).
 
-### 5.1 Hıfz veritabanı ve Kur'an metni · Tek seferde · Zor
-- Ayrı `hifz.db` (aynı paketli SQLite). `:feature:hifz` ve `:domain:hifz` modülleri.
-- Tanzil metnini kullanıcı dosya seçiciyle verir; biçim, ayet sayısı (6.236) ve özet kontrolü; lisans bildirimi saklanır.
-- Ayet görünümü (sure/cüz/sayfa seçimi), Amiri Quran yazı tipi.
+## Aşama T — Nihai tasarım ve arayüz iskeleti (K42)
+Oku: `docs/08_KARARLAR.md` K42, `docs/01_URUN/EKRANLAR.md`.
 
-Telefonda: Fâtiha ve Bakara'nın ilk ayetleri doğru; uçak modunda açılıyor.
+### T.1 Nihai tasarım ve temizlik · Parçalı · Zor
+- a) Tasarım: bütün ekranların son hâli tasarım tuvalinde (kullanıcı onaylı); her bölümde hangi sürümde çalışacağı yazılı.
+- b) Temizlik: Hıfz sekmesi, Kur'an metni, tilavet ve Media3 kalkar; telefondaki `hifz.db` ve tilavet dosyaları silinir (kitap, Defterim, ayar verisine dokunulmaz). Araştır + panelindeki MİM seçenekleri kalkar.
+- c) Yerleşim: alt çubuk **Araştır · MİM · Kütüphane · Menü**. Kütüphane sağ üstte ⚙ (kitap ekle, arama dizini, arşiv, kitap depolaması). Menü: Defterim · Görünüm · Yedek ve geri yükleme · Sistem · Hakkında (Yönetim kalkar).
+- d) MİM sekmesi önizlemesi: ana sayfa, sohbet (Tahkik · Mütalaa · Sohbet · Nida), geçmiş, ezber defteri, hatırlatmalar, Hafızam, MİM ayarları (Modeller). Henüz çalışmayan her ekran "Önizleme · v2.0/v2.5" etiketli; örnek sohbet ve örnek veriler "Örnek" etiketli ve kaydedilmez. Kaynak kartlarında uydurma kaynak yoktur, yer tutucu vardır.
 
-### 5.2 Ezber ekranı ve tilavet · Tek seferde · Zor
-- Tilavet seslerini kullanıcı ekler (sure veya cüz bazında, dosya seçiciyle).
-- Bak/gizle, ilk kelime ipucu, ayet tekrar sayısı (1/3/5/7/10), aralık döngüsü (A–B), ayetler arası duraklama.
-- Media3 ile oynatma; arka planda ve kilit ekranında devam.
-
-Telefonda: bir ayeti 5 kez, sonra aralığı döngüyle dinle; ekran kapanınca ses sürer.
-
-### 5.3 Tekrar motoru · Tek seferde · Zor
-- **Önce:** `hifz.db` yedeğe girer (Kişisel ve Tam yedek, geri yükleme; VERI.md "Hıfz verisi"). Ezber kaydı bundan sonra oluşur.
-- Yeni Ders · Yakın Tekrar · Eski Tekrar döngüsü + FSRS-6 (resmî FSRS-Kotlin; altın test verisiyle karşılaştırma).
-- Değerlendirme: Tekrar · Zor · İyi · Kolay; "Yarım kaldı" ayrı. Geri al.
-- Kurulum sihirbazı: mevcut ezber, günlük süre, hoca düzeni.
-
-Telefonda: bir bölümü değerlendir, ertesi günün planında doğru yerde gör.
-
-### 5.4 Günlük plan ve Bugün ekranı · Tek seferde · Standart
-- Bugün ekranı: "2 dakikayla başla", günün görevleri, bekleyen tekrar. Kaçırılan günler bildirim yağmuru üretmez.
-
-### 5.5 Hatırlatma motoru · Parçalı · Zor
-Oku: `docs/06_HIFZ_NIDA/HATIRLATMA.md`, `docs/06_HIFZ_NIDA/politika.json`
-- a) **Önce Xiaomi denemesi:** kesin alarm, ekran kapalı, pil tasarrufu, yeniden başlatma; sonuç STATUS'a.
-- b) Politika motoru (sessiz saat, günlük sınır, bekleme süresi, sürüm kontrolü) + birim testleri (`senaryolar.json`).
-- c) Bildirim, ertele, bugün durdur; izin reddinde uygulama içi kutu.
-
-Telefonda: sessiz saatte hatırlatma gelmez; günlük sınır aşılmaz; telefon yeniden başlayınca hatırlatma sürer.
-
-### 5.6 Gelişim, motivasyon, Hıfz bölümleri · Tek seferde · Standart
-- Gelişim ekranı (7/30 gün, zayıf bölgeler; az veride "henüz yeterli veri yok").
-- Motivasyon metinleri paketi (`docs/06_HIFZ_NIDA/motivasyon.json`; ayet/hadis içermez).
-- ~~Hıfz sekmesi alt çubukta görünür~~ — K38 ile Görev 5.1 revizyonunda açıldı (11.12.2026). Burada: Bugün · Ezber · Gelişim bölüm seçicisi.
-
-**v1.5**
+Telefonda: alt çubukta MİM var, Hıfz yok; Kütüphane ⚙ kitap eklemeyi açar; Menü'de Yedek var; MİM'de örnek soru sorulunca "Örnek" etiketli cevap gelir; kitaplar, notlar, ayarlar yerinde.
 
 ## Aşama 6 — Yerel model ve MİM
 Bu aşamanın her görevinde oku: `docs/05_ARAMA_MIM/MODELLER.md`.
@@ -212,42 +183,50 @@ Oku: `docs/05_ARAMA_MIM/ARAMA.md` (6–7)
 ### 6.4 Nakil modu · Tek seferde · Zor
 Oku: `docs/05_ARAMA_MIM/MIM.md` (Kanıt kapısı)
 
-### 6.5 Araştır'da MİM kipi: Tahkik · Mütalaa · Sohbet · Parçalı · Zor
-Oku: `docs/05_ARAMA_MIM/MIM.md`, `docs/01_URUN/EKRANLAR.md` (Araştır › MİM kipi)
-- a) Sohbet altyapısı, geçmiş, durdur. b) + panelinde üç mod ve kapsam seçimi (K27; açılış kipi Lafız kalır). c) MİM cevabının kitap sonuçlarından ayrı görünümü.
+### 6.5 MİM sekmesi: Tahkik · Mütalaa · Sohbet · Parçalı · Zor
+Oku: `docs/05_ARAMA_MIM/MIM.md`, `docs/01_URUN/EKRANLAR.md` (MİM)
+- a) Sohbet altyapısı, geçmiş (ara, sabitle, yeniden adlandır, sil), durdur. b) Kip ve kapsam seçimi sohbetin altında (K42; Araştır yalnız kelime araması). c) Kaynak kartları; Araştır sonuçlarında "MİM'e sor".
 
 ### 6.6 İddia doğrulama ve kaynak açma · Parçalı · Zor
 - Alıntı eşleşmesi, kaynak kartı, okuyucuda tam yerin açılması, Defterim'e kaydet.
 
 **v2.0**
 
-## Aşama 7 — Nida
+## Aşama 7 — Nida (MİM sekmesinin içinde)
 Bu aşamanın her görevinde oku: `docs/06_HIFZ_NIDA/NIDA.md`.
 
-### 7.1 Nida yazılı sohbet · Tek seferde · Zor
-- Nida kişiliği, Hıfz bağlamı (plan, ilerleme), dinî soruyu MİM Tahkik'e yönlendirme ve kaynak kartıyla gösterme.
-- Giriş noktaları: Hıfz ekranındaki Nida düğmesi ve uygulama simgesine uzun basınca açılan "Nida ile konuş" kısayolu.
+### 7.1 Ezber defteri ve motivasyon · Tek seferde · Standart
+- Arapça metin olmadan: sure/cüz/sayfa bazında ezber durumu (Yeni · Tekrarda · Ezberde), bugünün işleri, "Yaptım". Önce yedeğe girer (Kişisel ve Tam yedek).
+- Motivasyon metinleri (`docs/06_HIFZ_NIDA/motivasyon.json`; ayet/hadis içermez). Modelsiz çalışır.
 
-### 7.2 Hafıza (OpenAmika uyarlaması) · Parçalı · Zor
+### 7.2 Hatırlatma motoru · Parçalı · Zor
+Oku: `docs/06_HIFZ_NIDA/HATIRLATMA.md`, `docs/06_HIFZ_NIDA/politika.json`
+- a) **Önce Xiaomi denemesi:** kesin alarm, ekran kapalı, pil tasarrufu, yeniden başlatma; sonuç STATUS'a.
+- b) Politika motoru (sessiz saat, günlük sınır, bekleme süresi, sürüm kontrolü) + birim testleri (`senaryolar.json`).
+- c) Bildirim, ertele, bugün durdur; izin reddinde uygulama içi kutu.
+
+### 7.3 Nida yazılı sohbet · Tek seferde · Zor
+- Nida kişiliği, ezber defteri bağlamı, dinî soruyu MİM Tahkik'e yönlendirme ve kaynak kartıyla gösterme; öneriler onay kartıyla.
+- Giriş noktaları: MİM ana sayfasındaki Nida kartı, sohbetteki Nida kipi, simgeye uzun basınca "Nida ile konuş".
+
+### 7.4 Hafıza (OpenAmika uyarlaması) · Parçalı · Zor
 Oku: `docs/06_HIFZ_NIDA/HAFIZA.md`
-- a) OpenAmika'yı sabit commit'te incele, `brain/` hafıza kodunun Kotlin karşılığını tasarla, lisans bildirimi.
-- b) Hafıza kayıtları, kanıt bağları, geri çağırma (BM25 + EmbeddingGemma). c) Hafızam ekranı: gör, düzelt, sil.
+- a) OpenAmika'yı sabit commit'te incele, Kotlin karşılığını tasarla, lisans bildirimi.
+- b) Hafıza kayıtları, kanıt bağları, geri çağırma. c) Hafızam ekranı: gör, düzelt, sil.
 
-### 7.3 Davranış motoru ve muhasebe · Tek seferde · Zor
-- Strateji istatistikleri, haftalık muhasebe önerisi (kullanıcı onayıyla).
+### 7.5 Davranış motoru ve haftalık değerlendirme · Tek seferde · Zor
 
-### 7.4 Türkçe dinleme · Tek seferde · Zor
+### 7.6 Türkçe dinleme · Tek seferde · Zor
 - sherpa-onnx; seda-v0.2-tiny ve Türkçe Whisper (base) karşılaştırması; bas-konuş, düzenlenebilir metin.
 
-### 7.5 Türkçe konuşma · Tek seferde · Zor
-- Zerre, Okur ve seda-tts telefonda denenir; kullanıcı dinleyip seçer. Nida cevaplarını sesli okur, kesilebilir.
+### 7.7 Türkçe konuşma · Tek seferde · Zor
+- Zerre, Okur ve seda-tts telefonda denenir; kullanıcı dinleyip seçer. Nida cevaplarını sesli okur, kesilebilir. Kur'an ayeti sesle okunmaz.
 
-### 7.6 Sesli hatırlatma · Tek seferde · Standart
-- Hatırlatma sesleri önceden hazırlanır; alarm anında model çalışmaz.
+### 7.8 Sesli hatırlatma · Tek seferde · Standart
 
 **v2.5**
 
-## Aşama 8 — Yeni kitap: TXT ve PDF
+## Aşama 8 — Yeni kitap: TXT ve PDF (v3.0)
 Oku: `docs/05_ARAMA_MIM/BELGE_ISLEME.md`
 
 ### 8.1 PDF denemesi · Tek seferde · Zor
@@ -257,19 +236,15 @@ Kullanıcıdan Türkçe ve Arapça metinli birer PDF istenir. `PdfRenderer` metn
 ### 8.4 Özgün PDF sayfası görünümü · Tek seferde · Zor
 Okuyucuya düğme eklemeden önce yerleşim kullanıcıya onaylatılır.
 
-## Aşama 9 — OCR
+## Aşama 9 — OCR (v3.5)
 Oku: `docs/05_ARAMA_MIM/BELGE_ISLEME.md` (OCR)
 ### 9.1 OCR denemesi (kalite ve süre) · Tek seferde · Zor
 ### 9.2 Sayfa sayfa OCR, kaldığı yerden · Parçalı · Zor
 ### 9.3 "OCR – kontrol edilmedi" etiketi ve düzeltme · Tek seferde · Standart
 
-## Aşama 10 — Ezber kontrolü
-Oku: `docs/06_HIFZ_NIDA/HIFZ.md` (Ezber kontrolü)
-### 10.1 Tilavet tanıma denemesi · Tek seferde · Zor
-FastConformer-Quran ve Tilawi aynı kayıtlarla karşılaştırılır; ölçüm STATUS'a.
-### 10.2 Kelime hizalama ve uyarı · Parçalı · Zor
-Hoca doğrulamalı kabul testi (`docs/07_KALITE/TEST.md` T-ASR) geçmeden otomatik uyarı kapalı kalır.
+## Aşama 10 — Ezber kontrolü (K42 ile iptal)
+Kullanıcı kararıyla plandan çıkarıldı.
 
 ---
 ## Görünürlük özeti
-Henüz yapılmamış özellik arayüzde görünmez. Ayrıntı: `docs/01_URUN/URUN.md` (Görünürlük).
+K42 (kullanıcı kararı): bütün ekranlar nihai tasarımıyla görünür; henüz çalışmayan bölüm "Önizleme · vX" etiketi taşır, düğmesi "Bu özellik vX'te gelir" der; örnek veri "Örnek" etiketlidir ve kaydedilmez. Ayrıntı: `docs/01_URUN/URUN.md` (Görünürlük).

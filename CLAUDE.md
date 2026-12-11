@@ -1,6 +1,6 @@
 # Me'haz — çalışma kuralları (Claude Code)
 
-Bu depo **Me'haz** Android uygulamasıdır: çevrimdışı İslami ilimler kütüphanesi + kaynaklı araştırma asistanı **MİM** + hafızlık bölümü **Hıfz** ve eşlikçisi **Nida**.
+Bu depo **Me'haz** Android uygulamasıdır: çevrimdışı İslami ilimler kütüphanesi + kaynaklı araştırma asistanı **MİM** ve onun içindeki sesli, hafızalı eşlikçi **Nida** (K42).
 Kullanıcı yazılımcı değildir, telefondan çalışır, Türkçe yazışır.
 
 ## Her görevde
@@ -21,8 +21,8 @@ Kullanıcı yazılımcı değildir, telefondan çalışır, Türkçe yazışır.
 - Kullanıcı verisini kaybetme. Şema değişikliği = geçiş (migration) + test + öncesinde yedek.
 - **Modelin ürettiği metin hiçbir zaman kaynak sayılmaz.** Alıntı, ayet, hadis ve sayfa numarasını kod veritabanından getirir; model uyduramaz.
 - Kontrol edilmemiş OCR metni "OCR – kontrol edilmedi" etiketini taşır, doğrulanmış sayılmaz.
-- Kur'an ayeti sentetik sesle (TTS) okunmaz; yalnız kullanıcının yüklediği insan tilaveti çalınır.
-- Sahte veri, sahte istatistik, çalışmayan düğme gösterilmez (`docs/01_URUN/URUN.md` "Görünürlük").
+- Kur'an ayeti sentetik sesle (TTS) okunmaz.
+- Henüz çalışmayan ekran ve düğme yalnız "Önizleme · vX" etiketiyle, örnek veri yalnız "Örnek" etiketiyle görünür; örnek veri kaydedilmez, uydurma kaynak hiç gösterilmez (K42, `docs/01_URUN/URUN.md` "Görünürlük").
 - Bağımlılık sürümleri sabittir; her bağımlılığın lisansı `docs/09_KAYNAKLAR.md` ve uygulama içi lisans ekranına yazılır.
 - Model, kod/SQL/dosya/izin/ağ yetkisi taşımaz; yalnız izin listesindeki öneri türlerini üretir.
 - Çalıştırmadığın testi geçmiş gösterme. Telefonda denenmemiş şeyi "çalışıyor" deme.

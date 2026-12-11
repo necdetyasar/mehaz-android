@@ -22,8 +22,8 @@ Aynı altyapıyı (model yükleyici, arama, kanıt kapısı) paylaşırlar; gör
 | Dinî soru | Kendisi cevaplar (kaynaklı) | Soruyu MİM Tahkik'e gönderir, kaynak kartıyla sesli okur |
 
 ## Gezinme
-Alt çubuk, sırasıyla: **Araştır · Hıfz · Kütüphane · Menü**. Ana Sayfa yoktur; uygulama Araştır ile açılır.
-- Arama ve MİM tek sekmededir (K27): aynı kutu, kip + panelinden seçilir.
+Alt çubuk, sırasıyla: **Araştır · MİM · Kütüphane · Menü** (K42). Ana Sayfa yoktur; uygulama Araştır ile açılır.
+- K42: Araştır yalnız kelime aramasıdır; MİM ayrı sekmedir, Nida onun içindedir. (K27'nin "tek sekme" kısmı geçersiz.)
 - v1.0'da Hıfz sekmesi yoktu (üç sekme). K38: Görev 5.1 revizyonunda (0.17.1) açıldı; sekmede yalnız çalışan bölümler görünür.
 - Telefon: yüzen hap biçimli alt çubuk, eşit hücreler, seçili sekmede kayan kapsül, simge + etiket. Tablette yan ray, aynı sıra.
 - Okuyucu tam ekrandır, alt çubuk gizlenir. Her sekmenin geri yığını ayrı korunur.
@@ -55,7 +55,7 @@ Arayüzde bu adlar kullanılır. Kısa, anlaşılır; uygun yerde dinî/ilmî te
 Araştır ekranında büyük logonun altında yalnız "Me'haz" yazar; slogan veya açıklama yoktur.
 
 ## Görünürlük
-Çalışmayan düğme, sahte veri, sahte istatistik gösterilmez. Tasarım aşamasındaki örnekler yalnız "Örnek" etiketiyle durur. **İstisna (K39):** Araştır + panelinde gelecek seçenekler soluk, sürüm etiketli ("v2.0'da", "v3.0'da", "sonra") ve seçilemez olarak görünür.
+**K42 (geçerli kural):** Bütün ekranlar nihai tasarımıyla görünür. Henüz çalışmayan bölüm **"Önizleme · vX"** etiketi taşır; düğmesine basınca "Bu özellik vX'te gelir" der, hiçbir düğme sessiz kalmaz. Örnek sohbet ve örnek veri **"Örnek"** etiketlidir, kaydedilmez, yedeğe girmez. Sahte istatistik gerçekmiş gibi gösterilmez; uydurma kaynak hiç gösterilmez (yer tutucu). Aşağıdaki sürüm listesi K42'den önceki durumdur, sürüm etiketleri için geçerlidir.
 - **v1.0** — Araştır: Lafız (Tam ifade / Tüm kelimeler), kitap kapsamı, Filtre; + panelinde yalnız Lafız (MİM modları görünmez). Menü: Defterim, Görünüm, Yönetim (Kitap Ekle — yalnız Kütüphane.html, Depolama ve Yedek), Sistem, Hakkında.
 - **v1.5** — Hıfz sekmesi (Bugün, Ezber, Gelişim). Hafızam ve Nida görünmez.
 - **v2.0** — + panelinde Hibrit, Nakil ve MİM modları (Tahkik · Mütalaa · Sohbet), Model Merkezi.

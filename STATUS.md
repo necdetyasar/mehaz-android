@@ -2,8 +2,8 @@
 
 - Tarih: 11 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
-- Kod: Görev 5.2 — Ezber ekranı ve tilavet (0.20.0, K41). Önceki: Görev 4.5 — ilk açılış, yazı ölçeği ve hareket azaltma, kitap arşivi (0.19.0). Önceki: 4.4 ek — panel düzeni (K39, 0.18.1); Görev 4.4 — Süzgeçler: Araştır (+ panelinde dil · müellif · eser) ve Defterim (eser · tarih · renk). Önceki: Görev 5.1 — hifz.db, Tanzil Kur'an metni, ayet görünümü Hıfz sekmesinde (K38).
-- Sıradaki (kullanıcının onayladığı sıra, 11.12.2026): 5.2 telefonda onayı → **5.3** (önce hifz.db yedeğe) → 5.4 → 5.5 → 5.6. Hıfz işleri Hıfz sekmesi üzerinden.
+- Kod: Aşama T (K42) başladı: plan ve kararlar yazıldı; nihai tasarım ve temizlik sürüyor. Önceki: Görev 5.2 — Ezber ekranı ve tilavet (0.20.0, K41; K42 ile kaldırılacak). Önceki: Görev 4.5 — ilk açılış, yazı ölçeği ve hareket azaltma, kitap arşivi (0.19.0). Önceki: 4.4 ek — panel düzeni (K39, 0.18.1); Görev 4.4 — Süzgeçler: Araştır (+ panelinde dil · müellif · eser) ve Defterim (eser · tarih · renk). Önceki: Görev 5.1 — hifz.db, Tanzil Kur'an metni, ayet görünümü Hıfz sekmesinde (K38).
+- Sıradaki (K42, kullanıcı kararı 11.12.2026): **T.1** nihai tasarım + temizlik + MİM önizlemesi (APK) → 6 MİM (v2.0) → 7 Nida (v2.5) → 8 TXT/PDF (v3.0) → 9 OCR (v3.5). Hıfz 5.3–5.6 ve 10 iptal.
 - Son onaylanan görev: 4.5 (11.12.2026, telefonda 0.19.0)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
@@ -316,7 +316,7 @@
 - Test (yerelde, kotlinc + gcc): domain:hifz 27/27 (MushafBilgisi 4, MushafSecimi 4, AyetGosterimi 4, TanzilOkuyucu 7, HifzSemasi 3, KuranMetni 5; uydurma 6.236 ayetlik Tanzil dosyalarıyla); core:database 145/145; LicensesTest geçti. Gerçek Tanzil dosyasının bir parçasıyla (yalnız oturumda, depoya girmedi) biçimin okunduğu görüldü. Compose ekranları yalnız CI'de derlenir.
 - CI: 48831210738 (commit 9afc62a) başarılı; düzeltmelerle 48832393863 (commit 0dccea9) başarılı: derleme (yeni modüller dahil), birim testler, lint, INTERNET yok, imzalı release. app-release.apk SHA-256: `83354812037a445f09ed771fe6f071b093d0b9003a9852b890009cb68f59b877`.
 - Açık kalan / kullanıcıya soru: (1) Kur'an metni kartı ve ayet görünümü belgelerde Yönetim'de yok (URUN/EKRANLAR); Hıfz sekmesi 5.6'ya kadar gizli olduğu için geçici olarak buraya kondu — kullanıcı onaylarsa KARARLAR'a yazılacak. (2) `hifz.db` henüz Yedek'te yok (içinde yalnız yeniden yüklenebilir metin var); 5.3'te ezber verisi gelmeden eklenmeli. (3) Yazı boyutu ayarı yok.
-- Telefonda onay: bekleniyor.
+- Telefonda onay: **denenmedi**; kullanıcı K42 ile Hıfz ve tilaveti kaldırma kararı verdi (11.12.2026).
 
 ### 11.12.2026 · Görev 5.1 revizyonu · Hıfz sekmesi açıldı (0.17.1)
 - Kullanıcı Yönetim yerleşimini reddetti: "direkt sekmeye dahil et, gizliyi kaldır". K38: alt çubukta 4 sekme; Hıfz sekmesi metin yoksa yükleme kartını, varsa ayet görünümünü gösterir; sağ üstte "Kur'an metni" (başka dosya seç). Yönetim'deki kart kaldırıldı; Hakkında'daki Tanzil bildirimi kaldı. URUN/EKRANLAR/PLAN (5.6) notları. 5.6'ya kadar Hıfz işleri bu sekme üzerinden ilerler.
@@ -348,7 +348,7 @@
 - Belgeler: K39 (KARARLAR), URUN Görünürlük istisnası ve Kapsam tanımı, EKRANLAR (+ paneli, Kütüphane filtre, Defterim süzgeci).
 - Test (yerelde, kotlinc): SecenekListesiTest 7/7 (kapsam tek seçim durumları, özet, dal araması Türkçe harf farkı, liste araması, gelecek seçenek etiketleri). Arayüz yalnız CI'de derlenir.
 - CI: 48843208349 (commit 4a13582) başarılı (derleme, birim testler, lint, INTERNET yok, imzalı release). app-release.apk SHA-256: `edb79b3d038e18f993226443044d6f6d17267c755e9edaa5244751201105b040`.
-- Telefonda onay: bekleniyor.
+- Telefonda onay: **denenmedi**; kullanıcı K42 ile Hıfz ve tilaveti kaldırma kararı verdi (11.12.2026).
 
 ### 11.12.2026 · Görev 4.5 · Eksik kalanlar: ilk açılış, Görünüm ayarları, kitap arşivi (0.19.0)
 - Ön durum: 0.18.1 (K39 panel düzeni) telefonda **onaylandı** 11.12.2026 ("0.18.1 onaylı").
@@ -369,4 +369,9 @@
 - Belgeler: K41, EKRANLAR (Hıfz).
 - Test (yerelde, kotlinc): domain:hifz 40/40 (yeni TilavetTest 13: ad çözme, ses imzası, plan tekrar/duraklama/döngü/eksik, medya kimliği, sessiz WAV, aralık seçimi, Tilavetler ekle/yerine geç/sil/kârî özeti; ilk kelime). Arayüz ve servis yalnız CI'de derlenir.
 - CI: ilk denemede lint `SessionResult` sabitleri ve Media3 `UnstableApi` (düzeltildi); iki kez Maven Central 429/çözülemedi hatası (geçici; `gradle.properties`'e yeniden deneme, `settings.gradle.kts`'e Central'ın Google yansısı eklendi). APK izinlerinde Media3'ün eklediği `ACCESS_NETWORK_STATE` görüldü, manifestte kaldırıldı. Son: 48855752482 (commit 4b86d4e) başarılı; izinler yalnız FOREGROUND_SERVICE, FOREGROUND_SERVICE_MEDIA_PLAYBACK (+ AndroidX iç izni), INTERNET yok. app-release.apk SHA-256: `a8461fda646939515f7d475e0a4534d6988104b148ad402d4d6c8b5525429682`.
-- Telefonda onay: bekleniyor.
+- Telefonda onay: **denenmedi**; kullanıcı K42 ile Hıfz ve tilaveti kaldırma kararı verdi (11.12.2026).
+
+### 11.12.2026 · K42 · Yön değişikliği ve Aşama T
+- Kullanıcı kararı: Hıfz sekmesi, Kur'an metni, tilavet ve ezber kontrolü kalkar; ikinci sekme MİM, Nida onun içinde; ayarlar sekmelerin içinde (MİM ⚙, Kütüphane ⚙); Menü'de Yedek; Araştır yalnız kelime araması. Görünürlük kuralı değişti: bütün ekranların nihai tasarımı "Önizleme · vX" / "Örnek" etiketleriyle APK'da görünür (CLAUDE.md ve URUN.md güncellendi).
+- Tasarım tuvali (kullanıcıya özel, depoda değil): https://claude.ai/artifact/Jwv9ydihiLBWdG5Ldxc6Tt — MİM ana sayfa, sohbet (örnek soru-cevap canlı), Nida, geçmiş, ezber defteri, hatırlatmalar, Hafızam, MİM ayarları, Kütüphane ayarları, Menü. Kullanıcı onayladı.
+- Belgeler: PLAN (sürüm tablosu, Aşama 5 kapandı, Aşama T, Aşama 7 yeniden, 10 iptal), KARARLAR K42, URUN (Gezinme, Görünürlük), CLAUDE.md.
