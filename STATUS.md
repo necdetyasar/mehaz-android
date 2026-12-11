@@ -4,7 +4,7 @@
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
 - Kod: Görev 4.4 — Süzgeçler: Araştır (+ panelinde dil · müellif · eser) ve Defterim (eser · tarih · renk). Önceki: Görev 5.1 — hifz.db, Tanzil Kur'an metni, ayet görünümü Hıfz sekmesinde (K38).
 - Sıradaki (kullanıcının onayladığı sıra, 11.12.2026): 4.4 telefonda onayı → **4.5 Eksik kalanlar** → 5.2 → 5.3 (önce hifz.db yedeğe) → 5.4 → 5.5 → 5.6. Hıfz işleri Hıfz sekmesi üzerinden.
-- Son onaylanan görev: 5.1 (11.12.2026, telefonda 0.17.1)
+- Son onaylanan görev: 4.4 (11.12.2026, telefonda 0.18.0)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
 ## Kullanıcıdan beklenenler (ilgili görev gelince)
@@ -336,6 +336,6 @@
 - Defterim: "Süzgeç ▾" ile açılır: Eser (bölümde birden çok eser varsa), Tarih (Tüm zamanlar · Bugün · Son 7 gün · Son 30 gün · Son 1 yıl · Aralık seç… takvimle), Renk (yalnız Vurgular ve Notlar). Bölümler arasında korunur; arama ve sıralamayla birlikte çalışır; "N / M kayıt"; süzgeç varken "Tümünü sil" gizli; "Bu bölüm" dışa aktarması süzülmüş kayıtları alır.
 - Test (yerelde, kotlinc): AramaSuzgeciTest 4, DefterSuzgeciTest 4, DefterListesiTest 5 → 13/13. Arayüz yalnız CI'de derlendi.
 - CI: 48837715427 (commit e9dbab0) başarılı (derleme, birim testler, lint, INTERNET yok, imzalı release). app-release.apk SHA-256: `897f58863de0753f4c253db1f4113a086e355279a9090c3b266f7da660ef6c6e`.
-- Açık: büyük kütüphanede müellif/eser listesi uzun olabilir (şimdilik hepsi çip; arama kutusu gerekirse sonra). Takvim aralığı telefonun saat dilimine göre gün başı–gün sonu.
-- Telefonda onay: bekleniyor.
+- Açık: büyük kütüphanede müellif/eser listesi uzun olabilir. Takvim aralığı telefonun saat dilimine göre gün başı–gün sonu.
+- Telefonda onay: **onaylandı** 11.12.2026 (0.18.0, "hepsi iyi çalışıyor"). Kullanıcı: + paneli çok karışık → panel yeniden düzenlenecek; ileride gelecek bütün seçenekler şimdiden tasarımda görünsün istedi (önce yazılı konuşma).
 
