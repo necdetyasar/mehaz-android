@@ -7,6 +7,8 @@ activityCompose = "1.11.0"
 junit = "4.13.2"
 # Haze 2.x Kotlin 2.4 + Compose 1.12 ister; 1.7.1 mevcut Kotlin 2.2.21 ile birebir uyumlu kararlı sürüm.
 haze = "1.7.1"
+# Okuyucu WebView: WebViewAssetLoader ve addWebMessageListener (Görev 2.1).
+webkit = "1.14.0"
 
 [libraries]
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
@@ -16,6 +18,7 @@ androidx-compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "u
 androidx-compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
 haze = { group = "dev.chrisbanes.haze", name = "haze", version.ref = "haze" }
+androidx-webkit = { group = "androidx.webkit", name = "webkit", version.ref = "webkit" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 
 [plugins]

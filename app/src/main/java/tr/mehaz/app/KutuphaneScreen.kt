@@ -32,6 +32,7 @@ import tr.mehaz.app.core.designsystem.MehazCover
 import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazSampleBadge
 import tr.mehaz.app.core.designsystem.MehazTokens
+import tr.mehaz.app.okuyucu.KitapPaketi
 
 /** Kütüphane sekmesinin durumu (sekme değişince korunur). */
 @Stable
@@ -57,6 +58,8 @@ fun KutuphaneScreen(
     onOpenFilter: () -> Unit,
     onOpenSort: () -> Unit,
     onOpenEser: (String) -> Unit,
+    ornekKitaplar: List<KitapPaketi.KitapBilgisi> = emptyList(),
+    onOpenKitap: (String) -> Unit = {},
 ) {
     val eserler = state.gorunenEserler()
     ScreenColumn(padding) {
@@ -110,6 +113,7 @@ fun KutuphaneScreen(
         }
 
         if (state.sorgu.isBlank() && state.dallar.isEmpty()) {
+            OkuyucuDenemesi(ornekKitaplar, onOpenKitap)
             DevamKarti(onOpenEser)
         }
 
@@ -222,4 +226,37 @@ private fun KapakOgesi(eser: OrnekEser, width: Dp, onOpenEser: (String) -> Unit)
             .width(width)
             .selectable(selected = false, role = Role.Button, onClick = { onOpenEser(eser.id) }),
     )
+}
+
+/**
+ * Görev 2.1: okuyucuyu APK içindeki uydurma örnek kitaplarla denemek için.
+ * Gerçek kitaplar Görev 2.2'de içe aktarılınca raflarda açılır.
+ */
+@Composable
+private fun OkuyucuDenemesi(kitaplar: List<KitapPaketi.KitapBilgisi>, onOpen: (String) -> Unit) {
+    if (kitaplar.isEmpty()) return
+    CardColumn {
+        Row(
+            Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("Okuyucu denemesi", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            MehazSampleBadge()
+        }
+        kitaplar.forEach { k ->
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .selectable(selected = false, role = Role.Button, onClick = { onOpen(k.id) })
+                    .padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp),
+            ) {
+                Text(k.baslik, style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    "${k.muellif} · ${k.sayfaSayisi} ${k.birim ?: "sayfa"}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
 }

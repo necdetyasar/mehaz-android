@@ -2,8 +2,8 @@
 
 - Tarih: 10 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
-- Kod: Görev 1.3 — `:app` + `:core:designsystem`; tema, sekmeler (Araştır · Kütüphane · Menü), cam, kapak şablonu, Araştır/Kütüphane/Menü ekranları (örnek veri)
-- Sıradaki: **Görev 2.1** (Okuyucu WebView'de · Zor)
+- Kod: Görev 2.1 — `:app` + `:core:designsystem`; tema, sekmeler (Araştır · Kütüphane · Menü), cam, kapak şablonu, Araştır/Kütüphane/Menü ekranları (örnek veri), okuyucu (WebView, örnek kitaplar)
+- Sıradaki: **Görev 2.2 — Veritabanı ve Kütüphane.html içe aktarma** (Görev 2.1 telefonda onaylandı, 0.6.2)
 - Son onaylanan görev: 1.3 (11.12.2026, telefonda, 0.5.4)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
@@ -97,3 +97,34 @@
 
 - Test: Actions 48698209691 (commit a65fc70) başarılı: derleme, birim testler (yeni test dahil), lint, INTERNET ve imza kontrolleri. app-release.apk SHA-256 `767156e1314db4c1df642d5ee0495029f6976dacdb0d99cd4214db2809be41c3`. Telefonda henüz denenmedi.
 - Telefonda onay: **onaylandı** 11.12.2026 (0.5.4 açıldı, çalışıyor; görünüm onayı verildi)
+
+### 11.12.2026 · Görev 2.1 · Okuyucu WebView'de (Zor)
+- Yapılan: referans okuyucu `app/src/main/assets/okuyucu/` altında. `reader.js`, `araclar/okuyucu_uyarla.py` ile referanstan üretilir; yalnız ANDROID_UYARLAMA maddeleri değişir (betikte her değişiklik "M<n>" yorumlu). `reader.css`: yalnız yazı tipi yolları (tam resmî dosyalar, `/yazi/`) ve `--sa-t/--sa-b`.
+- Güvenlik: WebViewAssetLoader (yalnız 3 okuyucu dosyası + 3 yazı tipi; gerisi 404), ağ/dosya/içerik erişimi ve DOM depolaması kapalı, gezinme engelli, CSP (başlık + meta), köprü `addWebMessageListener` yalnız `https://appassets.androidplatform.net` ve ana çerçeve; her mesaj tür/alan/boyut denetimli (`Kopru.kt`). `addJavascriptInterface` yok.
+- Köprü: açılışta meta + kayıtlı durum + kitap; sayfa başına istek (Kotlin `Inflater` ile açar, JS son 12 sayfayı tutar, komşular önceden istenir); kaydet, geri, kopyala (uygulama panosu), sıfırlama onayı (uygulama penceresi), ekran açık kalsın (`FLAG_KEEP_SCREEN_ON`, yalnız okuyucuda), tema (sistem çubuğu simgeleri), panel durumu (Android geri tuşu önce paneli kapatır). Android seçim menüsü bastırılır, tutamaklar kalır. Seçim çubuğu dokunma düzeltmesi (madde 7). Sayfa/kitap değişince seçim çubuğu kapanır. `textZoom=100`.
+- Örnek veri: `assets/okuyucu-ornek/ornek-kutuphane.html` (referans demo.html'deki uydurma 3 kitap, Kütüphane.html biçimi). Kütüphane'de "Okuyucu denemesi · Örnek" kartından açılır.
+- **Geçici kararlar:** (1) Okuyucu durumu (ayar, konum, yer imi, vurgu, not) Görev 2.2'ye kadar `files/okuyucu/durum.json`; 2.2'de veritabanına geçişle taşınacak. Atomik yazılır; okunamayan dosya silinmez, `durum.json.bozuk-<zaman>` olarak yedeklenir. (2) "Kitapta ara" düğmesi Görev 3.2'ye kadar gizli (Görünürlük kuralı).
+- Referansta olmayan küçük eklemeler (hata durumları): "Sayfa açılamadı" bildirimi, "Okuyucu açılamadı." metni; kitap açılınca çubuklar görünür (`barsHidden=false`). Okuyucu arka plana geçerken bekleyen kayıt gönderilir.
+- Yeni bağımlılık: androidx.webkit 1.14.0 (Apache-2.0; KAYNAKLAR ve Lisanslar ekranı). Sürüm 0.6.0 (11).
+- Denetim: masaüstü Chromium'da köprü taklidiyle (`araclar/okuyucu_dene.js`) üç kitap: sayfa geçişi, ayarlar, içindekiler, dokunarak vurgu, yer imi, geri, kayıt çalıştı; konsol hatası/CSP ihlali yok. Okuyucu birim testleri (MiniJson, KitapPaketi, Kopru, OkuyucuDurumDeposu; 20 test) burada da kotlinc + JUnit ile çalıştırıldı, geçti.
+- İlk CI (2a3d3d0) bir testte kaldı: testte görünmez U+2028 karakteri çıplak yazılmıştı; düzeltildi (78be2fb).
+- Denetçi bulguları ve yapılanlar: (2) okunamayan durum dosyası üzerine yazılıyordu → yedekleniyor + test; (3) reddedilen/yazılamayan kayıt günlüğe yazılıyor; (4) klavye alt boşluğa giriyordu → yalnız sistem çubukları + çentik; (5) kapanırken ikinci geri basışı yutuluyor, arka plana geçişte kayıt gönderiliyor; (6) WebView görüntüleme süreci çökerse yalnız okuyucu kapanır; (7) çıkışta sistem çubuğu simgeleri o anki uygulama temasına göre; (10) kaynakta görünmez karakter kalmadı. Açık: (8) Android seçim menüsü bastırması telefonda doğrulanacak; ekran döndürülünce okuyucu yeniden yüklenir (konum korunur).
+
+- Test: Actions 48701972325 (commit bb7b845) başarılı: derleme, birim testler, lint (okuyucu kodu ilk kez), INTERNET kontrolü, imzalı release + imza doğrulaması. app-release.apk SHA-256 `5be64123d1c52823460aa88f47e7f75b95307f341ee6754e28e0c1098be9d61a`. Telefonda henüz denenmedi.
+- Telefonda (0.6.0, Xiaomi 14, uçak modu): açılış, yatay kaydırma, kaydırıcı, içindekiler, renkli vurgu, kaynaklı kopya, Arapça ve zengin içerik **çalıştı**; Android seçim menüsü bastırılmış, tutamaklar çalışıyor (ekran görüntüsü). **Sorunlar:** (1) aşağı-yukarı kaydırma donuyor, sayfa kaymıyor (Türkçe ve Arapça); (2) aA hiç açılmıyor; (3) panel açıkken geri tuşu paneli kapatmadan okuyucudan çıkıyor; (4) cam "tam çalışmıyor gibi".
+- Bu ortamda masaüstü Chromium'da gerçek dokunma olaylarıyla (CDP touch) dikey kaydırma ve aA'ya dokunma çalıştı → sorun JS'de değil, WebView'in Compose içine (AndroidView) gömülmesinde olduğu düşünüldü (kesin değil; cihazda doğrulanamadı).
+- Düzeltme 0.6.1 (12): okuyucu kendi ekranına alındı (`OkuyucuActivity`, WebView doğrudan pencerede; Compose yok). Geri tuşu Activity'nin geri yöneticisinde. Ekran dönünce yeniden yüklenmez (configChanges). Okuyucudaki yakalanmamış JS hataları uygulama günlüğüne yazılır ve okuyucuda "Hata: …" bildirimi olarak görünür (telefonda tanı için; referansta yok).
+
+- Test: Actions 48704992222 (commit e486893) başarılı: derleme, birim testler, lint, INTERNET ve imza kontrolleri. app-release.apk SHA-256 `2d99f40e68e770e6a7c9df62576124e9bad3e1c4c2d8f745f6e07cb36db071e8`. Telefonda henüz denenmedi.
+- Telefonda (0.6.1): dikey kaydırma, aA ve ekran döndürme **çalıştı**. Sorun: panel (aA veya İçindekiler) açıkken geri tuşu yine Kütüphane'ye atıyor (nedeni cihazda görülemedi; panel durumu uygulamaya ulaşmıyor olabilir).
+- Kullanıcı istekleri → K28, K29, K30 (KARARLAR). Düzeltme 0.6.2 (13):
+  - Geri tuşu artık okuyucu karar veriyor: uygulama `navBack` gönderir, okuyucu `ack` ile alır. Panel → kapanır; sayfa 2,3… → önceki sayfa; ilk sayfa veya İçindekiler'den atlamadan sonra → kitap kapağı; kapakta 2 sn içinde ikinci geri → çıkış ("Çıkmak için tekrar geri"). Okuyucu cevap vermezse üçüncü basışta uygulama kapatır. Üstteki ← hemen çıkar.
+  - Kitap kapağı: kapak, ad, Arapça ad, müellif, sayfa sayısı, "Kaldığın yerden devam et", "Baştan oku", İçindekiler (1–2. düzey, en çok 300 satır). Kayıtlı yeri olmayan kitap kapakla açılır. Kapakta alt çubuk, yer imi ve kaydırarak sayfa çevirme yok.
+  - Paneller (okuyucu + `MehazGlassPanel`): sol üstte ✕, başlık ortada; okuyucu panellerine tutamaç ve tutamaç/başlıktan aşağı kaydırarak kapatma eklendi (dışına dokunma ve geri zaten vardı). Uygulamada alttan açılan başka panel yok (yalnız Araştır'ın + paneli, `MehazGlassPanel`).
+  - Okuma ayarları: "Okuma ayarlarını varsayılanlara döndür" (yer imi/vurgu/not silinmez).
+  - Denetim (bu ortam): okuyucu birim testleri 20/20 geçti (kotlinc + JUnit). Masaüstü Chromium'da dokunma olaylarıyla: kapakla açılış, Baştan oku, 3→2→1→kapak geri sırası, İçindekiler'den atlayıp geri → kapak, panel açıkken geri → yalnız panel kapandı, tutamaçtan aşağı kaydırma → kapandı, dışına dokunma → kapandı, varsayılana dönüş (26px → 18px), kapakta ilk geri bildirim / ikinci geri çıkış. Konsol hatası yok. Arapça kapakta İçindekiler sağdan sola.
+  - Denetçi (0.6.2): engelleyici bulgu yok. Düzeltilenler: kapakta "2 sn" sayacı kapağa girip çıkınca sıfırlanıyor (yanlışlıkla çıkış önlendi); `ack` iş bittikten sonra gönderiliyor; eksik müellif/ad/renk bilgisinde kapak çökmüyor, birim adı kaçışlı; kapaktayken sıfırlama kapağı yeniliyor; ilk sayfa açılamazsa kapağa dönülüyor; tutamaçta `touch-action:none`. URUN.md "Kitap ekle → oku" akışı K28'e göre güncellendi.
+  - **Açık (Görev 3.2'de karar):** Araştır sonucundan belirli sayfaya açılan okuyucuda geri: şimdilik o sayfa "atlama" sayılır → ilk geri kapağa, kapakta ikinci geri çıkış. URUN.md "geri dönünce sonuçlar yerinde" diyor; arama bağlanınca kullanıcıya sorulacak (ör. ilk geri doğrudan sonuçlara).
+  - Test: Actions 48709100111 (commit 1fc64c0) başarılı: derleme, birim testler, lint, INTERNET ve imza kontrolleri. app-release.apk SHA-256 `94cf50688cf82c607ae4120c2c05dcbb7af00b886a45b510eb8bc94847c059bc`. Telefonda henüz denenmedi.
+  - **Telefonda onaylandı (0.6.2, 11.12.2026):** kapak, geri sırası, İçindekiler'den atlayıp geri, kapakta iki geri ile çıkış, panellerin dört kapanma yolu, varsayılana dönüş — kullanıcı "hepsi çalışıyor" dedi. Görev 2.1 tamam.
+  - Kök neden hâlâ bilinmiyor (0.6.1'de panel durumu uygulamaya ulaşmamış olabilir). Yeni yolda okuyucu cevap vermezse üçüncü geri basışta çıkılır; telefonda bu durum görülürse bildirilmeli.

@@ -11,6 +11,7 @@ object Licenses {
         LicenseEntry("AndroidX Activity", "1.11.0", "Apache-2.0", APACHE),
         LicenseEntry("Kotlin standart kütüphanesi", "2.2.21", "Apache-2.0", APACHE),
         LicenseEntry("Haze (chrisbanes/haze)", "1.7.1", "Apache-2.0", APACHE),
+        LicenseEntry("AndroidX WebKit", "1.14.0", "Apache-2.0", APACHE),
         LicenseEntry(
             "Diğer AndroidX ve Kotlin bileşenleri",
             "core, lifecycle, savedstate, collection, kotlinx-coroutines…; bağımlılıklarla gelir",

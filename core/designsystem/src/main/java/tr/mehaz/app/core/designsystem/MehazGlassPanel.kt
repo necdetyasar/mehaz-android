@@ -24,6 +24,8 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,6 +35,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -42,8 +46,8 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 /**
- * Alttan açılan cam panel (köşe 28dp). Tutamaçtan aşağı sürükleyerek, karartılmış alana dokunarak
- * veya (çağıran BackHandler bağlarsa) geri ile kapanır. Ekranın en fazla %85'ini kaplar.
+ * Alttan açılan cam panel (köşe 28dp). Dört yolla kapanır (K29): tutamaç/başlıktan aşağı sürükleyerek,
+ * karartılmış alana dokunarak, sol üstteki ✕ ile ve (çağıran BackHandler bağlar) geri ile. Ekranın en fazla %85'ini kaplar.
  * Tam ekran bir kutunun içine, cam kaynağının (mehazGlassSource) dışına yerleştirilir.
  */
 @Composable
@@ -130,14 +134,25 @@ fun MehazGlassPanel(
                                     RoundedCornerShape(percent = 50),
                                 ),
                         )
-                        Text(
-                            text = title,
-                            style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = MehazTokens.Space.S.dp)
-                                .semantics { heading() },
-                        )
+                        // Sol üstte ✕, başlık ortada (K29: geri, dışına dokunma, aşağı kaydırma, ✕).
+                        Box(Modifier.fillMaxWidth().padding(bottom = MehazTokens.Space.XS.dp)) {
+                            IconButton(onClick = onDismiss, modifier = Modifier.align(Alignment.CenterStart)) {
+                                Icon(
+                                    painter = painterResource(MehazIcons.close),
+                                    contentDescription = "Kapat",
+                                    modifier = Modifier.size(MehazTokens.Layout.NAV_ICON.dp),
+                                )
+                            }
+                            Text(
+                                text = title,
+                                style = MaterialTheme.typography.titleMedium,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier
+                                    .align(Alignment.Center)
+                                    .padding(horizontal = 52.dp)
+                                    .semantics { heading() },
+                            )
+                        }
                     }
                     Column(
                         modifier = Modifier.weight(1f, fill = false).padding(

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src data:; connect-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Okuyucu</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body class="in-reader">
+<!-- Me'haz uyarlaması (docs/03_OKUYUCU/ANDROID_UYARLAMA.md): yalnız okuyucu, paneller, seçim çubuğu ve bildirim kalır (madde 1).
+     Kitap verisi bu sayfada değildir; köprüden sayfa sayfa gelir (madde 2). -->
+<div id="app">
+<main id="v-reader" class="view on">
+ <header id="rTop" class="glass"><button class="ib" id="back" aria-label="Geri"></button><div id="rTitle"></div><button class="ib" id="rsearch" aria-label="Kitapta ara"></button><button class="ib" id="tocb" aria-label="İçindekiler"></button><button class="ib" id="bmb" aria-label="Yer imi"></button><button class="ib" id="aab" aria-label="Okuma ayarları"></button></header>
+ <div id="rScroll"><article id="page"></article></div>
+ <div id="pill" class="glass"><button class="ib" id="pm2" aria-label="Önceki eşleşme"></button><span id="pc" style="position:relative;z-index:1;padding:0 4px"></span><button class="ib" id="pm" aria-label="Sonraki eşleşme"></button></div>
+ <footer id="rBot" class="glass"><button class="ib" id="prv" aria-label="Önceki sayfa"></button><input id="slider" type="range" min="0" max="1" value="0" aria-label="Sayfa"><button id="pn" aria-label="Sayfaya git"></button><button class="ib" id="nxt" aria-label="Sonraki sayfa"></button></footer>
+</main>
+</div>
+<div id="selbar" class="glass"></div>
+<div id="bd"></div><div id="sheet" class="glass"></div><div id="toast"></div>
+<script src="reader.js"></script>
+</body></html>

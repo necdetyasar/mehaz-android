@@ -36,7 +36,7 @@ Google Sans Flex (arayüz), Amiri (Arapça metin), Amiri Quran (Kur'an ve Arapç
 
 ## 6. Hareket
 - Süreler: küçük geçiş 180ms, ekran 260ms, alt panel 280ms, sekme kapsülü 200ms. Sistem "hareketi azalt" veya kullanıcı tercihi açıksa sade veya sıfır.
-- Sekme değişiminde küçük solma/kayma; panellerde sürükleyerek kapatma. Sonsuz süs animasyonu yok.
+- Sekme değişiminde küçük solma/kayma. Alt paneller dört yolla kapanır (K29): geri, dışına dokunma, tutamaçtan aşağı kaydırma, sol üstte ✕ (başlık ortada). Sonsuz süs animasyonu yok.
 - İşlem düğmesi durumları gerçektir: hazır, yükleniyor, başarılı (dolu yeşil + tik + yazı), hata (satır içi sebep).
 - Dokunsal geri bildirim yalnız anlamlı seçimlerde; kapatılabilir.
 

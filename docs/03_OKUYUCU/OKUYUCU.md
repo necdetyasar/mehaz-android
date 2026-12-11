@@ -27,6 +27,10 @@
 Tema renkleri `reader.css` içindeki `[data-theme=…]` değerleridir. Okuyucu kendi mavi vurgu rengini korur; uygulamanın yeşil-altın teması okuyucuya uygulanmaz.
 
 ## Davranışlar
+- Kitap kapağı (K28): kayıtlı yeri olmayan kitap kapakla açılır; kapakta "Kaldığın yerden devam et", "Baştan oku" ve İçindekiler (1–2. düzey) vardır.
+- Geri tuşu (K28): panel açıksa kapatır; İçindekiler'den atlandıysa veya ilk sayfadaysa kapağa döner; diğer sayfalarda önceki sayfaya gider; kapakta 2 saniye içinde ikinci geri okuyucudan çıkar. Üstteki ← hemen çıkar.
+- Paneller (K29): geri, dışına dokunma, tutamaçtan/başlıktan aşağı kaydırma veya sol üstteki ✕ ile kapanır.
+- Okuma ayarları (K30): "Okuma ayarlarını varsayılanlara döndür" yalnız ayarları döndürür.
 - Boş yere dokunmak çubukları gizler/gösterir. Metin seçiliyken veya vurguya dokunurken gizlemez.
 - Kaydırma: 12px sonra yön kilitlenir (yatay: |x| > 1.5|y|). 70px üstü veya hızlı 35px sayfa çevirir. Sayfa parmağı yarı hızda izler. Çıkış 130ms, giriş 190ms, 46px kayma; ilk/son sayfada küçük esneme. Hareket azaltma açıksa animasyon yok.
 - Arapça kitapta alt çubuk, kaydırıcı, oklar ve kaydırma yönü sağdan soladır.
