@@ -2,7 +2,7 @@
 
 - Tarih: 11 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
-- Kod: Görev 5.1 — Hıfz veritabanı (`hifz.db`) ve Tanzil Kur'an metni: dosya seçiciyle yükleme, denetim, ayet görünümü (Menü › Yönetim › Kur'an metni › Ayetleri aç). Önceki: Görev 4.3 — Sistem kaydı, depolama, temizlik. Görev 4.2 — Yedek al (Kişisel / Tam, tek .zip, denetimli) ve yedekten geri yükle (doğrulama → deneme gösterimi → önceki verinin kopyası → tek işlemde uygulama). Önceki: Görev 4.1 — Defterim tamam: Araştır'dan pasaj kaydetme, kayda dokununca tam yere (vurguya kayar, geri Defterim'e), "konum belirsiz" uyarısı, dışa aktarma (Metin/Markdown). Önceki: Görev 3.2 — Araştır'da gerçek Lafız araması (Tam ifade / Tüm kelimeler, kapsam, ilim dalı, eser başına 3 pasaj, Devamı, geçmiş); sonuçtan okuyucu boyalı açılır; okuyucuda "Kitapta ara". Önceki: arama dizini (3.1), okuyucu `library.db`'den, raflar ve Defterim gerçek veriyle. Araştır'da artık örnek veri yok.
+- Kod: Görev 5.1 — Hıfz veritabanı (`hifz.db`) ve Tanzil Kur'an metni: dosya seçiciyle yükleme, denetim, ayet görünümü — 0.17.1'de **Hıfz sekmesinde** (K38). Önceki: Görev 4.3 — Sistem kaydı, depolama, temizlik. Görev 4.2 — Yedek al (Kişisel / Tam, tek .zip, denetimli) ve yedekten geri yükle (doğrulama → deneme gösterimi → önceki verinin kopyası → tek işlemde uygulama). Önceki: Görev 4.1 — Defterim tamam: Araştır'dan pasaj kaydetme, kayda dokununca tam yere (vurguya kayar, geri Defterim'e), "konum belirsiz" uyarısı, dışa aktarma (Metin/Markdown). Önceki: Görev 3.2 — Araştır'da gerçek Lafız araması (Tam ifade / Tüm kelimeler, kapsam, ilim dalı, eser başına 3 pasaj, Devamı, geçmiş); sonuçtan okuyucu boyalı açılır; okuyucuda "Kitapta ara". Önceki: arama dizini (3.1), okuyucu `library.db`'den, raflar ve Defterim gerçek veriyle. Araştır'da artık örnek veri yok.
 - Sıradaki: kullanıcı 5.1'i 4.4'ten önce istedi (11.12.2026). 5.1 telefonda onaylanınca: **Görev 4.4 — Süzgeçler** (atlandı, hâlâ açık) veya 5.2 — kullanıcı seçer.
 - Son onaylanan görev: 4.3 (11.12.2026, telefonda 0.16.0)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
@@ -317,4 +317,17 @@
 - CI: 48831210738 (commit 9afc62a) başarılı; düzeltmelerle 48832393863 (commit 0dccea9) başarılı: derleme (yeni modüller dahil), birim testler, lint, INTERNET yok, imzalı release. app-release.apk SHA-256: `83354812037a445f09ed771fe6f071b093d0b9003a9852b890009cb68f59b877`.
 - Açık kalan / kullanıcıya soru: (1) Kur'an metni kartı ve ayet görünümü belgelerde Yönetim'de yok (URUN/EKRANLAR); Hıfz sekmesi 5.6'ya kadar gizli olduğu için geçici olarak buraya kondu — kullanıcı onaylarsa KARARLAR'a yazılacak. (2) `hifz.db` henüz Yedek'te yok (içinde yalnız yeniden yüklenebilir metin var); 5.3'te ezber verisi gelmeden eklenmeli. (3) Yazı boyutu ayarı yok.
 - Telefonda onay: bekleniyor.
+
+### 11.12.2026 · Görev 5.1 revizyonu · Hıfz sekmesi açıldı (0.17.1)
+- Kullanıcı Yönetim yerleşimini reddetti: "direkt sekmeye dahil et, gizliyi kaldır". K38: alt çubukta 4 sekme; Hıfz sekmesi metin yoksa yükleme kartını, varsa ayet görünümünü gösterir; sağ üstte "Kur'an metni" (başka dosya seç). Yönetim'deki kart kaldırıldı; Hakkında'daki Tanzil bildirimi kaldı. URUN/EKRANLAR/PLAN (5.6) notları. 5.6'ya kadar Hıfz işleri bu sekme üzerinden ilerler.
+- Test: MainDestinationTest'e sekme testi eklendi. CI 48834139193 (commit 0268b67) başarılı. app-release.apk SHA-256: `15219f57861fbd2b89deab62a99b434ef9a262c0eb6e179bb5b77f3b2bf17bdf`.
+- Hıfz simgesi (1.1'de "tasarım onayı 5.6'da" diye bekliyordu) artık görünüyor → kullanıcı onayı gerekli.
+- Telefonda onay: bekleniyor.
+
+### 11.12.2026 · Aşama 0–5 atlanan iş analizi (kullanıcı isteği)
+- 4.4 Süzgeçler: kartı var (önceki taramada belgede olup kartta olmadığı bulunup eklendi), yapılmadı. Kullanıcı `/gorev 5.1` istediği için atlandı.
+- Kartı olup yapılmamış başka görev yok (0.1–4.3 yapıldı; 5.1 yapıldı).
+- Belgede olup hiçbir kartta olmayanlar: (1) İlk açılış akışı (URUN.md: tema seçimi, Kütüphane.html). (2) Görünüm'de yazı ölçeği ve hareket azaltma ayarı (EKRANLAR; şimdi yalnız tema ve cam; hareket azaltma sistem ayarını izliyor). (3) Kitap eklerken önizleme ve bilgi düzeltme adımı (URUN akışı); Kütüphane'de uzun basınca "arşiv" (EKRANLAR). (4) `hifz.db`'nin yedeğe girmesi (VERI.md "Hıfz verisi"; 5.3'ten önce gerekli).
+- Telefonda açık onay kaydı olmayanlar: 2.4 (0.9.0/0.9.1), 2.5 birebirlik turu (eski HTML ile yan yana), 3.1 (kartta telefon maddesi yok); sonraki görevler bunların üstüne onaylandı.
+- Küçük açıklar: temizlenen 3 HTML öğesinin kitabı raporlanmıyor; tema değişince okuyucu kısa an yeniden yükleniyor; telefonda arama hızı ölçülmedi.
 
