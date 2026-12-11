@@ -48,7 +48,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.ui.platform.LocalContext
 import tr.mehaz.app.core.database.Veritabani
 import tr.mehaz.app.core.database.kitap.Defter
+import tr.mehaz.app.kutuphane.AramaDizinleyici
 import tr.mehaz.app.kutuphane.DefterDurumu
+import tr.mehaz.app.kutuphane.DizinDurumu
 import tr.mehaz.app.kutuphane.Defterim
 import tr.mehaz.app.core.designsystem.AppTheme
 import tr.mehaz.app.core.designsystem.LocalMehazColors
@@ -612,6 +614,23 @@ private fun BilgiSatiri(title: String, subtitle: String) {
 @Composable
 private fun Yonetim() {
     KitapEkleBolumu()
+    SectionTitle("Arama dizini")
+    CardColumn {
+        val tr = java.util.Locale.forLanguageTag("tr")
+        fun sayi(n: Int) = java.text.NumberFormat.getIntegerInstance(tr).format(n)
+        when (val d = AramaDizinleyici.durum) {
+            DizinDurumu.Bilinmiyor -> BilgiSatiri("Durum okunuyor…", "Kitapların aranabilmesi için hazırlanan dizin.")
+            is DizinDurumu.Hazirlaniyor -> BilgiSatiri(
+                "Hazırlanıyor: ${sayi(d.hazirSayfa)} / ${sayi(d.toplamSayfa)} sayfa",
+                "Arka planda sürer; uygulama kapanırsa kaldığı yerden devam eder.",
+            )
+            is DizinDurumu.Hazir -> BilgiSatiri(
+                if (d.toplamSayfa == 0) "Dizinlenecek kitap yok" else "Hazır: ${sayi(d.toplamSayfa)} sayfa",
+                "Kitaplar yeni kurala göre aranabilir; arama ekranı sonraki görevde bağlanır.",
+            )
+            is DizinDurumu.Hata -> BilgiSatiri("Tamamlanamadı", d.mesaj)
+        }
+    }
     SectionTitle("Depolama ve Yedek")
     CardColumn {
         BilgiSatiri("Depolama", "Kitapların ve dizinin kapladığı yer burada görünecek.")

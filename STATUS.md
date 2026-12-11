@@ -2,9 +2,9 @@
 
 - Tarih: 10 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
-- Kod: Görev 2.3 — `:app` + `:core:designsystem` + `:core:database`; okuyucu (WebView) `library.db`'deki gerçek kitapları açar; Kütüphane rafları gerçek kitaplarla; kitap bilgisi düzenleme. Araştır hâlâ "Örnek" etiketli veriyle; Defterim 0.9.1'den beri gerçek yer imi, vurgu ve notları gösterir.
-- Sıradaki: Görev 2.5 telefonda onay bekliyor (karşılaştırma). Onaydan sonra **Görev 3.1 — Normalizasyon ve dizin**.
-- Son onaylanan görev: 2.4 (11.12.2026, telefonda, 0.9.1)
+- Kod: Görev 3.1 — arama normalizasyonu ve lafız dizini (arka planda); önceki: `:app` + `:core:designsystem` + `:core:database`; okuyucu (WebView) `library.db`'deki gerçek kitapları açar; Kütüphane rafları gerçek kitaplarla; kitap bilgisi düzenleme. Araştır hâlâ "Örnek" etiketli veriyle; Defterim 0.9.1'den beri gerçek yer imi, vurgu ve notları gösterir.
+- Sıradaki: Görev 3.1 telefonda onay bekliyor (0.10.0). Onaydan sonra **Görev 3.2**.
+- Son onaylanan görev: 2.5 (11.12.2026, telefonda)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
 ## Kullanıcıdan beklenenler (ilgili görev gelince)
@@ -225,3 +225,14 @@
 
 - Denenen davranışlar (hepsi ✔): kapak ve "Baştan oku"; kapakta çift geri ile çıkış; son sayfada açılma ve kaydedilme; dokununca çubukları gizle/göster; kaydırarak sayfa çevirme (kısa kaydırma çevirmez); önceki/sonraki; yer imi ekle/kaldır bildirimi; seçim çubuğu; kaynaklı kopya "— Kitap adı, s. N"; not = sarı vurgu + not paneli; vurgu paneli (alıntı, renk, not, Sil, Kaydet); panelin dışa dokunma, ✕ ve geri ile kapanması; sayfa değişince seçim çubuğunun kapanması; içindekilerde bulunulan başlık; içindekilerden atlayınca geri ile kapağa dönüş; gece temasının sistem çubuklarına bildirilmesi; varsayılanlara döndür; sıfırlamanın uygulama onayına gitmesi; dipnot paneli; "İlgili yazılar" bağlantısı; Arapça kitapta sağdan sola alt çubuk.
 - Tarayıcıda denenemeyenler (telefonda bakılmalı): cam bulanıklığı, gerçek parmakla seçim tutamakları, 5.285 sayfalık kitapta kaydırıcı ve içindekiler hızı, döndürme.
+
+### 11.12.2026 · Görev 3.1 · Normalizasyon ve dizin (Zor)
+- Normalizasyon: `core/database/.../arama/AramaNormu.kt`, `normalize_reference.py`'nin adım adım karşılığı (NFKC, kesme işaretleri, I/İ/ı, hareke ve tatvil, elif/yâ/tâ marbûta/kâf katlama, Arap rakamları, harf-rakam dışı → boşluk). `normalization-tests.json`'daki 20 örneğin hepsi aynı sonuç. Ayrıca 3.000 rastgele metinde (Türkçe, Arapça, sunum biçimleri, hareke, Yunanca, işaretler) Python ile birebir aynı çıktı (vakalar `core/database/src/test/arama/`, üretici `araclar/arama/normalizasyon_vakalari.py`; elde 20.000 vakada da 0 fark). Yunanca Σ'nın kelime sonu kuralında Java ile Python farklıydı; Python gibi elle yazıldı.
+- Sayfa metni: `SayfaMetni.kt` (referans `buildIdx`/`h2t`): p, q, h, H aranır; M, F, R, r, x ve aramaya girmeyen sayfalar (ns) girmez; H'de etiket ve dipnot numarası atılır.
+- Dizin: `AramaDizini.kt`, `page_fts` (FTS5 trigram, rowid = page.id) normalize metinle. Kitap kitap, 200 sayfalık partiler; her parti dizini ve ilerlemeyi tek işlemde yazar → kesilirse kaldığı yerden sürer, tekrar çalışması bir şey değiştirmez. Metin sürümü veya normalizasyon sürümü değişirse o kitap baştan dizinlenir; olmayan sayfaların dizini silinir; FTS5 bütünlük denetimi başarısızsa dizin güvenle yeniden kurulur (kaynak metne dokunulmaz). "Hazır" yalnız bütün kitaplar bitince.
+- Şema v3 (`semalar/v3-arama-dizini.sql`): yalnız yeni `search_index` tablosu (ilerleme kaydı). Geçişten önce yedek alınır; v2→v3 geçişinde veri korunuyor (test).
+- Uygulama: dizinleme her açılışta ve kitap eklenince arka planda (düşük öncelik) çalışır. Menü → Yönetim → "Arama dizini" satırı gerçek ilerlemeyi gösterir (hazır/toplam sayfa). Arama ekranı henüz bağlı değil (Görev 3.2).
+- Hız (bilgisayarda, 9 kitap / 10.647 uydurma sayfa, sayfa başı ~2.500 harf): dizinleme 6,3 sn; hazırken tekrar çalışma 34 ms (bütünlük denetimiyle 0,9 sn, oturumda bir kez); bir arama 12 ms; veritabanı 119 MB (dizin dahil). Telefonda daha yavaş olacaktır; ölçülmedi.
+- Testler (bu ortamda): core:database 104/104 (yeni: AramaNormu 3, SayfaMetni 2, AramaDizini 7, v2→v3 geçişi). Sürüm 0.10.0 (19).
+- Açık: Android'in Unicode tablosu bilgisayardakinden biraz farklı olabilir (çok nadir harflerde); Türkçe ve Arapça için fark beklenmez. Telefonda denenmedi.
+

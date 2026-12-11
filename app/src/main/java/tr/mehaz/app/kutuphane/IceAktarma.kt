@@ -105,6 +105,8 @@ object IceAktarma {
                 ana.post { ozet = o }
                 // Yeni kitaplar raflarda görünsün (Görev 2.3).
                 Kitaplar.yenile(app)
+                // Yeni kitaplar arama dizinine eklenir (Görev 3.1).
+                AramaDizinleyici.baslat(app)
             }
         }
     }

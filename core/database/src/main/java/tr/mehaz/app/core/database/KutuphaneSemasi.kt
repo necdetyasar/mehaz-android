@@ -3,7 +3,7 @@ package tr.mehaz.app.core.database
 import java.io.File
 
 /**
- * `library.db` şeması (docs/04_MIMARI/semalar/v1-reader.sql + v2-kitap-bilgisi.sql). Metinler belgelerle
+ * `library.db` şeması (docs/04_MIMARI/semalar/v1-reader.sql + v2-kitap-bilgisi.sql + v3-arama-dizini.sql). Metinler belgelerle
  * birebir aynıdır; birim testi karşılaştırır. Yayımlanmış bir geçiş değiştirilmez; yenisi eklenir.
  */
 object KutuphaneSemasi {
@@ -34,9 +34,17 @@ ALTER TABLE book ADD COLUMN category TEXT CHECK(category IS NULL OR category GLO
 ALTER TABLE book ADD COLUMN volume TEXT CHECK(volume IS NULL OR length(volume) BETWEEN 1 AND 40);
 """
 
+    /** v3 arama dizini durumu — `semalar/v3-arama-dizini.sql` ile aynı (Görev 3.1). */
+    const val V3 = """-- v3: arama dizini durumu (Görev 3.1). page_fts türetilmiş veridir; bu tablo her kitabın hangi metin sürümü ve
+-- normalizasyon sürümüyle nereye kadar dizinlendiğini tutar. Dizinleme kesilirse next_idx'ten sürer.
+-- total_pages: aramaya giren sayfa sayısı; indexed_pages: dizine yazılmış olanlar; done=1 yalnız gerçekten bitince.
+CREATE TABLE search_index(book_id TEXT PRIMARY KEY REFERENCES book(id) ON DELETE CASCADE,text_revision INTEGER NOT NULL,norm_version INTEGER NOT NULL,next_idx INTEGER NOT NULL DEFAULT 0,indexed_pages INTEGER NOT NULL DEFAULT 0,total_pages INTEGER NOT NULL,done INTEGER NOT NULL DEFAULT 0 CHECK(done IN (0,1)),updated_at INTEGER NOT NULL);
+"""
+
     val GECISLER: List<Gecis> = listOf(
         Gecis(1, "v1 okuyucu şeması") { it.betik(V1) },
         Gecis(2, "kitap bilgisi: ilim dalı ve cilt") { it.betik(V2) },
+        Gecis(3, "arama dizini durumu") { it.betik(V3) },
     )
 
     /**
