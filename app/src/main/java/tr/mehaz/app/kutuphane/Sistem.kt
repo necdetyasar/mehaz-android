@@ -95,8 +95,10 @@ object Sistem {
         runCatching { kayit(context).yaz("YEREL_COKME", iz = SistemKaydi.cokmeIzi(t)) }
     }
 
+    // Deneme gösterimi açıkken de: açılmış yedek geçici klasördedir.
     private fun mesgul(): Boolean = IceAktarma.calisiyor || YedekIsi.calisiyor ||
-        GeriYuklemeIsi.calisiyor || KitapSilmeIsi.durum is KitapSilmeIsi.Durum.Siliniyor
+        GeriYuklemeIsi.calisiyor || GeriYuklemeIsi.durum is GeriYuklemeDurumu.Onizleme ||
+        KitapSilmeIsi.durum is KitapSilmeIsi.Durum.Siliniyor
 
     private fun geciciKlasorler(app: Context) = listOf("ice-aktarma", "yedek-calisma", "yedek-cikti", "geri-yukleme").map { File(app.cacheDir, it) }
 

@@ -298,3 +298,11 @@
 - CI: 48803702289 (commit c88da96) başarılı. app-release.apk SHA-256: `a44f8fa1e577916899cc1c07dad3a8641eccf80df5a12feaea9ac1af1a44c564`.
 - Açık kalan: Sistem ekranındaki "Sonraki sürümde" satırları ve örnek rozet 4.3'te. Önceki-veri kopyalarının temizliği 4.3'te.
 - Telefonda onay: **onaylandı** 11.12.2026 ("hepsi çalışıyor").
+
+### 11.12.2026 · Görev 4.3 · Sistem kaydı, depolama, temizlik (0.16.0)
+- Çekirdek (`core/database/sistem`): `HataKodlari` (v1.0 kodları + işlem kodları, Türkçe açıklama, güvenli işlemler), `SistemKaydi` (`files/kayit/kayit.jsonl`; yalnız tanımlı kod, `[a-z_]` adlı sayılar ve çökme yeri; 14 gün / 10 MiB budama), `Tanilama` (kurallar: boş yer < 500 MB, son veritabanı/dizin denetimi, dizin hatası/yer yok, son 7 gün çökme), `Temizlik` (geçici iş dosyaları; eski güvenlik kopyaları — her türün en yenisi korunur; bağlantı, kök dışı, başka sahipli dosya alınmaz, silmeden önce yeniden denetlenir; iş başlarsa durur), `Depolama` (SQLite `dbstat` ile gerçek dağılım; derlemeye `SQLITE_ENABLE_DBSTAT_VTAB` eklendi). `AramaDizini.butunlukDenetle(onar=false)` onarmadan denetler.
+- Uygulama: `MehazUygulamasi` çökmeyi (mesajsız) kaydeder. Kitap ekleme, yedek, geri yükleme, kitap silme, dizin hatası olayları kayda yazılır. Menü › Sistem: Sağlık (gerçek sorunlar + kanıt + güvenli işlem: dizini yeniden kur önizleme/onay, yeniden denetle), Cihaz (model, Android, RAM, disk, pil/ısı), Veritabanı (motor, şema, boyut, "denetle"), Temizlik (onay kutuları, gerçek bayt, onay, kazanılan alan), Kayıtlar (son olaylar, tümü, dışa aktar). Örnek rozet ve "Sonraki sürümde" satırları kalktı; Performans v1.0'da yok (K37). Menüde Sistem satırı gerçek sorun varsa "N sorun". Yönetim › Depolama kartı.
+- Test (yerelde): core:database 145/145 (SistemTest 5: kayıt kuralları ve budama, çökme izinde mesaj yok, tanılama, temizlikte kişisel veri/bağlantı/meşgul, dbstat dağılımı); saf app testleri 19/19.
+- CI: 48816917473 (commit 6fcca75) başarılı; ardından deneme gösterimi açıkken temizliğin geçici dosyaya dokunmaması düzeltildi (sonraki çalışma aşağıda).
+- Açık kalan: Performans bölümü; IZIN_GERI_ALINDI, MODEL_*, ALARM_* kodları ilgili sürümlerde. Depolama dağılımı her açılışta veritabanını tarar (büyük kütüphanede 1–2 sn arka planda).
+- Telefonda onay: bekliyor.
