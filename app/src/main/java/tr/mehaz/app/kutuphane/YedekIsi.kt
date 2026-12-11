@@ -163,12 +163,12 @@ object AyarYedegi {
         val g = m["gorunum"] as? Map<*, *>
         val a = m["arama_gecmisi"] as? Map<*, *>
         return MiniJson.yaz(
-            linkedMapOf(
-                "gorunum" to linkedMapOf(
+            linkedMapOf<String, Any?>(
+                "gorunum" to linkedMapOf<String, Any?>(
                     "tema" to (g?.get("tema") as? String)?.takeIf { it.length <= 20 },
                     "cam" to (g?.get("cam") as? Boolean ?: true),
                 ),
-                "arama_gecmisi" to linkedMapOf(
+                "arama_gecmisi" to linkedMapOf<String, Any?>(
                     "acik" to (a?.get("acik") as? Boolean ?: true),
                     "liste" to ((a?.get("liste") as? List<*>)?.filterIsInstance<String>()?.map { it.take(200) }?.take(tr.mehaz.app.AramaGecmisi.EN_COK) ?: emptyList()),
                 ),
