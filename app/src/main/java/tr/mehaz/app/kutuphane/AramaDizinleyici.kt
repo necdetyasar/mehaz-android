@@ -18,6 +18,7 @@ sealed interface DizinDurumu {
     data class Hazirlaniyor(val hazirSayfa: Int, val toplamSayfa: Int) : DizinDurumu
     data class Hazir(val toplamSayfa: Int) : DizinDurumu
     data class Hata(val mesaj: String) : DizinDurumu
+    data class YerYok(val hazirSayfa: Int, val toplamSayfa: Int) : DizinDurumu
 }
 
 /**
@@ -35,8 +36,11 @@ object AramaDizinleyici {
     private val ana = Handler(Looper.getMainLooper())
     private val calisiyor = AtomicBoolean(false)
     private val tekrar = AtomicBoolean(false)
-    /** Bütünlük denetimi uygulama oturumunda bir kez (büyük dizinde birkaç saniye sürer). */
-    @Volatile private var denetlendi = false
+    /**
+     * Dizinleme bu kadar boş yer kalınca durur: telefon dolarsa not, vurgu ve konum da yazılamaz.
+     * Dizin kaynak metnin yaklaşık 2–3 katı yer kaplar; bir parti (200 sayfa) birkaç MB'tır.
+     */
+    private const val EN_AZ_BOS_YER = 300L * 1024 * 1024
 
     fun baslat(context: Context) {
         val app = context.applicationContext
@@ -55,19 +59,21 @@ object AramaDizinleyici {
 
     private fun calistir(app: Context) {
         try {
-            val dizin = AramaDizini(KutuphaneDeposu.vt(app))
+            val vt = KutuphaneDeposu.vt(app)
+            val dizin = AramaDizini(vt)
             yayinla(dizin.durum())
-            dizin.calis(butunlukDenetimi = !denetlendi, ilerleme = ::yayinla)
-            denetlendi = true
-            yayinla(dizin.durum())
+            val klasor = vt.dosya?.parentFile ?: app.filesDir
+            val sonuc = dizin.calis(yerVar = { klasor.usableSpace >= EN_AZ_BOS_YER }, ilerleme = ::yayinla)
+            val d = dizin.durum()
+            if (sonuc == AramaDizini.Sonuc.YER_YOK) {
+                ana.post { durum = DizinDurumu.YerYok(d.hazirSayfa, d.toplamSayfa) }
+            } else {
+                yayinla(d)
+            }
         } catch (t: Throwable) {
             Log.e(ETIKET, "Arama dizini hazırlanamadı", t)
-            val yerYok = t.message?.contains("full", ignoreCase = true) == true || t.message?.contains("No space", ignoreCase = true) == true
             ana.post {
-                durum = DizinDurumu.Hata(
-                    if (yerYok) "Telefonda yer kalmadı; arama dizini tamamlanamadı. Kitaplar etkilenmedi."
-                    else "Arama dizini şimdi hazırlanamadı; uygulama yeniden açılınca kaldığı yerden sürer. Kitaplar etkilenmedi.",
-                )
+                durum = DizinDurumu.Hata("Arama dizini şimdi hazırlanamadı; uygulama yeniden açılınca kaldığı yerden sürer. Kitaplar etkilenmedi.")
             }
         }
     }

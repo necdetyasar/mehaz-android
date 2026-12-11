@@ -14,7 +14,8 @@ object SayfaMetni {
     private val BLOK_ETIKET = Regex("</?(?:p|div|br|li|ul|ol|h[1-6]|aside|blockquote|tr|td|th|table|section)\\b[^>]*>", RegexOption.IGNORE_CASE)
     private val ETIKET = Regex("<[^>]+>")
     private val VARLIK = Regex("&(#[xX]?[0-9a-fA-F]+|[a-zA-Z]+);")
-    private val BOSLUK = Regex("\\s+")
+    /** JavaScript `\\s` kümesi (Java'nın `\\s`'i yalnız ASCII boşlukları kapsar). */
+    private val BOSLUK = Regex("[\\t\\n\\u000B\\f\\r \\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF]+")
     private val ADLI = mapOf("amp" to "&", "lt" to "<", "gt" to ">", "quot" to "\"", "apos" to "'", "nbsp" to " ")
 
     /** [bloklarJson]: `page.blocks` (`[[tür, içerik], …]`). Geçersizse boş metin. */
@@ -40,7 +41,11 @@ object SayfaMetni {
         t = VARLIK.replace(t) { m ->
             val e = m.groupValues[1]
             if (e[0] == '#') {
-                val kod = if (e.length > 1 && (e[1] == 'x' || e[1] == 'X')) e.substring(2).toIntOrNull(16) else e.substring(1).toIntOrNull(10)
+                // JavaScript parseInt gibi: baştaki geçerli rakamlar okunur ("#65a" → 65).
+                val onaltilik = e.length > 1 && (e[1] == 'x' || e[1] == 'X')
+                val rakamlar = e.substring(if (onaltilik) 2 else 1).takeWhile { if (onaltilik) it in "0123456789abcdefABCDEF" else it in '0'..'9' }
+                val kod = rakamlar.takeIf { it.isNotEmpty() }?.toBigInteger(if (onaltilik) 16 else 10)
+                    ?.takeIf { it <= java.math.BigInteger.valueOf(0x10FFFF) }?.toInt()
                 if (kod != null && kod != 0 && Character.isValidCodePoint(kod)) String(Character.toChars(kod)) else m.value
             } else {
                 ADLI[e.lowercase()] ?: m.value

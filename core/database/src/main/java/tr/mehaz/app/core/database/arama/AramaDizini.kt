@@ -12,7 +12,8 @@ import tr.mehaz.app.core.database.Veritabani
  * - Aynı iş anahtarı (kitap, metin sürümü, normalizasyon sürümü): iş tekrar çalışırsa aynı sonucu verir.
  *   Sürümlerden biri değişirse o kitabın dizini silinip baştan kurulur.
  * - Kütüphanede artık olmayan sayfaların dizin satırları silinir.
- * - Dizin bozuksa (FTS5 bütünlük denetimi) bütün dizin silinip yeniden kurulur.
+ * - Dizin bozuksa (SQLITE_CORRUPT) bütün dizin silinip yeniden kurulur; başka hatada dizine dokunulmaz.
+ * - Yer azsa (çağıranın [calis] `yerVar` denetimi) durur; dizin kaynak metnin yaklaşık 2–3 katı yer kaplar.
  */
 class AramaDizini(private val vt: Veritabani, private val saat: () -> Long = System::currentTimeMillis) {
 
@@ -45,35 +46,64 @@ class AramaDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
         return Durum(hazirSayfa, toplamSayfa, hazirKitap, toplamKitap)
     }
 
+    enum class Sonuc { HAZIR, IPTAL, YER_YOK }
+
     /**
-     * Eksik dizini tamamlar. [iptalMi] partiler arasında sorulur; true dönerse iş yarıda bırakılır (sonra sürer).
-     * [ilerleme] her partiden sonra çağrılır. [butunlukDenetimi]: önce FTS5 bütünlük denetimi (büyük dizinde
-     * birkaç saniye sürebilir; uygulama bunu oturumda bir kez ister). Bütün kitaplar bittiyse true döner.
+     * Eksik dizini tamamlar. [iptalMi] ve [yerVar] her partiden önce sorulur; iptalde veya yer azaldığında iş
+     * yarıda bırakılır (sonra kaldığı yerden sürer). [ilerleme] her partiden sonra çağrılır (sayım bellekte
+     * tutulur, veritabanı yeniden sayılmaz). Dizin bozuksa (SQLITE_CORRUPT) bir kez yeniden kurulur; başka
+     * hatalar (ör. kilit beklemesi) olduğu gibi yukarı gider, dizin silinmez.
      */
     fun calis(
         parti: Int = PARTI,
-        butunlukDenetimi: Boolean = true,
         iptalMi: () -> Boolean = { false },
+        yerVar: () -> Boolean = { true },
         ilerleme: (Durum) -> Unit = {},
-    ): Boolean {
+    ): Sonuc {
         require(parti > 0)
-        if (butunlukDenetimi) butunlukDenetle()
+        return try {
+            tur(parti, iptalMi, yerVar, ilerleme)
+        } catch (e: SqliteHatasi) {
+            if (e.birincilKod != SQLITE_CORRUPT) throw e
+            yenidenKur()
+            tur(parti, iptalMi, yerVar, ilerleme)
+        }
+    }
+
+    private fun tur(parti: Int, iptalMi: () -> Boolean, yerVar: () -> Boolean, ilerleme: (Durum) -> Unit): Sonuc {
         // Artık olmayan sayfa ve kitapların kalıntıları.
         vt.islem {
             vt.calistir("DELETE FROM page_fts WHERE rowid NOT IN (SELECT id FROM page)")
             vt.calistir("DELETE FROM search_index WHERE book_id NOT IN (SELECT id FROM book)")
         }
         val kitaplar = vt.sorgu("SELECT id, text_revision FROM book ORDER BY added_at, rowid") { it.metin(0)!! to it.int(1) }
+        for ((kitap, surum) in kitaplar) kitabiHazirla(kitap, surum)
+        var d = durum()
         for ((kitap, surum) in kitaplar) {
-            if (!kitabiHazirla(kitap, surum)) continue
+            if (!bitmemis(kitap, surum)) continue
             while (true) {
-                if (iptalMi()) return false
-                val bitti = partiYaz(kitap, parti)
-                ilerleme(durum())
+                if (iptalMi()) return Sonuc.IPTAL
+                if (!yerVar()) return Sonuc.YER_YOK
+                val (yazilan, bitti) = partiYaz(kitap, parti)
+                d = d.copy(hazirSayfa = d.hazirSayfa + yazilan, hazirKitap = d.hazirKitap + if (bitti) 1 else 0)
+                ilerleme(d)
                 if (bitti) break
             }
         }
-        return durum().hazir
+        return if (durum().hazir) Sonuc.HAZIR else Sonuc.IPTAL
+    }
+
+    /**
+     * FTS5 bütünlük denetimi. Yazma kilidi ister ve büyük dizinde saniyeler sürer; bu yüzden kendiliğinden
+     * çalışmaz. Dizin bozuksa yeniden kurar ve false döner; başka hata yukarı gider.
+     */
+    fun butunlukDenetle(): Boolean = try {
+        vt.calistir("INSERT INTO page_fts(page_fts, rank) VALUES('integrity-check', 1)")
+        true
+    } catch (e: SqliteHatasi) {
+        if (e.birincilKod != SQLITE_CORRUPT) throw e
+        yenidenKur()
+        false
     }
 
     /**
@@ -84,15 +114,6 @@ class AramaDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
         vt.islem {
             vt.betik("DROP TABLE IF EXISTS page_fts; $FTS_TANIMI")
             vt.calistir("DELETE FROM search_index")
-        }
-    }
-
-    private fun butunlukDenetle() {
-        try {
-            vt.calistir("INSERT INTO page_fts(page_fts, rank) VALUES('integrity-check', 1)")
-        } catch (e: SqliteHatasi) {
-            // DIZIN_BOZUK: dizin türetilmiş veridir, güvenle yeniden kurulur.
-            yenidenKur()
         }
     }
 
@@ -114,15 +135,20 @@ class AramaDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
         true
     }
 
+    private fun bitmemis(kitap: String, surum: Int): Boolean =
+        vt.tek("SELECT done FROM search_index WHERE book_id=? AND text_revision=? AND norm_version=?", kitap, surum, AramaNormu.SURUM) { it.int(0) } == 0
+
     private class Satir(val id: Long, val sira: Int, val metin: String)
 
-    /** Bir parti yazar; kitap bittiyse true. Metin işlemden önce hazırlanır (yazma kilidi kısa sürsün). */
-    private fun partiYaz(kitap: String, parti: Int): Boolean {
-        val bas = vt.tek("SELECT next_idx FROM search_index WHERE book_id=?", kitap) { it.int(0) } ?: return true
+    /** Bir parti yazar: (yazılan sayfa, kitap bitti mi). Metin işlemden önce hazırlanır (yazma kilidi kısa sürsün). */
+    private fun partiYaz(kitap: String, parti: Int): Pair<Int, Boolean> {
+        val bas = vt.tek("SELECT next_idx FROM search_index WHERE book_id=?", kitap) { it.int(0) } ?: return 0 to true
+        // Ham satırlar okunur; normalizasyon bağlantı kilidi dışında yapılır (içe aktarma beklemesin).
         val satirlar = vt.sorgu(
             "SELECT id, idx, blocks FROM page WHERE book_id=? AND idx>=? AND searchable=1 ORDER BY idx LIMIT ?",
             kitap, bas, parti,
-        ) { r -> Satir(r.long(0), r.int(1), AramaNormu.normallestir(SayfaMetni.cikar(r.metin(2) ?: "[]"))) }
+        ) { r -> Triple(r.long(0), r.int(1), r.metin(2) ?: "[]") }
+            .map { (id, sira, bloklar) -> Satir(id, sira, AramaNormu.normallestir(SayfaMetni.cikar(bloklar))) }
         val bitti = satirlar.size < parti
         val yazildi = vt.islem {
             // Başka bir çalışma aynı partiyi yazdıysa tekrar yazılmaz; sonraki turda kaldığı yerden okunur.
@@ -139,11 +165,12 @@ class AramaDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
             )
             true
         }
-        return yazildi && bitti
+        return if (yazildi) satirlar.size to bitti else 0 to false
     }
 
     companion object {
         const val PARTI = 200
+        private const val SQLITE_CORRUPT = 11
 
         /** `semalar/v1-reader.sql` ile aynı (AramaDiziniTest denetler). */
         const val FTS_TANIMI = "CREATE VIRTUAL TABLE page_fts USING fts5(text,tokenize='trigram');"
