@@ -16,6 +16,8 @@ let svT;const flush=()=>{if(!READY)return;clearTimeout(svT);send({t:'save',state
 const save=()=>{if(!READY)return;clearTimeout(svT);svT=setTimeout(flush,250)};
 /* Çıkarken bekleyen kayıt önce gönderilir, sonra uygulamaya "geri" denir. */
 const leave=()=>{flush();send({t:'back'})};
+/* Uygulama arka plana geçerken veya ekran dönerken bekleyen kayıt gönderilir. */
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});addEventListener('pagehide',flush);
 let META=[],BOOKS=[],BY={};
 /* ---------- Halis ECE Arşivi desteği ---------- */
 const SKIP=new Set(['x','r','F','M','R']);

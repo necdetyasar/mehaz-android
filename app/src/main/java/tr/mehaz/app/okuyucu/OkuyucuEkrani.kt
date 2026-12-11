@@ -5,6 +5,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.ContextWrapper
+import android.util.Log
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -12,7 +13,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,6 +31,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -75,8 +79,10 @@ fun OkuyucuEkrani(
 
     // Üst/alt boşluk uygulamadan verilir (madde 10); CSS pikseli = dp.
     val density = LocalDensity.current
-    val ust = (WindowInsets.safeDrawing.getTop(density) / density.density).roundToInt()
-    val alt = (WindowInsets.safeDrawing.getBottom(density) / density.density).roundToInt()
+    // Klavye dahil değil (referanstaki env(safe-area-inset-*) gibi): sistem çubukları + kamera çentiği.
+    val guvenli = WindowInsets.systemBars.union(WindowInsets.displayCutout)
+    val ust = (guvenli.getTop(density) / density.density).roundToInt()
+    val alt = (guvenli.getBottom(density) / density.density).roundToInt()
     val ustGuncel by rememberUpdatedState(ust)
     val altGuncel by rememberUpdatedState(alt)
     val onKapatGuncel by rememberUpdatedState(onKapat)
@@ -96,7 +102,8 @@ fun OkuyucuEkrani(
                 y.postMessage(Kopru.PANELI_KAPAT)
                 panelAcik = false
             }
-            y != null && !kapaniyor -> {
+            kapaniyor -> Unit // kapanış sürüyor; okuyucu son kaydı gönderiyor
+            y != null -> {
                 // Okuyucu bekleyen kaydı gönderip "back" yollar; gelmezse kısa süre sonra yine kapanır.
                 kapaniyor = true
                 y.postMessage(Kopru.KAPAT)
@@ -118,15 +125,14 @@ fun OkuyucuEkrani(
     }
 
     // Sistem çubuğu simgeleri okuyucu temasına uyar; çıkınca eski hâline döner (madde 13).
+    val uygulamaAcik = MaterialTheme.colorScheme.background.luminance() > 0.5f
+    val uygulamaAcikGuncel by rememberUpdatedState(uygulamaAcik)
     DisposableEffect(window, view) {
         val denetci = window?.let { WindowCompat.getInsetsController(it, view) }
-        val ustAcik = denetci?.isAppearanceLightStatusBars
-        val altAcik = denetci?.isAppearanceLightNavigationBars
         onDispose {
-            if (denetci != null && ustAcik != null && altAcik != null) {
-                denetci.isAppearanceLightStatusBars = ustAcik
-                denetci.isAppearanceLightNavigationBars = altAcik
-            }
+            // Okuyucu kapanınca o anki uygulama temasına göre (okuyucu açılırkenki değere değil).
+            denetci?.isAppearanceLightStatusBars = uygulamaAcikGuncel
+            denetci?.isAppearanceLightNavigationBars = uygulamaAcikGuncel
         }
     }
     LaunchedEffect(koyu) {
@@ -140,11 +146,15 @@ fun OkuyucuEkrani(
         modifier = Modifier.fillMaxSize(),
         factory = { ctx ->
             OkuyucuWebView(ctx).apply {
-                guvenliKur()
+                guvenliKur(onCokme = { onKapatGuncel() })
                 setBackgroundColor(zemin)
                 if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) WebViewCompat.addWebMessageListener(this, Kopru.NESNE_ADI, setOf(Kopru.KOKEN)) { _, mesaj, kaynak, anaCerceve, yanit ->
                     if (!kokenUygun(kaynak, anaCerceve)) return@addWebMessageListener
-                    val istek = Kopru.cozumle(mesaj.data) ?: return@addWebMessageListener
+                    val istek = Kopru.cozumle(mesaj.data)
+                    if (istek == null) {
+                        Log.w("Okuyucu", "Geçersiz köprü mesajı yok sayıldı (${mesaj.data?.length ?: 0} karakter)")
+                        return@addWebMessageListener
+                    }
                     yanitci = yanit
                     when (istek) {
                         is KopruIstegi.Baslat -> yanit.postMessage(
@@ -164,7 +174,7 @@ fun OkuyucuEkrani(
                             yanit.postMessage(if (sayfa != null) Kopru.sayfaYaniti(istek.id, sayfa) else Kopru.hataYaniti(istek.id))
                         }
                         // Küçük dosya; eşzamanlı yazılır ki okuyucu kapanırken kayıt yarıda kalmasın.
-                        is KopruIstegi.Kaydet -> depo.yaz(istek.durumJson)
+                        is KopruIstegi.Kaydet -> if (!depo.yaz(istek.durumJson)) Log.w("Okuyucu", "Okuyucu durumu kaydedilemedi")
                         KopruIstegi.Geri -> onKapatGuncel()
                         is KopruIstegi.KitaptaAra -> Unit // Görev 3.2
                         is KopruIstegi.Kopyala -> ctx.panoyaKopyala(istek.metin)

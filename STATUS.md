@@ -2,8 +2,8 @@
 
 - Tarih: 10 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
-- Kod: Görev 1.3 — `:app` + `:core:designsystem`; tema, sekmeler (Araştır · Kütüphane · Menü), cam, kapak şablonu, Araştır/Kütüphane/Menü ekranları (örnek veri)
-- Sıradaki: **Görev 2.1** (Okuyucu WebView'de · Zor)
+- Kod: Görev 2.1 — `:app` + `:core:designsystem`; tema, sekmeler (Araştır · Kütüphane · Menü), cam, kapak şablonu, Araştır/Kütüphane/Menü ekranları (örnek veri), okuyucu (WebView, örnek kitaplar)
+- Sıradaki: **Görev 2.1 telefonda deneme — 0.6.0** (uçak modunda; bu geçmeden 2.2'ye geçilmez)
 - Son onaylanan görev: 1.3 (11.12.2026, telefonda, 0.5.4)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
@@ -97,3 +97,16 @@
 
 - Test: Actions 48698209691 (commit a65fc70) başarılı: derleme, birim testler (yeni test dahil), lint, INTERNET ve imza kontrolleri. app-release.apk SHA-256 `767156e1314db4c1df642d5ee0495029f6976dacdb0d99cd4214db2809be41c3`. Telefonda henüz denenmedi.
 - Telefonda onay: **onaylandı** 11.12.2026 (0.5.4 açıldı, çalışıyor; görünüm onayı verildi)
+
+### 11.12.2026 · Görev 2.1 · Okuyucu WebView'de (Zor)
+- Yapılan: referans okuyucu `app/src/main/assets/okuyucu/` altında. `reader.js`, `araclar/okuyucu_uyarla.py` ile referanstan üretilir; yalnız ANDROID_UYARLAMA maddeleri değişir (betikte her değişiklik "M<n>" yorumlu). `reader.css`: yalnız yazı tipi yolları (tam resmî dosyalar, `/yazi/`) ve `--sa-t/--sa-b`.
+- Güvenlik: WebViewAssetLoader (yalnız 3 okuyucu dosyası + 3 yazı tipi; gerisi 404), ağ/dosya/içerik erişimi ve DOM depolaması kapalı, gezinme engelli, CSP (başlık + meta), köprü `addWebMessageListener` yalnız `https://appassets.androidplatform.net` ve ana çerçeve; her mesaj tür/alan/boyut denetimli (`Kopru.kt`). `addJavascriptInterface` yok.
+- Köprü: açılışta meta + kayıtlı durum + kitap; sayfa başına istek (Kotlin `Inflater` ile açar, JS son 12 sayfayı tutar, komşular önceden istenir); kaydet, geri, kopyala (uygulama panosu), sıfırlama onayı (uygulama penceresi), ekran açık kalsın (`FLAG_KEEP_SCREEN_ON`, yalnız okuyucuda), tema (sistem çubuğu simgeleri), panel durumu (Android geri tuşu önce paneli kapatır). Android seçim menüsü bastırılır, tutamaklar kalır. Seçim çubuğu dokunma düzeltmesi (madde 7). Sayfa/kitap değişince seçim çubuğu kapanır. `textZoom=100`.
+- Örnek veri: `assets/okuyucu-ornek/ornek-kutuphane.html` (referans demo.html'deki uydurma 3 kitap, Kütüphane.html biçimi). Kütüphane'de "Okuyucu denemesi · Örnek" kartından açılır.
+- **Geçici kararlar:** (1) Okuyucu durumu (ayar, konum, yer imi, vurgu, not) Görev 2.2'ye kadar `files/okuyucu/durum.json`; 2.2'de veritabanına geçişle taşınacak. Atomik yazılır; okunamayan dosya silinmez, `durum.json.bozuk-<zaman>` olarak yedeklenir. (2) "Kitapta ara" düğmesi Görev 3.2'ye kadar gizli (Görünürlük kuralı).
+- Referansta olmayan küçük eklemeler (hata durumları): "Sayfa açılamadı" bildirimi, "Okuyucu açılamadı." metni; kitap açılınca çubuklar görünür (`barsHidden=false`). Okuyucu arka plana geçerken bekleyen kayıt gönderilir.
+- Yeni bağımlılık: androidx.webkit 1.14.0 (Apache-2.0; KAYNAKLAR ve Lisanslar ekranı). Sürüm 0.6.0 (11).
+- Denetim: masaüstü Chromium'da köprü taklidiyle (`araclar/okuyucu_dene.js`) üç kitap: sayfa geçişi, ayarlar, içindekiler, dokunarak vurgu, yer imi, geri, kayıt çalıştı; konsol hatası/CSP ihlali yok. Okuyucu birim testleri (MiniJson, KitapPaketi, Kopru, OkuyucuDurumDeposu; 20 test) burada da kotlinc + JUnit ile çalıştırıldı, geçti.
+- İlk CI (2a3d3d0) bir testte kaldı: testte görünmez U+2028 karakteri çıplak yazılmıştı; düzeltildi (78be2fb).
+- Denetçi bulguları ve yapılanlar: (2) okunamayan durum dosyası üzerine yazılıyordu → yedekleniyor + test; (3) reddedilen/yazılamayan kayıt günlüğe yazılıyor; (4) klavye alt boşluğa giriyordu → yalnız sistem çubukları + çentik; (5) kapanırken ikinci geri basışı yutuluyor, arka plana geçişte kayıt gönderiliyor; (6) WebView görüntüleme süreci çökerse yalnız okuyucu kapanır; (7) çıkışta sistem çubuğu simgeleri o anki uygulama temasına göre; (10) kaynakta görünmez karakter kalmadı. Açık: (8) Android seçim menüsü bastırması telefonda doğrulanacak; ekran döndürülünce okuyucu yeniden yüklenir (konum korunur).
+

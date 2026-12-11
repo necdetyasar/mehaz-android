@@ -72,7 +72,7 @@ object MiniJson {
                 '\r' -> sb.append("\\r")
                 '\t' -> sb.append("\\t")
                 // U+2028/2029 ve denetim karakterleri her yerde güvenle taşınsın.
-                else -> if (c < ' ' || c == ' ' || c == ' ') {
+                else -> if (c < ' ' || c == '\u2028' || c == '\u2029') {
                     sb.append("\\u").append(c.code.toString(16).padStart(4, '0'))
                 } else {
                     sb.append(c)

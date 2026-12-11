@@ -8,6 +8,7 @@ import android.view.ActionMode
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
@@ -97,7 +98,7 @@ internal class YaziTipleri(private val context: Context) : WebViewAssetLoader.Pa
  * yalnız WebViewAssetLoader kökeni; başka adrese gezinme ve başka istekler engellenir.
  */
 @SuppressLint("SetJavaScriptEnabled")
-internal fun OkuyucuWebView.guvenliKur() {
+internal fun OkuyucuWebView.guvenliKur(onCokme: () -> Unit) {
     val yukleyici = WebViewAssetLoader.Builder()
         .addPathHandler("/okuyucu/", OkuyucuDosyalari(context))
         .addPathHandler("/yazi/", YaziTipleri(context))
@@ -127,6 +128,12 @@ internal fun OkuyucuWebView.guvenliKur() {
 
         // Hiçbir yere gezinilmez (iç bağlantılar `#`; sayfa değişimi köprüden).
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean = true
+
+        // Görüntüleme süreci kapanırsa (ör. bellek baskısı) uygulama değil yalnız okuyucu kapanır.
+        override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+            onCokme()
+            return true
+        }
     }
 }
 

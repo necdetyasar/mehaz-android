@@ -68,7 +68,7 @@ fun MehazApp(
             KitapPaketi.oku(context.assets.open(KitapPaketi.ORNEK_VARLIK).bufferedReader().use { it.readText() })
         }.getOrNull()
     }
-    val okuyucuDepo = remember { OkuyucuDurumDeposu(context.applicationContext) }
+    val okuyucuDepo = remember { OkuyucuDurumDeposu(java.io.File(context.filesDir, "okuyucu")) }
     var okuyucuKitap by rememberSaveable { mutableStateOf<String?>(null) }
 
     val ara = remember { AraState() }
