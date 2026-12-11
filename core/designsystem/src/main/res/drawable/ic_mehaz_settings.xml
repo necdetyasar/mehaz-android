@@ -1,9 +1,9 @@
-<!-- Ayarlar çarkı (K42) -->
+<!-- Ayarlar çarkı (K42; dişli, ortası halka) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp"
     android:viewportWidth="24" android:viewportHeight="24">
     <path android:fillColor="@android:color/transparent"
-        android:strokeColor="@android:color/black" android:strokeWidth="1.8"
+        android:strokeColor="@android:color/black" android:strokeWidth="1.7"
         android:strokeLineCap="round" android:strokeLineJoin="round"
-        android:pathData="M12,9 A3,3 0 1,1 11.99,9 Z M12,2.5 V5.5 M12,18.5 V21.5 M2.5,12 H5.5 M18.5,12 H21.5 M5.3,5.3 L7.4,7.4 M16.6,16.6 L18.7,18.7 M5.3,18.7 L7.4,16.6 M16.6,7.4 L18.7,5.3" />
+        android:pathData="M19.07,9.81 L21.46,10.38 L21.46,13.62 L19.07,14.19 L18.55,15.45 L19.84,17.54 L17.54,19.84 L15.45,18.55 L14.19,19.07 L13.62,21.46 L10.38,21.46 L9.81,19.07 L8.55,18.55 L6.46,19.84 L4.16,17.54 L5.45,15.45 L4.93,14.19 L2.54,13.62 L2.54,10.38 L4.93,9.81 L5.45,8.55 L4.16,6.46 L6.46,4.16 L8.55,5.45 L9.81,4.93 L10.38,2.54 L13.62,2.54 L14.19,4.93 L15.45,5.45 L17.54,4.16 L19.84,6.46 L18.55,8.55 Z M15,12 A3,3 0 1,1 9,12 A3,3 0 1,1 15,12 Z" />
 </vector>

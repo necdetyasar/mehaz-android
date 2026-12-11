@@ -117,7 +117,8 @@ fun KutuphaneScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     ScreenTitle("Kütüphane")
                     Spacer(Modifier.weight(1f))
-                    MehazIconButton(MehazIcons.settings, "Kütüphane ayarları") { state.ayarAcik = true }
+                    Spacer(Modifier.width(MehazTokens.Space.XS.dp))
+            YuvarlakDugme(MehazIcons.settings, "Kütüphane ayarları") { state.ayarAcik = true }
                 }
                 Text(liste.mesaj, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.error)
                 return@ScreenColumn
@@ -133,7 +134,8 @@ fun KutuphaneScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 ScreenTitle("Kütüphane")
                 Spacer(Modifier.weight(1f))
-                MehazIconButton(MehazIcons.settings, "Kütüphane ayarları") { state.ayarAcik = true }
+                Spacer(Modifier.width(MehazTokens.Space.XS.dp))
+            YuvarlakDugme(MehazIcons.settings, "Kütüphane ayarları") { state.ayarAcik = true }
             }
             ArsivBildirimi()
             BosKutuphane(onKitapEkle)
@@ -172,7 +174,8 @@ fun KutuphaneScreen(
             }
             MehazIconButton(MehazIcons.filter, "Filtre", onOpenFilter)
             MehazIconButton(MehazIcons.sort, "Sırala", onOpenSort)
-            MehazIconButton(MehazIcons.settings, "Kütüphane ayarları") { state.ayarAcik = true }
+            Spacer(Modifier.width(MehazTokens.Space.XS.dp))
+            YuvarlakDugme(MehazIcons.settings, "Kütüphane ayarları") { state.ayarAcik = true }
         }
         ArsivBildirimi()
         if (state.araAcik) {

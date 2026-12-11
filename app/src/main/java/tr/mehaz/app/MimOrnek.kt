@@ -5,11 +5,11 @@ package tr.mehaz.app
  * Uydurma kaynak yoktur: eser, müellif ve sayfa yerinde yalnız köşeli parantezli yer tutucu durur.
  * Gerçek cevaplar Aşama 6'da (v2.0) kütüphaneden, alıntısı koddan getirilerek gelir.
  */
-enum class MimKip(val ad: String, val harf: String, val gorunenAd: String) {
-    TAHKIK("Tahkik", "T", "MİM · Tahkik"),
-    MUTALAA("Mütalaa", "M", "MİM · Mütalaa"),
-    SOHBET("Sohbet", "S", "MİM · Sohbet"),
-    NIDA("Nida", "N", "Nida"),
+enum class MimKip(val ad: String, val harf: String, val gorunenAd: String, val menuAdi: String, val aciklama: String) {
+    TAHKIK("Tahkik", "T", "MİM · Tahkik", "Kaynaklı soru", "Bütün kütüphane, alıntılı ve sayfalı cevap"),
+    MUTALAA("Mütalaa", "M", "MİM · Mütalaa", "Kitap üzerine", "Seçtiğin kitap veya pasaj"),
+    SOHBET("Sohbet", "S", "MİM · Sohbet", "Serbest sohbet", "Model bilgisi · kütüphane kaynağı değil"),
+    NIDA("Nida", "N", "Nida", "Nida ile konuş", "Sesli sohbet, motivasyon, ezber takibi"),
 }
 
 data class MimKaynak(val no: Int, val eser: String, val kunye: String)
@@ -97,7 +97,7 @@ object MimOrnek {
         GecmisOgesi("Bu hafta", "Usûl kavramları", MimKip.SOHBET, "kaynak değil"),
     )
 
-    /** "Hepsi", "MİM" veya "Nida" süzgeci. */
+    /** "Tümü", "MİM" veya "Nida" süzgeci. */
     fun gecmisSuz(suzgec: String): List<GecmisOgesi> = gecmis.filter {
         when (suzgec) {
             "Nida" -> it.kip == MimKip.NIDA
