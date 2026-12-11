@@ -3,8 +3,8 @@
 - Tarih: 10 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
 - Kod: Görev 4.2 — Yedek al (Kişisel / Tam, tek .zip, denetimli) ve yedekten geri yükle (doğrulama → deneme gösterimi → önceki verinin kopyası → tek işlemde uygulama). Önceki: Görev 4.1 — Defterim tamam: Araştır'dan pasaj kaydetme, kayda dokununca tam yere (vurguya kayar, geri Defterim'e), "konum belirsiz" uyarısı, dışa aktarma (Metin/Markdown). Önceki: Görev 3.2 — Araştır'da gerçek Lafız araması (Tam ifade / Tüm kelimeler, kapsam, ilim dalı, eser başına 3 pasaj, Devamı, geçmiş); sonuçtan okuyucu boyalı açılır; okuyucuda "Kitapta ara". Önceki: arama dizini (3.1), okuyucu `library.db`'den, raflar ve Defterim gerçek veriyle. Araştır'da artık örnek veri yok.
-- Sıradaki: Görev 4.2 telefonda onay bekliyor (0.14.1); ardından **4.3**, sonra 4.4 (süzgeçler).
-- Son onaylanan görev: 4.1 (11.12.2026, telefonda 0.12.0; 0.11.3 düzeltmeleri de denendi)
+- Sıradaki: Görev 4.2c telefonda onay bekliyor (0.15.0); ardından **4.3**, sonra 4.4 (süzgeçler).
+- Son onaylanan görev: 4.2 (11.12.2026, telefonda 0.14.1: yedek al, geri yükle, deneme gösterimi çalıştı)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
 ## Kullanıcıdan beklenenler (ilgili görev gelince)
@@ -288,4 +288,13 @@
 - Test (yerelde çalıştırıldı): core:database 137/137 (YedekTest 7, GeriYuklemeTest 6 dahil); saf app testleri 19/19 (GeriYuklemeMetniTest 3). Okuyucu değişmedi.
 - CI: 4.2a 48789623619 başarılı; 4.2b ilk gönderim 48790933438 derleme hatası (tür çıkarımı) → düzeltildi, 48791377366 başarılı; 0.14.1 (commit 76b69ea) 48792543972 başarılı (derleme, birim test, lint, INTERNET yok, imzalı release). app-release.apk SHA-256: `d7d147cd27ad3186f1e3a2ca3a6f661387646e9cfa0bbf0ce37840cd785866f7`.
 - Açık kalan: (1) önceki verinin kopyaları `files/yedek` altında birikir ve kullanıcı açamaz → 4.3 (temizlik) bunları kişisel veri sayıp korumalı, silme/geri dönme seçeneği orada düşünülmeli. (2) "İzin yok" ve "az depolama" durumları yalnız kodla korunuyor, birim testi yok (SAF ve boş yer Android'e bağlı). (3) Şifreli yedek yok (VERI.md: yalnız uygulanıp test edilince).
-- Telefonda onay: bekliyor. Not: "kitap geri gelir" maddesi yalnız **Tam kütüphane** yedeğiyle denenir.
+- Telefonda onay: **onaylandı** 11.12.2026 (0.14.1; kullanıcı ekranın kalabalık olduğunu söyledi → Görev 4.2c).
+
+### 11.12.2026 · Görev 4.2c · Yönetim sadeleştirme ve kitap silme (0.15.0)
+- Kullanıcı isteğiyle eklenen kart (PLAN 4.2c, K36). Kitap Ekle kartı: tek satır özet + "Dosya seç"; ilerleme düğmenin içinde (dolan düğme, İptal); sonuç her kitap için yeşil tik / kırmızı çarpı ve sebep; ekrandan çıkınca başarılılar kaybolur, eklenemeyenler kalır. "Eklenen kitaplar" listesi kalktı. Arama dizini yalnız hazırlanırken veya sorunda görünür.
+- Yedek ayrı kart: Kişisel / Tam seçimi (Tam'da boyut), "Yedek al" ve "Geri yükle" yan yana; ilerleme düğmenin yerinde; başarı 4 sn tikle görünüp düğmeler geri gelir; hata ve iptal kırmızı çarpıyla kalır. Deneme gösterimi alttan açılan panelde, "Geri yükle" ayrıca onay ister. Önceki verinin kopya yolu artık gösterilmiyor (kullanıcı açamıyordu). Depolama yer tutucusu kalktı (4.3).
+- Kitap silme: Kütüphane › kapağa uzun bas › "Kitabı sil". Onay penceresinde sayfa sayısı ve bu kitaptaki yer imi/vurgu/not/pasaj sayısı; kutu işaretlenirse onlar da silinir, yoksa saklanır (kitap aynı dosyadan yeniden eklenince geri gelir). `KitapSilme` tek işlemde: dizin metni (page_fts), kitap (page, toc, position, search_index zincirleme), isteğe bağlı kişisel kayıtlar; artık kayıt kalmadığı denetlenir. Ardından VACUUM (yer yetmezse atlanır). Okuyucunun bekleyen yazmaları önce yazılır; kitap ekleme, yedek ve geri yükleme sürerken reddedilir.
+- Test (yerelde): core:database 140/140 (KitapSilmeTest 3: sayılar; notlar saklanarak silme + yeniden eklemede geri gelme + dizin bütünlüğü; kişisellerle silme + küçültme); saf app testleri 19/19. Arayüz yalnız CI'de derlendi.
+- CI: 48803702289 (commit c88da96) başarılı. app-release.apk SHA-256: `a44f8fa1e577916899cc1c07dad3a8641eccf80df5a12feaea9ac1af1a44c564`.
+- Açık kalan: Sistem ekranındaki "Sonraki sürümde" satırları ve örnek rozet 4.3'te. Önceki-veri kopyalarının temizliği 4.3'te.
+- Telefonda onay: bekliyor.
