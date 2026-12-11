@@ -10,6 +10,8 @@ class KopruTest {
         assertEquals(KopruIstegi.Baslat(1), Kopru.cozumle("""{"t":"init","id":1}"""))
         assertEquals(KopruIstegi.Sayfa(7, "ornektr", 2), Kopru.cozumle("""{"t":"page","bk":"ornektr","pi":2,"id":7}"""))
         assertEquals(KopruIstegi.Geri, Kopru.cozumle("""{"t":"back"}"""))
+        assertEquals(KopruIstegi.GeriAlindi, Kopru.cozumle("""{"t":"ack"}"""))
+        assertEquals("navBack", (MiniJson.oku(Kopru.GERI_TUSU) as Map<*, *>)["t"])
         assertEquals(KopruIstegi.KitaptaAra("ornekar"), Kopru.cozumle("""{"t":"search","bk":"ornekar"}"""))
         assertEquals(KopruIstegi.Kopyala("metin\n— Kitap, s. 3"), Kopru.cozumle("""{"t":"copy","text":"metin\n— Kitap, s. 3"}"""))
         assertEquals(KopruIstegi.SifirlamaOnayi, Kopru.cozumle("""{"t":"confirmReset"}"""))

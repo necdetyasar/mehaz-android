@@ -224,3 +224,21 @@ textarea.fi{min-height:90px;resize:vertical}
 #page .fns .ft .ar{font-size:1.1em}
 #page .fns .ft{display:inline}
 #page td,#page th{text-align:start;overflow-wrap:normal;word-break:normal;hyphens:manual;min-width:6.5em}
+/* Me'haz K28: kitap kapağı (kitabın ana sayfası) */
+#v-reader.home #rBot,#v-reader.home #bmb,#v-reader.home #pill{display:none}
+#page.home{font-family:inherit;font-size:16px;line-height:1.45;text-align:start;direction:ltr;hyphens:none}
+#page.home .kapak{display:flex;flex-direction:column;align-items:center;text-align:center;padding:18px 0 22px}
+#page.home .kapak .cover{width:120px;min-height:168px;border-radius:16px;margin-bottom:16px}
+#page.home .kapak .cover .tr{font-size:17px}#page.home .kapak .cover .ar{font-size:24px}
+#page.home h1{font-size:22px;margin:0 0 4px;line-height:1.3}
+#page.home .ar2{font-family:var(--arf);font-size:22px;color:var(--ai);margin-bottom:4px}
+#page.home .a{color:var(--ink2);font-size:15px}#page.home .pg{color:var(--ink2);font-size:13px;margin-top:4px}
+#page.home #hBas{display:block;width:100%;margin-bottom:22px}
+#page.home .kt{font-size:17px;margin:4px 0 6px}
+#page.home .ktl{margin-bottom:40px}
+/* Me'haz K29: panel tutamacı, solda ✕ ve ortada başlık, aşağı kaydırınca kapanma */
+#sheet .grip{width:40px;height:5px;border-radius:3px;background:var(--line);margin:9px auto 0;flex:none;position:relative;z-index:1}
+#sheet .grip::before{content:"";position:absolute;left:-30px;right:-30px;top:-10px;bottom:-12px}
+#sheet .sh{padding-top:6px;touch-action:none}
+#sheet .sh h3{text-align:center;margin-right:42px}
+#sheet .sh>[data-close]{order:-1}

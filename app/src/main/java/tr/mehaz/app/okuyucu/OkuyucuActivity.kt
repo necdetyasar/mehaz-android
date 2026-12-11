@@ -29,7 +29,9 @@ import kotlin.math.roundToInt
  * Böylece dokunma ve kaydırma doğrudan WebView'e gider (Görev 2.1 telefon denemesi: Compose içinde
  * dikey kaydırma ve aA çalışmadı). Ekran dönünce yeniden yüklenmez (manifest configChanges).
  *
- * Android geri tuşu önce açık paneli kapatır, sonra okuyucudan çıkar (ANDROID_UYARLAMA madde 4).
+ * Android geri tuşu okuyucuya iletilir; ne yapılacağına okuyucu karar verir (K28, ANDROID_UYARLAMA
+ * madde 4): açık panel kapanır, önceki sayfaya veya kitap kapağına gidilir, kapakta 2 saniye içinde
+ * ikinci basış çıkarır. Okuyucu cevap vermezse (yüklenmedi, takıldı) üçüncü basışta yine çıkılır.
  */
 class OkuyucuActivity : ComponentActivity() {
     private lateinit var webView: OkuyucuWebView
@@ -41,8 +43,7 @@ class OkuyucuActivity : ComponentActivity() {
     private val arkaPlan = Executors.newSingleThreadExecutor()
 
     private var yanitci: JavaScriptReplyProxy? = null
-    private var panelAcik = false
-    private var kapaniyor = false
+    private var yanitsizGeri = 0
     private var ustBosluk = 0
     private var altBosluk = 0
 
@@ -125,6 +126,7 @@ class OkuyucuActivity : ComponentActivity() {
             // Küçük dosya; eşzamanlı yazılır ki okuyucu kapanırken kayıt yarıda kalmasın.
             is KopruIstegi.Kaydet -> if (!depo.yaz(istek.durumJson)) Log.w(ETIKET, "Okuyucu durumu kaydedilemedi")
             KopruIstegi.Geri -> finish()
+            KopruIstegi.GeriAlindi -> yanitsizGeri = 0
             is KopruIstegi.KitaptaAra -> Unit // Görev 3.2
             is KopruIstegi.Kopyala -> getSystemService(ClipboardManager::class.java)
                 ?.setPrimaryClip(ClipData.newPlainText("Me'haz", istek.metin))
@@ -138,27 +140,19 @@ class OkuyucuActivity : ComponentActivity() {
                 isAppearanceLightStatusBars = !istek.koyu
                 isAppearanceLightNavigationBars = !istek.koyu
             }
-            is KopruIstegi.Panel -> panelAcik = istek.acik
+            is KopruIstegi.Panel -> Unit // geri tuşu kararını okuyucu verir (K28)
             is KopruIstegi.Hata -> Log.e(ETIKET, "Okuyucu hatası: ${istek.mesaj}")
         }
     }
 
     private fun geri() {
         val y = yanitci
-        when {
-            panelAcik && y != null -> {
-                y.postMessage(Kopru.PANELI_KAPAT)
-                panelAcik = false
-            }
-            kapaniyor -> Unit // okuyucu son kaydı gönderiyor
-            y != null -> {
-                // Okuyucu bekleyen kaydı gönderip "back" yollar; gelmezse kısa süre sonra yine kapanır.
-                kapaniyor = true
-                y.postMessage(Kopru.KAPAT)
-                ana.postDelayed({ if (!isFinishing) finish() }, 600)
-            }
-            else -> finish()
+        if (y == null || yanitsizGeri >= 2) {
+            finish()
+            return
         }
+        yanitsizGeri++
+        y.postMessage(Kopru.GERI_TUSU)
     }
 
     // Sıfırlama onayı uygulama penceresiyle (madde 6).

@@ -17,6 +17,9 @@ sealed interface KopruIstegi {
 
     data object Geri : KopruIstegi
 
+    /** Okuyucu, uygulamanın gönderdiği geri tuşunu aldı (K28). */
+    data object GeriAlindi : KopruIstegi
+
     data class KitaptaAra(val kitap: String) : KopruIstegi
 
     data class Kopyala(val metin: String) : KopruIstegi
@@ -62,6 +65,7 @@ object Kopru {
             }
             "save" -> durum(m["state"])?.let { KopruIstegi.Kaydet(it) }
             "back" -> KopruIstegi.Geri
+            "ack" -> KopruIstegi.GeriAlindi
             "search" -> kimlik(m["bk"])?.let { KopruIstegi.KitaptaAra(it) }
             "copy" -> (m["text"] as? String)
                 ?.takeIf { it.isNotEmpty() && it.length <= EN_BUYUK_KOPYA }
@@ -128,6 +132,12 @@ object Kopru {
 
     /** Okuyucu bekleyen kaydı gönderir, sonra "back" yollar. */
     const val KAPAT = "{\"t\":\"close\"}"
+
+    /**
+     * Android geri tuşu (K28). Okuyucu "ack" ile alındığını bildirir, sonra kendisi karar verir:
+     * panel açıksa kapatır, önceki sayfaya veya kitap kapağına gider, kapakta ikinci basışta çıkar.
+     */
+    const val GERI_TUSU = "{\"t\":\"navBack\"}"
 
     fun bosluklar(ust: Int, alt: Int): String = "{\"t\":\"sa\",\"top\":$ust,\"bottom\":$alt}"
 

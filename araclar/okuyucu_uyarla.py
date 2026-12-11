@@ -126,4 +126,69 @@ ask({t:'init'}).then(m=>{if(!Array.isArray(m.meta)){fail();return}META=m.meta;BO
  const st=m.state;if(isObj(st))S={prefs:{...DEF,...(isObj(st.prefs)?st.prefs:{})},pos:isObj(st.pos)?st.pos:{},last:typeof st.last==='string'?st.last:null,marks:Array.isArray(st.marks)?st.marks:[],hls:Array.isArray(st.hls)?st.hls:[]};
  if(isObj(m.sa))setSa(m.sa);READY=true;applyPrefs();
  const o=isObj(m.open)?m.open:{},b=BY[o.bk];if(b)openBook(b,Number.isFinite(o.n)?o.n:null);else fail()}).catch(fail);""")
+
+# ---------------------------------------------------------------------------
+# Me'haz kararları (docs/08_KARARLAR.md K28–K30): kullanıcının telefon denemesinden sonra istediği,
+# referansta olmayan davranışlar. ANDROID_UYARLAMA ve OKUYUCU.md bu kararlara göre güncellendi.
+# ---------------------------------------------------------------------------
+
+# K28: sayfa geçişleri "İçindekiler'den atlandı" bilgisini sıfırlar; kapak açıkken eski sayfa çizilmez.
+rep("""async function turn(d,fromSwipe){const b=cur.b,ni=cur.pi+d;""",
+"""async function turn(d,fromSwipe){if(cur.home)return;cur.jumped=false;const b=cur.b,ni=cur.pi+d;""")
+rep("""if(cur.pi!==pi||cur.b!==b)return;""","""if(cur.pi!==pi||cur.b!==b||cur.home)return;""")
+rep("""function gotoPage(n){cur.pi=pidx(cur.b,n);CTX={rx:null};renderPage()}""",
+"""function gotoPage(n){leaveHome();cur.pi=pidx(cur.b,n);CTX={rx:null};renderPage()}""")
+rep("""function openBook(b,n,ctx){S.fromSearch=!!(ctx&&ctx.rx);""","""function openBook(b,n,ctx){$('#v-reader').classList.remove('home');S.fromSearch=!!(ctx&&ctx.rx);""")
+rep("""rS.addEventListener('touchstart',e=>{if(e.touches.length!==1||!S.prefs.swipe){""","""rS.addEventListener('touchstart',e=>{if(e.touches.length!==1||!S.prefs.swipe||cur.home){""")
+rep("""addEventListener('keydown',e=>{if(view!=='reader'||e.target.matches('input,textarea'))return;""",
+"""addEventListener('keydown',e=>{if(view!=='reader'||cur.home||e.target.matches('input,textarea'))return;""")
+rep("""$$('[data-g]',L).forEach(e=>e.onclick=()=>{closeSheet();gotoPage(+e.dataset.g)});""",
+"""$$('[data-g]',L).forEach(e=>e.onclick=()=>{closeSheet();gotoPage(+e.dataset.g);cur.jumped=true});""")
+
+# K29: alttan açılan paneller dört yolla kapanır: geri, dışına dokunma, aşağı kaydırma, sol üstte ✕.
+rep("""function openSheet(html,o={},cb){const sh=$('#sheet');sh.innerHTML=html;""",
+"""function openSheet(html,o={},cb){const sh=$('#sheet');sh.innerHTML=html;sh.style.translate='';const hd=$('.sh',sh);if(hd){const x=$('[data-close]',hd);if(x)hd.prepend(x)}sh.insertAdjacentHTML('afterbegin','<div class="grip"></div>');""")
+
+# K30: okuma ayarlarını varsayılanlara döndür (yer imleri, vurgular, notlar silinmez).
+rep(""" <button class="danger" id="rst">""",""" <button class="btn2" id="dflt" style="width:100%;margin:14px 0 4px">Okuma ayarlarını varsayılanlara döndür</button>
+ <button class="danger" id="rst">""")
+rep("""$('#rst').onclick=()=>send({t:'confirmReset'})})}""",
+"""$('#rst').onclick=()=>send({t:'confirmReset'});$('#dflt').onclick=()=>{S.prefs={...DEF};applyPrefs();wake();settingsSheet(inReader);toast('Okuma ayarları varsayılana döndü')}})}""")
+
+# K28: açılışta kayıtlı sayfa yoksa kitap kapağı.
+rep("""const o=isObj(m.open)?m.open:{},b=BY[o.bk];if(b)openBook(b,Number.isFinite(o.n)?o.n:null);else fail()}).catch(fail);""",
+"""const o=isObj(m.open)?m.open:{},b=BY[o.bk];if(b){openBook(b,Number.isFinite(o.n)?o.n:null);if(!Number.isFinite(o.n)&&!S.pos[b.id])showHome()}else fail()}).catch(fail);""")
+
+rep("""/* M10: üst/alt boşluk uygulamadan gelir. */""",
+r"""/* K28: kitap kapağı (kitabın ana sayfası) ve geri tuşu. Geri: panel açıksa kapanır; İçindekiler'den
+   atlandıysa veya ilk sayfadaysa kapağa; diğer sayfalarda önceki sayfaya; kapakta 2 sn içinde ikinci geri çıkar. */
+let exitT=0;
+function coverHTML(b){const h=b.hue;return `<div class="cover" style="background:linear-gradient(160deg,hsl(${h} 70% 44%),hsl(${h-16} 78% 58%))">${b.rtl?`<span class="ar">${esc(b.ar)}</span>`:`<span class="tr">${esc(b.title)}</span>`}</div>`}
+function leaveHome(){if(cur&&cur.home){cur.home=false;$('#v-reader').classList.remove('home')}}
+function showHome(){const b=cur.b;cur.home=true;cur.jumped=false;selbar.classList.remove('on');try{getSelection().removeAllRanges()}catch(e){}
+ barsHidden=false;const v=$('#v-reader');v.classList.remove('hide');v.classList.add('home');setPill(null);
+ const n=S.pos[b.id],t=b.toc,rows=[];for(let i=0;i<t.length&&rows.length<300;i++)if(t[i][0]<=2)rows.push(i);
+ $('#rTitle').innerHTML=`<b>${esc(b.title)}</b><small>Kitap kapağı</small>`;
+ pageEl.className='home';pageEl.dir='ltr';
+ pageEl.innerHTML=`<div class="kapak">${coverHTML(b)}<h1>${esc(b.title)}</h1>${b.ar?`<div class="ar2" dir="rtl">${esc(b.ar)}</div>`:''}<div class="a">${esc(b.author)}</div><div class="pg">${b.nums.length.toLocaleString('tr')} ${b.unit||'sayfa'}</div></div>`+
+  (n?`<button class="cont" id="hDevam"><div><small>Kaldığın yerden devam et</small><b>${PG(b)} ${n}</b>${secOf(b,n)?`<small class="${b.rtl?'ar':''}">${esc(secOf(b,n).slice(0,48))}</small>`:''}</div>${ic('fwd')}</button>`:'')+
+  `<button class="btn" id="hBas">Baştan oku</button>`+
+  (rows.length?`<h2 class="kt">İçindekiler</h2><div class="ktl" dir="${b.rtl?'rtl':'ltr'}">${rows.map(i=>`<div class="tr l${t[i][0]}"><button class="tt ${b.rtl?'ar':''}" style="text-align:start;flex:1" data-hg="${t[i][2]}">${esc(t[i][1])}</button><span class="pp">${t[i][2]}</span></div>`).join('')}</div>`:'');
+ const dv=$('#hDevam');if(dv)dv.onclick=()=>gotoPage(n);$('#hBas').onclick=()=>gotoPage(b.nums[0]);
+ $$('[data-hg]',pageEl).forEach(e=>e.onclick=()=>{gotoPage(+e.dataset.hg);cur.jumped=true});rS.scrollTop=0}
+function navBack(){send({t:'ack'});
+ if($('#sheet').classList.contains('on')){closeSheet();return}
+ if(!cur){leave();return}
+ if(cur.home){if(Date.now()-exitT<2000){leave();return}exitT=Date.now();toast('Çıkmak için tekrar geri',2000);return}
+ if(cur.jumped||cur.pi===0){showHome();return}
+ turn(-1)}
+/* K29: panel başlığından veya tutamaçtan aşağı kaydırınca panel kapanır. */
+{const sh=$('#sheet');let y0=null,dy=0,t0=0;
+ sh.addEventListener('touchstart',e=>{const t=e.target;if(e.touches.length!==1||!t.closest('.grip,.sh')||t.closest('button,input')){y0=null;return}y0=e.touches[0].clientY;dy=0;t0=Date.now()},{passive:true});
+ sh.addEventListener('touchmove',e=>{if(y0===null)return;dy=Math.max(0,e.touches[0].clientY-y0);sh.style.translate=`0 ${dy}px`},{passive:true});
+ const end=()=>{if(y0===null)return;y0=null;const fast=dy/(Date.now()-t0)>.6&&dy>30;sh.style.translate='';if(dy>90||fast)closeSheet()};
+ sh.addEventListener('touchend',end,{passive:true});sh.addEventListener('touchcancel',()=>{y0=null;sh.style.translate=''},{passive:true})}
+/* M10: üst/alt boşluk uygulamadan gelir. */""")
+rep("""else if(m.t==='close')leave()};""","""else if(m.t==='close')leave();else if(m.t==='navBack')navBack()};""")
+
 open(sys.argv[2],'w').write(out)

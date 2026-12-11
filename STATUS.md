@@ -3,7 +3,7 @@
 - Tarih: 10 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
 - Kod: Görev 2.1 — `:app` + `:core:designsystem`; tema, sekmeler (Araştır · Kütüphane · Menü), cam, kapak şablonu, Araştır/Kütüphane/Menü ekranları (örnek veri), okuyucu (WebView, örnek kitaplar)
-- Sıradaki: **Görev 2.1 telefonda deneme — 0.6.1** (uçak modunda; bu geçmeden 2.2'ye geçilmez)
+- Sıradaki: **Görev 2.1 telefonda deneme — 0.6.2** (uçak modunda; bu geçmeden 2.2'ye geçilmez)
 - Son onaylanan görev: 1.3 (11.12.2026, telefonda, 0.5.4)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
@@ -116,3 +116,10 @@
 - Düzeltme 0.6.1 (12): okuyucu kendi ekranına alındı (`OkuyucuActivity`, WebView doğrudan pencerede; Compose yok). Geri tuşu Activity'nin geri yöneticisinde. Ekran dönünce yeniden yüklenmez (configChanges). Okuyucudaki yakalanmamış JS hataları uygulama günlüğüne yazılır ve okuyucuda "Hata: …" bildirimi olarak görünür (telefonda tanı için; referansta yok).
 
 - Test: Actions 48704992222 (commit e486893) başarılı: derleme, birim testler, lint, INTERNET ve imza kontrolleri. app-release.apk SHA-256 `2d99f40e68e770e6a7c9df62576124e9bad3e1c4c2d8f745f6e07cb36db071e8`. Telefonda henüz denenmedi.
+- Telefonda (0.6.1): dikey kaydırma, aA ve ekran döndürme **çalıştı**. Sorun: panel (aA veya İçindekiler) açıkken geri tuşu yine Kütüphane'ye atıyor (nedeni cihazda görülemedi; panel durumu uygulamaya ulaşmıyor olabilir).
+- Kullanıcı istekleri → K28, K29, K30 (KARARLAR). Düzeltme 0.6.2 (13):
+  - Geri tuşu artık okuyucu karar veriyor: uygulama `navBack` gönderir, okuyucu `ack` ile alır. Panel → kapanır; sayfa 2,3… → önceki sayfa; ilk sayfa veya İçindekiler'den atlamadan sonra → kitap kapağı; kapakta 2 sn içinde ikinci geri → çıkış ("Çıkmak için tekrar geri"). Okuyucu cevap vermezse üçüncü basışta uygulama kapatır. Üstteki ← hemen çıkar.
+  - Kitap kapağı: kapak, ad, Arapça ad, müellif, sayfa sayısı, "Kaldığın yerden devam et", "Baştan oku", İçindekiler (1–2. düzey, en çok 300 satır). Kayıtlı yeri olmayan kitap kapakla açılır. Kapakta alt çubuk, yer imi ve kaydırarak sayfa çevirme yok.
+  - Paneller (okuyucu + `MehazGlassPanel`): sol üstte ✕, başlık ortada; okuyucu panellerine tutamaç ve tutamaç/başlıktan aşağı kaydırarak kapatma eklendi (dışına dokunma ve geri zaten vardı). Uygulamada alttan açılan başka panel yok (yalnız Araştır'ın + paneli, `MehazGlassPanel`).
+  - Okuma ayarları: "Okuma ayarlarını varsayılanlara döndür" (yer imi/vurgu/not silinmez).
+  - Denetim (bu ortam): okuyucu birim testleri 20/20 geçti (kotlinc + JUnit). Masaüstü Chromium'da dokunma olaylarıyla: kapakla açılış, Baştan oku, 3→2→1→kapak geri sırası, İçindekiler'den atlayıp geri → kapak, panel açıkken geri → yalnız panel kapandı, tutamaçtan aşağı kaydırma → kapandı, dışına dokunma → kapandı, varsayılana dönüş (26px → 18px), kapakta ilk geri bildirim / ikinci geri çıkış. Konsol hatası yok. Arapça kapakta İçindekiler sağdan sola.
