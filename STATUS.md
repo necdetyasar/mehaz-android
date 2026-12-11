@@ -2,8 +2,8 @@
 
 - Tarih: 11 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
-- Kod: Görev 5.1 — Hıfz veritabanı (`hifz.db`) ve Tanzil Kur'an metni: dosya seçiciyle yükleme, denetim, ayet görünümü — 0.17.1'de **Hıfz sekmesinde** (K38). Önceki: Görev 4.3 — Sistem kaydı, depolama, temizlik. Görev 4.2 — Yedek al (Kişisel / Tam, tek .zip, denetimli) ve yedekten geri yükle (doğrulama → deneme gösterimi → önceki verinin kopyası → tek işlemde uygulama). Önceki: Görev 4.1 — Defterim tamam: Araştır'dan pasaj kaydetme, kayda dokununca tam yere (vurguya kayar, geri Defterim'e), "konum belirsiz" uyarısı, dışa aktarma (Metin/Markdown). Önceki: Görev 3.2 — Araştır'da gerçek Lafız araması (Tam ifade / Tüm kelimeler, kapsam, ilim dalı, eser başına 3 pasaj, Devamı, geçmiş); sonuçtan okuyucu boyalı açılır; okuyucuda "Kitapta ara". Önceki: arama dizini (3.1), okuyucu `library.db`'den, raflar ve Defterim gerçek veriyle. Araştır'da artık örnek veri yok.
-- Sıradaki (kullanıcının onayladığı sıra, 11.12.2026): 5.1 telefonda onayı → **4.4 Süzgeçler** → **4.5 Eksik kalanlar** → 5.2 → 5.3 (önce hifz.db yedeğe) → 5.4 → 5.5 → 5.6. Hıfz işleri Hıfz sekmesi üzerinden.
+- Kod: Görev 4.4 — Süzgeçler: Araştır (+ panelinde dil · müellif · eser) ve Defterim (eser · tarih · renk). Önceki: Görev 5.1 — hifz.db, Tanzil Kur'an metni, ayet görünümü Hıfz sekmesinde (K38).
+- Sıradaki (kullanıcının onayladığı sıra, 11.12.2026): 4.4 telefonda onayı → **4.5 Eksik kalanlar** → 5.2 → 5.3 (önce hifz.db yedeğe) → 5.4 → 5.5 → 5.6. Hıfz işleri Hıfz sekmesi üzerinden.
 - Son onaylanan görev: 5.1 (11.12.2026, telefonda 0.17.1)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
@@ -330,4 +330,12 @@
 - Belgede olup hiçbir kartta olmayanlar: (1) İlk açılış akışı (URUN.md: tema seçimi, Kütüphane.html). (2) Görünüm'de yazı ölçeği ve hareket azaltma ayarı (EKRANLAR; şimdi yalnız tema ve cam; hareket azaltma sistem ayarını izliyor). (3) Kitap eklerken önizleme ve bilgi düzeltme adımı (URUN akışı); Kütüphane'de uzun basınca "arşiv" (EKRANLAR). (4) `hifz.db`'nin yedeğe girmesi (VERI.md "Hıfz verisi"; 5.3'ten önce gerekli).
 - Telefonda açık onay kaydı olmayanlar: 2.4 (0.9.0/0.9.1), 2.5 birebirlik turu (eski HTML ile yan yana), 3.1 (kartta telefon maddesi yok); sonraki görevler bunların üstüne onaylandı.
 - Küçük açıklar: temizlenen 3 HTML öğesinin kitabı raporlanmıyor; tema değişince okuyucu kısa an yeniden yükleniyor; telefonda arama hızı ölçülmedi.
+
+### 11.12.2026 · Görev 4.4 · Süzgeçler: Araştır ve Defterim (0.18.0)
+- Araştır: + panelinde Kapsam'ın altında **Süzgeç**: Dil (kütüphanede iki dil varsa), Müellif (kitap sayılarıyla; müellifi yazılmamışlar tek grupta), Eser (kapsam ve diğer seçimlere uyanlar; seçililer hep görünür). Başlık içinde "veya", başlıklar arası "ve". Özet hapta ("Müellif: X · Arapça"). Süzgece uyan kitap yoksa sebep + "Süzgeci kaldır"; süzgeçle sonuç çıkmaz ama süzgeçsiz çıkıyorsa "süzgeç olmadan N sayfada geçiyor" + "Süzgeci kaldır" (yalnız bu durumda ikinci bir sayım sorgusu yapılır). "Kitapta ara" süzgeci sıfırlar; kütüphaneden kalkan eser/müellif seçimden düşer.
+- Defterim: "Süzgeç ▾" ile açılır: Eser (bölümde birden çok eser varsa), Tarih (Tüm zamanlar · Bugün · Son 7 gün · Son 30 gün · Son 1 yıl · Aralık seç… takvimle), Renk (yalnız Vurgular ve Notlar). Bölümler arasında korunur; arama ve sıralamayla birlikte çalışır; "N / M kayıt"; süzgeç varken "Tümünü sil" gizli; "Bu bölüm" dışa aktarması süzülmüş kayıtları alır.
+- Test (yerelde, kotlinc): AramaSuzgeciTest 4, DefterSuzgeciTest 4, DefterListesiTest 5 → 13/13. Arayüz yalnız CI'de derlendi.
+- CI: 48837715427 (commit e9dbab0) başarılı (derleme, birim testler, lint, INTERNET yok, imzalı release). app-release.apk SHA-256: `897f58863de0753f4c253db1f4113a086e355279a9090c3b266f7da660ef6c6e`.
+- Açık: büyük kütüphanede müellif/eser listesi uzun olabilir (şimdilik hepsi çip; arama kutusu gerekirse sonra). Takvim aralığı telefonun saat dilimine göre gün başı–gün sonu.
+- Telefonda onay: bekleniyor.
 
