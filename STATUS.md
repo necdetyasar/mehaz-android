@@ -3,7 +3,7 @@
 - Tarih: 10 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
 - Kod: Görev 3.2 — Araştır'da gerçek Lafız araması (Tam ifade / Tüm kelimeler, kapsam, ilim dalı, eser başına 3 pasaj, Devamı, geçmiş); sonuçtan okuyucu boyalı açılır; okuyucuda "Kitapta ara". Önceki: arama dizini (3.1), okuyucu `library.db`'den, raflar ve Defterim gerçek veriyle. Araştır'da artık örnek veri yok.
-- Sıradaki: Görev 3.2'nin telefonda onayı; sonra **Görev 4.1** (yeni sohbette `/gorev 4.1`).
+- Sıradaki: 0.11.2 alt çubuk denemesinin kararı; sonra **Görev 4.1** (yeni sohbette `/gorev 4.1`).
 - Son onaylanan görev: 3.1 (11.12.2026, telefonda: dizin hazır 10.644 sayfa; 3 sayfa kitapta aranamaz işaretli olduğu için sayılmaz. Dizinleme sırasında kapatıp açma ve kitap okuma telefonda denenmedi; kaldığı yerden sürme birim testle doğrulandı)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
@@ -249,3 +249,6 @@
 - CI: 48751948904 (7f873c9) derleme ve testler geçti, lint 1 hata (remember Unit) → düzeltildi. 48770344927 (41ffa7a) ve 48770406265 (44c2850) başarılı: derleme, birim testler, lint, INTERNET ve imza kontrolleri. app-release.apk SHA-256 `7486813efded754775da29d0a3aa028f9fafe1d77d5b5df4ba8cfed050bbcf9a`. Sürüm 0.11.0 (20). Telefonda henüz denenmedi.
 - **Denetçi çalışmadı:** bağımsız denetim ajanı kullanım sınırına takılıp yarıda kaldı (bulgu üretmedi). Yerine elle gözden geçirme yapıldı (ekran döndürmede sonuçların kaybolması bulundu ve düzeltildi). Denetçi sınır kalkınca (11:00 UTC sonrası) çalıştırılmalı; onaydan önce yapılması önerilir.
 - Açık: telefonda hız ölçülmedi (bilgisayarda bir arama ~12 ms); iki harfli kelime LIKE ile bütün dizini tarar, büyük kütüphanede yavaşlayabilir. Okuyucunun boyaması kendi düzenli ifadesiyle (referans `mkRx`) yapılır; çok nadir harflerde (bitişik yazı biçimleri) pasajda boyalı olup sayfada boyanmayan eşleşme olabilir. Aramadan açılan sayfa "son okunan" olarak kaydedilir (referans gibi). Müellif ve dil süzgeci (ARAMA.md 4) bu kartta yok.
+- **Telefonda onaylandı (0.11.0, 11.12.2026):** kullanıcı bütün kontrol maddelerini denedi, "hepsi güzel çalışıyor" (tam ifade kelime içinde de buluyor).
+- 0.11.1 (K32, kullanıcı isteği): + panelindeki kitap düğmeleri kalktı; Araştır'da "İlim dalı" başlığı **Kapsam** oldu (tik yoksa tüm kitaplar). Tek kitap kapsamı yalnız "Kitapta ara" ile gelir, Kapsam'da "Kaldır" ile kalkar. Dalı belirlenmemiş kitaplar dal seçilince aranmaz (kullanıcı: kutu gerekmez; ileride her kitabın dalı zorunlu olacak — ilgili görevde konuşulacak). CI 48779098174 başarılı.
+- 0.11.2 **deneme** (kullanıcı isteği, kart dışı): alt çubukta yalnız simgeler (simge 28dp); ad ekran okuyucuya söylenir. Beğenilmezse `MehazApp.kt` içinde `showLabels = true`; ara çözüm: yalnız seçili sekmenin adı. CI 48779940340 başarılı; app-release.apk SHA-256 `67caa64278701aa5a422e9879c11200fe99e332f690d0fc29df809a62689d070`. Telefonda henüz denenmedi.
