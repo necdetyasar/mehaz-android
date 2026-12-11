@@ -2,8 +2,8 @@
 
 - Tarih: 10 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
-- Kod: Görev 3.2 — Araştır'da gerçek Lafız araması (Tam ifade / Tüm kelimeler, kapsam, ilim dalı, eser başına 3 pasaj, Devamı, geçmiş); sonuçtan okuyucu boyalı açılır; okuyucuda "Kitapta ara". Önceki: arama dizini (3.1), okuyucu `library.db`'den, raflar ve Defterim gerçek veriyle. Araştır'da artık örnek veri yok.
-- Sıradaki: **Görev 4.1 — Defterim** (yeni sohbette `/gorev 4.1`). Önce 0.11.3'ün telefonda kısa kontrolü (aşağıda).
+- Kod: Görev 4.1 — Defterim tamam: Araştır'dan pasaj kaydetme, kayda dokununca tam yere (vurguya kayar, geri Defterim'e), "konum belirsiz" uyarısı, dışa aktarma (Metin/Markdown). Önceki: Görev 3.2 — Araştır'da gerçek Lafız araması (Tam ifade / Tüm kelimeler, kapsam, ilim dalı, eser başına 3 pasaj, Devamı, geçmiş); sonuçtan okuyucu boyalı açılır; okuyucuda "Kitapta ara". Önceki: arama dizini (3.1), okuyucu `library.db`'den, raflar ve Defterim gerçek veriyle. Araştır'da artık örnek veri yok.
+- Sıradaki: **Görev 4.1'in telefonda onayı (0.12.0)**, sonra **Görev 4.2 — Yedek ve geri yükleme**. 0.11.3 düzeltmeleri de 0.12.0 ile birlikte denenir.
 - Son onaylanan görev: 3.2 (11.12.2026, telefonda 0.11.0; Kapsam 0.11.1 ve yalnız simgeli alt çubuk 0.11.2 de denendi ve onaylandı)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
@@ -263,3 +263,15 @@
   - Açık (sonraki görevlere): ilk sonuç ekranı, eşleşen her eserin ilk 3 pasajı hazırlanınca gelir; çok kitaplı kütüphanede yavaşlarsa pasajlar kart göründükçe yüklenmeli (ARAMA.md 5 "alt dallar sayfalı"). Müellif/eser/dil süzgeci yok. Telefonda hız ölçülmedi.
   - Testler: core:database 118/118 (bu ortamda), SonucDuzeniTest + KopruTest 12/12; reader.js `node --check`. Sürüm 0.11.3 (23).
   - CI 48782876378 (b95430c) başarılı: derleme, birim testler, lint, INTERNET ve imza kontrolleri. app-release.apk SHA-256 `46282d75fbf3bacf6c8b6dd4cd5fe9a9c4ab27f1890ffe1a09f89dc2995b32f9`. Telefonda henüz denenmedi.
+
+### 11.12.2026 · Görev 4.1 · Defterim (0.12.0)
+- Not: Bu oturum ana daldan (main, Görev 2.2) başladı; 2.3–3.2 işleri `ccr-63b3a7c5-moc458` dalında, main'e birleştirilmemişti. Kullanıcıyla kontrol edildi; görev dalı o dalın üzerine alındı (ileri sarma, kayıp yok). **Main'e birleştirme (PR) henüz yapılmadı.**
+- 2.4'te öne alınan kısım (gerçek Notlar/Vurgular/Yer İmleri, arama, sıralama, silme) olduğu gibi kaldı. Bu görevde eklenenler:
+  - **Pasajlar (K34, kullanıcı seçimi):** Araştır sonuçlarında her pasajın sağında kaydet simgesi; dolu = kayıtlı, dokununca kaldırılır. Ekranda görünen kesit, boyalı yerleri ve arama terimleri `saved_passage` tablosuna yazılır (library.db geçiş 4, yükseltmeden önce yedek; `semalar/v4-pasaj.sql`). Aynı kesit iki kez kaydedilmez. Kitap silinse de pasaj kalır. Defterim › Pasajlar: boyalı alıntı kartı, sil, tümünü sil (önce kopya; kopyaya pasajlar da yazılır). Menü kutucuğundaki sayı gerçek.
+  - **Tam yere dönüş:** vurgu/nota dokununca okuyucu o sayfada açılır, vurguya kayar ve vurgu kısa süre çerçevelenir; vurgu sayfada yoksa "Vurgu bu sayfada bulunamadı (konum belirsiz)." Pasaj, kaydedildiği arama terimleriyle boyalı açılır. Geri tuşu o sayfada doğrudan Defterim'e döner; başka sayfaya geçildiyse önce o sayfaya (K31 gibi). ANDROID_UYARLAMA 15, `araclar/okuyucu_uyarla.py`.
+  - **Konum belirsiz:** kitap duruyor ama kaydın sayfası yoksa ya da kitabın metin sürümü değiştiyse kartta kırmızı uyarı; kayıt silinmez.
+  - **Dışa aktar (K34, kullanıcı seçimi):** "Bu bölüm" (ekranda görünen, aramaya uyanlar) veya "Tüm Defterim" (Vurgular ve notlar · Yer İmleri · Pasajlar); Metin (.txt) veya Markdown (.md); eser eser, sayfa, bölüm, renk, tarih ve "konum belirsiz". Dosya, Android'in kaydetme penceresiyle kullanıcının seçtiği yere yazılır (ağ yok).
+  - Kartta yazmayan: Filtre (eser, tarih, renk) EKRANLAR'da "sonra" diye geçiyor, yapılmadı.
+- Testler (bu ortamda, kotlinc + gcc): core:database 124/124 (yeni: v3→v4 yedekli geçiş, pasaj kısıtları, pasaj kaydet/göster/sil, geçersiz pasaj, kitap silinince pasaj kalır, konum belirsiz). Uygulamanın saf Kotlin testleri 16/16 (DefterAktarimiTest 3, DefterListesiTest +1, KopruTest +1). Okuyucu: `node --check` ve tarayıcıda (Playwright, telefon boyutu, köprü taklidi) 4 senaryo: vurguya kayma (vurgu ekranın üst kısmında), ilk geri → Defterim'e çıkış, ileri sonra geri → önce o sayfa, olmayan vurgu → uyarı, eski açılış (df yok) → kapak (değişmedi).
+- Compose ekranları burada derlenemez. CI 48786047626 (commit 28c599b) başarılı: derleme, birim testler (app, core:database, core:designsystem), lint, INTERNET ve imza kontrolleri. app-release.apk SHA-256 `9bb419ef7ff0d266bde539d3079f4948e39d9043f99fc67a8939dce7154510e0`. Sürüm 0.12.0 (24). Telefonda henüz denenmedi.
+- Açık: dışa aktarmada dosya seçiliyken uygulama sistemce kapatılırsa metin kaybolur; dosyaya yazılmaz, "yarım kaldı" iletisi çıkar. Kayıtlı pasaj, kitabın metni değişirse yine eski kesiti gösterir (uyarıyla).
