@@ -95,14 +95,15 @@ class AramaDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
 
     /**
      * FTS5 bütünlük denetimi. Yazma kilidi ister ve büyük dizinde saniyeler sürer; bu yüzden kendiliğinden
-     * çalışmaz. Dizin bozuksa yeniden kurar ve false döner; başka hata yukarı gider.
+     * çalışmaz. Dizin bozuksa ([onar] ise) yeniden kurar ve false döner; başka hata yukarı gider.
      */
-    fun butunlukDenetle(): Boolean = try {
+    fun butunlukDenetle(onar: Boolean = true): Boolean = try {
         vt.calistir("INSERT INTO page_fts(page_fts, rank) VALUES('integrity-check', 1)")
         true
     } catch (e: SqliteHatasi) {
         if (e.birincilKod != SQLITE_CORRUPT) throw e
-        yenidenKur()
+        // Sistem ekranı onarmadan önce kullanıcıya sorar (Görev 4.3): onar=false ise yalnız sonucu döner.
+        if (onar) yenidenKur()
         false
     }
 

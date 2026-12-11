@@ -76,6 +76,8 @@ object KitapSilmeIsi {
             }
             ana.post {
                 durum = sonuc ?: Durum.Kapali
+                if (sonuc == null) Sistem.olay(app, "KITAP_SILINDI", mapOf("kisisel" to if (kisiselDeSil) 1L else 0L))
+                else if (sonuc is Durum.Hata) Sistem.olay(app, "KITAP_SILME_HATASI")
                 if (sonuc == null) bildirim = "“${onay.ozet.baslik}” silindi."
             }
             Kitaplar.yenile(app)

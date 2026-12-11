@@ -115,17 +115,21 @@ object YedekIsi {
                 } ?: throw YedekHatasi("Kaydedilen dosya okunamadı.")
                 if (okunan != ozet) throw YedekHatasi("Kaydedilen dosya doğrulanamadı (özet tutmuyor). Başka bir klasör deneyin.")
                 basarili = true
+                Sistem.olay(app, "YEDEK_ALINDI", mapOf("kb" to zip.length() / 1024, "tam" to if (kapsam == YedekKapsami.TAM) 1L else 0L))
                 yaz(YedekDurumu.Bitti(manifest, zip.length()))
             } catch (e: IptalEdildi) {
                 yaz(YedekDurumu.Iptal)
             } catch (e: YedekHatasi) {
                 Log.w(ETIKET, "Yedek alınamadı: ${e.message}")
+                Sistem.olay(app, "YEDEK_HATASI")
                 yaz(YedekDurumu.Hata(e.message ?: "Yedek alınamadı."))
             } catch (e: java.io.IOException) {
                 Log.e(ETIKET, "Yedek: dosya hatası", e)
+                Sistem.olay(app, "YEDEK_HATASI")
                 yaz(YedekDurumu.Hata("Yedek dosyası yazılamadı (yer kalmamış ya da klasöre yazma izni yok olabilir). Hiçbir veri değişmedi."))
             } catch (e: Exception) {
                 Log.e(ETIKET, "Yedek hatası", e)
+                Sistem.olay(app, "YEDEK_HATASI")
                 yaz(YedekDurumu.Hata("Beklenmeyen bir sorun oldu; yedek alınamadı. Hiçbir veri değişmedi."))
             } finally {
                 cikti.deleteRecursively()

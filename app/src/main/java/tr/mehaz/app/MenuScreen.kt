@@ -29,6 +29,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -54,7 +55,6 @@ import tr.mehaz.app.core.designsystem.AppTheme
 import tr.mehaz.app.core.designsystem.LocalMehazColors
 import tr.mehaz.app.core.designsystem.MehazCover
 import tr.mehaz.app.core.designsystem.MehazIcons
-import tr.mehaz.app.core.designsystem.MehazSampleBadge
 import tr.mehaz.app.core.designsystem.MehazTokens
 
 /** Menü satırları, URUN.md sırasıyla. */
@@ -91,6 +91,9 @@ fun MenuScreen(
     ScreenColumn(padding) {
         val sayfa = state.sayfa
         if (sayfa == null) {
+            // Sistem satırındaki sorun sayısı gerçek ölçümden (Görev 4.3).
+            val baglam = LocalContext.current
+            LaunchedEffect(Unit) { tr.mehaz.app.kutuphane.Sistem.yenile(baglam) }
             ScreenTitle("Menü")
             DefterimKarti(onOpen = { bolum ->
                 state.defterBolumu = bolum
@@ -106,7 +109,7 @@ fun MenuScreen(
             MenuSayfa.DEFTERIM -> DefterimSayfasi(state, onOpenDefterKaydi)
             MenuSayfa.GORUNUM -> Gorunum(theme, onThemeChange, glassUserEnabled, onGlassUserEnabledChange, glassExplanation)
             MenuSayfa.YONETIM -> Yonetim()
-            MenuSayfa.SISTEM -> Sistem()
+            MenuSayfa.SISTEM -> SistemSayfasi()
             MenuSayfa.HAKKINDA -> Hakkinda(versionText, onOpenLicense)
         }
     }
@@ -295,7 +298,12 @@ private fun MenuGrubu(sayfalar: List<MenuSayfa>, onOpen: (MenuSayfa) -> Unit) {
                     Spacer(Modifier.width(MehazTokens.Space.L.dp))
                     Column(Modifier.weight(1f)) {
                         Text(s.title, style = MaterialTheme.typography.bodyLarge)
-                        Text(s.subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        val sorun = if (s == MenuSayfa.SISTEM) tr.mehaz.app.kutuphane.Sistem.sorunSayisi else 0
+                        if (sorun > 0) {
+                            Text("$sorun sorun", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                        } else {
+                            Text(s.subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
                     Icon(
                         painterResource(MehazIcons.chevronRight),
@@ -762,30 +770,7 @@ private fun BilgiSatiri(title: String, subtitle: String) {
 private fun Yonetim() {
     KitapEkleBolumu()
     YedekKarti()
-}
-
-@Composable
-private fun Sistem() {
-    val extra = LocalMehazColors.current
-    MehazSampleBadge()
-    CardColumn {
-        Row(
-            Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.M.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(painterResource(MehazIcons.check), contentDescription = null, tint = extra.success, modifier = Modifier.size(24.dp))
-            Spacer(Modifier.width(MehazTokens.Space.M.dp))
-            Column {
-                Text("Sorun görünmüyor", style = MaterialTheme.typography.bodyLarge)
-                Text("0 uyarı", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-    }
-    CardColumn {
-        listOf("Cihaz", "Hatalar", "İşlem kayıtları", "Veritabanı sağlığı", "Performans", "Temizlik").forEach {
-            BilgiSatiri(it, "Sonraki sürümde.")
-        }
-    }
+    DepolamaKarti()
 }
 
 private fun veritabaniMotoru(): String = runCatching {

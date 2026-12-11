@@ -110,8 +110,8 @@ Eski `Kütüphane.html` okuyucunun birebir aynısı; aynı kod kullanılıyor.
   - *Model Merkezi* — yapay zekâ modellerini eklersin, test edersin, etkinleştirirsin. Telefonun RAM'ini, pilini, ısısını gösterir; sığmayan modeli yüklemez, sebebini söyler. (v2.0)
   - *İşlem Merkezi* — kitap işleme adımları ve ilerlemesi; duraklat, sürdür, iptal. (v3.0)
   - *Kaynak Kalitesi* — taranmış kitaplarda şüpheli sayfalar. (v3.0)
-  - *Yedek* — Kişisel (notlar, işaretler, ayarlar; küçük) veya Tam (bütün kitaplar dahil) yedek al; yedekten geri yükle. *Depolama* (ne kadar yer kullanıldığı) Görev 4.3'te. Geri yüklemeden önce ne olacağını gösterir, mevcut veriyi önce yedekler.
-- **Sistem:** Uygulamanın sağlık durumu. Gerçek bir sorun varsa sebebini ve güvenli çözümünü gösterir (ör. "Arama dizini bozuk, yeniden kurayım mı?"); onaylamadan hiçbir şey yapmaz. Gereksiz geçici dosyaları temizler, kişisel verine dokunmaz.
+  - *Yedek* — Kişisel (notlar, işaretler, ayarlar; küçük) veya Tam (bütün kitaplar dahil) yedek al; yedekten geri yükle. *Depolama* — kitapların, arama dizininin, notların ve kopyaların ne kadar yer kapladığı; telefondaki boş yer. Geri yüklemeden önce ne olacağını gösterir, mevcut veriyi önce yedekler.
+- **Sistem:** Uygulamanın sağlık durumu (v1.0: Sağlık, Cihaz, Veritabanı denetimi, Temizlik, Kayıtlar; menüde gerçek sorun varsa "N sorun" yazar). Gerçek bir sorun varsa sebebini ve güvenli çözümünü gösterir (ör. "Arama dizini bozuk, yeniden kurayım mı?"); onaylamadan hiçbir şey yapmaz. Gereksiz geçici dosyaları temizler, kişisel verine dokunmaz.
 - **Hakkında:** Sürüm, kullanılan bütün açık kaynak bileşenlerin ve modellerin lisansları, Tanzil bildirimi, gizlilik.
 
 ## Yapay zekâ modelleri (v2.0 ve sonrası)

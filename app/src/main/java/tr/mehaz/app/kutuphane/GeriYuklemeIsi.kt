@@ -156,6 +156,7 @@ object GeriYuklemeIsi {
                 val ayarHatasi = runCatching { AyarYedegi.uygula(app, y.ayarlarJson) }
                     .onFailure { Log.e(ETIKET, "Ayarlar geri yüklenemedi", it) }
                     .isFailure
+                Sistem.olay(app, "GERI_YUKLENDI", mapOf("tam" to if (y.manifest.kapsam == tr.mehaz.app.core.database.yedek.YedekKapsami.TAM) 1L else 0L))
                 yaz(GeriYuklemeDurumu.Bitti(sayilar, "files/yedek/${onceki.name}", ayarHatasi))
             } catch (e: Throwable) {
                 val degisti = (e as? java.util.concurrent.ExecutionException)?.cause as? GeriYukleme.PlanDegisti
@@ -164,7 +165,9 @@ object GeriYuklemeIsi {
                     sakla = true
                     yaz(GeriYuklemeDurumu.Onizleme(y.manifest, degisti.yeni, AyarYedegi.farkliMi(app, y.ayarlarJson), degisti = true))
                 } else {
-                    yaz(hata(e, "Yedek uygulanamadı"))
+                    val h = hata(e, "Yedek uygulanamadı")
+                    if (h is GeriYuklemeDurumu.Hata) Sistem.olay(app, "GERI_YUKLEME_HATASI")
+                    yaz(h)
                 }
             } finally {
                 if (!sakla) {
