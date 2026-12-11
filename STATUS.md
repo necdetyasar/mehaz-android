@@ -95,3 +95,4 @@
 - Telefonda (0.5.3): **açılışta çöktü.** Sebep: alt çubuk bileşeni yalnız 4 veya 5 sekme kabul ediyordu (`require(items.size in 4..5)`), birleşmeyle sekme sayısı 3'e indi. Birleşmede gözden kaçtı; birim testler yalnız sekme listesini denetlediği için yakalamadı.
 - Düzeltme 0.5.4 (10): kabul edilen aralık `MehazDock.SUPPORTED_TAB_COUNTS = 3..4`; yeni test (`dockAcceptsEveryVisibleTabCount`) görünen sekme sayılarının bu aralıkta olduğunu denetler. Çubuğun yerleşimi sekme sayısından bağımsız (hücre = genişlik / sekme sayısı).
 
+- Test: Actions 48698209691 (commit a65fc70) başarılı: derleme, birim testler (yeni test dahil), lint, INTERNET ve imza kontrolleri. app-release.apk SHA-256 `767156e1314db4c1df642d5ee0495029f6976dacdb0d99cd4214db2809be41c3`. Telefonda henüz denenmedi.
