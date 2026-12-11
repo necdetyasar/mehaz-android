@@ -3,8 +3,8 @@
 - Tarih: 10 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
 - Kod: Görev 4.1 — Defterim tamam: Araştır'dan pasaj kaydetme, kayda dokununca tam yere (vurguya kayar, geri Defterim'e), "konum belirsiz" uyarısı, dışa aktarma (Metin/Markdown). Önceki: Görev 3.2 — Araştır'da gerçek Lafız araması (Tam ifade / Tüm kelimeler, kapsam, ilim dalı, eser başına 3 pasaj, Devamı, geçmiş); sonuçtan okuyucu boyalı açılır; okuyucuda "Kitapta ara". Önceki: arama dizini (3.1), okuyucu `library.db`'den, raflar ve Defterim gerçek veriyle. Araştır'da artık örnek veri yok.
-- Sıradaki: **Görev 4.1'in telefonda onayı (0.12.0)**, sonra **Görev 4.2 — Yedek ve geri yükleme**; ardından 4.3 ve yeni eklenen 4.4 (süzgeçler). 0.11.3 düzeltmeleri de 0.12.0 ile birlikte denenir.
-- Son onaylanan görev: 3.2 (11.12.2026, telefonda 0.11.0; Kapsam 0.11.1 ve yalnız simgeli alt çubuk 0.11.2 de denendi ve onaylandı)
+- Sıradaki: **Görev 4.2 — Yedek ve geri yükleme**; ardından 4.3 ve yeni eklenen 4.4 (süzgeçler). 0.11.3 düzeltmeleri de 0.12.0 ile birlikte denenir.
+- Son onaylanan görev: 4.1 (11.12.2026, telefonda 0.12.0; 0.11.3 düzeltmeleri de denendi)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
 ## Kullanıcıdan beklenenler (ilgili görev gelince)
@@ -274,6 +274,7 @@
   - Kartta yazmayan: Filtre (eser, tarih, renk) EKRANLAR'da "sonra" diye geçiyor, yapılmadı.
 - Testler (bu ortamda, kotlinc + gcc): core:database 124/124 (yeni: v3→v4 yedekli geçiş, pasaj kısıtları, pasaj kaydet/göster/sil, geçersiz pasaj, kitap silinince pasaj kalır, konum belirsiz). Uygulamanın saf Kotlin testleri 16/16 (DefterAktarimiTest 3, DefterListesiTest +1, KopruTest +1). Okuyucu: `node --check` ve tarayıcıda (Playwright, telefon boyutu, köprü taklidi) 4 senaryo: vurguya kayma (vurgu ekranın üst kısmında), ilk geri → Defterim'e çıkış, ileri sonra geri → önce o sayfa, olmayan vurgu → uyarı, eski açılış (df yok) → kapak (değişmedi).
 - Compose ekranları burada derlenemez. CI 48786047626 (commit 28c599b) başarılı: derleme, birim testler (app, core:database, core:designsystem), lint, INTERNET ve imza kontrolleri. app-release.apk SHA-256 `9bb419ef7ff0d266bde539d3079f4948e39d9043f99fc67a8939dce7154510e0`. Sürüm 0.12.0 (24). Telefonda henüz denenmedi.
+- **Telefonda onaylandı (0.12.0, 11.12.2026):** pasaj kaydetme, pasajdan ve vurgudan tam yere gitme, geri sırası, eski kayıtlar, Markdown dışa aktarma ve aksanlı arama (0.11.3) — kullanıcı "hepsi tamam".
 - Açık: dışa aktarmada dosya seçiliyken uygulama sistemce kapatılırsa metin kaybolur; dosyaya yazılmaz, "yarım kaldı" iletisi çıkar. Kayıtlı pasaj, kitabın metni değişirse yine eski kesiti gösterir (uyarıyla).
 
 ### 11.12.2026 · Aşama 0–4 arası açık işler taraması (kullanıcı isteği)
