@@ -27,6 +27,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import tr.mehaz.app.core.designsystem.AppTheme
@@ -39,6 +40,9 @@ import tr.mehaz.app.core.designsystem.MehazTokens
 import tr.mehaz.app.core.designsystem.mehazGlassSource
 import tr.mehaz.app.core.designsystem.mehazTween
 import tr.mehaz.app.core.designsystem.rememberMehazGlassState
+import tr.mehaz.app.okuyucu.KitapPaketi
+import tr.mehaz.app.okuyucu.OkuyucuDurumDeposu
+import tr.mehaz.app.okuyucu.OkuyucuEkrani
 
 /**
  * Uygulama kabuğu: sekme içerikleri (cam kaynağı) + yüzen cam alt çubuk + cam panel.
@@ -56,6 +60,16 @@ fun MehazApp(
     val destination = MainDestination.fromRoute(current)
     val tabs = MainDestination.visible(hifzEnabled = false)
     val stateHolder = rememberSaveableStateHolder()
+
+    val context = LocalContext.current
+    // Görev 2.1: APK içindeki uydurma örnek kitaplar (gerçek kitaplar Görev 2.2'de).
+    val ornekPaket = remember {
+        runCatching {
+            KitapPaketi.oku(context.assets.open(KitapPaketi.ORNEK_VARLIK).bufferedReader().use { it.readText() })
+        }.getOrNull()
+    }
+    val okuyucuDepo = remember { OkuyucuDurumDeposu(context.applicationContext) }
+    var okuyucuKitap by rememberSaveable { mutableStateOf<String?>(null) }
 
     val ara = remember { AraState() }
     val kutuphane = remember { KutuphaneState() }
@@ -92,7 +106,7 @@ fun MehazApp(
     val keyboardOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     // Araştır sonuçlarında alt çubuk gizlenir; geri veya ✕ ile başlangıca dönülünce geri gelir.
     val araSonucu = destination == MainDestination.ARASTIR && ara.gonderildi
-    val dockVisible = !keyboardOpen && !araSonucu
+    val dockVisible = !keyboardOpen && !araSonucu && okuyucuKitap == null
 
     CompositionLocalProvider(
         LocalMehazGlass provides glass,
@@ -139,6 +153,8 @@ fun MehazApp(
                                 onOpenFilter = { openPanel(Panel.KutuphaneFiltre) },
                                 onOpenSort = { openPanel(Panel.KutuphaneSira) },
                                 onOpenEser = { openPanel(Panel.Eser(it)) },
+                                ornekKitaplar = ornekPaket?.kitaplar.orEmpty(),
+                                onOpenKitap = { okuyucuKitap = it },
                             )
                             MainDestination.MENU -> MenuScreen(
                                 padding = contentPadding,
@@ -182,6 +198,17 @@ fun MehazApp(
                     title = panel.title,
                 ) {
                     PanelIcerigi(panel, ara, kutuphane, onClose = { panelOpen = false })
+                }
+
+                // Okuyucu tam ekran, her şeyin üstünde; alt çubuk gizli (OKUYUCU.md).
+                val kitap = okuyucuKitap
+                if (kitap != null && ornekPaket != null && ornekPaket.kitap(kitap) != null) {
+                    OkuyucuEkrani(
+                        paket = ornekPaket,
+                        kitapId = kitap,
+                        depo = okuyucuDepo,
+                        onKapat = { okuyucuKitap = null },
+                    )
                 }
             }
         }
