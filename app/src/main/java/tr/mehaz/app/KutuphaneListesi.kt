@@ -34,6 +34,28 @@ object KutuphaneListesi {
     /** Kapak rengi: ana dalın rengi; dalı belirlenmemiş kitap "Diğer" dalının nötr rengini taşır. */
     fun kapakRengi(k: KitapKaydi): Long = MehazTokens.Cover.categoryColors.getValue(anaDal(k)?.id ?: "cat-12")
 
+    /**
+     * Okuyucunun kitap kapağı (K28) yalnız renk tonu (HSL hue, 0–359) alır; ilim dalı seçiliyse dalın
+     * kapak renginin tonu verilir. Dal yoksa null: içe aktarılan dosyadaki ton kalır.
+     */
+    fun okuyucuTonu(dal: String?): Int? {
+        val ana = dal?.take(6) ?: return null
+        val renk = MehazTokens.Cover.categoryColors[ana] ?: return null
+        val r = ((renk shr 16) and 0xFF) / 255.0
+        val g = ((renk shr 8) and 0xFF) / 255.0
+        val b = (renk and 0xFF) / 255.0
+        val max = maxOf(r, g, b)
+        val min = minOf(r, g, b)
+        val d = max - min
+        if (d == 0.0) return 0
+        val h = when (max) {
+            r -> 60 * (((g - b) / d) % 6)
+            g -> 60 * ((b - r) / d + 2)
+            else -> 60 * ((r - g) / d + 4)
+        }
+        return ((Math.round(h).toInt() % 360) + 360) % 360
+    }
+
     /** "Fıkıh · Şâfiî" veya "Fıkıh" veya "Dalı belirlenmemiş". */
     fun dalAdi(k: KitapKaydi): String {
         val ana = anaDal(k) ?: return DALSIZ

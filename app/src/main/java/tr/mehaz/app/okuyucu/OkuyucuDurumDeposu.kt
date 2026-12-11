@@ -4,9 +4,9 @@ import java.io.File
 import java.io.IOException
 
 /**
- * Okuyucu durumu (ayarlar, son sayfa, yer imleri, vurgular, notlar).
- * Görev 2.1'de uygulamanın özel klasöründe tek JSON dosyasıdır; Görev 2.2'de veritabanına
- * geçiş (migration) ile taşınır, kaybolmaz.
+ * Okuyucu durumu (ayarlar, yer imleri, vurgular, notlar): uygulamanın özel klasöründe tek JSON dosyası.
+ * Son okunan sayfa Görev 2.3'ten beri veritabanındadır (`position`); ayar ve işaretler Görev 2.4'te
+ * veritabanına geçiş (migration) ile taşınır, kaybolmaz.
  *
  * - Yazma atomiktir: önce geçici dosya, sonra yeniden adlandırma; yarım dosya kalmaz.
  * - Okunamayan veya doğrulamadan geçemeyen dosya silinmez: üzerine yazılmadan önce

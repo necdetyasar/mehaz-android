@@ -86,7 +86,7 @@ fun MehazApp(
     // Geri tuşu: panel > sekme içi alt sayfa > Araştır'a dönüş. Koşullar birbirini dışlar.
     val subpageBack: (() -> Unit)? = when {
         destination == MainDestination.MENU && menu.sayfa != null -> { { menu.sayfa = null } }
-        destination == MainDestination.KUTUPHANE && kutuphane.duzenle != null -> { { kutuphane.duzenle = null } }
+        destination == MainDestination.KUTUPHANE && kutuphane.duzenle != null && Kitaplar.kitap(kutuphane.duzenle!!) != null -> { { kutuphane.duzenle = null } }
         destination == MainDestination.KUTUPHANE && kutuphane.dal != null -> { { kutuphane.dal = null } }
         destination == MainDestination.ARASTIR && ara.gonderildi -> { { ara.gonderildi = false } }
         else -> null

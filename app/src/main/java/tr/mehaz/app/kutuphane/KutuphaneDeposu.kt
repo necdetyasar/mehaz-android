@@ -5,8 +5,10 @@ import tr.mehaz.app.core.database.KutuphaneSemasi
 import tr.mehaz.app.core.database.Veritabani
 import tr.mehaz.app.core.database.kitap.Kitaplik
 import java.io.File
-import java.util.concurrent.ExecutorService
+import android.util.Log
 import java.util.concurrent.Executors
+import java.util.concurrent.ScheduledExecutorService
+import java.util.concurrent.TimeUnit
 
 /**
  * `library.db` bağlantıları (uygulama boyunca). İlk kullanımda açılır ve şema güncellenir;
@@ -21,8 +23,56 @@ object KutuphaneDeposu {
     @Volatile private var acik: Veritabani? = null
     @Volatile private var okumaAcik: Veritabani? = null
 
-    /** Konum kaydı gibi küçük yazmalar; okuyucu kapansa da iş yarıda kalmaz. */
-    val yazici: ExecutorService = Executors.newSingleThreadExecutor()
+    /** Konum kaydı gibi küçük yazmalar ve raf listesi okuması; okuyucu kapansa da iş yarıda kalmaz. */
+    val yazici: ScheduledExecutorService = Executors.newSingleThreadScheduledExecutor()
+
+    /** Yazılmayı bekleyen son konumlar (kitap → sayfa no). Her kitap için yalnız sonuncusu tutulur. */
+    private val bekleyenKonum = LinkedHashMap<String, Int>()
+    private var bosaltmaPlanli = false
+
+    /**
+     * Son okunan sayfayı kaydeder. İçe aktarma bir kitabı yazarken (veritabanı yazmaya kilitli) yazma
+     * başarısız olursa konum kaybolmaz: bellekte bekler ve birkaç saniye sonra yeniden denenir.
+     * Sık sayfa çevirmede kuyruk birikmez; her kitap için yalnız son sayfa yazılır.
+     */
+    fun konumYaz(context: Context, kitapId: String, sayfaNo: Int) {
+        val app = context.applicationContext
+        synchronized(bekleyenKonum) {
+            bekleyenKonum[kitapId] = sayfaNo
+            if (bosaltmaPlanli) return
+            bosaltmaPlanli = true
+        }
+        yazici.execute { bosalt(app) }
+    }
+
+    /** Henüz yazılamamış konum (okuyucu açılırken veritabanındakinden önce gelir). */
+    fun bekleyenKonum(kitapId: String): Int? = synchronized(bekleyenKonum) { bekleyenKonum[kitapId] }
+
+    private fun bosalt(app: Context) {
+        val isler = synchronized(bekleyenKonum) { LinkedHashMap(bekleyenKonum) }
+        var kalanVar = false
+        for ((id, no) in isler) {
+            val tamam = try {
+                kitaplik(app).konumKaydet(id, no)
+                true
+            } catch (t: Throwable) {
+                Log.w("KutuphaneDeposu", "Son sayfa şimdi yazılamadı; yeniden denenecek", t)
+                false
+            }
+            synchronized(bekleyenKonum) {
+                // Bu arada daha yeni bir sayfa geldiyse o kalır.
+                if (tamam && bekleyenKonum[id] == no) bekleyenKonum.remove(id)
+                if (!tamam) kalanVar = true
+            }
+        }
+        synchronized(bekleyenKonum) {
+            if (kalanVar || bekleyenKonum.isNotEmpty()) {
+                yazici.schedule({ bosalt(app) }, if (kalanVar) 3L else 0L, TimeUnit.SECONDS)
+            } else {
+                bosaltmaPlanli = false
+            }
+        }
+    }
 
     fun vt(context: Context): Veritabani {
         acik?.let { return it }

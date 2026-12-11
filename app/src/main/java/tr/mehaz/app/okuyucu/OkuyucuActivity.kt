@@ -77,9 +77,13 @@ class OkuyucuActivity : ComponentActivity() {
         hazirlik = arkaPlan.submit<Unit> {
             val k = KutuphaneDeposu.kitaplik(applicationContext)
             kitaplik = k
-            sonKonum = k.konum(id)
+            // Konum, bekleyen yazmalarla aynı sırada okunur (ör. ekran yeniden kurulunca son sayfa kaybolmasın).
+            sonKonum = KutuphaneDeposu.bekleyenKonum(id)
+                ?: KutuphaneDeposu.yazici.submit<Int?> { KutuphaneDeposu.bekleyenKonum(id) ?: k.konum(id) }.get()
             yazilanKonum = sonKonum
-            metaJson = k.okuyucuMeta(id)
+            // Okuyucunun kitap kapağı da ilim dalının rengini taşır (TASARIM 7).
+            val dal = k.kitap(id)?.dal
+            metaJson = k.okuyucuMeta(id, tr.mehaz.app.KutuphaneListesi.okuyucuTonu(dal))
         }
 
         webView = OkuyucuWebView(this)
@@ -190,15 +194,7 @@ class OkuyucuActivity : ComponentActivity() {
         val konum = ayrik.konum ?: return
         if (konum == yazilanKonum || metaJson == null) return
         yazilanKonum = konum
-        val k = kitaplik
-        val id = kitapId
-        KutuphaneDeposu.yazici.execute {
-            val tamam = runCatching { k.konumKaydet(id, konum) }
-                .onFailure { Log.w(ETIKET, "Son sayfa kaydedilemedi", it) }
-                .getOrDefault(false)
-            // Yazılamadıysa bir sonraki kayıtta yeniden denenir.
-            if (!tamam) ana.post { if (yazilanKonum == konum) yazilanKonum = null }
-        }
+        KutuphaneDeposu.konumYaz(applicationContext, kitapId, konum)
     }
 
     private fun geri() {

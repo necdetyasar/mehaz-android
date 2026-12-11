@@ -7,6 +7,7 @@ import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import tr.mehaz.app.core.database.SqliteHatasi
 import tr.mehaz.app.core.database.kitap.KitapBilgisi
 import tr.mehaz.app.core.database.kitap.KitapKaydi
 import tr.mehaz.app.core.database.kitap.Kitaplik
@@ -41,7 +42,13 @@ object Kitaplar {
                 KitapListesi.Hazir(KutuphaneDeposu.kitaplik(app).liste())
             } catch (t: Throwable) {
                 Log.e(ETIKET, "Kitap listesi okunamadı", t)
-                KitapListesi.Hata("Kütüphane okunamadı. Uygulamayı kapatıp yeniden açmayı deneyin.")
+                // Veritabanı yükseltmesi önce yedek alır; yer yoksa yükseltme yapılmaz, veri olduğu gibi kalır.
+                val yerYok = generateSequence(t) { it.cause }.any { it is SqliteHatasi && it.birincilKod == 13 } ||
+                    t.message?.contains("No space", ignoreCase = true) == true
+                KitapListesi.Hata(
+                    if (yerYok) "Telefonda yer kalmadı; kütüphane açılamadı. Biraz yer açıp uygulamayı yeniden açın. Kitapların ve notların silinmedi."
+                    else "Kütüphane okunamadı. Uygulamayı kapatıp yeniden açmayı deneyin.",
+                )
             }
             ana.post { liste = yeni }
         }

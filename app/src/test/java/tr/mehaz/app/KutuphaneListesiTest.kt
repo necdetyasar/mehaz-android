@@ -75,6 +75,14 @@ class KutuphaneListesiTest {
     }
 
     @Test
+    fun readerCoverHueFollowsBranch() {
+        assertNull(KutuphaneListesi.okuyucuTonu(null))
+        assertEquals(352, KutuphaneListesi.okuyucuTonu("cat-04-02")) // #652E35 Fıkıh
+        assertEquals(KutuphaneListesi.okuyucuTonu("cat-04"), KutuphaneListesi.okuyucuTonu("cat-04-07"))
+        assertEquals(212, KutuphaneListesi.okuyucuTonu("cat-03")) // #213B59 Hadis
+    }
+
+    @Test
     fun arabicDetection() {
         assertEquals(true, KutuphaneListesi.arapcaMi("المجموع شرح المهذب"))
         assertEquals(false, KutuphaneListesi.arapcaMi("el-Mecmû'"))

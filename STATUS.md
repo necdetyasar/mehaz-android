@@ -2,8 +2,8 @@
 
 - Tarih: 10 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
-- Kod: Görev 2.1 — `:app` + `:core:designsystem`; tema, sekmeler (Araştır · Kütüphane · Menü), cam, kapak şablonu, Araştır/Kütüphane/Menü ekranları (örnek veri), okuyucu (WebView, örnek kitaplar)
-- Sıradaki: **Görev 2.3 — Okuyucuyu gerçek kitaplara bağlama ve kapaklar** (Görev 2.2 telefonda onaylandı, 0.7.1)
+- Kod: Görev 2.3 — `:app` + `:core:designsystem` + `:core:database`; okuyucu (WebView) `library.db`'deki gerçek kitapları açar; Kütüphane rafları gerçek kitaplarla; kitap bilgisi düzenleme. Araştır ve Defterim hâlâ "Örnek" etiketli veriyle (kendi görevlerine kadar).
+- Sıradaki: Görev 2.3 telefonda onay bekliyor (0.8.0). Onaydan sonra **Görev 2.4 — Kişisel işaretler ve ayarlar**.
 - Son onaylanan görev: 2.2 (11.12.2026, telefonda, 0.7.1)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
@@ -159,3 +159,17 @@
 - **Telefonda onaylandı (0.7.1, 11.12.2026):** gerçek Kütüphane.html içe aktarıldı: **9 kitap, 10.647 sayfa eklendi** (kabul şartı). Kitap başına: Fetvalar 558, Şafiî İlmihali 387, Minhâcü't-Tâlibîn 374, el-Mecmû' Şerhu'l-Mühezzeb 5.285, Muğni'l-Muhtâc 2.433, Halis ECE Arşivi 1.551, Seminer Mevzuları ve Sualleri 7, İtikadi ve Ameli Mühim Meseleler 30, Tasavvufî Meselelere Fıkhî Bakış 22. Güvenlik temizliği 3 izinsiz HTML öğesi attı (hangi kitapta olduğu raporlanmıyor; 2.3'te o sayfalar okuyucuda görülünce kontrol edilebilir). Aynı dosya ikinci kez: "Bu dosya zaten eklenmiş; kopya oluşturulmadı", sayılar değişmedi. Meta denetimi gerçek dosyada sorunsuz geçti.
 - 2.3 için kullanıcıyla konuşulan: Kütüphane.html'de ilim dalı bilgisi yok; kitaplar şimdilik dalsız. 2.3'te kitap–dal bağı geçişle (yedekli) eklenecek, dal kullanıcı tarafından seçilecek, dalsızlar "dalı belirlenmemiş" görünecek; kullanıcı isterse 9 kitap için dal önerisi listesi hazırlanıp onaya sunulacak (model değil, kullanıcı onayı).
 
+
+### 11.12.2026 · Görev 2.3 · Okuyucuyu gerçek kitaplara bağlama ve kapaklar (Zor)
+- Veritabanı: `library.db` geçiş 2 (`semalar/v2-kitap-bilgisi.sql`, kodla birebir, testli): `book.category` (birincil ilim dalı, `cat-NN` veya `cat-NN-MM`; boş = dalı belirlenmemiş) ve `book.volume` (cilt, kısa metin). Yükseltmeden önce tam yedek `files/yedek/` altına alınır (v1 verisinin korunması testli). Not: yedek kütüphane boyutundadır ve silinmez ("Depolama ve Yedek" görevine).
+- `Kitaplik` (core:database): raf listesi (sayfa sayısı, ilk/son sayfa, son konum, yüzde), okuyucu bilgisi (Kütüphane.html meta biçimi: nums, toc, ns, unit, `at` sayfa numarasıyla), sayfa (sıra ile, bloklar değiştirilmeden), son konum okuma/yazma (kitapta olmayan sayfa yazılmaz), bilgi düzenleme (ad, müellif, dal, cilt; doğrulamalı; metne dokunmaz).
+- Okuyucu: APK içindeki örnek kitaplar kaldırıldı (dosya test verisine taşındı: `core/database/src/test/ornek-kutuphane.html`). Açılışta yalnız açılan kitabın bilgisi okunur, sayfalar tek tek veritabanından gelir. İkinci veritabanı bağlantısı (WAL): içe aktarma sürerken de okuma bekletilmez (testli). `reader.js` değişmedi.
+- Son konum veritabanında (`position`). Ayar, yer imi ve vurgu şimdilik `durum.json`'da kalır; veritabanına taşınmaları Görev 2.4'ün işi (kart "Kişisel işaretler ve ayarlar"). Eski `durum.json`'daki konumlar yalnız örnek kitaplara aitti, okuyucuya gönderilmez. Konum yazılamazsa (ör. içe aktarma veritabanını kilitlerken) bellekte bekler, 3 sn sonra yeniden denenir; her kitap için yalnız son sayfa tutulur.
+- Okuyucunun kendi kapak sayfası (K28) da ilim dalı seçiliyse dalın renk tonunu alır (veri değişikliği; okuyucu kodu aynı).
+- Kütüphane: raflar 12 ana dal sırasıyla + en sonda "Dalı belirlenmemiş"; "Kaldığın yerden devam et" (en son okunan kitap, sayfa, yüzde); kapak altında yüzde ve sayfa sayısı; ara/filtre/sırala gerçek kitaplarla; kitap yoksa "Kitap ekle" yönlendirmesi. Kapağa dokunmak okuyucuyu açar, uzun basmak bilgi panelini (Oku, Bilgileri düzenle). Liste uygulamaya her dönüşte ve içe aktarma bitince yenilenir.
+- Bilgileri düzenle: eser adı, müellif, cilt, ilim dalı (ana dal + isteğe bağlı alt dal, renk örnekli); canlı kapak önizlemesi. Kapak Compose ile çizildiği için resim önbelleği yok; bilgi değişince her yerde kendiliğinden yeniden çizilir.
+- Sürüm 0.8.0 (16).
+- Testler (bu ortamda, kotlinc + gcc): core:database 74/74 (yeni: Kitaplik 8, geçiş 2 ve kısıtlar 2); uygulamanın saf Kotlin testleri 25/25 (KutuphaneListesi, Kopru durum birleştirme/ayırma, okuyucu kapak tonu). Compose ekranları burada derlenemez → CI.
+- Denetçi: engelleyici bulgu yok. Düzeltilenler: içe aktarma sırasında konum yazımının düşmesi (bekleyen kayıt + yeniden deneme), okuyucu kapak renginin dala uyması, Kitap Ekle'deki yanlış "dokunup" metni, yer kalmadığında doğru ileti, konum okumasının yazmalarla aynı sırada olması, devam kartı erişilebilirliği, gecikmiş kaydın başka düzenlemeyi kapatması, `at` için üst sınır.
+- İlk CI (48731170719) derleme ve testleri geçti, lint bir karakterde (Arapça harf aralığında BOM) durdu; düzeltildi.
+- Açık: (1) Ana sistem teması değişince (uiMode) okuyucu ekranı yeniden kurulur; konum kaybolmaz ama çok kısa bir an kapak/sayfa yeniden yüklenir. (2) Araştır sonucundan okuyucuya açma Görev 3.2'de. (3) Güvenlik temizliğinin attığı 3 öğenin hangi kitapta olduğu hâlâ raporlanmıyor.

@@ -117,8 +117,9 @@ class Kitaplik(private val vt: Veritabani, private val saat: () -> Long = System
      * Okuyucuya giden kitap bilgisi (Kütüphane.html meta biçimi, KITAP_BICIMI.md): id, title, ar, author,
      * lang, hue, ch, nums, toc, ns; varsa unit ve at. Kitap yoksa veya sayfası yoksa null.
      * `ch` okuyucuda kullanılmaz (sayfalar tek tek istenir); biçim gereği 1 verilir.
+     * [ton] verilirse kapak rengi (`hue`) olarak dosyadakinin yerine geçer (ilim dalı rengi).
      */
-    fun okuyucuMeta(id: String): String? {
+    fun okuyucuMeta(id: String, ton: Int? = null): String? {
         data class Kitap(val baslik: String, val ar: String?, val muellif: String?, val dil: String, val birim: String?, val renk: Int?)
         val k = vt.tek("SELECT title, title_ar, author, lang, unit, hue FROM book WHERE id=?", id) {
             Kitap(it.metin(0) ?: "", it.metin(1), it.metin(2), it.metin(3) ?: "tr", it.metin(4), it.intVeyaBos(5))
@@ -141,7 +142,7 @@ class Kitaplik(private val vt: Veritabani, private val saat: () -> Long = System
         k.ar?.let { sb.append(",\"ar\":").append(MiniJson.tirnakla(it)) }
         k.muellif?.let { sb.append(",\"author\":").append(MiniJson.tirnakla(it)) }
         sb.append(",\"lang\":").append(MiniJson.tirnakla(k.dil))
-        k.renk?.let { sb.append(",\"hue\":").append(it) }
+        (ton ?: k.renk)?.let { sb.append(",\"hue\":").append(it) }
         sb.append(",\"ch\":1,\"nums\":[")
         numaralar.forEachIndexed { i, n -> if (i > 0) sb.append(','); sb.append(n) }
         sb.append("],\"toc\":[")
@@ -157,7 +158,8 @@ class Kitaplik(private val vt: Veritabani, private val saat: () -> Long = System
         k.birim?.let { sb.append(",\"unit\":").append(MiniJson.tirnakla(it)) }
         if (basliklar.isNotEmpty()) {
             // Okuyucu sayfa başlığını sayfa NUMARASIYLA arar: at[n-1] (KutuphaneDosyasi ile aynı).
-            val son = basliklar.keys.max()
+            // Bozuk numarada dev dizi oluşmasın (içe aktarma da at'ı 2 milyonla sınırlar).
+            val son = basliklar.keys.max().coerceAtMost(2_000_000)
             sb.append(",\"at\":[")
             for (n in 1..son) {
                 if (n > 1) sb.append(',')

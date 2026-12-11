@@ -91,6 +91,8 @@ class KitaplikTest {
             assertEquals(listOf("Yazı bir", null, "Yazı \"üç\""), a["at"])
 
             assertNull(k.okuyucuMeta("yok"))
+            // İlim dalı tonu verilirse kapak rengi onunla değişir.
+            assertEquals(353.0, ((MiniJson.oku(k.okuyucuMeta("bir", 353)!!) as List<*>)[0] as Map<*, *>)["hue"])
         }
     }
 

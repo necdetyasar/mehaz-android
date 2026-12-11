@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.clickable
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
@@ -106,7 +106,8 @@ fun KutuphaneScreen(
 
         val duzenlenen = state.duzenle?.let { id -> hepsi.firstOrNull { it.id == id } }
         if (duzenlenen != null) {
-            KitapDuzenleme(duzenlenen, onBitti = { state.duzenle = null })
+            // Kayıt gecikip bu arada başka kitabın düzenlemesi açıldıysa o kapanmaz.
+            KitapDuzenleme(duzenlenen, onBitti = { if (state.duzenle == duzenlenen.id) state.duzenle = null })
             return@ScreenColumn
         }
 
@@ -251,7 +252,7 @@ private fun DevamKarti(k: KitapKaydi, onOku: (String) -> Unit) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .selectable(selected = false, role = Role.Button, onClick = { onOku(k.id) })
+                .clickable(role = Role.Button, onClick = { onOku(k.id) })
                 .padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
