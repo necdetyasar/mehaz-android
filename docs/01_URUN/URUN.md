@@ -24,7 +24,7 @@ Aynı altyapıyı (model yükleyici, arama, kanıt kapısı) paylaşırlar; gör
 ## Gezinme
 Alt çubuk, sırasıyla: **Araştır · Hıfz · Kütüphane · Menü**. Ana Sayfa yoktur; uygulama Araştır ile açılır.
 - Arama ve MİM tek sekmededir (K27): aynı kutu, kip + panelinden seçilir.
-- v1.0'da Hıfz sekmesi yoktur (üç sekme). Görev 5.6'da görünür.
+- v1.0'da Hıfz sekmesi yoktu (üç sekme). K38: Görev 5.1 revizyonunda (0.17.1) açıldı; sekmede yalnız çalışan bölümler görünür.
 - Telefon: yüzen hap biçimli alt çubuk, eşit hücreler, seçili sekmede kayan kapsül, simge + etiket. Tablette yan ray, aynı sıra.
 - Okuyucu tam ekrandır, alt çubuk gizlenir. Her sekmenin geri yığını ayrı korunur.
 - Derin bağlantılar kimlik bazlıdır; silinmiş veya bozuk hedefte açıklayıcı hata gösterilir, yanlış sayfaya gidilmez.

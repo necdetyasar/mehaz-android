@@ -2,9 +2,7 @@ package tr.mehaz.app
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
@@ -25,11 +23,10 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Menü › Yönetim › Kur'an metni (Görev 5.1). Tanzil dosyası dosya seçiciyle verilir; denetlenip `hifz.db`'ye
- * yazılır. Hıfz sekmesi Görev 5.6'da görünene kadar ayet görünümü buradan açılır.
+ * Hıfz › Kur'an metni (Görev 5.1, K38). Tanzil dosyası dosya seçiciyle verilir; denetlenip `hifz.db`'ye yazılır.
  */
 @Composable
-fun KuranMetniBolumu(onAyetleriAc: () -> Unit) {
+fun KuranMetniBolumu() {
     val context = LocalContext.current
     val durum = KuranMetniIsi.durum
     val baski = KuranMetniIsi.baski
@@ -59,19 +56,11 @@ fun KuranMetniBolumu(onAyetleriAc: () -> Unit) {
             if (durum == KuranMetniDurumu.Yukleniyor) {
                 IlerlemeDugmesi("Metin denetleniyor", null, null)
             } else {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
-                    if (baski != null) {
-                        Button(onClick = onAyetleriAc, modifier = Modifier.weight(1f)) { Text("Ayetleri aç") }
-                        OutlinedButton(
-                            onClick = { secici.launch(arrayOf("text/plain", "text/xml", "application/xml", "*/*")) },
-                            modifier = Modifier.weight(1f),
-                        ) { Text("Dosya seç") }
-                    } else {
-                        Button(
-                            onClick = { secici.launch(arrayOf("text/plain", "text/xml", "application/xml", "*/*")) },
-                            modifier = Modifier.fillMaxWidth(),
-                        ) { Text("Dosya seç") }
-                    }
+                val sec = { secici.launch(arrayOf("text/plain", "text/xml", "application/xml", "*/*")) }
+                if (baski != null) {
+                    OutlinedButton(onClick = sec, modifier = Modifier.fillMaxWidth()) { Text("Başka dosya seç") }
+                } else {
+                    Button(onClick = sec, modifier = Modifier.fillMaxWidth()) { Text("Dosya seç") }
                 }
             }
         }

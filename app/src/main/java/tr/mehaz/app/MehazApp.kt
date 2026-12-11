@@ -58,7 +58,7 @@ fun MehazApp(
 ) {
     var current by rememberSaveable { mutableStateOf(MainDestination.START.route) }
     val destination = MainDestination.fromRoute(current)
-    val tabs = MainDestination.visible(hifzEnabled = false)
+    val tabs = MainDestination.visible(hifzEnabled = MainDestination.HIFZ_ACIK)
     val stateHolder = rememberSaveableStateHolder()
 
     val context = LocalContext.current
@@ -79,6 +79,7 @@ fun MehazApp(
     }
     val kutuphane = remember { KutuphaneState() }
     val menu = remember { MenuState() }
+    val hifz = remember { HifzState() }
 
     val blocker = GlassPolicy.blocker(
         userEnabled = glassUserEnabled,
@@ -97,7 +98,8 @@ fun MehazApp(
 
     // Geri tuşu: panel > sekme içi alt sayfa > Araştır'a dönüş. Koşullar birbirini dışlar.
     val subpageBack: (() -> Unit)? = when {
-        destination == MainDestination.MENU && menu.sayfa != null -> { { menu.sayfa = menu.sayfa?.ust } }
+        destination == MainDestination.MENU && menu.sayfa != null -> { { menu.sayfa = null } }
+        destination == MainDestination.HIFZ && hifz.metinSayfasi -> { { hifz.metinSayfasi = false } }
         destination == MainDestination.KUTUPHANE && kutuphane.duzenle != null && Kitaplar.kitap(kutuphane.duzenle!!) != null -> { { kutuphane.duzenle = null } }
         destination == MainDestination.KUTUPHANE && kutuphane.dal != null -> { { kutuphane.dal = null } }
         destination == MainDestination.ARASTIR && ara.gonderildi -> { { ara.kapat() } }
@@ -147,7 +149,8 @@ fun MehazApp(
                 ) { target ->
                     stateHolder.SaveableStateProvider(target.route) {
                         when (target) {
-                            MainDestination.ARASTIR, MainDestination.HIFZ -> AraScreen(
+                            MainDestination.HIFZ -> HifzScreen(padding = contentPadding, state = hifz)
+                            MainDestination.ARASTIR -> AraScreen(
                                 padding = if (araSonucu) noDockPadding else contentPadding,
                                 state = ara,
                                 onOpenOptions = { openPanel(Panel.AraSecenekleri) },

@@ -23,6 +23,11 @@ class MainDestinationTest {
     }
 
     @Test
+    fun hifzSekmesiAcik() {
+        assertTrue(MainDestination.HIFZ_ACIK)
+    }
+
+    @Test
     fun appStartsOnArastirAndUnknownRouteFallsBackToArastir() {
         assertEquals(MainDestination.ARASTIR, MainDestination.START)
         assertEquals(MainDestination.ARASTIR, MainDestination.fromRoute("yok"))

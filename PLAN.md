@@ -180,7 +180,7 @@ Telefonda: sessiz saatte hatırlatma gelmez; günlük sınır aşılmaz; telefon
 ### 5.6 Gelişim, motivasyon, Hıfz sekmesi · Tek seferde · Standart
 - Gelişim ekranı (7/30 gün, zayıf bölgeler; az veride "henüz yeterli veri yok").
 - Motivasyon metinleri paketi (`docs/06_HIFZ_NIDA/motivasyon.json`; ayet/hadis içermez).
-- **Hıfz sekmesi alt çubukta görünür** (4 sekme).
+- ~~Hıfz sekmesi alt çubukta görünür~~ — K38 ile Görev 5.1 revizyonunda açıldı (11.12.2026). Burada: Bugün · Ezber · Gelişim bölüm seçicisi.
 
 **v1.5**
 

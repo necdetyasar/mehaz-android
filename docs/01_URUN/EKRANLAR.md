@@ -27,6 +27,7 @@ Arama ve MİM tek sekmede, aynı kutuyla (K27). Kip + panelinden seçilir; uygul
 
 ## Hıfz
 Üst bölümler: **Bugün · Ezber · Gelişim · Hafızam** (Hafızam v2.5). Sağ üstte Nida düğmesi (v2.5).
+- K38 (Görev 5.1 revizyonu): sekme açık. Şimdilik başlık "Hıfz", sağ üstte **Kur'an metni** (yükle / başka dosya seç) ve altında ayet görünümü (Sure · Cüz · Sayfa). Metin yüklü değilse yalnız yükleme kartı. Bölüm seçici (Bugün · Ezber · Gelişim) bölümler çalışınca gelir.
 - **Bugün:** tek ana düğme "2 dakikayla başla"; günün görevleri (Yeni Ders, Yakın Tekrar, Eski Tekrar) ve tahmini süreleri; bekleyen tekrar; Nida'nın kısa sözü (açıksa); ertele / bugün durdur.
 - **Ezber:** ayet blokları (Amiri Quran), sure/cüz/sayfa geçişi; bak/gizle, ilk kelime ipucu; tilavet oynatıcı: ayet tekrar sayısı (1/3/5/7/10), A–B aralık döngüsü, ayet arası duraklama, hız; bölüm bitince değerlendirme düğmeleri **Tekrar · Zor · İyi · Kolay** ve *Yarım kaldı*; geri al.
 - **Gelişim:** 7/30 gün, ezber haritası (cüz/sure), zayıf bölgeler, tekrar geçmişi. Veri azsa "Henüz yeterli veri yok".
