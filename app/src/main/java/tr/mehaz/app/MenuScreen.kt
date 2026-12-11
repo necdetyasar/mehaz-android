@@ -767,8 +767,8 @@ private fun Yonetim() {
     CardColumn {
         AramaDiziniSatiri()
         BilgiSatiri("Depolama", "Kitapların ve dizinin kapladığı yer burada görünecek.")
-        BilgiSatiri("Yedek al", "Sonraki sürümde.")
-        BilgiSatiri("Yedekten geri yükle", "Sonraki sürümde.")
+        YedekAlBolumu()
+        BilgiSatiri("Yedekten geri yükle", "Bir sonraki adımda (önce deneme gösterimi, sonra geri yükleme).")
     }
 }
 
