@@ -69,7 +69,7 @@ fun MehazApp(
     val glass = rememberMehazGlassState(enabled = blocker == GlassBlocker.NONE)
 
     // Panel kapanırken (kayma animasyonu boyunca) son içerik görünmeye devam eder.
-    var panel by remember { mutableStateOf<Panel>(Panel.AraFiltre) }
+    var panel by remember { mutableStateOf<Panel>(Panel.AraSecenekleri) }
     var panelOpen by remember { mutableStateOf(false) }
     val openPanel: (Panel) -> Unit = {
         panel = it
@@ -90,6 +90,9 @@ fun MehazApp(
     }
 
     val keyboardOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+    // Ara sonuçlarında alt çubuk gizlenir; geri veya ✕ ile başlangıca dönülünce geri gelir.
+    val araSonucu = destination == MainDestination.ARA && ara.gonderildi
+    val dockVisible = !keyboardOpen && !araSonucu
 
     CompositionLocalProvider(
         LocalMehazGlass provides glass,
@@ -106,6 +109,12 @@ fun MehazApp(
                     top = system.calculateTopPadding() + edge,
                     bottom = nav.calculateBottomPadding() + MehazDock.contentReserve,
                 )
+                val noDockPadding = PaddingValues(
+                    start = edge,
+                    end = edge,
+                    top = system.calculateTopPadding() + edge,
+                    bottom = nav.calculateBottomPadding() + edge,
+                )
 
                 val fadeSpec = mehazTween<Float>(MehazTokens.MotionMs.MICRO)
                 AnimatedContent(
@@ -119,9 +128,9 @@ fun MehazApp(
                     stateHolder.SaveableStateProvider(target.route) {
                         when (target) {
                             MainDestination.ARA, MainDestination.HIFZ -> AraScreen(
-                                padding = contentPadding,
+                                padding = if (araSonucu) noDockPadding else contentPadding,
                                 state = ara,
-                                onOpenFilter = { openPanel(Panel.AraFiltre) },
+                                onOpenOptions = { openPanel(Panel.AraSecenekleri) },
                                 onOpenEser = { openPanel(Panel.Eser(it)) },
                             )
                             MainDestination.ARASTIR -> ArastirScreen(contentPadding)
@@ -142,14 +151,15 @@ fun MehazApp(
                                 glassExplanation = GlassPolicy.explanation(blocker),
                                 versionText = versionText,
                                 onOpenLicense = { openPanel(Panel.Lisans(it)) },
+                                onOpenEser = { openPanel(Panel.Eser(it)) },
                             )
                         }
                     }
                 }
 
-                // Klavye açıkken alt çubuk gizlenir (TASARIM.md 4).
+                // Klavye açıkken ve Ara sonuçlarında alt çubuk gizlenir (TASARIM.md 4, K25).
                 AnimatedVisibility(
-                    visible = !keyboardOpen,
+                    visible = dockVisible,
                     enter = fadeIn(fadeSpec),
                     exit = fadeOut(fadeSpec),
                     modifier = Modifier

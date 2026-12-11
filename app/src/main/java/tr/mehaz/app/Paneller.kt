@@ -1,6 +1,7 @@
 package tr.mehaz.app
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -10,27 +11,39 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TriStateCheckbox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import tr.mehaz.app.core.designsystem.MehazCover
+import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazSampleBadge
 import tr.mehaz.app.core.designsystem.MehazTokens
 
@@ -42,7 +55,7 @@ sealed interface Panel {
         override val title get() = Licenses.entries.getOrElse(index) { Licenses.entries.first() }.name
     }
 
-    data object AraFiltre : Panel { override val title = "Filtre" }
+    data object AraSecenekleri : Panel { override val title = "Arama seçenekleri" }
     data object KutuphaneFiltre : Panel { override val title = "Filtre" }
     data object KutuphaneSira : Panel { override val title = "Sırala" }
     data class Eser(val id: String) : Panel {
@@ -59,8 +72,20 @@ fun ColumnScope.PanelIcerigi(
 ) {
     when (panel) {
         is Panel.Lisans -> LisansMetni(Licenses.entries.getOrElse(panel.index) { Licenses.entries.first() })
-        Panel.AraFiltre -> DalSecimi(ara.dallar, onChange = { ara.dallar = it })
-        Panel.KutuphaneFiltre -> DalSecimi(kutuphane.dallar, onChange = { kutuphane.dallar = it })
+        Panel.AraSecenekleri -> Column(
+            Modifier
+                .weight(1f, fill = false)
+                .verticalScroll(rememberScrollState()),
+        ) {
+            AraSecenekleri(ara)
+        }
+        Panel.KutuphaneFiltre -> Column(
+            Modifier
+                .weight(1f, fill = false)
+                .verticalScroll(rememberScrollState()),
+        ) {
+            DalSecimi(kutuphane.dallar, onChange = { kutuphane.dallar = it })
+        }
         Panel.KutuphaneSira -> Column(Modifier.selectableGroup()) {
             KutuphaneSirasi.entries.forEach { sira ->
                 Row(
@@ -83,31 +108,127 @@ fun ColumnScope.PanelIcerigi(
     }
 }
 
+@Composable
+private fun SecimSatiri(label: String, aciklama: String?, selected: Boolean, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = null)
+        Spacer(Modifier.width(MehazTokens.Space.M.dp))
+        Column {
+            Text(label, style = MaterialTheme.typography.bodyLarge)
+            if (aciklama != null) {
+                Text(aciklama, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+@Composable
+private fun PanelBolumBasligi(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(top = MehazTokens.Space.M.dp, bottom = MehazTokens.Space.XS.dp),
+    )
+}
+
+/** Ara kutusundaki + ve hap: arama türü, eşleşme, ilim dalı. Hibrit ve Nakil v2.0'da buraya eklenir. */
+@Composable
+private fun AraSecenekleri(ara: AraState) {
+    PanelBolumBasligi("Arama türü")
+    Column(Modifier.selectableGroup()) {
+        SecimSatiri("Lafız", "Kelimesi kelimesine arama", selected = true, onClick = {})
+    }
+    PanelBolumBasligi("Eşleşme")
+    Column(Modifier.selectableGroup()) {
+        LafizKipi.entries.forEach { kip ->
+            SecimSatiri(
+                kip.label,
+                if (kip == LafizKipi.TAM) "İfade bir bütün olarak geçmeli" else "Her kelime aynı sayfada, sırası önemsiz",
+                selected = ara.kip == kip,
+                onClick = { ara.kip = kip },
+            )
+        }
+    }
+    DalSecimi(ara.dallar, onChange = { ara.dallar = it })
+}
+
+/** Açılır ilim dalı listesi: ana dal kutusu (tamamı / kısmen / hiç) + ok ile alt dallar. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ColumnScope.DalSecimi(secili: Set<String>, onChange: (Set<String>) -> Unit) {
+private fun DalSecimi(secili: Set<String>, onChange: (Set<String>) -> Unit) {
+    var acik by remember { mutableStateOf(setOf<String>()) }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            "İlim dalı",
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f),
-        )
+        Box(Modifier.weight(1f)) { PanelBolumBasligi("İlim dalı") }
         TextButton(onClick = { onChange(emptySet()) }, enabled = secili.isNotEmpty()) { Text("Temizle") }
     }
-    FlowRow(
-        modifier = Modifier
-            .weight(1f, fill = false)
-            .verticalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp),
-    ) {
-        IlimDallari.all.forEach { dal ->
-            val on = dal.id in secili
-            FilterChip(
-                selected = on,
-                onClick = { onChange(if (on) secili - dal.id else secili + dal.id) },
-                label = { Text(dal.title) },
-            )
+    IlimDallari.all.forEach { dal ->
+        val durum = IlimDallari.secim(dal, secili)
+        val genis = dal.id in acik
+        val eserSayisi = OrnekVeri.eserler.count { it.branchId == dal.id }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)
+                    .toggleable(
+                        value = durum == IlimDallari.Secim.TAMAMI,
+                        role = Role.Checkbox,
+                        onValueChange = { onChange(IlimDallari.anaDalDegistir(dal, secili)) },
+                    ),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TriStateCheckbox(
+                    state = when (durum) {
+                        IlimDallari.Secim.YOK -> ToggleableState.Off
+                        IlimDallari.Secim.KISMEN -> ToggleableState.Indeterminate
+                        IlimDallari.Secim.TAMAMI -> ToggleableState.On
+                    },
+                    onClick = null,
+                )
+                Spacer(Modifier.width(MehazTokens.Space.S.dp))
+                Text(dal.title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                if (eserSayisi > 0) {
+                    Text(
+                        "$eserSayisi",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            IconButton(onClick = { acik = if (genis) acik - dal.id else acik + dal.id }) {
+                Icon(
+                    painterResource(MehazIcons.chevronRight),
+                    contentDescription = if (genis) "${dal.title} alt dallarını gizle" else "${dal.title} alt dallarını göster",
+                    modifier = Modifier.size(20.dp).rotate(if (genis) -90f else 90f),
+                )
+            }
+        }
+        if (genis) {
+            FlowRow(
+                modifier = Modifier.padding(start = 40.dp, bottom = MehazTokens.Space.S.dp),
+                horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp),
+            ) {
+                dal.children.forEach { alt ->
+                    val on = alt.id in secili
+                    FilterChip(
+                        selected = on,
+                        onClick = { onChange(if (on) secili - alt.id else secili + alt.id) },
+                        label = { Text(alt.title) },
+                    )
+                }
+            }
         }
     }
 }
@@ -128,7 +249,7 @@ private fun EserAyrintisi(eser: OrnekEser) {
             MehazSampleBadge()
             Text(eser.author, style = MaterialTheme.typography.bodyLarge)
             Text(
-                IlimDallari.byId(eser.branchId).title,
+                "${IlimDallari.byId(eser.branchId).title} · ${IlimDallari.altDal(eser.altDalId).title}",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

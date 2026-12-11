@@ -90,10 +90,9 @@ object MehazTokens {
 
         /** İlim dalı kimliği → cilt rengi (taxonomy.json coverColor ile aynı). */
         val categoryColors: Map<String, Long> = linkedMapOf(
-            "cat-01" to 0x173D2AL, "cat-02" to 0x174D4BL, "cat-03" to 0x213B59L, "cat-04" to 0x344B5BL,
-            "cat-05" to 0x652E35L, "cat-06" to 0x593A25L, "cat-07" to 0x453653L, "cat-08" to 0x79602DL,
-            "cat-09" to 0x59493BL, "cat-10" to 0x455B38L, "cat-11" to 0x3C465FL, "cat-12" to 0x354D49L,
-            "cat-13" to 0x514039L, "cat-14" to 0x3A3D40L,
+            "cat-01" to 0x173D2AL, "cat-02" to 0x174D4BL, "cat-03" to 0x213B59L, "cat-04" to 0x652E35L,
+            "cat-05" to 0x453653L, "cat-06" to 0x79602DL, "cat-07" to 0x59493BL, "cat-08" to 0x455B38L,
+            "cat-09" to 0x3C465FL, "cat-10" to 0x354D49L, "cat-11" to 0x514039L, "cat-12" to 0x3A3D40L,
         )
     }
 

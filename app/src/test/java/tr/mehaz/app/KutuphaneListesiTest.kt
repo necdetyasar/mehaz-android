@@ -16,7 +16,8 @@ class KutuphaneListesiTest {
     @Test
     fun branchFilter() {
         assertEquals(e, KutuphaneListesi.dalaGore(e, emptySet()))
-        assertEquals(setOf("cat-10"), KutuphaneListesi.dalaGore(e, setOf("cat-10")).map { it.branchId }.toSet())
+        assertEquals(listOf("e11"), KutuphaneListesi.dalaGore(e, setOf("cat-08-02")).map { it.id })
+        assertEquals(setOf("cat-08"), KutuphaneListesi.dalaGore(e, setOf("cat-08-01", "cat-08-02")).map { it.branchId }.toSet())
     }
 
     @Test

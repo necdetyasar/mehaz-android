@@ -91,7 +91,7 @@ fun KutuphaneScreen(
             )
         }
         val ozet = listOfNotNull(
-            state.dallar.takeIf { it.isNotEmpty() }?.let { "${it.size} ilim dalı" },
+            state.dallar.takeIf { it.isNotEmpty() }?.let { IlimDallari.ozet(it) },
             state.sira.takeIf { it != KutuphaneSirasi.EKLENME }?.label,
         )
         if (ozet.isNotEmpty()) {
