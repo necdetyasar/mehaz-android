@@ -494,11 +494,7 @@ private fun BilgiSatiri(title: String, subtitle: String) {
 
 @Composable
 private fun Yonetim() {
-    MehazSampleBadge()
-    SectionTitle("Kitap Ekle")
-    CardColumn {
-        BilgiSatiri("Kütüphane.html içe aktar", "Sonraki sürümde. Dosya telefondan seçilir, depoya girmez.")
-    }
+    KitapEkleBolumu()
     SectionTitle("Depolama ve Yedek")
     CardColumn {
         BilgiSatiri("Depolama", "Kitapların ve dizinin kapladığı yer burada görünecek.")

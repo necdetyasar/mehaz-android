@@ -3,7 +3,7 @@
 - Tarih: 10 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
 - Kod: Görev 2.1 — `:app` + `:core:designsystem`; tema, sekmeler (Araştır · Kütüphane · Menü), cam, kapak şablonu, Araştır/Kütüphane/Menü ekranları (örnek veri), okuyucu (WebView, örnek kitaplar)
-- Sıradaki: **Görev 2.2c — Dosya seçici, ilerleme, iptal, rapor** (2.2a ve 2.2b yapıldı)
+- Sıradaki: **Görev 2.2 telefonda deneme — 0.7.1** (Kütüphane.html içe aktarma; onay gelmeden 2.3'e geçilmez)
 - Son onaylanan görev: 2.1 (11.12.2026, telefonda, 0.6.2)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
@@ -144,4 +144,11 @@
 - Örnek kitapların zengin içeriği temizlikten birebir aynı çıkıyor (karakter karakter karşılaştırıldı; testte silinen etiket/nitelik sayısı 0).
 - `MiniJson` app'ten core:database'e taşındı (okuyucu ve içe aktarma aynı JSON okuyucusunu kullanır).
 - Testler (uydurma veri; `UydurmaKutuphane` test dosyası üretir): bu ortamda core:database 51/51 geçti.
+
+### 11.12.2026 · Görev 2.2c · Dosya seçici, ilerleme, iptal, rapor
+- Motor (`IceAktarici`, core:database): kitap kitap, her kitap tek işlem; hata veya iptalde o kitap tamamen geri alınır, tamamlananlar kalır. Aynı dosya (SHA-256) yeniden seçilirse kopya oluşmaz ("zaten var"); aynı kimlikli kitap başka dosyadan eklenmişse üzerine yazılmaz ("atlandı"), kişisel veri korunur. book/page/toc yazılır; `ns` sayfaları `searchable=0`; `at` → sayfa başlığı. Arama dizini (page_fts) Görev 3.1'de doldurulur.
+- Uygulama: Menü › Yönetim › Kitap Ekle. "Dosya seç" (Android dosya seçici) → dosya uygulamanın özel alanına kopyalanır, özet hesaplanır (boş yer kontrolü: dosyanın iki katı) → içe aktarma. İlerleme: kopyalanan MB, "Kitap 3/9: ad — sayfa / toplam" ve çubuk; İptal düğmesi. Rapor: kitap başına sayfa sayısı ve durum (eklendi / zaten var / atlandı / eklenemedi + sebep), temizlenen HTML öğesi sayısı. Altında kalıcı liste: "Kütüphanede N kitap · M sayfa" ve kitap başına sayfa. Geçici kopya iş bitince silinir. Kitaplar henüz raflarda değil (2.3); ekranda bu açıkça yazıyor.
+- İş, ekrandan çıkılsa da uygulama açık kaldıkça sürer. Uygulama tamamen kapatılırsa yarım kitap veritabanında geri alınır (SQLite işlemi), tamamlananlar kalır; dosya yeniden seçilince eksikler eklenir (testli).
+- Testler: core:database bu ortamda 59/59 (içe aktarma: ekleme, aynı dosya, başka dosyadan aynı kitap, bozuk kitap, iptal + yeniden deneme, zararlı HTML, kopyalama/özet/iptal, kütüphane olmayan dosya). Uygulama kodu (Compose ekranı) burada derlenemez; CI sonucu aşağıda.
+- Sürüm 0.7.1 (15).
 
