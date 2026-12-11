@@ -4,7 +4,7 @@
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
 - Kod: Görev 5.1 — Hıfz veritabanı (`hifz.db`) ve Tanzil Kur'an metni: dosya seçiciyle yükleme, denetim, ayet görünümü — 0.17.1'de **Hıfz sekmesinde** (K38). Önceki: Görev 4.3 — Sistem kaydı, depolama, temizlik. Görev 4.2 — Yedek al (Kişisel / Tam, tek .zip, denetimli) ve yedekten geri yükle (doğrulama → deneme gösterimi → önceki verinin kopyası → tek işlemde uygulama). Önceki: Görev 4.1 — Defterim tamam: Araştır'dan pasaj kaydetme, kayda dokununca tam yere (vurguya kayar, geri Defterim'e), "konum belirsiz" uyarısı, dışa aktarma (Metin/Markdown). Önceki: Görev 3.2 — Araştır'da gerçek Lafız araması (Tam ifade / Tüm kelimeler, kapsam, ilim dalı, eser başına 3 pasaj, Devamı, geçmiş); sonuçtan okuyucu boyalı açılır; okuyucuda "Kitapta ara". Önceki: arama dizini (3.1), okuyucu `library.db`'den, raflar ve Defterim gerçek veriyle. Araştır'da artık örnek veri yok.
 - Sıradaki (kullanıcının onayladığı sıra, 11.12.2026): 5.1 telefonda onayı → **4.4 Süzgeçler** → **4.5 Eksik kalanlar** → 5.2 → 5.3 (önce hifz.db yedeğe) → 5.4 → 5.5 → 5.6. Hıfz işleri Hıfz sekmesi üzerinden.
-- Son onaylanan görev: 4.3 (11.12.2026, telefonda 0.16.0)
+- Son onaylanan görev: 5.1 (11.12.2026, telefonda 0.17.1)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
 ## Kullanıcıdan beklenenler (ilgili görev gelince)
@@ -321,8 +321,8 @@
 ### 11.12.2026 · Görev 5.1 revizyonu · Hıfz sekmesi açıldı (0.17.1)
 - Kullanıcı Yönetim yerleşimini reddetti: "direkt sekmeye dahil et, gizliyi kaldır". K38: alt çubukta 4 sekme; Hıfz sekmesi metin yoksa yükleme kartını, varsa ayet görünümünü gösterir; sağ üstte "Kur'an metni" (başka dosya seç). Yönetim'deki kart kaldırıldı; Hakkında'daki Tanzil bildirimi kaldı. URUN/EKRANLAR/PLAN (5.6) notları. 5.6'ya kadar Hıfz işleri bu sekme üzerinden ilerler.
 - Test: MainDestinationTest'e sekme testi eklendi. CI 48834139193 (commit 0268b67) başarılı. app-release.apk SHA-256: `15219f57861fbd2b89deab62a99b434ef9a262c0eb6e179bb5b77f3b2bf17bdf`.
-- Hıfz simgesi (1.1'de "tasarım onayı 5.6'da" diye bekliyordu) artık görünüyor → kullanıcı onayı gerekli.
-- Telefonda onay: bekleniyor.
+- Hıfz simgesi (1.1'de "tasarım onayı 5.6'da" diye bekliyordu) artık görünüyor.
+- Telefonda onay: **onaylandı** 11.12.2026 (0.17.1, "5.1 onaylı").
 
 ### 11.12.2026 · Aşama 0–5 atlanan iş analizi (kullanıcı isteği)
 - 4.4 Süzgeçler: kartı var (önceki taramada belgede olup kartta olmadığı bulunup eklendi), yapılmadı. Kullanıcı `/gorev 5.1` istediği için atlandı.

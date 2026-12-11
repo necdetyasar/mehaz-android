@@ -26,12 +26,13 @@ sealed interface AramaSonucu {
     data object Yok : AramaSonucu
     data object Calisiyor : AramaSonucu
 
-    /** Arama yapılamadı veya yapılmadı; [mesaj] sebep ve yapılacak iş. */
-    data class Uyari(val mesaj: String) : AramaSonucu
+    /** Arama yapılamadı veya yapılmadı; [mesaj] sebep ve yapılacak iş. [suzgeciKaldir]: sebep süzgeç (Görev 4.4). */
+    data class Uyari(val mesaj: String, val suzgeciKaldir: Boolean = false) : AramaSonucu
 
     /**
      * [kitaplar]: sonuç anındaki kitap listesi (eser adı, müellif, dal). [gruplar]: ana dal → alt dal → eser.
-     * [kapsamBoyutu]: aranan kitap sayısı.
+     * [kapsamBoyutu]: aranan kitap sayısı. [suzgecsizSayfa]: süzgeçle sonuç yoksa, süzgeçsiz kapsamdaki eşleşen
+     * sayfa sayısı (Görev 4.4: "süzgeç yüzünden sonuç yok"); süzgeç yoksa veya sonuç varsa null.
      */
     data class Hazir(
         val sorgu: LafizSorgusu,
@@ -40,6 +41,7 @@ sealed interface AramaSonucu {
         val gruplar: List<SonucDuzeni.AnaGrup>,
         val kapsamBoyutu: Int,
         val nesil: Int,
+        val suzgecsizSayfa: Int? = null,
     ) : AramaSonucu
 }
 
@@ -55,6 +57,9 @@ class AraState {
 
     /** Kitap kapsamı: seçili kitap kimlikleri; boşsa tüm kitaplar ("Kitapta ara" tek kitapla açar). */
     var kitaplar by mutableStateOf(setOf<String>())
+
+    /** Süzgeç: müellif, eser, dil (Görev 4.4). */
+    var suzgec by mutableStateOf(AramaSuzgeci())
 
     var sonuc by mutableStateOf<AramaSonucu>(AramaSonucu.Yok)
         private set
@@ -74,6 +79,7 @@ class AraState {
             append("Lafız · ").append(kip.label)
             kapsamOzeti()?.let { append(" · ").append(it) }
             if (dallar.isNotEmpty()) append(" · ").append(IlimDallari.ozet(dallar))
+            suzgec.ozet((Kitaplar.liste as? KitapListesi.Hazir)?.kitaplar.orEmpty())?.let { append(" · ").append(it) }
         }
 
     private fun kapsamOzeti(): String? {
@@ -121,15 +127,30 @@ class AraState {
         }
         // Kütüphanede artık olmayan kitap kapsamda kalmasın (panelde görünmez, kaldırılamaz).
         kitaplar = kitaplar.filter { id -> hepsi.any { it.id == id } }.toSet()
-        val kapsam = SonucDuzeni.kapsam(hepsi, kitaplar, dallar)
-        if (kapsam != null && kapsam.isEmpty()) {
+        val dalKapsami = SonucDuzeni.kapsam(hepsi, kitaplar, dallar)
+        if (dalKapsami != null && dalKapsami.isEmpty()) {
             AramaServisi.birak()
             sonuc = AramaSonucu.Uyari("Seçili kapsamda kitap yok. Arama seçeneklerinden (+) Kapsam seçimini değiştirin.")
             return
         }
+        // Süzgeç (Görev 4.4) kapsamın içinden süzer; kütüphanede kalmayan seçimler düşer.
+        suzgec = suzgec.temizle(hepsi)
+        val suzulmus = suzgec.uygula(dalKapsami ?: hepsi)
+        if (!suzgec.bos && suzulmus.isEmpty()) {
+            AramaServisi.birak()
+            sonuc = AramaSonucu.Uyari(
+                "Süzgece uyan kitap yok (${suzgec.ozet(hepsi)}). Kapsamdaki kitapların hiçbiri bu müellif, eser ve dil seçimine uymuyor.",
+                suzgeciKaldir = true,
+            )
+            return
+        }
+        val kapsam = if (suzgec.bos) dalKapsami else suzulmus.takeIf { it.size < hepsi.size }
         sonuc = AramaSonucu.Calisiyor
         var no = 0
-        no = AramaServisi.ara(context, s, kapsam?.map { it.id }, SonucDuzeni.ILK) { r ->
+        no = AramaServisi.ara(
+            context, s, kapsam?.map { it.id }, SonucDuzeni.ILK,
+            suzgecsizKapsam = if (suzgec.bos) null else (dalKapsami?.map { it.id } ?: emptyList()),
+        ) { r ->
             r.fold(
                 onSuccess = { ilk ->
                     bulgular.putAll(ilk.bulgular)
@@ -140,6 +161,7 @@ class AraState {
                         gruplar = SonucDuzeni.grupla(hepsi, ilk.ozet.kitaplar),
                         kapsamBoyutu = kapsam?.size ?: hepsi.size,
                         nesil = no,
+                        suzgecsizSayfa = ilk.suzgecsizSayfa,
                     )
                 },
                 onFailure = {
@@ -185,6 +207,13 @@ class AraState {
         kapat()
         kitaplar = setOf(kitap)
         dallar = emptySet()
+        suzgec = AramaSuzgeci()
+    }
+
+    /** "Süzgeci kaldır": süzgeç boşalır, aynı sorgu yeniden aranır. */
+    fun suzgeciKaldir(context: Context) {
+        suzgec = AramaSuzgeci()
+        ara(context)
     }
 }
 

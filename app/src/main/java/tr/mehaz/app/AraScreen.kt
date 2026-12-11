@@ -363,7 +363,7 @@ private fun AraSonuclar(
                         modifier = Modifier.weight(1f).clickable(role = Role.Button, onClick = onOpenOptions),
                     )
                 }
-                SonucDurumu(sonuc, onYenidenAra = { state.ara(context) })
+                SonucDurumu(sonuc, onYenidenAra = { state.ara(context) }, onSuzgeciKaldir = { state.suzgeciKaldir(context) })
                 Spacer(Modifier.height(MehazTokens.Space.XS.dp))
             }
         }
@@ -382,7 +382,7 @@ private fun AraSonuclar(
 
 /** Sonuç başlığı: sayı, kısmî uyarı, boş sonuç sebebi, arama sürüyor. */
 @Composable
-private fun SonucDurumu(sonuc: AramaSonucu, onYenidenAra: () -> Unit) {
+private fun SonucDurumu(sonuc: AramaSonucu, onYenidenAra: () -> Unit, onSuzgeciKaldir: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     when (sonuc) {
         AramaSonucu.Yok -> Unit
@@ -391,7 +391,10 @@ private fun SonucDurumu(sonuc: AramaSonucu, onYenidenAra: () -> Unit) {
             Spacer(Modifier.width(MehazTokens.Space.M.dp))
             Text("Aranıyor…", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
         }
-        is AramaSonucu.Uyari -> Text(sonuc.mesaj, style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant)
+        is AramaSonucu.Uyari -> Column {
+            Text(sonuc.mesaj, style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant)
+            if (sonuc.suzgeciKaldir) TextButton(onClick = onSuzgeciKaldir) { Text("Süzgeci kaldır") }
+        }
         is AramaSonucu.Hazir -> {
             val o = sonuc.ozet
             val q = "“${sonuc.sorgu.ham.trim()}”"
@@ -432,6 +435,16 @@ private fun SonucDurumu(sonuc: AramaSonucu, onYenidenAra: () -> Unit) {
                             TextButton(onClick = onYenidenAra) { Text("Dizin hazır — yeniden ara") }
                         }
                     }
+                }
+            } else if (o.toplamSayfa == 0 && (sonuc.suzgecsizSayfa ?: 0) > 0) {
+                // Görev 4.4: sonuç süzgeç yüzünden yok.
+                Column {
+                    Text(
+                        "$q süzgece uyan kitaplarda geçmiyor; süzgeç olmadan ${sayi(sonuc.suzgecsizSayfa!!)} sayfada geçiyor.",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = colors.onSurfaceVariant,
+                    )
+                    TextButton(onClick = onSuzgeciKaldir) { Text("Süzgeci kaldır") }
                 }
             } else if (o.toplamSayfa == 0) {
                 Text(

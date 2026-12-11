@@ -20,10 +20,21 @@ object AramaServisi {
     private val nesil = AtomicInteger()
 
     /** Özet ve her eserin ilk [ilk] pasajı. */
-    data class Ilk(val ozet: LafizArama.Ozet, val bulgular: Map<String, List<LafizArama.Bulgu>>)
+    /** [suzgecsizSayfa]: süzgeçle sonuç çıkmadıysa süzgeçsiz kapsamdaki eşleşen sayfa sayısı (Görev 4.4). */
+    data class Ilk(val ozet: LafizArama.Ozet, val bulgular: Map<String, List<LafizArama.Bulgu>>, val suzgecsizSayfa: Int? = null)
 
-    /** Yeni arama başlatır; dönen numara [devam] için kullanılır. [sonuc] yalnız bu arama hâlâ günceldeyse çağrılır. */
-    fun ara(context: Context, s: LafizSorgusu, kapsam: List<String>?, ilk: Int, sonuc: (Result<Ilk>) -> Unit): Int {
+    /**
+     * Yeni arama başlatır; dönen numara [devam] için kullanılır. [sonuc] yalnız bu arama hâlâ günceldeyse çağrılır.
+     * [suzgecsizKapsam]: süzgeç varsa süzgeçsiz kapsam (boş liste = bütün kitaplar); sonuç yoksa orada da sayılır.
+     */
+    fun ara(
+        context: Context,
+        s: LafizSorgusu,
+        kapsam: List<String>?,
+        ilk: Int,
+        suzgecsizKapsam: List<String>? = null,
+        sonuc: (Result<Ilk>) -> Unit,
+    ): Int {
         val app = context.applicationContext
         val no = nesil.incrementAndGet()
         isci.execute {
@@ -36,7 +47,12 @@ object AramaServisi {
                     if (no != nesil.get()) break
                     bulgular[k.kitap] = a.bulgular(s, k.kitap, -1, ilk)
                 }
-                Ilk(ozet, bulgular)
+                val suzgecsiz = if (suzgecsizKapsam != null && ozet.toplamSayfa == 0) {
+                    a.ozet(s, suzgecsizKapsam.ifEmpty { null }).toplamSayfa
+                } else {
+                    null
+                }
+                Ilk(ozet, bulgular, suzgecsiz)
             }.onFailure { Log.e(ETIKET, "Arama yapılamadı", it) }
             ana.post { if (no == nesil.get()) sonuc(r) }
         }

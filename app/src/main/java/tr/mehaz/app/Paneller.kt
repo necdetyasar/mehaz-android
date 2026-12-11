@@ -216,6 +216,7 @@ private fun AraSecenekleri(ara: AraState) {
             }
         },
     )
+    SuzgecSecimi(ara, kitaplar)
     PanelBolumBasligi("Geçmiş")
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -236,6 +237,73 @@ private fun AraSecenekleri(ara: AraState) {
     }
     if (AramaGecmisi.liste.isNotEmpty()) {
         TextButton(onClick = { AramaGecmisi.temizle(context) }) { Text("Geçmişi sil (${AramaGecmisi.liste.size})") }
+    }
+}
+
+/**
+ * Kapsam'ın altında süzgeç (Görev 4.4, ARAMA.md 4): dil, müellif, eser. Başlık içinde "veya", başlıklar arası "ve".
+ * Eser listesi diğer seçimlere (kapsam, müellif, dil) uyan kitapları gösterir; seçili olanlar hep görünür.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SuzgecSecimi(ara: AraState, kitaplar: List<tr.mehaz.app.core.database.kitap.KitapKaydi>) {
+    if (kitaplar.isEmpty()) return
+    val s = ara.suzgec
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) { PanelBolumBasligi("Süzgeç") }
+        TextButton(onClick = { ara.suzgec = AramaSuzgeci() }, enabled = !s.bos) { Text("Temizle") }
+    }
+    Text(
+        "Müellif, eser veya dil seç; hiçbiri seçili değilse süzülmez.",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    val bosluk = Modifier.padding(vertical = MehazTokens.Space.XS.dp)
+    val diller = AramaSuzgeci.DILLER.filter { (kod, _) -> kitaplar.any { it.dil == kod } }
+    if (diller.size > 1 || s.diller.isNotEmpty()) {
+        Text("Dil", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = MehazTokens.Space.S.dp))
+        FlowRow(bosluk, horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
+            diller.forEach { (kod, ad) ->
+                val on = kod in s.diller
+                FilterChip(
+                    selected = on,
+                    onClick = { ara.suzgec = s.copy(diller = if (on) s.diller - kod else s.diller + kod) },
+                    label = { Text("$ad (${kitaplar.count { it.dil == kod }})") },
+                )
+            }
+        }
+    }
+    Text("Müellif", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = MehazTokens.Space.S.dp))
+    FlowRow(bosluk, horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
+        AramaSuzgeci.muellifler(kitaplar).forEach { (m, sayi) ->
+            val on = m in s.muellifler
+            FilterChip(
+                selected = on,
+                onClick = { ara.suzgec = s.copy(muellifler = if (on) s.muellifler - m else s.muellifler + m) },
+                label = { Text("${AramaSuzgeci.muellifAdi(m)} ($sayi)") },
+            )
+        }
+    }
+    val dalKapsami = SonucDuzeni.kapsam(kitaplar, ara.kitaplar, ara.dallar) ?: kitaplar
+    val adaylar = s.copy(eserler = emptySet()).uygula(dalKapsami)
+    val gorunen = kitaplar.filter { it in adaylar || it.id in s.eserler }
+    Text("Eser", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = MehazTokens.Space.S.dp))
+    if (gorunen.isEmpty()) {
+        Text(
+            "Kapsamda bu seçime uyan eser yok.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    FlowRow(bosluk, horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
+        gorunen.forEach { k ->
+            val on = k.id in s.eserler
+            FilterChip(
+                selected = on,
+                onClick = { ara.suzgec = s.copy(eserler = if (on) s.eserler - k.id else s.eserler + k.id) },
+                label = { Text(listOfNotNull(k.baslik, k.cilt).joinToString(" · ")) },
+            )
+        }
     }
 }
 

@@ -7,6 +7,53 @@ enum class DefterBolumu(val label: String) { NOTLAR("Notlar"), VURGULAR("Vurgula
 
 enum class DefterSirasi(val label: String) { ESERE_GORE("Esere göre"), EN_YENI("En yeni") }
 
+/** Defterim tarih süzgeci: hazır aralıklar ve elle seçilen aralık. */
+enum class DefterTarihi(val label: String, val gun: Int?) {
+    TUMU("Tüm zamanlar", null), BUGUN("Bugün", 1), HAFTA("Son 7 gün", 7), AY("Son 30 gün", 30), YIL("Son 1 yıl", 365), ARALIK("Aralık", null)
+}
+
+/**
+ * Defterim süzgeci (Görev 4.4): eser, tarih aralığı, vurgu rengi. Arama ve sıralamayla birlikte çalışır.
+ * [bas] ve [son] yalnız [tarih] = ARALIK iken kullanılır (epoch ms, ikisi de dahil).
+ * Renk yalnız vurgu ve notlarda anlamlıdır; yer imi ve pasaj bölümlerinde yok sayılır.
+ */
+data class DefterSuzgeci(
+    val eserler: Set<String> = emptySet(),
+    val tarih: DefterTarihi = DefterTarihi.TUMU,
+    val bas: Long? = null,
+    val son: Long? = null,
+    val renkler: Set<Int> = emptySet(),
+) {
+    fun bos(renkVar: Boolean): Boolean = eserler.isEmpty() && tarih == DefterTarihi.TUMU && (!renkVar || renkler.isEmpty())
+
+    /** [simdi] ve [zamanDilimi]: "Bugün" yerel günün başından itibaren sayılır. */
+    fun uygula(
+        kayitlar: List<Defter.Kayit>,
+        renkVar: Boolean,
+        simdi: Long = System.currentTimeMillis(),
+        zamanDilimi: java.util.TimeZone = java.util.TimeZone.getDefault(),
+    ): List<Defter.Kayit> {
+        val aralik: LongRange? = when (tarih) {
+            DefterTarihi.TUMU -> null
+            DefterTarihi.ARALIK -> if (bas != null && son != null) bas..son else null
+            else -> {
+                val c = java.util.Calendar.getInstance(zamanDilimi).apply {
+                    timeInMillis = simdi
+                    set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0)
+                    set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0)
+                    add(java.util.Calendar.DAY_OF_MONTH, -(tarih.gun!! - 1))
+                }
+                c.timeInMillis..Long.MAX_VALUE
+            }
+        }
+        return kayitlar.filter { k ->
+            (eserler.isEmpty() || k.kitapId in eserler) &&
+                (aralik == null || k.zaman in aralik) &&
+                (!renkVar || renkler.isEmpty() || k.renk in renkler)
+        }
+    }
+}
+
 /** Defterim'de arama, sıralama ve eser başlıkları (gerçek kayıtlar). */
 object DefterListesi {
     private val tr = java.util.Locale.forLanguageTag("tr")
