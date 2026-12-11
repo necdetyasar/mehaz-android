@@ -2,37 +2,33 @@ package tr.mehaz.app
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import tr.mehaz.app.core.designsystem.AppTheme
 import tr.mehaz.app.core.designsystem.LocalMehazGlass
 import tr.mehaz.app.core.designsystem.LocalMehazReducedMotion
@@ -46,7 +42,7 @@ import tr.mehaz.app.core.designsystem.rememberMehazGlassState
 
 /**
  * Uygulama kabuğu: sekme içerikleri (cam kaynağı) + yüzen cam alt çubuk + cam panel.
- * Her sekmenin durumu ayrı saklanır.
+ * Sekme içi durumlar burada tutulur; geri tuşu tek yerden ve öncelik sırasıyla çözülür.
  */
 @Composable
 fun MehazApp(
@@ -61,6 +57,10 @@ fun MehazApp(
     val tabs = MainDestination.visible(hifzEnabled = false)
     val stateHolder = rememberSaveableStateHolder()
 
+    val ara = remember { AraState() }
+    val kutuphane = remember { KutuphaneState() }
+    val menu = remember { MenuState() }
+
     val blocker = GlassPolicy.blocker(
         userEnabled = glassUserEnabled,
         powerSave = rememberPowerSaveMode(),
@@ -68,15 +68,31 @@ fun MehazApp(
     )
     val glass = rememberMehazGlassState(enabled = blocker == GlassBlocker.NONE)
 
-    // Panel kapanırken (kayma animasyonu boyunca) son açılan lisans görünmeye devam eder.
-    var licenseIndex by rememberSaveable { mutableStateOf(0) }
-    var licenseOpen by rememberSaveable { mutableStateOf(false) }
+    // Panel kapanırken (kayma animasyonu boyunca) son içerik görünmeye devam eder.
+    var panel by remember { mutableStateOf<Panel>(Panel.AraSecenekleri) }
+    var panelOpen by remember { mutableStateOf(false) }
+    val openPanel: (Panel) -> Unit = {
+        panel = it
+        panelOpen = true
+    }
 
-    BackHandler(enabled = licenseOpen) { licenseOpen = false }
-    // Ara dışındaki bir sekmede geri: Ara'ya dön. Ara'da geri: uygulamadan çık (sistem).
-    BackHandler(enabled = !licenseOpen && destination != MainDestination.START) {
+    // Geri tuşu: panel > sekme içi alt sayfa > Araştır'a dönüş. Koşullar birbirini dışlar.
+    val subpageBack: (() -> Unit)? = when {
+        destination == MainDestination.MENU && menu.sayfa != null -> { { menu.sayfa = null } }
+        destination == MainDestination.KUTUPHANE && kutuphane.dal != null -> { { kutuphane.dal = null } }
+        destination == MainDestination.ARASTIR && ara.gonderildi -> { { ara.gonderildi = false } }
+        else -> null
+    }
+    BackHandler(enabled = panelOpen) { panelOpen = false }
+    BackHandler(enabled = !panelOpen && subpageBack != null) { subpageBack?.invoke() }
+    BackHandler(enabled = !panelOpen && subpageBack == null && destination != MainDestination.START) {
         current = MainDestination.START.route
     }
+
+    val keyboardOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+    // Araştır sonuçlarında alt çubuk gizlenir; geri veya ✕ ile başlangıca dönülünce geri gelir.
+    val araSonucu = destination == MainDestination.ARASTIR && ara.gonderildi
+    val dockVisible = !keyboardOpen && !araSonucu
 
     CompositionLocalProvider(
         LocalMehazGlass provides glass,
@@ -93,8 +109,13 @@ fun MehazApp(
                     top = system.calculateTopPadding() + edge,
                     bottom = nav.calculateBottomPadding() + MehazDock.contentReserve,
                 )
+                val noDockPadding = PaddingValues(
+                    start = edge,
+                    end = edge,
+                    top = system.calculateTopPadding() + edge,
+                    bottom = nav.calculateBottomPadding() + edge,
+                )
 
-                // Camın arkasında bulanıklaşan içerik.
                 val fadeSpec = mehazTween<Float>(MehazTokens.MotionMs.MICRO)
                 AnimatedContent(
                     targetState = destination,
@@ -106,68 +127,63 @@ fun MehazApp(
                 ) { target ->
                     stateHolder.SaveableStateProvider(target.route) {
                         when (target) {
-                            MainDestination.ARA -> AraScreen(contentPadding)
-                            MainDestination.ARASTIR -> ArastirScreen(contentPadding)
-                            MainDestination.HIFZ -> AraScreen(contentPadding) // v1.0'da görünmez
-                            MainDestination.KUTUPHANE -> KutuphaneScreen(contentPadding)
+                            MainDestination.ARASTIR, MainDestination.HIFZ -> AraScreen(
+                                padding = if (araSonucu) noDockPadding else contentPadding,
+                                state = ara,
+                                onOpenOptions = { openPanel(Panel.AraSecenekleri) },
+                                onOpenEser = { openPanel(Panel.Eser(it)) },
+                            )
+                            MainDestination.KUTUPHANE -> KutuphaneScreen(
+                                padding = contentPadding,
+                                state = kutuphane,
+                                onOpenFilter = { openPanel(Panel.KutuphaneFiltre) },
+                                onOpenSort = { openPanel(Panel.KutuphaneSira) },
+                                onOpenEser = { openPanel(Panel.Eser(it)) },
+                            )
                             MainDestination.MENU -> MenuScreen(
                                 padding = contentPadding,
+                                state = menu,
                                 theme = theme,
                                 onThemeChange = onThemeChange,
                                 glassUserEnabled = glassUserEnabled,
                                 onGlassUserEnabledChange = onGlassUserEnabledChange,
                                 glassExplanation = GlassPolicy.explanation(blocker),
                                 versionText = versionText,
-                                onOpenLicense = {
-                                    licenseIndex = it
-                                    licenseOpen = true
-                                },
+                                onOpenLicense = { openPanel(Panel.Lisans(it)) },
+                                onOpenEser = { openPanel(Panel.Eser(it)) },
                             )
                         }
                     }
                 }
 
-                MehazFloatingDock(
-                    items = tabs.map { it.toDockItem() },
-                    selectedKey = destination.route,
-                    onSelect = { current = it.key },
+                // Klavye açıkken ve Araştır sonuçlarında alt çubuk gizlenir (TASARIM.md 4, K25).
+                AnimatedVisibility(
+                    visible = dockVisible,
+                    enter = fadeIn(fadeSpec),
+                    exit = fadeOut(fadeSpec),
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .padding(bottom = nav.calculateBottomPadding() + MehazDock.bottomMargin),
-                )
-
-                val entry = Licenses.entries.getOrElse(licenseIndex) { Licenses.entries.first() }
-                MehazGlassPanel(
-                    visible = licenseOpen,
-                    onDismiss = { licenseOpen = false },
-                    title = entry.name,
                 ) {
-                    LicenseText(entry)
+                    MehazFloatingDock(
+                        items = tabs.map { it.toDockItem() },
+                        selectedKey = destination.route,
+                        onSelect = {
+                            // Menü'ye her girişte ana liste açılır (alt sayfada kalınmaz). Araştır ve Kütüphane yerini korur.
+                            if (it.key == MainDestination.MENU.route) menu.sayfa = null
+                            current = it.key
+                        },
+                    )
+                }
+
+                MehazGlassPanel(
+                    visible = panelOpen,
+                    onDismiss = { panelOpen = false },
+                    title = panel.title,
+                ) {
+                    PanelIcerigi(panel, ara, kutuphane, onClose = { panelOpen = false })
                 }
             }
         }
     }
-}
-
-@Composable
-private fun ColumnScope.LicenseText(entry: LicenseEntry) {
-    val context = LocalContext.current
-    val text by produceState(initialValue = "", entry.asset) {
-        value = withContext(Dispatchers.IO) {
-            context.assets.open(entry.asset).bufferedReader().use { it.readText() }
-        }
-    }
-    Text(
-        text = "${entry.version} · ${entry.license}",
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodySmall,
-        modifier = Modifier
-            .weight(1f, fill = false)
-            .padding(top = MehazTokens.Space.S.dp)
-            .verticalScroll(rememberScrollState()),
-    )
 }

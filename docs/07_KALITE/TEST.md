@@ -12,7 +12,7 @@ Her aşamada yalnız o aşamada var olan özelliklerin testleri uygulanır. Her 
 İçe aktarma: 9 kitap / 10.647 sayfa; ikinci içe aktarmada kopya yok; yarıda kesilince tamamlanan kitaplar kalır. HTML temizliği: betik, `on*` nitelikleri, dış bağlantı silinir. Okuyucu: `OKUYUCU.md` ayar tablosunun her satırı, Arapça sağdan sola, son konum, vurgu/not, kaynaklı kopya, tema, döndürme. Referans ekran görüntüleriyle karşılaştırma.
 
 ## Arama (Aşama 3, 6)
-`normalization-tests.json` tümü; I/İ; Arapça hareke; FTS sözdizimi kaçırma (enjeksiyon); eser başına 3; devamını yükle; kapsam ve filtre; silinmiş kaynak; eksik dizinde "kısmî". Hibrit: RRF sırası, model yokken Lafız'a düşme, anlam eşleşmesi etiketi.
+`normalization-tests.json` tümü; I/İ; Arapça hareke; FTS sözdizimi kaçırma (enjeksiyon); alt dal başına 3, ana dal → alt dal sırası, bulgu bir kez; devamını yükle; kapsam ve filtre; silinmiş kaynak; eksik dizinde "kısmî". Hibrit: RRF sırası, model yokken Lafız'a düşme, anlam eşleşmesi etiketi.
 
 ## Yedek ve sistem (Aşama 4)
 Tam geri yükleme; yanlış özet; eski sürüm; yarıda kesilme; izin yok; az depolama; notlar + konum + ayarlar geri geliyor. Temizlik korunan veriye dokunmuyor, kazanılan bayt doğru. Günlükte kişisel metin yok. Hata kuralları modelsiz çalışıyor; onarım önizleme–onay–geri alma.

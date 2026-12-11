@@ -1,60 +1,28 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "editable": true,
   "multiAssignment": true,
   "categories": [
     {
       "id": "cat-01",
-      "title": "Kur’an ve Mealler",
+      "title": "Kur’an-ı Kerim",
       "coverColor": "#173D2A",
       "children": [
         {
           "id": "cat-01-01",
-          "title": "Mushaflar"
+          "title": "Mushaf"
         },
         {
           "id": "cat-01-02",
-          "title": "Türkçe Mealler"
+          "title": "Meal"
         },
         {
           "id": "cat-01-03",
-          "title": "Diğer Dillerde Mealler"
+          "title": "Kur’an İlimleri"
         },
         {
           "id": "cat-01-04",
-          "title": "Kur’an İlimleri (Ulûmü’l-Kur’an)"
-        },
-        {
-          "id": "cat-01-05",
-          "title": "Kıraat İlmi"
-        },
-        {
-          "id": "cat-01-06",
-          "title": "Tecvid"
-        },
-        {
-          "id": "cat-01-07",
-          "title": "Esbâb-ı Nüzûl"
-        },
-        {
-          "id": "cat-01-08",
-          "title": "Nâsih ve Mensûh"
-        },
-        {
-          "id": "cat-01-09",
-          "title": "İ’râbü’l-Kur’an"
-        },
-        {
-          "id": "cat-01-10",
-          "title": "Garîbü’l-Kur’an"
-        },
-        {
-          "id": "cat-01-11",
-          "title": "Vücûh ve Nezâir"
-        },
-        {
-          "id": "cat-01-12",
-          "title": "Kur’an Lügatleri"
+          "title": "Kıraat ve Tecvid"
         }
       ]
     },
@@ -65,51 +33,23 @@
       "children": [
         {
           "id": "cat-02-01",
-          "title": "Rivayet Tefsirleri"
+          "title": "Rivayet"
         },
         {
           "id": "cat-02-02",
-          "title": "Dirayet Tefsirleri"
+          "title": "Dirayet"
         },
         {
           "id": "cat-02-03",
-          "title": "Fıkhî Tefsirler"
+          "title": "İşârî"
         },
         {
           "id": "cat-02-04",
-          "title": "İşârî ve Tasavvufî Tefsirler"
+          "title": "Çağdaş"
         },
         {
           "id": "cat-02-05",
-          "title": "Lugavî ve Edebî Tefsirler"
-        },
-        {
-          "id": "cat-02-06",
-          "title": "Kelâmî Tefsirler"
-        },
-        {
-          "id": "cat-02-07",
-          "title": "Konulu Tefsirler"
-        },
-        {
-          "id": "cat-02-08",
-          "title": "İlmî Tefsirler"
-        },
-        {
-          "id": "cat-02-09",
-          "title": "Çağdaş Tefsirler"
-        },
-        {
-          "id": "cat-02-10",
           "title": "Tefsir Usulü"
-        },
-        {
-          "id": "cat-02-11",
-          "title": "Tefsir Şerhleri ve Haşiyeleri"
-        },
-        {
-          "id": "cat-02-12",
-          "title": "Müfessirler ve Tefsir Tarihi"
         }
       ]
     },
@@ -124,1108 +64,262 @@
         },
         {
           "id": "cat-03-02",
-          "title": "Diğer Hadis Külliyatları"
+          "title": "Diğer Kaynaklar"
         },
         {
           "id": "cat-03-03",
-          "title": "Câmiler"
+          "title": "Şerhler"
         },
         {
           "id": "cat-03-04",
-          "title": "Sünenler"
+          "title": "Derlemeler"
         },
         {
           "id": "cat-03-05",
-          "title": "Müsnedler"
-        },
-        {
-          "id": "cat-03-06",
-          "title": "Musannefler"
-        },
-        {
-          "id": "cat-03-07",
-          "title": "Mu’cemler"
-        },
-        {
-          "id": "cat-03-08",
-          "title": "Müstedrekler"
-        },
-        {
-          "id": "cat-03-09",
-          "title": "Müstahrecler"
-        },
-        {
-          "id": "cat-03-10",
-          "title": "Zevaid Eserleri"
-        },
-        {
-          "id": "cat-03-11",
-          "title": "Hadis Şerhleri"
-        },
-        {
-          "id": "cat-03-12",
-          "title": "Kırk Hadisler"
-        },
-        {
-          "id": "cat-03-13",
-          "title": "Ahkâm Hadisleri"
-        },
-        {
-          "id": "cat-03-14",
-          "title": "Kudsî Hadisler"
-        },
-        {
-          "id": "cat-03-15",
-          "title": "Hadis Tahrici"
-        },
-        {
-          "id": "cat-03-16",
-          "title": "Mevzû Hadisler"
-        },
-        {
-          "id": "cat-03-17",
-          "title": "Terğib ve Terhib"
-        },
-        {
-          "id": "cat-03-18",
-          "title": "Hadis Derlemeleri"
+          "title": "Hadis Usulü"
         }
       ]
     },
     {
       "id": "cat-04",
-      "title": "Hadis Usulü",
-      "coverColor": "#344B5B",
+      "title": "Fıkıh",
+      "coverColor": "#652E35",
       "children": [
         {
           "id": "cat-04-01",
-          "title": "Mustalahu’l-Hadis"
+          "title": "Hanefî"
         },
         {
           "id": "cat-04-02",
-          "title": "Dirâyetü’l-Hadis"
+          "title": "Şâfiî"
         },
         {
           "id": "cat-04-03",
-          "title": "Cerh ve Ta’dil"
+          "title": "Mâlikî"
         },
         {
           "id": "cat-04-04",
-          "title": "İlelü’l-Hadis"
+          "title": "Hanbelî"
         },
         {
           "id": "cat-04-05",
-          "title": "Garîbü’l-Hadis"
+          "title": "Mukayeseli"
         },
         {
           "id": "cat-04-06",
-          "title": "Muhtelifü’l-Hadis"
+          "title": "Fetva"
         },
         {
           "id": "cat-04-07",
-          "title": "Müşkilü’l-Hadis"
+          "title": "İlmihal"
         },
         {
           "id": "cat-04-08",
-          "title": "Nâsih ve Mensûh"
-        },
-        {
-          "id": "cat-04-09",
-          "title": "Esbâb-ı Vürûd"
-        },
-        {
-          "id": "cat-04-10",
-          "title": "İsnad Araştırmaları"
-        },
-        {
-          "id": "cat-04-11",
-          "title": "Hadis Tarihi"
-        },
-        {
-          "id": "cat-04-12",
-          "title": "Usul Şerhleri ve Haşiyeleri"
+          "title": "Fıkıh Usulü"
         }
       ]
     },
     {
       "id": "cat-05",
-      "title": "Fıkıh",
-      "coverColor": "#652E35",
+      "title": "Akaid",
+      "coverColor": "#453653",
       "children": [
         {
           "id": "cat-05-01",
-          "title": "Hanefî Mezhebi",
-          "children": [
-            {
-              "id": "cat-05-01-01",
-              "title": "Muhtasar ve Metinler"
-            },
-            {
-              "id": "cat-05-01-02",
-              "title": "Şerhler"
-            },
-            {
-              "id": "cat-05-01-03",
-              "title": "Haşiyeler"
-            },
-            {
-              "id": "cat-05-01-04",
-              "title": "Fetvalar"
-            },
-            {
-              "id": "cat-05-01-05",
-              "title": "İbadetler"
-            },
-            {
-              "id": "cat-05-01-06",
-              "title": "Muamelat"
-            },
-            {
-              "id": "cat-05-01-07",
-              "title": "Aile Hukuku"
-            },
-            {
-              "id": "cat-05-01-08",
-              "title": "Miras ve Ferâiz"
-            },
-            {
-              "id": "cat-05-01-09",
-              "title": "Ukubat ve Ceza Hukuku"
-            },
-            {
-              "id": "cat-05-01-10",
-              "title": "Kazâ ve Yargılama"
-            },
-            {
-              "id": "cat-05-01-11",
-              "title": "Diğer Fıkhî Meseleler"
-            }
-          ]
+          "title": "Mâtürîdî"
         },
         {
           "id": "cat-05-02",
-          "title": "Şâfiî Mezhebi",
-          "children": [
-            {
-              "id": "cat-05-02-01",
-              "title": "Muhtasar ve Metinler"
-            },
-            {
-              "id": "cat-05-02-02",
-              "title": "Şerhler"
-            },
-            {
-              "id": "cat-05-02-03",
-              "title": "Haşiyeler"
-            },
-            {
-              "id": "cat-05-02-04",
-              "title": "Fetvalar"
-            },
-            {
-              "id": "cat-05-02-05",
-              "title": "İbadetler"
-            },
-            {
-              "id": "cat-05-02-06",
-              "title": "Muamelat"
-            },
-            {
-              "id": "cat-05-02-07",
-              "title": "Aile Hukuku"
-            },
-            {
-              "id": "cat-05-02-08",
-              "title": "Miras ve Ferâiz"
-            },
-            {
-              "id": "cat-05-02-09",
-              "title": "Ukubat ve Ceza Hukuku"
-            },
-            {
-              "id": "cat-05-02-10",
-              "title": "Kazâ ve Yargılama"
-            },
-            {
-              "id": "cat-05-02-11",
-              "title": "Diğer Fıkhî Meseleler"
-            }
-          ]
+          "title": "Eş’arî"
         },
         {
           "id": "cat-05-03",
-          "title": "Mâlikî Mezhebi",
-          "children": [
-            {
-              "id": "cat-05-03-01",
-              "title": "Muhtasar ve Metinler"
-            },
-            {
-              "id": "cat-05-03-02",
-              "title": "Şerhler"
-            },
-            {
-              "id": "cat-05-03-03",
-              "title": "Haşiyeler"
-            },
-            {
-              "id": "cat-05-03-04",
-              "title": "Fetvalar"
-            },
-            {
-              "id": "cat-05-03-05",
-              "title": "İbadetler"
-            },
-            {
-              "id": "cat-05-03-06",
-              "title": "Muamelat"
-            },
-            {
-              "id": "cat-05-03-07",
-              "title": "Aile Hukuku"
-            },
-            {
-              "id": "cat-05-03-08",
-              "title": "Miras ve Ferâiz"
-            },
-            {
-              "id": "cat-05-03-09",
-              "title": "Ukubat ve Ceza Hukuku"
-            },
-            {
-              "id": "cat-05-03-10",
-              "title": "Kazâ ve Yargılama"
-            },
-            {
-              "id": "cat-05-03-11",
-              "title": "Diğer Fıkhî Meseleler"
-            }
-          ]
+          "title": "Selefî"
         },
         {
           "id": "cat-05-04",
-          "title": "Hanbelî Mezhebi",
-          "children": [
-            {
-              "id": "cat-05-04-01",
-              "title": "Muhtasar ve Metinler"
-            },
-            {
-              "id": "cat-05-04-02",
-              "title": "Şerhler"
-            },
-            {
-              "id": "cat-05-04-03",
-              "title": "Haşiyeler"
-            },
-            {
-              "id": "cat-05-04-04",
-              "title": "Fetvalar"
-            },
-            {
-              "id": "cat-05-04-05",
-              "title": "İbadetler"
-            },
-            {
-              "id": "cat-05-04-06",
-              "title": "Muamelat"
-            },
-            {
-              "id": "cat-05-04-07",
-              "title": "Aile Hukuku"
-            },
-            {
-              "id": "cat-05-04-08",
-              "title": "Miras ve Ferâiz"
-            },
-            {
-              "id": "cat-05-04-09",
-              "title": "Ukubat ve Ceza Hukuku"
-            },
-            {
-              "id": "cat-05-04-10",
-              "title": "Kazâ ve Yargılama"
-            },
-            {
-              "id": "cat-05-04-11",
-              "title": "Diğer Fıkhî Meseleler"
-            }
-          ]
+          "title": "Kelam"
         },
         {
           "id": "cat-05-05",
-          "title": "Caferî Mezhebi",
-          "children": [
-            {
-              "id": "cat-05-05-01",
-              "title": "Muhtasar ve Metinler"
-            },
-            {
-              "id": "cat-05-05-02",
-              "title": "Şerhler"
-            },
-            {
-              "id": "cat-05-05-03",
-              "title": "Haşiyeler"
-            },
-            {
-              "id": "cat-05-05-04",
-              "title": "Fetvalar"
-            },
-            {
-              "id": "cat-05-05-05",
-              "title": "İbadetler"
-            },
-            {
-              "id": "cat-05-05-06",
-              "title": "Muamelat"
-            },
-            {
-              "id": "cat-05-05-07",
-              "title": "Aile Hukuku"
-            },
-            {
-              "id": "cat-05-05-08",
-              "title": "Miras ve Ferâiz"
-            },
-            {
-              "id": "cat-05-05-09",
-              "title": "Ukubat ve Ceza Hukuku"
-            },
-            {
-              "id": "cat-05-05-10",
-              "title": "Kazâ ve Yargılama"
-            },
-            {
-              "id": "cat-05-05-11",
-              "title": "Diğer Fıkhî Meseleler"
-            }
-          ]
-        },
-        {
-          "id": "cat-05-06",
-          "title": "Zeydî Mezhebi",
-          "children": [
-            {
-              "id": "cat-05-06-01",
-              "title": "Muhtasar ve Metinler"
-            },
-            {
-              "id": "cat-05-06-02",
-              "title": "Şerhler"
-            },
-            {
-              "id": "cat-05-06-03",
-              "title": "Haşiyeler"
-            },
-            {
-              "id": "cat-05-06-04",
-              "title": "Fetvalar"
-            },
-            {
-              "id": "cat-05-06-05",
-              "title": "İbadetler"
-            },
-            {
-              "id": "cat-05-06-06",
-              "title": "Muamelat"
-            },
-            {
-              "id": "cat-05-06-07",
-              "title": "Aile Hukuku"
-            },
-            {
-              "id": "cat-05-06-08",
-              "title": "Miras ve Ferâiz"
-            },
-            {
-              "id": "cat-05-06-09",
-              "title": "Ukubat ve Ceza Hukuku"
-            },
-            {
-              "id": "cat-05-06-10",
-              "title": "Kazâ ve Yargılama"
-            },
-            {
-              "id": "cat-05-06-11",
-              "title": "Diğer Fıkhî Meseleler"
-            }
-          ]
-        },
-        {
-          "id": "cat-05-07",
-          "title": "Zâhirî Mezhebi",
-          "children": [
-            {
-              "id": "cat-05-07-01",
-              "title": "Muhtasar ve Metinler"
-            },
-            {
-              "id": "cat-05-07-02",
-              "title": "Şerhler"
-            },
-            {
-              "id": "cat-05-07-03",
-              "title": "Haşiyeler"
-            },
-            {
-              "id": "cat-05-07-04",
-              "title": "Fetvalar"
-            },
-            {
-              "id": "cat-05-07-05",
-              "title": "İbadetler"
-            },
-            {
-              "id": "cat-05-07-06",
-              "title": "Muamelat"
-            },
-            {
-              "id": "cat-05-07-07",
-              "title": "Aile Hukuku"
-            },
-            {
-              "id": "cat-05-07-08",
-              "title": "Miras ve Ferâiz"
-            },
-            {
-              "id": "cat-05-07-09",
-              "title": "Ukubat ve Ceza Hukuku"
-            },
-            {
-              "id": "cat-05-07-10",
-              "title": "Kazâ ve Yargılama"
-            },
-            {
-              "id": "cat-05-07-11",
-              "title": "Diğer Fıkhî Meseleler"
-            }
-          ]
-        },
-        {
-          "id": "cat-05-08",
-          "title": "İbâdî Mezhebi",
-          "children": [
-            {
-              "id": "cat-05-08-01",
-              "title": "Muhtasar ve Metinler"
-            },
-            {
-              "id": "cat-05-08-02",
-              "title": "Şerhler"
-            },
-            {
-              "id": "cat-05-08-03",
-              "title": "Haşiyeler"
-            },
-            {
-              "id": "cat-05-08-04",
-              "title": "Fetvalar"
-            },
-            {
-              "id": "cat-05-08-05",
-              "title": "İbadetler"
-            },
-            {
-              "id": "cat-05-08-06",
-              "title": "Muamelat"
-            },
-            {
-              "id": "cat-05-08-07",
-              "title": "Aile Hukuku"
-            },
-            {
-              "id": "cat-05-08-08",
-              "title": "Miras ve Ferâiz"
-            },
-            {
-              "id": "cat-05-08-09",
-              "title": "Ukubat ve Ceza Hukuku"
-            },
-            {
-              "id": "cat-05-08-10",
-              "title": "Kazâ ve Yargılama"
-            },
-            {
-              "id": "cat-05-08-11",
-              "title": "Diğer Fıkhî Meseleler"
-            }
-          ]
-        },
-        {
-          "id": "cat-05-09",
-          "title": "Mukayeseli Fıkıh"
-        },
-        {
-          "id": "cat-05-10",
-          "title": "Fetva Mecmuaları"
-        },
-        {
-          "id": "cat-05-11",
-          "title": "İlmihaller"
-        },
-        {
-          "id": "cat-05-12",
-          "title": "Nevâzil ve Güncel Meseleler"
-        },
-        {
-          "id": "cat-05-13",
-          "title": "İslam Hukuk Tarihi"
-        },
-        {
-          "id": "cat-05-14",
-          "title": "Fıkıh Ansiklopedileri"
+          "title": "Fırkalar"
         }
       ]
     },
     {
       "id": "cat-06",
-      "title": "Fıkıh Usulü",
-      "coverColor": "#593A25",
+      "title": "Siyer",
+      "coverColor": "#79602D",
       "children": [
         {
           "id": "cat-06-01",
-          "title": "Hanefî Usulü (Fukaha Metodu)"
+          "title": "Hz. Peygamber"
         },
         {
           "id": "cat-06-02",
-          "title": "Mütekellimîn Metodu"
+          "title": "Şemâil"
         },
         {
           "id": "cat-06-03",
-          "title": "Memzûc Metot"
+          "title": "Delâil"
         },
         {
           "id": "cat-06-04",
-          "title": "Diğer Usul Gelenekleri"
-        },
-        {
-          "id": "cat-06-05",
-          "title": "Kavâid-i Fıkhiyye"
-        },
-        {
-          "id": "cat-06-06",
-          "title": "Makâsıdü’ş-Şerîa"
-        },
-        {
-          "id": "cat-06-07",
-          "title": "İçtihat ve Taklit"
-        },
-        {
-          "id": "cat-06-08",
-          "title": "İhtilaf İlmi"
-        },
-        {
-          "id": "cat-06-09",
-          "title": "Hilaf İlmi"
-        },
-        {
-          "id": "cat-06-10",
-          "title": "Furûk İlmi"
-        },
-        {
-          "id": "cat-06-11",
-          "title": "İstidlal ve Deliller"
-        },
-        {
-          "id": "cat-06-12",
-          "title": "Usul Şerhleri ve Haşiyeleri"
+          "title": "Peygamberler"
         }
       ]
     },
     {
       "id": "cat-07",
-      "title": "Akaid ve Kelam",
-      "coverColor": "#453653",
+      "title": "Tarih",
+      "coverColor": "#59493B",
       "children": [
         {
           "id": "cat-07-01",
-          "title": "Genel Akaid"
+          "title": "Asr-ı Saadet"
         },
         {
           "id": "cat-07-02",
-          "title": "Mâtürîdîlik"
+          "title": "İslam Devletleri"
         },
         {
           "id": "cat-07-03",
-          "title": "Eş’arîlik"
+          "title": "Osmanlı"
         },
         {
           "id": "cat-07-04",
-          "title": "Eserî ve Selefî Akaid"
-        },
-        {
-          "id": "cat-07-05",
-          "title": "Mu’tezile"
-        },
-        {
-          "id": "cat-07-06",
-          "title": "Şiî Kelamı"
-        },
-        {
-          "id": "cat-07-07",
-          "title": "Diğer İtikadî Ekoller"
-        },
-        {
-          "id": "cat-07-08",
-          "title": "İlm-i Kelam"
-        },
-        {
-          "id": "cat-07-09",
-          "title": "Kelam Tarihi"
-        },
-        {
-          "id": "cat-07-10",
-          "title": "Fırak ve Mezhepler Tarihi"
-        },
-        {
-          "id": "cat-07-11",
-          "title": "Milel ve Nihal"
-        },
-        {
-          "id": "cat-07-12",
-          "title": "Akaid Şerhleri ve Haşiyeleri"
-        },
-        {
-          "id": "cat-07-13",
-          "title": "Çağdaş İtikadî Meseleler"
+          "title": "Medeniyet"
         }
       ]
     },
     {
       "id": "cat-08",
-      "title": "Siyer",
-      "coverColor": "#79602D",
+      "title": "Tasavvuf",
+      "coverColor": "#455B38",
       "children": [
         {
           "id": "cat-08-01",
-          "title": "Hz. Peygamber’in Hayatı"
+          "title": "Temel Eserler"
         },
         {
           "id": "cat-08-02",
-          "title": "Mekke Dönemi"
+          "title": "Ahlak"
         },
         {
           "id": "cat-08-03",
-          "title": "Medine Dönemi"
+          "title": "Âdâb"
         },
         {
           "id": "cat-08-04",
-          "title": "Meğâzî"
+          "title": "Evrâd ve Ezkâr"
         },
         {
           "id": "cat-08-05",
-          "title": "Şemâil-i Nebeviyye"
-        },
-        {
-          "id": "cat-08-06",
-          "title": "Delâilü’n-Nübüvve"
-        },
-        {
-          "id": "cat-08-07",
-          "title": "Hasâisü’n-Nebî"
-        },
-        {
-          "id": "cat-08-08",
-          "title": "Peygamberler Tarihi"
-        },
-        {
-          "id": "cat-08-09",
-          "title": "Kısasü’l-Enbiyâ"
-        },
-        {
-          "id": "cat-08-10",
-          "title": "Sahabe Hayatı"
+          "title": "Menâkıb"
         }
       ]
     },
     {
       "id": "cat-09",
-      "title": "İslam Tarihi",
-      "coverColor": "#59493B",
+      "title": "Arapça",
+      "coverColor": "#3C465F",
       "children": [
         {
           "id": "cat-09-01",
-          "title": "Asr-ı Saadet"
+          "title": "Sarf"
         },
         {
           "id": "cat-09-02",
-          "title": "Hulefâ-yi Râşidîn"
+          "title": "Nahiv"
         },
         {
           "id": "cat-09-03",
-          "title": "Emevîler"
+          "title": "Belâgat"
         },
         {
           "id": "cat-09-04",
-          "title": "Abbâsîler"
+          "title": "Mantık"
         },
         {
           "id": "cat-09-05",
-          "title": "Endülüs"
-        },
-        {
-          "id": "cat-09-06",
-          "title": "Selçuklular"
-        },
-        {
-          "id": "cat-09-07",
-          "title": "Memlükler"
-        },
-        {
-          "id": "cat-09-08",
-          "title": "Osmanlılar"
-        },
-        {
-          "id": "cat-09-09",
-          "title": "Diğer İslam Devletleri"
-        },
-        {
-          "id": "cat-09-10",
-          "title": "İslam Medeniyeti"
-        },
-        {
-          "id": "cat-09-11",
-          "title": "İslam Coğrafyası"
-        },
-        {
-          "id": "cat-09-12",
-          "title": "Şehir Tarihleri"
-        },
-        {
-          "id": "cat-09-13",
-          "title": "Genel Tarih"
-        },
-        {
-          "id": "cat-09-14",
-          "title": "Çağdaş İslam Tarihi"
+          "title": "Edebiyat"
         }
       ]
     },
     {
       "id": "cat-10",
-      "title": "Tasavvuf ve Ahlak",
-      "coverColor": "#455B38",
+      "title": "Sözlük",
+      "coverColor": "#354D49",
       "children": [
         {
           "id": "cat-10-01",
-          "title": "Tasavvufun Temel Metinleri"
+          "title": "Arapça"
         },
         {
           "id": "cat-10-02",
-          "title": "Tasavvuf Usulü"
+          "title": "Osmanlıca"
         },
         {
           "id": "cat-10-03",
-          "title": "Tasavvuf Istılahları"
+          "title": "Istılahlar"
         },
         {
           "id": "cat-10-04",
-          "title": "Zühd ve Takva"
-        },
-        {
-          "id": "cat-10-05",
-          "title": "Ahlak"
-        },
-        {
-          "id": "cat-10-06",
-          "title": "Nefis Terbiyesi"
-        },
-        {
-          "id": "cat-10-07",
-          "title": "Âdâb"
-        },
-        {
-          "id": "cat-10-08",
-          "title": "Kalp ve Maneviyat"
-        },
-        {
-          "id": "cat-10-09",
-          "title": "Tarikatlar"
-        },
-        {
-          "id": "cat-10-10",
-          "title": "Evrad ve Ezkâr"
-        },
-        {
-          "id": "cat-10-11",
-          "title": "Menâkıbnâmeler"
-        },
-        {
-          "id": "cat-10-12",
-          "title": "Tasavvuf Tarihi"
-        },
-        {
-          "id": "cat-10-13",
-          "title": "Tasavvuf Şerhleri ve Haşiyeleri"
+          "title": "Ansiklopedi"
         }
       ]
     },
     {
       "id": "cat-11",
-      "title": "Arapça ve Alet İlimleri",
-      "coverColor": "#3C465F",
+      "title": "Biyografi",
+      "coverColor": "#514039",
       "children": [
         {
           "id": "cat-11-01",
-          "title": "Sarf"
+          "title": "Sahabe"
         },
         {
           "id": "cat-11-02",
-          "title": "Nahiv"
+          "title": "Âlimler"
         },
         {
           "id": "cat-11-03",
-          "title": "İ’rab"
+          "title": "Râviler"
         },
         {
           "id": "cat-11-04",
-          "title": "Belagat"
-        },
-        {
-          "id": "cat-11-05",
-          "title": "Meânî"
-        },
-        {
-          "id": "cat-11-06",
-          "title": "Beyân"
-        },
-        {
-          "id": "cat-11-07",
-          "title": "Bedî"
-        },
-        {
-          "id": "cat-11-08",
-          "title": "Vaz’ İlmi"
-        },
-        {
-          "id": "cat-11-09",
-          "title": "İştikak"
-        },
-        {
-          "id": "cat-11-10",
-          "title": "Mantık"
-        },
-        {
-          "id": "cat-11-11",
-          "title": "Âdâbü’l-Bahs ve Münazara"
-        },
-        {
-          "id": "cat-11-12",
-          "title": "Aruz ve Kafiye"
-        },
-        {
-          "id": "cat-11-13",
-          "title": "Arap Edebiyatı"
-        },
-        {
-          "id": "cat-11-14",
-          "title": "Arap Şiiri"
-        },
-        {
-          "id": "cat-11-15",
-          "title": "İnşa ve Kitabet"
-        },
-        {
-          "id": "cat-11-16",
-          "title": "Şerhler ve Haşiyeler"
+          "title": "Tabakât"
         }
       ]
     },
     {
       "id": "cat-12",
-      "title": "Sözlükler",
-      "coverColor": "#354D49",
-      "children": [
-        {
-          "id": "cat-12-01",
-          "title": "Arapça-Arapça"
-        },
-        {
-          "id": "cat-12-02",
-          "title": "Arapça-Türkçe"
-        },
-        {
-          "id": "cat-12-03",
-          "title": "Türkçe-Arapça"
-        },
-        {
-          "id": "cat-12-04",
-          "title": "Osmanlıca Sözlükler"
-        },
-        {
-          "id": "cat-12-05",
-          "title": "Farsça Sözlükler"
-        },
-        {
-          "id": "cat-12-06",
-          "title": "Kur’an Kelimeleri"
-        },
-        {
-          "id": "cat-12-07",
-          "title": "Hadis Kelimeleri"
-        },
-        {
-          "id": "cat-12-08",
-          "title": "Fıkıh Istılahları"
-        },
-        {
-          "id": "cat-12-09",
-          "title": "Kelam Istılahları"
-        },
-        {
-          "id": "cat-12-10",
-          "title": "Tasavvuf Istılahları"
-        },
-        {
-          "id": "cat-12-11",
-          "title": "Genel İslami Istılahlar"
-        },
-        {
-          "id": "cat-12-12",
-          "title": "Ansiklopediler"
-        }
-      ]
-    },
-    {
-      "id": "cat-13",
-      "title": "Biyografi ve Ricâl",
-      "coverColor": "#514039",
-      "children": [
-        {
-          "id": "cat-13-01",
-          "title": "Sahabe"
-        },
-        {
-          "id": "cat-13-02",
-          "title": "Tâbiîn"
-        },
-        {
-          "id": "cat-13-03",
-          "title": "Tebe-i Tâbiîn"
-        },
-        {
-          "id": "cat-13-04",
-          "title": "Hadis Râvileri"
-        },
-        {
-          "id": "cat-13-05",
-          "title": "Muhaddisler"
-        },
-        {
-          "id": "cat-13-06",
-          "title": "Fakihler"
-        },
-        {
-          "id": "cat-13-07",
-          "title": "Müfessirler"
-        },
-        {
-          "id": "cat-13-08",
-          "title": "Kelam Âlimleri"
-        },
-        {
-          "id": "cat-13-09",
-          "title": "Mutasavvıflar"
-        },
-        {
-          "id": "cat-13-10",
-          "title": "Dil Âlimleri"
-        },
-        {
-          "id": "cat-13-11",
-          "title": "Tabakât Eserleri"
-        },
-        {
-          "id": "cat-13-12",
-          "title": "Terâcim Eserleri"
-        },
-        {
-          "id": "cat-13-13",
-          "title": "Vefeyât Eserleri"
-        },
-        {
-          "id": "cat-13-14",
-          "title": "Mu’cemü’ş-Şüyûh"
-        },
-        {
-          "id": "cat-13-15",
-          "title": "Fehrese ve Sebetler"
-        },
-        {
-          "id": "cat-13-16",
-          "title": "İcazetnâmeler"
-        }
-      ]
-    },
-    {
-      "id": "cat-14",
-      "title": "Diğer Eserler",
+      "title": "Diğer",
       "coverColor": "#3A3D40",
       "children": [
         {
-          "id": "cat-14-01",
-          "title": "İslam Felsefesi"
+          "id": "cat-12-01",
+          "title": "Felsefe"
         },
         {
-          "id": "cat-14-02",
-          "title": "İslam İktisadı"
-        },
-        {
-          "id": "cat-14-03",
-          "title": "İslam Siyaset Düşüncesi"
-        },
-        {
-          "id": "cat-14-04",
+          "id": "cat-12-02",
           "title": "Dinler Tarihi"
         },
         {
-          "id": "cat-14-05",
-          "title": "Din Eğitimi"
+          "id": "cat-12-03",
+          "title": "Vaaz ve Hutbe"
         },
         {
-          "id": "cat-14-06",
-          "title": "Astronomi ve Hey’et"
+          "id": "cat-12-04",
+          "title": "Dua"
         },
         {
-          "id": "cat-14-07",
-          "title": "Tıp ve Tıbb-ı Nebevî"
+          "id": "cat-12-05",
+          "title": "Makale ve Tez"
         },
         {
-          "id": "cat-14-08",
-          "title": "Rüya Tabirleri"
-        },
-        {
-          "id": "cat-14-09",
-          "title": "Dua ve Zikir"
-        },
-        {
-          "id": "cat-14-10",
-          "title": "Hutbe ve Vaaz"
-        },
-        {
-          "id": "cat-14-11",
-          "title": "Adab-ı Muâşeret"
-        },
-        {
-          "id": "cat-14-12",
-          "title": "Bibliyografya ve Fihristler"
-        },
-        {
-          "id": "cat-14-13",
-          "title": "Akademik Makaleler"
-        },
-        {
-          "id": "cat-14-14",
-          "title": "Yüksek Lisans ve Doktora Tezleri"
-        },
-        {
-          "id": "cat-14-15",
-          "title": "Mecmualar ve Risaleler"
-        },
-        {
-          "id": "cat-14-16",
-          "title": "Henüz Sınıflandırılmamış Eserler"
+          "id": "cat-12-06",
+          "title": "Sınıflandırılmamış"
         }
       ]
     }

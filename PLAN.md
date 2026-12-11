@@ -45,7 +45,7 @@ Telefonda: yeni sürüm eskisinin üzerine kurulur (0.1'in APK'sı bir kez kald�
 Oku: `docs/02_TASARIM/TASARIM.md` (1–4), `docs/02_TASARIM/DESIGN_TOKENS.json`, `docs/02_TASARIM/native-kit-starter/`, `docs/01_URUN/URUN.md` (Gezinme)
 - `:core:designsystem` modülü; tokenlardan tema; açık, koyu, sepya, sistem. Dinamik renk yok.
 - Yazı tipleri resmî tam dosyalarla ve OFL lisans metniyle (bulunamazsa referanstaki alt kümeler geçici; STATUS'a yaz).
-- Uygulama simgesi logodan. Alt çubuk 4 sekme (Ara · Araştır · Kütüphane · Menü); bileşen 5 sekmeyi de destekler (Hıfz, Görev 5.6'da görünür).
+- Uygulama simgesi logodan. Alt çubuk 3 sekme (Araştır · Kütüphane · Menü; K27 ile Ara ve Araştır birleşti); bileşen 4 sekmeyi de destekler (Hıfz, Görev 5.6'da görünür).
 
 Telefonda: temalar ve sekmeler.
 
@@ -55,10 +55,10 @@ Oku: `docs/02_TASARIM/TASARIM.md` (5 Cam, 6 Hareket)
 
 Telefonda: uzun liste kayarken alt çubukta takılma yok; cam kapatılabiliyor.
 
-### 1.3 Ara, Kütüphane, Menü ekranları (örnek veriyle) · Tek seferde · Standart
-Oku: `docs/01_URUN/EKRANLAR.md` (Ara, Kütüphane, Menü), `docs/02_TASARIM/TASARIM.md` (7 Kapak), `docs/01_URUN/URUN.md` (Görünürlük, Adlandırma)
+### 1.3 Araştır (arama), Kütüphane, Menü ekranları (örnek veriyle) · Tek seferde · Standart
+Oku: `docs/01_URUN/EKRANLAR.md` (Araştır, Kütüphane, Menü), `docs/02_TASARIM/TASARIM.md` (7 Kapak), `docs/01_URUN/URUN.md` (Görünürlük, Adlandırma)
 - Veriler uydurmadır ve "Örnek" etiketlidir. Kapak şablonu (2:3, ilim dalı rengi) burada kurulur.
-- Ara ekranında büyük logo ve "Me'haz"; altında yazı yok.
+- Araştır ekranında büyük logo ve "Me'haz"; altında yazı yok.
 
 Telefonda: **görünüm onayı.** Kullanıcı beğenmeden Aşama 2'ye geçilmez.
 
@@ -102,8 +102,8 @@ Telefonda: eski HTML ile yan yana karşılaştırma.
 Oku: `docs/05_ARAMA_MIM/ARAMA.md` (1–3), `docs/05_ARAMA_MIM/veri/normalize_reference.py`, `normalization-tests.json`
 - Kotlin karşılığı bütün örnekleri geçer; mevcut kitaplar dizinlenir; kesilirse kaldığı yerden sürer.
 
-### 3.2 Ara ekranı (Lafız) ve kitapta ara · Tek seferde · Zor
-Oku: `docs/05_ARAMA_MIM/ARAMA.md` (4–5), `docs/01_URUN/EKRANLAR.md` (Ara), `docs/03_OKUYUCU/OKUYUCU.md` (son bölüm)
+### 3.2 Araştır ekranında Lafız ve kitapta ara · Tek seferde · Zor
+Oku: `docs/05_ARAMA_MIM/ARAMA.md` (4–5), `docs/01_URUN/EKRANLAR.md` (Araştır), `docs/03_OKUYUCU/OKUYUCU.md` (son bölüm)
 - Lafız modu (Tam ifade / Tüm kelimeler), kitap kapsamı, eser başına üç pasaj, devamını yükle, geçmiş.
 - Hibrit ve Nakil düğmeleri bu sürümde **görünmez** (Görünürlük kuralı).
 
@@ -163,7 +163,7 @@ Telefonda: sessiz saatte hatırlatma gelmez; günlük sınır aşılmaz; telefon
 ### 5.6 Gelişim, motivasyon, Hıfz sekmesi · Tek seferde · Standart
 - Gelişim ekranı (7/30 gün, zayıf bölgeler; az veride "henüz yeterli veri yok").
 - Motivasyon metinleri paketi (`docs/06_HIFZ_NIDA/motivasyon.json`; ayet/hadis içermez).
-- **Hıfz sekmesi alt çubukta görünür** (5 sekme).
+- **Hıfz sekmesi alt çubukta görünür** (4 sekme).
 
 **v1.5**
 
@@ -180,14 +180,14 @@ Bu aşamanın her görevinde oku: `docs/05_ARAMA_MIM/MODELLER.md`.
 
 ### 6.3 Anlam dizini ve Hibrit · Parçalı · Zor
 Oku: `docs/05_ARAMA_MIM/ARAMA.md` (6–7)
-- a) EmbeddingGemma (ONNX Runtime) + sqlite-vec paketli SQLite'a. b) Arka planda dizinleme, kaldığı yerden. c) Hibrit (RRF) ve Ara ekranında Hibrit düğmesi.
+- a) EmbeddingGemma (ONNX Runtime) + sqlite-vec paketli SQLite'a. b) Arka planda dizinleme, kaldığı yerden. c) Hibrit (RRF) ve + panelinde Hibrit seçeneği.
 
 ### 6.4 Nakil modu · Tek seferde · Zor
 Oku: `docs/05_ARAMA_MIM/MIM.md` (Kanıt kapısı)
 
-### 6.5 Araştır ekranı: Tahkik · Mütalaa · Sohbet · Parçalı · Zor
-Oku: `docs/05_ARAMA_MIM/MIM.md`, `docs/01_URUN/EKRANLAR.md` (Araştır)
-- a) Sohbet altyapısı, geçmiş, durdur. b) Üç mod ve kapsam seçimi. c) Ara'dan MİM kısayolu (alt panel).
+### 6.5 Araştır'da MİM kipi: Tahkik · Mütalaa · Sohbet · Parçalı · Zor
+Oku: `docs/05_ARAMA_MIM/MIM.md`, `docs/01_URUN/EKRANLAR.md` (Araştır › MİM kipi)
+- a) Sohbet altyapısı, geçmiş, durdur. b) + panelinde üç mod ve kapsam seçimi (K27; açılış kipi Lafız kalır). c) MİM cevabının kitap sonuçlarından ayrı görünümü.
 
 ### 6.6 İddia doğrulama ve kaynak açma · Parçalı · Zor
 - Alıntı eşleşmesi, kaynak kartı, okuyucuda tam yerin açılması, Defterim'e kaydet.

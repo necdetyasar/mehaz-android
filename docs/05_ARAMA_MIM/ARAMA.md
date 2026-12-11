@@ -26,14 +26,14 @@ Kesin kural `veri/normalize_reference.py`, örnekler `veri/normalization-tests.j
 ```
 sorgu → normalize → kapsam + filtre → dizin anlık görüntüsü
 eşleşmeler → aynı eser/sayfa/aralık tekrarları ayıklanır
-eser başına grupla (en iyi eşleşme + çeşitlilik; yalnız eşleşme sayısı değil)
-her eser: en iyi 3 farklı pasaj; "Diğer N eşleşme" 20'şer
-eserler sayfalı (imleç); tüm sonuç belleğe alınmaz
+ana dal → alt dal grupla (eserin birincil alt dalı; taksonomi sırası; K25)
+her alt dal: en iyi 3 farklı pasaj; "Devamı (N)" 20'şer
+alt dallar ve devamı sayfalı (imleç); tüm sonuç belleğe alınmaz
 ```
 - Sayılar kesin hesaplandıysa kesin; değilse "en az" veya "kısmî".
 - Pasaj: eser adı, müellif, gerekirse cilt, gerçek sayfa etiketi, 2–4 satır kesit, eşleşme boyalı.
 - Dokununca okuyucu tam sayfada, eşleşmeler boyalı açılır; altta "k / n" ve yukarı/aşağı (okuyucu davranışı).
-- Test: aynı kelime çok sayfada, eser başına üç, sayfa bağlantıları doğru, tekrar yok, işlenmemiş kitap yüzünden "sonuç yok" denmez.
+- Test: aynı kelime çok sayfada, alt dal başına üç, aynı bulgu iki kez görünmez, sayfa bağlantıları doğru, tekrar yok, işlenmemiş kitap yüzünden "sonuç yok" denmez.
 
 ## 6. Anlam dizini (v2.0)
 - Model: **EmbeddingGemma** (308M, ONNX Runtime). Belge ve sorgu için modelin kendi ön ekleri; boyut 768 (gerekirse Matryoshka ile 256/512, ölçerek).
@@ -44,7 +44,7 @@ eserler sayfalı (imleç); tüm sonuç belleğe alınmaz
 - Aynı model Nida hafızasında da kullanılır (`docs/06_HIFZ_NIDA/HAFIZA.md`); ikinci bir anlam modeli yüklenmez.
 
 ## 7. Hibrit ve Nakil
-**Hibrit** (varsayılan, model hazırsa):
+**Hibrit** (model hazırsa seçilebilir; açılış kipi her zaman Lafız, K27):
 ```
 lafız = FTS sıralı(sorgu, normalize, ifadeler)
 anlam = vektör sıralı(embed(sorgu))   # model hazırsa

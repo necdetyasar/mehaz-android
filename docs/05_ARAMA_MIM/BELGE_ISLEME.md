@@ -41,7 +41,7 @@ Kullanıcı yalnız dosya seçer, önerilen bilgileri gerekirse düzeltir, başl
 - Her öneri: kaynak, güven seviyesi, düzenlenebilir. Çelişkide öneri gösterilir; müellif, mezhep, baskı uydurulmaz.
 - Dosya adındaki `ج ١`, `المجلد`, `cilt`, `vol`, `01` gibi kalıplar ihtiyatla (sayfa veya baskı numarası olabilir).
 - Aynı özet = aynı dosya; aynı eserin farklı baskısı otomatik birleştirilmez.
-- `veri/taxonomy.json`: 14 ana dal ve alt dallar; düzenlenebilir, çoklu atama; kapak rengi birincil daldan.
+- `veri/taxonomy.json`: 12 ana dal ve alt dallar (K24); düzenlenebilir, çoklu atama; kapak rengi birincil daldan.
 - Kullanıcının ataması güncellemeyle ezilmez.
 
 ## Ortak kitap biçimi (ileri hedef)
