@@ -27,6 +27,9 @@ Yeni karar eklenirken: kimlik, karar, gerekçe, tarih, durum. Görev sırasında
 | K22 | Tek sabit imza anahtarı, ilk günden (10.12.2026'da oluşturuldu; parmak izi `imza/sertifika-sha256.txt`) | Güncellemelerin üzerine kurulması | onaylı |
 | K22a | Cam için Haze **1.7.1** (2.x değil) | 2.2.0 Kotlin 2.4 + Compose 1.12 istiyor; 1.7.1 mevcut Kotlin 2.2.21 ile uyumlu kararlı sürüm. Yükseltme, Kotlin/Compose yükseltmesiyle birlikte ayrı görevde | onaylı (11.12.2026, Görev 1.2) |
 | K23 | Sürekli mikrofon dinleme yok; bas-konuş | Pil, Android kısıtları, mahremiyet | onaylı |
+| K24 | İlim dalları sadeleşti: 14 → **12 ana dal**, 190 → 59 alt dal, kısa adlar (Kur'an-ı Kerim, Akaid, Tasavvuf, Tarih, Arapça, Sözlük, Biyografi, Diğer). Hadis Usulü ve Fıkıh Usulü kendi dallarının alt dalı. Filtre açılır listedir (ana dal + alt dal) | Kalabalığı azaltmak; alt dallar büyüyünce de düzenli filtre | onaylı (11.12.2026, Görev 1.3 görünüm onayı) |
+| K25 | Ara: sohbet kutusu biçimli arama (+ seçenekler, seçim hapı, ↑ Ara); sonuçlar ana dal → alt dal, alt dal başına 3 + "Devamı"; sonuç ekranında alt çubuk gizli | Kullanıcının tasarım isteği; konuya göre düzenli sonuç | onaylı (11.12.2026, Görev 1.3 görünüm onayı) |
+| K26 | Menü: Defterim üstte büyük kart (4 bölüm kısayolu, sayılar); diğerleri ayrı kutulu gruplar. Defterim: tek sıra bölüm seçici, esere göre gruplu kartlar; "Kayıtlı Pasajlar" → "Pasajlar" | Defterim başlı başına bir alan; ayar listesi görünümünden ayrılır | onaylı (11.12.2026, Görev 1.3 görünüm onayı) |
 
 ## Görevlerde verilecek kararlar
 - Görev 0.1: Claude Code ortamında derleme çalışıyor mu.

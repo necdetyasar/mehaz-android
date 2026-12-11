@@ -38,7 +38,8 @@ Arayüzde bu adlar kullanılır. Kısa, anlaşılır; uygun yerde dinî/ilmî te
 | Ara modu | **Lafız** | Kelimesi kelimesine arama. Altında: *Tam ifade* · *Tüm kelimeler* |
 | Ara modu | **Hibrit** | Lafız + anlam araması (varsayılan, model hazırsa) |
 | Ara modu | **Nakil** | Yalnız kanıt kapısından geçmiş özgün pasajlar; yorum yok |
-| Ara | **Filtre** | İlim dalı, müellif, eser, dil… |
+| Ara | **Filtre** | İlim dalı (ana ve alt dal), müellif, eser, dil… Arama kutusundaki + ile açılır |
+| Defterim | **Notlar · Vurgular · Yer İmleri · Pasajlar** | Araştırmalar v2.0'da eklenir |
 | MİM modu | **Tahkik** | Tüm kütüphanede araştırma; kaynak ve sayfasıyla cevap |
 | MİM modu | **Mütalaa** | Tek kitap veya seçili kitaplarla sohbet |
 | MİM modu | **Sohbet** | Model bilgisi; "Kütüphane kaynağı değil" etiketli |

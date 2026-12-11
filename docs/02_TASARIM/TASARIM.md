@@ -42,7 +42,7 @@ Google Sans Flex (arayüz), Amiri (Arapça metin), Amiri Quran (Kur'an ve Arapç
 
 ## 7. Kapak
 - Tek şablon, **2:3**. Bütün kitaplar aynı boy, çerçeve, yazı tipi, yerleşim. Kapak resmi indirilmez, yapay zekâ kullanılmaz.
-- Renk: kitabın birincil ilim dalının `coverColor` değeri (`docs/05_ARAMA_MIM/veri/taxonomy.json`, 14 dal). Alt dal aynı rengi taşır.
+- Renk: kitabın birincil ilim dalının `coverColor` değeri (`docs/05_ARAMA_MIM/veri/taxonomy.json`, 12 dal). Alt dal aynı rengi taşır.
 - İçerik: derin mat cilt tonu, ince altın çerçeve, sade simetrik süs; eser adı (en çok 2–4 satır, gerekirse küçülür), müellif, varsa cilt; altta küçük Me'haz işareti. Arapça başlık sağdan sola.
 - Kitap bilgisi değişince kapak yeniden çizilir (önbellek anahtarı: şablon sürümü + bilgi + renk).
 - Renk tek ayırıcı değildir; erişilebilirlik açıklaması tam eser adını içerir.

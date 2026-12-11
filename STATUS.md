@@ -2,8 +2,8 @@
 
 - Tarih: 10 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
-- Kod: Görev 1.2 — `:app` + `:core:designsystem`; tema, sekmeler, cam alt çubuk ve panel, lisans ekranı
-- Sıradaki: **Görev 1.3** (Ara, Kütüphane, Menü ekranları, örnek veriyle)
+- Kod: Görev 1.3 — `:app` + `:core:designsystem`; tema, sekmeler, cam, kapak şablonu, Ara/Kütüphane/Menü ekranları (örnek veri)
+- Sıradaki: **Görev 1.3 görünüm onayı — 0.5.2** (0.5.1 telefonda beğenildi) · açık soru: Ara + Araştır birleşmesi (aşağıda) (kullanıcı beğenmeden Aşama 2'ye geçilmez)
 - Son onaylanan görev: 1.2 (11.12.2026, telefonda)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
@@ -60,3 +60,28 @@
 - Denetçi (bağımsız ajan) bulguları ve yapılanlar: (1) aynı derleme hatası — düzeltildi; (2) panel kapanırken içerik boşalıp çöküyordu — son açılan lisans kapanış boyunca gösteriliyor; (3) sürükleme bırakılınca panel sıçrıyordu — kapanırken konum korunuyor, eşik aşılmazsa yumuşakça geri dönüyor; (4) hareket süreleri eşlik testinde eksikti — dördü de test ediliyor; (5) lisans ekranında Compose sürümü eksik/yanlış ve geçişli bileşenler yoktu — düzeltildi; (6) cam kapalıyken içerik yine ayrı katmana çiziliyordu — artık çizilmiyor, durum gecikmesiz; (8) karartıya erişilebilirlik etiketi, kullanılmayan import. Açık bırakılan (7): sistem "animasyonları kaldır" ayarı yalnız açılışta okunuyor; uygulama içi hareket tercihi yok (kart istemiyor).
 - Test: Actions 48653165486 (commit 40733b7) başarılı (bir önceki deneme Maven Central 429 hatasıyla bağımlılık indiremeden durmuştu): iki modülde derleme, birim testler (yeni: GlassPolicyTest, LicensesTest, cam ve hareket eşlik testleri), lint, INTERNET kontrolü, imzalı release + parmak izi geçti. app-release.apk SHA-256 `6f37ebe68cdd2c420f6bc94fb5b7751f9ab4c299da6bb1e72f9f85aed8dd3c97`. Telefonda henüz denenmedi.
 - Telefonda onay: **onaylandı** 11.12.2026
+
+### 11.12.2026 · Görev 1.3 · Ara, Kütüphane, Menü ekranları (örnek veriyle)
+- Kapak şablonu `MehazCover` (designsystem): 2:3, ilim dalı rengi (14 dal, taxonomy.json ile eşlik testi), çift ince altın çerçeve, sade eşkenar dörtgen süs, eser adı (en çok 4 satır, sığmazsa küçülür; Arapça başlık Amiri + sağdan sola), müellif, cilt, altta küçük Me'haz işareti; erişilebilirlik açıklaması tam ad. Çok küçük kapakta yazısız.
+- Ara: logo + "Me'haz" (34sp), altında yazı yok; 56dp hap arama alanı (klavyede "Ara"); hücreler **Lafız** (v1.0'da tek kip, seçili) · **Filtre** (seçili dal sayısıyla, cam panelde ilim dalı seçimi); Lafız altında *Tam ifade* · *Tüm kelimeler*. Sorgu gönderilince **Örnek sonuçlar** (etiketli, "sorgunuz kullanılmadı" notuyla): küçük kapak, eser, müellif, eşleşme sayısı, boyalı pasajlar, cilt/sayfa, "Diğer N eşleşme". Klavye açıkken alt çubuk gizlenir. Büyük yazıda hücreler alt alta.
+- Kütüphane (Örnek): başlık + ara/filtre/sırala (örnek veride gerçekten çalışır; Türkçe harf duyarsız arama, dal filtresi, eklenme/ad/müellif sırası — birim testli), "Kaldığın yerden devam et" kartı (cilt, sayfa, yüzde çubuğu), ilim dalı rafları (360dp'de 3, büyük yazıda 2 kapak; yatay kayar), "Tümünü gör" → dal ızgarası. Kapağa dokunma → eser ayrıntısı cam panelde ("Okuyucu sonraki sürümde").
+- Menü: Defterim · Görünüm · Yönetim · Sistem · Hakkında (simge, ad, alt yazı, ok). Görünüm (tema, cam) ve Hakkında (sürüm, lisanslar) gerçek; Defterim (Örnek notlar, sekmeler), Yönetim ve Sistem (Örnek) yalnız bilgi satırları — düğme yok, "Sonraki sürümde".
+- Geri tuşu tek yerden: panel > alt sayfa/sonuçlar > Ara.
+- Sürüm 0.5.0 (6).
+- Test: Actions 48656875851 (commit 56bf656) başarılı: derleme, birim testler (yeni: IlimDallariTest, OrnekVeriTest, KutuphaneListesiTest, kapak renk eşliği), lint, INTERNET ve imza kontrolleri geçti. app-release.apk SHA-256 `47151a3bf0159e9818d640bf36355c78ed40e768fd50c95c0e6fba1cf5efdf2d`. Telefonda henüz denenmedi.
+- Telefonda (0.5.0): kapaklar ve Kütüphane beğenildi; Ara, kategoriler, Menü ve Defterim için revizyon istendi.
+
+### 11.12.2026 · Görev 1.3 revizyonu (kullanıcı geri bildirimi)
+- Ara: sohbet kutusu biçimli arama (üstte yazı; altta **+**, "Lafız · Tam ifade" hapı, **↑ Ara**). + ve hap "Arama seçenekleri" panelini açar: arama türü (v1'de yalnız Lafız), eşleşme, ilim dalı. Sonuç ekranında alt çubuk gizli.
+- Sonuçlar ana dal → alt dal (K25): dal başlığı kart dışında, her alt dal ayrı kart, en çok 3 pasaj + "Devamı (N)" (örnek veride açılıp kapanır). Birim test: SonucDuzeniTest.
+- İlim dalları 14 → 12 ana dal, 59 alt dal, kısa adlar (K24); taxonomy.json schemaVersion 2, DESIGN_TOKENS ve kapak renkleri eşlendi. Örnek eserler alt dala bağlandı; Kur'an-ı Kerim rafı için 2 örnek eser eklendi.
+- Filtre (Ara ve Kütüphane): ana dal üç durumlu kutu (hiç/kısmen/tamamı) + okla açılan alt dal çipleri.
+- Menü: Defterim büyük kart (4 bölüm kısayolu, örnek sayılar) + ayrı kutulu gruplar (K26). Defterim: tek sıra bölüm seçici (Notlar · Vurgular · Yer İmleri · Pasajlar), bölüm içinde arama, Esere göre / En yeni; not, vurgu, yer imi, pasaj kartları; dokununca eser paneli.
+- Belgeler: EKRANLAR, ARAMA §5, URUN, TEST, KARARLAR (K24–K26), REHBER, TASARIM, BELGE_ISLEME.
+- Sürüm 0.5.1 (7).
+- Test: Actions 48693468539 (commit 7162014) başarılı: derleme, birim testler, lint, INTERNET ve imza kontrolleri. app-release.apk SHA-256 `b9497f217a1f525c5e7fca8dee36806343fa5ba102ef563e6ad594d22fee3610`. Telefonda henüz denenmedi.
+- Telefonda onay: bekleniyor (görünüm onayı)
+
+### 11.12.2026 · Görev 1.3 revizyonu 2
+- Telefonda (0.5.1): "çok güzel". İstek: Menü'ye her girişte ana liste gelsin. Yapıldı: alt çubuktan Menü seçilince alt sayfa kapanır (Ara ve Kütüphane yerini korur). EKRANLAR.md Menü'ye not. Sürüm 0.5.2 (8). Test: Actions 48695581231 (commit cbb48ca) başarılı. Telefonda henüz denenmedi.
+- **Açık soru (kullanıcı önerisi, karar bekliyor):** Ara ve Araştır sekmeleri birleşsin; tek sekme, aynı arama kutusu. + paneli: arama türleri (Lafız · Hibrit · Nakil) ve MİM modları (Tahkik · Mütalaa · Sohbet). Sekme adı (Ara / Araştır) kullanıcıya soruldu. Onaylanırsa: PLAN.md (1.1 sekme listesi, 6.x MİM görevleri), URUN.md (Gezinme, Adlandırma, Görünürlük), EKRANLAR.md (Ara, Araştır), MainDestination ve testleri değişir; karar K27 olarak yazılır. Onaylanmadan uygulanmaz.

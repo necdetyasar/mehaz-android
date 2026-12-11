@@ -23,15 +23,15 @@ Henüz gelmemiş özellik ekranda görünmez; çalışmayan düğme olmaz.
 
 ---
 ## 1. Ara
-Uygulama bu ekranla açılır. Ortada logo ve büyük "Me'haz" yazısı, altında geniş bir arama çubuğu.
+Uygulama bu ekranla açılır. Ortada logo ve büyük "Me'haz" yazısı, altında sohbet kutusu gibi bir arama kutusu: solda **+** (arama türü, eşleşme, ilim dalı), yanında seçimini gösteren hap (ör. "Lafız · Tam ifade"), sağda **↑** (Ara).
 
 **Arama modları**
 - **Lafız:** Yazdığını kitaplarda harfiyen arar. Türkçe ve Arapça; harekeden, ş/s gibi farklardan etkilenmez. Altında iki seçenek: *Tam ifade* (kelimeler yan yana) · *Tüm kelimeler* (aynı sayfada, sırası önemsiz). (v1.0)
 - **Hibrit:** Lafız + anlam araması. "Sabır" yazınca "tahammül" geçen sayfayı da bulabilir. Model yüklüyse varsayılan budur. (v2.0)
 - **Nakil:** Yorum yok; yalnız doğrulanmış özgün pasajlar. (v2.0)
-- **Filtre:** İlim dalı, müellif, eser, dil.
+- **Filtre:** İlim dalı (açılır liste: ana dal ve alt dalları), müellif, eser, dil.
 
-**Sonuçlar:** Her kitap bir kart; içinde en iyi üç pasaj, eşleşen kelime boyalı, sayfa numarası yanında. "Diğer eşleşmeler" ile devamı. Pasaja dokununca kitap tam o sayfada, kelime boyalı açılır; geri dönünce sonuçlar yerinde durur.
+**Sonuçlar:** Alt çubuk gizlenir. Sonuçlar ilim dalına göre dizilir: ana dal başlığı (ör. Fıkıh), altında her alt dal ayrı kart (ör. Hanefî, Şâfiî); her kartta en fazla üç pasaj, eşleşen kelime boyalı, eser ve sayfa yanında; "Devamı" ile kalanlar. Pasaja dokununca kitap tam o sayfada, kelime boyalı açılır; geri dönünce sonuçlar yerinde durur.
 
 **MİM kısayolu:** Sağ altta küçük düğme; aradığın şeyi MİM'e sorar. (v2.0)
 
@@ -86,7 +86,7 @@ Hıfz yolculuğunda yanındaki ses. (v2.5) Hıfz ekranının sağ üstündeki d�
 ## 5. Kütüphane
 Kitapların raflarda.
 - En üstte **"Kaldığın yerden devam et"**: son kitap, sayfası ve yüzde çubuğu.
-- Her ilim dalı (Kur'an ve Mealler, Tefsir, Hadis, Fıkıh… 14 dal) ayrı bir raf; yanında "Tümünü gör".
+- Her ilim dalı (Kur'an-ı Kerim, Tefsir, Hadis, Fıkıh… 12 ana dal, her birinin alt dalları) ayrı bir raf; yanında "Tümünü gör".
 - **Kapaklar:** Bütün kitaplar aynı boy ve tasarımda (2:3). Rengi ilim dalından gelir; üzerinde eser adı, müellif, varsa cilt numarası yazar. Sen yalnız bilgileri girersin ya da önerilenleri onaylarsın; kapak kendiliğinden oluşur. Bilgiyi değiştirirsen kapak da değişir.
 - Kapağa dokun: kitap kaldığın yerden açılır. Uzun bas: kitap bilgileri, düzenle, arşivle.
 - Ara, filtrele, sırala.
@@ -103,7 +103,7 @@ Eski `Kütüphane.html` okuyucunun birebir aynısı; aynı kod kullanılıyor.
 - Kapatıp açınca aynı sayfadan devam.
 
 ## 7. Menü
-- **Defterim:** Notların, vurguların, yer imlerin, kayıtlı pasajların ve MİM araştırmaların tek yerde. Ara, filtrele; dokununca tam yerine gider. Kitap silinse bile notların kalır.
+- **Defterim:** Menünün en üstünde büyük bir kart. Notlar, Vurgular, Yer İmleri, Pasajlar ve (v2.0) MİM araştırmaların tek yerde; kitaba göre gruplu. Ara, filtrele; dokununca tam yerine gider. Kitap silinse bile notların kalır.
 - **Görünüm:** Uygulama teması (açık, koyu, sepya, sistem), yazı büyüklüğü, cam efektini kapatma, hareketleri azaltma.
 - **Yönetim:**
   - *Kitap Ekle* — v1.0'da Kütüphane.html; v3.0'da PDF ve TXT.

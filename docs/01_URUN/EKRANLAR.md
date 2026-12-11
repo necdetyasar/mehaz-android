@@ -3,13 +3,12 @@
 
 ## Ara
 - Sade zemin. Ekranın üst-orta bölümünde logo (52–64dp) ve altında büyük "Me'haz" (34sp). Altında yazı yok. Klavye açılınca yukarı kayar.
-- Geniş arama çubuğu (en az 56dp; tablette en çok 560dp): büyüteç, metin, temizle/ara. Türkçe ve Arapça klavye, sağdan sola giriş.
-- Altında eşit hücreler: **Lafız · Hibrit · Nakil** (biri seçili, kare onay işaretli) ve **Filtre** (etkin filtre sayısıyla). Büyük yazıda 2×2. Varsayılan: model hazırsa Hibrit, değilse Lafız.
-- Lafız seçiliyken altta küçük seçim: *Tam ifade* · *Tüm kelimeler*.
-- Nakil'in altında tek satır açıklama: "Yalnız doğrulanmış özgün pasajlar."
+- **Arama kutusu** (sohbet kutusu biçimi, K25; tablette en çok 560dp, köşe 28dp): üstte metin (en çok 4 satır), altında solda **+**, yanında seçim hapı (ör. "Lafız · Tam ifade", filtre varsa dal özeti), sağda yuvarlak **↑ Ara** (boşken soluk). Klavyedeki Ara tuşu da arar. Türkçe ve Arapça klavye, sağdan sola giriş.
+- **+** ve hap aynı cam paneli açar: **Arama türü** (Lafız · Hibrit · Nakil; v1'de yalnız Lafız; varsayılan: model hazırsa Hibrit), **Eşleşme** (*Tam ifade* · *Tüm kelimeler*, Lafız için), **İlim dalı** (açılır liste: ana dal kutusu tamamı/kısmen/hiç, okla alt dallar). Nakil seçeneğinin altında: "Yalnız doğrulanmış özgün pasajlar."
+- Mikrofon yalnız sesli arama gerçekten çalışınca eklenir.
 - Sağ altta MİM kısayolu (v2.0): sorguyu isteğe bağlı taşıyarak alt panelde MİM açar; aynı sohbet altyapısı.
 - Geçmiş ve öneriler yereldir, kapatılabilir, silinebilir.
-- **Sonuçlar:** logo küçülür, arama üstte sabit, filtre özeti. Eser başına bir kart: küçük kapak (~42×63dp), eser adı, müellif, eşleşme sayısı; üç pasaj satırı (2–4 satır, eşleşen kısım boyalı, sayfa/cilt); "Diğer N eşleşme". Eserler sayfalı yüklenir. Eşleşme türü görünür (lafız / anlam). Dizin eksikse "kısmî sonuç" uyarısı. Boş sonuçta neden ve yapılacak iş.
+- **Sonuçlar:** alt çubuk gizlenir (geri veya ✕ ile başlangıca dönülünce gelir). Logo küçülür, arama üstte sabit, altında + ve seçim özeti. Sonuçlar **ana dal → alt dal** düzenindedir (K25): ana dal adı kartın dışında başlık; her alt dal ayrı kart (kartın başında alt dal adı ve sonuç sayısı), içinde en fazla 3 pasaj (2–4 satır, eşleşen kısım boyalı; eser adı, cilt, sayfa), altta "Devamı (N)". Sıra taksonominin sırasıdır (Kur'an-ı Kerim önce); sonucu olmayan dal görünmez. Kitap birincil alt dalında bir kez görünür; alt dalı olmayan kitap ana dalın "Genel" kartındadır. Eşleşme türü görünür (lafız / anlam). Dizin eksikse "kısmî sonuç" uyarısı. Boş sonuçta neden ve yapılacak iş.
 - Pasaja dokununca okuyucu tam yerde, boyalı açılır; geri dönünce sonuçlar ve kaydırma yerinde.
 
 ## Araştır (MİM)
@@ -42,8 +41,10 @@
 `docs/03_OKUYUCU/OKUYUCU.md` ve `referans/okuyucu/` ile birebir. Tam ekran.
 
 ## Menü
-Tam ekran liste, sırasıyla: **Defterim · Görünüm · Yönetim · Sistem · Hakkında**. Her satır: simge, ad, kısa alt yazı, ok. Sistem satırında yalnız gerçek sorun varsa rozet.
-- **Defterim:** sekmeler Notlar · Vurgular · Yer İmleri · Kayıtlı Pasajlar · Araştırmalar (v2.0). Ara, filtrele (eser, tarih, renk). Dokununca tam yere döner. Kaynak metin değiştiyse not korunur, "konum belirsiz" uyarısı. Dışa aktarma: metin / Markdown.
+Sırasıyla: **Defterim · Görünüm · Yönetim · Sistem · Hakkında** (K26). Alt çubuktan Menü'ye her girişte ana liste açılır; alt sayfada kalınmaz.
+- En üstte **Defterim kartı**: simge, ad, kısa alt yazı; altında 2×2 kutucuk (Notlar · Vurgular · Yer İmleri · Pasajlar), her birinde gerçek kayıt sayısı; kutucuk doğrudan o bölümü açar.
+- Altında ayrı kutulu gruplar (Android 16 ayar düzeni: kutular arası 2dp, grubun dış köşeleri yuvarlak): Görünüm · Yönetim · Sistem; ayrıca Hakkında. Her satır: simge, ad, kısa alt yazı, ok. Sistem satırında yalnız gerçek sorun varsa rozet.
+- **Defterim:** tek sırada eşit bölüm seçici Notlar · Vurgular · Yer İmleri · Pasajlar (Araştırmalar v2.0). Bölüm içinde ara; sıra *Esere göre* (küçük kapak, eser adı, kayıt sayısı başlığı altında) veya *En yeni*. Filtre (eser, tarih, renk) sonra. Kartlar: **Not** — üstte soluk, tırnaklı ilgili cümle, altında not; **Vurgu** — solda vurgu renginde şerit, metin; **Yer imi** — bölüm adı; **Pasaj** — alıntı. Altta cilt/sayfa ve tarih. Dokununca tam yere döner. Kaynak metin değiştiyse not korunur, "konum belirsiz" uyarısı. Dışa aktarma: metin / Markdown.
 - **Görünüm:** uygulama teması (açık, koyu, sepya, sistem), yazı ölçeği, cam efekti, hareket azaltma. Okuyucu ayarları burada değil, okuyucunun içinde.
 - **Yönetim:** gruplar: Model Merkezi (v2.0) · Kitap Ekle · İşlem Merkezi (v3.0) · Kaynak Kalitesi (v3.0) · Depolama ve Yedek. Yıkıcı işlemden önce etki özeti ve ayrı onay. Durum düğmenin yanında: başarıda yeşil tik + yazı, hatada satır içi sebep.
   - Model Merkezi: cihaz özeti (RAM toplam/boş, işlemci, disk, pil/ısı), rol kartları (Dil modeli, Anlam, Dinleme, Konuşma, OCR, Tilavet tanıma), içe aktar, test et, etkinleştir, sil. Özet (SHA) ve teknik bilgi kapalı bölümde.
