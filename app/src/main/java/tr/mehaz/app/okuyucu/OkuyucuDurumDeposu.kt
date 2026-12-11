@@ -25,7 +25,8 @@ class OkuyucuDurumDeposu(klasor: File, private val saat: () -> Long = System::cu
         val gecerli = try {
             Kopru.kayitliDurum(dosya.readText(Charsets.UTF_8))
         } catch (e: IOException) {
-            null
+            // Geçici okuma hatası: dosya bozuk sayılmaz, yerinde kalır; sonraki açılışta yeniden denenir.
+            return null
         }
         if (gecerli == null) kenaraKoy("bozuk")
         return gecerli

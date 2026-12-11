@@ -107,8 +107,8 @@ object Kopru {
     }
 
     /**
-     * Okuyucuya giden durum (Görev 2.3): ayar, yer imi ve vurgu kayıtlı dosyadan; son konum veritabanından,
-     * yalnız açılan kitap için. İkisi de yoksa null (okuyucu varsayılanlarla açılır).
+     * Okuyucuya giden durum: ayar, yer imi, vurgu ve not (Görev 2.4) ile son konum veritabanından;
+     * konum yalnız açılan kitap için. İkisi de yoksa null (okuyucu varsayılanlarla açılır).
      */
     fun okuyucuDurumu(kayitliDurum: String?, kitap: String, konum: Int?): String? {
         val kayitli = kayitliDurum?.let { runCatching { MiniJson.oku(it) as? Map<*, *> }.getOrNull() }
@@ -120,7 +120,7 @@ object Kopru {
         return MiniJson.yaz(m)
     }
 
-    /** Okuyucunun kaydı ikiye ayrılır: açık kitabın son konumu (veritabanına) ve kalan durum (dosyaya). */
+    /** Okuyucunun kaydı ikiye ayrılır: açık kitabın son konumu (`position`) ve kalan durum (ayar, yer imi, vurgu, not). */
     data class AyrilmisKayit(val durumJson: String, val konum: Int?)
 
     /** [durumJson] önceden [durum] ile doğrulanmış olmalıdır. */

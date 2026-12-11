@@ -105,7 +105,33 @@ class OkuyucuVerisiTest {
                 {"id":"c","bk":"k","n":1,"b":-1,"s":0,"e":3,"c":1},{"id":"d","bk":"k","n":1,"b":0,"s":0,"e":3,"c":1,"note":"${"x".repeat(OkuyucuVerisi.EN_UZUN_NOT + 1)}"}]}""",
             )
             assertTrue(o.yerImleri().isEmpty())
-            assertTrue(o.vurgular().isEmpty())
+            // Çok uzun not reddedilmez, kesilir.
+            assertEquals(listOf("d"), o.vurgular().map { it.id })
+            assertEquals(OkuyucuVerisi.EN_UZUN_NOT, o.vurgular().single().not.length)
+        }
+    }
+
+    /** Geçersiz gelen öğe yazılmaz ama var olan satırı da silinmez (denetçi bulgusu: not kaybı). */
+    @Test fun gecersizGelenOgeVarOlaniSilmez() {
+        vt().use { v ->
+            val o = OkuyucuVerisi(v)
+            o.yaz("""{"marks":[{"id":1,"bk":"k","n":1,"ts":1}],"hls":[{"id":"h","bk":"k","n":1,"b":0,"s":0,"e":3,"c":1,"t":"abc","note":"değerli not","ts":1}]}""")
+            o.yaz("""{"marks":[{"id":1,"bk":"k","n":"bozuk"}],"hls":[{"id":"h","bk":"k","n":1,"b":0,"s":0,"e":3,"c":9,"t":"abc","note":"x","ts":1}]}""")
+            assertEquals(1, o.yerImleri().size)
+            assertEquals("değerli not", o.vurgular().single().not)
+        }
+    }
+
+    @Test fun guncellemedeMetinSurumuVeZamanKorunur() {
+        vt().use { v ->
+            v.calistir("INSERT INTO book(id,title,lang,source_sha256,text_revision,added_at) VALUES('k','K','tr','00',1,1)")
+            val o = OkuyucuVerisi(v, saat = { 999L })
+            o.yaz("""{"hls":[{"id":"h","bk":"k","n":1,"b":0,"s":0,"e":3,"c":1,"t":"abc","note":"","ts":5}]}""")
+            v.calistir("UPDATE book SET text_revision=2")
+            o.yaz("""{"hls":[{"id":"h","bk":"k","n":1,"b":0,"s":0,"e":3,"c":2,"t":"abc","note":"n"}]}""")
+            assertEquals(1, v.tek("SELECT text_revision FROM highlight") { it.int(0) })
+            assertEquals(5L, o.vurgular().single().zaman)
+            assertEquals(2, o.vurgular().single().renk)
         }
     }
 
@@ -148,6 +174,17 @@ class OkuyucuVerisiTest {
             assertEquals("yeni", o.vurgular().single().not)
             assertEquals("night", o.ayarlar()["theme"])
             assertNull(o.ayarlar()["fsTr"])
+            assertTrue(o.tasindiMi())
+        }
+    }
+
+    /** Taşımada ayarlar anahtar anahtar: veritabanında olan korunur, eksik olan alınır. */
+    @Test fun tasimaAyarlariTekTekTamamlar() {
+        vt().use { v ->
+            val o = OkuyucuVerisi(v)
+            o.yaz("""{"prefs":{"theme":"night"}}""")
+            o.dosyadanTasi("""{"prefs":{"theme":"sepia","fsTr":22}}""")
+            assertEquals(mapOf("fsTr" to 22.0, "theme" to "night"), o.ayarlar())
         }
     }
 }

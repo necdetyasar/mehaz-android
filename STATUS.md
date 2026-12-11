@@ -3,7 +3,7 @@
 - Tarih: 10 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
 - Kod: Görev 2.3 — `:app` + `:core:designsystem` + `:core:database`; okuyucu (WebView) `library.db`'deki gerçek kitapları açar; Kütüphane rafları gerçek kitaplarla; kitap bilgisi düzenleme. Araştır ve Defterim hâlâ "Örnek" etiketli veriyle (kendi görevlerine kadar).
-- Sıradaki: **Görev 2.4 — Kişisel işaretler ve ayarlar** (Görev 2.3 telefonda onaylandı, 0.8.0)
+- Sıradaki: Görev 2.4 telefonda onay bekliyor (0.9.0). Onaydan sonra **Görev 2.5 — Birebirlik turu**.
 - Son onaylanan görev: 2.3 (11.12.2026, telefonda, 0.8.0)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
@@ -175,3 +175,15 @@
 - Test: Actions 48732143056 (commit 94ae8ba) başarılı: derleme, birim testler (app, core:database, core:designsystem), lint, INTERNET ve imza kontrolleri. Telefonda henüz denenmedi.
 - Açık: (1) Ana sistem teması değişince (uiMode) okuyucu ekranı yeniden kurulur; konum kaybolmaz ama çok kısa bir an kapak/sayfa yeniden yüklenir. (2) Araştır sonucundan okuyucuya açma Görev 3.2'de. (3) Güvenlik temizliğinin attığı 3 öğenin hangi kitapta olduğu hâlâ raporlanmıyor.
 - **Telefonda onaylandı (0.8.0, 11.12.2026):** kullanıcı kontrol listesinin tamamı için "hepsi çalışıyor" dedi (raflar, 5.285 sayfalık kitap, kapatıp açınca aynı sayfa, ilim dalı → kapak rengi, bilgi düzenleme, uçak modu). Görev 2.3 tamam.
+
+### 11.12.2026 · Görev 2.4 · Kişisel işaretler ve ayarlar (Parçalı, Zor)
+- a–b–c aynı mekanizmayı paylaştığı için birlikte yapıldı; her biri ayrı testli. Şema değişikliği yok (`pref`, `bookmark`, `highlight` v1'de vardı). `reader.js` değişmedi.
+- a) Okuma ayarları `pref` tablosunda (`okuyucu.<ad>`). Her ayar OKUYUCU.md tablosuna göre doğrulanır (tema 5 değer, yazı boyutları, satır aralığı 0.05 adım, kalınlık 25 adım, kenar, hizalama, 4 anahtar); geçersiz değer saklanmaz, okuyucu varsayılanı kullanır. "Varsayılanlara döndür" yalnız ayarları değiştirir (testli).
+- b) Yer imleri `bookmark`, vurgu ve notlar `highlight` tablosunda (metin sürümü ile). Okuyucu her kayıtta durumun tamamını gönderir; veritabanı buna eşitlenir, yalnız değişen satır yazılır. Kitap silinse de işaretler kalır.
+- Eski `files/okuyucu/durum.json` (0.6–0.8'de oluşturulan yer imi, vurgu, not ve ayarlar) ilk açılışta bir kez veritabanına taşınır; dosya silinmez, `durum.json.tasindi-<zaman>` adıyla kalır. Taşıma bir kez yapılır (veritabanında işaretli); var olanın üzerine yazmaz. Taşınamazsa okuyucu o oturumda ayar/işaret yazmaz (eksik veriyle açılıp varsayılanları kaydetmesin), sonraki açılışta yeniden dener.
+- Yazma, son sayfa gibi: uygulama ömürlü iş parçacığında; yazılamazsa (ör. kitap eklenirken) bekler ve yeniden denenir; ardışık kayıtlarda yalnız sonuncusu yazılır.
+- c) Kopyalama (uygulama panosu, kaynaklı), ekran açık kalsın (FLAG_KEEP_SCREEN_ON), geri tuşu (K28) önceki görevlerden çalışıyor. Sıfırlama: onaydan sonra önce yer imi, vurgu, not, ayar ve son okunan sayfaların kopyası `files/yedek/okuyucu-sifirlama-<zaman>.json` dosyasına yazılır, kopya alınamazsa hiçbir şey silinmez. Sonra hepsi silinir; referans okuyucudaki gibi son okunan sayfalar da silinir (kitaplar kapakla açılır).
+- Denetçi bulguları düzeltildi: doğrulamadan geçemeyen gelen öğe artık var olan vurgu/notu silmiyor (en önemlisi; çok uzun not kesiliyor, kaybolmuyor); taşıma hatasında yazma kapalı; taşıma bir kez ve ayarlar anahtar anahtar; geçici okuma hatasında eski dosya "bozuk" sayılmıyor; durum okunamadıysa sıfırlama reddediliyor; güncellemede metin sürümü ve oluşturma zamanı korunuyor.
+- Testler (bu ortamda): core:database 87/87 (OkuyucuVerisi 13), uygulamanın saf Kotlin testleri 29/29. OkuyucuActivity ve KutuphaneDeposu'nun iş parçacığı mantığının birim testi yok (Android'e bağlı); telefonda denenmeli.
+- Sürüm 0.9.0 (17). İlk CI (48736729793, commit cfd6f0a) başarılı; düzeltmelerin CI sonucu aşağıda.
+- Açık: Defterim ekranı hâlâ örnek veriyle; gerçek yer imi/vurgu/notları göstermesi kendi görevinde.

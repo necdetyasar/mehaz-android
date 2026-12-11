@@ -15,7 +15,10 @@ import tr.mehaz.app.core.database.Veritabani
  */
 class OkuyucuVerisi(private val vt: Veritabani, private val saat: () -> Long = System::currentTimeMillis) {
 
-    data class YerImi(val id: String, val kitap: String, val sayfa: Int, val zaman: Long)
+    data class YerImi(val id: String, val kitap: String, val sayfa: Int, val zaman: Long) {
+        /** Okuyucu `ts` göndermediyse true (eşitlemede var olan zaman korunur). Karşılaştırmaya girmez. */
+        var zamanYok: Boolean = false
+    }
 
     data class Vurgu(
         val id: String,
@@ -28,7 +31,9 @@ class OkuyucuVerisi(private val vt: Veritabani, private val saat: () -> Long = S
         val alinti: String,
         val not: String,
         val zaman: Long,
-    )
+    ) {
+        var zamanYok: Boolean = false
+    }
 
     /** Okuyucunun beklediği durum: `{"prefs":{…},"marks":[…],"hls":[…]}`. */
     fun oku(): String {
@@ -74,10 +79,13 @@ class OkuyucuVerisi(private val vt: Veritabani, private val saat: () -> Long = S
         val m = MiniJson.oku(durumJson) as? Map<*, *> ?: throw IllegalArgumentException("durum nesne değil")
         vt.islem {
             (m["prefs"] as? Map<*, *>)?.let { ayarlariEsitle(it) }
-            (m["marks"] as? List<*>)?.let { yerImleriniEsitle(it.mapNotNull(::yerImi)) }
-            (m["hls"] as? List<*>)?.let { vurgulariEsitle(it.mapNotNull(::vurgu)) }
+            (m["marks"] as? List<*>)?.let { l -> yerImleriniEsitle(l.mapNotNull(::yerImi), hamKimlikler(l)) }
+            (m["hls"] as? List<*>)?.let { l -> vurgulariEsitle(l.mapNotNull(::vurgu), hamKimlikler(l)) }
         }
     }
+
+    /** Gelen listedeki bütün kimlikler (geçersiz öğeninki dahil): bunların satırı silinmez. */
+    private fun hamKimlikler(l: List<*>): Set<String> = l.mapNotNull { kimlik((it as? Map<*, *>)?.get("id")) }.toSet()
 
     /**
      * Eski `durum.json`'daki veriyi (Görev 2.1–2.3) bir kez taşır. Var olan hiçbir şeyin üzerine yazmaz:
@@ -87,9 +95,13 @@ class OkuyucuVerisi(private val vt: Veritabani, private val saat: () -> Long = S
     fun dosyadanTasi(durumJson: String): Pair<Int, Int> {
         val m = MiniJson.oku(durumJson) as? Map<*, *> ?: throw IllegalArgumentException("durum nesne değil")
         return vt.islem {
-            val prefs = m["prefs"] as? Map<*, *>
-            val ayarVar = (vt.tek("SELECT count(*) FROM pref WHERE key LIKE 'okuyucu.%'") { it.int(0) } ?: 0) > 0
-            if (prefs != null && !ayarVar) ayarlariEsitle(prefs)
+            if (tasindiMi()) return@islem 0 to 0
+            // Ayarlar anahtar anahtar: veritabanında olan ayarın üzerine yazılmaz, eksik olan alınır.
+            (m["prefs"] as? Map<*, *>)?.forEach { (k, v) ->
+                val ad = k as? String ?: return@forEach
+                val d = ayarDegeri(ad, v) ?: return@forEach
+                vt.calistir("INSERT OR IGNORE INTO pref(key,value) VALUES(?,?)", ONEK + ad, MiniJson.yaz(d))
+            }
             var y = 0
             (m["marks"] as? List<*>)?.mapNotNull(::yerImi)?.forEach { b ->
                 y += vt.calistir(
@@ -101,9 +113,14 @@ class OkuyucuVerisi(private val vt: Veritabani, private val saat: () -> Long = S
             (m["hls"] as? List<*>)?.mapNotNull(::vurgu)?.forEach { h ->
                 v += vt.calistir(VURGU_EKLE.replace("INSERT OR REPLACE", "INSERT OR IGNORE"), *vurguDegerleri(h))
             }
+            // Bir kez: dosya kenara konamasa bile bir daha taşınmaz (silinen işaretler geri gelmesin).
+            vt.calistir("INSERT OR REPLACE INTO pref(key,value) VALUES(?,?)", TASINDI, "true")
             y to v
         }
     }
+
+    /** Eski dosya daha önce taşındı mı? */
+    fun tasindiMi(): Boolean = vt.tek("SELECT 1 FROM pref WHERE key=?", TASINDI) { true } ?: false
 
     private fun ayarlariEsitle(gelen: Map<*, *>) {
         val mevcut = ayarlar()
@@ -122,14 +139,20 @@ class OkuyucuVerisi(private val vt: Veritabani, private val saat: () -> Long = S
         }
     }
 
-    private fun yerImleriniEsitle(gelen: List<YerImi>) {
+    /**
+     * [gelenKimlikler]: gelen listede adı geçen bütün kimlikler. Öğe doğrulamadan geçemediyse yazılmaz,
+     * ama veritabanındaki satırı da silinmez (kullanıcı verisi kaybolmasın).
+     */
+    private fun yerImleriniEsitle(gelen: List<YerImi>, gelenKimlikler: Set<String>) {
         val mevcut = yerImleri().associateBy { it.id }
         // Aynı sayfaya iki yer imi olamaz (okuyucu da izin vermez); ilk gelen kalır.
         val yeni = LinkedHashMap<String, YerImi>()
         val sayfalar = HashSet<Pair<String, Int>>()
         for (b in gelen) if (b.id !in yeni && sayfalar.add(b.kitap to b.sayfa)) yeni[b.id] = b
-        for (id in mevcut.keys - yeni.keys) vt.calistir("DELETE FROM bookmark WHERE id=?", id)
-        for (b in yeni.values) {
+        for (id in mevcut.keys - gelenKimlikler) vt.calistir("DELETE FROM bookmark WHERE id=?", id)
+        for (b0 in yeni.values) {
+            // ts gelmediyse var olan zaman korunur.
+            val b = if (b0.zamanYok) b0.copy(zaman = mevcut[b0.id]?.zaman ?: b0.zaman) else b0
             if (mevcut[b.id] == b) continue
             vt.calistir("DELETE FROM bookmark WHERE book_id=? AND page_no=? AND id<>?", b.kitap, b.sayfa, b.id)
             vt.calistir(
@@ -139,14 +162,24 @@ class OkuyucuVerisi(private val vt: Veritabani, private val saat: () -> Long = S
         }
     }
 
-    private fun vurgulariEsitle(gelen: List<Vurgu>) {
+    private fun vurgulariEsitle(gelen: List<Vurgu>, gelenKimlikler: Set<String>) {
         val mevcut = vurgular().associateBy { it.id }
         val yeni = LinkedHashMap<String, Vurgu>()
         for (h in gelen) if (h.id !in yeni) yeni[h.id] = h
-        for (id in mevcut.keys - yeni.keys) vt.calistir("DELETE FROM highlight WHERE id=?", id)
-        for (h in yeni.values) {
-            if (mevcut[h.id] == h) continue
-            vt.calistir(VURGU_EKLE, *vurguDegerleri(h))
+        for (id in mevcut.keys - gelenKimlikler) vt.calistir("DELETE FROM highlight WHERE id=?", id)
+        for (h0 in yeni.values) {
+            val eski = mevcut[h0.id]
+            val h = if (h0.zamanYok && eski != null) h0.copy(zaman = eski.zaman) else h0
+            if (eski == h) continue
+            if (eski == null) {
+                vt.calistir(VURGU_EKLE, *vurguDegerleri(h))
+            } else {
+                // Güncellemede metin sürümü (text_revision) korunur: konum, vurgunun yapıldığı metne bağlıdır.
+                vt.calistir(
+                    "UPDATE highlight SET book_id=?,page_no=?,block=?,start=?,\"end\"=?,color=?,quote=?,note=? WHERE id=?",
+                    h.kitap, h.sayfa, h.blok, h.bas, h.son, h.renk, h.alinti, h.not, h.id,
+                )
+            }
         }
     }
 
@@ -161,7 +194,7 @@ class OkuyucuVerisi(private val vt: Veritabani, private val saat: () -> Long = S
         val id = kimlik(m["id"]) ?: return null
         val kitap = (m["bk"] as? String)?.takeIf { KITAP.matches(it) } ?: return null
         val sayfa = tamsayi(m["n"]) ?: return null
-        return YerImi(id, kitap, sayfa, zaman(m["ts"]))
+        return YerImi(id, kitap, sayfa, zaman(m["ts"])).also { it.zamanYok = m["ts"] !is Double }
     }
 
     private fun vurgu(o: Any?): Vurgu? {
@@ -174,15 +207,16 @@ class OkuyucuVerisi(private val vt: Veritabani, private val saat: () -> Long = S
         val son = tamsayi(m["e"])?.takeIf { it > bas } ?: return null
         val renk = tamsayi(m["c"])?.takeIf { it in 1..3 } ?: return null
         val alinti = (m["t"] as? String)?.take(EN_UZUN_ALINTI) ?: ""
-        val not = (m["note"] as? String) ?: ""
-        if (not.length > EN_UZUN_NOT) return null
-        return Vurgu(id, kitap, sayfa, blok, bas, son, renk, alinti, not, zaman(m["ts"]))
+        // Çok uzun not reddedilmez, kesilir (vurgu ve notun kendisi kaybolmasın).
+        val not = ((m["note"] as? String) ?: "").take(EN_UZUN_NOT)
+        return Vurgu(id, kitap, sayfa, blok, bas, son, renk, alinti, not, zaman(m["ts"])).also { it.zamanYok = m["ts"] !is Double }
     }
 
     private fun zaman(o: Any?): Long = (o as? Double)?.takeIf { it > 0 && it < 1e15 }?.toLong() ?: saat()
 
     companion object {
         private const val ONEK = "okuyucu."
+        private const val TASINDI = "sistem.eskiOkuyucuDosyasiTasindi"
         const val EN_UZUN_ALINTI = 2_000
         const val EN_UZUN_NOT = 100_000
         private val KITAP = Regex("[A-Za-z0-9_-]{1,64}")
@@ -197,7 +231,11 @@ class OkuyucuVerisi(private val vt: Veritabani, private val saat: () -> Long = S
             else -> null
         }
 
-        /** Saklanan sayısal kimlik okuyucuya yine sayı olarak gider (okuyucu kimlikleri `===` ile karşılaştırır). */
+        /**
+         * Saklanan sayısal kimlik okuyucuya yine sayı olarak gider (okuyucu kimlikleri `===` ile karşılaştırır).
+         * Varsayım (reader.js): yer imi kimliği sayıdır (`Date.now()`), vurgu kimliği "h" ile başlayan metindir;
+         * yalnız rakamdan oluşan metin kimlik üretilmez.
+         */
         private fun kimlikDegeri(id: String): Any = if (id.isNotEmpty() && id.length < 16 && id.all { it.isDigit() }) id.toLong() else id
 
         private fun tamsayi(o: Any?): Int? {

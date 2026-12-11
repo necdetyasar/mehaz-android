@@ -146,7 +146,7 @@ class OkuyucuActivity : ComponentActivity() {
                 })
                 val durum = Kopru.okuyucuDurumu(kayitliDurum, kitapId, sonKonum)
                 if (!durumYuklendi) ana.post {
-                    android.widget.Toast.makeText(this, "Ayar ve işaretler okunamadı; bu oturumda değişiklikler kaydedilmeyecek.", android.widget.Toast.LENGTH_LONG).show()
+                    android.widget.Toast.makeText(this, "Okuma ayarları, yer imleri ve notlar okunamadı; bu oturumda bunlardaki değişiklikler kaydedilmeyecek.", android.widget.Toast.LENGTH_LONG).show()
                 }
                 ana.post {
                     if (isDestroyed) return@post
@@ -232,13 +232,20 @@ class OkuyucuActivity : ComponentActivity() {
 
     // Sıfırlama onayı uygulama penceresiyle (madde 6).
     private fun sifirlamaSor() {
+        if (!durumYuklendi) {
+            AlertDialog.Builder(this)
+                .setMessage("Kayıtlı yer imleri, notlar ve ayarlar okunamadığı için şimdi sıfırlanamaz. Okuyucuyu kapatıp yeniden açın.")
+                .setPositiveButton("Tamam", null)
+                .show()
+            return
+        }
         AlertDialog.Builder(this)
-            .setMessage("Yer imleri, vurgular, notlar ve ayarlar silinsin mi?")
+            .setMessage("Yer imleri, vurgular, notlar, okuma ayarları ve son okunan sayfalar silinsin mi? Silmeden önce bir kopya alınır.")
             .setPositiveButton("Sil") { _, _ ->
                 // Silmeden önce kopya alınır; alınamazsa silinmez.
                 val app = applicationContext
                 KutuphaneDeposu.yazici.execute {
-                    val tamam = KutuphaneDeposu.sifirlamaYedegi(app)
+                    val tamam = KutuphaneDeposu.sifirlamayaHazirla(app)
                     ana.post {
                         if (isDestroyed) return@post
                         if (tamam) {
