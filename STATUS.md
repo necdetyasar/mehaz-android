@@ -2,9 +2,9 @@
 
 - Tarih: 11 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
-- Kod: 4.4 ek — seçenek panelleri satır + açılır liste düzeninde (K39, 0.18.1). Önceki: Görev 4.4 — Süzgeçler: Araştır (+ panelinde dil · müellif · eser) ve Defterim (eser · tarih · renk). Önceki: Görev 5.1 — hifz.db, Tanzil Kur'an metni, ayet görünümü Hıfz sekmesinde (K38).
-- Sıradaki (kullanıcının onayladığı sıra, 11.12.2026): 4.4 telefonda onayı → **4.5 Eksik kalanlar** → 5.2 → 5.3 (önce hifz.db yedeğe) → 5.4 → 5.5 → 5.6. Hıfz işleri Hıfz sekmesi üzerinden.
-- Son onaylanan görev: 4.4 (11.12.2026, telefonda 0.18.0)
+- Kod: Görev 4.5 — ilk açılış, yazı ölçeği ve hareket azaltma, kitap arşivi (0.19.0). Önceki: 4.4 ek — panel düzeni (K39, 0.18.1); Görev 4.4 — Süzgeçler: Araştır (+ panelinde dil · müellif · eser) ve Defterim (eser · tarih · renk). Önceki: Görev 5.1 — hifz.db, Tanzil Kur'an metni, ayet görünümü Hıfz sekmesinde (K38).
+- Sıradaki (kullanıcının onayladığı sıra, 11.12.2026): 4.5 telefonda onayı → **5.2** → 5.3 (önce hifz.db yedeğe) → 5.4 → 5.5 → 5.6. Hıfz işleri Hıfz sekmesi üzerinden.
+- Son onaylanan görev: 4.4 ek (11.12.2026, telefonda 0.18.1)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
 ## Kullanıcıdan beklenenler (ilgili görev gelince)
@@ -348,4 +348,15 @@
 - Belgeler: K39 (KARARLAR), URUN Görünürlük istisnası ve Kapsam tanımı, EKRANLAR (+ paneli, Kütüphane filtre, Defterim süzgeci).
 - Test (yerelde, kotlinc): SecenekListesiTest 7/7 (kapsam tek seçim durumları, özet, dal araması Türkçe harf farkı, liste araması, gelecek seçenek etiketleri). Arayüz yalnız CI'de derlenir.
 - CI: 48843208349 (commit 4a13582) başarılı (derleme, birim testler, lint, INTERNET yok, imzalı release). app-release.apk SHA-256: `edb79b3d038e18f993226443044d6f6d17267c755e9edaa5244751201105b040`.
+- Telefonda onay: bekleniyor.
+
+### 11.12.2026 · Görev 4.5 · Eksik kalanlar: ilk açılış, Görünüm ayarları, kitap arşivi (0.19.0)
+- Ön durum: 0.18.1 (K39 panel düzeni) telefonda **onaylandı** 11.12.2026 ("0.18.1 onaylı").
+- **İlk açılış:** yalnız boş kurulumda (library.db yokken) bir kez; logo, kısa gizlilik cümlesi, Tema (Sistem · Açık · Koyu · Sepya, hemen uygulanır), "Kütüphane.html ekle" (Menü › Yönetim'e götürür), "Şimdilik atla"; geri tuşu atlar. Güncellemeyle gelen eski kurulumda çıkmaz. İzin istenmez.
+- **Menü › Görünüm:** Yazı ölçeği (Küçük %90 · Normal · Büyük %115 · En büyük %130; telefonun yazı boyutunun üstüne, okuyucu etkilenmez) ve Hareket azaltma (Sistem · Açık · Kapalı; Açık iken panel ve sekme geçişleri anında). İkisi de ayar yedeğine girer (eski yedeklerde varsayılan).
+- **Arşiv:** library.db geçiş 5 (`semalar/v5-arsiv.sql`, `book.archived_at`; yükseltmeden önce yedek). Kapağa uzun bas › "Arşivle" (açıklamalı); Kütüphane üstünde "“X” arşive kaldırıldı · Geri al". Rafların altında "Arşiv (N)": liste, dokununca okunur, "Geri al". Arşivdeki kitap raflarda, Araştır'da (her kapsamda) ve "dizin eksik" hesabında yok; arama dizini, konum, not/vurgu/yer imi/pasaj silinmez. Arşivdeki kitabın okuyucusundan "Kitapta ara" sebebini yazar. Yedekten geri yüklemede arşiv durumu kitap bilgisiyle gelir.
+- Belgeler: K40 (KARARLAR), EKRANLAR (Kütüphane arşivi), semalar/README.
+- Test (yerelde, kotlinc + yerel SQLite): core:database 150/150 (yeni: v4→v5 yedekli geçiş, arşiv kısıtı, Kitaplik arşivle/geri al, aramada arşiv kapsam dışı, eksik dizinde arşiv sayılmaz, geri yüklemede arşiv durumu; YedekTest şema sürümü sabit 4 yerine geçiş sayısından). app: ArayuzAyariTest 3, SecenekListesiTest 7, AramaSuzgeciTest 4 → 14/14. Arayüz yalnız CI'de derlenir.
+- CI: 48846993214 (commit af3e968) başarılı (derleme, birim testler, lint, INTERNET yok, imzalı release). app-release.apk SHA-256: `c86342969788fd0b240ee24e66020d56e81fc99aede98580f3d40f59f887bbee`.
+- Açık: büyük kütüphanede arşiv listesi tek sütun (sayfalama yok). Arşivdeki kitap Defterim'den açılabilir (bilerek: kayıtlar silinmez).
 - Telefonda onay: bekleniyor.
