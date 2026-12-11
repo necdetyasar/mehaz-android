@@ -173,6 +173,11 @@ class AraState {
         yukleniyor.clear()
     }
 
+    companion object {
+        /** Uygulama süreci boyunca tek arama durumu (ana ekran yeniden kurulsa da korunur). */
+        val SUREC = AraState()
+    }
+
     /** Okuyucudaki "Kitapta ara": kapsam yalnız o kitap, başlangıç ekranı. */
     fun kitaptaAra(kitap: String) {
         kapat()

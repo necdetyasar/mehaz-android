@@ -65,7 +65,8 @@ fun MehazApp(
     // Kitap listesi (Görev 2.3) MainActivity.onResume'da yenilenir (okuyucudan dönünce son sayfa güncel).
     val okuyucuyuAc: (String) -> Unit = { OkuyucuActivity.ac(context, it) }
 
-    val ara = remember { AraState() }
+    // Arama durumu süreç boyunca tutulur: okuyucudayken ekran döndürülüp ana ekran yeniden kurulsa da sonuçlar ve kaydırma yerinde kalır.
+    val ara = AraState.SUREC
 
     // Okuyucudaki "Kitapta ara" (Görev 3.2): Araştır bu kitapla açılır.
     val kitaptaAra = OkuyucuActivity.kitaptaAra
