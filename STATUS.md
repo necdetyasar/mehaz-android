@@ -347,4 +347,5 @@
 - Eski sürümden kalan çoklu dal seçimi kaybolmaz: listede "önceki çoklu seçim" olarak görünür, yeni seçimle değişir.
 - Belgeler: K39 (KARARLAR), URUN Görünürlük istisnası ve Kapsam tanımı, EKRANLAR (+ paneli, Kütüphane filtre, Defterim süzgeci).
 - Test (yerelde, kotlinc): SecenekListesiTest 7/7 (kapsam tek seçim durumları, özet, dal araması Türkçe harf farkı, liste araması, gelecek seçenek etiketleri). Arayüz yalnız CI'de derlenir.
+- CI: 48843208349 (commit 4a13582) başarılı (derleme, birim testler, lint, INTERNET yok, imzalı release). app-release.apk SHA-256: `edb79b3d038e18f993226443044d6f6d17267c755e9edaa5244751201105b040`.
 - Telefonda onay: bekleniyor.
