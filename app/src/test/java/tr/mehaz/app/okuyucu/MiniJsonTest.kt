@@ -18,13 +18,13 @@ class MiniJsonTest {
     @Test
     fun writeThenReadRoundTrips() {
         val asil = linkedMapOf(
-            "s" to "satır\nsonu   \u0001 \"tırnak\"",
+            "s" to "satır\nsonu \u2028 \u0001 \"tırnak\"",
             "n" to 42.0,
             "f" to 1.75,
             "l" to listOf(true, false, null),
         )
         val yazilan = MiniJson.yaz(asil)
-        assertEquals("""{"s":"satır\nsonu   \u0001 \"tırnak\"","n":42,"f":1.75,"l":[true,false,null]}""", yazilan)
+        assertEquals("""{"s":"satır\nsonu \u2028 \u0001 \"tırnak\"","n":42,"f":1.75,"l":[true,false,null]}""", yazilan)
         assertEquals(asil, MiniJson.oku(yazilan))
     }
 
