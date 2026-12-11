@@ -382,3 +382,8 @@
 - Test: Actions 48879615980 (fcc26f2) ve 48880374696 (430501a) başarılı: derleme, birim testler (yeni `MimOrnekTest`: yer tutucu kaynak, etiketler, süzgeç, temizliğin yalnız Hıfz dosyalarını silmesi), lint, INTERNET kontrolü. Release APK SHA-256 `b20cae71283b39a0f37a52a8caeffa30f4d0b42f8e0cc054767e59145621feb9` (artifact 16572671880). Telefonda denenmedi.
 - Açık kalan: önizleme ekranları işlevsizdir (Aşama 6–7). Ana sayfada klavye açıkken yazma alanının üstünde alt çubuk payı kadar boşluk kalabilir; telefonda bakılacak.
 - Telefonda onay: bekliyor
+
+### 11.12.2026 · Görev T.1 revizyonu · MİM ve Nida tek ekran (1.5.1)
+- Yapılan (kullanıcının referans görselleriyle): MİM sekmesi tek sohbet ekranı; sol üst yuvarlak menü → çekmece (MİM · Nida · Modeller, Geçmiş: Tümü · MİM · Nida); ortada temaya göre boyanan MİM harfi logosu (kullanıcının görselinden tek renk maske) ve "MİM'e sorun"; yazma alanında + ile kip (Kaynaklı soru · Kitap üzerine · Serbest sohbet · Nida ile konuş), yalnız Nida'da etkin mikrofon, ↑ gönder; sohbette etkin kip hapı. Nida kartı, 4 hızlı başlangıç ve son sohbetler kaldırıldı. Yeni dişli çark; Kütüphane ⚙ beyaz yuvarlak düğmede.
+- Test: Actions 48887964098 (3955b3c) başarılı (derleme, birim test, lint, INTERNET kontrolü). Release APK SHA-256 `4a875bdd1c6241d9be039dee45595ee579effab2a80320c6fd63dcc069ae3cb1` (artifact 16574234147). Telefonda denenmedi.
+- Telefonda onay: bekliyor
