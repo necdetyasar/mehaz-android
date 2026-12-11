@@ -3,8 +3,8 @@
 - Tarih: 10 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
 - Kod: Görev 4.4 — Süzgeçler (Araştır: dil/müellif/eser; Defterim: eser/tarih/renk). Önceki: Görev 4.2 — Yedek al (Kişisel / Tam, tek .zip, denetimli) ve yedekten geri yükle (doğrulama → deneme gösterimi → önceki verinin kopyası → tek işlemde uygulama). Önceki: Görev 4.1 — Defterim tamam: Araştır'dan pasaj kaydetme, kayda dokununca tam yere (vurguya kayar, geri Defterim'e), "konum belirsiz" uyarısı, dışa aktarma (Metin/Markdown). Önceki: Görev 3.2 — Araştır'da gerçek Lafız araması (Tam ifade / Tüm kelimeler, kapsam, ilim dalı, eser başına 3 pasaj, Devamı, geçmiş); sonuçtan okuyucu boyalı açılır; okuyucuda "Kitapta ara". Önceki: arama dizini (3.1), okuyucu `library.db`'den, raflar ve Defterim gerçek veriyle. Araştır'da artık örnek veri yok.
-- Sıradaki: Görev 4.4 telefonda onay bekliyor; sonra **Görev 5.1 — Hıfz veritabanı ve Kur'an metni** (yeni sohbette).
-- Son onaylanan görev: 4.3 (11.12.2026, telefonda 0.16.0)
+- Sıradaki: **Görev 5.1 — Hıfz veritabanı ve Kur'an metni** (yeni sohbette).
+- Son onaylanan görev: 4.4 (11.12.2026, telefonda 0.17.0)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
 ## Kullanıcıdan beklenenler (ilgili görev gelince)
@@ -314,4 +314,4 @@
 - Test (yerelde, kotlinc 2.2.21 + JUnit): SuzgeclerTest 12 (müellif → yalnız onun kitapları, Arapça → yalnız Arapça, tür birleşimi, dal+süzgeç, müellifsiz, temizleme/özet, eser + yeşil sayıları, tarih gün sınırları, aralık iki uç dahil, arama+süzgeç dışa aktarma, eser seçenekleri) + SonucDuzeni, DefterListesi, DefterAktarimi, KutuphaneListesi, IlimDallari: 38/38. (SonucDuzeniTest'in geçmiş testi Compose'a bağlı dosyada olduğu için yerelde çalıştırılmadı; CI'de çalışır.) Compose ekranları yalnız CI'de derlenir.
 - CI: 48823644181 (commit 77ad2f4) başarılı: derleme, birim testler (SuzgeclerTest dahil), lint, INTERNET yok, imzalı release. app-release.apk SHA-256: `cae0e5f08ad7bfa2bb7f39b9317c5bc26b6b65d931bd8b96bc3d53308a110d0f`.
 - Açık: telefonda denenmedi; takvim (tarih aralığı) penceresinin küçük ekranda görünüşü ölçülmedi. Süzgeç seçimi uygulama kapanınca sıfırlanır (Kapsam gibi).
-- Telefonda onay: bekliyor.
+- Telefonda onay: **onaylandı** 11.12.2026 (0.17.0, "hepsi çalışıyor").
