@@ -262,3 +262,4 @@
   - URUN.md Adlandırma ve EKRANLAR.md "Kapsam"a (K32) göre düzeltildi.
   - Açık (sonraki görevlere): ilk sonuç ekranı, eşleşen her eserin ilk 3 pasajı hazırlanınca gelir; çok kitaplı kütüphanede yavaşlarsa pasajlar kart göründükçe yüklenmeli (ARAMA.md 5 "alt dallar sayfalı"). Müellif/eser/dil süzgeci yok. Telefonda hız ölçülmedi.
   - Testler: core:database 118/118 (bu ortamda), SonucDuzeniTest + KopruTest 12/12; reader.js `node --check`. Sürüm 0.11.3 (23).
+  - CI 48782876378 (b95430c) başarılı: derleme, birim testler, lint, INTERNET ve imza kontrolleri. app-release.apk SHA-256 `46282d75fbf3bacf6c8b6dd4cd5fe9a9c4ab27f1890ffe1a09f89dc2995b32f9`. Telefonda henüz denenmedi.
