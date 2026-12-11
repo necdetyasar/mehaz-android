@@ -90,6 +90,6 @@
 - Karar: kullanıcı birleşmeyi ve "Araştır" adını onayladı; Claude'un şartlarıyla: açılışta her zaman Lafız, hap kipi hep gösterir, MİM sonucu kitap sonuçlarından açıkça farklı, MİM düğmeleri yalnız MİM kipinde. K27 yazıldı, K03 güncellendi.
 - Kod: `MainDestination` — Ara kaldırıldı, Araştır (büyüteç simgesi) başlangıç sekmesi; v1.0'da 3 sekme (Araştır · Kütüphane · Menü), Hıfz ile 4. Boş "Sonraki sürümde" ekranı silindi; arama ekranı Araştır sekmesinde. Eski "ara" yolu Araştır'a düşer. `ic_mehaz_research` MİM kipi için saklı. + panelinde v1.0'da yalnız Lafız (değişmedi). Sürüm 0.5.3 (9).
 - Belgeler: PLAN.md (1.1, 1.3, 3.2, 5.6, 6.3, 6.5), URUN.md (MİM tablosu, Gezinme, Adlandırma, Görünürlük, Akışlar), EKRANLAR.md (Araştır: kutu ve arama + MİM kipi), ARAMA.md (Hibrit artık varsayılan değil), KARARLAR, REHBER, README, TASARIM, OKUYUCU, native-kit README.
-- Test: MainDestinationTest güncellendi (3/4 sekme, başlangıç Araştır, eski yol). CI sonucu bekleniyor.
+- Test: MainDestinationTest güncellendi (3/4 sekme, başlangıç Araştır, eski yol). Actions 48696927531 (commit ce01541) başarılı: derleme, birim testler, lint, INTERNET kontrolü, imzalı release + imza doğrulaması geçti. Telefonda henüz denenmedi.
 - Telefonda onay: bekleniyor
 
