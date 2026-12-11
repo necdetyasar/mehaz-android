@@ -3,7 +3,7 @@
 - Tarih: 11 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
 - Kod: Görev T.1 (K42) — nihai tasarım APK'da (1.5.0): Hıfz/Kur'an metni/tilavet kalktı, alt çubuk Araştır · MİM · Kütüphane · Menü, MİM önizlemesi örnek veriyle, Kütüphane ⚙, Menü › Yedek. Telefonda onay bekliyor. Önceki: Görev 5.2 — Ezber ekranı ve tilavet (0.20.0, K41; K42 ile kaldırılacak). Önceki: Görev 4.5 — ilk açılış, yazı ölçeği ve hareket azaltma, kitap arşivi (0.19.0). Önceki: 4.4 ek — panel düzeni (K39, 0.18.1); Görev 4.4 — Süzgeçler: Araştır (+ panelinde dil · müellif · eser) ve Defterim (eser · tarih · renk). Önceki: Görev 5.1 — hifz.db, Tanzil Kur'an metni, ayet görünümü Hıfz sekmesinde (K38).
-- Sıradaki (K42, kullanıcı kararı 11.12.2026): **T.1** nihai tasarım + temizlik + MİM önizlemesi (APK) → 6 MİM (v2.0) → 7 Nida (v2.5) → 8 TXT/PDF (v3.0) → 9 OCR (v3.5). Hıfz 5.3–5.6 ve 10 iptal.
+- Sıradaki (K42, kullanıcı kararı 11.12.2026): T.1 telefonda onayı → **6.1** → 6 MİM (v2.0) → 7 Nida (v2.5) → 8 TXT/PDF (v3.0) → 9 OCR (v3.5). Hıfz 5.3–5.6 ve 10 iptal.
 - Son onaylanan görev: 4.5 (11.12.2026, telefonda 0.19.0)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
@@ -375,3 +375,10 @@
 - Kullanıcı kararı: Hıfz sekmesi, Kur'an metni, tilavet ve ezber kontrolü kalkar; ikinci sekme MİM, Nida onun içinde; ayarlar sekmelerin içinde (MİM ⚙, Kütüphane ⚙); Menü'de Yedek; Araştır yalnız kelime araması. Görünürlük kuralı değişti: bütün ekranların nihai tasarımı "Önizleme · vX" / "Örnek" etiketleriyle APK'da görünür (CLAUDE.md ve URUN.md güncellendi).
 - Tasarım tuvali (kullanıcıya özel, depoda değil): https://claude.ai/artifact/Jwv9ydihiLBWdG5Ldxc6Tt — MİM ana sayfa, sohbet (örnek soru-cevap canlı), Nida, geçmiş, ezber defteri, hatırlatmalar, Hafızam, MİM ayarları, Kütüphane ayarları, Menü. Kullanıcı onayladı.
 - Belgeler: PLAN (sürüm tablosu, Aşama 5 kapandı, Aşama T, Aşama 7 yeniden, 10 iptal), KARARLAR K42, URUN (Gezinme, Görünürlük), CLAUDE.md.
+
+### 11.12.2026 · Görev T.1 · Nihai tasarım APK'da (K42, Zor)
+- Yapılan: Hıfz modülleri (`:domain:hifz`, `:feature:hifz`), Kur'an metni, tilavet, Media3, Tanzil kaldırıldı; telefondaki `files/hifz.db*`, `files/tilavet/` ve `hifz_tilavet` ayarı ilk açılışta bir kez silinir (`K42Temizligi`; kitap, Defterim, ayar, yedek klasörüne dokunmaz). Alt çubuk Araştır · MİM · Kütüphane · Menü. MİM sekmesi önizlemesi (`MimScreen.kt`, örnek veri `MimOrnek.kt`): ana sayfa + Nida kartı, sohbet (Tahkik · Mütalaa · Sohbet · Nida; aşamalı örnek cevap, Durdur, yer tutuculu kaynak kartları), Geçmiş, Ezber defteri, Hatırlatmalar, Hafızam, MİM ayarları (Modeller: hepsi "Yüklü değil"). Her parça "Önizleme · vX", örnek veri "Örnek"; çalışmayan düğme "Bu özellik vX'te gelir" der; örnek veri hiçbir yere yazılmaz. Kütüphane ⚙: Kitap Ekle, PDF/TXT (v3.0), OCR (v3.5), İşlem Merkezi önizlemesi, Arşiv, Depolama. Menü: Yönetim yerine "Yedek ve geri yükleme". Araştır + panelinden MİM kalktı. Belgeler: EKRANLAR, URUN (adlandırma, akışlar), KAYNAKLAR. Sürüm 1.5.0 (36).
+- Denetçi: klavye altında kalan yazma alanı, `@OptIn` eksiği, 48dp altı dokunma hedefleri, Durdur'un TalkBack adı, sessiz "Kitap sil" satırı, "Sohbetleri sakla" belgeye aykırı metni, temizlik bayrağı, kalıntılar (`araclar/hifz`) bulundu; hepsi düzeltildi.
+- Test: Actions 48879615980 (fcc26f2) ve 48880374696 (430501a) başarılı: derleme, birim testler (yeni `MimOrnekTest`: yer tutucu kaynak, etiketler, süzgeç, temizliğin yalnız Hıfz dosyalarını silmesi), lint, INTERNET kontrolü. Release APK SHA-256 `b20cae71283b39a0f37a52a8caeffa30f4d0b42f8e0cc054767e59145621feb9` (artifact 16572671880). Telefonda denenmedi.
+- Açık kalan: önizleme ekranları işlevsizdir (Aşama 6–7). Ana sayfada klavye açıkken yazma alanının üstünde alt çubuk payı kadar boşluk kalabilir; telefonda bakılacak.
+- Telefonda onay: bekliyor
