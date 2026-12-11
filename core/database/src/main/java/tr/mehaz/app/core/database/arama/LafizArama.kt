@@ -55,7 +55,7 @@ class LafizArama(private val vt: Veritabani) {
     /** Bir sonuç: kitabın [sira]. sayfası (0'dan), gerçek sayfa numarası [sayfaNo], bölüm başlığı ve pasaj. */
     data class Bulgu(val kitap: String, val sira: Int, val sayfaNo: Int, val bolum: String?, val pasaj: Pasaj)
 
-    /** [kitaplar] null ise bütün kitaplar. */
+    /** [kitaplar] null ise bütün kitaplar (arşivdekiler hariç). */
     fun ozet(s: LafizSorgusu, kitaplar: Collection<String>?): Ozet {
         if (kitaplar != null && kitaplar.isEmpty()) return Ozet(emptyList(), emptyList())
         val (kosul, degerler) = kosul(s)
@@ -69,6 +69,7 @@ class LafizArama(private val vt: Veritabani) {
             """SELECT b.id FROM book b LEFT JOIN search_index s ON s.book_id=b.id
                WHERE NOT coalesce(s.done=1 AND s.text_revision=b.text_revision AND s.norm_version=?, 0)
                  AND EXISTS(SELECT 1 FROM page p WHERE p.book_id=b.id AND p.searchable=1)
+                 AND b.archived_at IS NULL
                  ${if (kitaplar == null) "" else "AND b.id IN (${kitaplar.joinToString(",") { "?" }})"}
                ORDER BY b.added_at, b.rowid""",
             AramaNormu.SURUM, *(kitaplar?.toTypedArray() ?: emptyArray()),
@@ -127,9 +128,12 @@ class LafizArama(private val vt: Veritabani) {
             return parcalar.joinToString(" AND ") to degerler
         }
 
-        private fun kapsam(kitaplar: Collection<String>?): Pair<String, List<Any>> =
-            if (kitaplar == null) "" to emptyList()
-            else " AND p.book_id IN (${kitaplar.joinToString(",") { "?" }})" to kitaplar.toList()
+        /** Arşivdeki kitaplar (Görev 4.5) hiçbir kapsamda aranmaz. */
+        private fun kapsam(kitaplar: Collection<String>?): Pair<String, List<Any>> {
+            val arsivsiz = " AND p.book_id IN (SELECT id FROM book WHERE archived_at IS NULL)"
+            return if (kitaplar == null) arsivsiz to emptyList()
+            else "$arsivsiz AND p.book_id IN (${kitaplar.joinToString(",") { "?" }})" to kitaplar.toList()
+        }
     }
 }
 

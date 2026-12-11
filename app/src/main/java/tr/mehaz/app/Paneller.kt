@@ -136,6 +136,10 @@ fun ColumnScope.PanelIcerigi(
                         onClose()
                         tr.mehaz.app.kutuphane.KitapSilmeIsi.sor(baglam, k.id)
                     },
+                    onArsivle = {
+                        onClose()
+                        Kitaplar.arsivle(baglam, k.id, arsivde = k.arsivlenme == null)
+                    },
                 )
             }
         }
@@ -503,7 +507,7 @@ private fun DalListesi(
 
 /** Kitap ayrıntısı: kapak, bilgi, ilerleme; Oku ve Bilgileri düzenle (Görev 2.3). */
 @Composable
-private fun KitapAyrintisi(k: KitapKaydi, onOku: () -> Unit, onDuzenle: () -> Unit, onSil: () -> Unit) {
+private fun KitapAyrintisi(k: KitapKaydi, onOku: () -> Unit, onDuzenle: () -> Unit, onSil: () -> Unit, onArsivle: () -> Unit) {
     Row {
         KitapKapagi(k, Modifier.width(96.dp))
         Spacer(Modifier.width(MehazTokens.Space.L.dp))
@@ -536,6 +540,17 @@ private fun KitapAyrintisi(k: KitapKaydi, onOku: () -> Unit, onDuzenle: () -> Un
         Text(if (k.konum != null) "Kaldığın yerden devam et" else "Oku")
     }
     OutlinedButton(onClick = onDuzenle, modifier = Modifier.fillMaxWidth()) { Text("Bilgileri düzenle") }
+    // Arşiv (Görev 4.5): kitap raftan ve aramadan kalkar; kitap ve notlar silinmez.
+    OutlinedButton(onClick = onArsivle, modifier = Modifier.fillMaxWidth()) {
+        Text(if (k.arsivlenme == null) "Arşivle" else "Arşivden çıkar")
+    }
+    if (k.arsivlenme == null) {
+        Text(
+            "Arşivdeki kitap raflarda ve aramada görünmez; notları, vurguları ve yer imleri kalır. Kütüphane › Arşiv'den geri alınır.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
     TextButton(onClick = onSil, modifier = Modifier.fillMaxWidth()) { Text("Kitabı sil", color = MaterialTheme.colorScheme.error) }
 }
 

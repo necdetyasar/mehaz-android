@@ -11,6 +11,7 @@ import tr.mehaz.app.core.database.KutuphaneSemasi
 import tr.mehaz.app.core.database.MiniJson
 import tr.mehaz.app.core.database.Veritabani
 import tr.mehaz.app.core.database.kitap.IceAktarici
+import tr.mehaz.app.core.database.kitap.Kitaplik
 import tr.mehaz.app.core.database.kitap.UydurmaKutuphane
 import java.io.File
 import java.security.MessageDigest
@@ -113,6 +114,28 @@ class LafizAramaTest {
             assertEquals(listOf(LafizArama.KitapSayisi("zengin", 1)), a.ozet(sorgu("namaz"), listOf("zengin")).kitaplar)
             assertEquals(emptyList<LafizArama.KitapSayisi>(), a.ozet(sorgu("namaz"), listOf("arapca")).kitaplar)
             assertEquals(emptyList<LafizArama.KitapSayisi>(), a.ozet(sorgu("namaz"), emptyList()).kitaplar)
+        }
+    }
+
+    /** Görev 4.5: arşivdeki kitap hiçbir kapsamda aranmaz, eksik dizin sayılmaz; geri alınınca yine bulunur. */
+    @Test fun arsivdekiKitapAranmaz() {
+        hazir().use { vt ->
+            val a = LafizArama(vt)
+            val once = a.ozet(sorgu("namaz"), null).kitaplar.map { it.kitap }
+            assertTrue("zengin" in once)
+            val k = Kitaplik(vt)
+            assertTrue(k.arsivle("zengin", true))
+            assertFalse("zengin" in a.ozet(sorgu("namaz"), null).kitaplar.map { it.kitap })
+            assertEquals(emptyList<LafizArama.KitapSayisi>(), a.ozet(sorgu("namaz"), listOf("zengin")).kitaplar)
+            assertTrue(k.arsivle("zengin", false))
+            assertEquals(once, a.ozet(sorgu("namaz"), null).kitaplar.map { it.kitap })
+        }
+    }
+
+    @Test fun arsivdekiKitapEksikDizinSayilmaz() {
+        hazir(dizinle = false).use { vt ->
+            Kitaplik(vt).arsivle("arapca", true)
+            assertEquals(listOf("fikih", "zengin"), LafizArama(vt).ozet(sorgu("namaz"), null).eksikKitaplar)
         }
     }
 

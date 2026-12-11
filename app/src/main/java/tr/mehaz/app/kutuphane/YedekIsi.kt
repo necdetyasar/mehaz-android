@@ -171,6 +171,9 @@ object AyarYedegi {
                 "gorunum" to linkedMapOf<String, Any?>(
                     "tema" to (g?.get("tema") as? String)?.takeIf { it.length <= 20 },
                     "cam" to (g?.get("cam") as? Boolean ?: true),
+                    // Görev 4.5; eski yedeklerde yok, varsayılan alınır.
+                    "olcek" to tr.mehaz.app.YaziOlcegi.gecerli((g?.get("olcek") as? Number)?.toInt()),
+                    "hareket" to tr.mehaz.app.HareketAyari.anahtardan(g?.get("hareket") as? String).anahtar,
                 ),
                 "arama_gecmisi" to linkedMapOf<String, Any?>(
                     "acik" to (a?.get("acik") as? Boolean ?: true),
@@ -188,6 +191,8 @@ object AyarYedegi {
         context.getSharedPreferences("gorunum", Context.MODE_PRIVATE).edit()
             .apply { (g["tema"] as? String)?.let { putString("tema", it) } ?: remove("tema") }
             .putBoolean("cam", g["cam"] as Boolean)
+            .putInt(tr.mehaz.app.ArayuzAyari.OLCEK, (g["olcek"] as Number).toInt())
+            .putString(tr.mehaz.app.ArayuzAyari.HAREKET, g["hareket"] as String)
             .commit()
         context.getSharedPreferences("arama", Context.MODE_PRIVATE).edit()
             .putBoolean("gecmis_acik", a["acik"] as Boolean)
@@ -208,7 +213,12 @@ object AyarYedegi {
         }.getOrDefault(emptyList())
         return MiniJson.yaz(
             linkedMapOf(
-                "gorunum" to linkedMapOf("tema" to g.getString("tema", null), "cam" to g.getBoolean("cam", true)),
+                "gorunum" to linkedMapOf(
+                    "tema" to g.getString("tema", null),
+                    "cam" to g.getBoolean("cam", true),
+                    "olcek" to tr.mehaz.app.YaziOlcegi.gecerli(g.getInt(tr.mehaz.app.ArayuzAyari.OLCEK, tr.mehaz.app.YaziOlcegi.VARSAYILAN)),
+                    "hareket" to tr.mehaz.app.HareketAyari.anahtardan(g.getString(tr.mehaz.app.ArayuzAyari.HAREKET, null)).anahtar,
+                ),
                 "arama_gecmisi" to linkedMapOf("acik" to a.getBoolean("gecmis_acik", true), "liste" to liste),
             ),
         )

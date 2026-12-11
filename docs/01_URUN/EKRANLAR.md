@@ -38,7 +38,7 @@ Arama ve MİM tek sekmede, aynı kutuyla (K27). Kip + panelinden seçilir; uygul
 ## Kütüphane
 - Başlık (24sp), ara, filtre, sırala. Filtre (K39): tek seçimli ilim dalı listesi — Tüm dallar, bir ana dal veya › ile bir alt dal; "Dal ara…" kutusu; seçince panel kapanır. İlk sırada "Kaldığın yerden devam et" kartı (kapak, sayfa, yüzde çubuğu).
 - İlim dalına göre yatay raflar, her rafın başında ad ve "Tümünü gör". 360dp'de üç eşit kapak; büyük yazıda iki; tablette ızgara.
-- Kapağa dokunmak okuyucuyu açar (son konum veya ilk sayfa; çok ciltte cilt seçimi). Uzun basma: eser ayrıntısı, bilgi düzenleme, arşiv.
+- Kapağa dokunmak okuyucuyu açar (son konum veya ilk sayfa; çok ciltte cilt seçimi). Uzun basma: eser ayrıntısı, bilgi düzenleme, arşiv. **Arşiv** (Görev 4.5): "Arşivle" kitabı raflardan ve aramadan kaldırır; "“X” arşive kaldırıldı · Geri al" bildirimi. Rafların altında "Arşiv (N)" (yalnız arşiv boş değilse): küçük kapaklı liste, dokununca okunur, "Geri al" rafa döndürür. Kitap, sayfaları, arama dizini, konum ve kişisel kayıtlar silinmez.
 - Eser ayrıntısı: ad, müellif, baskı, cilt listesi, ilim dalı, hazırlık durumu. Teknik kimlikler yalnız açılır bölümde.
 - Boş kütüphanede tek düğme: "Kitap ekle" → Yönetim.
 - Yedek, OCR, model gibi teknik araçlar burada yoktur.

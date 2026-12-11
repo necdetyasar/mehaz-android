@@ -62,7 +62,7 @@ import tr.mehaz.app.core.designsystem.MehazTokens
 /** Menü satırları, URUN.md sırasıyla. */
 enum class MenuSayfa(val title: String, val subtitle: String, val icon: Int) {
     DEFTERIM("Defterim", "Notlar, vurgular, yer imleri, pasajlar", MehazIcons.notebook),
-    GORUNUM("Görünüm", "Tema ve cam", MehazIcons.palette),
+    GORUNUM("Görünüm", "Tema, yazı ölçeği, cam, hareket", MehazIcons.palette),
     YONETIM("Yönetim", "Kitap ekle, depolama ve yedek", MehazIcons.sliders),
     SISTEM("Sistem", "Sağlık ve kayıtlar", MehazIcons.pulse),
     HAKKINDA("Hakkında", "Sürüm ve lisanslar", MehazIcons.info),
@@ -121,7 +121,7 @@ fun MenuScreen(
     }
 }
 
-private val THEME_OPTIONS = listOf(
+internal val THEME_OPTIONS = listOf(
     AppTheme.SYSTEM to "Sistem",
     AppTheme.LIGHT to "Açık",
     AppTheme.DARK to "Koyu",
@@ -174,6 +174,66 @@ private fun Gorunum(
             }
             Spacer(Modifier.width(MehazTokens.Space.M.dp))
             Switch(checked = glassUserEnabled, onCheckedChange = null)
+        }
+    }
+
+    // Görev 4.5: uygulama arayüzünün yazı ölçeği; okuyucunun kendi yazı ayarı ayrıdır.
+    val context = LocalContext.current
+    SectionTitle("Yazı ölçeği")
+    CardColumn {
+        Column(Modifier.selectableGroup()) {
+            YaziOlcegi.SECENEKLER.forEach { (yuzde, ad) ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)
+                        .selectable(selected = ArayuzAyari.olcek == yuzde, role = Role.RadioButton, onClick = { ArayuzAyari.olcekYap(context, yuzde) })
+                        .padding(horizontal = MehazTokens.Space.L.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    RadioButton(selected = ArayuzAyari.olcek == yuzde, onClick = null)
+                    Spacer(Modifier.width(MehazTokens.Space.M.dp))
+                    Text(ad, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                    Text("%$yuzde", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+        Text(
+            "Menüler, düğmeler ve listeler büyür. Kitap yazısı okuyucunun kendi ayarından değişir.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp),
+        )
+    }
+
+    SectionTitle("Hareket azaltma")
+    CardColumn {
+        Column(Modifier.selectableGroup()) {
+            HareketAyari.entries.forEach { h ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)
+                        .selectable(selected = ArayuzAyari.hareket == h, role = Role.RadioButton, onClick = { ArayuzAyari.hareketYap(context, h) })
+                        .padding(horizontal = MehazTokens.Space.L.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    RadioButton(selected = ArayuzAyari.hareket == h, onClick = null)
+                    Spacer(Modifier.width(MehazTokens.Space.M.dp))
+                    Column {
+                        Text(h.label, style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            when (h) {
+                                HareketAyari.SISTEM -> "Telefonun \"animasyonları kaldır\" ayarına uyar"
+                                HareketAyari.ACIK -> "Geçişler anında olur; kayma ve solma yok"
+                                HareketAyari.KAPALI -> "Geçişler her zaman yumuşak"
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
         }
     }
 }

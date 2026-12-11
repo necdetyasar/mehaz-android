@@ -51,6 +51,26 @@ class KitaplikTest {
         }
     }
 
+    /** Görev 4.5: arşivlemek yalnız archived_at'i değiştirir; sayfalar, konum ve kişisel kayıtlar kalır. */
+    @Test fun arsivleVeGeriAl() {
+        val (vt, k) = hazir(saat = { 7777L })
+        vt.use {
+            assertTrue(k.konumKaydet("bir", 3))
+            vt.calistir("INSERT INTO bookmark(id,book_id,page_no,created_at) VALUES('b','bir',3,1)")
+            assertTrue(k.arsivle("bir", true))
+            val a = k.kitap("bir")!!
+            assertEquals(7777L, a.arsivlenme)
+            assertEquals(120, a.sayfaSayisi)
+            assertEquals(3, a.konum)
+            assertEquals(1, vt.tek("SELECT count(*) FROM bookmark") { it.int(0) })
+            assertEquals(listOf(7777L, null, null), k.liste().map { it.arsivlenme })
+            assertTrue(k.arsivle("bir", false))
+            assertEquals(null, k.kitap("bir")!!.arsivlenme)
+            assertEquals(3, k.kitap("bir")!!.konum)
+            assertFalse(k.arsivle("yok", true))
+        }
+    }
+
     @Test fun sayfaSirayaGoreVeBloklarDegismeden() {
         val (vt, k) = hazir()
         vt.use {

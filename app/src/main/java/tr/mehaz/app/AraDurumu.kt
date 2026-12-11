@@ -125,6 +125,13 @@ class AraState {
             sonuc = AramaSonucu.Uyari("Kütüphanede kitap yok. Menü › Yönetim › Kitap Ekle'den Kütüphane.html dosyanızı ekleyin.")
             return
         }
+        // Arşivdeki kitapta aranmaz (Görev 4.5): okuyucudaki "Kitapta ara" arşivdeki kitaptan geldiyse sebebi yazılır.
+        val arsivde = (Kitaplar.liste as? KitapListesi.Hazir)?.arsiv.orEmpty().filter { it.id in kitaplar }
+        if (arsivde.isNotEmpty() && kitaplar.all { id -> arsivde.any { it.id == id } }) {
+            AramaServisi.birak()
+            sonuc = AramaSonucu.Uyari("“${arsivde.first().baslik}” arşivde; arşivdeki kitapta aranmaz. Kütüphane › Arşiv'den geri alınca aranabilir.")
+            return
+        }
         // Kütüphanede artık olmayan kitap kapsamda kalmasın (panelde görünmez, kaldırılamaz).
         kitaplar = kitaplar.filter { id -> hepsi.any { it.id == id } }.toSet()
         val dalKapsami = SonucDuzeni.kapsam(hepsi, kitaplar, dallar)

@@ -28,6 +28,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -38,6 +39,7 @@ import tr.mehaz.app.core.designsystem.MehazCover
 import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
 import tr.mehaz.app.kutuphane.KitapListesi
+import tr.mehaz.app.kutuphane.Kitaplar
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -46,6 +48,8 @@ import java.util.Locale
 class KutuphaneState {
     /** "Tümünü gör" ile açılan raf (ana dal kimliği veya [KutuphaneListesi.DALSIZ_ID]); null ise raflar. */
     var dal by mutableStateOf<String?>(null)
+    /** Kütüphane › Arşiv sayfası açık mı (Görev 4.5). */
+    var arsivAcik by mutableStateOf(false)
     var araAcik by mutableStateOf(false)
     var sorgu by mutableStateOf("")
     var sira by mutableStateOf(KutuphaneSirasi.EKLENME)
@@ -99,9 +103,16 @@ fun KutuphaneScreen(
             }
             is KitapListesi.Hazir -> liste.kitaplar
         }
+        val arsiv = (liste as KitapListesi.Hazir).arsiv
+        if (state.arsivAcik) {
+            ArsivSayfasi(arsiv, onBack = { state.arsivAcik = false }, onOku = onOku)
+            return@ScreenColumn
+        }
         if (hepsi.isEmpty()) {
             ScreenTitle("Kütüphane")
+            ArsivBildirimi()
             BosKutuphane(onKitapEkle)
+            if (arsiv.isNotEmpty()) TextButton(onClick = { state.arsivAcik = true }) { Text("Arşiv (${sayiYaz(arsiv.size)})") }
             return@ScreenColumn
         }
 
@@ -137,6 +148,7 @@ fun KutuphaneScreen(
             MehazIconButton(MehazIcons.filter, "Filtre", onOpenFilter)
             MehazIconButton(MehazIcons.sort, "Sırala", onOpenSort)
         }
+        ArsivBildirimi()
         if (state.araAcik) {
             MehazSearchField(
                 value = state.sorgu,
@@ -188,11 +200,73 @@ fun KutuphaneScreen(
         raflar.forEach { raf ->
             RafGorunumu(raf, onSeeAll = { state.dal = raf.id }, onOku = onOku, onOpenKitap = onOpenKitap)
         }
-        Text(
-            "${sayiYaz(hepsi.size)} kitap · ${sayiYaz(hepsi.sumOf { it.sayfaSayisi })} sayfa",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "${sayiYaz(hepsi.size)} kitap · ${sayiYaz(hepsi.sumOf { it.sayfaSayisi })} sayfa",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+            )
+            if (arsiv.isNotEmpty()) TextButton(onClick = { state.arsivAcik = true }) { Text("Arşiv (${sayiYaz(arsiv.size)})") }
+        }
+    }
+}
+
+/** "«X» arşive kaldırıldı · Geri al" (Görev 4.5); kapatılınca veya geri alınınca kaybolur. */
+@Composable
+private fun ArsivBildirimi() {
+    val (id, baslik) = Kitaplar.arsivBildirimi ?: return
+    val baglam = LocalContext.current
+    CardColumn {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(start = MehazTokens.Space.L.dp, end = MehazTokens.Space.XS.dp),
+        ) {
+            Text("“$baslik” arşive kaldırıldı.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            TextButton(onClick = { Kitaplar.arsivle(baglam, id, arsivde = false) }) { Text("Geri al") }
+            TextButton(onClick = { Kitaplar.arsivBildirimi = null }) { Text("Tamam") }
+        }
+    }
+}
+
+/** Kütüphane › Arşiv (Görev 4.5): arşivdeki kitaplar; dokununca okunur, "Geri al" rafa döndürür. */
+@Composable
+private fun ArsivSayfasi(arsiv: List<KitapKaydi>, onBack: () -> Unit, onOku: (String) -> Unit) {
+    val baglam = LocalContext.current
+    SubpageHeader("Arşiv", onBack = onBack)
+    Text(
+        "Arşivdeki kitaplar raflarda ve aramada görünmez. Notları, vurguları, yer imleri ve okuma konumu silinmez; geri alınınca hepsiyle döner.",
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    if (arsiv.isEmpty()) {
+        Text("Arşiv boş.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        return
+    }
+    CardColumn {
+        arsiv.forEach { k ->
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(role = Role.Button, onClickLabel = "Oku", onClick = { onOku(k.id) })
+                    .padding(start = MehazTokens.Space.L.dp, end = MehazTokens.Space.XS.dp, top = MehazTokens.Space.S.dp, bottom = MehazTokens.Space.S.dp),
+            ) {
+                KitapKapagi(k, showText = false, modifier = Modifier.width(40.dp))
+                Spacer(Modifier.width(MehazTokens.Space.M.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(k.baslik, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        listOfNotNull(k.muellif, k.cilt).joinToString(" · ").ifEmpty { KutuphaneListesi.dalAdi(k) },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                TextButton(onClick = { Kitaplar.arsivle(baglam, k.id, arsivde = false) }) { Text("Geri al") }
+            }
+        }
     }
 }
 

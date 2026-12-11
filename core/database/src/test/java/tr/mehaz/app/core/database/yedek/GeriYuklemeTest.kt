@@ -33,7 +33,7 @@ class GeriYuklemeTest {
     }
 
     private fun kisisel(v: Veritabani) {
-        v.calistir("UPDATE book SET category='cat-04', volume='1. cilt' WHERE id='k1'")
+        v.calistir("UPDATE book SET category='cat-04', volume='1. cilt', archived_at=77 WHERE id='k1'")
         v.calistir("INSERT INTO position(book_id,page_no,updated_at) VALUES('k1',12,5),('k2',3,5)")
         v.calistir("INSERT INTO bookmark(id,book_id,page_no,created_at) VALUES('b1','k1',4,5)")
         v.calistir("INSERT INTO highlight(id,book_id,page_no,block,start,\"end\",color,quote,note,text_revision,created_at) VALUES('h1','k1',2,0,0,5,2,'Kitap','not 1',1,5),('h2','k2',1,0,0,4,1,'k2 s','',1,6)")
@@ -112,7 +112,7 @@ class GeriYuklemeTest {
             val g = GeriYukleme(c)
             g.hazirla(acik.vt)
             val p = g.plan(acik.vt, YedekKapsami.KISISEL)
-            assertEquals(GeriYukleme.Degisim(0, 1, 0), p.kitap) // ilim dalı ve cilt
+            assertEquals(GeriYukleme.Degisim(0, 1, 0), p.kitap) // ilim dalı, cilt ve arşiv
             assertEquals(GeriYukleme.Degisim(1, 0, 0), p.konum) // k2 kütüphanede yok, atlanır
             assertEquals(GeriYukleme.Degisim(0, 0, 0), p.yerImi) // aynı sayfada zaten var
             assertEquals(GeriYukleme.Degisim(2, 0, 0), p.vurgu)
@@ -124,6 +124,7 @@ class GeriYuklemeTest {
             g.uygula(acik.vt, YedekKapsami.KISISEL, File(klasor.root, "onceki/c.db"))
             assertEquals("cat-04", c.tek("SELECT category FROM book WHERE id='k1'") { it.metin(0) })
             assertEquals("1. cilt", c.tek("SELECT volume FROM book WHERE id='k1'") { it.metin(0) })
+            assertEquals(77L, c.tek("SELECT archived_at FROM book WHERE id='k1'") { it.long(0) }) // arşiv durumu da gelir (Görev 4.5)
             assertEquals(listOf("h1", "h2", "h9"), c.sorgu("SELECT id FROM highlight ORDER BY id") { it.metin(0) })
             assertEquals("yerel not", c.tek("SELECT note FROM highlight WHERE id='h9'") { it.metin(0) }) // cihazdaki kaldı
             assertEquals(listOf("b7"), c.sorgu("SELECT id FROM bookmark") { it.metin(0) })

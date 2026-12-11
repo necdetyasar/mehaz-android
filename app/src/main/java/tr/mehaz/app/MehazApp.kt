@@ -55,6 +55,8 @@ fun MehazApp(
     glassUserEnabled: Boolean,
     onGlassUserEnabledChange: (Boolean) -> Unit,
     versionText: String,
+    ilkAcilis: Boolean = false,
+    onIlkAcilisBitti: () -> Unit = {},
 ) {
     var current by rememberSaveable { mutableStateOf(MainDestination.START.route) }
     val destination = MainDestination.fromRoute(current)
@@ -101,6 +103,7 @@ fun MehazApp(
         destination == MainDestination.MENU && menu.sayfa != null -> { { menu.sayfa = null } }
         destination == MainDestination.HIFZ && hifz.metinSayfasi -> { { hifz.metinSayfasi = false } }
         destination == MainDestination.KUTUPHANE && kutuphane.duzenle != null && Kitaplar.kitap(kutuphane.duzenle!!) != null -> { { kutuphane.duzenle = null } }
+        destination == MainDestination.KUTUPHANE && kutuphane.arsivAcik -> { { kutuphane.arsivAcik = false } }
         destination == MainDestination.KUTUPHANE && kutuphane.dal != null -> { { kutuphane.dal = null } }
         destination == MainDestination.ARASTIR && ara.gonderildi -> { { ara.kapat() } }
         else -> null
@@ -118,7 +121,8 @@ fun MehazApp(
 
     CompositionLocalProvider(
         LocalMehazGlass provides glass,
-        LocalMehazReducedMotion provides rememberReducedMotion(),
+        // Menü › Görünüm › Hareket azaltma (Görev 4.5): Sistem ise telefonun ayarı izlenir.
+        LocalMehazReducedMotion provides ArayuzAyari.hareket.azalt(rememberReducedMotion()),
     ) {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Box(Modifier.fillMaxSize()) {
@@ -229,6 +233,21 @@ fun MehazApp(
                     title = panel.title,
                 ) {
                     PanelIcerigi(panel, ara, kutuphane, onClose = { panelOpen = false }, onOku = okuyucuyuAc)
+                }
+
+                // İlk açılış (Görev 4.5): her şeyin üstünde; geri tuşu "Atla" gibidir.
+                if (ilkAcilis) {
+                    BackHandler { onIlkAcilisBitti() }
+                    IlkAcilisEkrani(
+                        theme = theme,
+                        onThemeChange = onThemeChange,
+                        onAtla = onIlkAcilisBitti,
+                        onKitapEkle = {
+                            onIlkAcilisBitti()
+                            menu.sayfa = MenuSayfa.YONETIM
+                            current = MainDestination.MENU.route
+                        },
+                    )
                 }
             }
         }
