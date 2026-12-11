@@ -40,7 +40,7 @@ object KutuphaneListesi {
         return listOfNotNull(ana.title, altDal(k)?.title).joinToString(" · ")
     }
 
-    fun arapcaMi(s: String): Boolean = s.any { it in '؀'..'ۿ' || it in 'ݐ'..'ݿ' || it in 'ﭐ'..'﷿' || it in 'ﹰ'..'﻿' }
+    fun arapcaMi(s: String): Boolean = s.any { it in '\u0600'..'\u06FF' || it in '\u0750'..'\u077F' || it in '\uFB50'..'\uFDFF' || it in '\uFE70'..'\uFEFC' }
 
     /** Türkçe büyük/küçük harf duyarsız; eser adında (Arapça ad dahil) veya müellifte geçenler. */
     fun ara(kitaplar: List<KitapKaydi>, sorgu: String): List<KitapKaydi> {
