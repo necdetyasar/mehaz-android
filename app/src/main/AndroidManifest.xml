@@ -7,6 +7,11 @@
     <uses-permission
         android:name="android.permission.INTERNET"
         tools:node="remove" />
+    <!-- Media3 bunu ekler (ağ türüne göre akış ayarı); Me'haz yalnız telefondaki dosyayı çalar, gerekmez.
+         İzin yoksa Media3 ağ türünü "bilinmiyor" sayar. -->
+    <uses-permission
+        android:name="android.permission.ACCESS_NETWORK_STATE"
+        tools:node="remove" />
 
     <!-- Tilavet (Görev 5.2): ekran kapanınca da sürmesi için medya oynatma servisi. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
