@@ -3,8 +3,8 @@
 - Tarih: 10 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
 - Kod: Görev 4.2 — Yedek al (Kişisel / Tam, tek .zip, denetimli) ve yedekten geri yükle (doğrulama → deneme gösterimi → önceki verinin kopyası → tek işlemde uygulama). Önceki: Görev 4.1 — Defterim tamam: Araştır'dan pasaj kaydetme, kayda dokununca tam yere (vurguya kayar, geri Defterim'e), "konum belirsiz" uyarısı, dışa aktarma (Metin/Markdown). Önceki: Görev 3.2 — Araştır'da gerçek Lafız araması (Tam ifade / Tüm kelimeler, kapsam, ilim dalı, eser başına 3 pasaj, Devamı, geçmiş); sonuçtan okuyucu boyalı açılır; okuyucuda "Kitapta ara". Önceki: arama dizini (3.1), okuyucu `library.db`'den, raflar ve Defterim gerçek veriyle. Araştır'da artık örnek veri yok.
-- Sıradaki: Görev 4.3 telefonda onay bekliyor (0.16.0); ardından **4.4** (süzgeçler).
-- Son onaylanan görev: 4.2c (11.12.2026, telefonda 0.15.0: sade Yönetim, kitap silme)
+- Sıradaki: **Görev 4.4 — Süzgeçler: Araştır ve Defterim** (yeni sohbette).
+- Son onaylanan görev: 4.3 (11.12.2026, telefonda 0.16.0)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
 ## Kullanıcıdan beklenenler (ilgili görev gelince)
@@ -305,4 +305,4 @@
 - Test (yerelde): core:database 145/145 (SistemTest 5: kayıt kuralları ve budama, çökme izinde mesaj yok, tanılama, temizlikte kişisel veri/bağlantı/meşgul, dbstat dağılımı); saf app testleri 19/19.
 - CI: 48816917473 (commit 6fcca75) başarılı; deneme gösterimi açıkken temizlik düzeltmesiyle 48818264298 başarılı. app-release.apk SHA-256: `64a8f6f70c565d7b8d2bc81fd8d0d1fadc4d936609753d49b97c0b3fde2e9122`.
 - Açık kalan: Performans bölümü; IZIN_GERI_ALINDI, MODEL_*, ALARM_* kodları ilgili sürümlerde. Depolama dağılımı her açılışta veritabanını tarar (büyük kütüphanede 1–2 sn arka planda).
-- Telefonda onay: bekliyor.
+- Telefonda onay: **onaylandı** 11.12.2026 (0.16.0, "tamamını onaylıyorum").
