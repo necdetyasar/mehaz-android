@@ -29,6 +29,7 @@ Kitap uygulamanın özel alanına kopyalanır; dış dosyaya bağlı kalınmaz. 
 - Kapsam: yalnız katalog ve kişisel veri / tam kütüphane. Sürümlü ZIP: manifest (şema, uygulama sürümü, dosya özetleri, güvenli göreli yollar), veritabanı anlık görüntüleri, kitaplar, kişisel veri, ayarlar, Hıfz verisi. Model ağırlıkları varsayılan olarak dahil değil (yalnız kayıtları).
 - Hedef kullanıcının seçtiği klasör. Önce geçici dosyaya yaz, doğrula, sonra tamamla; yarım yedek "başarılı" görünmez. Boş alan önceden kontrol edilir.
 - Geri yükleme: manifest ve özetleri doğrula → deneme gösterimi (kapsam, çakışma, gereken alan) → mevcut veriyi önce yedekle → işlem içinde değiştir. Sessiz üzerine yazma yok.
+- Uygulama (Görev 4.2, K35): kapsamlar "Kişisel veri ve katalog" ve "Tam kütüphane"; biçim sürümü 1, `manifest.json` içinde dosya adları, boyut ve SHA-256, şema sürümü ve sayılar. Eski şemalı yedek geri yüklemeden önce geçici kopyada yükseltilir; daha yeni şemalı yedek reddedilir. Tam = değiştir, Kişisel = birleştir (yedek kazanır, silme yok).
 - Şifreli yedek yalnız gerçekten uygulanıp test edildiğinde sunulur.
 - Testler: tam geri yükleme, yanlış özet, eski sürüm, yarıda kesilen yedek, izin yok, az depolama.
 
