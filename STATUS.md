@@ -115,3 +115,4 @@
 - Bu ortamda masaüstü Chromium'da gerçek dokunma olaylarıyla (CDP touch) dikey kaydırma ve aA'ya dokunma çalıştı → sorun JS'de değil, WebView'in Compose içine (AndroidView) gömülmesinde olduğu düşünüldü (kesin değil; cihazda doğrulanamadı).
 - Düzeltme 0.6.1 (12): okuyucu kendi ekranına alındı (`OkuyucuActivity`, WebView doğrudan pencerede; Compose yok). Geri tuşu Activity'nin geri yöneticisinde. Ekran dönünce yeniden yüklenmez (configChanges). Okuyucudaki yakalanmamış JS hataları uygulama günlüğüne yazılır ve okuyucuda "Hata: …" bildirimi olarak görünür (telefonda tanı için; referansta yok).
 
+- Test: Actions 48704992222 (commit e486893) başarılı: derleme, birim testler, lint, INTERNET ve imza kontrolleri. app-release.apk SHA-256 `2d99f40e68e770e6a7c9df62576124e9bad3e1c4c2d8f745f6e07cb36db071e8`. Telefonda henüz denenmedi.
