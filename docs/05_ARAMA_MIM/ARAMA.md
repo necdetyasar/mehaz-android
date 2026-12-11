@@ -44,7 +44,7 @@ alt dallar ve devamı sayfalı (imleç); tüm sonuç belleğe alınmaz
 - Aynı model Nida hafızasında da kullanılır (`docs/06_HIFZ_NIDA/HAFIZA.md`); ikinci bir anlam modeli yüklenmez.
 
 ## 7. Hibrit ve Nakil
-**Hibrit** (varsayılan, model hazırsa):
+**Hibrit** (model hazırsa seçilebilir; açılış kipi her zaman Lafız, K27):
 ```
 lafız = FTS sıralı(sorgu, normalize, ifadeler)
 anlam = vektör sıralı(embed(sorgu))   # model hazırsa

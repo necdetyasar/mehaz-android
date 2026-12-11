@@ -1,20 +1,24 @@
 # Ekranlar
 Ölçüler başlangıç değeridir; kullanıcı telefonda onaylar. Referans genişlik 360dp; 320dp ve büyük yazı tipiyle denenir; 600/840dp uyarlanır. Kenar 16dp, öğe arası 12dp, dokunma hedefi en az 48dp. Hangi öğenin hangi sürümde görüneceği: `URUN.md` (Görünürlük).
 
-## Ara
+## Araştır
+Arama ve MİM tek sekmede, aynı kutuyla (K27). Kip + panelinden seçilir; uygulama her açılışta **Lafız** ile başlar (MİM bilerek seçilir).
+
+### Kutu ve arama
 - Sade zemin. Ekranın üst-orta bölümünde logo (52–64dp) ve altında büyük "Me'haz" (34sp). Altında yazı yok. Klavye açılınca yukarı kayar.
 - **Arama kutusu** (sohbet kutusu biçimi, K25; tablette en çok 560dp, köşe 28dp): üstte metin (en çok 4 satır), altında solda **+**, yanında seçim hapı (ör. "Lafız · Tam ifade", filtre varsa dal özeti), sağda yuvarlak **↑ Ara** (boşken soluk). Klavyedeki Ara tuşu da arar. Türkçe ve Arapça klavye, sağdan sola giriş.
-- **+** ve hap aynı cam paneli açar: **Arama türü** (Lafız · Hibrit · Nakil; v1'de yalnız Lafız; varsayılan: model hazırsa Hibrit), **Eşleşme** (*Tam ifade* · *Tüm kelimeler*, Lafız için), **İlim dalı** (açılır liste: ana dal kutusu tamamı/kısmen/hiç, okla alt dallar). Nakil seçeneğinin altında: "Yalnız doğrulanmış özgün pasajlar."
+- **+** ve hap aynı cam paneli açar: **Arama türü** (Lafız · Hibrit · Nakil; v1'de yalnız Lafız), **MİM** (Tahkik · Mütalaa · Sohbet; v2.0), **Eşleşme** (*Tam ifade* · *Tüm kelimeler*, Lafız için), **İlim dalı** (açılır liste: ana dal kutusu tamamı/kısmen/hiç, okla alt dallar). Nakil seçeneğinin altında: "Yalnız doğrulanmış özgün pasajlar."
 - Mikrofon yalnız sesli arama gerçekten çalışınca eklenir.
-- Sağ altta MİM kısayolu (v2.0): sorguyu isteğe bağlı taşıyarak alt panelde MİM açar; aynı sohbet altyapısı.
+- Seçim hapı kipi her zaman gösterir (ör. "Lafız · Tam ifade", "MİM · Tahkik"); hangi kipte olunduğu hiçbir zaman belirsiz kalmaz.
 - Geçmiş ve öneriler yereldir, kapatılabilir, silinebilir.
 - **Sonuçlar:** alt çubuk gizlenir (geri veya ✕ ile başlangıca dönülünce gelir). Logo küçülür, arama üstte sabit, altında + ve seçim özeti. Sonuçlar **ana dal → alt dal** düzenindedir (K25): ana dal adı kartın dışında başlık; her alt dal ayrı kart (kartın başında alt dal adı ve sonuç sayısı), içinde en fazla 3 pasaj (2–4 satır, eşleşen kısım boyalı; eser adı, cilt, sayfa), altta "Devamı (N)". Sıra taksonominin sırasıdır (Kur'an-ı Kerim önce); sonucu olmayan dal görünmez. Kitap birincil alt dalında bir kez görünür; alt dalı olmayan kitap ana dalın "Genel" kartındadır. Eşleşme türü görünür (lafız / anlam). Dizin eksikse "kısmî sonuç" uyarısı. Boş sonuçta neden ve yapılacak iş.
 - Pasaja dokununca okuyucu tam yerde, boyalı açılır; geri dönünce sonuçlar ve kaydırma yerinde.
 
-## Araştır (MİM)
-- Başlık: MİM simgesi, yeni sohbet, geçmiş.
-- Mod seçimi: **Tahkik · Mütalaa · Sohbet**; altında kapsam özeti (tüm kütüphane / seçili kitaplar).
-- Boş durumda üç modun birer cümlelik açıklaması.
+### MİM kipi (v2.0)
+- Kitap sonuç listesinden açıkça farklı görünür: sohbet akışı, kaynak kartları, "taslak" etiketi.
+- Üstte MİM simgesi, yeni sohbet, geçmiş — yalnız MİM kipindeyken görünür.
+- Mod: **Tahkik · Mütalaa · Sohbet** (+ panelinden); hapın yanında kapsam özeti (tüm kütüphane / seçili kitaplar).
+- Boş durumda seçili modun bir cümlelik açıklaması.
 - Mesajlar sade; uzun metin seçilebilir. Cevabın altında numaralı kaynak kartları (eser, müellif, baskı, cilt, sayfa, özgün alıntı, kalite etiketi) — dokununca okuyucu açılır.
 - Üretim sırasında metin "taslak" olarak görünür, doğrulama bitince kesinleşir. Durdur, kopyala, Defterim'e kaydet, yeniden dene.
 - Sohbet modunda cevap "Kütüphane kaynağı değil" etiketlidir; varsa kütüphane pasajları ayrı bölümde.

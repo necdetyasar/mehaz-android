@@ -14,7 +14,7 @@ Aynı altyapıyı (model yükleyici, arama, kanıt kapısı) paylaşırlar; gör
 
 | | MİM | Nida |
 |---|---|---|
-| Yer | Araştır sekmesi, Ara'dan kısayol | Hıfz sekmesi, uygulama kısayolu, bildirim |
+| Yer | Araştır sekmesi (+ panelinde MİM modu) | Hıfz sekmesi, uygulama kısayolu, bildirim |
 | İş | İlmî araştırma, kitapla sohbet | Ezber planı, tekrar, hatırlatma, motivasyon, sohbet |
 | Ton | Ölçülü, kaynak odaklı | Sıcak, kısa, cesaretlendirici, suçlamayan |
 | Kişisel hafıza | Yok (yalnız araştırma geçmişi) | Var (OpenAmika yaklaşımı, kullanıcı denetiminde) |
@@ -22,8 +22,9 @@ Aynı altyapıyı (model yükleyici, arama, kanıt kapısı) paylaşırlar; gör
 | Dinî soru | Kendisi cevaplar (kaynaklı) | Soruyu MİM Tahkik'e gönderir, kaynak kartıyla sesli okur |
 
 ## Gezinme
-Alt çubuk, sırasıyla: **Ara · Araştır · Hıfz · Kütüphane · Menü**. Ana Sayfa yoktur; uygulama Ara ile açılır.
-- v1.0'da Hıfz sekmesi yoktur (dört sekme). Görev 5.6'da görünür.
+Alt çubuk, sırasıyla: **Araştır · Hıfz · Kütüphane · Menü**. Ana Sayfa yoktur; uygulama Araştır ile açılır.
+- Arama ve MİM tek sekmededir (K27): aynı kutu, kip + panelinden seçilir.
+- v1.0'da Hıfz sekmesi yoktur (üç sekme). Görev 5.6'da görünür.
 - Telefon: yüzen hap biçimli alt çubuk, eşit hücreler, seçili sekmede kayan kapsül, simge + etiket. Tablette yan ray, aynı sıra.
 - Okuyucu tam ekrandır, alt çubuk gizlenir. Her sekmenin geri yığını ayrı korunur.
 - Derin bağlantılar kimlik bazlıdır; silinmiş veya bozuk hedefte açıklayıcı hata gösterilir, yanlış sayfaya gidilmez.
@@ -35,10 +36,10 @@ Arayüzde bu adlar kullanılır. Kısa, anlaşılır; uygun yerde dinî/ilmî te
 
 | Yer | Ad | Anlamı |
 |---|---|---|
-| Ara modu | **Lafız** | Kelimesi kelimesine arama. Altında: *Tam ifade* · *Tüm kelimeler* |
-| Ara modu | **Hibrit** | Lafız + anlam araması (varsayılan, model hazırsa) |
-| Ara modu | **Nakil** | Yalnız kanıt kapısından geçmiş özgün pasajlar; yorum yok |
-| Ara | **Filtre** | İlim dalı (ana ve alt dal), müellif, eser, dil… Arama kutusundaki + ile açılır |
+| Arama türü | **Lafız** | Kelimesi kelimesine arama. Altında: *Tam ifade* · *Tüm kelimeler* |
+| Arama türü | **Hibrit** | Lafız + anlam araması |
+| Arama türü | **Nakil** | Yalnız kanıt kapısından geçmiş özgün pasajlar; yorum yok |
+| Araştır | **Filtre** | İlim dalı (ana ve alt dal), müellif, eser, dil… Arama kutusundaki + ile açılır |
 | Defterim | **Notlar · Vurgular · Yer İmleri · Pasajlar** | Araştırmalar v2.0'da eklenir |
 | MİM modu | **Tahkik** | Tüm kütüphanede araştırma; kaynak ve sayfasıyla cevap |
 | MİM modu | **Mütalaa** | Tek kitap veya seçili kitaplarla sohbet |
@@ -51,21 +52,21 @@ Arayüzde bu adlar kullanılır. Kısa, anlaşılır; uygun yerde dinî/ilmî te
 | Menü | **Defterim · Görünüm · Yönetim · Sistem · Hakkında** | |
 | Yönetim | **Model Merkezi · Kitap Ekle · İşlem Merkezi · Kaynak Kalitesi · Depolama ve Yedek** | |
 
-Ara ekranında büyük logonun altında yalnız "Me'haz" yazar; slogan veya açıklama yoktur.
+Araştır ekranında büyük logonun altında yalnız "Me'haz" yazar; slogan veya açıklama yoktur.
 
 ## Görünürlük
 Çalışmayan düğme, sahte veri, sahte istatistik gösterilmez. Tasarım aşamasındaki örnekler yalnız "Örnek" etiketiyle durur.
-- **v1.0** — Ara: Lafız (Tam ifade / Tüm kelimeler), kitap kapsamı, Filtre. Araştır: yalnız "Sonraki sürümde" bilgisi. Menü: Defterim, Görünüm, Yönetim (Kitap Ekle — yalnız Kütüphane.html, Depolama ve Yedek), Sistem, Hakkında.
+- **v1.0** — Araştır: Lafız (Tam ifade / Tüm kelimeler), kitap kapsamı, Filtre; + panelinde yalnız Lafız (MİM modları görünmez). Menü: Defterim, Görünüm, Yönetim (Kitap Ekle — yalnız Kütüphane.html, Depolama ve Yedek), Sistem, Hakkında.
 - **v1.5** — Hıfz sekmesi (Bugün, Ezber, Gelişim). Hafızam ve Nida görünmez.
-- **v2.0** — Hibrit, Nakil, Araştır (Tahkik · Mütalaa · Sohbet), Model Merkezi, Ara'da MİM kısayolu.
+- **v2.0** — + panelinde Hibrit, Nakil ve MİM modları (Tahkik · Mütalaa · Sohbet), Model Merkezi.
 - **v2.5** — Nida, Hafızam, sesli düğmeler.
 - **v3.0** — Kitap Ekle'de TXT/PDF, İşlem Merkezi, Kaynak Kalitesi.
 
 ## Akışlar
 - **İlk açılış:** kısa ve atlanabilir: tema seçimi, Kütüphane.html içe aktarma. Hesap yok, izin istenmez (bildirim izni ancak Hıfz hatırlatması açılırken istenir).
-- **Ara → kaynak:** sorgu → mod → eser başına üç pasaj → pasaja dokun → okuyucu doğru sayfada, eşleşme boyalı → geri dönünce sonuçlar ve kaydırma yerinde.
+- **Araştır → kaynak:** sorgu → arama türü → eser başına üç pasaj → pasaja dokun → okuyucu doğru sayfada, eşleşme boyalı → geri dönünce sonuçlar ve kaydırma yerinde.
 - **Kitap ekle → oku:** Menü › Yönetim › Kitap Ekle → dosya → önizleme ve bilgi düzeltme → içe aktarma → rafta kapak → dokun → son konum veya ilk sayfa.
-- **MİM:** Araştır veya Ara kısayolu → mod → kapsam → soru → gerçek ilerleme, durdurulabilir → kaynak kartlı cevap → sayfaya git veya Defterim'e kaydet. Model yoksa kaynak pasajları ve Model Merkezi kısayolu.
+- **MİM:** Araştır → + panelinde MİM modu → kapsam → soru → gerçek ilerleme, durdurulabilir → kaynak kartlı cevap → sayfaya git veya Defterim'e kaydet. Model yoksa kaynak pasajları ve Model Merkezi kısayolu.
 - **Hıfz günü:** bildirim veya Bugün → "2 dakikayla başla" → Ezber ekranı → değerlendirme → plan güncellenir → Nida kısa bir söz söyler (açıksa).
 - **Okuma ve Defterim:** metne uzun bas → vurgu, not, kopyala (kaynaklı), MİM'e sor (v2.0) → Defterim'de nota dokun → tam yere dön.
 - **Silme, yedek, sistem:** her yıkıcı işlemde önce etkisi gösterilir, ayrı onay alınır. Yedekten geri yüklemede önce deneme gösterimi.

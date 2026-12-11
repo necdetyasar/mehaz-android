@@ -7,7 +7,7 @@ Telefonunda çalışan, internete hiç bağlanmayan bir İslami ilimler kütüph
 - **MİM:** Kitaplarında araştırma yapan, cevabını sayfa ve kaynağıyla veren asistan.
 - **Hıfz ve Nida:** Hafızlık düzenin, tekrarların ve sana sesle eşlik eden Nida.
 
-Alt çubukta beş sekme vardır: **Ara · Araştır · Hıfz · Kütüphane · Menü.**
+Alt çubukta dört sekme vardır: **Araştır · Hıfz · Kütüphane · Menü.** (Hıfz gelene kadar üç.)
 
 ## Sürümler (neyin ne zaman geleceği)
 | Sürüm | Gelenler |
@@ -22,21 +22,19 @@ Alt çubukta beş sekme vardır: **Ara · Araştır · Hıfz · Kütüphane · M
 Henüz gelmemiş özellik ekranda görünmez; çalışmayan düğme olmaz.
 
 ---
-## 1. Ara
-Uygulama bu ekranla açılır. Ortada logo ve büyük "Me'haz" yazısı, altında sohbet kutusu gibi bir arama kutusu: solda **+** (arama türü, eşleşme, ilim dalı), yanında seçimini gösteren hap (ör. "Lafız · Tam ifade"), sağda **↑** (Ara).
+## 1. Araştır
+Uygulama bu ekranla açılır. Kitaplarda arama ve MİM'e soru aynı kutudandır; ne yapacağını **+** ile seçersin. Her açılışta Lafız seçili gelir. Ortada logo ve büyük "Me'haz" yazısı, altında sohbet kutusu gibi bir arama kutusu: solda **+** (arama türü, eşleşme, ilim dalı), yanında seçimini gösteren hap (ör. "Lafız · Tam ifade"), sağda **↑** (Ara).
 
-**Arama modları**
+**Arama türleri**
 - **Lafız:** Yazdığını kitaplarda harfiyen arar. Türkçe ve Arapça; harekeden, ş/s gibi farklardan etkilenmez. Altında iki seçenek: *Tam ifade* (kelimeler yan yana) · *Tüm kelimeler* (aynı sayfada, sırası önemsiz). (v1.0)
-- **Hibrit:** Lafız + anlam araması. "Sabır" yazınca "tahammül" geçen sayfayı da bulabilir. Model yüklüyse varsayılan budur. (v2.0)
+- **Hibrit:** Lafız + anlam araması. "Sabır" yazınca "tahammül" geçen sayfayı da bulabilir. (v2.0)
 - **Nakil:** Yorum yok; yalnız doğrulanmış özgün pasajlar. (v2.0)
 - **Filtre:** İlim dalı (açılır liste: ana dal ve alt dalları), müellif, eser, dil.
 
 **Sonuçlar:** Alt çubuk gizlenir. Sonuçlar ilim dalına göre dizilir: ana dal başlığı (ör. Fıkıh), altında her alt dal ayrı kart (ör. Hanefî, Şâfiî); her kartta en fazla üç pasaj, eşleşen kelime boyalı, eser ve sayfa yanında; "Devamı" ile kalanlar. Pasaja dokununca kitap tam o sayfada, kelime boyalı açılır; geri dönünce sonuçlar yerinde durur.
 
-**MİM kısayolu:** Sağ altta küçük düğme; aradığın şeyi MİM'e sorar. (v2.0)
-
-## 2. Araştır (MİM)
-Kitaplarına soru sorduğun yer. Üç mod:
+## 2. MİM (Araştır içinde, v2.0)
+**+** panelinden MİM modunu seçince kitaplarına soru sorarsın. Kutunun altındaki hap hangi kipte olduğunu hep gösterir (ör. "MİM · Tahkik"); MİM cevabı kitap sonuç listesinden farklı görünür. Üç mod:
 - **Tahkik:** Bütün kütüphanende arar, cevabı kaynaklarıyla verir. Her alıntının altında eser, müellif, cilt, sayfa ve özgün metin bulunur; dokununca kitap o sayfada açılır.
 - **Mütalaa:** Tek kitapla ya da seçtiğin birkaç kitapla sohbet. "Bu bölümde ne anlatılıyor?" gibi.
 - **Sohbet:** Genel konuşma. Cevaplar "Kütüphane kaynağı değil" etiketiyle gelir.

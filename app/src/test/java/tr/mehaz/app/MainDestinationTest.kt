@@ -5,25 +5,27 @@ import org.junit.Test
 
 class MainDestinationTest {
     @Test
-    fun v1HasFourTabsInOrder() {
+    fun v1HasThreeTabsInOrder() {
         assertEquals(
-            listOf("Ara", "Araştır", "Kütüphane", "Menü"),
+            listOf("Araştır", "Kütüphane", "Menü"),
             MainDestination.visible(hifzEnabled = false).map { it.label },
         )
     }
 
     @Test
-    fun hifzEnabledGivesFiveTabsInOrder() {
+    fun hifzEnabledGivesFourTabsInOrder() {
         assertEquals(
-            listOf("Ara", "Araştır", "Hıfz", "Kütüphane", "Menü"),
+            listOf("Araştır", "Hıfz", "Kütüphane", "Menü"),
             MainDestination.visible(hifzEnabled = true).map { it.label },
         )
     }
 
     @Test
-    fun appStartsOnAraAndUnknownRouteFallsBackToAra() {
-        assertEquals(MainDestination.ARA, MainDestination.START)
-        assertEquals(MainDestination.ARA, MainDestination.fromRoute("yok"))
+    fun appStartsOnArastirAndUnknownRouteFallsBackToArastir() {
+        assertEquals(MainDestination.ARASTIR, MainDestination.START)
+        assertEquals(MainDestination.ARASTIR, MainDestination.fromRoute("yok"))
+        // Eski "ara" yolu (birleşmeden önce kaydedilmiş durum) Araştır'a düşer.
+        assertEquals(MainDestination.ARASTIR, MainDestination.fromRoute("ara"))
         assertEquals(MainDestination.MENU, MainDestination.fromRoute("menu"))
     }
 }

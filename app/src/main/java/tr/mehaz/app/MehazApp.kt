@@ -76,11 +76,11 @@ fun MehazApp(
         panelOpen = true
     }
 
-    // Geri tuşu: panel > sekme içi alt sayfa > Ara'ya dönüş. Koşullar birbirini dışlar.
+    // Geri tuşu: panel > sekme içi alt sayfa > Araştır'a dönüş. Koşullar birbirini dışlar.
     val subpageBack: (() -> Unit)? = when {
         destination == MainDestination.MENU && menu.sayfa != null -> { { menu.sayfa = null } }
         destination == MainDestination.KUTUPHANE && kutuphane.dal != null -> { { kutuphane.dal = null } }
-        destination == MainDestination.ARA && ara.gonderildi -> { { ara.gonderildi = false } }
+        destination == MainDestination.ARASTIR && ara.gonderildi -> { { ara.gonderildi = false } }
         else -> null
     }
     BackHandler(enabled = panelOpen) { panelOpen = false }
@@ -90,8 +90,8 @@ fun MehazApp(
     }
 
     val keyboardOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
-    // Ara sonuçlarında alt çubuk gizlenir; geri veya ✕ ile başlangıca dönülünce geri gelir.
-    val araSonucu = destination == MainDestination.ARA && ara.gonderildi
+    // Araştır sonuçlarında alt çubuk gizlenir; geri veya ✕ ile başlangıca dönülünce geri gelir.
+    val araSonucu = destination == MainDestination.ARASTIR && ara.gonderildi
     val dockVisible = !keyboardOpen && !araSonucu
 
     CompositionLocalProvider(
@@ -127,13 +127,12 @@ fun MehazApp(
                 ) { target ->
                     stateHolder.SaveableStateProvider(target.route) {
                         when (target) {
-                            MainDestination.ARA, MainDestination.HIFZ -> AraScreen(
+                            MainDestination.ARASTIR, MainDestination.HIFZ -> AraScreen(
                                 padding = if (araSonucu) noDockPadding else contentPadding,
                                 state = ara,
                                 onOpenOptions = { openPanel(Panel.AraSecenekleri) },
                                 onOpenEser = { openPanel(Panel.Eser(it)) },
                             )
-                            MainDestination.ARASTIR -> ArastirScreen(contentPadding)
                             MainDestination.KUTUPHANE -> KutuphaneScreen(
                                 padding = contentPadding,
                                 state = kutuphane,
@@ -157,7 +156,7 @@ fun MehazApp(
                     }
                 }
 
-                // Klavye açıkken ve Ara sonuçlarında alt çubuk gizlenir (TASARIM.md 4, K25).
+                // Klavye açıkken ve Araştır sonuçlarında alt çubuk gizlenir (TASARIM.md 4, K25).
                 AnimatedVisibility(
                     visible = dockVisible,
                     enter = fadeIn(fadeSpec),
@@ -170,7 +169,7 @@ fun MehazApp(
                         items = tabs.map { it.toDockItem() },
                         selectedKey = destination.route,
                         onSelect = {
-                            // Menü'ye her girişte ana liste açılır (alt sayfada kalınmaz). Ara ve Kütüphane yerini korur.
+                            // Menü'ye her girişte ana liste açılır (alt sayfada kalınmaz). Araştır ve Kütüphane yerini korur.
                             if (it.key == MainDestination.MENU.route) menu.sayfa = null
                             current = it.key
                         },
@@ -186,17 +185,5 @@ fun MehazApp(
                 }
             }
         }
-    }
-}
-
-@Composable
-fun ArastirScreen(padding: PaddingValues) {
-    ScreenColumn(padding) {
-        ScreenTitle("Araştır")
-        androidx.compose.material3.Text(
-            text = "Sonraki sürümde",
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }

@@ -2,8 +2,7 @@
 
 Kişisel, çevrimdışı İslami ilimler kütüphanesi — Android (`tr.mehaz.app`).
 
-- **Ara:** Kitaplarda Türkçe ve Arapça arama (Lafız · Hibrit · Nakil).
-- **Araştır:** MİM ile kaynaklı araştırma (Tahkik · Mütalaa · Sohbet).
+- **Araştır:** Kitaplarda Türkçe ve Arapça arama (Lafız · Hibrit · Nakil) ve MİM ile kaynaklı araştırma (Tahkik · Mütalaa · Sohbet), aynı kutudan.
 - **Hıfz:** Hafızlık planı, tekrar ve Nida ile sesli eşlik.
 - **Kütüphane:** İlim dallarına göre raflar, tek tip kapaklar, birebir okuyucu.
 

@@ -58,7 +58,7 @@ import tr.mehaz.app.core.designsystem.MehazTokens
 
 enum class LafizKipi(val label: String) { TAM("Tam ifade"), TUM("Tüm kelimeler") }
 
-/** Ara sekmesinin durumu (sekme değişince korunur). */
+/** Araştır sekmesindeki arama durumu (sekme değişince korunur). */
 @Stable
 class AraState {
     var sorgu by mutableStateOf("")

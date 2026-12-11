@@ -42,5 +42,5 @@ Tema renkleri `reader.css` içindeki `[data-theme=…]` değerleridir. Okuyucu k
 
 ## Okuyucunun dışındaki referans davranışlar (yerel Compose ekranlarına taşınır)
 - Kütüphane: “Kaldığın yerden devam et” kartı; her kitapta sayfa sayısı, son sayfa ve yüzde çubuğu.
-- Arama (uygulamada Ara sekmesinin **Lafız** modu): “Tam ifade” / “Tüm kelimeler (sırasız)”, kitap kapsamı seçimi, ilk dizin hazırlığında ilerleme, kitaba göre gruplu sonuç ve geçiş sayısı. İlk gösterim eser başına üç sonuçtur, sonra 20’şer (`docs/05_ARAMA_MIM/ARAMA.md`).
+- Arama (uygulamada Araştır sekmesinin **Lafız** türü): “Tam ifade” / “Tüm kelimeler (sırasız)”, kitap kapsamı seçimi, ilk dizin hazırlığında ilerleme, kitaba göre gruplu sonuç ve geçiş sayısı. İlk gösterim eser başına üç sonuçtur, sonra 20’şer (`docs/05_ARAMA_MIM/ARAMA.md`).
 - İşaretler: Yer imleri / Vurgular sekmeleri, nota gitme ve silme (uygulamada Defterim).

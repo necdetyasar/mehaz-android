@@ -2,8 +2,8 @@
 
 - Tarih: 10 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
-- Kod: Görev 1.3 — `:app` + `:core:designsystem`; tema, sekmeler, cam, kapak şablonu, Ara/Kütüphane/Menü ekranları (örnek veri)
-- Sıradaki: **Görev 1.3 görünüm onayı — 0.5.2** (0.5.1 telefonda beğenildi) · açık soru: Ara + Araştır birleşmesi (aşağıda) (kullanıcı beğenmeden Aşama 2'ye geçilmez)
+- Kod: Görev 1.3 — `:app` + `:core:designsystem`; tema, sekmeler (Araştır · Kütüphane · Menü), cam, kapak şablonu, Araştır/Kütüphane/Menü ekranları (örnek veri)
+- Sıradaki: **Görev 1.3 görünüm onayı — 0.5.3** (Ara + Araştır birleşti, K27) (kullanıcı beğenmeden Aşama 2'ye geçilmez)
 - Son onaylanan görev: 1.2 (11.12.2026, telefonda)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
@@ -85,3 +85,11 @@
 ### 11.12.2026 · Görev 1.3 revizyonu 2
 - Telefonda (0.5.1): "çok güzel". İstek: Menü'ye her girişte ana liste gelsin. Yapıldı: alt çubuktan Menü seçilince alt sayfa kapanır (Ara ve Kütüphane yerini korur). EKRANLAR.md Menü'ye not. Sürüm 0.5.2 (8). Test: Actions 48695581231 (commit cbb48ca) başarılı. Telefonda henüz denenmedi.
 - **Açık soru (kullanıcı önerisi, karar bekliyor):** Ara ve Araştır sekmeleri birleşsin; tek sekme, aynı arama kutusu. + paneli: arama türleri (Lafız · Hibrit · Nakil) ve MİM modları (Tahkik · Mütalaa · Sohbet). Sekme adı (Ara / Araştır) kullanıcıya soruldu. Onaylanırsa: PLAN.md (1.1 sekme listesi, 6.x MİM görevleri), URUN.md (Gezinme, Adlandırma, Görünürlük), EKRANLAR.md (Ara, Araştır), MainDestination ve testleri değişir; karar K27 olarak yazılır. Onaylanmadan uygulanmaz.
+
+### 11.12.2026 · Görev 1.3 revizyonu 3 · Ara + Araştır birleşti (K27)
+- Karar: kullanıcı birleşmeyi ve "Araştır" adını onayladı; Claude'un şartlarıyla: açılışta her zaman Lafız, hap kipi hep gösterir, MİM sonucu kitap sonuçlarından açıkça farklı, MİM düğmeleri yalnız MİM kipinde. K27 yazıldı, K03 güncellendi.
+- Kod: `MainDestination` — Ara kaldırıldı, Araştır (büyüteç simgesi) başlangıç sekmesi; v1.0'da 3 sekme (Araştır · Kütüphane · Menü), Hıfz ile 4. Boş "Sonraki sürümde" ekranı silindi; arama ekranı Araştır sekmesinde. Eski "ara" yolu Araştır'a düşer. `ic_mehaz_research` MİM kipi için saklı. + panelinde v1.0'da yalnız Lafız (değişmedi). Sürüm 0.5.3 (9).
+- Belgeler: PLAN.md (1.1, 1.3, 3.2, 5.6, 6.3, 6.5), URUN.md (MİM tablosu, Gezinme, Adlandırma, Görünürlük, Akışlar), EKRANLAR.md (Araştır: kutu ve arama + MİM kipi), ARAMA.md (Hibrit artık varsayılan değil), KARARLAR, REHBER, README, TASARIM, OKUYUCU, native-kit README.
+- Test: MainDestinationTest güncellendi (3/4 sekme, başlangıç Araştır, eski yol). CI sonucu bekleniyor.
+- Telefonda onay: bekleniyor
+
