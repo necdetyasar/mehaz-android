@@ -4,6 +4,8 @@ import android.content.Context
 import tr.mehaz.app.core.database.KutuphaneSemasi
 import tr.mehaz.app.core.database.Veritabani
 import tr.mehaz.app.core.database.kitap.Kitaplik
+import tr.mehaz.app.core.database.kitap.OkuyucuVerisi
+import tr.mehaz.app.okuyucu.OkuyucuDurumDeposu
 import java.io.File
 import android.util.Log
 import java.util.concurrent.Executors
@@ -17,7 +19,8 @@ import java.util.concurrent.TimeUnit
  *
  * İki bağlantı vardır (Görev 2.3): [vt] içe aktarma ve kitap bilgisi düzenleme içindir; [okuma]
  * okuyucu ve raflar içindir. İçe aktarma bir kitabı yazarken (uzun işlem) okuyucu WAL sayesinde
- * beklemeden sayfa okur. Son konum da [okuma] bağlantısından, [yazici] iş parçacığında yazılır.
+ * beklemeden sayfa okur. Son konum ile okuyucunun ayar, yer imi, vurgu ve notları (Görev 2.4) da [okuma]
+ * bağlantısından, [yazici] iş parçacığında yazılır.
  */
 object KutuphaneDeposu {
     @Volatile private var acik: Veritabani? = null
@@ -48,9 +51,79 @@ object KutuphaneDeposu {
     /** Henüz yazılamamış konum (okuyucu açılırken veritabanındakinden önce gelir). */
     fun bekleyenKonum(kitapId: String): Int? = synchronized(bekleyenKonum) { bekleyenKonum[kitapId] }
 
+    /** Yazılmayı bekleyen son okuyucu durumu (ayar, yer imi, vurgu, not); yalnız sonuncusu tutulur. */
+    private var bekleyenDurum: String? = null
+
+    /**
+     * Okuyucunun ayar ve işaretlerini veritabanına yazar (Görev 2.4). Konum gibi: yazılamazsa bellekte
+     * bekler ve yeniden denenir; arka arkaya gelen kayıtlarda yalnız sonuncusu yazılır.
+     */
+    fun durumYaz(context: Context, durumJson: String) {
+        val app = context.applicationContext
+        synchronized(bekleyenKonum) {
+            bekleyenDurum = durumJson
+            if (bosaltmaPlanli) return
+            bosaltmaPlanli = true
+        }
+        yazici.execute { bosalt(app) }
+    }
+
+    /**
+     * Okuyucuya gidecek kayıtlı durum. Yazılmayı bekleyen varsa o (en yenisi); yoksa veritabanındaki.
+     * Eski sürümlerin `durum.json` dosyası varsa önce bir kez veritabanına taşınır ([OkuyucuDurumDeposu]).
+     * [yazici] iş parçacığında çağrılmalıdır (yazmalarla aynı sıra).
+     */
+    fun okuyucuDurumuOku(app: Context, eskiDosya: OkuyucuDurumDeposu): String {
+        synchronized(bekleyenKonum) { bekleyenDurum }?.let { return it }
+        val veri = OkuyucuVerisi(okuma(app))
+        eskiDosya.oku()?.let { eski ->
+            try {
+                val (y, v) = veri.dosyadanTasi(eski)
+                eskiDosya.tasindi()
+                Log.i("KutuphaneDeposu", "Eski okuyucu dosyası veritabanına taşındı: $y yer imi, $v vurgu")
+            } catch (t: Throwable) {
+                // Taşınamadıysa dosya yerinde kalır, sonraki açılışta yeniden denenir.
+                Log.w("KutuphaneDeposu", "Eski okuyucu dosyası şimdi taşınamadı", t)
+            }
+        }
+        return veri.oku()
+    }
+
+    /**
+     * "Tüm verileri sıfırla" onaylanınca, silmeden önce yer imi, vurgu, not ve ayarların bir kopyası
+     * `files/yedek/okuyucu-sifirlama-<zaman>.json` dosyasına yazılır (CLAUDE.md: kullanıcı verisini kaybetme).
+     * [yazici] iş parçacığında çalışır; sıfırlama kaydından önce sıraya girer. Başarısızsa false.
+     */
+    fun sifirlamaYedegi(app: Context): Boolean = try {
+        val json = synchronized(bekleyenKonum) { bekleyenDurum } ?: OkuyucuVerisi(okuma(app)).oku()
+        val klasor = File(app.filesDir, "yedek").apply { mkdirs() }
+        val hedef = File(klasor, "okuyucu-sifirlama-${System.currentTimeMillis()}.json")
+        val gecici = File(klasor, hedef.name + ".yaziliyor")
+        gecici.writeText(json, Charsets.UTF_8)
+        if (!gecici.renameTo(hedef)) throw java.io.IOException("yedek yerine taşınamadı")
+        true
+    } catch (t: Throwable) {
+        Log.e("KutuphaneDeposu", "Sıfırlama yedeği yazılamadı", t)
+        false
+    }
+
     private fun bosalt(app: Context) {
         val isler = synchronized(bekleyenKonum) { LinkedHashMap(bekleyenKonum) }
         var kalanVar = false
+        val durum = synchronized(bekleyenKonum) { bekleyenDurum }
+        if (durum != null) {
+            val tamam = try {
+                OkuyucuVerisi(okuma(app)).yaz(durum)
+                true
+            } catch (t: Throwable) {
+                Log.w("KutuphaneDeposu", "Okuyucu kaydı şimdi yazılamadı; yeniden denenecek", t)
+                false
+            }
+            synchronized(bekleyenKonum) {
+                if (tamam && bekleyenDurum === durum) bekleyenDurum = null
+                if (!tamam) kalanVar = true
+            }
+        }
         for ((id, no) in isler) {
             val tamam = try {
                 kitaplik(app).konumKaydet(id, no)
@@ -66,7 +139,7 @@ object KutuphaneDeposu {
             }
         }
         synchronized(bekleyenKonum) {
-            if (kalanVar || bekleyenKonum.isNotEmpty()) {
+            if (kalanVar || bekleyenKonum.isNotEmpty() || bekleyenDurum != null) {
                 yazici.schedule({ bosalt(app) }, if (kalanVar) 3L else 0L, TimeUnit.SECONDS)
             } else {
                 bosaltmaPlanli = false

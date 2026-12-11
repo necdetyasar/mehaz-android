@@ -50,6 +50,16 @@ class OkuyucuActivity : ComponentActivity() {
     @Volatile private var sonKonum: Int? = null
     @Volatile private var yazilanKonum: Int? = null
 
+    /** Veritabanındaki ayar ve işaretler (Görev 2.4); okunamadıysa null. */
+    @Volatile private var kayitliDurum: String? = null
+
+    /**
+     * Kayıtlı durum okunabildi mi? Okunamadıysa okuyucu varsayılanlarla açılır ve onun gönderdiği (boş)
+     * durum veritabanına YAZILMAZ; yoksa var olan yer imi ve notlar silinirdi.
+     */
+    @Volatile private var durumYuklendi = false
+    @Volatile private var yazilanDurum: String? = null
+
     private val ana = Handler(Looper.getMainLooper())
     private val arkaPlan = Executors.newSingleThreadExecutor()
 
@@ -81,6 +91,13 @@ class OkuyucuActivity : ComponentActivity() {
             sonKonum = KutuphaneDeposu.bekleyenKonum(id)
                 ?: KutuphaneDeposu.yazici.submit<Int?> { KutuphaneDeposu.bekleyenKonum(id) ?: k.konum(id) }.get()
             yazilanKonum = sonKonum
+            // Ayar ve işaretler de bekleyen yazmalarla aynı sırada okunur; eski durum.json bir kez taşınır.
+            val app = applicationContext
+            kayitliDurum = runCatching {
+                KutuphaneDeposu.yazici.submit<String> { KutuphaneDeposu.okuyucuDurumuOku(app, depo) }.get()
+            }.onFailure { Log.e(ETIKET, "Okuyucu ayar ve işaretleri okunamadı", it) }.getOrNull()
+            durumYuklendi = kayitliDurum != null
+            yazilanDurum = kayitliDurum
             // Okuyucunun kitap kapağı da ilim dalının rengini taşır (TASARIM 7).
             val dal = k.kitap(id)?.dal
             metaJson = k.okuyucuMeta(id, tr.mehaz.app.KutuphaneListesi.okuyucuTonu(dal))
@@ -127,7 +144,10 @@ class OkuyucuActivity : ComponentActivity() {
                     Log.e(ETIKET, "Kitap açılamadı", e)
                     null
                 })
-                val durum = Kopru.okuyucuDurumu(depo.oku(), kitapId, sonKonum)
+                val durum = Kopru.okuyucuDurumu(kayitliDurum, kitapId, sonKonum)
+                if (!durumYuklendi) ana.post {
+                    android.widget.Toast.makeText(this, "Ayar ve işaretler okunamadı; bu oturumda değişiklikler kaydedilmeyecek.", android.widget.Toast.LENGTH_LONG).show()
+                }
                 ana.post {
                     if (isDestroyed) return@post
                     if (meta == null) {
@@ -185,12 +205,15 @@ class OkuyucuActivity : ComponentActivity() {
     }
 
     /**
-     * Ayar, yer imi ve vurgu dosyaya (küçük; eşzamanlı yazılır ki okuyucu kapanırken yarıda kalmasın);
-     * son konum veritabanına, uygulama ömürlü iş parçacığında (okuyucu kapansa da yazılır).
+     * Ayar, yer imi, vurgu ve not (Görev 2.4) ile son konum veritabanına, uygulama ömürlü iş parçacığında
+     * yazılır (okuyucu kapansa da yazılır; yazılamazsa yeniden denenir).
      */
     private fun kaydet(durumJson: String) {
         val ayrik = Kopru.kaydiAyir(durumJson, kitapId)
-        if (!depo.yaz(ayrik.durumJson)) Log.w(ETIKET, "Okuyucu durumu kaydedilemedi")
+        if (durumYuklendi && ayrik.durumJson != yazilanDurum) {
+            yazilanDurum = ayrik.durumJson
+            KutuphaneDeposu.durumYaz(applicationContext, ayrik.durumJson)
+        }
         val konum = ayrik.konum ?: return
         if (konum == yazilanKonum || metaJson == null) return
         yazilanKonum = konum
@@ -211,7 +234,21 @@ class OkuyucuActivity : ComponentActivity() {
     private fun sifirlamaSor() {
         AlertDialog.Builder(this)
             .setMessage("Yer imleri, vurgular, notlar ve ayarlar silinsin mi?")
-            .setPositiveButton("Sil") { _, _ -> yanitci?.postMessage(Kopru.SIFIRLA) }
+            .setPositiveButton("Sil") { _, _ ->
+                // Silmeden önce kopya alınır; alınamazsa silinmez.
+                val app = applicationContext
+                KutuphaneDeposu.yazici.execute {
+                    val tamam = KutuphaneDeposu.sifirlamaYedegi(app)
+                    ana.post {
+                        if (isDestroyed) return@post
+                        if (tamam) {
+                            yanitci?.postMessage(Kopru.SIFIRLA)
+                        } else {
+                            android.widget.Toast.makeText(this, "Önce kopya alınamadı; hiçbir şey silinmedi.", android.widget.Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }
+            }
             .setNegativeButton("Vazgeç", null)
             .show()
     }
