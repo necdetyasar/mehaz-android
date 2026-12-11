@@ -47,6 +47,7 @@ Sürümler `gradle/libs.versions.toml` ve `gradle/wrapper/gradle-wrapper.propert
 | Google Sans Flex (değişken, tam dosya) | google/fonts @ 021c06b · SHA-256 a9ac7707… | 1.1 | OFL-1.1 (+ Google marka notu, `assets/lisanslar/google-sans-flex-TRADEMARKS.md`) |
 | Amiri Regular, Bold | google/fonts @ 021c06b (aliftype/amiri 04d40ee) | 1.1 | OFL-1.1 |
 | Amiri Quran | google/fonts @ 021c06b (aliftype/amiri 480bb74) | 1.1 | OFL-1.1 |
+| Tanzil Quran Metadata (quran-data.js 1.0; yalnız sure ayet sayıları, Arapça adlar, Medenî/Mekkî, 30 cüz ve 604 sayfa başı → `domain/hifz/.../MushafVerisi.kt`) | 1.0 (© 2008-2009 Tanzil.info; iki bağımsız kopya birebir aynı, üretici `araclar/hifz/`) | 5.1 | CC BY 3.0 (`assets/lisanslar/tanzil-cc-by-3.0.txt`) |
 
 Lisans metinleri APK'ya girer (`app/src/main/assets/lisanslar/apache-2.0.txt`, `core/designsystem/src/main/assets/lisanslar/`, `core/database/src/main/assets/lisanslar/`) ve Menü > Hakkında > Lisanslar'da gösterilir (`Licenses.kt`; listesi bu tabloyla aynı tutulur).
 

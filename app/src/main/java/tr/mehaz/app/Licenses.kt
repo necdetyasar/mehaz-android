@@ -22,5 +22,11 @@ object Licenses {
         LicenseEntry("Google Sans Flex", "google/fonts 021c06b", "OFL-1.1", "lisanslar/google-sans-flex-OFL.txt"),
         LicenseEntry("Amiri", "google/fonts 021c06b", "OFL-1.1", "lisanslar/amiri-OFL.txt"),
         LicenseEntry("Amiri Quran", "google/fonts 021c06b", "OFL-1.1", "lisanslar/amiri-quran-OFL.txt"),
+        LicenseEntry(
+            "Tanzil Kur'an meta verisi (sure, cüz, sayfa)",
+            "Quran Metadata 1.0 (quran-data.js)",
+            "CC BY 3.0",
+            "lisanslar/tanzil-cc-by-3.0.txt",
+        ),
     )
 }

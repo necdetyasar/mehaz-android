@@ -1,0 +1,21 @@
+Tanzil — Kur'an meta verisi ve Kur'an metni
+
+1) Uygulamanın içinde: sure ayet sayıları, sure adları (Arapça), cüz ve sayfa başlangıçları
+   Kaynak: Quran Metadata (ver 1.0), quran-data.js
+   Copyright (C) 2008-2009 Tanzil.info
+   License: Creative Commons Attribution 3.0
+   Yalnız sayılar ve adlar alındı; içerik değiştirilmedi. Türkçe sure adları Me'haz tarafından eklendi.
+
+2) Kur'an metni uygulamayla gelmez. Kullanıcı tanzil.net'ten indirdiği dosyayı kendisi yükler.
+   Dosyanın kendi telif ve lisans bildirimi (Tanzil Project, CC BY 3.0) olduğu gibi saklanır ve
+   Menü › Hakkında › Kur'an metni bölümünde gösterilir. Metin hiçbir şekilde değiştirilmez.
+
+Kaynak: Tanzil Project — https://tanzil.net
+Güncellemeler: https://tanzil.net/updates/
+
+Lisans: Creative Commons Attribution 3.0 Unported (CC BY 3.0)
+https://creativecommons.org/licenses/by/3.0/
+
+Özet (bağlayıcı metin yukarıdaki bağlantıdadır): Eser, kaynağı belirtilmek koşuluyla kopyalanabilir,
+dağıtılabilir ve uyarlanabilir. Tanzil ayrıca Kur'an metninin değiştirilmemesini, kaynağın açıkça
+belirtilmesini ve tanzil.net'e bağlantı verilmesini şart koşar.

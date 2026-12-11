@@ -47,6 +47,13 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.platform.LocalLayoutDirection
+import tr.mehaz.app.feature.hifz.AyetGorunumu
+import tr.mehaz.app.hifz.KuranMetniIsi
 import tr.mehaz.app.core.database.Veritabani
 import tr.mehaz.app.core.database.kitap.Defter
 import tr.mehaz.app.kutuphane.DefterDurumu
@@ -58,12 +65,15 @@ import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
 
 /** Menü satırları, URUN.md sırasıyla. */
-enum class MenuSayfa(val title: String, val subtitle: String, val icon: Int) {
+enum class MenuSayfa(val title: String, val subtitle: String, val icon: Int, val ust: MenuSayfa? = null) {
     DEFTERIM("Defterim", "Notlar, vurgular, yer imleri, pasajlar", MehazIcons.notebook),
     GORUNUM("Görünüm", "Tema ve cam", MehazIcons.palette),
     YONETIM("Yönetim", "Kitap ekle, depolama ve yedek", MehazIcons.sliders),
     SISTEM("Sistem", "Sağlık ve kayıtlar", MehazIcons.pulse),
     HAKKINDA("Hakkında", "Sürüm ve lisanslar", MehazIcons.info),
+
+    /** Yönetim › Kur'an metni › Ayetleri aç (Görev 5.1). Hıfz sekmesi görünene kadar (Görev 5.6) buradadır. */
+    KURAN("Kur'an metni", "Ayetler", MehazIcons.hifz, ust = YONETIM),
 }
 
 @Stable
@@ -88,6 +98,10 @@ fun MenuScreen(
     onOpenLicense: (Int) -> Unit,
     onOpenDefterKaydi: (Defter.Kayit) -> Unit,
 ) {
+    if (state.sayfa == MenuSayfa.KURAN) {
+        KuranSayfasi(padding, onBack = { state.sayfa = MenuSayfa.YONETIM })
+        return
+    }
     ScreenColumn(padding) {
         val sayfa = state.sayfa
         if (sayfa == null) {
@@ -104,13 +118,14 @@ fun MenuScreen(
             return@ScreenColumn
         }
 
-        SubpageHeader(sayfa.title, onBack = { state.sayfa = null })
+        SubpageHeader(sayfa.title, onBack = { state.sayfa = sayfa.ust })
         when (sayfa) {
             MenuSayfa.DEFTERIM -> DefterimSayfasi(state, onOpenDefterKaydi)
             MenuSayfa.GORUNUM -> Gorunum(theme, onThemeChange, glassUserEnabled, onGlassUserEnabledChange, glassExplanation)
-            MenuSayfa.YONETIM -> Yonetim()
+            MenuSayfa.YONETIM -> Yonetim(onAyetleriAc = { state.sayfa = MenuSayfa.KURAN })
             MenuSayfa.SISTEM -> SistemSayfasi()
             MenuSayfa.HAKKINDA -> Hakkinda(versionText, onOpenLicense)
+            MenuSayfa.KURAN -> Unit
         }
     }
 }
@@ -193,6 +208,7 @@ private fun Hakkinda(versionText: String, onOpenLicense: (Int) -> Unit) {
             ),
         )
     }
+    KuranMetniBildirimi()
     SectionTitle("Lisanslar")
     CardColumn {
         Licenses.entries.forEachIndexed { index, entry ->
@@ -767,8 +783,9 @@ private fun BilgiSatiri(title: String, subtitle: String) {
 }
 
 @Composable
-private fun Yonetim() {
+private fun Yonetim(onAyetleriAc: () -> Unit) {
     KitapEkleBolumu()
+    KuranMetniBolumu(onAyetleriAc)
     YedekKarti()
     DepolamaKarti()
 }
@@ -777,3 +794,60 @@ private fun veritabaniMotoru(): String = runCatching {
     val fts5 = if (Veritabani.derlemeAyariVar("ENABLE_FTS5")) "FTS5 açık" else "FTS5 yok"
     "Veritabanı: SQLite ${Veritabani.motorSurumu} · $fts5"
 }.getOrElse { "Veritabanı motoru yüklenemedi" }
+
+/** Ayet görünümü tam yükseklikte (liste kendi kayar; ScreenColumn'un kaydırması içine konmaz). */
+@Composable
+private fun KuranSayfasi(padding: PaddingValues, onBack: () -> Unit) {
+    val context = LocalContext.current
+    val yon = LocalLayoutDirection.current
+    Column(
+        Modifier
+            .fillMaxSize()
+            .padding(
+                start = padding.calculateStartPadding(yon),
+                end = padding.calculateEndPadding(yon),
+                top = padding.calculateTopPadding(),
+            ),
+    ) {
+        SubpageHeader(MenuSayfa.KURAN.title, onBack = onBack)
+        AyetGorunumu(
+            ayetleriGetir = { KuranMetniIsi.metin(context).ayetler(it) },
+            altBosluk = PaddingValues(bottom = padding.calculateBottomPadding()),
+        )
+    }
+}
+
+/** Hakkında: Kur'an metni yüklüyse Tanzil kaynak ve lisans bildirimi (HIFZ.md §1; metnin kendi telif bloğu). */
+@Composable
+private fun KuranMetniBildirimi() {
+    val context = LocalContext.current
+    LaunchedEffect(Unit) { KuranMetniIsi.yenile(context) }
+    val baski = KuranMetniIsi.baski ?: return
+    var acik by rememberSaveable { mutableStateOf(false) }
+    SectionTitle("Kur'an metni")
+    CardColumn {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clickable(role = Role.Button, onClickLabel = if (acik) "Bildirimi gizle" else "Bildirimin tamamı") { acik = !acik }
+                .padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.M.dp),
+        ) {
+            Text(baski.baslik, style = MaterialTheme.typography.bodyLarge)
+            Text(
+                "Kaynak: Tanzil Project (tanzil.net) · CC BY 3.0 · Metin değiştirilmeden gösterilir. " +
+                    "Güncellemeler için tanzil.net/updates.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (acik) {
+                Text(
+                    baski.lisansBildirimi,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = MehazTokens.Space.S.dp),
+                )
+            } else {
+                Text("Bildirimin tamamı ›", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            }
+        }
+    }
+}

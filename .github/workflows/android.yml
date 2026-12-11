@@ -143,5 +143,9 @@ jobs:
             app/build/test-results/
             core/*/build/reports/
             core/*/build/test-results/
+            domain/*/build/reports/
+            domain/*/build/test-results/
+            feature/*/build/reports/
+            feature/*/build/test-results/
           retention-days: 14
           if-no-files-found: ignore
