@@ -30,6 +30,15 @@ class AyetGosterimiTest {
         assertTrue(AyetGosterimi.besmeleSatiri(2))
     }
 
+    @Test fun besmeleIkiKezGorunmez() {
+        assertTrue(AyetGosterimi.besmeleSatiriGoster(2, "$b نص", b))
+        assertTrue(AyetGosterimi.besmeleSatiriGoster(2, "نص", b))
+        // ön ek 1:1'den farklı (ör. bir hareke): ayrılamaz → ayrı satır yok
+        assertFalse(AyetGosterimi.besmeleSatiriGoster(2, "بِّسم تجريبي نص", b))
+        assertFalse(AyetGosterimi.besmeleSatiriGoster(9, "نص", b))
+        assertFalse(AyetGosterimi.besmeleSatiriGoster(2, "نص", null))
+    }
+
     @Test fun rakamlar() {
         assertEquals("٢٥٥", AyetGosterimi.arapRakam(255))
         assertEquals("٠", AyetGosterimi.arapRakam(0))

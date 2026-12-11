@@ -4,7 +4,7 @@ package tr.mehaz.app.domain.hifz
  * Ayet görünümü için yalnız gösterim kuralları (Görev 5.1). Saklanan metne dokunmaz.
  *
  * Tanzil metin dosyalarında Fâtiha ve Tevbe dışındaki surelerin ilk ayeti besmeleyle başlar
- * (`2|1|بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ الٓمٓ`); XML'de besmele ayrı bir niteliktir. Mushaftaki gibi besmele sure
+ * (`2|1|<besmele> <ayet>`); XML'de besmele ayrı bir niteliktir. Mushaftaki gibi besmele sure
  * başlığının altında ayrı satırda gösterilir, ilk ayet besmelesiz yazılır. Besmele metni aynı baskının 1:1 ayetidir.
  */
 object AyetGosterimi {
@@ -20,6 +20,18 @@ object AyetGosterimi {
         if (ayet != 1 || !besmeleSatiri(sure) || besmele.isNullOrEmpty()) return metin
         val onEk = "$besmele "
         return if (metin.startsWith(onEk) && metin.length > onEk.length) metin.substring(onEk.length) else metin
+    }
+
+    /**
+     * Sure başlığının altında ayrı besmele satırı gösterilir mi. İlk ayet besmeleyle başlıyor ama 1:1'den
+     * harfi harfine farklıysa (ayrılamıyorsa) ayrı satır gösterilmez; besmele iki kez görünmez.
+     */
+    fun besmeleSatiriGoster(sure: Int, ilkAyet: String, besmele: String?): Boolean {
+        if (!besmeleSatiri(sure) || besmele.isNullOrEmpty()) return false
+        if (metin(sure, 1, ilkAyet, besmele) != ilkAyet) return true
+        // Harekeler atlanarak ilk iki harf "بس" ise ayet besmeleyle başlıyordur (ayrılamamış).
+        val ilkIki = ilkAyet.filter { Character.isLetter(it) }.take(2)
+        return ilkIki != "بس"
     }
 
     private const val ARAP_RAKAMLARI = "٠١٢٣٤٥٦٧٨٩"

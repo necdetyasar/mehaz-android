@@ -1,9 +1,9 @@
 # Durum
 
-- Tarih: 10 Aralık 2026
+- Tarih: 11 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
-- Kod: Görev 4.2 — Yedek al (Kişisel / Tam, tek .zip, denetimli) ve yedekten geri yükle (doğrulama → deneme gösterimi → önceki verinin kopyası → tek işlemde uygulama). Önceki: Görev 4.1 — Defterim tamam: Araştır'dan pasaj kaydetme, kayda dokununca tam yere (vurguya kayar, geri Defterim'e), "konum belirsiz" uyarısı, dışa aktarma (Metin/Markdown). Önceki: Görev 3.2 — Araştır'da gerçek Lafız araması (Tam ifade / Tüm kelimeler, kapsam, ilim dalı, eser başına 3 pasaj, Devamı, geçmiş); sonuçtan okuyucu boyalı açılır; okuyucuda "Kitapta ara". Önceki: arama dizini (3.1), okuyucu `library.db`'den, raflar ve Defterim gerçek veriyle. Araştır'da artık örnek veri yok.
-- Sıradaki: **Görev 4.4 — Süzgeçler: Araştır ve Defterim** (yeni sohbette).
+- Kod: Görev 5.1 — Hıfz veritabanı (`hifz.db`) ve Tanzil Kur'an metni: dosya seçiciyle yükleme, denetim, ayet görünümü (Menü › Yönetim › Kur'an metni › Ayetleri aç). Önceki: Görev 4.3 — Sistem kaydı, depolama, temizlik. Görev 4.2 — Yedek al (Kişisel / Tam, tek .zip, denetimli) ve yedekten geri yükle (doğrulama → deneme gösterimi → önceki verinin kopyası → tek işlemde uygulama). Önceki: Görev 4.1 — Defterim tamam: Araştır'dan pasaj kaydetme, kayda dokununca tam yere (vurguya kayar, geri Defterim'e), "konum belirsiz" uyarısı, dışa aktarma (Metin/Markdown). Önceki: Görev 3.2 — Araştır'da gerçek Lafız araması (Tam ifade / Tüm kelimeler, kapsam, ilim dalı, eser başına 3 pasaj, Devamı, geçmiş); sonuçtan okuyucu boyalı açılır; okuyucuda "Kitapta ara". Önceki: arama dizini (3.1), okuyucu `library.db`'den, raflar ve Defterim gerçek veriyle. Araştır'da artık örnek veri yok.
+- Sıradaki: kullanıcı 5.1'i 4.4'ten önce istedi (11.12.2026). 5.1 telefonda onaylanınca: **Görev 4.4 — Süzgeçler** (atlandı, hâlâ açık) veya 5.2 — kullanıcı seçer.
 - Son onaylanan görev: 4.3 (11.12.2026, telefonda 0.16.0)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
@@ -306,3 +306,15 @@
 - CI: 48816917473 (commit 6fcca75) başarılı; deneme gösterimi açıkken temizlik düzeltmesiyle 48818264298 başarılı. app-release.apk SHA-256: `64a8f6f70c565d7b8d2bc81fd8d0d1fadc4d936609753d49b97c0b3fde2e9122`.
 - Açık kalan: Performans bölümü; IZIN_GERI_ALINDI, MODEL_*, ALARM_* kodları ilgili sürümlerde. Depolama dağılımı her açılışta veritabanını tarar (büyük kütüphanede 1–2 sn arka planda).
 - Telefonda onay: **onaylandı** 11.12.2026 (0.16.0, "tamamını onaylıyorum").
+
+### 11.12.2026 · Görev 5.1 · Hıfz veritabanı ve Kur'an metni (0.17.0, Zor)
+- Kullanıcı `/gorev 5.1` ile istedi; 4.4 (Süzgeçler) henüz yapılmadı, sırası atlandı.
+- `:domain:hifz`: `HifzSemasi` (`hifz.db` v1 = `semalar/hifz.sql` birebir, aynı paketli SQLite, geçiş yöneticisi), `TanzilOkuyucu` (Tanzil "Text (with aya numbers)" `sure|ayet|metin`, düz metin (6.236 satır) ve XML; UTF-8, 114 sure, her surenin ayet sayısı, toplam 6.236, tekrar/eksik, Arapça harf var / Latin harf yok, Tanzil telif bloğu zorunlu; bir hata = paket bütünüyle red), `KuranMetni` (tek işlemde yükleme; önceki metin ancak yenisi tamamen yazılınca gider; paket SHA-256 ve her ayetin SHA-256'sı saklanır, ayet okunurken özet yeniden denetlenir, tutmazsa gösterilmez; aynı dosya ikinci kez eklenmez), `MushafBilgisi` (sure/cüz/sayfa; Medine Mushafı 604 sayfa). Sayılar Tanzil quran-data.js'ten (CC BY 3.0) araçla üretildi (`araclar/hifz/`; dosya çalıştırılmadan metin olarak okundu; iki bağımsız kopya birebir aynı).
+- `:feature:hifz`: `AyetGorunumu` — Sure · Cüz · Sayfa seçimi, önceki/sonraki, listeden sure/cüz, numarayla sayfa; Amiri Quran, sağdan sola; sure başlığı (Arapça/Türkçe ad, ayet sayısı, Mekkî/Medenî), besmele ayrı satırda (Tanzil metninde 1. ayetin başındaki besmele yalnız gösterimde ayrılır; ayrılamazsa ayrı satır gösterilmez), ayet sonu ﴿n﴾, her ayette `sure:ayet · Cüz · Sayfa`.
+- Uygulama: Menü › Yönetim › **Kur'an metni** kartı (Dosya seç, Ayetleri aç; sonuç tik/çarpı). Hakkında'da yüklü metnin başlığı, Tanzil kaynak/lisans satırı ve dosyanın kendi telif bloğu. Lisanslar'a Tanzil meta verisi. Kur'an metni depoda ve APK'da yok.
+- Denetçi bulguları düzeltildi: besmelenin iki kez görünme riski, ekran dönünce listenin başa atlaması, başarı mesajı ("sayı ve biçim denetlendi"; bilinen resmî Tanzil özetiyle karşılaştırma yok — elde güvenilir özet listesi yok), test girdisi (.so), yorumdaki gerçek ayet metni kaldırıldı.
+- Test (yerelde, kotlinc + gcc): domain:hifz 27/27 (MushafBilgisi 4, MushafSecimi 4, AyetGosterimi 4, TanzilOkuyucu 7, HifzSemasi 3, KuranMetni 5; uydurma 6.236 ayetlik Tanzil dosyalarıyla); core:database 145/145; LicensesTest geçti. Gerçek Tanzil dosyasının bir parçasıyla (yalnız oturumda, depoya girmedi) biçimin okunduğu görüldü. Compose ekranları yalnız CI'de derlenir.
+- CI: (aşağıda)
+- Açık kalan / kullanıcıya soru: (1) Kur'an metni kartı ve ayet görünümü belgelerde Yönetim'de yok (URUN/EKRANLAR); Hıfz sekmesi 5.6'ya kadar gizli olduğu için geçici olarak buraya kondu — kullanıcı onaylarsa KARARLAR'a yazılacak. (2) `hifz.db` henüz Yedek'te yok (içinde yalnız yeniden yüklenebilir metin var); 5.3'te ezber verisi gelmeden eklenmeli. (3) Yazı boyutu ayarı yok.
+- Telefonda onay: bekleniyor.
+

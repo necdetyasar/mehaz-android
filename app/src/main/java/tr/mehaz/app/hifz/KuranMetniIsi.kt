@@ -78,7 +78,7 @@ object KuranMetniIsi {
                 when (val s = metin(app).iceAktar(paket, System.currentTimeMillis())) {
                     is KuranMetni.Sonuc.ZatenVar -> KuranMetniDurumu.Bitti("Bu metin zaten yüklü; değişiklik yok.")
                     is KuranMetni.Sonuc.Eklendi -> KuranMetniDurumu.Bitti(
-                        (if (s.oncekiVardi) "Önceki metnin yerine geçti · " else "") + "6.236 ayet yüklendi, hepsi denetlendi.",
+                        (if (s.oncekiVardi) "Önceki metnin yerine geçti · " else "") + "6.236 ayet yüklendi; sayı ve biçim denetlendi.",
                     )
                 }
             } catch (e: TanzilHatasi) {

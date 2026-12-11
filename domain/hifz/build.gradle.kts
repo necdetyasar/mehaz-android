@@ -22,10 +22,9 @@ android {
             // Birim testleri gerçek SQLite ile: core:database'in bu makine için derlediği kütüphane.
             test.dependsOn(":core:database:yerelSqliteDerle")
             test.environment("LC_ALL", "C.UTF-8")
-            test.systemProperty(
-                "mehaz.sqlite.yerel",
-                project(":core:database").layout.buildDirectory.file("yerel-sqlite/libmehaz_sqlite.so").get().asFile.absolutePath,
-            )
+            val sqlite = project(":core:database").layout.buildDirectory.file("yerel-sqlite/libmehaz_sqlite.so").get().asFile
+            test.inputs.file(sqlite)
+            test.systemProperty("mehaz.sqlite.yerel", sqlite.absolutePath)
             test.systemProperty("mehaz.semalar", rootProject.file("docs/04_MIMARI/semalar").absolutePath)
         }
     }

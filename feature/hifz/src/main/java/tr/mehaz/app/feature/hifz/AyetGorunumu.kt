@@ -26,7 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import tr.mehaz.app.core.designsystem.MehazFonts
 import tr.mehaz.app.core.designsystem.MehazTokens
@@ -78,7 +79,13 @@ fun AyetGorunumu(
 ) {
     var secimMetni by rememberSaveable { mutableStateOf(MushafSecimi.BASLANGIC.yaz()) }
     val secim = MushafSecimi.oku(secimMetni) ?: MushafSecimi.BASLANGIC
-    val sec: (MushafSecimi) -> Unit = { secimMetni = it.yaz() }
+    val liste = rememberLazyListState()
+    val kapsam = rememberCoroutineScope()
+    // Başa kaydırma yalnız kullanıcı seçimi değiştirince (ekran döndürülünce okunan yer korunur).
+    val sec: (MushafSecimi) -> Unit = {
+        secimMetni = it.yaz()
+        kapsam.launch { liste.scrollToItem(0) }
+    }
     var seciciAcik by rememberSaveable { mutableStateOf(false) }
 
     val besmeleOnbellek = remember { arrayOfNulls<String>(1) }
@@ -96,8 +103,6 @@ fun AyetGorunumu(
         }
     }
 
-    val liste = rememberLazyListState()
-    LaunchedEffect(secimMetni) { liste.scrollToItem(0) }
 
     Column(modifier.fillMaxSize()) {
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
@@ -149,7 +154,7 @@ fun AyetGorunumu(
             ) {
                 items(y.ayetler, key = { it.sira }) { a ->
                     Column {
-                        if (a.ayet == 1) SureBasligi(a.sure, y.besmele)
+                        if (a.ayet == 1) SureBasligi(a.sure, a.metin, y.besmele)
                         AyetSatiri(a, y.besmele)
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                     }
@@ -172,7 +177,7 @@ private val kuranYazisi = TextStyle(
 )
 
 @Composable
-private fun SureBasligi(sure: Int, besmele: String?) {
+private fun SureBasligi(sure: Int, ilkAyet: String, besmele: String?) {
     val s = MushafBilgisi.sure(sure)
     Surface(
         shape = MaterialTheme.shapes.large,
@@ -191,7 +196,7 @@ private fun SureBasligi(sure: Int, besmele: String?) {
             )
         }
     }
-    if (AyetGosterimi.besmeleSatiri(sure) && besmele != null) {
+    if (besmele != null && AyetGosterimi.besmeleSatiriGoster(sure, ilkAyet, besmele)) {
         Text(
             besmele,
             style = kuranYazisi.copy(textAlign = TextAlign.Center),
