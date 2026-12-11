@@ -87,4 +87,85 @@ class DefterTest {
             assertNull(y.bolum)
         }
     }
+
+    private fun sayfalar(v: Veritabani) {
+        v.calistir("INSERT INTO page(book_id,idx,no,blocks) VALUES('kitap1',0,1,'[]'),('kitap1',1,2,'[]')")
+    }
+
+    @Test fun konumBelirsizSayfaYokVeyaMetinDegisti() {
+        vt().use { v ->
+            hazirla(v)
+            sayfalar(v)
+            val d = Defter(v)
+            assertTrue(d.vurgular().none { it.konumBelirsiz })
+            assertFalse(d.yerImleri().single().konumBelirsiz)
+            // Kitabın metni değişti: vurgular belirsiz, yer imi (yalnız sayfa) değil.
+            v.calistir("UPDATE book SET text_revision=2 WHERE id='kitap1'")
+            assertTrue(d.vurgular().all { it.konumBelirsiz })
+            assertFalse(d.yerImleri().single().konumBelirsiz)
+            // Sayfa yok: yer imi de belirsiz; kayıtlar silinmez.
+            v.calistir("DELETE FROM page WHERE no=2")
+            assertTrue(d.yerImleri().single().konumBelirsiz)
+            assertEquals(2, d.vurgular().size)
+            // Kitap kütüphaneden kalktıysa "belirsiz" değil, "kütüphanede yok" (kitap adı boş).
+            v.calistir("DELETE FROM book")
+            assertTrue(d.vurgular().none { it.konumBelirsiz } && d.vurgular().all { it.kitapAdi == null })
+        }
+    }
+
+    @Test fun pasajKaydetGosterSil() {
+        vt().use { v ->
+            hazirla(v)
+            sayfalar(v)
+            val d = Defter(v)
+            val id = d.pasajKaydet("kitap1", 2, "… namaz kılınır …", listOf(2..6), listOf("namaz"), zaman = 10)
+            assertTrue(id != null && id.startsWith("p"))
+            // Aynı pasaj ikinci kez: kopya yok, aynı kimlik.
+            assertEquals(id, d.pasajKaydet("kitap1", 2, "… namaz kılınır …", listOf(2..6), listOf("namaz"), zaman = 20))
+            val p = d.pasajlar().single()
+            assertEquals(Defter.Tur.PASAJ, p.tur)
+            assertEquals("Deneme Kitabı", p.kitapAdi)
+            assertEquals("Birinci Bölüm", p.bolum)
+            assertEquals(2, p.sayfa)
+            assertEquals(listOf(2..6), p.isaretler)
+            assertEquals(listOf("namaz"), p.terimler)
+            assertEquals(10L, p.zaman)
+            assertFalse(p.konumBelirsiz)
+            v.calistir("UPDATE book SET text_revision=3")
+            assertTrue(d.pasajlar().single().konumBelirsiz)
+            assertTrue(d.pasajSil(id!!))
+            assertFalse(d.pasajSil(id))
+            assertTrue(d.pasajlar().isEmpty())
+        }
+    }
+
+    @Test fun pasajGecersizseYazilmaz() {
+        vt().use { v ->
+            hazirla(v)
+            val d = Defter(v)
+            assertNull(d.pasajKaydet("yok", 1, "metin", emptyList(), listOf("met"))) // kitap yok
+            assertNull(d.pasajKaydet("kitap1", 1, " ", emptyList(), listOf("met")))
+            assertNull(d.pasajKaydet("kitap1", 1, "x".repeat(2001), emptyList(), listOf("met")))
+            assertNull(d.pasajKaydet("kitap1", 1, "metin", emptyList(), listOf("<script>", "a\nb", ""))) // terim yok
+            // Taşan veya ters işaret atılır; geçersiz terim atılır.
+            val id = d.pasajKaydet("kitap1", 1, "metin", listOf(0..2, 3..9, 4..1), listOf("met", "a\"b"))
+            val p = d.pasajlar().single { it.id == id }
+            assertEquals(listOf(0..2), p.isaretler)
+            assertEquals(listOf("met"), p.terimler)
+            assertEquals(listOf(0..2), Defter.isaretleriOku("0-3,x-2,5-4,1-99,-1-2", 5))
+            assertEquals(2, d.tumPasajlariSil() + 1)
+        }
+    }
+
+    @Test fun pasajKitapSilinseDeKalir() {
+        vt().use { v ->
+            hazirla(v)
+            val d = Defter(v)
+            d.pasajKaydet("kitap1", 1, "metin", emptyList(), listOf("met"))
+            v.calistir("DELETE FROM book")
+            val p = d.pasajlar().single()
+            assertNull(p.kitapAdi)
+            assertFalse(p.konumBelirsiz)
+        }
+    }
 }

@@ -39,4 +39,17 @@ class DefterListesiTest {
         assertEquals("s. 12 · 10 Ara 2026", DefterListesi.altSatir(x, eserAdiyla = false, zamanDilimi = utc))
         assertEquals("Kitap k1 · s. 12 · 10 Ara 2026", DefterListesi.altSatir(x, eserAdiyla = true, zamanDilimi = utc))
     }
+
+    @Test fun pasajAlintisiEkrandakiyleAyniVeKayitliMi() {
+        val p = tr.mehaz.app.core.database.arama.Pasaj("abdest alınır", listOf(0..5), basKesik = true, sonKesik = true, gecis = 1)
+        val (metin, isaret) = DefterListesi.pasajAlintisi(p)
+        assertEquals("… abdest alınır …", metin)
+        assertEquals(listOf(2..7), isaret)
+        assertEquals("abdest", metin.substring(2, 8))
+        val tam = tr.mehaz.app.core.database.arama.Pasaj("abdest", listOf(0..5), basKesik = false, sonKesik = false, gecis = 1)
+        assertEquals("abdest" to listOf(0..5), DefterListesi.pasajAlintisi(tam))
+        val kayit = Defter.Kayit(Defter.Tur.PASAJ, "p1", "k1", "K", null, null, 3, null, 0, metin, "", 1)
+        assertEquals("p1", DefterListesi.kayitliPasaj(listOf(kayit), "k1", 3, metin))
+        assertEquals(null, DefterListesi.kayitliPasaj(listOf(kayit), "k1", 4, metin))
+    }
 }

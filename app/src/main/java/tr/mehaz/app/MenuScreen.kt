@@ -61,7 +61,7 @@ import tr.mehaz.app.core.designsystem.MehazTokens
 
 /** Menü satırları, URUN.md sırasıyla. */
 enum class MenuSayfa(val title: String, val subtitle: String, val icon: Int) {
-    DEFTERIM("Defterim", "Notlar, vurgular, yer imleri", MehazIcons.notebook),
+    DEFTERIM("Defterim", "Notlar, vurgular, yer imleri, pasajlar", MehazIcons.notebook),
     GORUNUM("Görünüm", "Tema ve cam", MehazIcons.palette),
     YONETIM("Yönetim", "Kitap ekle, depolama ve yedek", MehazIcons.sliders),
     SISTEM("Sistem", "Sağlık ve kayıtlar", MehazIcons.pulse),
@@ -213,12 +213,12 @@ private fun Hakkinda(versionText: String, onOpenLicense: (Int) -> Unit) {
     }
 }
 
-/** Kayıt sayıları: veritabanından (Defterim). Pasajlar henüz kaydedilemiyor (Araştır ile gelir). */
+/** Kayıt sayıları: veritabanından (Defterim). Pasajlar Araştır sonucundan kaydedilir (Görev 4.1). */
 private fun DefterBolumu.sayi(d: DefterDurumu.Hazir?): Int? = when (this) {
     DefterBolumu.NOTLAR -> d?.notlar?.size
     DefterBolumu.VURGULAR -> d?.vurgular?.size
     DefterBolumu.YER_IMLERI -> d?.yerImleri?.size
-    DefterBolumu.PASAJLAR -> if (d != null) 0 else null
+    DefterBolumu.PASAJLAR -> d?.pasajlar?.size
 }
 
 /** Menünün başında Defterim: kendi alanı gibi büyük kart, dört bölüme doğrudan geçiş. */
@@ -342,7 +342,7 @@ private fun DefterBolumu.silme(): Defterim.Silme? = when (this) {
     DefterBolumu.NOTLAR -> Defterim.Silme.NOT
     DefterBolumu.VURGULAR -> Defterim.Silme.VURGU
     DefterBolumu.YER_IMLERI -> Defterim.Silme.YER_IMI
-    DefterBolumu.PASAJLAR -> null
+    DefterBolumu.PASAJLAR -> Defterim.Silme.PASAJ
 }
 
 private fun tekSilme(tur: Defterim.Silme, k: Defter.Kayit): SilmeIstegi = when (tur) {
@@ -353,6 +353,7 @@ private fun tekSilme(tur: Defterim.Silme, k: Defter.Kayit): SilmeIstegi = when (
         "Sil",
     ) { c, s -> Defterim.sil(c, tur, k.id, s) }
     Defterim.Silme.YER_IMI -> SilmeIstegi("Yer imi silinsin mi?", "Yer imi okuyucudan da kalkar.", "Sil") { c, s -> Defterim.sil(c, tur, k.id, s) }
+    Defterim.Silme.PASAJ -> SilmeIstegi("Pasaj silinsin mi?", "Pasaj Defterim'den kalkar; kitaptaki metin değişmez.", "Sil") { c, s -> Defterim.sil(c, tur, k.id, s) }
 }
 
 private fun tumSilme(tur: Defterim.Silme, sayi: Int): SilmeIstegi = when (tur) {
@@ -371,6 +372,11 @@ private fun tumSilme(tur: Defterim.Silme, sayi: Int): SilmeIstegi = when (tur) {
         "$sayi yer imi silinir. Silmeden önce bir kopya alınır.",
         "Hepsini sil",
     ) { c, s -> Defterim.tumunuSil(c, tur, s) }
+    Defterim.Silme.PASAJ -> SilmeIstegi(
+        "Bütün pasajlar silinsin mi?",
+        "$sayi pasaj silinir. Silmeden önce bir kopya alınır.",
+        "Hepsini sil",
+    ) { c, s -> Defterim.tumunuSil(c, tur, s) }
 }
 
 @Composable
@@ -381,6 +387,45 @@ private fun DefterimSayfasi(state: MenuState, onOpenKayit: (Defter.Kayit) -> Uni
     // Hata mesajı bölüm değişince kalkar.
     var siliniyor by remember { mutableStateOf(false) }
     var hata by remember { mutableStateOf<String?>(null) }
+    var bilgi by remember { mutableStateOf<String?>(null) }
+    var aktarma by remember { mutableStateOf(false) }
+    // Dışa aktarılacak metin; kullanıcı dosya yerini seçince yazılır.
+    var bekleyenAktarim by remember { mutableStateOf<String?>(null) }
+    val dosyayaYaz: (android.net.Uri?) -> Unit = yaz@{ uri ->
+        val metin = bekleyenAktarim
+        bekleyenAktarim = null
+        if (uri == null) return@yaz
+        if (metin == null) {
+            // Dosya seçiliyken uygulama yeniden kurulduysa metin kaybolmuş olabilir; boş dosya yazılmaz.
+            hata = "Dışa aktarma yarım kaldı; lütfen yeniden deneyin."
+            return@yaz
+        }
+        val app = context.applicationContext
+        val ana = android.os.Handler(android.os.Looper.getMainLooper())
+        Thread {
+            val sonuc = try {
+                app.contentResolver.openOutputStream(uri, "wt")?.use { it.write(metin.toByteArray(Charsets.UTF_8)) }
+                    ?: throw java.io.IOException("dosya açılamadı")
+                null
+            } catch (t: Throwable) {
+                android.util.Log.e("Defterim", "Dışa aktarılamadı", t)
+                "Dışa aktarılamadı; dosya yazılamadı. Başka bir klasör seçip yeniden deneyin."
+            }
+            ana.post {
+                hata = sonuc
+                bilgi = if (sonuc == null) "Dışa aktarıldı." else null
+            }
+        }.start()
+    }
+    // Her biçim kendi türüyle: dosya seçici uzantıyı değiştirmesin.
+    val metinPenceresi = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.CreateDocument(DefterAktarimi.Bicim.METIN.mime),
+        dosyayaYaz,
+    )
+    val markdownPenceresi = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.CreateDocument(DefterAktarimi.Bicim.MARKDOWN.mime),
+        dosyayaYaz,
+    )
 
     // Tek sırada eşit dört bölüm; büyük yazıda yazı küçülür, taşmaz.
     Surface(
@@ -413,14 +458,17 @@ private fun DefterimSayfasi(state: MenuState, onOpenKayit: (Defter.Kayit) -> Uni
 
     val d = Defterim.durum
     val bolum = state.defterBolumu
-    androidx.compose.runtime.LaunchedEffect(bolum) { hata = null }
+    androidx.compose.runtime.LaunchedEffect(bolum) {
+        hata = null
+        bilgi = null
+    }
     val tur = bolum.silme()
     val hepsi: List<Defter.Kayit> = when {
         d !is DefterDurumu.Hazir -> emptyList()
         bolum == DefterBolumu.NOTLAR -> d.notlar
         bolum == DefterBolumu.VURGULAR -> d.vurgular
         bolum == DefterBolumu.YER_IMLERI -> d.yerImleri
-        else -> emptyList()
+        else -> d.pasajlar
     }
 
     when (d) {
@@ -435,19 +483,45 @@ private fun DefterimSayfasi(state: MenuState, onOpenKayit: (Defter.Kayit) -> Uni
         is DefterDurumu.Hazir -> Unit
     }
     hata?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
-    if (bolum == DefterBolumu.PASAJLAR) {
-        Text(
-            "Bu bölümde henüz kayıt yok. Pasajlar, Araştır'da kaydetme geldiğinde burada toplanır.",
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+    bilgi?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = extra.accent) }
+    // Dışa aktarma bütün Defterim'i de kapsar; bu bölüm boş olsa da diğerlerinde kayıt varsa görünür.
+    if (d is DefterDurumu.Hazir && (d.vurgular.size + d.yerImleri.size + d.pasajlar.size) > 0) {
+        TextButton(onClick = { aktarma = true }) { Text("Dışa aktar") }
+    }
+    if (aktarma && d is DefterDurumu.Hazir) {
+        val gorunen = DefterListesi.ara(hepsi, state.defterSorgu)
+        DisaAktarmaPenceresi(
+            bolumAdi = bolum.label,
+            bolumSayisi = gorunen.size,
+            aramaVar = state.defterSorgu.isNotBlank(),
+            tumSayisi = d.vurgular.size + d.yerImleri.size + d.pasajlar.size,
+            onVazgec = { aktarma = false },
+            onAktar = { tumu, bicim ->
+                aktarma = false
+                val simdi = System.currentTimeMillis()
+                val bolumler = if (tumu) {
+                    listOf(
+                        DefterAktarimi.Bolum("Vurgular ve notlar", d.vurgular),
+                        DefterAktarimi.Bolum("Yer İmleri", d.yerImleri),
+                        DefterAktarimi.Bolum("Pasajlar", d.pasajlar),
+                    )
+                } else {
+                    listOf(DefterAktarimi.Bolum(bolum.label, gorunen))
+                }
+                bekleyenAktarim = DefterAktarimi.yaz(bolumler, bicim, simdi)
+                hata = null
+                bilgi = null
+                val pencere = if (bicim == DefterAktarimi.Bicim.MARKDOWN) markdownPenceresi else metinPenceresi
+                pencere.launch(DefterAktarimi.dosyaAdi(bicim, simdi))
+            },
         )
-        return
     }
     if (hepsi.isEmpty()) {
         Text(
             when (bolum) {
                 DefterBolumu.NOTLAR -> "Henüz not yok. Okurken bir vurguya dokunup not yazınca burada görünür."
                 DefterBolumu.VURGULAR -> "Henüz vurgu yok. Okurken metni seçip bir renge dokununca burada görünür."
+                DefterBolumu.PASAJLAR -> "Henüz pasaj yok. Araştır'da bir sonucun yanındaki kaydet düğmesine dokununca burada görünür."
                 else -> "Henüz yer imi yok. Okurken üstteki yer imi düğmesine dokununca burada görünür."
             },
             style = MaterialTheme.typography.bodyLarge,
@@ -546,6 +620,61 @@ private fun DefterimSayfasi(state: MenuState, onOpenKayit: (Defter.Kayit) -> Uni
     }
 }
 
+/** Dışa aktarma seçimi: bu bölüm (görünen kayıtlar) veya tüm Defterim; Metin veya Markdown. */
+@Composable
+private fun DisaAktarmaPenceresi(
+    bolumAdi: String,
+    bolumSayisi: Int,
+    aramaVar: Boolean,
+    tumSayisi: Int,
+    onVazgec: () -> Unit,
+    onAktar: (tumu: Boolean, bicim: DefterAktarimi.Bicim) -> Unit,
+) {
+    var tumu by remember { mutableStateOf(bolumSayisi == 0) }
+    var bicim by remember { mutableStateOf(DefterAktarimi.Bicim.METIN) }
+    AlertDialog(
+        onDismissRequest = onVazgec,
+        title = { Text("Dışa aktar") },
+        text = {
+            Column(Modifier.selectableGroup()) {
+                Text("Ne aktarılsın?", style = MaterialTheme.typography.titleSmall)
+                SecimSatiri(
+                    "Bu bölüm: $bolumAdi ($bolumSayisi kayıt${if (aramaVar) ", aramaya uyanlar" else ""})",
+                    secili = !tumu,
+                    etkin = bolumSayisi > 0,
+                ) { tumu = false }
+                SecimSatiri("Tüm Defterim ($tumSayisi kayıt)", secili = tumu, etkin = true) { tumu = true }
+                Spacer(Modifier.height(MehazTokens.Space.M.dp))
+                Text("Biçim", style = MaterialTheme.typography.titleSmall)
+                DefterAktarimi.Bicim.entries.forEach { b ->
+                    SecimSatiri(b.label + " (.${b.uzanti})", secili = bicim == b, etkin = true) { bicim = b }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { onAktar(tumu, bicim) }) { Text("Dosyaya kaydet") } },
+        dismissButton = { TextButton(onClick = onVazgec) { Text("Vazgeç") } },
+    )
+}
+
+@Composable
+private fun SecimSatiri(metin: String, secili: Boolean, etkin: Boolean, onClick: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)
+            .selectable(selected = secili, enabled = etkin, role = Role.RadioButton, onClick = onClick),
+    ) {
+        RadioButton(selected = secili, onClick = null, enabled = etkin)
+        Spacer(Modifier.width(MehazTokens.Space.S.dp))
+        Text(
+            metin,
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (etkin) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
 @Composable
 private fun DefterKarti(k: Defter.Kayit, bolum: DefterBolumu, eserAdiyla: Boolean, onOpen: () -> Unit, onSil: () -> Unit) {
     val extra = LocalMehazColors.current
@@ -583,8 +712,28 @@ private fun DefterKarti(k: Defter.Kayit, bolum: DefterBolumu, eserAdiyla: Boolea
                             }
                         }
                     }
+                    DefterBolumu.PASAJLAR -> SolSeritli(extra.accent) {
+                        Text(
+                            androidx.compose.ui.text.buildAnnotatedString {
+                                append(k.alinti)
+                                k.isaretler.forEach { v ->
+                                    addStyle(androidx.compose.ui.text.SpanStyle(background = extra.accent.copy(alpha = 0.30f)), v.first, v.last + 1)
+                                }
+                            },
+                            style = MaterialTheme.typography.bodyLarge.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content),
+                            maxLines = 8,
+                        )
+                    }
                     else -> Text(k.bolum?.takeIf { it.isNotBlank() } ?: "Sayfa ${k.sayfa}", style = MaterialTheme.typography.bodyLarge)
                 }
+            }
+            if (k.konumBelirsiz) {
+                Text(
+                    "Konum belirsiz: kitabın metni veya sayfası değişmiş. Kayıt korunuyor; sayfa yaklaşık yerde açılır.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(top = MehazTokens.Space.S.dp, end = MehazTokens.Space.S.dp),
+                )
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(

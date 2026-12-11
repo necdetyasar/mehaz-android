@@ -103,7 +103,7 @@ Eski `Kütüphane.html` okuyucunun birebir aynısı; aynı kod kullanılıyor.
 - Kapatıp açınca aynı sayfadan devam.
 
 ## 7. Menü
-- **Defterim:** Menünün en üstünde büyük bir kart. Notlar, Vurgular, Yer İmleri, Pasajlar ve (v2.0) MİM araştırmaların tek yerde; kitaba göre gruplu. Ara, filtrele; dokununca tam yerine gider. Kitap silinse bile notların kalır.
+- **Defterim:** Menünün en üstünde büyük bir kart. Notlar, Vurgular, Yer İmleri, Pasajlar ve (v2.0) MİM araştırmaların tek yerde; kitaba göre gruplu. Ara, sırala; dokununca tam yerine gider (vurguya kayar, geri tuşu Defterim'e döner). Pasajları Araştır sonuçlarındaki kaydet simgesiyle eklersin. Metin veya Markdown dosyası olarak dışa aktarabilirsin. Kitap silinse bile notların kalır; kitabın metni değiştiyse kayıtta "konum belirsiz" yazar.
 - **Görünüm:** Uygulama teması (açık, koyu, sepya, sistem), yazı büyüklüğü, cam efektini kapatma, hareketleri azaltma.
 - **Yönetim:**
   - *Kitap Ekle* — v1.0'da Kütüphane.html; v3.0'da PDF ve TXT.

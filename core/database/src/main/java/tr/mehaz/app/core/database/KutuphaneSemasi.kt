@@ -3,7 +3,7 @@ package tr.mehaz.app.core.database
 import java.io.File
 
 /**
- * `library.db` şeması (docs/04_MIMARI/semalar/v1-reader.sql + v2-kitap-bilgisi.sql + v3-arama-dizini.sql). Metinler belgelerle
+ * `library.db` şeması (docs/04_MIMARI/semalar/v1-reader.sql + v2-kitap-bilgisi.sql + v3-arama-dizini.sql + v4-pasaj.sql). Metinler belgelerle
  * birebir aynıdır; birim testi karşılaştırır. Yayımlanmış bir geçiş değiştirilmez; yenisi eklenir.
  */
 object KutuphaneSemasi {
@@ -41,10 +41,19 @@ ALTER TABLE book ADD COLUMN volume TEXT CHECK(volume IS NULL OR length(volume) B
 CREATE TABLE search_index(book_id TEXT PRIMARY KEY REFERENCES book(id) ON DELETE CASCADE,text_revision INTEGER NOT NULL,norm_version INTEGER NOT NULL,next_idx INTEGER NOT NULL DEFAULT 0,indexed_pages INTEGER NOT NULL DEFAULT 0,total_pages INTEGER NOT NULL,done INTEGER NOT NULL DEFAULT 0 CHECK(done IN (0,1)),updated_at INTEGER NOT NULL);
 """
 
+    /** v4 Defterim pasajları — `semalar/v4-pasaj.sql` ile aynı (Görev 4.1). */
+    const val V4 = """-- v4: Defterim pasajları (Görev 4.1). Araştır sonucundan kaydedilen pasaj (kesit) ve onu bulan arama.
+-- quote: gösterilen kesit (kesikse başında/sonunda "… "); marks: kesitte boyalı yerler "bas-son,bas-son" (son hariç);
+-- terms: normalize arama terimleri, satır satır (okuyucuda boyamak için); text_revision: kaydedildiği andaki kitap metni sürümü.
+-- Kişisel veri kitap silinse de korunur; bu yüzden yabancı anahtar yok.
+CREATE TABLE saved_passage(id TEXT PRIMARY KEY,book_id TEXT NOT NULL,page_no INTEGER NOT NULL,quote TEXT NOT NULL CHECK(length(quote) BETWEEN 1 AND 2000),marks TEXT NOT NULL DEFAULT '',terms TEXT NOT NULL,text_revision INTEGER NOT NULL,created_at INTEGER NOT NULL,UNIQUE(book_id,page_no,quote));
+"""
+
     val GECISLER: List<Gecis> = listOf(
         Gecis(1, "v1 okuyucu şeması") { it.betik(V1) },
         Gecis(2, "kitap bilgisi: ilim dalı ve cilt") { it.betik(V2) },
         Gecis(3, "arama dizini durumu") { it.betik(V3) },
+        Gecis(4, "Defterim pasajları") { it.betik(V4) },
     )
 
     /**

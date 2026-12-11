@@ -45,6 +45,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -522,14 +524,22 @@ private fun SonucSatiri(
             val p = b.pasaj
             val k = satir.eser.kitap
             val arapca = k.dil == "ar"
+            // Görev 4.1: pasajı Defterim'e kaydet / kaldır (gösterilen kesit olduğu gibi kaydedilir).
+            val context = androidx.compose.ui.platform.LocalContext.current
+            val (alinti, isaretler) = DefterListesi.pasajAlintisi(p)
+            val kayitli = (tr.mehaz.app.kutuphane.Defterim.durum as? tr.mehaz.app.kutuphane.DefterDurumu.Hazir)
+                ?.let { DefterListesi.kayitliPasaj(it.pasajlar, k.id, b.sayfaNo, alinti) }
+            var isleniyor by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
             Column(
                 Modifier
                     .fillMaxWidth()
                     .clickable(role = Role.Button, onClickLabel = "Kitapta bu sayfayı aç") { onAc(b) }
-                    .padding(horizontal = yatay, vertical = MehazTokens.Space.S.dp),
+                    .padding(start = yatay, end = MehazTokens.Space.XS.dp, bottom = MehazTokens.Space.S.dp),
             ) {
+              Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    listOfNotNull(
+                    modifier = Modifier.weight(1f),
+                    text = listOfNotNull(
                         "${k.birim ?: "s."} ${b.sayfaNo}",
                         b.bolum?.let { if (it.length > 40) it.take(39) + "…" else it },
                         if (kip == AramaNormu.Kip.TAM_IFADE && p.gecis > 1) "${p.gecis}${if (p.gecis >= tr.mehaz.app.core.database.arama.Pasaj.EN_COK_GECIS) "+" else ""} geçiş" else null,
@@ -539,7 +549,32 @@ private fun SonucSatiri(
                     overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Content),
                 )
+                androidx.compose.material3.IconButton(
+                    enabled = !isleniyor,
+                    onClick = {
+                        isleniyor = true
+                        // Kayıt aynı kesitte tekrarlanmaz; iş bitince düğme yeniden etkin olur.
+                        val bitti: (String?) -> Unit = { hata ->
+                            isleniyor = false
+                            if (hata != null) android.widget.Toast.makeText(context, hata, android.widget.Toast.LENGTH_LONG).show()
+                        }
+                        if (kayitli != null) {
+                            tr.mehaz.app.kutuphane.Defterim.sil(context, tr.mehaz.app.kutuphane.Defterim.Silme.PASAJ, kayitli, bitti)
+                        } else {
+                            tr.mehaz.app.kutuphane.Defterim.pasajKaydet(context, k.id, b.sayfaNo, alinti, isaretler, terimler, bitti)
+                        }
+                    },
+                ) {
+                    Icon(
+                        painterResource(if (kayitli != null) MehazIcons.bookmarkFilled else MehazIcons.bookmark),
+                        contentDescription = if (kayitli != null) "Pasajı Defterim'den kaldır" else "Pasajı Defterim'e kaydet",
+                        tint = if (kayitli != null) extra.accent else colors.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+              }
                 Text(
+                    modifier = Modifier.padding(end = yatay - MehazTokens.Space.XS.dp),
                     text = buildAnnotatedString {
                         if (p.basKesik) append("… ")
                         val bas = length

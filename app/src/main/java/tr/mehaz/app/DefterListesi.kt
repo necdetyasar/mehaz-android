@@ -36,6 +36,20 @@ object DefterListesi {
             .map { (id, l) -> id to l.sortedWith(compareBy<Defter.Kayit> { it.sayfa }.thenBy { it.zaman }) }
             .sortedByDescending { (_, l) -> l.maxOf { it.zaman } }
 
+    /**
+     * Araştır pasajının Defterim'e kaydedilen biçimi (Görev 4.1): kesikse başında/sonunda "… "; boyalı yerler
+     * bu metne göre kaydırılır. Ekranda görünen kesitle aynıdır.
+     */
+    fun pasajAlintisi(p: tr.mehaz.app.core.database.arama.Pasaj): Pair<String, List<IntRange>> {
+        val on = if (p.basKesik) "… " else ""
+        val metin = on + p.metin + if (p.sonKesik) " …" else ""
+        return metin to p.vurgular.map { (it.first + on.length)..(it.last + on.length) }
+    }
+
+    /** Bu kesit Defterim'de kayıtlıysa kaydın kimliği. */
+    fun kayitliPasaj(pasajlar: List<Defter.Kayit>, kitapId: String, sayfa: Int, alinti: String): String? =
+        pasajlar.firstOrNull { it.kitapId == kitapId && it.sayfa == sayfa && it.alinti == alinti }?.id
+
     /** Kartın altındaki konum ve tarih: "s. 12 · 3 Ara 2026". */
     fun altSatir(k: Defter.Kayit, eserAdiyla: Boolean, zamanDilimi: java.util.TimeZone = java.util.TimeZone.getDefault()): String {
         val f = java.text.SimpleDateFormat("d MMM yyyy", tr).apply { timeZone = zamanDilimi }

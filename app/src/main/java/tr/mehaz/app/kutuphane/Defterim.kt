@@ -11,10 +11,14 @@ import tr.mehaz.app.core.database.kitap.Defter
 import tr.mehaz.app.core.database.kitap.OkuyucuVerisi
 import java.io.File
 
-/** Defterim kayıtları: yer imleri ve vurgular (notlar, notu olan vurgulardır). */
+/** Defterim kayıtları: yer imleri, vurgular (notlar, notu olan vurgulardır) ve Araştır'dan kaydedilen pasajlar. */
 sealed interface DefterDurumu {
     data object Yukleniyor : DefterDurumu
-    data class Hazir(val yerImleri: List<Defter.Kayit>, val vurgular: List<Defter.Kayit>) : DefterDurumu {
+    data class Hazir(
+        val yerImleri: List<Defter.Kayit>,
+        val vurgular: List<Defter.Kayit>,
+        val pasajlar: List<Defter.Kayit> = emptyList(),
+    ) : DefterDurumu {
         val notlar: List<Defter.Kayit> get() = vurgular.filter { it.not.isNotBlank() }
     }
     data class Hata(val mesaj: String) : DefterDurumu
@@ -39,7 +43,7 @@ object Defterim {
                 .onFailure { Log.w(ETIKET, "Bekleyen okuyucu kaydı şimdi yazılamadı", it) }
             val yeni = try {
                 val d = Defter(KutuphaneDeposu.okuma(app))
-                DefterDurumu.Hazir(d.yerImleri(), d.vurgular())
+                DefterDurumu.Hazir(d.yerImleri(), d.vurgular(), d.pasajlar())
             } catch (t: Throwable) {
                 Log.e(ETIKET, "Defterim okunamadı", t)
                 DefterDurumu.Hata("Defterim okunamadı. Uygulamayı kapatıp yeniden açmayı deneyin.")
@@ -48,7 +52,7 @@ object Defterim {
         }
     }
 
-    enum class Silme { YER_IMI, VURGU, NOT }
+    enum class Silme { YER_IMI, VURGU, NOT, PASAJ }
 
     /** Tek kayıt siler. [sonuc] ana iş parçacığında; başarıda null, hatada sade Türkçe sebep. */
     fun sil(context: Context, tur: Silme, id: String, sonuc: (String?) -> Unit) =
@@ -57,6 +61,7 @@ object Defterim {
                 Silme.YER_IMI -> d.yerImiSil(id)
                 Silme.VURGU -> d.vurguSil(id)
                 Silme.NOT -> d.notSil(id)
+                Silme.PASAJ -> d.pasajSil(id)
             }
         }
 
@@ -67,6 +72,7 @@ object Defterim {
                 Silme.YER_IMI -> d.tumYerImleriniSil()
                 Silme.VURGU -> d.tumVurgulariSil()
                 Silme.NOT -> d.tumNotlariSil()
+                Silme.PASAJ -> d.tumPasajlariSil()
             }
         }
 
@@ -76,7 +82,7 @@ object Defterim {
             val hata = try {
                 KutuphaneDeposu.bekleyenDurumuYaz(app)
                 val v = KutuphaneDeposu.okuma(app)
-                if (yedekAl) yedekYaz(app, OkuyucuVerisi(v).oku())
+                if (yedekAl) yedekYaz(app, yedekJson(v))
                 islem(Defter(v))
                 null
             } catch (t: Throwable) {
@@ -86,6 +92,49 @@ object Defterim {
             ana.post { sonuc(hata) }
             yenile(app)
         }
+    }
+
+    /**
+     * Araştır sonucundaki pasajı Defterim'e kaydeder. [sonuc] ana iş parçacığında: başarıda null, hatada sade
+     * Türkçe sebep. Aynı pasaj zaten kayıtlıysa kopya oluşmaz.
+     */
+    fun pasajKaydet(
+        context: Context,
+        kitapId: String,
+        sayfa: Int,
+        alinti: String,
+        isaretler: List<IntRange>,
+        terimler: List<String>,
+        sonuc: (String?) -> Unit,
+    ) {
+        val app = context.applicationContext
+        KutuphaneDeposu.yazici.execute {
+            val hata = try {
+                if (Defter(KutuphaneDeposu.okuma(app)).pasajKaydet(kitapId, sayfa, alinti, isaretler, terimler) == null) {
+                    "Pasaj kaydedilemedi: kitap kütüphanede bulunamadı."
+                } else {
+                    null
+                }
+            } catch (t: Throwable) {
+                Log.e(ETIKET, "Pasaj kaydedilemedi", t)
+                "Pasaj kaydedilemedi. Biraz sonra yeniden deneyin (kitap ekleniyorsa bitmesini bekleyin)."
+            }
+            ana.post { sonuc(hata) }
+            yenile(app)
+        }
+    }
+
+    /** "Tümünü sil" öncesi kopya: okuyucu verisi (ayar, yer imi, vurgu, not) ve kayıtlı pasajlar. */
+    private fun yedekJson(v: tr.mehaz.app.core.database.Veritabani): String {
+        val okuyucu = tr.mehaz.app.core.database.MiniJson.oku(OkuyucuVerisi(v).oku())
+        val pasajlar = Defter(v).pasajlar().map { p ->
+            linkedMapOf(
+                "id" to p.id, "bk" to p.kitapId, "n" to p.sayfa.toDouble(), "t" to p.alinti,
+                "marks" to p.isaretler.joinToString(",") { "${it.first}-${it.last + 1}" },
+                "terms" to p.terimler, "ts" to p.zaman.toDouble(),
+            )
+        }
+        return tr.mehaz.app.core.database.MiniJson.yaz(linkedMapOf("okuyucu" to okuyucu, "pasajlar" to pasajlar))
     }
 
     private fun yedekYaz(app: Context, json: String) {

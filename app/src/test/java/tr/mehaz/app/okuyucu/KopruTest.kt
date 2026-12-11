@@ -79,6 +79,17 @@ class KopruTest {
         assertEquals(mapOf("bk" to "a", "n" to null), m2["open"])
         assertEquals(listOf("namaz"), Kopru.aramaTerimleri(listOf("namaz", "", "a\"b", "<script>", " x", "a  b", "x".repeat(201))))
         assertNull(Kopru.aramaTerimleri(listOf("\"); alert(1); //")))
+    }
+
+    @Test fun defterdenAcilis() {
+        fun ac(sayfa: Int?, hl: String?, q: List<String>? = null) =
+            (MiniJson.oku(Kopru.baslatYaniti(1, "[]", null, "a", sayfa, 0, 0, true, q, defterden = true, vurguId = hl)) as Map<*, *>)["open"]
+        assertEquals(mapOf("bk" to "a", "n" to 4.0, "df" to true, "hl" to "h1796975721558"), ac(4, "h1796975721558"))
+        // Pasaj: terimlerle boyanır ve Defterim'e döner.
+        assertEquals(mapOf("bk" to "a", "n" to 4.0, "q" to listOf("abdest"), "df" to true), ac(4, null, listOf("abdest")))
+        // Geçersiz kimlik gönderilmez; sayfa yoksa Defterim bayrağı da yok.
+        assertEquals(mapOf("bk" to "a", "n" to 4.0, "df" to true), ac(4, "x\"><script>"))
+        assertEquals(mapOf("bk" to "a", "n" to null), ac(null, "h1"))
         assertNull(Kopru.aramaTerimleri(null))
         assertEquals(20, Kopru.aramaTerimleri(List(30) { "k$it" })!!.size)
     }

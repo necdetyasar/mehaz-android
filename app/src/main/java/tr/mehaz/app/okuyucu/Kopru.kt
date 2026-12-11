@@ -144,6 +144,8 @@ object Kopru {
         altBosluk: Int,
         kitaptaAra: Boolean,
         aramaTerimleri: List<String>? = null,
+        defterden: Boolean = false,
+        vurguId: String? = null,
     ): String = buildString {
         append("{\"id\":").append(id).append(",\"ok\":true")
         append(",\"meta\":").append(metaJson)
@@ -152,6 +154,11 @@ object Kopru {
         append(",\"n\":").append(sayfaNo?.toString() ?: "null")
         val q = aramaTerimleri(aramaTerimleri)
         if (q != null && sayfaNo != null) append(",\"q\":").append(MiniJson.yaz(q))
+        // Görev 4.1: Defterim'den açılış; geri o sayfada Defterim'e döner, vurgu varsa ona kaydırılır.
+        if (defterden && sayfaNo != null) {
+            append(",\"df\":true")
+            kimlik(vurguId)?.let { append(",\"hl\":").append(MiniJson.tirnakla(it)) }
+        }
         append('}')
         append(",\"sa\":{\"top\":").append(ustBosluk).append(",\"bottom\":").append(altBosluk).append('}')
         append(",\"features\":{\"search\":").append(kitaptaAra).append("}}")

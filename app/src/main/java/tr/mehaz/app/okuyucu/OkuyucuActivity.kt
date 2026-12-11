@@ -52,6 +52,10 @@ class OkuyucuActivity : ComponentActivity() {
     /** Araştır sonucundan açılınca boyanacak normalize arama terimleri (Görev 3.2); yoksa null. */
     private var aramaTerimleri: List<String>? = null
 
+    /** Defterim'den açıldı (Görev 4.1): geri o sayfada Defterim'e döner; [vurguId] varsa vurguya kaydırılır. */
+    private var defterden = false
+    private var vurguId: String? = null
+
     /** Okuyucuya giden kitap bilgisi (içindekiler, sayfa numaraları); açılışta bir kez okunur. */
     @Volatile private var metaJson: String? = null
     @Volatile private var sonKonum: Int? = null
@@ -93,6 +97,8 @@ class OkuyucuActivity : ComponentActivity() {
         // Sayfa numarası 0 veya eksi olabilir (KITAP_BICIMI 1'den başlamayı şart koşmaz); varlığı ayrıca bakılır.
         acilacakSayfa = if (savedInstanceState == null && intent.hasExtra(EK_SAYFA)) intent.getIntExtra(EK_SAYFA, 0) else null
         aramaTerimleri = if (acilacakSayfa != null) Kopru.aramaTerimleri(intent.getStringArrayListExtra(EK_ARAMA)) else null
+        defterden = acilacakSayfa != null && intent.getBooleanExtra(EK_DEFTER, false)
+        vurguId = if (defterden) intent.getStringExtra(EK_VURGU) else null
         depo = OkuyucuDurumDeposu(File(filesDir, "okuyucu"))
         // Kitap bilgisi ve son konum, WebView yüklenirken arka planda okunur (Görev 2.3).
         hazirlik = arkaPlan.submit<Unit> {
@@ -190,6 +196,8 @@ class OkuyucuActivity : ComponentActivity() {
                             altBosluk = altBosluk,
                             kitaptaAra = true,
                             aramaTerimleri = aramaTerimleri,
+                            defterden = defterden,
+                            vurguId = vurguId,
                         ),
                     )
                 }
@@ -315,6 +323,8 @@ class OkuyucuActivity : ComponentActivity() {
         private const val EK_KITAP = "kitap"
         private const val EK_SAYFA = "sayfa"
         private const val EK_ARAMA = "arama"
+        private const val EK_DEFTER = "defter"
+        private const val EK_VURGU = "vurgu"
         private var sonAcilis = -10_000L
 
         /** Okuyucudaki "Kitapta ara" isteği; ana ekran Araştır'ı bu kitapla açar ve sıfırlar. */
@@ -323,8 +333,16 @@ class OkuyucuActivity : ComponentActivity() {
         /**
          * [sayfaNo] verilirse kitap o sayfada açılır (Defterim, Araştır); verilmezse son okunan sayfada.
          * [aramaTerimleri] (normalize) verilirse eşleşmeler boyanır ve geri tuşu sonuçlara döner.
+         * [defterden]: Defterim'den açıldı; geri o sayfada Defterim'e döner, [vurguId] varsa vurguya kaydırılır.
          */
-        fun ac(context: Context, kitapId: String, sayfaNo: Int? = null, aramaTerimleri: List<String>? = null) {
+        fun ac(
+            context: Context,
+            kitapId: String,
+            sayfaNo: Int? = null,
+            aramaTerimleri: List<String>? = null,
+            defterden: Boolean = false,
+            vurguId: String? = null,
+        ) {
             // Hızlı çift dokunuşta iki okuyucu açılmasın (eski kopya sonra eski durumu yazıp silineni geri getirirdi).
             val simdi = android.os.SystemClock.elapsedRealtime()
             if (simdi - sonAcilis < 1000) return
@@ -333,6 +351,10 @@ class OkuyucuActivity : ComponentActivity() {
             if (sayfaNo != null) {
                 i.putExtra(EK_SAYFA, sayfaNo)
                 if (!aramaTerimleri.isNullOrEmpty()) i.putStringArrayListExtra(EK_ARAMA, ArrayList(aramaTerimleri))
+                if (defterden) {
+                    i.putExtra(EK_DEFTER, true)
+                    if (vurguId != null) i.putExtra(EK_VURGU, vurguId)
+                }
             }
             context.startActivity(i)
         }

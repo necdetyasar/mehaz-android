@@ -182,7 +182,15 @@ fun MehazApp(
                                     if (k.kitapAdi == null) {
                                         android.widget.Toast.makeText(context, "Bu kitap artık kütüphanede yok.", android.widget.Toast.LENGTH_LONG).show()
                                     } else {
-                                        OkuyucuActivity.ac(context, k.kitapId, k.sayfa)
+                                        // Görev 4.1: tam yere: vurgu/nota kaydırılır, pasajda arama terimleri boyanır.
+                                        OkuyucuActivity.ac(
+                                            context,
+                                            k.kitapId,
+                                            k.sayfa,
+                                            aramaTerimleri = k.terimler.takeIf { k.tur == tr.mehaz.app.core.database.kitap.Defter.Tur.PASAJ },
+                                            defterden = true,
+                                            vurguId = k.id.takeIf { k.tur == tr.mehaz.app.core.database.kitap.Defter.Tur.VURGU },
+                                        )
                                     }
                                 },
                             )
