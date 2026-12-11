@@ -12,6 +12,8 @@ object Licenses {
         LicenseEntry("Kotlin standart kütüphanesi", "2.2.21", "Apache-2.0", APACHE),
         LicenseEntry("Haze (chrisbanes/haze)", "1.7.1", "Apache-2.0", APACHE),
         LicenseEntry("AndroidX WebKit", "1.14.0", "Apache-2.0", APACHE),
+        LicenseEntry("AndroidX Media3 (ExoPlayer, Session)", "1.8.0", "Apache-2.0", APACHE),
+        LicenseEntry("Guava (Media3 ile gelir)", "Media3 1.8.0'ın istediği sürüm", "Apache-2.0", APACHE),
         LicenseEntry("SQLite", "3.54.1 (FTS5; uygulamayla derlenir)", "Kamu malı", "lisanslar/sqlite-kamu-mali.txt"),
         LicenseEntry(
             "Diğer AndroidX ve Kotlin bileşenleri",

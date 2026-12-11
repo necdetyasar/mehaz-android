@@ -2,9 +2,9 @@
 
 - Tarih: 11 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
-- Kod: Görev 4.5 — ilk açılış, yazı ölçeği ve hareket azaltma, kitap arşivi (0.19.0). Önceki: 4.4 ek — panel düzeni (K39, 0.18.1); Görev 4.4 — Süzgeçler: Araştır (+ panelinde dil · müellif · eser) ve Defterim (eser · tarih · renk). Önceki: Görev 5.1 — hifz.db, Tanzil Kur'an metni, ayet görünümü Hıfz sekmesinde (K38).
-- Sıradaki (kullanıcının onayladığı sıra, 11.12.2026): 4.5 telefonda onayı → **5.2** → 5.3 (önce hifz.db yedeğe) → 5.4 → 5.5 → 5.6. Hıfz işleri Hıfz sekmesi üzerinden.
-- Son onaylanan görev: 4.4 ek (11.12.2026, telefonda 0.18.1)
+- Kod: Görev 5.2 — Ezber ekranı ve tilavet (0.20.0, K41). Önceki: Görev 4.5 — ilk açılış, yazı ölçeği ve hareket azaltma, kitap arşivi (0.19.0). Önceki: 4.4 ek — panel düzeni (K39, 0.18.1); Görev 4.4 — Süzgeçler: Araştır (+ panelinde dil · müellif · eser) ve Defterim (eser · tarih · renk). Önceki: Görev 5.1 — hifz.db, Tanzil Kur'an metni, ayet görünümü Hıfz sekmesinde (K38).
+- Sıradaki (kullanıcının onayladığı sıra, 11.12.2026): 5.2 telefonda onayı → **5.3** (önce hifz.db yedeğe) → 5.4 → 5.5 → 5.6. Hıfz işleri Hıfz sekmesi üzerinden.
+- Son onaylanan görev: 4.5 (11.12.2026, telefonda 0.19.0)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
 ## Kullanıcıdan beklenenler (ilgili görev gelince)
@@ -359,4 +359,13 @@
 - Test (yerelde, kotlinc + yerel SQLite): core:database 150/150 (yeni: v4→v5 yedekli geçiş, arşiv kısıtı, Kitaplik arşivle/geri al, aramada arşiv kapsam dışı, eksik dizinde arşiv sayılmaz, geri yüklemede arşiv durumu; YedekTest şema sürümü sabit 4 yerine geçiş sayısından). app: ArayuzAyariTest 3, SecenekListesiTest 7, AramaSuzgeciTest 4 → 14/14. Arayüz yalnız CI'de derlenir.
 - CI: 48846993214 (commit af3e968) başarılı (derleme, birim testler, lint, INTERNET yok, imzalı release). app-release.apk SHA-256: `c86342969788fd0b240ee24e66020d56e81fc99aede98580f3d40f59f887bbee`.
 - Açık: büyük kütüphanede arşiv listesi tek sütun (sayfalama yok). Arşivdeki kitap Defterim'den açılabilir (bilerek: kayıtlar silinmez).
+- Telefonda onay: **onaylandı** 11.12.2026 ("0.19.0 onaylı").
+
+### 11.12.2026 · Görev 5.2 · Ezber ekranı ve tilavet (0.20.0)
+- **Tilavet ekleme** (Hıfz › Tilavet): kârî adı + "Dosyaları seç" (çoklu) veya "Klasör seç" (iki alt klasöre kadar). Ad `SSSAAA.uzantı`; ilk baytlarla ses denetimi, 50 MB sınırı, SHA-256, `files/tilavet/` içine kopya (yarım kalan `.yaziliyor` olarak kalmaz), `recitation_asset` (şema değişmedi). Aynı ayet yeniden eklenirse eskisinin yerine geçer. Kârî listesi (ayet/sure/boyut), seçim, onaylı silme. Tilavet yedeğe girmez.
+- **Ezber:** Göster · Gizle · İlk kelime; gizli ayete dokununca açılır. Ayete uzun bas = yalnız o ayet; ayet etiketine dokun = "Aralık başı (A) / sonu (B) / kaldır". Seçili aralık kenar çizgisiyle, çalan ayet arka planla gösterilir ve ekranda tutulur.
+- **Oynatıcı:** altta Dinle/Duraklat/Devam/Durdur; aralık yoksa açık bölüm. Ayar: tekrar 1/3/5/7/10, duraklama 0/1/2/3/5 sn (sessiz WAV öğesi), hız 0.75–1.5 (hemen), döngü. Sesi olmayan ayet atlanır ve sayısı yazılır. Media3 1.8.0 `MediaSessionService`: ekran kapanınca, kilit ekranında ve bildirimde sürer; kulaklık çıkınca durur. Lisans: Media3 + Guava (Apache 2.0), KAYNAKLAR ve lisans ekranında.
+- Belgeler: K41, EKRANLAR (Hıfz).
+- Test (yerelde, kotlinc): domain:hifz 40/40 (yeni TilavetTest 13: ad çözme, ses imzası, plan tekrar/duraklama/döngü/eksik, medya kimliği, sessiz WAV, aralık seçimi, Tilavetler ekle/yerine geç/sil/kârî özeti; ilk kelime). Arayüz ve servis yalnız CI'de derlenir.
+- CI: bekleniyor.
 - Telefonda onay: bekleniyor.

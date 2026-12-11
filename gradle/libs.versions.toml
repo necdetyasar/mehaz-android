@@ -9,6 +9,8 @@ junit = "4.13.2"
 haze = "1.7.1"
 # Okuyucu WebView: WebViewAssetLoader ve addWebMessageListener (Görev 2.1).
 webkit = "1.14.0"
+# Tilavet oynatma (Görev 5.2): ExoPlayer + MediaSession (arka plan, kilit ekranı).
+media3 = "1.8.0"
 # Paketli SQLite (Görev 2.2a): NDK ve CMake sürümleri sabit. SQLite kaynağı depoda (core/database/src/main/cpp/sqlite).
 ndk = "27.3.13750724"
 cmake = "3.22.1"
@@ -22,6 +24,8 @@ androidx-compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-toolin
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
 haze = { group = "dev.chrisbanes.haze", name = "haze", version.ref = "haze" }
 androidx-webkit = { group = "androidx.webkit", name = "webkit", version.ref = "webkit" }
+androidx-media3-exoplayer = { group = "androidx.media3", name = "media3-exoplayer", version.ref = "media3" }
+androidx-media3-session = { group = "androidx.media3", name = "media3-session", version.ref = "media3" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 
 [plugins]

@@ -43,6 +43,8 @@ Sürümler `gradle/libs.versions.toml` ve `gradle/wrapper/gradle-wrapper.propert
 | Android NDK / CMake (yalnız derleme) | 27.3.13750724 / 3.22.1 | 2.2 | Apache-2.0 ve diğerleri (derleme aracı; APK'ya NDK'dan yalnız sistem kütüphanelerine bağlantı girer) |
 | JUnit (yalnız test) | 4.13.2 | 0.1 | EPL-1.0 |
 | Haze (dev.chrisbanes.haze:haze) | 1.7.1 (Compose ui/foundation'ı 1.9.3'e çeker; Gradle bunu sabit çözer) | 1.2 | Apache-2.0 |
+| AndroidX Media3 (media3-exoplayer, media3-session; geçişli media3-common, media3-container, media3-decoder, media3-extractor, androidx.media) | 1.8.0 | 5.2 | Apache-2.0 |
+| Guava (com.google.guava:guava, Android sürümü; Media3 ile gelir) ve failureaccess | Media3 1.8.0'ın istediği sürüm | 5.2 | Apache-2.0 |
 | Geçişli AndroidX/Kotlin bileşenleri (core, lifecycle, savedstate, collection, kotlinx-coroutines…) | bağımlılıklarla gelen sürümler | 0.1+ | Apache-2.0 |
 | Google Sans Flex (değişken, tam dosya) | google/fonts @ 021c06b · SHA-256 a9ac7707… | 1.1 | OFL-1.1 (+ Google marka notu, `assets/lisanslar/google-sans-flex-TRADEMARKS.md`) |
 | Amiri Regular, Bold | google/fonts @ 021c06b (aliftype/amiri 04d40ee) | 1.1 | OFL-1.1 |

@@ -102,6 +102,7 @@ fun MehazApp(
     val subpageBack: (() -> Unit)? = when {
         destination == MainDestination.MENU && menu.sayfa != null -> { { menu.sayfa = null } }
         destination == MainDestination.HIFZ && hifz.metinSayfasi -> { { hifz.metinSayfasi = false } }
+        destination == MainDestination.HIFZ && hifz.tilavetSayfasi -> { { hifz.tilavetSayfasi = false } }
         destination == MainDestination.KUTUPHANE && kutuphane.duzenle != null && Kitaplar.kitap(kutuphane.duzenle!!) != null -> { { kutuphane.duzenle = null } }
         destination == MainDestination.KUTUPHANE && kutuphane.arsivAcik -> { { kutuphane.arsivAcik = false } }
         destination == MainDestination.KUTUPHANE && kutuphane.dal != null -> { { kutuphane.dal = null } }

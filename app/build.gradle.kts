@@ -12,8 +12,8 @@ android {
         applicationId = "tr.mehaz.app"
         minSdk = 35
         targetSdk = 36
-        versionCode = 34
-        versionName = "0.19.0"
+        versionCode = 35
+        versionName = "0.20.0"
 
         ndk {
             // Telefon: arm64-v8a. Emülatör testi: x86_64.
@@ -85,6 +85,8 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.webkit)
+    implementation(libs.androidx.media3.exoplayer)
+    implementation(libs.androidx.media3.session)
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     testImplementation(libs.junit)

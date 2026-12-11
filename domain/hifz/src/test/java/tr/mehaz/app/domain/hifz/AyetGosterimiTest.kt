@@ -44,4 +44,11 @@ class AyetGosterimiTest {
         assertEquals("٠", AyetGosterimi.arapRakam(0))
         assertEquals("﴿٧﴾", AyetGosterimi.ayetSonu(7))
     }
+
+    @Test fun ilkKelimeMetindenAlinir() {
+        assertEquals("قُلْ", AyetGosterimi.ilkKelime("قُلْ هُوَ ٱللَّهُ أَحَدٌ"))
+        // Harfsiz parça (durak işareti) ve fazla boşluk atlanır.
+        assertEquals("نص", AyetGosterimi.ilkKelime("  ۚ نص ثان"))
+        assertEquals("", AyetGosterimi.ilkKelime(""))
+    }
 }

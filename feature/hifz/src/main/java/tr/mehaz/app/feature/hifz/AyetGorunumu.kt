@@ -1,6 +1,11 @@
 package tr.mehaz.app.feature.hifz
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -14,6 +19,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -26,6 +33,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,6 +44,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -52,10 +62,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import tr.mehaz.app.core.designsystem.MehazFonts
 import tr.mehaz.app.core.designsystem.MehazTokens
+import tr.mehaz.app.domain.hifz.AralikSecimi
 import tr.mehaz.app.domain.hifz.AyetGosterimi
 import tr.mehaz.app.domain.hifz.KuranMetni
 import tr.mehaz.app.domain.hifz.MushafBilgisi
 import tr.mehaz.app.domain.hifz.MushafSecimi
+
+/** Ezber ekranında metnin görünüşü (Görev 5.2). Metin değişmez; yalnız gizlenir veya ilk kelimesi gösterilir. */
+enum class Gosterim(val ad: String) { GOSTER("Göster"), GIZLE("Gizle"), ILK_KELIME("İlk kelime") }
 
 private sealed interface Yukleme {
     data object Yukleniyor : Yukleme
@@ -68,7 +82,12 @@ private sealed interface Yukleme {
  * Amiri Quran ile sağdan sola gösterilir. Metin veritabanından gelir ve olduğu gibi gösterilir; ayet sonu
  * işareti ve besmele satırı yalnız gösterimdir ([AyetGosterimi]).
  *
+ * Ezber (Görev 5.2): Göster · Gizle · İlk kelime; gizli ayete dokununca açılır. Ayet etiketine dokununca A–B
+ * aralığı menüsü, ayete uzun basınca "yalnız bu ayet". [calan] (oynatılan ayet) vurgulanır ve görünür tutulur.
+ *
  * @param ayetleriGetir verilen sıra aralığındaki ayetler; arka planda (IO) çağrılır.
+ * @param aralik seçili A–B aralığı; null ise oynatıcı görünen bölümü kullanır ([onGorunen]).
+ * @param altCubuk listenin altına konan içerik (tilavet oynatıcısı).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -76,6 +95,11 @@ fun AyetGorunumu(
     ayetleriGetir: (IntRange) -> List<KuranMetni.Ayet>,
     modifier: Modifier = Modifier,
     altBosluk: PaddingValues = PaddingValues(0.dp),
+    calan: Int? = null,
+    aralik: IntRange? = null,
+    onAralik: (IntRange?) -> Unit = {},
+    onGorunen: (IntRange) -> Unit = {},
+    altCubuk: @Composable () -> Unit = {},
 ) {
     var secimMetni by rememberSaveable { mutableStateOf(MushafSecimi.BASLANGIC.yaz()) }
     val secim = MushafSecimi.oku(secimMetni) ?: MushafSecimi.BASLANGIC
@@ -87,6 +111,10 @@ fun AyetGorunumu(
         kapsam.launch { liste.scrollToItem(0) }
     }
     var seciciAcik by rememberSaveable { mutableStateOf(false) }
+    var gosterim by rememberSaveable { mutableStateOf(Gosterim.GOSTER) }
+    // Gizli kipte dokunularak açılan ayetler; bölüm veya kip değişince yeniden gizlenir.
+    val acilanlar = remember(secimMetni, gosterim) { mutableStateListOf<Int>() }
+    LaunchedEffect(secim) { onGorunen(secim.aralik) }
 
     val besmeleOnbellek = remember { arrayOfNulls<String>(1) }
     val yukleme by produceState<Yukleme>(Yukleme.Yukleniyor, secim) {
@@ -133,6 +161,15 @@ fun AyetGorunumu(
             }
             TextButton(onClick = { secim.sonraki?.let(sec) }, enabled = secim.sonraki != null) { Text("Sonraki ›") }
         }
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(bottom = MehazTokens.Space.S.dp)) {
+            Gosterim.entries.forEachIndexed { i, g ->
+                SegmentedButton(
+                    selected = gosterim == g,
+                    onClick = { gosterim = g },
+                    shape = SegmentedButtonDefaults.itemShape(index = i, count = Gosterim.entries.size),
+                ) { Text(g.ad, maxLines = 1) }
+            }
+        }
 
         when (val y = yukleme) {
             Yukleme.Yukleniyor -> Text(
@@ -147,20 +184,40 @@ fun AyetGorunumu(
                 color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.padding(MehazTokens.Space.L.dp),
             )
-            is Yukleme.Hazir -> LazyColumn(
-                state = liste,
-                modifier = Modifier.weight(1f).fillMaxWidth(),
-                contentPadding = altBosluk,
-            ) {
-                items(y.ayetler, key = { it.sira }) { a ->
-                    Column {
-                        if (a.ayet == 1) SureBasligi(a.sure, a.metin, y.besmele)
-                        AyetSatiri(a, y.besmele)
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+            is Yukleme.Hazir -> {
+                // Çalan ayet ekranda değilse oraya kaydırılır (kilit ekranından dönünce de).
+                LaunchedEffect(calan, y) {
+                    val i = y.ayetler.indexOfFirst { it.sira == calan }
+                    if (i >= 0 && liste.layoutInfo.visibleItemsInfo.none { it.index == i }) liste.animateScrollToItem(i)
+                }
+                LazyColumn(
+                    state = liste,
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    contentPadding = altBosluk,
+                ) {
+                    items(y.ayetler, key = { it.sira }) { a ->
+                        Column {
+                            if (a.ayet == 1) SureBasligi(a.sure, a.metin, y.besmele)
+                            AyetSatiri(
+                                a,
+                                y.besmele,
+                                gosterim = if (a.sira in acilanlar) Gosterim.GOSTER else gosterim,
+                                calaniyor = a.sira == calan,
+                                aralikta = aralik != null && a.sira in aralik,
+                                aralikVar = aralik != null,
+                                onAc = { if (a.sira in acilanlar) acilanlar.remove(a.sira) else if (gosterim != Gosterim.GOSTER) acilanlar.add(a.sira) },
+                                onTek = { onAralik(AralikSecimi.tekAyet(a.sira)) },
+                                onBasla = { onAralik(AralikSecimi.basla(aralik, a.sira)) },
+                                onBitir = { onAralik(AralikSecimi.bitir(aralik, a.sira)) },
+                                onKaldir = { onAralik(null) },
+                            )
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                        }
                     }
                 }
             }
         }
+        altCubuk()
     }
 
     if (seciciAcik) {
@@ -205,24 +262,97 @@ private fun SureBasligi(sure: Int, ilkAyet: String, besmele: String?) {
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun AyetSatiri(a: KuranMetni.Ayet, besmele: String?) {
-    Column(Modifier.fillMaxWidth().padding(vertical = MehazTokens.Space.S.dp)) {
-        Text(
-            "${a.sure}:${a.ayet} · Cüz ${a.cuz} · Sayfa ${a.sayfa}",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+private fun AyetSatiri(
+    a: KuranMetni.Ayet,
+    besmele: String?,
+    gosterim: Gosterim,
+    calaniyor: Boolean,
+    aralikta: Boolean,
+    aralikVar: Boolean,
+    onAc: () -> Unit,
+    onTek: () -> Unit,
+    onBasla: () -> Unit,
+    onBitir: () -> Unit,
+    onKaldir: () -> Unit,
+) {
+    var menu by remember { mutableStateOf(false) }
+    val zemin = when {
+        calaniyor -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+        aralikta -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.35f)
+        else -> Color.Transparent
+    }
+    val metin = AyetGosterimi.metin(a.sure, a.ayet, a.metin, besmele)
+    Row(Modifier.fillMaxWidth().background(zemin)) {
+        // A–B aralığındaki ayetlerin başında ince çizgi.
+        Box(
+            Modifier
+                .width(3.dp)
+                .heightIn(min = 48.dp)
+                .background(if (aralikta) MaterialTheme.colorScheme.primary else Color.Transparent),
         )
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-            Text(
-                buildAnnotatedString {
-                    append(AyetGosterimi.metin(a.sure, a.ayet, a.metin, besmele))
-                    append(" ")
-                    append(AyetGosterimi.ayetSonu(a.ayet))
-                },
-                style = kuranYazisi.copy(color = MaterialTheme.colorScheme.onSurface),
-                modifier = Modifier.fillMaxWidth(),
-            )
+        Column(
+            Modifier
+                .weight(1f)
+                .combinedClickable(
+                    onClickLabel = if (gosterim == Gosterim.GOSTER) null else "Ayeti göster",
+                    onLongClickLabel = "Yalnız bu ayeti dinle",
+                    onClick = onAc,
+                    onLongClick = onTek,
+                )
+                .padding(start = MehazTokens.Space.S.dp, top = MehazTokens.Space.S.dp, bottom = MehazTokens.Space.S.dp),
+        ) {
+            Box {
+                Text(
+                    "${a.sure}:${a.ayet} · Cüz ${a.cuz} · Sayfa ${a.sayfa} ▾",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (calaniyor) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .heightIn(min = 32.dp)
+                        .clickable(role = Role.Button, onClickLabel = "Dinleme aralığı") { menu = true }
+                        .padding(vertical = MehazTokens.Space.XS.dp),
+                )
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    DropdownMenuItem(text = { Text("Yalnız bu ayeti dinle") }, onClick = { menu = false; onTek() })
+                    DropdownMenuItem(text = { Text("Aralık başı (A) burası") }, onClick = { menu = false; onBasla() })
+                    DropdownMenuItem(text = { Text("Aralık sonu (B) burası") }, onClick = { menu = false; onBitir() })
+                    if (aralikVar) DropdownMenuItem(text = { Text("Aralığı kaldır") }, onClick = { menu = false; onKaldir() })
+                }
+            }
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                when (gosterim) {
+                    Gosterim.GOSTER -> Text(
+                        buildAnnotatedString {
+                            append(metin)
+                            append(" ")
+                            append(AyetGosterimi.ayetSonu(a.ayet))
+                        },
+                        style = kuranYazisi.copy(color = MaterialTheme.colorScheme.onSurface),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Gosterim.ILK_KELIME -> Text(
+                        buildAnnotatedString {
+                            append(AyetGosterimi.ilkKelime(metin))
+                            append(" …  ")
+                            append(AyetGosterimi.ayetSonu(a.ayet))
+                        },
+                        style = kuranYazisi.copy(color = MaterialTheme.colorScheme.onSurface),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Gosterim.GIZLE -> Row(
+                        Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(AyetGosterimi.ayetSonu(a.ayet), style = kuranYazisi.copy(color = MaterialTheme.colorScheme.onSurfaceVariant))
+                        Surface(
+                            shape = MaterialTheme.shapes.small,
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            modifier = Modifier.weight(1f).padding(start = MehazTokens.Space.S.dp).heightIn(min = 36.dp),
+                        ) {}
+                    }
+                }
+            }
         }
     }
 }

@@ -34,6 +34,13 @@ object AyetGosterimi {
         return ilkIki != "بس"
     }
 
+    /**
+     * Ezber ekranındaki "İlk kelime" ipucu (Görev 5.2): gösterilen metnin harf içeren ilk kelimesi, olduğu gibi
+     * (metinden alınır, üretilmez). Durak işaretleri gibi harfsiz parçalar atlanır.
+     */
+    fun ilkKelime(gosterilen: String): String =
+        gosterilen.split(' ', '\u00A0').firstOrNull { k -> k.any { Character.isLetter(it) } } ?: ""
+
     private const val ARAP_RAKAMLARI = "٠١٢٣٤٥٦٧٨٩"
 
     /** 255 → "٢٥٥" (Arap-Hint rakamları). */

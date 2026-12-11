@@ -17,6 +17,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,12 +27,19 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import tr.mehaz.app.core.designsystem.MehazTokens
 import tr.mehaz.app.feature.hifz.AyetGorunumu
+import tr.mehaz.app.domain.hifz.MushafBilgisi
+import tr.mehaz.app.domain.hifz.TilavetPlani
 import tr.mehaz.app.hifz.KuranMetniIsi
+import tr.mehaz.app.hifz.TilavetCalar
+import tr.mehaz.app.hifz.TilavetIsi
 
 @Stable
 class HifzState {
     /** Hıfz › Kur'an metni alt sayfası (yükle / başka dosya seç). */
     var metinSayfasi by mutableStateOf(false)
+
+    /** Hıfz › Tilavet alt sayfası (ses ekle / kârî seç / sil). Görev 5.2. */
+    var tilavetSayfasi by mutableStateOf(false)
 }
 
 /**
@@ -40,13 +49,24 @@ class HifzState {
 @Composable
 fun HifzScreen(padding: PaddingValues, state: HifzState) {
     val context = LocalContext.current
-    LaunchedEffect(Unit) { KuranMetniIsi.yenile(context) }
+    LaunchedEffect(Unit) {
+        KuranMetniIsi.yenile(context)
+        TilavetIsi.yenile(context)
+        TilavetCalar.baglan(context)
+    }
     val baski = KuranMetniIsi.baski
 
     if (state.metinSayfasi) {
         ScreenColumn(padding) {
             SubpageHeader("Kur'an metni", onBack = { state.metinSayfasi = false })
             KuranMetniBolumu()
+        }
+        return
+    }
+    if (state.tilavetSayfasi) {
+        ScreenColumn(padding) {
+            SubpageHeader("Tilavet", onBack = { state.tilavetSayfasi = false })
+            TilavetBolumu()
         }
         return
     }
@@ -79,11 +99,36 @@ fun HifzScreen(padding: PaddingValues, state: HifzState) {
         Row(Modifier.fillMaxWidth().padding(bottom = MehazTokens.Space.S.dp), verticalAlignment = Alignment.CenterVertically) {
             ScreenTitle("Hıfz")
             Spacer(Modifier.weight(1f))
+            TextButton(onClick = { state.tilavetSayfasi = true }) { Text("Tilavet") }
             TextButton(onClick = { state.metinSayfasi = true }) { Text("Kur'an metni") }
         }
+        // A–B aralığı "s:a-s:a" metni olarak saklanır (ekran dönünce kalsın); yoksa görünen bölüm dinlenir.
+        var aralikMetni by rememberSaveable { mutableStateOf<String?>(null) }
+        val aralik = aralikMetni?.let(::aralikOku)
+        var gorunen by remember { mutableStateOf(1..7) }
         AyetGorunumu(
             ayetleriGetir = { KuranMetniIsi.metin(context).ayetler(it) },
-            altBosluk = PaddingValues(bottom = padding.calculateBottomPadding()),
+            modifier = Modifier.weight(1f),
+            calan = (TilavetCalar.calan as? TilavetPlani.Oge.Ses)?.sira,
+            aralik = aralik,
+            onAralik = { aralikMetni = it?.let { r -> "${r.first}-${r.last}" } },
+            onGorunen = { gorunen = it },
+            altCubuk = {
+                TilavetCubugu(
+                    aralik = aralik ?: gorunen,
+                    seciliAralik = aralik != null,
+                    onSesEkle = { state.tilavetSayfasi = true },
+                    modifier = Modifier.padding(bottom = padding.calculateBottomPadding() + MehazTokens.Space.S.dp),
+                )
+            },
         )
     }
+}
+
+private fun aralikOku(metin: String): IntRange? {
+    val p = metin.split('-')
+    val a = p.getOrNull(0)?.toIntOrNull() ?: return null
+    val b = p.getOrNull(1)?.toIntOrNull() ?: return null
+    val son = MushafBilgisi.sira(114, 6)
+    return if (a in 1..son && b in a..son) a..b else null
 }
