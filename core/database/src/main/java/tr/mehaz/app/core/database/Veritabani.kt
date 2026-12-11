@@ -9,7 +9,7 @@ import java.io.File
  * - Bağlantı bir kilitle korunur; aynı anda tek iş parçacığı kullanır.
  * - Dosya veritabanı WAL kipinde, yabancı anahtarlar açık, 5 sn meşgul bekleme ile açılır.
  */
-class Veritabani private constructor(private var db: Long, val dosya: File?) : AutoCloseable {
+class Veritabani private constructor(@Volatile private var db: Long, val dosya: File?) : AutoCloseable {
 
     private val kilit = Any()
     private var islemDerinligi = 0
@@ -26,7 +26,7 @@ class Veritabani private constructor(private var db: Long, val dosya: File?) : A
             dosya.parentFile?.mkdirs()
             val bayrak = (if (salt) YerelSqlite.ACIK_OKU else YerelSqlite.ACIK_YAZ or YerelSqlite.ACIK_OLUSTUR) or
                 YerelSqlite.ACIK_COK_ISPARCACIGI or YerelSqlite.ACIK_OZEL_ONBELLEK
-            val v = Veritabani(YerelSqlite.ac(dosya.absolutePath, bayrak), dosya)
+            val v = Veritabani(YerelSqlite.ac(yolBaytlari(dosya.absolutePath), bayrak), dosya)
             try {
                 v.betik("PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;")
                 if (!salt) {
@@ -40,10 +40,15 @@ class Veritabani private constructor(private var db: Long, val dosya: File?) : A
             return v
         }
 
+        private fun yolBaytlari(yol: String): ByteArray {
+            require('\u0000' !in yol) { "Geçersiz dosya yolu" }
+            return (yol + '\u0000').toByteArray(Charsets.UTF_8)
+        }
+
         /** Bellekte geçici veritabanı (testler ve geçici işler için). */
         fun bellekte(): Veritabani {
             val bayrak = YerelSqlite.ACIK_YAZ or YerelSqlite.ACIK_OLUSTUR or YerelSqlite.ACIK_COK_ISPARCACIGI
-            return Veritabani(YerelSqlite.ac(":memory:", bayrak), null).also {
+            return Veritabani(YerelSqlite.ac(yolBaytlari(":memory:"), bayrak), null).also {
                 it.betik("PRAGMA foreign_keys=ON;")
             }
         }
@@ -107,6 +112,8 @@ class Veritabani private constructor(private var db: Long, val dosya: File?) : A
 
     val islemde: Boolean get() = synchronized(kilit) { !YerelSqlite.otomatikIslem(tut()) }
 
+    internal val acik: Boolean get() = db != 0L
+
     internal fun degisenSatir(): Int = synchronized(kilit) { YerelSqlite.degisen(tut()) }
 
     val sonEklenenId: Long get() = synchronized(kilit) { YerelSqlite.sonEklenen(tut()) }
@@ -119,7 +126,10 @@ class Veritabani private constructor(private var db: Long, val dosya: File?) : A
             betik("PRAGMA user_version=$v")
         }
 
-    /** Uzun süren sorguyu durdurur (başka iş parçacığından çağrılabilir); sorgu SqliteHatasi ile biter. */
+    /**
+     * Uzun süren sorguyu durdurur; sorgu SqliteHatasi ile biter. Başka iş parçacığından çağrılabilir,
+     * ancak yalnız bağlantı açıkken: kapatmayla aynı anda çağrılmamalıdır.
+     */
     fun kes() {
         val h = db
         if (h != 0L) YerelSqlite.kes(h)
@@ -160,6 +170,7 @@ class Ifade internal constructor(
 
     private fun tut(): Long {
         check(st != 0L) { "İfade kapalı" }
+        check(vt.acik) { "Veritabanı kapalı" }
         return st
     }
 
@@ -206,6 +217,7 @@ class Ifade internal constructor(
         try {
             while (YerelSqlite.adim(s) == 1) sonuc += oku(satir)
         } finally {
+            satir.gecerli = false
             YerelSqlite.sifirla(s)
         }
         sonuc
@@ -214,9 +226,11 @@ class Ifade internal constructor(
     fun <T> tek(vararg degerler: Any?, oku: (Satir) -> T): T? = synchronized(kilit) {
         bagla(degerler)
         val s = tut()
+        val satir = Satir(s)
         try {
-            if (YerelSqlite.adim(s) == 1) oku(Satir(s)) else null
+            if (YerelSqlite.adim(s) == 1) oku(satir) else null
         } finally {
+            satir.gecerli = false
             YerelSqlite.sifirla(s)
         }
     }
@@ -231,7 +245,16 @@ class Ifade internal constructor(
 }
 
 /** Sorgunun o anki satırı; yalnız okuma bloğunun içinde geçerlidir. Sütunlar 0'dan sayılır. */
-class Satir internal constructor(private val st: Long) {
+class Satir internal constructor(private val ifade: Long) {
+    /** Okuma bloğu bitince false olur; dışarı taşınan Satir kullanılamaz (yerel bellek güvenliği). */
+    internal var gecerli = true
+
+    private val st: Long
+        get() {
+            check(gecerli) { "Satır yalnız okuma bloğunun içinde kullanılabilir" }
+            return ifade
+        }
+
     val sutunSayisi: Int get() = YerelSqlite.sutunSayisi(st)
     fun ad(i: Int): String = YerelSqlite.sutunAdi(st, i) ?: ""
     fun bosMu(i: Int): Boolean = YerelSqlite.sutunTuru(st, i) == YerelSqlite.TUR_BOS

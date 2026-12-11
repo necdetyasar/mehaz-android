@@ -29,6 +29,7 @@ android {
 
     defaultConfig {
         minSdk = 35
+        consumerProguardFiles("consumer-rules.pro")
         ndk {
             // Telefon: arm64-v8a. Emülatör testi: x86_64.
             abiFilters += listOf("arm64-v8a", "x86_64")
@@ -52,6 +53,8 @@ android {
         unitTests.all { test ->
             // Birim testleri bilgisayarda çalışır: aynı C kaynakları bu makine için derlenir.
             test.dependsOn(yerelSqliteDerle)
+            // Dosya adları UTF-8 (Android'deki gibi); Türkçe klasör adı testi buna dayanır.
+            test.environment("LC_ALL", "C.UTF-8")
             test.inputs.file(yerelSqliteKutuphanesi)
             test.systemProperty("mehaz.sqlite.yerel", yerelSqliteKutuphanesi.get().asFile.absolutePath)
             test.systemProperty("mehaz.semalar", rootProject.file("docs/04_MIMARI/semalar").absolutePath)

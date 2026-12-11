@@ -141,5 +141,7 @@ jobs:
           path: |
             app/build/reports/
             app/build/test-results/
+            core/*/build/reports/
+            core/*/build/test-results/
           retention-days: 14
           if-no-files-found: ignore

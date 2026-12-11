@@ -30,6 +30,8 @@ class HtmlTemizleyiciTest {
         assertEquals("<a>x</a>", t("<a href=\"&#106;avascript:alert(1)\">x</a>"))
         assertEquals("<a>x</a>", t("<a href=\"https://site.example/\">x</a>"))
         assertEquals("<a href=\"#n3\">x</a>", t("<a href='#n3'>x</a>"))
+        assertEquals("<a>x</a>", t("<a href=\"#sheet\">x</a>"))
+        assertEquals("<a>x</a>", t("<a href=\"#a b\">x</a>"))
     }
 
     @Test fun resimYalnizVeriAdresiyle() {
@@ -56,7 +58,8 @@ class HtmlTemizleyiciTest {
     }
 
     @Test fun yaziVeVarliklarKorunur() {
-        assertEquals("a &amp; b &lt; c &gt; d &nbsp; &#1575; &hellip;", t("a & b < c > d &nbsp; &#1575; &hellip;"))
+        assertEquals("a & b &lt; c &gt; d &nbsp; &#1575; &hellip; &amp &copy", t("a & b < c > d &nbsp; &#1575; &hellip; &amp &copy"))
+        assertEquals("<img alt=\"&eacute;t&amp;x\">", t("<img alt=\"&eacute;t&amp;x\">"))
         assertEquals("<p title2>x</p>".replace(" title2", ""), t("<p title2=\"y\">x</p>"))
         assertEquals("<p class=\"a&quot;b\">x</p>", t("<p class='a\"b'>x</p>"))
         assertEquals("<p class=\"a&lt;b\">x</p>", t("<p class=\"a<b\">x</p>"))

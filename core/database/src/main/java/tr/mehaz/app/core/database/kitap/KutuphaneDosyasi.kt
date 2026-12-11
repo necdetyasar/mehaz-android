@@ -152,14 +152,18 @@ object KutuphaneDosyasi {
             is List<*> -> v.map { tam(it) ?: hata("aranmayan sayfalar (ns)") }.toSet()
             else -> hata("aranmayan sayfalar (ns)")
         }
+        // at: okuyucudaki gibi sayfa NUMARASIYLA dizinlenir (at[n-1]); sayfa sayısıyla değil.
         val at = when (val v = m["at"]) {
             null -> null
             is List<*> -> {
-                if (v.size != numaralar.size) hata("sayfa başlıkları (at; sayısı sayfa sayısına eşit olmalı)")
+                if (v.size > 2_000_000) hata("sayfa başlıkları (at)")
                 v.map { x -> if (x == null) null else x as? String ?: hata("sayfa başlıkları (at)") }
             }
             else -> hata("sayfa başlıkları (at)")
         }
+        val birim = secimliMetin("unit")
+        // Okuyucu birimi kaçışsız yazar ("‹ Önceki " + unit): işaretleme karakteri kabul edilmez.
+        if (birim != null && birim.any { it in "<>&\"'`" }) hata("birim (unit)")
         return KitapMeta(
             id = id,
             baslik = baslik,
@@ -171,7 +175,7 @@ object KutuphaneDosyasi {
             sayfaNumaralari = numaralar,
             icindekiler = toc,
             aranmayanlar = ns,
-            birim = secimliMetin("unit"),
+            birim = birim,
             sayfaBasliklari = at,
         )
     }
@@ -185,11 +189,20 @@ object KutuphaneDosyasi {
 
     val BILINEN_BLOKLAR = setOf("p", "q", "h", "h1", "h2", "h3", "H", "M", "F", "R", "r", "x")
 
+    /** İçeriği kullanılmayan türler (ayraç, okunamayan Arapça yer tutucusu). */
+    private val ICERIKSIZ = setOf("r", "x")
+
+    /** Bilinmeyen tür okuyucuda sınıf adı olarak yazılır: yalnız harf ve rakam. */
+    private val TUR_ADI = Regex("^[A-Za-z0-9]{1,3}$")
+
+    /** R: ilgili yazılar, virgüllü sayfa numaraları (okuyucu bağlantıya kaçışsız yazar). */
+    private val ILGILI = Regex("^\\s*\\d{1,9}(\\s*,\\s*\\d{1,9})*\\s*$")
+
     /**
-     * Kitabın sayfalarını sırayla üretir; her parça yalnız gerektiğinde okunur. Parça eksik, bozuk veya
-     * meta ile uyuşmuyorsa [KitapDosyasiHatasi] fırlatır.
+     * Kitabın sayfalarını sırayla [islem]'e verir; her parça yalnız gerektiğinde okunur. Parça eksik, bozuk
+     * veya meta ile uyuşmuyorsa [KitapDosyasiHatasi] fırlatır. [islem] hata fırlatırsa dosya yine kapanır.
      */
-    fun sayfalar(dosya: File, tarama: Tarama, kitap: KitapMeta, sayac: Sayac = Sayac()): Sequence<KitapSayfasi> = sequence {
+    fun sayfalariOku(dosya: File, tarama: Tarama, kitap: KitapMeta, sayac: Sayac = Sayac(), islem: (KitapSayfasi) -> Unit) {
         val yerler = tarama.parcalar[kitap.id] ?: emptyMap()
         RandomAccessFile(dosya, "r").use { raf ->
             for (pc in 0 until kitap.parcaSayisi) {
@@ -209,11 +222,11 @@ object KutuphaneDosyasi {
                     if (no != kitap.sayfaNumaralari[sira]) {
                         throw KitapDosyasiHatasi("\"${kitap.baslik}\" kitabında ${sira + 1}. sayfanın numarası $no, beklenen ${kitap.sayfaNumaralari[sira]}.")
                     }
-                    yield(
+                    islem(
                         KitapSayfasi(
                             sira = sira,
                             no = no,
-                            baslik = kitap.sayfaBasliklari?.get(sira),
+                            baslik = kitap.sayfaBasliklari?.getOrNull(no - 1),
                             bloklarJson = MiniJson.yaz(bloklariTemizle(bloklar, kitap, no, sayac)),
                             aranabilir = no !in kitap.aranmayanlar,
                         ),
@@ -223,13 +236,23 @@ object KutuphaneDosyasi {
         }
     }
 
+    /** Bütün sayfalar liste olarak (küçük kitaplar ve testler için). */
+    fun sayfalar(dosya: File, tarama: Tarama, kitap: KitapMeta, sayac: Sayac = Sayac()): List<KitapSayfasi> =
+        ArrayList<KitapSayfasi>().also { l -> sayfalariOku(dosya, tarama, kitap, sayac) { l += it } }
+
     private fun bloklariTemizle(bloklar: List<*>, kitap: KitapMeta, no: Int, sayac: Sayac): List<Any?> = bloklar.map { b ->
         val l = b as? List<*>
         val tur = l?.getOrNull(0) as? String
-        if (l == null || tur == null) throw KitapDosyasiHatasi("\"${kitap.baslik}\" kitabında s. $no'de bozuk blok.")
-        if (tur !in BILINEN_BLOKLAR) sayac.bilinmeyenBlok++
-        if ((tur == "H" || tur == "F") && l.size >= 2) {
-            val html = l[1] as? String ?: throw KitapDosyasiHatasi("\"${kitap.baslik}\" kitabında s. $no'de bozuk HTML bloğu.")
+        fun bozuk(ne: String): Nothing = throw KitapDosyasiHatasi("\"${kitap.baslik}\" kitabında s. $no'de $ne.")
+        if (l == null || tur == null) bozuk("bozuk blok")
+        if (tur !in BILINEN_BLOKLAR) {
+            if (!TUR_ADI.matches(tur)) bozuk("geçersiz blok türü")
+            sayac.bilinmeyenBlok++
+        }
+        if (tur !in ICERIKSIZ && l.getOrNull(1) !is String) bozuk("içeriği okunamayan blok ($tur)")
+        if (tur == "R" && !ILGILI.matches(l[1] as String)) bozuk("geçersiz ilgili yazı listesi")
+        if (tur == "H" || tur == "F") {
+            val html = l[1] as String
             val t = HtmlTemizleyici.temizleRaporlu(html)
             sayac.silinenEtiket += t.silinenEtiket
             sayac.silinenNitelik += t.silinenNitelik
@@ -266,7 +289,7 @@ object KutuphaneDosyasi {
         val inf = Inflater()
         try {
             inf.setInput(veri)
-            val cikti = ByteArrayOutputStream(veri.size * 4)
+            val cikti = ByteArrayOutputStream(minOf(veri.size * 4, 1 shl 20))
             val tampon = ByteArray(64 * 1024)
             while (!inf.finished()) {
                 val n = inf.inflate(tampon)

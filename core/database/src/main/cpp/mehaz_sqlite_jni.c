@@ -12,20 +12,30 @@
 #define DISA __attribute__((visibility("default")))
 #define FN(ad) Java_tr_mehaz_app_core_database_YerelSqlite_##ad
 
-static void hataFirlat(JNIEnv *env, int kod, const char *mesaj) {
-    if ((*env)->ExceptionCheck(env)) return;
+static void hataFirlatS(JNIEnv *env, int kod, jstring s) {
+    if (s == NULL || (*env)->ExceptionCheck(env)) return;
     jclass c = (*env)->FindClass(env, "tr/mehaz/app/core/database/SqliteHatasi");
     if (c == NULL) return;
     jmethodID m = (*env)->GetMethodID(env, c, "<init>", "(ILjava/lang/String;)V");
     if (m == NULL) return;
-    jstring s = (*env)->NewStringUTF(env, mesaj ? mesaj : "bilinmeyen hata");
-    if (s == NULL) return;
     jobject e = (*env)->NewObject(env, c, m, (jint)kod, s);
     if (e != NULL) (*env)->Throw(env, (jthrowable)e);
 }
 
+/* Yalnız ASCII sabit iletiler için (NewStringUTF değiştirilmiş UTF-8 bekler). */
+static void hataFirlat(JNIEnv *env, int kod, const char *mesaj) {
+    if ((*env)->ExceptionCheck(env)) return;
+    hataFirlatS(env, kod, (*env)->NewStringUTF(env, mesaj ? mesaj : "unknown error"));
+}
+
+/* SQLite iletisi UTF-16 olarak alınır (4 baytlık UTF-8 karakterleri NewStringUTF'yi bozar). */
 static void dbHatasi(JNIEnv *env, sqlite3 *db, int kod) {
-    hataFirlat(env, db ? sqlite3_extended_errcode(db) : kod, db ? sqlite3_errmsg(db) : sqlite3_errstr(kod));
+    if ((*env)->ExceptionCheck(env)) return;
+    if (db == NULL) { hataFirlat(env, kod, sqlite3_errstr(kod)); return; }
+    const jchar *m = (const jchar *)sqlite3_errmsg16(db);
+    jsize n = 0;
+    if (m != NULL) while (m[n]) n++;
+    hataFirlatS(env, sqlite3_extended_errcode(db), m ? (*env)->NewString(env, m, n) : (*env)->NewStringUTF(env, "?"));
 }
 
 static sqlite3 *DB(jlong h) { return (sqlite3 *)(intptr_t)h; }
@@ -43,14 +53,15 @@ DISA JNIEXPORT jboolean JNICALL FN(derlemeAyari)(JNIEnv *env, jclass c, jstring 
     return r ? JNI_TRUE : JNI_FALSE;
 }
 
-DISA JNIEXPORT jlong JNICALL FN(ac)(JNIEnv *env, jclass c, jstring yol, jint bayraklar) {
-    const char *s = (*env)->GetStringUTFChars(env, yol, NULL);
+/* yol: Kotlin'de gerçek UTF-8'e çevrilmiş, sonu 0 baytlı dizi. */
+DISA JNIEXPORT jlong JNICALL FN(ac)(JNIEnv *env, jclass c, jbyteArray yol, jint bayraklar) {
+    jbyte *s = (*env)->GetByteArrayElements(env, yol, NULL);
     if (s == NULL) return 0;
     sqlite3 *db = NULL;
-    int r = sqlite3_open_v2(s, &db, (int)bayraklar, NULL);
-    (*env)->ReleaseStringUTFChars(env, yol, s);
+    int r = sqlite3_open_v2((const char *)s, &db, (int)bayraklar, NULL);
+    (*env)->ReleaseByteArrayElements(env, yol, s, JNI_ABORT);
     if (r != SQLITE_OK) {
-        hataFirlat(env, db ? sqlite3_extended_errcode(db) : r, db ? sqlite3_errmsg(db) : sqlite3_errstr(r));
+        dbHatasi(env, db, r);
         sqlite3_close_v2(db);
         return 0;
     }
@@ -58,19 +69,32 @@ DISA JNIEXPORT jlong JNICALL FN(ac)(JNIEnv *env, jclass c, jstring yol, jint bay
     return (jlong)(intptr_t)db;
 }
 
+/* close_v2: açık ifade kalsa bile bağlantı kapanır (ifadeler bitirilince kaynak bırakılır). */
 DISA JNIEXPORT void JNICALL FN(kapat)(JNIEnv *env, jclass c, jlong db) {
-    int r = sqlite3_close(DB(db));
-    if (r != SQLITE_OK) dbHatasi(env, DB(db), r);
+    sqlite3_close_v2(DB(db));
 }
 
+/* Birden çok komut, UTF-16 ile sırayla (her karakter doğru geçer). */
 DISA JNIEXPORT void JNICALL FN(betik)(JNIEnv *env, jclass c, jlong db, jstring sql) {
-    const char *s = (*env)->GetStringUTFChars(env, sql, NULL);
+    const jchar *s = (*env)->GetStringChars(env, sql, NULL);
     if (s == NULL) return;
-    char *hata = NULL;
-    int r = sqlite3_exec(DB(db), s, NULL, NULL, &hata);
-    (*env)->ReleaseStringUTFChars(env, sql, s);
-    if (r != SQLITE_OK) hataFirlat(env, sqlite3_extended_errcode(DB(db)), hata ? hata : sqlite3_errmsg(DB(db)));
-    sqlite3_free(hata);
+    jsize n = (*env)->GetStringLength(env, sql);
+    const jchar *p = s, *son = s + n;
+    while (p < son) {
+        sqlite3_stmt *st = NULL;
+        const void *kalan = NULL;
+        int r = sqlite3_prepare16_v2(DB(db), p, (int)((son - p) * 2), &st, &kalan);
+        if (r != SQLITE_OK) { dbHatasi(env, DB(db), r); break; }
+        if (st != NULL) {
+            int a;
+            do { a = sqlite3_step(st); } while (a == SQLITE_ROW);
+            if (a != SQLITE_DONE) { dbHatasi(env, DB(db), a); sqlite3_finalize(st); break; }
+            sqlite3_finalize(st);
+        }
+        if (kalan == NULL || (const jchar *)kalan <= p) break;
+        p = (const jchar *)kalan;
+    }
+    (*env)->ReleaseStringChars(env, sql, s);
 }
 
 DISA JNIEXPORT jlong JNICALL FN(hazirla)(JNIEnv *env, jclass c, jlong db, jstring sql) {

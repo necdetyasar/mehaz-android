@@ -46,7 +46,8 @@ object HtmlTemizleyici {
 
     private val STIL = Regex("""^\s*--lv\s*:\s*(-?\d{1,3}(?:\.\d{1,3})?)\s*;?\s*$""")
     private val VERI_RESMI = Regex("""^data:image/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=\s]+$""")
-    private val VARLIK = Regex("""^&(#[0-9]{1,7};|#[xX][0-9a-fA-F]{1,6};|[a-zA-Z][a-zA-Z0-9]{1,31};)""")
+    private val ADLI_VARLIK = Regex("""^&[a-zA-Z][a-zA-Z0-9]{1,31};""")
+    private val CAPA = Regex("""^#[A-Za-z0-9_.:-]{0,128}$""")
 
     data class Sonuc(val html: String, val silinenEtiket: Int, val silinenNitelik: Int)
 
@@ -82,15 +83,8 @@ object HtmlTemizleyici {
             var j = bas
             while (j < son) {
                 when (val ch = k[j]) {
-                    '&' -> {
-                        val m = VARLIK.find(k.substring(j, minOf(son, j + 40)))
-                        if (m != null) {
-                            cikti.append(m.value)
-                            j += m.value.length
-                            continue
-                        }
-                        cikti.append("&amp;")
-                    }
+                    // '&' olduğu gibi kalır: tarayıcı aynı yazıyı gösterir (vurgu konumları kaymaz);
+                    // karakter varlığı etiket oluşturamaz.
                     '<' -> cikti.append("&lt;")
                     '>' -> cikti.append("&gt;")
                     else -> cikti.append(ch)
@@ -229,7 +223,7 @@ object HtmlTemizleyici {
             val v = deger ?: ""
             return when (ad) {
                 "style" -> STIL.find(v)?.let { "--lv:${it.groupValues[1]}" }
-                "href" -> if (etiket == "a" && v.startsWith("#")) v else null
+                "href" -> if (etiket == "a" && CAPA.matches(v) && v.drop(1) !in OKUYUCU_KIMLIKLERI) v else null
                 "src" -> if (etiket == "img" && VERI_RESMI.matches(v)) v.filterNot { it.isWhitespace() } else null
                 "id" -> if (v.isNotEmpty() && v !in OKUYUCU_KIMLIKLERI) v else null
                 else -> v
@@ -237,9 +231,10 @@ object HtmlTemizleyici {
         }
 
         private fun degerYaz(v: String) {
-            for (ch in v) {
+            for ((k, ch) in v.withIndex()) {
                 when (ch) {
-                    '&' -> cikti.append("&amp;")
+                    // Çözülemeyen adlı varlık (ör. &eacute;) olduğu gibi kalır; iki kez kaçışlanmaz.
+                    '&' -> if (ADLI_VARLIK.containsMatchIn(v.substring(k, minOf(v.length, k + 34)))) cikti.append('&') else cikti.append("&amp;")
                     '"' -> cikti.append("&quot;")
                     '<' -> cikti.append("&lt;")
                     '>' -> cikti.append("&gt;")

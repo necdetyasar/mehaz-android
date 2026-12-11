@@ -167,4 +167,49 @@ class VeritabaniTest {
             assertEquals(499500L, vt.tek("SELECT sum(a) FROM t") { it.long(0) })
         }
     }
+
+    @Test fun betikteBmpDisiKarakterVeHataIletisiBozulmaz() {
+        Veritabani.bellekte().use { vt ->
+            vt.betik("CREATE TABLE t(a); INSERT INTO t VALUES('a🌙b'); INSERT INTO t VALUES('ş');")
+            assertEquals(listOf("a🌙b", "ş"), vt.sorgu("SELECT a FROM t ORDER BY rowid") { it.metin(0) })
+            assertEquals(listOf("61F09F8C9962"), vt.sorgu("SELECT hex(a) FROM t WHERE rowid=1") { it.metin(0) })
+            try {
+                vt.betik("SELECT * FROM yok_🌙")
+                fail()
+            } catch (e: SqliteHatasi) {
+                assertTrue(e.message!!.contains("yok_🌙"))
+            }
+        }
+    }
+
+    @Test fun turkceKlasorAdindaDosyaAcilir() {
+        val f = java.io.File(klasor.root, "çalışma ğüşiö/kütüphane.db")
+        Veritabani.ac(f).use { it.betik("CREATE TABLE t(a)") }
+        assertTrue(f.isFile)
+    }
+
+    @Test fun acikIfadeVarkenKapatmaBaglantiyiKapatir() {
+        val vt = Veritabani.bellekte()
+        val ifade = vt.hazirla("SELECT 1")
+        vt.close()
+        try {
+            ifade.tek { it.int(0) }
+            fail()
+        } catch (e: IllegalStateException) {
+            // beklenen: veritabanı kapalı
+        }
+        ifade.close()
+    }
+
+    @Test fun satirBlokDisindaKullanilamaz() {
+        Veritabani.bellekte().use { vt ->
+            val disari = vt.tek("SELECT 1") { it }!!
+            try {
+                disari.int(0)
+                fail()
+            } catch (e: IllegalStateException) {
+                // beklenen
+            }
+        }
+    }
 }

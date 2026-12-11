@@ -31,8 +31,10 @@ internal object YerelSqlite {
 
     @JvmStatic external fun surum(): String
     @JvmStatic external fun derlemeAyari(ad: String): Boolean
-    @JvmStatic external fun ac(yol: String, bayraklar: Int): Long
+    /** [yol]: UTF-8, sonu 0 baytlı. */
+    @JvmStatic external fun ac(yol: ByteArray, bayraklar: Int): Long
     @JvmStatic external fun kapat(db: Long)
+    /** Bir veya birden çok komut; satır döndürenlerin satırları atlanır. */
     @JvmStatic external fun betik(db: Long, sql: String)
     @JvmStatic external fun hazirla(db: Long, sql: String): Long
     @JvmStatic external fun bitir(st: Long)

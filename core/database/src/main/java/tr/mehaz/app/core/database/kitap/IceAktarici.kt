@@ -1,5 +1,6 @@
 package tr.mehaz.app.core.database.kitap
 
+import tr.mehaz.app.core.database.SqliteHatasi
 import tr.mehaz.app.core.database.Veritabani
 import java.io.File
 import java.io.InputStream
@@ -47,8 +48,13 @@ class IceAktarici(private val vt: Veritabani, private val saat: () -> Long = Sys
         val sayac = KutuphaneDosyasi.Sayac()
         var islenen = 0
         var iptal = false
+        var durdur = false
 
         tarama.kitaplar.forEachIndexed { i, kitap ->
+            if (durdur) {
+                sonuclar += KitapSonucu(kitap.id, kitap.baslik, kitap.sayfaSayisi, KitapSonucu.Durum.HATA, "Yer kalmadığı için denenmedi.")
+                return@forEachIndexed
+            }
             if (iptal || iptalMi()) {
                 iptal = true
                 sonuclar += KitapSonucu(kitap.id, kitap.baslik, kitap.sayfaSayisi, KitapSonucu.Durum.IPTAL)
@@ -80,6 +86,14 @@ class IceAktarici(private val vt: Veritabani, private val saat: () -> Long = Sys
                 sonuclar += KitapSonucu(kitap.id, kitap.baslik, kitap.sayfaSayisi, KitapSonucu.Durum.IPTAL, "Yarıda kaldı; bu kitaptan hiçbir şey eklenmedi.")
             } catch (e: KitapDosyasiHatasi) {
                 sonuclar += KitapSonucu(kitap.id, kitap.baslik, kitap.sayfaSayisi, KitapSonucu.Durum.HATA, e.message)
+            } catch (e: SqliteHatasi) {
+                // Yer kalmadıysa sonraki kitaplar da yazılamaz: dur, raporu ver.
+                val yerYok = e.birincilKod == SQLITE_FULL
+                sonuclar += KitapSonucu(
+                    kitap.id, kitap.baslik, kitap.sayfaSayisi, KitapSonucu.Durum.HATA,
+                    if (yerYok) "Telefonda yer kalmadı; bu kitaptan hiçbir şey eklenmedi." else "Veritabanına yazılamadı (kod ${e.kod}); bu kitaptan hiçbir şey eklenmedi.",
+                )
+                if (yerYok) durdur = true
             }
             islenen += kitap.sayfaSayisi
         }
@@ -100,7 +114,7 @@ class IceAktarici(private val vt: Veritabani, private val saat: () -> Long = Sys
             k.id, k.baslik, k.arapcaBaslik, k.muellif, k.dil, k.birim, k.renk, ozet, saat(),
         )
         vt.hazirla("INSERT INTO page(book_id,idx,no,title,blocks,searchable) VALUES(?,?,?,?,?,?)").use { ekle ->
-            for (s in KutuphaneDosyasi.sayfalar(dosya, tarama, k, sayac)) {
+            KutuphaneDosyasi.sayfalariOku(dosya, tarama, k, sayac) { s ->
                 if (s.sira % 50 == 0 && iptalMi()) throw IptalEdildi()
                 ekle.calistir(k.id, s.sira, s.no, s.baslik, s.bloklarJson, s.aranabilir)
                 if (s.sira % 50 == 49) sayfaIslendi(s.sira + 1)
@@ -114,6 +128,8 @@ class IceAktarici(private val vt: Veritabani, private val saat: () -> Long = Sys
     }
 
     companion object {
+        private const val SQLITE_FULL = 13
+
         /**
          * Seçilen dosyayı uygulamanın özel alanına kopyalar ve SHA-256 özetini hesaplar. İptal veya hata
          * olursa yarım dosya silinir. [okundu] okunan bayt sayısıyla çağrılır.

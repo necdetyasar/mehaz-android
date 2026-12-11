@@ -37,7 +37,7 @@ class KutuphaneDosyasiTest {
     @Test fun uydurmaKitapParcalarKarisikSiradaOlsaDaOkunur() {
         val k = UydurmaKutuphane.Kitap(
             id = "deneme-1", baslik = "Deneme Kitabı", nums = listOf(560, 561, 562, 563, 564), ch = 2,
-            ns = listOf(564), at = listOf("Giriş", null, "Bölüm", null, "Son"),
+            ns = listOf(564), at = List(564) { n -> if (n + 1 == 560) "Giriş" else null },
             sayfa = { no ->
                 when (no) {
                     561 -> listOf(listOf("H", "<p onclick=\"x()\">zengin<script>kötü()</script></p>"), listOf("M", "künye"))
@@ -90,7 +90,7 @@ class KutuphaneDosyasiTest {
         val f = dosya(html)
         val t = KutuphaneDosyasi.tara(f)
         val okunan = ArrayList<Int>()
-        hataBekle("3. parçası dosyada yok") { KutuphaneDosyasi.sayfalar(f, t, t.kitaplar.single()).forEach { okunan += it.no } }
+        hataBekle("3. parçası dosyada yok") { KutuphaneDosyasi.sayfalariOku(f, t, t.kitaplar.single()) { okunan += it.no } }
         assertEquals(listOf(1, 2), okunan)
     }
 
@@ -116,7 +116,8 @@ class KutuphaneDosyasiTest {
         hataBekle("birden çok") {
             KutuphaneDosyasi.metaCozumle("""[{"id":"a","title":"A","lang":"tr","ch":1,"nums":[1]},{"id":"a","title":"B","lang":"tr","ch":1,"nums":[1]}]""")
         }
-        hataBekle("sayfa başlıkları") { KutuphaneDosyasi.metaCozumle("""[{"id":"a","title":"A","lang":"tr","ch":1,"nums":[1,2],"at":["x"]}]""") }
+        hataBekle("sayfa başlıkları") { KutuphaneDosyasi.metaCozumle("""[{"id":"a","title":"A","lang":"tr","ch":1,"nums":[1,2],"at":[3]}]""") }
+        hataBekle("birim") { KutuphaneDosyasi.metaCozumle("""[{"id":"a","title":"A","lang":"tr","ch":1,"nums":[1],"unit":"<img src=x>"}]""") }
         hataBekle("içindekiler düzeyi") { KutuphaneDosyasi.metaCozumle("""[{"id":"a","title":"A","lang":"tr","ch":1,"nums":[1],"toc":[[9,"x",1]]}]""") }
         val m = KutuphaneDosyasi.metaCozumle("""[{"id":"a","title":" A ","ar":"","author":"Müellif","lang":"ar","hue":210,"ch":3,"nums":[1],"toc":[[1,"Bab",1]],"unit":"yazı"}]""").single()
         assertEquals("A", m.baslik)
@@ -125,5 +126,21 @@ class KutuphaneDosyasiTest {
         assertEquals("yazı", m.birim)
         assertEquals(listOf(IcindekilerSatiri(1, "Bab", 1)), m.icindekiler)
         assertFalse(m.aranmayanlar.contains(1))
+    }
+
+    private fun tekSayfa(vararg bloklar: List<Any?>): File {
+        val k = UydurmaKutuphane.Kitap(id = "b", baslik = "B", nums = listOf(1), ch = 1, sayfa = { bloklar.toList() })
+        return dosya(UydurmaKutuphane.html(listOf(k)))
+    }
+
+    private fun oku(f: File) = KutuphaneDosyasi.tara(f).let { t -> KutuphaneDosyasi.sayfalar(f, t, t.kitaplar.single()) }
+
+    @Test fun okuyucununKacissizYazdigiAlanlarDenetlenir() {
+        hataBekle("ilgili yazı") { oku(tekSayfa(listOf("R", "1\"><style>*{display:none}</style>"))) }
+        hataBekle("blok türü") { oku(tekSayfa(listOf("p\" onclick=\"x", "a"))) }
+        hataBekle("içeriği okunamayan") { oku(tekSayfa(listOf("p", 5))) }
+        hataBekle("içeriği okunamayan") { oku(tekSayfa(listOf("H"))) }
+        val s = oku(tekSayfa(listOf("R", "12, 15"), listOf("r"), listOf("x", null), listOf("Z", "bilinmeyen")))
+        assertEquals("""[["R","12, 15"],["r"],["x",null],["Z","bilinmeyen"]]""", s.single().bloklarJson)
     }
 }

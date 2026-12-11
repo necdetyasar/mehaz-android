@@ -75,8 +75,10 @@ object IceAktarma {
                 val toplam = app.contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { c ->
                     if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else null
                 }
-                if (toplam != null && toplam * 2 > app.cacheDir.usableSpace) {
-                    yaz(IceAktarmaDurumu.Hata("Telefonda yeterli boş yer yok (dosyanın en az iki katı gerekir)."))
+                // Geçici kopya (1×) + veritabanında açılmış sayfalar (yaklaşık 3×).
+                val bosYer = minOf(app.cacheDir.usableSpace, app.getDatabasePath("x").parentFile?.usableSpace ?: Long.MAX_VALUE)
+                if (toplam != null && toplam * 4 > bosYer) {
+                    yaz(IceAktarmaDurumu.Hata("Telefonda yeterli boş yer yok: dosyanın yaklaşık dört katı kadar yer gerekir."))
                     return@execute
                 }
                 val ozet = app.contentResolver.openInputStream(uri)?.use { girdi ->
@@ -96,7 +98,7 @@ object IceAktarma {
                 yaz(IceAktarmaDurumu.Hata("Bellek yetersiz kaldı; içe aktarma durdu. Eklenen kitaplar korunur."))
             } catch (e: Exception) {
                 Log.e(ETIKET, "İçe aktarma hatası", e)
-                yaz(IceAktarmaDurumu.Hata("İçe aktarma durdu: ${e.javaClass.simpleName}. Eklenen kitaplar korunur."))
+                yaz(IceAktarmaDurumu.Hata("Beklenmeyen bir sorun oldu, içe aktarma durdu. Eklenen kitaplar korunur."))
             } finally {
                 gecici.delete()
                 val o = runCatching { KutuphaneDeposu.vt(app).kutuphaneOzeti() }.getOrNull()

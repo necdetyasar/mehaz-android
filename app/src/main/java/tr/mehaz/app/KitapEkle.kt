@@ -173,7 +173,7 @@ private fun Rapor(rapor: IceAktarmaRaporu) {
         }
         if (rapor.bilinmeyenBlok > 0) {
             Text(
-                text = "${sayi(rapor.bilinmeyenBlok)} blok tanınmayan türde; düz yazı olarak saklandı.",
+                text = "${sayi(rapor.bilinmeyenBlok)} blok tanınmayan türde; olduğu gibi saklandı, okuyucuda başlık gibi görünür.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = bosluk,
