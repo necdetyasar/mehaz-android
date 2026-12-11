@@ -3,7 +3,7 @@
 - Tarih: 10 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
 - Kod: Görev 1.3 — `:app` + `:core:designsystem`; tema, sekmeler (Araştır · Kütüphane · Menü), cam, kapak şablonu, Araştır/Kütüphane/Menü ekranları (örnek veri)
-- Sıradaki: **Görev 1.3 görünüm onayı — 0.5.3** (Ara + Araştır birleşti, K27) (kullanıcı beğenmeden Aşama 2'ye geçilmez)
+- Sıradaki: **Görev 1.3 görünüm onayı — 0.5.4** (Ara + Araştır birleşti, K27) (kullanıcı beğenmeden Aşama 2'ye geçilmez)
 - Son onaylanan görev: 1.2 (11.12.2026, telefonda)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
@@ -92,4 +92,6 @@
 - Belgeler: PLAN.md (1.1, 1.3, 3.2, 5.6, 6.3, 6.5), URUN.md (MİM tablosu, Gezinme, Adlandırma, Görünürlük, Akışlar), EKRANLAR.md (Araştır: kutu ve arama + MİM kipi), ARAMA.md (Hibrit artık varsayılan değil), KARARLAR, REHBER, README, TASARIM, OKUYUCU, native-kit README.
 - Test: MainDestinationTest güncellendi (3/4 sekme, başlangıç Araştır, eski yol). Actions 48696927531 (commit ce01541) başarılı: derleme, birim testler, lint, INTERNET kontrolü, imzalı release + imza doğrulaması geçti. Telefonda henüz denenmedi.
 - Telefonda onay: bekleniyor
+- Telefonda (0.5.3): **açılışta çöktü.** Sebep: alt çubuk bileşeni yalnız 4 veya 5 sekme kabul ediyordu (`require(items.size in 4..5)`), birleşmeyle sekme sayısı 3'e indi. Birleşmede gözden kaçtı; birim testler yalnız sekme listesini denetlediği için yakalamadı.
+- Düzeltme 0.5.4 (10): kabul edilen aralık `MehazDock.SUPPORTED_TAB_COUNTS = 3..4`; yeni test (`dockAcceptsEveryVisibleTabCount`) görünen sekme sayılarının bu aralıkta olduğunu denetler. Çubuğun yerleşimi sekme sayısından bağımsız (hücre = genişlik / sekme sayısı).
 

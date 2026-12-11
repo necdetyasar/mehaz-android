@@ -49,10 +49,13 @@ object MehazDock {
 
     /** İçeriğin altta bırakması gereken boşluk (sistem çubuğu hariç): çubuk + alt boşluk + nefes payı. */
     val contentReserve: Dp = height + bottomMargin + MehazTokens.Space.S.dp
+
+    /** Desteklenen sekme sayısı: v1.0'da 3, Hıfz ile 4 (K27). */
+    val SUPPORTED_TAB_COUNTS: IntRange = 3..4
 }
 
 /**
- * Yüzen hap biçimli alt çubuk; 4 veya 5 eşit hücre, seçili hücrede yatay kayan opak kapsül.
+ * Yüzen hap biçimli alt çubuk; 3 veya 4 eşit hücre, seçili hücrede yatay kayan opak kapsül.
  * Cam açıksa arka plan bulanık (MehazGlassSurface), kapalıysa aynı yerleşimde opak.
  */
 @Composable
@@ -62,7 +65,7 @@ fun MehazFloatingDock(
     onSelect: (DockItem) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    require(items.size in 4..5) { "Alt çubuk 4 veya 5 sekme alır: ${items.size}" }
+    require(items.size in MehazDock.SUPPORTED_TAB_COUNTS) { "Alt çubuk 3 veya 4 sekme alır: ${items.size}" }
     val extra = LocalMehazColors.current
     val selectedIndex = items.indexOfFirst { it.key == selectedKey }.coerceAtLeast(0)
     val pill = RoundedCornerShape(percent = 50)
