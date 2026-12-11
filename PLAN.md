@@ -140,6 +140,15 @@ Oku: `docs/05_ARAMA_MIM/ARAMA.md` (4), `docs/01_URUN/EKRANLAR.md` (Araştır, De
 
 Telefonda: müellif seçince yalnız onun kitaplarından sonuç; dil "Arapça" seçince yalnız Arapça kitaplar; Defterim'de bir eser ve yeşil renk süzülünce sayılar doğru.
 
+### 4.5 Eksik kalanlar: ilk açılış, Görünüm ayarları, kitap arşivi · Tek seferde · Standart
+Oku: `docs/01_URUN/URUN.md` (Akışlar › İlk açılış), `docs/01_URUN/EKRANLAR.md` (Kütüphane, Menü › Görünüm)
+- İlk açılış: kısa ve atlanabilir; tema seçimi, Kütüphane.html ekleme (Kitap Ekle'ye götürür). Hesap yok, izin istenmez. Bir kez gösterilir.
+- Menü › Görünüm: yazı ölçeği (uygulama arayüzü; okuyucunun kendi ayarı ayrı kalır) ve hareket azaltma (Sistem · Açık · Kapalı).
+- Kütüphane: kapağa uzun basınca "Arşivle"; arşivdeki kitap raflarda ve aramada görünmez, "Arşiv" listesinden geri alınır; kitap ve kişisel kayıtlar silinmez (şema değişikliği = geçiş + test + yedek).
+- Kullanıcı onayıyla eklendi (11.12.2026): Aşama 0–5 analizinde belgede olup hiçbir kartta olmadığı bulundu.
+
+Telefonda: uygulama verisi silinince ilk açılış görünür, atlanabilir, bir daha çıkmaz; yazı ölçeği büyüyünce menüler büyür; bir kitap arşivlenince raftan ve aramadan kalkar, geri alınınca notlarıyla döner.
+
 **v1.0: uygulama günlük kullanıma hazır.**
 
 ## Aşama 5 — Hıfz çekirdeği (modelsiz)
@@ -160,6 +169,7 @@ Telefonda: Fâtiha ve Bakara'nın ilk ayetleri doğru; uçak modunda açılıyor
 Telefonda: bir ayeti 5 kez, sonra aralığı döngüyle dinle; ekran kapanınca ses sürer.
 
 ### 5.3 Tekrar motoru · Tek seferde · Zor
+- **Önce:** `hifz.db` yedeğe girer (Kişisel ve Tam yedek, geri yükleme; VERI.md "Hıfz verisi"). Ezber kaydı bundan sonra oluşur.
 - Yeni Ders · Yakın Tekrar · Eski Tekrar döngüsü + FSRS-6 (resmî FSRS-Kotlin; altın test verisiyle karşılaştırma).
 - Değerlendirme: Tekrar · Zor · İyi · Kolay; "Yarım kaldı" ayrı. Geri al.
 - Kurulum sihirbazı: mevcut ezber, günlük süre, hoca düzeni.
@@ -177,7 +187,7 @@ Oku: `docs/06_HIFZ_NIDA/HATIRLATMA.md`, `docs/06_HIFZ_NIDA/politika.json`
 
 Telefonda: sessiz saatte hatırlatma gelmez; günlük sınır aşılmaz; telefon yeniden başlayınca hatırlatma sürer.
 
-### 5.6 Gelişim, motivasyon, Hıfz sekmesi · Tek seferde · Standart
+### 5.6 Gelişim, motivasyon, Hıfz bölümleri · Tek seferde · Standart
 - Gelişim ekranı (7/30 gün, zayıf bölgeler; az veride "henüz yeterli veri yok").
 - Motivasyon metinleri paketi (`docs/06_HIFZ_NIDA/motivasyon.json`; ayet/hadis içermez).
 - ~~Hıfz sekmesi alt çubukta görünür~~ — K38 ile Görev 5.1 revizyonunda açıldı (11.12.2026). Burada: Bugün · Ezber · Gelişim bölüm seçicisi.

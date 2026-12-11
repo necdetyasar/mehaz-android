@@ -3,7 +3,7 @@
 - Tarih: 11 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
 - Kod: Görev 5.1 — Hıfz veritabanı (`hifz.db`) ve Tanzil Kur'an metni: dosya seçiciyle yükleme, denetim, ayet görünümü — 0.17.1'de **Hıfz sekmesinde** (K38). Önceki: Görev 4.3 — Sistem kaydı, depolama, temizlik. Görev 4.2 — Yedek al (Kişisel / Tam, tek .zip, denetimli) ve yedekten geri yükle (doğrulama → deneme gösterimi → önceki verinin kopyası → tek işlemde uygulama). Önceki: Görev 4.1 — Defterim tamam: Araştır'dan pasaj kaydetme, kayda dokununca tam yere (vurguya kayar, geri Defterim'e), "konum belirsiz" uyarısı, dışa aktarma (Metin/Markdown). Önceki: Görev 3.2 — Araştır'da gerçek Lafız araması (Tam ifade / Tüm kelimeler, kapsam, ilim dalı, eser başına 3 pasaj, Devamı, geçmiş); sonuçtan okuyucu boyalı açılır; okuyucuda "Kitapta ara". Önceki: arama dizini (3.1), okuyucu `library.db`'den, raflar ve Defterim gerçek veriyle. Araştır'da artık örnek veri yok.
-- Sıradaki: kullanıcı 5.1'i 4.4'ten önce istedi (11.12.2026). 5.1 telefonda onaylanınca: **Görev 4.4 — Süzgeçler** (atlandı, hâlâ açık) veya 5.2 — kullanıcı seçer.
+- Sıradaki (kullanıcının onayladığı sıra, 11.12.2026): 5.1 telefonda onayı → **4.4 Süzgeçler** → **4.5 Eksik kalanlar** → 5.2 → 5.3 (önce hifz.db yedeğe) → 5.4 → 5.5 → 5.6. Hıfz işleri Hıfz sekmesi üzerinden.
 - Son onaylanan görev: 4.3 (11.12.2026, telefonda 0.16.0)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
