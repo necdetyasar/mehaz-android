@@ -41,8 +41,7 @@ import tr.mehaz.app.core.designsystem.mehazGlassSource
 import tr.mehaz.app.core.designsystem.mehazTween
 import tr.mehaz.app.core.designsystem.rememberMehazGlassState
 import tr.mehaz.app.okuyucu.KitapPaketi
-import tr.mehaz.app.okuyucu.OkuyucuDurumDeposu
-import tr.mehaz.app.okuyucu.OkuyucuEkrani
+import tr.mehaz.app.okuyucu.OkuyucuActivity
 
 /**
  * Uygulama kabuğu: sekme içerikleri (cam kaynağı) + yüzen cam alt çubuk + cam panel.
@@ -68,8 +67,6 @@ fun MehazApp(
             KitapPaketi.oku(context.assets.open(KitapPaketi.ORNEK_VARLIK).bufferedReader().use { it.readText() })
         }.getOrNull()
     }
-    val okuyucuDepo = remember { OkuyucuDurumDeposu(java.io.File(context.filesDir, "okuyucu")) }
-    var okuyucuKitap by rememberSaveable { mutableStateOf<String?>(null) }
 
     val ara = remember { AraState() }
     val kutuphane = remember { KutuphaneState() }
@@ -106,7 +103,7 @@ fun MehazApp(
     val keyboardOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     // Araştır sonuçlarında alt çubuk gizlenir; geri veya ✕ ile başlangıca dönülünce geri gelir.
     val araSonucu = destination == MainDestination.ARASTIR && ara.gonderildi
-    val dockVisible = !keyboardOpen && !araSonucu && okuyucuKitap == null
+    val dockVisible = !keyboardOpen && !araSonucu
 
     CompositionLocalProvider(
         LocalMehazGlass provides glass,
@@ -154,7 +151,7 @@ fun MehazApp(
                                 onOpenSort = { openPanel(Panel.KutuphaneSira) },
                                 onOpenEser = { openPanel(Panel.Eser(it)) },
                                 ornekKitaplar = ornekPaket?.kitaplar.orEmpty(),
-                                onOpenKitap = { okuyucuKitap = it },
+                                onOpenKitap = { OkuyucuActivity.ac(context, it) },
                             )
                             MainDestination.MENU -> MenuScreen(
                                 padding = contentPadding,
@@ -198,17 +195,6 @@ fun MehazApp(
                     title = panel.title,
                 ) {
                     PanelIcerigi(panel, ara, kutuphane, onClose = { panelOpen = false })
-                }
-
-                // Okuyucu tam ekran, her şeyin üstünde; alt çubuk gizli (OKUYUCU.md).
-                val kitap = okuyucuKitap
-                if (kitap != null && ornekPaket != null && ornekPaket.kitap(kitap) != null) {
-                    OkuyucuEkrani(
-                        paket = ornekPaket,
-                        kitapId = kitap,
-                        depo = okuyucuDepo,
-                        onKapat = { okuyucuKitap = null },
-                    )
                 }
             }
         }

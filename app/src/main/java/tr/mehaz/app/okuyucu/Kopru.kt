@@ -28,6 +28,9 @@ sealed interface KopruIstegi {
     data class Tema(val koyu: Boolean) : KopruIstegi
 
     data class Panel(val acik: Boolean) : KopruIstegi
+
+    /** Okuyucuda yakalanmamış JS hatası (günlüğe yazılır; okuyucu ekranda da bildirir). */
+    data class Hata(val mesaj: String) : KopruIstegi
 }
 
 object Kopru {
@@ -67,6 +70,7 @@ object Kopru {
             "wake" -> (m["on"] as? Boolean)?.let { KopruIstegi.EkranAcik(it) }
             "theme" -> (m["dark"] as? Boolean)?.let { KopruIstegi.Tema(it) }
             "sheet" -> (m["open"] as? Boolean)?.let { KopruIstegi.Panel(it) }
+            "error" -> (m["msg"] as? String)?.let { KopruIstegi.Hata(it.take(500)) }
             else -> null
         }
     }

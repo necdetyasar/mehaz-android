@@ -16,6 +16,7 @@ class KopruTest {
         assertEquals(KopruIstegi.EkranAcik(true), Kopru.cozumle("""{"t":"wake","on":true}"""))
         assertEquals(KopruIstegi.Tema(false), Kopru.cozumle("""{"t":"theme","dark":false}"""))
         assertEquals(KopruIstegi.Panel(true), Kopru.cozumle("""{"t":"sheet","open":true}"""))
+        assertEquals(KopruIstegi.Hata("x is not defined"), Kopru.cozumle("""{"t":"error","msg":"x is not defined"}"""))
     }
 
     @Test

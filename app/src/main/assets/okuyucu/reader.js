@@ -18,6 +18,9 @@ const save=()=>{if(!READY)return;clearTimeout(svT);svT=setTimeout(flush,250)};
 const leave=()=>{flush();send({t:'back'})};
 /* Uygulama arka plana geçerken veya ekran dönerken bekleyen kayıt gönderilir. */
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});addEventListener('pagehide',flush);
+/* Yakalanmamış hata uygulamaya bildirilir ve ekranda gösterilir (telefonda tanı için). */
+const hataBildir=m=>{m=String(m||'bilinmeyen hata').slice(0,300);send({t:'error',msg:m});try{toast('Hata: '+m,6000)}catch(x){}};
+addEventListener('error',e=>hataBildir(e.message));addEventListener('unhandledrejection',e=>hataBildir(e.reason&&e.reason.message||e.reason));
 let META=[],BOOKS=[],BY={};
 /* ---------- Halis ECE Arşivi desteği ---------- */
 const SKIP=new Set(['x','r','F','M','R']);

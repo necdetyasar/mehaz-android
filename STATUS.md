@@ -3,7 +3,7 @@
 - Tarih: 10 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
 - Kod: Görev 2.1 — `:app` + `:core:designsystem`; tema, sekmeler (Araştır · Kütüphane · Menü), cam, kapak şablonu, Araştır/Kütüphane/Menü ekranları (örnek veri), okuyucu (WebView, örnek kitaplar)
-- Sıradaki: **Görev 2.1 telefonda deneme — 0.6.0** (uçak modunda; bu geçmeden 2.2'ye geçilmez)
+- Sıradaki: **Görev 2.1 telefonda deneme — 0.6.1** (uçak modunda; bu geçmeden 2.2'ye geçilmez)
 - Son onaylanan görev: 1.3 (11.12.2026, telefonda, 0.5.4)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
@@ -111,3 +111,7 @@
 - Denetçi bulguları ve yapılanlar: (2) okunamayan durum dosyası üzerine yazılıyordu → yedekleniyor + test; (3) reddedilen/yazılamayan kayıt günlüğe yazılıyor; (4) klavye alt boşluğa giriyordu → yalnız sistem çubukları + çentik; (5) kapanırken ikinci geri basışı yutuluyor, arka plana geçişte kayıt gönderiliyor; (6) WebView görüntüleme süreci çökerse yalnız okuyucu kapanır; (7) çıkışta sistem çubuğu simgeleri o anki uygulama temasına göre; (10) kaynakta görünmez karakter kalmadı. Açık: (8) Android seçim menüsü bastırması telefonda doğrulanacak; ekran döndürülünce okuyucu yeniden yüklenir (konum korunur).
 
 - Test: Actions 48701972325 (commit bb7b845) başarılı: derleme, birim testler, lint (okuyucu kodu ilk kez), INTERNET kontrolü, imzalı release + imza doğrulaması. app-release.apk SHA-256 `5be64123d1c52823460aa88f47e7f75b95307f341ee6754e28e0c1098be9d61a`. Telefonda henüz denenmedi.
+- Telefonda (0.6.0, Xiaomi 14, uçak modu): açılış, yatay kaydırma, kaydırıcı, içindekiler, renkli vurgu, kaynaklı kopya, Arapça ve zengin içerik **çalıştı**; Android seçim menüsü bastırılmış, tutamaklar çalışıyor (ekran görüntüsü). **Sorunlar:** (1) aşağı-yukarı kaydırma donuyor, sayfa kaymıyor (Türkçe ve Arapça); (2) aA hiç açılmıyor; (3) panel açıkken geri tuşu paneli kapatmadan okuyucudan çıkıyor; (4) cam "tam çalışmıyor gibi".
+- Bu ortamda masaüstü Chromium'da gerçek dokunma olaylarıyla (CDP touch) dikey kaydırma ve aA'ya dokunma çalıştı → sorun JS'de değil, WebView'in Compose içine (AndroidView) gömülmesinde olduğu düşünüldü (kesin değil; cihazda doğrulanamadı).
+- Düzeltme 0.6.1 (12): okuyucu kendi ekranına alındı (`OkuyucuActivity`, WebView doğrudan pencerede; Compose yok). Geri tuşu Activity'nin geri yöneticisinde. Ekran dönünce yeniden yüklenmez (configChanges). Okuyucudaki yakalanmamış JS hataları uygulama günlüğüne yazılır ve okuyucuda "Hata: …" bildirimi olarak görünür (telefonda tanı için; referansta yok).
+
