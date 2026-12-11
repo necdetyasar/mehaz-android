@@ -3,8 +3,8 @@
 - Tarih: 10 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
 - Kod: Görev 2.3 — `:app` + `:core:designsystem` + `:core:database`; okuyucu (WebView) `library.db`'deki gerçek kitapları açar; Kütüphane rafları gerçek kitaplarla; kitap bilgisi düzenleme. Araştır ve Defterim hâlâ "Örnek" etiketli veriyle (kendi görevlerine kadar).
-- Sıradaki: Görev 2.3 telefonda onay bekliyor (0.8.0). Onaydan sonra **Görev 2.4 — Kişisel işaretler ve ayarlar**.
-- Son onaylanan görev: 2.2 (11.12.2026, telefonda, 0.7.1)
+- Sıradaki: **Görev 2.4 — Kişisel işaretler ve ayarlar** (Görev 2.3 telefonda onaylandı, 0.8.0)
+- Son onaylanan görev: 2.3 (11.12.2026, telefonda, 0.8.0)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
 ## Kullanıcıdan beklenenler (ilgili görev gelince)
@@ -174,3 +174,4 @@
 - İlk CI (48731170719) derleme ve testleri geçti, lint bir karakterde (Arapça harf aralığında BOM) durdu; düzeltildi.
 - Test: Actions 48732143056 (commit 94ae8ba) başarılı: derleme, birim testler (app, core:database, core:designsystem), lint, INTERNET ve imza kontrolleri. Telefonda henüz denenmedi.
 - Açık: (1) Ana sistem teması değişince (uiMode) okuyucu ekranı yeniden kurulur; konum kaybolmaz ama çok kısa bir an kapak/sayfa yeniden yüklenir. (2) Araştır sonucundan okuyucuya açma Görev 3.2'de. (3) Güvenlik temizliğinin attığı 3 öğenin hangi kitapta olduğu hâlâ raporlanmıyor.
+- **Telefonda onaylandı (0.8.0, 11.12.2026):** kullanıcı kontrol listesinin tamamı için "hepsi çalışıyor" dedi (raflar, 5.285 sayfalık kitap, kapatıp açınca aynı sayfa, ilim dalı → kapak rengi, bilgi düzenleme, uçak modu). Görev 2.3 tamam.
