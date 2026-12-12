@@ -47,7 +47,8 @@ class MimOrnekTest {
 
     @Test
     fun hicbirModelYukluGosterilmezVeSurumMesajlari() {
-        assertEquals(3, MimOrnek.digerModeller.size)
+        // Görev 6.3: "Anlamla arama modeli" önizlemeden çıktı (Model Merkezi › Anlam modeli).
+        assertEquals(2, MimOrnek.digerModeller.size)
         assertEquals("Bu özellik v2.0'da gelir.", Surum.V2_0.gelirMesaji)
         assertEquals("Bu özellik v2.5'te gelir.", Surum.V2_5.gelirMesaji)
         assertEquals("Bu özellik v3.5'te gelir.", Surum.V3_5.gelirMesaji)
