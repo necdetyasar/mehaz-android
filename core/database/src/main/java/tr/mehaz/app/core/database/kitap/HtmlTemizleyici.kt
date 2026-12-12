@@ -41,7 +41,7 @@ object HtmlTemizleyici {
     val OKUYUCU_KIMLIKLERI = setOf(
         "app", "v-reader", "rTop", "back", "rTitle", "rsearch", "tocb", "bmb", "aab", "rScroll", "page", "pill",
         "pm2", "pc", "pm", "rBot", "prv", "slider", "pn", "nxt", "selbar", "bd", "sheet", "toast",
-        "pp", "pn2", "hDevam", "hBas", "gp", "gpb", "hd", "tf", "tl", "dflt", "rst", "hn", "hq", "hs", "hsv",
+        "pp", "pn2", "hDevam", "hBas", "bf", "bq", "bl", "bmore", "gp", "gpb", "hd", "tf", "tl", "dflt", "rst", "hn", "hq", "hs", "hsv",
     )
 
     private val STIL = Regex("""^\s*--lv\s*:\s*(-?\d{1,3}(?:\.\d{1,3})?)\s*;?\s*$""")
