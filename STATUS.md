@@ -494,6 +494,6 @@
 - Teşhis: planlayıcı 5 GB'lık dosyadan eşlenen ağırlığı da anlık boş belleğe sığdırmaya çalışıyordu. Oysa 6.1'de aynı model bu telefonda 6.6–6.7 GB uygulama belleğiyle çalışmıştı: Android yükleme sırasında arka plandaki uygulamaları kapatıp yer açıyor. Hesabın kendisi (5.8–6.05 GB) ölçümle uyumlu.
 - Ayarlar ekranındaki "Me'haz ortalama 0.93 GB, en çok 5.8 GB": ortalama, modelin yüklü olduğu süreleri de içeriyor (en çok 5.8 GB = model yüklüyken). Model bellekten çıkınca bu bellek geri verilir; Test et ve Etkinleştir sonunda model bellekten çıkarılıyor.
 - Revizyon (K47): iki sınırlı plan (çalışma belleği anlık boşa, toplam ≤ toplam belleğin %65'i), kapanma kaydı ve "Kapanma kaydını sil"; ad her yerde "Mim"; çekmecedeki "Mim" başlığının solunda Mim'den çıkış oku.
-- Test: 56 saf Kotlin birim testi (bu oturumda, kotlinc + JUnit) geçti; telefondaki durumu taklit eden test: 11.05 GB toplam, 5.33 GB boş, 5.03 GB model → bağlam 4096 · 6 iş parçacığı. CI sonucu aşağıda.
+- Test: 56 saf Kotlin birim testi (bu oturumda, kotlinc + JUnit) geçti; telefondaki durumu taklit eden test: 11.05 GB toplam, 5.33 GB boş, 5.03 GB model → bağlam 4096 · 6 iş parçacığı. GitHub Actions 49025902579 (a006cc2) başarılı: derleme, testler, lint, 16 KiB, INTERNET kontrolü, imzalı release.
 - Telefonda onay: bekliyor.
 
