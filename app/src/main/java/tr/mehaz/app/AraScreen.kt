@@ -84,10 +84,17 @@ fun AraScreen(
         state.sorgu = ""
         state.kapat()
     }
+    // + / seçenek hapı: arama seçenekleri açılırken klavye kapanır; klavye yalnız kutuya basınca açılır.
+    val klavye = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    val secenekleriAc = {
+        klavye?.hide()
+        focus.clearFocus()
+        onOpenOptions()
+    }
     if (!state.gonderildi) {
-        AraBaslangic(padding, state, submit, onOpenOptions)
+        AraBaslangic(padding, state, submit, secenekleriAc)
     } else {
-        AraSonuclar(padding, state, submit, clear, onOpenOptions, onOpenBulgu)
+        AraSonuclar(padding, state, submit, clear, secenekleriAc, onOpenBulgu)
     }
 }
 

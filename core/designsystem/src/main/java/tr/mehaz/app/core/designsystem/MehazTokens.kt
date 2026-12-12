@@ -69,7 +69,7 @@ object MehazTokens {
 
     object Layout {
         const val SCREEN_EDGE = 16; const val CARD_GAP = 12; const val TOUCH_MIN = 48
-        const val NAV_HEIGHT = 68; const val NAV_OUTER_HORIZONTAL = 12; const val NAV_BOTTOM_MARGIN = 8
+        const val NAV_HEIGHT = 56; const val NAV_OUTER_HORIZONTAL = 12; const val NAV_BOTTOM_MARGIN = 8
         const val NAV_INNER_PADDING = 4; const val NAV_ICON = 24
     }
 

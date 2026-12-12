@@ -1,5 +1,16 @@
 package tr.mehaz.app
 
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupPositionProvider
+import androidx.compose.ui.window.PopupProperties
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.HorizontalDivider
 import android.widget.Toast
 import androidx.compose.animation.animateContentSize
 import androidx.compose.ui.focus.onFocusChanged
@@ -236,6 +247,9 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
     val odak = LocalFocusManager.current
     // Kutuya basınca (yazmadan önce) genişleyip yukarı kayar; gönderince klavye kapanır.
     var odakli by remember { mutableStateOf(false) }
+    val odakIstegi = remember { FocusRequester() }
+    // + menüsü açılırken klavye açık mıydı: kapanınca yeniden açmak için.
+    var klavyeAcikti by remember { mutableStateOf(false) }
     val klavyeyiKapat = {
         klavye?.hide()
         odak.clearFocus()
@@ -323,15 +337,27 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
                     }
                 }
             }
+            // + menüsü (Claude'daki gibi): kutunun üstünde açılan kart. Açılırken klavye gizlenir; dışarı dokununca,
+            // geri hareketiyle ya da seçimle kapanır ve klavye açıktıysa kendiliğinden yeniden açılır.
+            val menuyuKapat = {
+                state.kipMenusuAcik = false
+                if (klavyeAcikti) {
+                    klavyeAcikti = false
+                    runCatching { odakIstegi.requestFocus() }
+                    klavye?.show()
+                }
+            }
+            Box {
             if (state.kipMenusuAcik) {
-                KipMenusu(secili = s.kip) { k ->
+                KipMenusu(secili = s.kip, onKapat = menuyuKapat) { k ->
                     s.kip = k
                     if (k != MimKip.NIDA) state.dinliyor = false
-                    state.kipMenusuAcik = false
+                    menuyuKapat()
                 }
             }
             YazmaAlani(
                 s = s,
+                odakIstegi = odakIstegi,
                 onGonder = {
                     s.sor(s.girdi)
                     klavyeyiKapat()
@@ -339,7 +365,15 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
                 onOdak = { odakli = it },
                 genis = odakli || s.mesajlar.isNotEmpty() || s.girdi.isNotEmpty(),
                 dinliyor = nida && state.dinliyor,
-                onArti = { state.kipMenusuAcik = !state.kipMenusuAcik },
+                onArti = {
+                    if (state.kipMenusuAcik) {
+                        menuyuKapat()
+                    } else {
+                        klavyeAcikti = odakli
+                        klavye?.hide()
+                        state.kipMenusuAcik = true
+                    }
+                },
                 onMikrofon = {
                     if (nida) {
                         state.dinliyor = !state.dinliyor
@@ -349,47 +383,70 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
                     }
                 },
             )
+            }
             if (ortada) Spacer(Modifier.weight(1f))
         }
         if (state.cekmeceAcik) Cekmece(state)
     }
 }
 
+/** + menüsü: yazma kutusunun üstünde, soldan hizalı kart (Claude'un + menüsü gibi). Dışarı dokununca ve geri ile kapanır. */
 @Composable
-private fun KipMenusu(secili: MimKip, onSec: (MimKip) -> Unit) {
-    Surface(
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, LocalMehazColors.current.border),
-        shadowElevation = 2.dp,
-        modifier = Modifier.fillMaxWidth().padding(bottom = MehazTokens.Space.S.dp),
-    ) {
-        Column(Modifier.padding(vertical = MehazTokens.Space.S.dp)) {
-            MimKip.entries.forEach { k ->
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 56.dp)
-                        .clickable(role = Role.RadioButton, onClick = { onSec(k) })
-                        .padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp),
-                ) {
+private fun KipMenusu(secili: MimKip, onKapat: () -> Unit, onSec: (MimKip) -> Unit) {
+    val bosluk = with(LocalDensity.current) { MehazTokens.Space.S.dp.roundToPx() }
+    val konum = remember(bosluk) {
+        object : PopupPositionProvider {
+            override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize): IntOffset {
+                val x = if (layoutDirection == LayoutDirection.Ltr) anchorBounds.left + bosluk else anchorBounds.right - popupContentSize.width - bosluk
+                val y = (anchorBounds.top - popupContentSize.height - bosluk).coerceAtLeast(0)
+                return IntOffset(x.coerceIn(0, (windowSize.width - popupContentSize.width).coerceAtLeast(0)), y)
+            }
+        }
+    }
+    Popup(popupPositionProvider = konum, onDismissRequest = onKapat, properties = PopupProperties(focusable = true)) {
+        Surface(
+            shape = RoundedCornerShape(28.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, LocalMehazColors.current.border),
+            shadowElevation = 8.dp,
+            modifier = Modifier.width(264.dp),
+        ) {
+            Column(Modifier.padding(vertical = MehazTokens.Space.M.dp)) {
+                MimKip.entries.forEach { k ->
                     if (k == MimKip.NIDA) {
-                        NidaLogo(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onPrimary, Modifier.size(24.dp))
-                    } else {
-                        Icon(painterResource(MehazIcons.mim), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+                        HorizontalDivider(
+                            color = LocalMehazColors.current.border,
+                            modifier = Modifier.padding(horizontal = MehazTokens.Space.XL.dp, vertical = MehazTokens.Space.S.dp),
+                        )
                     }
-                    Spacer(Modifier.width(MehazTokens.Space.M.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(k.menuAdi, style = MaterialTheme.typography.bodyLarge)
-                        Text(k.aciklama, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 56.dp)
+                            .selectable(selected = k == secili, role = Role.RadioButton, onClick = { onSec(k) })
+                            .padding(horizontal = MehazTokens.Space.XL.dp),
+                    ) {
+                        when (k) {
+                            MimKip.NIDA -> NidaLogo(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onPrimary, Modifier.size(24.dp))
+                            else -> Icon(painterResource(k.simge), contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(24.dp))
+                        }
+                        Spacer(Modifier.width(MehazTokens.Space.L.dp))
+                        Text(k.menuAdi, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Normal, modifier = Modifier.weight(1f))
+                        if (k == secili) Icon(painterResource(MehazIcons.check), contentDescription = "Seçili", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                     }
-                    if (k == secili) Icon(painterResource(MehazIcons.check), contentDescription = "Seçili", tint = MaterialTheme.colorScheme.primary)
                 }
             }
         }
     }
 }
+
+private val MimKip.simge: Int
+    get() = when (this) {
+        MimKip.TAHKIK -> MehazIcons.research
+        MimKip.MUTALAA -> MehazIcons.library
+        else -> MehazIcons.mim
+    }
 
 @Composable
 private fun DaireDugme(
@@ -417,7 +474,7 @@ private fun DaireDugme(
 
 /** Yazma alanı: + (kip) · metin · Nida mikrofonu · MİM gönder (↑) / Durdur. Sohbet başlayınca iki satır olur, altta etkin kip görünür. */
 @Composable
-private fun YazmaAlani(s: SohbetDurumu, onGonder: () -> Unit, onOdak: (Boolean) -> Unit, genis: Boolean, dinliyor: Boolean, onArti: () -> Unit, onMikrofon: () -> Unit) {
+private fun YazmaAlani(s: SohbetDurumu, odakIstegi: FocusRequester, onGonder: () -> Unit, onOdak: (Boolean) -> Unit, genis: Boolean, dinliyor: Boolean, onArti: () -> Unit, onMikrofon: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val nida = s.kip == MimKip.NIDA
     val bekliyor = s.bekleyen != null
@@ -489,6 +546,7 @@ private fun YazmaAlani(s: SohbetDurumu, onGonder: () -> Unit, onOdak: (Boolean) 
                     Modifier
                         .weight(1f)
                         .padding(horizontal = if (genis) MehazTokens.Space.S.dp else 0.dp, vertical = if (genis) MehazTokens.Space.L.dp else MehazTokens.Space.M.dp)
+                        .focusRequester(odakIstegi)
                         .onFocusChanged { onOdak(it.isFocused) },
                 )
                 if (!genis) {

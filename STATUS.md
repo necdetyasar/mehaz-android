@@ -417,3 +417,10 @@
 - Telefonda onay: bekliyor (ölçüm raporları)
 - Açık kalan: Ölçüm protokolündeki "3 soğuk + 5 ılık" otomatik değil (Yeniden yükle + yeniden çalıştırma ile elle yapılır); 10 dakikalık pil/ısı ölçümü ayrı düğme değil (20 soru yaklaşık bu süreyi doldurur). Tam bellek planlayıcısı (profil adayları, düşük profille yeniden deneme) Görev 6.2. Model seçimi telefondaki ölçümden sonra.
 
+### 12.12.2026 · Tasarım revizyonu (T.1 rev. 6) — 1.6.1
+- Kullanıcı: "Yine de dene" kalsın (K43'e onay yazıldı). Modeller iniyor; bu arada revizyon istedi.
+- Alt çubuk inceltildi: 68 → 56dp (yalnız simgeli, K33; dokunma alanı 48dp kalır). DESIGN_TOKENS.json ve TASARIM.md eşlendi.
+- Araştır: + veya seçenek hapına basınca klavye kapanır, odak bırakılır; klavye yalnız kutuya basınca açılır.
+- Mim + menüsü Claude'un + menüsü gibi: yazma kutusunun üstünde, sola hizalı, 264dp genişlikte yuvarlak kart (simge + ad; Kaynaklı soru · Kitap üzerine · Serbest sohbet, çizgi, Nida ile konuş; seçili işaretli). Ayrı pencere (Popup): dışarı dokununca, geri hareketiyle veya seçimle kapanır. Açılırken klavye gizlenir; kapanınca klavye önceden açıksa kutuya basmadan yeniden açılır.
+- Açık soru: "Nida" adı (Türkçede kız adı) değişsin mi — kullanıcıya öneriler sunuldu, karar bekleniyor; karar gelmeden ad değişmez.
+
