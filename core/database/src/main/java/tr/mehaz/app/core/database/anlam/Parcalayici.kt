@@ -59,7 +59,8 @@ object Parcalayici {
                 kapat()
                 // Örtüşme: önceki parçanın sonundan ~ortusme belirteç (başlıkla başlayan parçada örtüşme yok).
                 val o = if (yeniBaslik || ortusme == 0) b.bas else ortusmeBasi(metin, bas, son, say, ortusme, enCok - b.belirtec)
-                bas = minOf(o, b.bas)
+                // Örtüşmeye yer yoksa (o == son) parça bir sonraki birimin başından başlar, boşluktan değil.
+                bas = if (o < son) minOf(o, b.bas) else b.bas
                 son = b.son
                 toplam = (if (bas < b.bas) say(metin.substring(bas, b.bas)) else 0) + b.belirtec
             } else {
@@ -81,6 +82,9 @@ object Parcalayici {
         }
         return araliklar.mapIndexed { i, a -> Parca(i, a[0], a[1], metin.substring(a[0], a[1])) }
     }
+
+    /** Modele giden metin: kalın yazı işaretleri (\u0001/\u0002) çıkarılır; ofsetler değişmez (yalnız kopya). */
+    fun modelMetni(metin: String): String = metin.replace("\u0001", "").replace("\u0002", "")
 
     /** Bir bloğu birimlere böler: sığarsa tek birim; değilse cümleler; cümle de sığmazsa kelime kelime. */
     private fun bol(metin: String, bas: Int, son: Int, baslik: Boolean, say: (String) -> Int, enCok: Int, l: MutableList<Birim>) {
@@ -108,7 +112,9 @@ object Parcalayici {
             sonKelime = bosluk
             i = bosluk + 1
         }
-        if (s > ab) {
+        if (s > ab && say(metin.substring(ab, s)) <= enCok) {
+            kirp(metin, ab, s)?.let { (kb, ks) -> l += Birim(kb, ks, say(metin.substring(kb, ks)), false) }
+        } else if (s > ab) {
             // Boşluksuz çok uzun dizgi (olağan dışı): karakterle bölünür.
             var x = ab
             while (x < s) {

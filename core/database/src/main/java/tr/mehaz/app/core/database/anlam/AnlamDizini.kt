@@ -155,7 +155,7 @@ class AnlamDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
             val parcalar = Parcalayici.parcala(h.bloklar, g::belirtecSay)
             if (parcalar.isEmpty()) continue
             val ad = listOfNotNull(baslik.takeIf { it.isNotBlank() }, h.bolum?.takeIf { it.isNotBlank() }).joinToString(" — ").ifEmpty { null }
-            val vektorler = g.belgeler(parcalar.map { ad to it.metin })
+            val vektorler = g.belgeler(parcalar.map { ad to Parcalayici.modelMetni(it.metin) })
             check(vektorler.size == parcalar.size) { "gömücü eksik vektör döndürdü" }
             parcalar.forEachIndexed { i, p ->
                 val v = vektorler[i]

@@ -2,7 +2,6 @@ package tr.mehaz.app.anlam
 
 import android.content.Context
 import android.os.Handler
-import android.os.Looper
 import android.util.Log
 import tr.mehaz.app.core.database.anlam.Gomucu
 import tr.mehaz.app.model.CihazOlcumu
@@ -25,7 +24,8 @@ object AnlamMotoru {
     private val kilit = Any()
     private var yuklu: OnnxGomucu? = null
     private var yukluId: String? = null
-    private val ana = Handler(Looper.getMainLooper())
+    /** Zamanlayıcı kendi iş parçacığında: kilit dizinleme ya da yükleme sürerken ana iş parçacığını dondurmasın. */
+    private val ana: Handler by lazy { Handler(android.os.HandlerThread("MehazAnlamZaman").apply { start() }.looper) }
     private var sonKullanim = 0L
     private var zamanlayiciVar = false
 

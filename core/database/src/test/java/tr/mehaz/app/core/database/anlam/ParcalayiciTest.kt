@@ -66,4 +66,30 @@ class ParcalayiciTest {
         assertEquals(1, p.size)
         assertTrue(p[0].metin.endsWith("son kısa"))
     }
+
+    @Test fun noktalamasizParagrafKelimeOrtasindanBolunmez() {
+        val json = bloklar("p" to kelimeler(300, "kel"))
+        val metin = SayfaMetni.cikar(json)
+        val p = Parcalayici.parcala(json, say, enCok = 100, ortusme = 10)
+        assertTrue(p.size >= 3)
+        for (x in p) {
+            assertTrue("başta kelime ortası: ${x.bas}", x.bas == 0 || metin[x.bas - 1] == ' ')
+            assertTrue("sonda kelime ortası: ${x.son}", x.son == metin.length || metin[x.son] == ' ')
+            assertTrue(!x.metin.first().isWhitespace() && !x.metin.last().isWhitespace())
+            assertTrue(say(x.metin) <= 100)
+        }
+    }
+
+    @Test fun modelMetniKalinImleriniSiler() {
+        assertEquals("abc def", Parcalayici.modelMetni("a\u0001bc\u0002 def"))
+    }
+
+    @Test fun kesitKalinImlerindenSonraDogruYerdenBaslar() {
+        val sayfa = "\u0001Başlık\u0002 birinci cümle burada. \u0001kalın\u0002 ikinci cümle buradan başlar ve devam eder."
+        val bas = sayfa.indexOf("ikinci")
+        val k = tr.mehaz.app.core.database.arama.Pasaj.kesit(sayfa, bas, arapca = false)
+        assertTrue(k.metin, k.metin.startsWith("ikinci cümle"))
+        assertTrue(k.basKesik)
+        assertTrue('\u0001' !in k.metin && '\u0002' !in k.metin)
+    }
 }

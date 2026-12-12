@@ -29,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -163,7 +164,8 @@ private fun AraSecenekleri(ara: AraState) {
             AltSayfaBasligi("Arama türü", onGeri = geri)
             // Görev 6.3: Hibrit yalnız anlam modeli etkinse seçilir; açılışta her zaman Lafız (K27).
             val anlam = tr.mehaz.app.anlam.AnlamDizinleyici.durum
-            val hibritVar = anlam !is tr.mehaz.app.anlam.AnlamDurumu.ModelYok
+            val hibritVar = anlam !is tr.mehaz.app.anlam.AnlamDurumu.ModelYok &&
+                remember(anlam) { tr.mehaz.app.anlam.AnlamMotoru.kimlik(context) != null }
             Column(Modifier.selectableGroup()) {
                 TekSecimSatiri("Lafız", secili = ara.tur == AramaTuru.LAFIZ, onClick = {
                     ara.tur = AramaTuru.LAFIZ
@@ -176,6 +178,9 @@ private fun AraSecenekleri(ara: AraState) {
                         if (hibritVar) {
                             ara.tur = AramaTuru.HIBRIT
                             sayfa = null
+                        } else {
+                            // K42: düğme sessiz kalmaz.
+                            android.widget.Toast.makeText(context, "Önce Mim › Modeller › Anlam modeli ekle ve etkinleştir.", android.widget.Toast.LENGTH_LONG).show()
                         }
                     },
                     aciklama = if (hibritVar) "Kelime + anlam: aynı kelime geçmese de yakın anlamlı pasajlar · " + anlamDurumMetni(anlam)

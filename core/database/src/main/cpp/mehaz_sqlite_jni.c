@@ -9,7 +9,7 @@
 #include "mehaz_sqlite_ayar.h"
 #include "sqlite/sqlite3.h"
 
-/* sqlite-vec (Görev 6.3a), mehaz_sqlite_motor.c içinde statik derlenir. */
+/* sqlite-vec (Görev 6.3a), mehaz_sqlite_vec.c içinde statik derlenir (ayrı derleme birimi). */
 int sqlite3_vec_init(sqlite3 *db, char **pzErrMsg, const sqlite3_api_routines *pApi);
 
 #define DISA __attribute__((visibility("default")))
