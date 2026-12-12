@@ -2,7 +2,7 @@
 
 - Tarih: 11 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Vird birleşik plan)
-- Kod: 1.6.2 — ad Vird, yeni V logosu, klavye düzeltmeleri (K44). Önceki: Görev 6.1 — Model denemesi (1.6.0): `:native:llm` (llama.cpp alt modül, commit 8b80239, ince JNI), Mim › Modeller › Model denemesi ekranı (GGUF kopyala, yükle, 10 Türkçe + 10 Arapça soru, hız/ilk belirteç/bellek/ısı ölçümü, rapor). Önceki: T.1 rev. 5 (1.5.5) — çekmecede simgesiz adlar, Vird ile konuş ayrı kart, boş sohbette kutuya basınca logo+kutu ortalanır. Önceki: Görev T.1 (K42) — nihai tasarım (1.5.0–1.5.4).
+- Kod: 1.6.3 — Mim menüsü (çekmece) de klavyeyi gizleyip dönüşte açar. Önceki 1.6.2 — ad Vird, yeni V logosu, klavye düzeltmeleri (K44). Önceki: Görev 6.1 — Model denemesi (1.6.0): `:native:llm` (llama.cpp alt modül, commit 8b80239, ince JNI), Mim › Modeller › Model denemesi ekranı (GGUF kopyala, yükle, 10 Türkçe + 10 Arapça soru, hız/ilk belirteç/bellek/ısı ölçümü, rapor). Önceki: T.1 rev. 5 (1.5.5) — çekmecede simgesiz adlar, Vird ile konuş ayrı kart, boş sohbette kutuya basınca logo+kutu ortalanır. Önceki: Görev T.1 (K42) — nihai tasarım (1.5.0–1.5.4).
 - Sıradaki (12.12.2026): **Görev 6.1 telefonda ölçüm** (kullanıcı Gemma 4 E4B ve Qwen3.5 4B Q4_K_M dosyalarını telefona indirip Model denemesi'nde çalıştırır, raporları gönderir → seçim K43'e) → 6.2 Model Merkezi → 6.3–6.6 (v2.0) → 7.1–7.8 Vird (v2.5) → 8.1–8.4 TXT/PDF (v3.0) → 9.1–9.3 OCR (v3.5). Kullanıcı 12.12.2026'da T.1 için yeni APK beklemeden Aşama 6'ya geçmeyi istedi.
 - Son onaylanan görev: 4.5 (11.12.2026, telefonda 0.19.0)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
@@ -433,3 +433,8 @@
 - Araştır: + / seçenek hapı ile panel açılırken klavye kapanıyor; panel kapanınca klavye önceden açıksa arama kutusuna basmadan açılıyor (başlangıç ve sonuç ekranında).
 - Denenen: yalnız CI derlemesi ve birim testleri. Telefonda denenmedi.
 - Açık: telefonda klavye davranışı; Görev 6.1 model ölçümü.
+
+### 12.12.2026 · Mim klavye düzeltmesi 2 — 1.6.3
+- Kullanıcı (1.6.2): "menüye basıldığı zaman klavye gizlenmiyor". Sebep: sol üst menü düğmesi çekmeceyi açarken klavyeyi kapatmıyordu (1.6.2 yalnız + menüsünü düzeltmişti).
+- Yapılan: çekmece ve + menüsü tek kurala bağlandı. Hangisi açılırsa klavye gizlenir, açıktıysa `MimState.klavyeGeriAcilsin` ile hatırlanır. Sohbete dönülünce (seçim, dışarı dokunma, geri, alt sayfadan dönüş) yazma kutusuna odak verilir ve klavye kendiliğinden açılır.
+- Denenen: yalnız CI. Telefonda denenmedi.

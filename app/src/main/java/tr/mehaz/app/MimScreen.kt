@@ -5,6 +5,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.ui.focus.FocusRequester
@@ -162,6 +163,8 @@ class MimState {
     val sohbet = SohbetDurumu()
     var cekmeceAcik by mutableStateOf(false)
     var kipMenusuAcik by mutableStateOf(false)
+    /** Menü (çekmece) ya da + menüsü açılırken klavye açıktı: sohbete dönünce kendiliğinden yeniden açılır. */
+    var klavyeGeriAcilsin by mutableStateOf(false)
 
     // Örnek etkileşimler: yalnız bu oturumda, bellekte.
     val yapilanlar = mutableStateListOf<Int>()
@@ -250,23 +253,30 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
     // Kutuya basınca (yazmadan önce) genişleyip yukarı kayar; gönderince klavye kapanır.
     var odakli by remember { mutableStateOf(false) }
     val odakIstegi = remember { FocusRequester() }
-    // + menüsü açılırken klavye açık mıydı: kapanınca yeniden açmak için.
-    var klavyeAcikti by remember { mutableStateOf(false) }
     val imeAcik = WindowInsets.isImeVisible
-    // Menü klavye açıkken açıldıysa düzen (genişlik, ortalama) menü kapanana dek odaklı gibi kalır.
-    val odakTutuluyor = odakli || (state.kipMenusuAcik && klavyeAcikti)
-    // Menü hangi yoldan kapanırsa kapansın (seçim, dışarı dokunma, geri): klavye önceden açıktıysa
-    // kutuya basmadan yeniden açılır. Çekmeceye geçerken açılmaz.
-    LaunchedEffect(state.kipMenusuAcik) {
-        if (!state.kipMenusuAcik && klavyeAcikti) {
-            klavyeAcikti = false
-            if (!state.cekmeceAcik) {
-                withFrameNanos { }
-                runCatching { odakIstegi.requestFocus() }
-                klavye?.show()
-            }
+    // Menü (çekmece) ya da + menüsü açılınca klavye gizlenir; açıktıysa hatırlanır. Bunlar hangi yoldan
+    // kapanırsa kapansın (seçim, dışarı dokunma, geri, alt sayfadan dönüş) sohbete gelince yazma kutusuna
+    // odak verilir ve klavye kutuya basmadan yeniden açılır.
+    val ortuAcik = state.kipMenusuAcik || state.cekmeceAcik
+    val guncelOdak by rememberUpdatedState(odakli)
+    val guncelIme by rememberUpdatedState(imeAcik)
+    val klavyeyiSakla = {
+        if (guncelOdak || guncelIme) state.klavyeGeriAcilsin = true
+        odak.clearFocus()
+        klavye?.hide()
+    }
+    LaunchedEffect(ortuAcik) {
+        if (ortuAcik) {
+            klavyeyiSakla()
+        } else if (state.klavyeGeriAcilsin) {
+            state.klavyeGeriAcilsin = false
+            withFrameNanos { }
+            runCatching { odakIstegi.requestFocus() }
+            klavye?.show()
         }
     }
+    // Menü klavye açıkken açıldıysa düzen (genişlik, ortalama) menü kapanana dek odaklı gibi kalır.
+    val odakTutuluyor = odakli || (state.kipMenusuAcik && state.klavyeGeriAcilsin)
     var kokKonumu by remember { mutableStateOf(Offset.Zero) }
     var kutuKonumu by remember { mutableStateOf(Offset.Zero) }
     val klavyeyiKapat = {
@@ -302,9 +312,9 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // Sohbetteyken sol üst geri oktur; o da geri kaydırma da menüyü (çekmece) açar.
                 if (s.mesajlar.isEmpty()) {
-                    YuvarlakDugme(MehazIcons.menu, "Mim menüsü") { state.kipMenusuAcik = false; state.cekmeceAcik = true }
+                    YuvarlakDugme(MehazIcons.menu, "Mim menüsü") { klavyeyiSakla(); state.kipMenusuAcik = false; state.cekmeceAcik = true }
                 } else {
-                    YuvarlakDugme(MehazIcons.arrowLeft, "Geri: Mim menüsü") { klavyeyiKapat(); state.kipMenusuAcik = false; state.cekmeceAcik = true }
+                    YuvarlakDugme(MehazIcons.arrowLeft, "Geri: Mim menüsü") { klavyeyiSakla(); state.kipMenusuAcik = false; state.cekmeceAcik = true }
                 }
                 Spacer(Modifier.weight(1f))
                 if (s.mesajlar.isNotEmpty()) OrnekEtiketi(Modifier.padding(end = MehazTokens.Space.XS.dp))
@@ -372,9 +382,7 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
                         state.kipMenusuAcik = false
                     } else {
                         // Klavye açıksa gizlenir (odak bırakılır); kapanınca yukarıdaki etki geri açar.
-                        klavyeAcikti = odakli && imeAcik
-                        odak.clearFocus()
-                        klavye?.hide()
+                        klavyeyiSakla()
                         state.kipMenusuAcik = true
                     }
                 },
