@@ -90,7 +90,7 @@ import tr.mehaz.app.core.designsystem.MehazTokens
  * (Kaynaklı soru · Kitap üzerine · Serbest sohbet · Nida ile konuş). Sol üstteki menü çekmeceyi açar:
  * MİM · Nida · Modeller ve Geçmiş. Hepsi önizlemedir; örnek veri yalnız bellekte durur.
  */
-enum class MimSayfa { MIM_AYAR, NIDA, MODELLER, DEFTER, HATIRLATMA, HAFIZA }
+enum class MimSayfa { MIM_AYAR, NIDA, MODELLER, MODEL_DENEMESI, DEFTER, HATIRLATMA, HAFIZA }
 
 private val CEKMECE_SAYFALARI = setOf(MimSayfa.MIM_AYAR, MimSayfa.NIDA, MimSayfa.MODELLER)
 
@@ -202,6 +202,7 @@ fun MimScreen(padding: PaddingValues, state: MimState) {
         MimSayfa.MIM_AYAR -> ScreenColumn(padding) { MimAyarSayfasi(state) }
         MimSayfa.NIDA -> ScreenColumn(padding) { NidaSayfasi(state) }
         MimSayfa.MODELLER -> ScreenColumn(padding) { ModellerSayfasi(state) }
+        MimSayfa.MODEL_DENEMESI -> ScreenColumn(padding) { ModelDenemeSayfasi(onBack = { state.geri() }) }
         MimSayfa.DEFTER -> ScreenColumn(padding) { DefterSayfasi(state) }
         MimSayfa.HATIRLATMA -> ScreenColumn(padding) { HatirlatmaSayfasi(state) }
         MimSayfa.HAFIZA -> ScreenColumn(padding) { HafizaSayfasi(state) }
@@ -757,6 +758,10 @@ private fun NidaKonusKarti(onClick: () -> Unit) {
 private fun ColumnScope.ModellerSayfasi(state: MimState) {
     val context = LocalContext.current
     OnizlemeBasligi("Modeller", Surum.V2_0, onBack = { state.geri() })
+    // Görev 6.1: çalışan ölçüm aracı (önizleme değil).
+    CardColumn {
+        OnizlemeSatiri("Model denemesi", "Hız, bellek ve ısı ölçümü · .gguf dosyası", null, onClick = { state.git(MimSayfa.MODEL_DENEMESI) })
+    }
     CardColumn {
         MimOrnek.modeller.forEachIndexed { i, m ->
             val acik = state.acikModel == i

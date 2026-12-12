@@ -12,8 +12,8 @@ android {
         applicationId = "tr.mehaz.app"
         minSdk = 35
         targetSdk = 36
-        versionCode = 41
-        versionName = "1.5.5"
+        versionCode = 42
+        versionName = "1.6.0"
 
         ndk {
             // Telefon: arm64-v8a. Emülatör testi: x86_64.
@@ -64,6 +64,14 @@ android {
         buildConfig = true
     }
 
+    packaging {
+        jniLibs {
+            // Görev 6.1: llama.cpp işlemciye uygun CPU kütüphanesini klasörden seçer (GGML_BACKEND_DL);
+            // bunun için yerel kütüphaneler kurulumda açılır (resmî Android bağlamasındaki extractNativeLibs gibi).
+            useLegacyPackaging = true
+        }
+    }
+
     lint {
         abortOnError = true
         checkDependencies = true
@@ -77,6 +85,7 @@ kotlin {
 dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":core:database"))
+    implementation(project(":native:llm"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

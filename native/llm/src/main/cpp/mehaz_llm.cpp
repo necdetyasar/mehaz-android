@@ -1,0 +1,295 @@
+// Me'haz yerel dil modeli: ince JNI katmanı (Görev 6.1, K19).
+// Uyarlama kaynağı: llama.cpp examples/llama.android/lib/src/main/cpp/ai_chat.cpp (MIT).
+// Değişenler: tek soru-tek cevap (her soruda bellek temizlenir), sohbet şablonu jinja ile ve düşünme kipi kapalı,
+// kullanıcı metnindeki özel belirteçler ayrıştırılmaz, iptal (soru işlenirken de), bağlam dolunca durma (kaydırma yok),
+// metin UTF-8 bayt olarak döner (değiştirilmiş UTF-8 sorunu olmasın).
+// Bütün çağrılar tek bir iş parçacığından yapılır (Kotlin tarafı garanti eder); yalnız iptal() başka iş parçacığından gelir.
+
+#include <android/log.h>
+#include <jni.h>
+
+#include <algorithm>
+#include <atomic>
+#include <cstring>
+#include <string>
+#include <vector>
+
+#include "chat.h"
+#include "common.h"
+#include "llama.h"
+#include "sampling.h"
+
+#define ETIKET "MehazLlm"
+#define LOGI(...) __android_log_print(ANDROID_LOG_INFO, ETIKET, __VA_ARGS__)
+#define LOGW(...) __android_log_print(ANDROID_LOG_WARN, ETIKET, __VA_ARGS__)
+#define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, ETIKET, __VA_ARGS__)
+
+namespace {
+
+constexpr int BATCH = 512;
+constexpr int BAGLAM_PAYI = 4;
+
+llama_model *g_model = nullptr;
+llama_context *g_ctx = nullptr;
+common_sampler *g_sampler = nullptr;
+common_chat_templates_ptr g_sablon;
+common_batch g_batch;
+int g_baglam = 0;
+
+std::atomic<bool> g_iptal{false};
+llama_pos g_konum = 0;
+llama_pos g_son = 0;
+std::string g_yarim;  // henüz tamamlanmamış UTF-8 baytları
+
+bool iptal_mi(void *) { return g_iptal.load(std::memory_order_relaxed); }
+
+void gunluk(enum ggml_log_level seviye, const char *metin, void *) {
+    // Yalnız uyarı ve hatalar; soru/cevap metni günlüğe yazılmaz.
+    if (seviye == GGML_LOG_LEVEL_ERROR) {
+        __android_log_write(ANDROID_LOG_ERROR, ETIKET, metin);
+    } else if (seviye == GGML_LOG_LEVEL_WARN) {
+        __android_log_write(ANDROID_LOG_WARN, ETIKET, metin);
+    }
+}
+
+std::string jdize(JNIEnv *env, jstring s) {
+    if (s == nullptr) return {};
+    const char *c = env->GetStringUTFChars(s, nullptr);
+    std::string r(c ? c : "");
+    if (c) env->ReleaseStringUTFChars(s, c);
+    return r;
+}
+
+jbyteArray jbayt(JNIEnv *env, const std::string &s) {
+    jbyteArray a = env->NewByteArray((jsize) s.size());
+    if (a && !s.empty()) env->SetByteArrayRegion(a, 0, (jsize) s.size(), reinterpret_cast<const jbyte *>(s.data()));
+    return a;
+}
+
+std::string meta(const char *anahtar) {
+    char buf[256];
+    const int n = llama_model_meta_val_str(g_model, anahtar, buf, sizeof(buf));
+    return n < 0 ? std::string() : std::string(buf);
+}
+
+// Baştaki tam UTF-8 karakterlerin bayt uzunluğu; sondaki yarım karakter bir sonraki belirteci bekler.
+size_t tam_utf8(const std::string &s) {
+    size_t i = 0;
+    while (i < s.size()) {
+        const auto c = (unsigned char) s[i];
+        size_t n;
+        if (c < 0x80) n = 1;
+        else if ((c & 0xE0) == 0xC0) n = 2;
+        else if ((c & 0xF0) == 0xE0) n = 3;
+        else if ((c & 0xF8) == 0xF0) n = 4;
+        else { i += 1; continue; }  // bozuk bayt: atla
+        if (i + n > s.size()) break;
+        i += n;
+    }
+    return i;
+}
+
+void serbest_birak() {
+    if (g_sampler) { common_sampler_free(g_sampler); g_sampler = nullptr; }
+    g_sablon.reset();
+    g_batch = common_batch();
+    if (g_ctx) { llama_free(g_ctx); g_ctx = nullptr; }
+    if (g_model) { llama_model_free(g_model); g_model = nullptr; }
+    g_konum = 0;
+    g_son = 0;
+    g_yarim.clear();
+}
+
+int coz(const std::vector<llama_token> &belirtecler, bool son_logit) {
+    for (size_t i = 0; i < belirtecler.size(); i += BATCH) {
+        if (g_iptal.load()) return -3;
+        const size_t n = std::min(belirtecler.size() - i, (size_t) BATCH);
+        g_batch.clear();
+        for (size_t j = 0; j < n; j++) {
+            const bool cikti = son_logit && (i + j == belirtecler.size() - 1);
+            g_batch.add(belirtecler[i + j], g_konum + (llama_pos) j, 0, cikti);
+        }
+        const int r = llama_process(g_ctx, LLAMA_PROCESS_TYPE_DECODE, g_batch.get());
+        if (r != 0) return g_iptal.load() ? -3 : -2;
+        g_konum += (llama_pos) n;
+    }
+    return 0;
+}
+
+}  // namespace
+
+extern "C" {
+
+JNIEXPORT void JNICALL
+Java_tr_mehaz_app_llm_YerelMotor_baslat(JNIEnv *env, jobject, jstring jdizin) {
+    llama_log_set(gunluk, nullptr);
+    const std::string dizin = jdize(env, jdizin);
+    // arm64'te işlemciye uygun CPU kütüphanesi bu klasörden seçilir (GGML_BACKEND_DL).
+    ggml_backend_load_all_from_path(dizin.c_str());
+    llama_backend_init();
+    LOGI("arka uç hazır");
+}
+
+JNIEXPORT jstring JNICALL
+Java_tr_mehaz_app_llm_YerelMotor_sistemBilgisi(JNIEnv *env, jobject) {
+    return env->NewStringUTF(llama_print_system_info());
+}
+
+// 0: tamam · 1: model açılamadı · 2: bağlam kurulamadı
+JNIEXPORT jint JNICALL
+Java_tr_mehaz_app_llm_YerelMotor_yukle(JNIEnv *env, jobject, jstring jyol, jint baglam, jint is_parcacigi) {
+    serbest_birak();
+    g_iptal.store(false);
+    const std::string yol = jdize(env, jyol);
+
+    llama_model_params mp = llama_model_default_params();
+    g_model = llama_model_load_from_file(yol.c_str(), mp);
+    if (!g_model) {
+        LOGE("model açılamadı");
+        return 1;
+    }
+
+    llama_context_params cp = llama_context_default_params();
+    const int egitim = llama_model_n_ctx_train(g_model);
+    g_baglam = egitim > 0 ? std::min((int) baglam, egitim) : (int) baglam;
+    cp.n_ctx = (uint32_t) g_baglam;
+    cp.n_batch = BATCH;
+    cp.n_ubatch = BATCH;
+    cp.n_threads = is_parcacigi;
+    cp.n_threads_batch = is_parcacigi;
+    cp.abort_callback = iptal_mi;
+    cp.abort_callback_data = nullptr;
+    g_ctx = llama_init_from_model(g_model, cp);
+    if (!g_ctx) {
+        LOGE("bağlam kurulamadı");
+        serbest_birak();
+        return 2;
+    }
+    g_batch = common_batch(g_ctx);
+    g_sablon = common_chat_templates_init(g_model, "");
+
+    common_params_sampling sp;
+    sp.temp = 0.3f;       // resmî bağlamadaki değer
+    sp.seed = 1234;       // ölçümler tekrarlanabilir olsun
+    g_sampler = common_sampler_init(g_model, sp);
+    if (!g_sampler) {
+        serbest_birak();
+        return 2;
+    }
+    return 0;
+}
+
+// UTF-8, sekmeyle ayrılmış: açıklama, mimari, ad, bayt, parametre, eğitim bağlamı, kullanılan bağlam, şablon var mı (1/0)
+JNIEXPORT jbyteArray JNICALL
+Java_tr_mehaz_app_llm_YerelMotor_modelOzeti(JNIEnv *env, jobject) {
+    if (!g_model) return jbayt(env, "");
+    char aciklama[256];
+    llama_model_desc(g_model, aciklama, sizeof(aciklama));
+    std::string s;
+    s += aciklama; s += '\t';
+    s += meta("general.architecture"); s += '\t';
+    s += meta("general.name"); s += '\t';
+    s += std::to_string(llama_model_size(g_model)); s += '\t';
+    s += std::to_string(llama_model_n_params(g_model)); s += '\t';
+    s += std::to_string(llama_model_n_ctx_train(g_model)); s += '\t';
+    s += std::to_string(g_baglam); s += '\t';
+    s += llama_model_chat_template(g_model, nullptr) != nullptr ? "1" : "0";
+    for (auto &c : s) if (c == '\n' || c == '\r') c = ' ';
+    return jbayt(env, s);
+}
+
+// Bir soru: bellek temizlenir, sistem + kullanıcı metni modelin şablonuyla biçimlenir ve işlenir.
+// Dönüş: >= 0 sorudaki belirteç sayısı · -1 bağlama sığmadı · -2 işleme hatası · -3 iptal · -4 şablon hatası · -5 model yok
+JNIEXPORT jint JNICALL
+Java_tr_mehaz_app_llm_YerelMotor_hazirla(JNIEnv *env, jobject, jstring jsistem, jstring jkullanici, jint en_cok) {
+    if (!g_ctx || !g_sampler) return -5;
+    g_iptal.store(false);
+    g_yarim.clear();
+    g_konum = 0;
+    llama_memory_clear(llama_get_memory(g_ctx), false);
+    common_sampler_reset(g_sampler);
+
+    const std::string sistem = jdize(env, jsistem);
+    const std::string kullanici = jdize(env, jkullanici);
+
+    common_chat_prompt istem;
+    try {
+        common_chat_templates_inputs girdi;
+        if (!sistem.empty()) {
+            common_chat_msg m;
+            m.role = "system";
+            m.content = sistem;
+            girdi.messages.push_back(m);
+        }
+        common_chat_msg m;
+        m.role = "user";
+        m.content = kullanici;
+        girdi.messages.push_back(m);
+        girdi.add_generation_prompt = true;
+        girdi.use_jinja = true;
+        girdi.enable_thinking = false;  // düşünme kipi varsayılan kapalı (MODELLER.md)
+        istem = common_chat_templates_apply(g_sablon.get(), girdi).prompt;
+    } catch (const std::exception &e) {
+        LOGE("şablon hatası: %s", e.what());
+        return -4;
+    }
+
+    // Şablon parçaları özel belirteç olarak ayrıştırılır; kullanıcı metni ayrıştırılmaz (metindeki "<|...|>" komut olmaz).
+    const llama_vocab *vocab = llama_model_get_vocab(g_model);
+    std::vector<llama_token> belirtecler;
+    bool ilk = true;
+    for (const auto &parca : istem.parts) {
+        if (parca.text.empty()) continue;
+        auto t = common_tokenize(vocab, parca.text, /* add_special */ ilk, /* parse_special */ !parca.is_input());
+        belirtecler.insert(belirtecler.end(), t.begin(), t.end());
+        ilk = false;
+    }
+    if (belirtecler.empty()) return -4;
+    if ((int) belirtecler.size() + BAGLAM_PAYI >= g_baglam) return -1;
+
+    const int r = coz(belirtecler, true);
+    if (r != 0) return r;
+    g_son = std::min<llama_pos>(g_konum + std::max(1, (int) en_cok), g_baglam - BAGLAM_PAYI);
+    return (jint) belirtecler.size();
+}
+
+// Sonraki parça: UTF-8 bayt (boş olabilir: karakter yarım) · null: bitti (son belirteç, sınır, bağlam, iptal ya da hata)
+JNIEXPORT jbyteArray JNICALL
+Java_tr_mehaz_app_llm_YerelMotor_sonraki(JNIEnv *env, jobject) {
+    if (!g_ctx || !g_sampler) return nullptr;
+    if (g_iptal.load() || g_konum >= g_son) return nullptr;
+
+    const llama_token t = common_sampler_sample(g_sampler, g_ctx, -1);
+    common_sampler_accept(g_sampler, t, true);
+    if (llama_vocab_is_eog(llama_model_get_vocab(g_model), t)) return nullptr;
+
+    g_batch.clear();
+    g_batch.add(t, g_konum, 0, true);
+    if (llama_process(g_ctx, LLAMA_PROCESS_TYPE_DECODE, g_batch.get()) != 0) return nullptr;
+    g_konum++;
+
+    g_yarim += common_token_to_piece(g_ctx, t, /* special */ false);
+    const size_t n = tam_utf8(g_yarim);
+    const std::string hazir = g_yarim.substr(0, n);
+    g_yarim.erase(0, n);
+    return jbayt(env, hazir);
+}
+
+// Başka iş parçacığından: soru işlenirken ve üretimde durdurur.
+JNIEXPORT void JNICALL
+Java_tr_mehaz_app_llm_YerelMotor_iptal(JNIEnv *, jobject) {
+    g_iptal.store(true);
+}
+
+JNIEXPORT void JNICALL
+Java_tr_mehaz_app_llm_YerelMotor_bosalt(JNIEnv *, jobject) {
+    serbest_birak();
+}
+
+JNIEXPORT void JNICALL
+Java_tr_mehaz_app_llm_YerelMotor_kapat(JNIEnv *, jobject) {
+    serbest_birak();
+    llama_backend_free();
+}
+
+}  // extern "C"

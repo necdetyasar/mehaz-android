@@ -5,6 +5,7 @@
 - ABI: arm64-v8a (test için x86_64). Yerel kütüphaneler 16 KiB hizalı.
 - **GitHub Actions** her gönderimde: derleme, birim test, lint, birleştirilmiş manifestte INTERNET izni kontrolü (varsa başarısız), indirilebilir APK. Release APK imzalı ve SHA-256 özetli.
 - Claude Code bulut oturumunda derleme denenir (Görev 0.1). Android SDK/NDK o ortamda yoksa derlemenin tek kaynağı Actions'tır; sonuçlar Actions günlüğünden okunur.
+- **llama.cpp (Görev 6.1):** `native/llm/llama.cpp` git alt modülüdür (commit sabit, `LlamaCpp.COMMIT` ile birim testte eşlenir). Depoyu klonlarken `git submodule update --init` gerekir; CI `submodules: true` ile alır. arm64 derlemesi KleidiAI kaynağını GitHub'dan indirir (MD5 sabit). Yerel derleme her iki ABI ve debug/release için yapıldığından CI süresi uzar (sınır 75 dk). CI, APK'daki her `.so` dosyasının 16 KiB hizalı olduğunu `llvm-readelf` ile denetler.
 - `referans/` APK'ya olduğu gibi girmez; okuyucu dosyaları Görev 2.1'de `app` varlıklarına uyarlanır.
 
 ## İmza
