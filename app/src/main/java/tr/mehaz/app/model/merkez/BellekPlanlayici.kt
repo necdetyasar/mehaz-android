@@ -117,7 +117,7 @@ object BellekPlanlayici {
         val varsayilanBoy = if (bas != null && bas > 0 && gomme != null) gomme / bas else null
         val k = y.anahtarBoyu ?: varsayilanBoy
         val v = y.degerBoyu ?: varsayilanBoy
-        if (n == null || n <= 0 || kvBas.isNullOrEmpty() || k == null || v == null || k <= 0 || v <= 0) {
+        if (n == null || n <= 0 || n > IceAktarmaDenetimi.EN_COK_KATMAN || kvBas.isNullOrEmpty() || k == null || v == null || k <= 0 || v <= 0) {
             return carp(baglam.toLong(), KABA_KV_BELIRTEC) to true
         }
         val kendi = (n - (y.paylasimliKvKatman ?: 0)).coerceIn(1, n)

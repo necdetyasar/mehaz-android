@@ -66,6 +66,7 @@ object GgufOkuyucu {
     private const val SAKLANAN_DIZI = 4096L
     private const val EN_COK_ELEMAN = 500_000_000L
     private const val EN_DERIN = 4
+    private val SAKLANAN_DIZILER = listOf(".attention.head_count_kv", ".attention.head_count", ".attention.sliding_window_pattern")
 
     fun oku(dosya: File): GgufBilgisi = dosya.inputStream().use { oku(it) }
 
@@ -84,6 +85,7 @@ object GgufOkuyucu {
         val diziler = HashMap<String, List<Long>>()
         val diziBoyu = HashMap<String, Long>()
         val metinBoyu = HashMap<String, Long>()
+        var saklananEleman = 0L
         for (i in 0 until anahtarSayisi) {
             val anahtar = o.metin(EN_UZUN_ANAHTAR, sakla = true) ?: throw GgufHatasi("GGUF anahtarı bozuk.")
             val tur = o.u32().toInt()
@@ -99,7 +101,11 @@ object GgufOkuyucu {
                     val n = o.u64()
                     if (n < 0 || n > EN_COK_ELEMAN) throw GgufHatasi("GGUF dizisi çok büyük.")
                     diziBoyu[anahtar] = n
-                    if (n <= SAKLANAN_DIZI && tamsayiMi(eleman)) {
+                    // Yalnız bellek hesabına giren diziler saklanır (toplam sınırlı); gerisi atlanır.
+                    if (n <= SAKLANAN_DIZI && tamsayiMi(eleman) && SAKLANAN_DIZILER.any { anahtar.endsWith(it) } &&
+                        saklananEleman + n <= SAKLANAN_DIZI * 4
+                    ) {
+                        saklananEleman += n
                         diziler[anahtar] = List(n.toInt()) { o.tamsayi(eleman) }
                     } else {
                         o.diziAtla(eleman, n, 1)

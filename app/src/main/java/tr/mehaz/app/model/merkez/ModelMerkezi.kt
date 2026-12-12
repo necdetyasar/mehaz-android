@@ -56,7 +56,8 @@ object ModelMerkezi {
         val isParcacigi: Int,
         val yuklemeMs: Long,
         val olcum: UretimOlcumu,
-        val tepeRss: Long?,
+        /** Model yüklüyken, test cevabından hemen sonra uygulamanın bellek kullanımı (VmRSS). */
+        val rss: Long?,
         val not: String?,
     )
 
@@ -115,7 +116,7 @@ object ModelMerkezi {
     fun yenile(context: Context) {
         val app = context.applicationContext
         profiliOku(app)
-        isci.execute { yenileIcinden(app) }
+        isci.execute { runCatching { yenileIcinden(app) } }
     }
 
     private fun yenileIcinden(app: Context) {
@@ -160,6 +161,21 @@ object ModelMerkezi {
         return true
     }
 
+    /**
+     * Arka plan işi: beklenmeyen bir hata (bellek hatası dahil) olsa da iş biter, "meşgul" kilidi kalmaz.
+     */
+    private fun guvenli(app: Context, blok: () -> Unit) {
+        isci.execute {
+            try {
+                blok()
+            } catch (t: Throwable) {
+                Log.e(ETIKET, "beklenmeyen hata", t)
+                runCatching { DilModeli.bosalt() }
+                bitir(app, Mesaj("İşlem yarıda kaldı: ${t.javaClass.simpleName}", true))
+            }
+        }
+    }
+
     private fun bitir(app: Context, m: Mesaj?) {
         calisan = null
         iptalIstendi = false
@@ -174,7 +190,7 @@ object ModelMerkezi {
         val (asilAd, boyut) = adVeBoyut(app, uri)
         val ad = IceAktarmaDenetimi.guvenliAd(asilAd)
         if (!basla(Is.Kopyalaniyor(ad, 0, boyut))) return
-        isci.execute {
+        guvenli(app) {
             val k = kayit(app)
             var gecici: File? = null
             val sonuc = try {
@@ -234,7 +250,7 @@ object ModelMerkezi {
     fun denemedenTasi(context: Context, dosya: File) {
         val app = context.applicationContext
         if (!basla(Is.Dogrulaniyor(dosya.name, 0, dosya.length()))) return
-        isci.execute {
+        guvenli(app) {
             val k = kayit(app)
             var gecici: File? = null
             var tasinan: File? = null
@@ -245,13 +261,17 @@ object ModelMerkezi {
                     DilModeli.bosalt()
                     ModelDenemesi.disaridanDegisti()
                 }
+                // Özet dosya denemede dururken hesaplanır: uygulama bu sırada kapanırsa dosya yerinde kalır.
+                val n = dosya.length()
+                val sha = ModelKaydi.ozet(dosya, { calisan = Is.Dogrulaniyor(dosya.name, it, n) }, { !iptalIstendi })
+                k.ayniOzet(sha)?.let { throw ModelHatasi("Bu model zaten Modeller'de: ${it.manifest.name}. Denemedeki kopya yerinde bırakıldı.") }
                 val g = k.geciciKlasor().also { gecici = it }
+                // İşaret: yarıda kalırsa artık temizliği dosyayı silmez, denemeye geri koyar.
+                ModelKaydi.atomikYaz(File(g, ModelKaydi.TASINAN), dosya.name)
                 val hedef = File(g, IceAktarmaDenetimi.guvenliAd(dosya.name))
                 if (!dosya.renameTo(hedef)) throw IOException("taşınamadı")
                 tasinan = hedef
-                val n = hedef.length()
-                val sha = ModelKaydi.ozet(hedef, { calisan = Is.Dogrulaniyor(hedef.name, it, n) }, { !iptalIstendi })
-                k.ayniOzet(sha)?.let { throw ModelHatasi("Bu model zaten Merkez'de: ${it.manifest.name}. Denemedeki kopya yerinde bırakıldı.") }
+                if (hedef.length() != n) throw IOException("taşınan dosyanın boyutu değişti")
                 val m = IceAktarmaDenetimi.manifest(hedef.name, n, sha, bilgi)
                 k.kaydet(g, m)
                 tasinan = null
@@ -267,7 +287,7 @@ object ModelMerkezi {
                 Mesaj("Taşınamadı: ${e.javaClass.simpleName}", true)
             } finally {
                 // Kayıt olmadıysa dosya denemeye geri döner; kullanıcının 5 GB'lık kopyası kaybolmaz.
-                // Geri taşınamadıysa geçici klasör silinmez.
+                // Geri taşınamadıysa geçici klasör (işaretiyle) kalır; artık temizliği yeniden dener.
                 val geriKondu = tasinan?.let { !it.exists() || dosya.exists() || it.renameTo(dosya) } ?: true
                 if (geriKondu) gecici?.takeIf { it.exists() }?.deleteRecursively()
                 ModelDenemesi.yenile(app)
@@ -281,7 +301,7 @@ object ModelMerkezi {
         val app = context.applicationContext
         val m = modeller.firstOrNull { it.manifest.modelId == modelId } ?: return
         if (!basla(Is.Dogrulaniyor(m.manifest.name, 0, m.manifest.anaDosya.bytes))) return
-        isci.execute {
+        guvenli(app) {
             val sonuc = try {
                 val f = m.dosya
                 val beklenen = m.manifest.anaDosya
@@ -323,7 +343,7 @@ object ModelMerkezi {
             return
         }
         if (!basla(Is.Yukleniyor(m.manifest.name, 0, 0))) return
-        isci.execute {
+        guvenli(app) {
             val sonuc = try {
                 val t = calistirTest(app, m, yapi)
                 testler = testler + (modelId to t)
@@ -359,9 +379,10 @@ object ModelMerkezi {
             throw ModelHatasi("Model dosyası değişmiş ya da eksik. Özeti doğrula ya da modeli yeniden ekle.")
         }
         DilModeli.baslat(app)
-        // Ağır kaynak tek: Model denemesinin yüklediği model boşaltılacak.
+        // Ağır kaynak tek: önce bellekteki model boşaltılır, sonra boş bellek taze ölçülür (iyimser plan olmasın).
+        DilModeli.bosalt()
         ModelDenemesi.disaridanDegisti()
-        val plan = BellekPlanlayici.planla(yapi, planCihazi(CihazOlcumu.olc(app)), profil)
+        val plan = BellekPlanlayici.planla(yapi, planCihazi(CihazOlcumu.olc(app)).copy(serbestKalacak = 0), profil)
         if (plan is Plan.Sigmaz) throw Sigmadi(plan)
         plan as Plan.Sigar
         var baglam = plan.baglam
@@ -389,7 +410,7 @@ object ModelMerkezi {
             if (u.iptal) throw ModelHatasi("Test durduruldu.")
             if (u.uretilenBelirtec == 0) throw ModelHatasi("Model cevap üretmedi.")
             val sonra = CihazOlcumu.olc(app)
-            return TestSonucu(baglam, esb, yuklemeMs, u, sonra.tepeRss, not)
+            return TestSonucu(baglam, esb, yuklemeMs, u, sonra.rss, not)
         } finally {
             runCatching { DilModeli.bosalt() }
         }
@@ -399,7 +420,7 @@ object ModelMerkezi {
     fun geriDon(context: Context) {
         val app = context.applicationContext
         if (!basla(Is.Kaydediliyor("Önceki model"))) return
-        isci.execute {
+        guvenli(app) {
             val k = kayit(app)
             val sonuc = if (k.geriDon(ROL)) {
                 Mesaj("Önceki modele dönüldü: ${k.bul(k.rol(ROL).etkin)?.manifest?.name ?: ""}", false)
@@ -418,7 +439,7 @@ object ModelMerkezi {
         val app = context.applicationContext
         val m = modeller.firstOrNull { it.manifest.modelId == modelId }
         if (!basla(Is.Siliniyor(m?.manifest?.name ?: modelId))) return
-        isci.execute {
+        guvenli(app) {
             val sonuc = try {
                 val k = kayit(app)
                 val klasor = File(k.kok, modelId)
@@ -438,7 +459,7 @@ object ModelMerkezi {
     fun bozukSil(context: Context, klasor: File) {
         val app = context.applicationContext
         if (!basla(Is.Siliniyor(klasor.name))) return
-        isci.execute {
+        guvenli(app) {
             val sonuc = runCatching {
                 val k = kayit(app)
                 if (DilModeli.yukluDosya?.parentFile == File(k.kok, klasor.name)) DilModeli.bosalt()

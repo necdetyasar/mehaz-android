@@ -14,6 +14,9 @@ object IceAktarmaDenetimi {
     /** Bağlam kapasitesi bundan küçük model MİM için işe yaramaz (en küçük profil 512). */
     const val EN_KUCUK_BAGLAM = 512
 
+    /** Bugünkü en büyük modellerin katman sayısının çok üstü; daha büyüğü bozuk dosya sayılır. */
+    const val EN_COK_KATMAN = 1024
+
     /** Reddetme sebebi (kullanıcıya gösterilir) ya da null (kabul). */
     fun redSebebi(b: GgufBilgisi): String? = when {
         b.mimari == null -> "Model dosyasında mimari bilgisi yok; bu dosya kullanılamaz."
@@ -24,6 +27,8 @@ object IceAktarmaDenetimi {
         !b.sohbetSablonuVar ->
             "Modelin içinde sohbet şablonu yok; soru-cevap için kullanılamaz. Modelin \"instruct\" ya da \"it\" sürümünü seç."
         b.katman == null -> "Model dosyasında katman bilgisi yok; bu dosya kullanılamaz."
+        b.katman > EN_COK_KATMAN || b.katman > b.tensorSayisi ->
+            "Model dosyasındaki katman bilgisi geçersiz (${b.katman}); dosya bozuk olabilir."
         b.baglamKapasitesi != null && b.baglamKapasitesi < EN_KUCUK_BAGLAM ->
             "Modelin bağlamı çok küçük (${b.baglamKapasitesi} belirteç)."
         else -> null

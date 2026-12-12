@@ -45,7 +45,21 @@ class ModelKaydi(val kok: File) {
 
     /** Yarım içe aktarma ve silme artıkları. Yalnız hiçbir model işi sürmüyorken çağrılır. */
     fun artiklariTemizle() {
-        kok.listFiles()?.filter { it.isDirectory && (it.name.startsWith(GELEN) || it.name.startsWith(SILINECEK)) }
+        // Model denemesinden taşınırken yarıda kalan dosya silinmez, denemeye geri konur.
+        kok.listFiles()?.filter { it.isDirectory && it.name.startsWith(GELEN) && File(it, TASINAN).isFile }?.forEach { g ->
+            val ad = runCatching { File(g, TASINAN).readText().trim() }.getOrNull()
+            val deneme = File(kok, DENEME)
+            if (ad != null && ModelManifesti.guvenliYol(ad)) {
+                g.listFiles()?.filter { it.isFile && it.name.endsWith(".gguf", ignoreCase = true) }?.forEach { f ->
+                    deneme.mkdirs()
+                    val hedef = File(deneme, ad)
+                    if (!hedef.exists()) f.renameTo(hedef)
+                }
+            }
+            // Geri konamayan dosya varsa klasör kalır (kullanıcının kopyası silinmez).
+            if (g.listFiles()?.none { it.isFile && it.name.endsWith(".gguf", ignoreCase = true) } == true) g.deleteRecursively()
+        }
+        kok.listFiles()?.filter { it.isDirectory && (it.name.startsWith(GELEN) || it.name.startsWith(SILINECEK)) && !File(it, TASINAN).isFile }
             ?.forEach { it.deleteRecursively() }
         File(kok, ETKIN + YAZILIYOR).delete()
     }
@@ -68,6 +82,7 @@ class ModelKaydi(val kok: File) {
             require(d.isFile && d.length() == f.bytes) { "manifestteki dosya klasörde yok ya da boyutu farklı: ${f.path}" }
         }
         atomikYaz(File(gecici, MANIFEST), manifest.json())
+        File(gecici, TASINAN).delete()
         val hedef = File(kok, manifest.modelId)
         if (hedef.exists()) throw IOException("bu kimlikle model zaten var")
         if (!gecici.renameTo(hedef)) throw IOException("model klasörü yerine konamadı")
@@ -81,19 +96,21 @@ class ModelKaydi(val kok: File) {
     fun sil(modelId: String) {
         val k = File(kok, modelId)
         require(k.parentFile == kok && !modelId.startsWith('.') && modelId != DENEME) { "geçersiz kimlik" }
+        if (k.exists()) {
+            val cop = File(kok, SILINECEK + modelId + "-" + System.nanoTime().toString(36))
+            if (!k.renameTo(cop)) throw IOException("silinemedi")
+            cop.deleteRecursively()
+        }
+        // Rol durumu klasör listeden düştükten sonra güncellenir; önceki model ancak okunabiliyorsa etkin olur.
         val durum = etkinler()
         val yeni = durum.mapValues { (_, r) ->
             when (modelId) {
-                r.etkin -> RolDurumu(r.onceki?.takeIf { it != modelId && File(kok, it).isDirectory }, null)
+                r.etkin -> RolDurumu(r.onceki?.takeIf { it != modelId && bul(it) != null }, null)
                 r.onceki -> RolDurumu(r.etkin, null)
                 else -> r
             }
         }
         if (yeni != durum) etkinleriYaz(yeni)
-        if (!k.exists()) return
-        val cop = File(kok, SILINECEK + modelId + "-" + System.nanoTime().toString(36))
-        if (!k.renameTo(cop)) throw IOException("silinemedi")
-        cop.deleteRecursively()
     }
 
     // ───────────── Rol başına etkin model ─────────────
@@ -148,6 +165,8 @@ class ModelKaydi(val kok: File) {
         const val DENEME = "deneme"
         const val GELEN = ".gelen-"
         const val SILINECEK = ".silinecek-"
+        /** Taşıma klasöründeki işaret: içinde dosyanın denemedeki asıl adı yazar. */
+        const val TASINAN = ".tasinan"
         private const val YAZILIYOR = ".yaziliyor"
         private const val TAMPON = 1 shl 20
 

@@ -81,4 +81,12 @@ class GgufOkuyucuTest {
 
     @Test
     fun boyuTasanDiziReddedilir() = hata(GgufYazici().hamDizi("x", 10, 1L shl 61).bayt())
+
+    @Test
+    fun gereksizDizilerSaklanmaz() {
+        val y = GgufYazici().metin("general.architecture", "llama")
+        repeat(50) { y.i32Dizi("llama.gereksiz$it", List(4000) { 1 }) }
+        y.i32Dizi("llama.attention.head_count_kv", listOf(8, 8))
+        assertEquals(listOf(8, 8), oku(y.bayt()).kvBas)
+    }
 }

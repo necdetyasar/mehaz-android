@@ -86,7 +86,7 @@ object ModelDenemesi {
     fun disaridanDegisti() {
         if (ozet != null) {
             ozet = null
-            if (durum == Durum.Bos) durum = Durum.Bilgi("Model Merkezi motoru kullandı; denemeye devam etmek için yeniden yükle.")
+            if (durum == Durum.Bos) durum = Durum.Bilgi("Modeller sayfası motoru kullandı; denemeye devam etmek için yeniden yükle.")
         }
     }
 

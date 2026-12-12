@@ -65,4 +65,10 @@ class IceAktarmaDenetimiTest {
         assertEquals("gemma_4_E4B.gguf", IceAktarmaDenetimi.guvenliAd("gemma 4 E4B.GGUF"))
         assertEquals("model.gguf", IceAktarmaDenetimi.guvenliAd("../..gguf"))
     }
+
+    @Test
+    fun gecersizKatmanReddedilir() {
+        val b = bilgi(GgufYazici().metin("general.architecture", "llama").metin("tokenizer.chat_template", "t").u32("llama.block_count", 0x7FFFFFFF))
+        assertTrue(IceAktarmaDenetimi.redSebebi(b)!!.contains("katman"))
+    }
 }

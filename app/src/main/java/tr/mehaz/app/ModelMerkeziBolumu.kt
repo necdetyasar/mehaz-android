@@ -137,7 +137,7 @@ fun ColumnScope.ModelMerkeziBolumu() {
         SectionTitle("Model denemesindeki dosyalar")
         CardColumn {
             Text(
-                "Model denemesine kopyaladığın dosyayı yeniden kopyalamadan Merkez'e taşıyabilirsin; denemeden çıkar.",
+                "Model denemesine kopyaladığın dosyayı yeniden kopyalamadan buraya taşıyabilirsin; denemeden çıkar.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = bosluk,
@@ -150,12 +150,7 @@ fun ColumnScope.ModelMerkeziBolumu() {
     if (m.bozuk.isNotEmpty()) {
         SectionTitle("Okunamayan kayıtlar")
         CardColumn {
-            m.bozuk.forEach { f ->
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = bosluk) {
-                    Text(f.name, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
-                    TextButton(onClick = { m.bozukSil(context, f) }, enabled = m.calisan == null) { Text("Sil") }
-                }
-            }
+            m.bozuk.forEach { f -> BozukSatiri(f, m.calisan == null) }
         }
     }
 }
@@ -262,12 +257,12 @@ private fun ModelSatiri(k: ModelKaydi.Kayitli, etkin: Boolean, acik: Boolean, ci
                 Text(
                     "Son test: yükleme ${"%.1f".format(t.yuklemeMs / 1000.0)} sn · bağlam ${t.baglam} · ${t.isParcacigi} iş parçacığı\n" +
                         "ilk belirteç ${u.ilkBelirtecMs?.let { "%.2f sn".format(it / 1000.0) } ?: "?"} · " +
-                        "${u.belirtecSaniye?.let { "%.1f".format(it) } ?: "?"} belirteç/sn · tepe bellek ${DenemeRaporu.gb(t.tepeRss)}" +
+                        "${u.belirtecSaniye?.let { "%.1f".format(it) } ?: "?"} belirteç/sn · uygulama belleği ${DenemeRaporu.gb(t.rss)}" +
                         (t.not?.let { "\n$it" } ?: ""),
                     style = kucuk,
                     modifier = Modifier.padding(top = MehazTokens.Space.XS.dp),
                 )
-                Text("Test cevabı · model metni, kaynak değil:", style = MaterialTheme.typography.labelSmall, color = soluk)
+                Text("Test cevabı · Kütüphane kaynağı değil:", style = MaterialTheme.typography.labelSmall, color = soluk)
                 Text(u.metin.trim().ifBlank { "(boş)" }, style = kucuk.copy(textDirection = TextDirection.Content), maxLines = 4)
             }
             FlowRow {
@@ -306,6 +301,32 @@ private fun DenemeSatiri(f: File, etkin: Boolean) {
             Text(f.name, style = MaterialTheme.typography.bodyMedium)
             Text(DenemeRaporu.gb(f.length()), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        TextButton(onClick = { ModelMerkezi.denemedenTasi(context, f) }, enabled = etkin) { Text("Merkez'e taşı") }
+        TextButton(onClick = { ModelMerkezi.denemedenTasi(context, f) }, enabled = etkin) { Text("Modellere taşı") }
+    }
+}
+
+@Composable
+private fun BozukSatiri(f: File, etkin: Boolean) {
+    val context = LocalContext.current
+    var sor by remember { mutableStateOf(false) }
+    val boyut = remember(f) { f.walkTopDown().filter { it.isFile }.sumOf { it.length() } }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.XS.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(f.name, style = MaterialTheme.typography.bodySmall)
+            Text(DenemeRaporu.gb(boyut), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        TextButton(onClick = { sor = true }, enabled = etkin) { Text("Sil") }
+    }
+    if (sor) {
+        AlertDialog(
+            onDismissRequest = { sor = false },
+            title = { Text("Okunamayan kayıt silinsin mi?") },
+            text = { Text("${f.name} (${DenemeRaporu.gb(boyut)}) uygulamadan silinir. Telefondaki asıl dosyana dokunulmaz.") },
+            confirmButton = { TextButton(onClick = { sor = false; ModelMerkezi.bozukSil(context, f) }) { Text("Sil") } },
+            dismissButton = { TextButton(onClick = { sor = false }) { Text("Vazgeç") } },
+        )
     }
 }

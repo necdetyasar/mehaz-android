@@ -132,4 +132,37 @@ class ModelKaydiTest {
         File(kok, ModelKaydi.ETKIN).writeText("bozuk")
         assertTrue(kayit.etkinler().isEmpty())
     }
+
+    @Test
+    fun yarimTasinanDosyaDenemeyeGeriKonur() {
+        val g = kayit.geciciKlasor()
+        ModelKaydi.atomikYaz(File(g, ModelKaydi.TASINAN), "asil.gguf")
+        File(g, "asil.gguf").writeText("5 GB yerine")
+        kayit.artiklariTemizle()
+        assertFalse(g.exists())
+        assertEquals("5 GB yerine", File(kok, ModelKaydi.DENEME + "/asil.gguf").readText())
+    }
+
+    @Test
+    fun geriKonamayanTasinanDosyaSilinmez() {
+        File(kok, ModelKaydi.DENEME).mkdirs()
+        File(kok, ModelKaydi.DENEME + "/asil.gguf").writeText("başka")
+        val g = kayit.geciciKlasor()
+        ModelKaydi.atomikYaz(File(g, ModelKaydi.TASINAN), "asil.gguf")
+        File(g, "asil.gguf").writeText("taşınan")
+        kayit.artiklariTemizle()
+        assertEquals("taşınan", File(g, "asil.gguf").readText())
+    }
+
+    @Test
+    fun kayittanSonraIsaretKalmaz() {
+        val g = kayit.geciciKlasor()
+        ModelKaydi.atomikYaz(File(g, ModelKaydi.TASINAN), "a.gguf")
+        val (n, sha) = ModelKaydi.kopyala(ByteArrayInputStream("abc".toByteArray()), File(g, "a.gguf"))
+        val m = IceAktarmaDenetimi.manifest("a.gguf", n, sha, GgufOkuyucu.oku(ByteArrayInputStream(GgufYazici.gemmaBenzeri().bayt())))
+        val k = kayit.kaydet(g, m)
+        assertFalse(File(k.klasor, ModelKaydi.TASINAN).exists())
+        kayit.artiklariTemizle()
+        assertTrue(k.dosya.isFile)
+    }
 }
