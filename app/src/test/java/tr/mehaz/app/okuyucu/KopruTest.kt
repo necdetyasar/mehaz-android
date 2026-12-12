@@ -126,4 +126,49 @@ class KopruTest {
         val kesirli = Kopru.cozumle("""{"t":"save","state":{"pos":{"kitap":1.5}}}""") as KopruIstegi.Kaydet
         assertNull(Kopru.kaydiAyir(kesirli.durumJson, "kitap").konum)
     }
+
+    @Test
+    fun kitaptaBulDenetlenir() {
+        assertEquals(KopruIstegi.KitaptaBul(3, "ornektr", "namaz", false, -1), Kopru.cozumle("""{"t":"find","id":3,"bk":"ornektr","q":"namaz","kip":"tam","after":-1}"""))
+        assertEquals(KopruIstegi.KitaptaBul(4, "ornektr", "iki kelime", true, 29), Kopru.cozumle("""{"t":"find","id":4,"bk":"ornektr","q":"iki kelime","kip":"tum","after":29}"""))
+        // Boş, çok uzun sorgu, bilinmeyen kip, geçersiz imleç, bozuk kimlik reddedilir.
+        assertNull(Kopru.cozumle("""{"t":"find","id":3,"bk":"ornektr","q":"  ","kip":"tam","after":-1}"""))
+        assertNull(Kopru.cozumle("""{"t":"find","id":3,"bk":"ornektr","q":"${"a".repeat(201)}","kip":"tam","after":-1}"""))
+        assertNull(Kopru.cozumle("""{"t":"find","id":3,"bk":"ornektr","q":"x","kip":"regex","after":-1}"""))
+        assertNull(Kopru.cozumle("""{"t":"find","id":3,"bk":"ornektr","q":"x","kip":"tam","after":-2}"""))
+        assertNull(Kopru.cozumle("""{"t":"find","id":3,"bk":"../x","q":"x","kip":"tam","after":-1}"""))
+    }
+
+    @Test
+    fun bulYanitiSonucVeUyari() {
+        val m = MiniJson.oku(
+            Kopru.bulYaniti(
+                5, toplam = 2, kismi = true, terimler = listOf("namaz", "bad term!"),
+                sonuclar = listOf(Kopru.BulSonucu(12, 11, "Bölüm \"bir\"", "kısa metin", listOf(0..3, 50..60), true, false)),
+                devami = false,
+            ),
+        ) as Map<*, *>
+        assertEquals(5.0, m["id"])
+        assertEquals(2.0, m["total"])
+        assertEquals(true, m["partial"])
+        assertEquals(listOf("namaz"), m["terms"])
+        val h = (m["hits"] as List<*>)[0] as Map<*, *>
+        assertEquals(12.0, h["n"])
+        assertEquals("Bölüm \"bir\"", h["sec"])
+        // Metnin dışına taşan vurgu atılır; bitiş hariç.
+        assertEquals(listOf(listOf(0.0, 4.0)), h["mk"])
+        val u = MiniJson.oku(Kopru.bulYaniti(6, uyari = "En az 2 harf")) as Map<*, *>
+        assertEquals("En az 2 harf", u["warn"])
+        assertNull(u["hits"])
+    }
+
+    @Test
+    fun baslatYanitiKapakBilgisi() {
+        val m = MiniJson.oku(Kopru.baslatYaniti(1, "[]", null, "ornektr", null, 0, 0, true, kapakRengi = 0x5E2B33L, cilt = "2. cilt")) as Map<*, *>
+        val c = m["cover"] as Map<*, *>
+        assertEquals("#5E2B33", c["bg"])
+        assertEquals("2. cilt", c["vol"])
+        val bos = MiniJson.oku(Kopru.baslatYaniti(1, "[]", null, "ornektr", null, 0, 0, true)) as Map<*, *>
+        assertNull((bos["cover"] as Map<*, *>)["bg"])
+    }
 }

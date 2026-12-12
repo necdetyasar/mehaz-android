@@ -227,15 +227,50 @@ textarea.fi{min-height:90px;resize:vertical}
 /* Me'haz K28: kitap kapağı (kitabın ana sayfası) */
 #v-reader.home #rBot,#v-reader.home #bmb,#v-reader.home #pill{display:none}
 #page.home{font-family:inherit;font-size:16px;line-height:1.45;text-align:start;direction:ltr;hyphens:none}
-#page.home .kapak{display:flex;flex-direction:column;align-items:center;text-align:center;padding:18px 0 22px}
-#page.home .kapak .cover{width:120px;min-height:168px;border-radius:16px;margin-bottom:16px}
-#page.home .kapak .cover .tr{font-size:17px}#page.home .kapak .cover .ar{font-size:24px}
-#page.home h1{font-size:22px;margin:0 0 4px;line-height:1.3}
-#page.home .ar2{font-family:var(--arf);font-size:22px;color:var(--ai);margin-bottom:4px}
-#page.home .a{color:var(--ink2);font-size:15px}#page.home .pg{color:var(--ink2);font-size:13px;margin-top:4px}
-#page.home #hBas{display:block;width:100%;margin-bottom:22px}
-#page.home .kt{font-size:17px;margin:4px 0 6px}
-#page.home .ktl{margin-bottom:40px}
+/* Me'haz 1.7.0: kapak Kütüphane'deki gibi (ilim dalı renginde cilt, altın çift çerçeve, süs); bilgiler kapağın içinde.
+   Altında düz, gölgesiz iki düğme: Kaldığın yerden devam et (dolu, kapak rengi) ve Baştan oku (çerçeveli). */
+#page.home .kapak{display:flex;justify-content:center;padding:14px 0 26px}
+.kc{--g:#D4B978;--kt:#F5E9C9;position:relative;width:min(58vw,232px);aspect-ratio:2/3;border-radius:14px;background:var(--cv);color:var(--kt);overflow:hidden;
+ box-shadow:0 22px 44px -18px rgba(0,0,0,.55),0 3px 10px -2px rgba(0,0,0,.18)}
+.kc::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,.05) 5%,rgba(255,255,255,.07) 6.5%,transparent 11%),radial-gradient(130% 70% at 30% 0%,rgba(255,255,255,.10),transparent 60%);pointer-events:none}
+.kc .kf{position:absolute;inset:5%;border:1px solid var(--g);pointer-events:none}
+.kc .kf::after{content:"";position:absolute;inset:4px;border:.5px solid color-mix(in srgb,var(--g) 55%,transparent)}
+.kc .kd{position:absolute;left:50%;width:7px;height:7px;background:var(--g);transform:translate(-50%,-50%) rotate(45deg)}
+.kc .kd.u{top:calc(5% + 2px)}.kc .kd.a{bottom:calc(5% - 5px)}
+.kc .ks{position:absolute;top:13%;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:7px}
+.kc .ks span{width:16%;height:1px;background:color-mix(in srgb,var(--g) 70%,transparent)}
+.kc .ks b{width:7px;height:7px;border:1px solid var(--g);transform:rotate(45deg)}
+.kc .ki{position:absolute;inset:20% 14% 18%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
+.kc .kt1{font-size:21px;line-height:1.25;font-weight:600;overflow-wrap:anywhere;hyphens:none;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.kc .kt1.ar{font-family:var(--arf);font-size:27px;line-height:1.7;font-weight:700;padding:.1em 0 .25em}
+.kc .kt2{font-family:var(--arf);font-size:19px;line-height:1.5;opacity:.92}
+.kc .kr{display:block;width:24%;height:1px;background:color-mix(in srgb,var(--g) 75%,transparent);margin:6px 0 4px}
+.kc .ka{font-size:13px;line-height:1.3;opacity:.9}
+.kc .kv{font-size:12.5px;color:var(--g);font-weight:500}
+.kc .kp{position:absolute;left:0;right:0;bottom:9.5%;text-align:center;font-size:11px;letter-spacing:.06em;color:color-mix(in srgb,var(--g) 85%,transparent)}
+.kb{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:12px 14px 12px 20px;border-radius:16px;margin-bottom:12px;text-align:start;transition:transform .12s}
+.kb:active{transform:scale(.985)}
+.kb.p{background:var(--cv);color:#fff}
+.kb.s{justify-content:center;padding:12px 20px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:16px}
+.kb .kbm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.kb .kbm small{font-size:13px;opacity:.82}
+.kb .kbm b{font-size:16.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kb .kbm .ar{font-family:var(--arf);font-weight:400}
+.kb .kbo{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;flex:none}
+.kb .kbo .ic{width:18px;height:18px}
+#page.home #hBas{margin-bottom:26px}
+/* Me'haz 1.7.0: okuyucunun içinde kitapta ara */
+#bf{margin:0}
+#bq{width:100%}
+#bq::-webkit-search-cancel-button{display:none}
+.bm{color:var(--ink2);font-size:13.5px;padding:8px 6px 10px}
+.bul{display:flex;flex-direction:column;gap:4px;width:100%;padding:12px 10px;border-radius:14px;text-align:start;border-bottom:1px solid var(--line)}
+.bul:active{background:var(--tint)}
+.bul .bn{font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bul .bn .ar{font-family:var(--arf);font-size:15px}
+.bul .bt{font-size:15px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.bul .bt.ar{font-family:var(--arf);font-size:19px;line-height:1.7}
+.bul mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
 /* Me'haz K29: panel tutamacı, solda ✕ ve ortada başlık, aşağı kaydırınca kapanma */
 #sheet .grip{touch-action:none;width:40px;height:5px;border-radius:3px;background:var(--line);margin:9px auto 0;flex:none;position:relative;z-index:1}
 #sheet .grip::before{content:"";position:absolute;left:-30px;right:-30px;top:-10px;bottom:-12px}

@@ -97,11 +97,11 @@ object MimOrnek {
         GecmisOgesi("Bu hafta", "Usûl kavramları", MimKip.SOHBET, "kaynak değil"),
     )
 
-    /** "Tümü", "MİM" veya "Vird" süzgeci. */
+    /** "Tümü", "Mim" veya "Vird" süzgeci. */
     fun gecmisSuz(suzgec: String): List<GecmisOgesi> = gecmis.filter {
         when (suzgec) {
             "Vird" -> it.kip == MimKip.VIRD
-            "MİM" -> it.kip != MimKip.VIRD
+            "Mim" -> it.kip != MimKip.VIRD
             else -> true
         }
     }

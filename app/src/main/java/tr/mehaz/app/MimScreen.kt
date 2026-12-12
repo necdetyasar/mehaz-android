@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.IntOffset
 import kotlin.math.roundToInt
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -233,10 +234,11 @@ fun YuvarlakDugme(@androidx.annotation.DrawableRes icon: Int, aciklama: String, 
         shape = CircleShape,
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, LocalMehazColors.current.border),
-        modifier = Modifier.size(52.dp).clickable(role = Role.Button, onClickLabel = aciklama, onClick = onClick),
+        // 1.7.0: 52 → 44dp (kullanıcı: çember büyük). Dokunma alanı 48dp'nin altına düşmesin diye dışta boşluk.
+        modifier = Modifier.padding(2.dp).size(44.dp).clickable(role = Role.Button, onClickLabel = aciklama, onClick = onClick),
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(painterResource(icon), contentDescription = aciklama, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(24.dp))
+            Icon(painterResource(icon), contentDescription = aciklama, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(22.dp))
         }
     }
 }
@@ -717,20 +719,21 @@ private fun Cekmece(state: MimState) {
                 Spacer(Modifier.height(MehazTokens.Space.XXL.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Geçmiş", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.width(MehazTokens.Space.S.dp))
-                    OrnekEtiketi()
                     Spacer(Modifier.weight(1f))
-                    TextButton(onClick = { state.sohbet.yeni(); state.cekmeceAcik = false }) { Text("Yeni sohbet") }
+                    // Yuvarlak düğme (1.7.0, kullanıcı).
+                    OutlinedButton(
+                        onClick = { state.sohbet.yeni(); state.cekmeceAcik = false },
+                        shape = RoundedCornerShape(50),
+                        border = BorderStroke(1.dp, LocalMehazColors.current.border),
+                        contentPadding = PaddingValues(horizontal = MehazTokens.Space.L.dp),
+                    ) { Text("Yeni sohbet") }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp), modifier = Modifier.padding(vertical = MehazTokens.Space.S.dp)) {
-                    listOf("Tümü", "MİM", "Vird").forEach { ad -> Hap(ad, secili = state.gecmisSuzgec == ad) { state.gecmisSuzgec = ad } }
+                    listOf("Tümü", "Mim", "Vird").forEach { ad -> Hap(ad, secili = state.gecmisSuzgec == ad) { state.gecmisSuzgec = ad } }
                 }
+                // Boşsa boş kalır; açıklama yazısı yok (1.7.0, kullanıcı). Örnek sohbet varken "Örnek" etiketi görünür (K42).
                 val gorunen = MimOrnek.gecmisSuz(state.gecmisSuzgec).filter { it.ad !in state.silinenGecmis }
-                if (gorunen.isEmpty()) {
-                    Text("Sohbet yok.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                } else {
-                    Text("Silmek için uzun bas.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+                if (gorunen.isNotEmpty()) OrnekEtiketi(Modifier.padding(bottom = MehazTokens.Space.XS.dp))
                 gorunen.forEach { o ->
                     Row(
                         verticalAlignment = Alignment.CenterVertically,

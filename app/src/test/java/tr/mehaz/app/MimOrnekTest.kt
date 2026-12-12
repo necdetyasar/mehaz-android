@@ -42,7 +42,7 @@ class MimOrnekTest {
     fun gecmisSuzgeci() {
         assertEquals(MimOrnek.gecmis.size, MimOrnek.gecmisSuz("Tümü").size)
         assertTrue(MimOrnek.gecmisSuz("Vird").all { it.kip == MimKip.VIRD })
-        assertTrue(MimOrnek.gecmisSuz("MİM").none { it.kip == MimKip.VIRD })
+        assertTrue(MimOrnek.gecmisSuz("Mim").none { it.kip == MimKip.VIRD })
     }
 
     @Test

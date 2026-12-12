@@ -249,4 +249,62 @@ rep(""" if(b){if(q&&Number.isFinite(o.n)){const rx=mkRx(q);openBook(b,o.n,{rx});
  if(b){if(q&&Number.isFinite(o.n)){const rx=mkRx(q);openBook(b,o.n,{rx});cur.arama=cur.pi;cur.araRx=rx;return}
   if(o.df===true&&Number.isFinite(o.n)){openBook(b,o.n,{rx:null,hl});cur.arama=cur.pi;cur.araRx=null;cur.araHl=hl;return}""")
 
+# ---------------------------------------------------------------------------
+# 1.7.0 (kullanıcı, telefon denemesi): kitap kapağı yeniden tasarlandı (Kütüphane kapağıyla aynı dil:
+# ilim dalı renginde cilt, altın çift çerçeve; kitap bilgileri kapağın içinde), altında "Kaldığın yerden
+# devam et" ve "Baştan oku". Kitapta ara artık okuyucunun içinde bir panel: arama uygulamanın dizininde,
+# yalnız bu kitapta; sonuca dokununca sayfa eşleşmeleri boyalı açılır, geri sonuç listesine döner.
+# ---------------------------------------------------------------------------
+rep("""let META=[],BOOKS=[],BY={};""","""let META=[],BOOKS=[],BY={},KAPAK={};""")
+rep("""FEAT=isObj(m.features)?m.features:{};""","""FEAT=isObj(m.features)?m.features:{};KAPAK=isObj(m.cover)?m.cover:{};""")
+rep("""function gotoPage(n){leaveHome();""","""function gotoPage(n){leaveHome();cur.bulTan=false;""")
+rep(r"""function coverHTML(b){const h=Number(b.hue)||210;return `<div class="cover" style="background:linear-gradient(160deg,hsl(${h} 70% 44%),hsl(${h-16} 78% 58%))">${b.rtl?`<span class="ar">${esc(b.ar||b.title||'')}</span>`:`<span class="tr">${esc(b.title||'')}</span>`}</div>`}""",
+r"""/* 1.7.0: kapak Kütüphane'deki gibi: dal renginde cilt, altın çift çerçeve ve süs; bilgiler kapağın içinde. */
+const kapakRengi=b=>/^#[0-9a-fA-F]{6}$/.test(KAPAK.bg||'')?KAPAK.bg:`hsl(${Number(b.hue)||210} 42% 30%)`;
+function coverHTML(b){const ad=b.rtl?(b.ar||b.title||''):(b.title||''),ar2=!b.rtl&&b.ar&&b.ar!==b.title?b.ar:'',vol=typeof KAPAK.vol==='string'?KAPAK.vol:'';
+ return `<div class="kc" style="--cv:${kapakRengi(b)}"><i class="kf"></i><i class="kd u"></i><i class="kd a"></i><div class="ks"><span></span><b></b><span></span></div>`+
+ `<div class="ki"><div class="kt1 ${b.rtl?'ar':''}" dir="${b.rtl?'rtl':'auto'}">${esc(ad)}</div>${ar2?`<div class="kt2" dir="rtl">${esc(ar2)}</div>`:''}<i class="kr"></i>`+
+ `${b.author?`<div class="ka">${esc(b.author)}</div>`:''}${vol?`<div class="kv">${esc(vol)}</div>`:''}</div>`+
+ `<div class="kp">${b.nums.length.toLocaleString('tr')} ${esc(b.unit||'sayfa')}</div></div>`}""")
+rep(r"""pageEl.innerHTML=`<div class="kapak">${coverHTML(b)}<h1>${esc(b.title||'')}</h1>${b.ar?`<div class="ar2" dir="rtl">${esc(b.ar)}</div>`:''}${b.author?`<div class="a">${esc(b.author)}</div>`:''}<div class="pg">${b.nums.length.toLocaleString('tr')} ${esc(b.unit||'sayfa')}</div></div>`+
+  (n?`<button class="cont" id="hDevam"><div><small>Kaldığın yerden devam et</small><b>${esc(PG(b))} ${n}</b>${secOf(b,n)?`<small class="${b.rtl?'ar':''}">${esc(secOf(b,n).slice(0,48))}</small>`:''}</div>${ic('fwd')}</button>`:'')+
+  `<button class="btn" id="hBas">Baştan oku</button>`+""",
+r"""pageEl.style.setProperty('--cv',kapakRengi(b));
+ pageEl.innerHTML=`<div class="kapak">${coverHTML(b)}</div>`+
+  (n?`<button class="kb p" id="hDevam"><span class="kbm"><small>Kaldığın yerden devam et</small><b>${esc(PG(b))} ${n}${secOf(b,n)?` · <span class="${b.rtl?'ar':''}">${esc(secOf(b,n).slice(0,40))}</span>`:''}</b></span><span class="kbo">${ic('fwd')}</span></button>`:'')+
+  `<button class="kb ${n?'s':'p'}" id="hBas">${n?'Baştan oku':`<span class="kbm"><b>Okumaya başla</b></span><span class="kbo">${ic('fwd')}</span>`}</button>`+""")
+
+# Kitapta ara: okuyucunun içinde panel.
+rep("""$('#rsearch').onclick=()=>{flush();send({t:'search',bk:cur.b.id})};""",
+r"""/* 1.7.0: kitapta ara okuyucunun içinde (panel); arama uygulamanın dizininde, yalnız bu kitapta, 30'ar sonuç. */
+let BUL={q:'',kip:'tam',hits:[],total:0,partial:false,terms:null,more:false,busy:false,msg:'',no:0};
+function bulSatir(h,i){const b=cur.b,t=typeof h.txt==='string'?h.txt:'';let o='',p=0;
+ for(const r of(Array.isArray(h.mk)?h.mk:[])){const s=+r[0],e=+r[1];if(!(s>=p&&e<=t.length&&s<e))continue;o+=esc(t.slice(p,s))+'<mark>'+esc(t.slice(s,e))+'</mark>';p=e}o+=esc(t.slice(p));
+ const sec=typeof h.sec==='string'?h.sec:'';
+ return `<button class="bul" data-bi="${i}"><span class="bn">${esc(PG(b))} ${+h.n}${sec?` · <span class="${b.rtl?'ar':''}">${esc(sec.slice(0,60))}</span>`:''}</span><span class="bt${b.rtl?' ar':''}" dir="${b.rtl?'rtl':'auto'}">${h.bk?'… ':''}${o}${h.ek?' …':''}</span></button>`}
+function bulCiz(){const L=$('#bl');if(!L)return;let h='';
+ if(BUL.msg)h+=`<div class="bm">${esc(BUL.msg)}</div>`;
+ else if(BUL.terms)h+=`<div class="bm">${BUL.total?`${BUL.total.toLocaleString('tr')} sayfada geçiyor`:'Bu kitapta bulunamadı.'}${BUL.partial?' Arama dizini hazırlanıyor; sonuçlar eksik olabilir.':''}</div>`;
+ h+=BUL.hits.map(bulSatir).join('');
+ if(BUL.busy)h+='<div class="bm">Aranıyor…</div>';else if(BUL.more)h+=`<button class="btn2" id="bmore" style="width:100%;margin:8px 0 4px">Devamı</button>`;
+ L.innerHTML=h;$$('[data-bi]',L).forEach(e=>e.onclick=()=>bulAc(BUL.hits[+e.dataset.bi]));const m=$('#bmore');if(m)m.onclick=()=>bulAra(true)}
+async function bulAra(dev){if(dev&&(BUL.busy||!BUL.hits.length))return;
+ if(!dev){const i=$('#bq'),q=(i?i.value:BUL.q).trim();if(!q)return;BUL={...BUL,q,hits:[],total:0,partial:false,terms:null,more:false,msg:''}}
+ const after=dev?+BUL.hits[BUL.hits.length-1].si:-1,no=++BUL.no;BUL.busy=true;bulCiz();
+ try{const m=await ask({t:'find',bk:cur.b.id,q:BUL.q,kip:BUL.kip,after});if(no!==BUL.no)return;
+  if(typeof m.warn==='string')BUL.msg=m.warn;
+  else{BUL.terms=Array.isArray(m.terms)?m.terms.filter(x=>typeof x==='string'):[];BUL.total=+m.total||0;BUL.partial=m.partial===true;BUL.more=m.more===true;BUL.hits=BUL.hits.concat(Array.isArray(m.hits)?m.hits.filter(x=>isObj(x)&&Number.isFinite(x.n)&&Number.isFinite(x.si)):[])}}
+ catch(e){if(no===BUL.no)BUL.msg='Arama şimdi yapılamadı.'}
+ finally{if(no===BUL.no){BUL.busy=false;bulCiz()}}}
+function bulAc(h){if(!h)return;try{document.activeElement.blur()}catch(e){}closeSheet();leaveHome();cur.jumped=false;cur.bulTan=true;cur.pi=pidx(cur.b,+h.n);CTX={rx:BUL.terms&&BUL.terms.length?mkRx(BUL.terms):null};renderPage()}
+function bulSheet(){const b=cur.b;
+ openSheet(`<div class="sh"><h3>Kitapta ara</h3><button class="ib" data-close>${ic('x')}</button></div><div class="tfw"><form id="bf"><input class="fi" id="bq" type="search" enterkeyhint="search" autocomplete="off" maxlength="200" placeholder="Bu kitapta ara" value="${esc(BUL.q)}" ${b.rtl?'dir="auto"':''}></form><div class="seg" style="margin-top:10px"><button data-k="tam" class="${BUL.kip==='tam'?'on':''}">Tam ifade</button><button data-k="tum" class="${BUL.kip==='tum'?'on':''}">Tüm kelimeler</button></div></div><div class="sb" style="padding-top:4px"><div id="bl"></div></div>`,{full:true},()=>{
+  $('#bf').onsubmit=e=>{e.preventDefault();$('#bq').blur();bulAra(false)};
+  $$('[data-k]',$('#sheet')).forEach(e=>e.onclick=()=>{BUL.kip=e.dataset.k;$$('[data-k]',$('#sheet')).forEach(x=>x.classList.toggle('on',x===e));if($('#bq').value.trim())bulAra(false)});
+  bulCiz();if(!BUL.hits.length&&!BUL.msg)$('#bq').focus()})}
+$('#rsearch').onclick=()=>bulSheet();""")
+# Geri: sonuçtan açılan sayfadan bir geri sonuç listesine döner.
+rep(""" /* Görev 3.2 (K31): Araştır sonucundan açıldıysa""",""" if(cur.bulTan&&!cur.home){cur.bulTan=false;bulSheet();return}
+ /* Görev 3.2 (K31): Araştır sonucundan açıldıysa""")
+
 open(sys.argv[2],'w').write(out)

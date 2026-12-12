@@ -24,6 +24,12 @@ sealed interface KopruIstegi {
 
     data class KitaptaAra(val kitap: String) : KopruIstegi
 
+    /**
+     * Okuyucunun içinde kitapta arama (1.7.0): [sorgu] 1–200 karakter, [tumKelimeler] kip, [sonraki] son gösterilen
+     * sonucun sırası (ilk sayfa için -1). Cevap [Kopru.bulYaniti].
+     */
+    data class KitaptaBul(val id: Int, val kitap: String, val sorgu: String, val tumKelimeler: Boolean, val sonraki: Int) : KopruIstegi
+
     data class Kopyala(val metin: String) : KopruIstegi
 
     data object SifirlamaOnayi : KopruIstegi
@@ -69,6 +75,18 @@ object Kopru {
             "back" -> KopruIstegi.Geri
             "ack" -> KopruIstegi.GeriAlindi
             "search" -> kimlik(m["bk"])?.let { KopruIstegi.KitaptaAra(it) }
+            "find" -> {
+                val id = tamsayi(m["id"]) ?: return null
+                val kitap = kimlik(m["bk"]) ?: return null
+                val q = (m["q"] as? String)?.takeIf { it.isNotBlank() && it.length <= 200 } ?: return null
+                val tum = when (m["kip"]) {
+                    "tam" -> false
+                    "tum" -> true
+                    else -> return null
+                }
+                val sonraki = tamsayi(m["after"])?.takeIf { it >= -1 } ?: return null
+                KopruIstegi.KitaptaBul(id, kitap, q, tum, sonraki)
+            }
             "copy" -> (m["text"] as? String)
                 ?.takeIf { it.isNotEmpty() && it.length <= EN_BUYUK_KOPYA }
                 ?.let { KopruIstegi.Kopyala(it) }
@@ -146,6 +164,8 @@ object Kopru {
         aramaTerimleri: List<String>? = null,
         defterden: Boolean = false,
         vurguId: String? = null,
+        kapakRengi: Long? = null,
+        cilt: String? = null,
     ): String = buildString {
         append("{\"id\":").append(id).append(",\"ok\":true")
         append(",\"meta\":").append(metaJson)
@@ -161,7 +181,10 @@ object Kopru {
         }
         append('}')
         append(",\"sa\":{\"top\":").append(ustBosluk).append(",\"bottom\":").append(altBosluk).append('}')
-        append(",\"features\":{\"search\":").append(kitaptaAra).append("}}")
+        append(",\"features\":{\"search\":").append(kitaptaAra).append('}')
+        // 1.7.0: kapak Kütüphane'deki gibi ilim dalının renginde; cilt bilgisi kapağın içinde.
+        append(",\"cover\":{\"bg\":").append(kapakRengi?.let { MiniJson.tirnakla("#%06X".format(it and 0xFFFFFF)) } ?: "null")
+        append(",\"vol\":").append(cilt?.take(80)?.let { MiniJson.tirnakla(it) } ?: "null").append("}}")
     }
 
     /**
@@ -172,6 +195,44 @@ object Kopru {
         l?.filter { t -> t.length in 1..200 && t.all { it == ' ' || Character.isLetterOrDigit(it) } && t.trim() == t && "  " !in t }
             ?.take(20)
             ?.takeIf { it.isNotEmpty() }
+
+    /** Kitapta bulunan bir sayfa: numara, sıra, bölüm, kesit ve kesitteki eşleşmeler (başlangıç dahil, bitiş hariç). */
+    data class BulSonucu(val sayfaNo: Int, val sira: Int, val bolum: String?, val metin: String, val vurgular: List<IntRange>, val basKesik: Boolean, val sonKesik: Boolean)
+
+    /** Kitapta arama cevabı. [uyari] verilirse yalnız o gösterilir (ör. sorgu çok kısa). */
+    fun bulYaniti(
+        id: Int,
+        uyari: String? = null,
+        toplam: Int = 0,
+        kismi: Boolean = false,
+        terimler: List<String> = emptyList(),
+        sonuclar: List<BulSonucu> = emptyList(),
+        devami: Boolean = false,
+    ): String {
+        val m = LinkedHashMap<String, Any?>()
+        m["id"] = id
+        m["ok"] = true
+        if (uyari != null) {
+            m["warn"] = uyari
+        } else {
+            m["total"] = toplam
+            m["partial"] = kismi
+            m["terms"] = aramaTerimleri(terimler) ?: emptyList<String>()
+            m["more"] = devami
+            m["hits"] = sonuclar.map { s ->
+                mapOf(
+                    "n" to s.sayfaNo,
+                    "si" to s.sira,
+                    "sec" to s.bolum,
+                    "txt" to s.metin,
+                    "mk" to s.vurgular.filter { it.first >= 0 && it.last < s.metin.length }.map { listOf(it.first, it.last + 1) },
+                    "bk" to s.basKesik,
+                    "ek" to s.sonKesik,
+                )
+            }
+        }
+        return MiniJson.yaz(m)
+    }
 
     fun sayfaYaniti(id: Int, sayfaJson: String): String = "{\"id\":$id,\"ok\":true,\"page\":$sayfaJson}"
 

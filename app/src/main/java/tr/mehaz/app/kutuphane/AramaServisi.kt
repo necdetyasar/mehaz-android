@@ -70,6 +70,12 @@ object AramaServisi {
         }
     }
 
+    /**
+     * Okuyucudaki kitapta arama (1.7.0) aynı iş parçacığında çalışır: arama bağlantısı ([KutuphaneDeposu.arama])
+     * hiçbir zaman iki iş parçacığından birden kullanılmaz.
+     */
+    fun sirada(is_: Runnable) = isci.execute(is_)
+
     /** Görünen sonuçları geçersiz kılar (ör. arama temizlendi). */
     fun birak() {
         nesil.incrementAndGet()

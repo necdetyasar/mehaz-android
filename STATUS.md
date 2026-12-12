@@ -2,7 +2,7 @@
 
 - Tarih: 11 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Vird birleşik plan)
-- Kod: 1.6.6 — uygulamanın her yerinde yazı kutusu dışına dokununca ve aşağı kaydırınca klavye gizlenir. Önceki 1.6.3 — Mim menüsü (çekmece) de klavyeyi gizleyip dönüşte açar. Önceki 1.6.2 — ad Vird, yeni V logosu, klavye düzeltmeleri (K44). Önceki: Görev 6.1 — Model denemesi (1.6.0): `:native:llm` (llama.cpp alt modül, commit 8b80239, ince JNI), Mim › Modeller › Model denemesi ekranı (GGUF kopyala, yükle, 10 Türkçe + 10 Arapça soru, hız/ilk belirteç/bellek/ısı ölçümü, rapor). Önceki: T.1 rev. 5 (1.5.5) — çekmecede simgesiz adlar, Vird ile konuş ayrı kart, boş sohbette kutuya basınca logo+kutu ortalanır. Önceki: Görev T.1 (K42) — nihai tasarım (1.5.0–1.5.4).
+- Kod: 1.7.0 — okuyucuda kitap içi arama ve yeni kapak (K45), Mim çekmecesi sadeleşti, yuvarlak düğmeler küçüldü. Önceki 1.6.6 — uygulamanın her yerinde yazı kutusu dışına dokununca ve aşağı kaydırınca klavye gizlenir. Önceki 1.6.3 — Mim menüsü (çekmece) de klavyeyi gizleyip dönüşte açar. Önceki 1.6.2 — ad Vird, yeni V logosu, klavye düzeltmeleri (K44). Önceki: Görev 6.1 — Model denemesi (1.6.0): `:native:llm` (llama.cpp alt modül, commit 8b80239, ince JNI), Mim › Modeller › Model denemesi ekranı (GGUF kopyala, yükle, 10 Türkçe + 10 Arapça soru, hız/ilk belirteç/bellek/ısı ölçümü, rapor). Önceki: T.1 rev. 5 (1.5.5) — çekmecede simgesiz adlar, Vird ile konuş ayrı kart, boş sohbette kutuya basınca logo+kutu ortalanır. Önceki: Görev T.1 (K42) — nihai tasarım (1.5.0–1.5.4).
 - Sıradaki (12.12.2026): **Görev 6.1 telefonda ölçüm** (kullanıcı Gemma 4 E4B ve Qwen3.5 4B Q4_K_M dosyalarını telefona indirip Model denemesi'nde çalıştırır, raporları gönderir → seçim K43'e) → 6.2 Model Merkezi → 6.3–6.6 (v2.0) → 7.1–7.8 Vird (v2.5) → 8.1–8.4 TXT/PDF (v3.0) → 9.1–9.3 OCR (v3.5). Kullanıcı 12.12.2026'da T.1 için yeni APK beklemeden Aşama 6'ya geçmeyi istedi.
 - Son onaylanan görev: 4.5 (11.12.2026, telefonda 0.19.0)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
@@ -454,3 +454,10 @@
 - Yapılan: kural uygulamanın kökünde (MainActivity) tek yerde. Odaktaki yazı kutusu `klavyeAlani()` ile yerini bildirir; içine dokunmak klavyeyi kapatmaz. Kapsanan kutular: Mim yazma alanı, Araştır arama kutusu, ortak arama alanı (Kütüphane, sonuçlar vb.), liste arama kutuları, Kitap düzenle alanları. Yeni yazı kutusu eklenirse `klavyeAlani()` eklenmeli.
 - Kapsam dışı: okuyucu (ayrı ekran, WebView) ve sistem pencereleri (ör. tarih seçici).
 - Denenen: yalnız CI. Telefonda denenmedi.
+
+### 12.12.2026 · Tasarım revizyonu (kullanıcının ekran görüntüleri) — 1.7.0
+- Mim çekmecesi: Geçmiş yanındaki "Örnek" yalnız örnek sohbet görünürken kalır (K42 kuralı; kullanıcıya soruldu), "Sohbet yok." ve "Silmek için uzun bas." kalktı, "Yeni sohbet" yuvarlak çerçeveli düğme, süzgeç "MİM" → "Mim".
+- Mim sol üst ve Kütüphane ⚙ yuvarlak düğmesi 52 → 44dp (dokunma alanı 48dp).
+- Okuyucu (K45): kitapta ara okuyucunun içinde panel (uygulamanın dizininde, yalnız bu kitapta, 30'ar sonuç, Tam ifade · Tüm kelimeler; sonuca dokununca boyalı sayfa, geri listeye). Kapak Kütüphane kapağı tasarımında, bilgiler kapağın içinde; altında düz "Kaldığın yerden devam et" ve "Baştan oku" (kayıt yoksa "Okumaya başla").
+- Denenen: KopruTest (11 test) yerelde geçti; okuyucu masaüstü Chromium'da köprü taklidiyle açıldı (kapak Türkçe/Arapça, gece teması, arama paneli, sonuçtan sayfa, geri ile liste). CI bekleniyor. Telefonda denenmedi.
+- Açık: kullanıcı "Örnek" etiketinin tamamen kalkmasını isterse K42 görünürlük kuralının değişmesi gerekir.
