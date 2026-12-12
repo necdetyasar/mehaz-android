@@ -4,10 +4,13 @@ Aralık 2026 araştırmasıdır; sürüm ve commit'ler kullanıldıkları görev
 ## Kullanılacak bileşenler
 | Bileşen | Kullanım | Lisans / not |
 |---|---|---|
-| llama.cpp (github.com/ggml-org/llama.cpp), `examples/llama.android` | Yerel dil modeli, Android bağlaması | MIT |
+| llama.cpp (github.com/ggml-org/llama.cpp), `examples/llama.android` | Yerel dil modeli, Android bağlaması. **Görev 6.1'de sabitlendi:** alt modül `native/llm/llama.cpp`, commit `8b80239087ffda0531dd438f8646f34720636b24` (2026-12-11) | MIT |
+| llama.cpp ile gelenler: cpp-httplib 0.70.0, JSON for Modern C++ 3.12.0, subprocess.h (sheredom) | `llama-common` içinde derlenir. İndirme kodu çağrılmaz; uygulamada INTERNET izni yok | MIT · MIT · Kamu malı (Unlicense) |
+| Arm KleidiAI v1.32.0 | arm64 matris çekirdekleri (llama.cpp derlemede indirir, MD5 sabit) | Apache-2.0 |
+| LLVM OpenMP (libomp), LLVM libc++ (c++_shared), NDK 27.3 | arm64 çoklu iş parçacığı; ortak C++ kütüphanesi (libomp.so, libc++_shared.so APK'da) | Apache-2.0 + LLVM istisnası |
 | Gemma 4 E2B/E4B/12B (Google) | Dil modeli adayı | Apache-2.0 |
 | Qwen3.5 0.8B/2B/4B/9B | Dil modeli adayı | Model kartına bakılır (Apache-2.0 bekleniyor) |
-| EmbeddingGemma 308M | Anlam araması ve Nida hafızası | Gemma kullanım şartları |
+| EmbeddingGemma 308M | Anlam araması ve Vird hafızası | Gemma kullanım şartları |
 | ONNX Runtime Android | Anlam, tilavet tanıma | MIT |
 | sherpa-onnx (github.com/k2-fsa/sherpa-onnx) | Dinleme, konuşma, ses algılama | Apache-2.0 |
 | seda-v0.2-tiny (atasoglu) | Türkçe dinleme (akışlı) | Model CC BY-SA 4.0; kod Apache-2.0 |
@@ -19,14 +22,14 @@ Aralık 2026 araştırmasıdır; sürüm ve commit'ler kullanıldıkları görev
 | SQLite | Veritabanı | Kamu malı |
 | FSRS-Kotlin (open-spaced-repetition) | Tekrar zamanlaması (FSRS-6) | MIT |
 | py-fsrs / ts-fsrs | Altın test verisi üretimi (yalnız test) | MIT |
-| Tanzil Kur'an metni | Kanonik metin | CC BY 3.0, değiştirmeme ve kaynak bildirimi koşulu |
+| ~~Tanzil Kur'an metni~~ | K42 ile kaldırıldı (uygulamada Kur'an metni yok) | — |
 | FastConformer-Quran (Muno459) | Tilavet tanıma adayı | NPL-1.1: kâr amacı yasak; taban model NVIDIA CC-BY-4.0 atıf |
 | Tilawi Quran ASR | Tilavet tanıma adayı | Kod MIT; model hakları ayrıca |
 | Tesseract + tessdata | OCR | Apache-2.0 |
 | Haze (chrisbanes/haze) | Cam bulanıklığı | Apache-2.0 |
-| Media3, WorkManager, Compose, Material 3 | Android | Apache-2.0 |
+| Media3 (v2.5'te sesli hatırlatma için yeniden), WorkManager, Compose, Material 3 | Android | Apache-2.0 |
 | Google Sans Flex, Amiri, Amiri Quran | Yazı tipleri | OFL |
-| OpenAmika (github.com/zeekk0/OpenAmika) | Nida hafızası mimarisi (Kotlin uyarlaması) | Kod MIT; avatar/ses varlıkları ayrı ve kısıtlı — alınmaz |
+| OpenAmika (github.com/zeekk0/OpenAmika) | Vird hafızası mimarisi (Kotlin uyarlaması) | Kod MIT; avatar/ses varlıkları ayrı ve kısıtlı — alınmaz |
 
 ## Sabitlenmiş derleme bağımlılıkları
 Sürümler `gradle/libs.versions.toml` ve `gradle/wrapper/gradle-wrapper.properties` içinde sabittir.

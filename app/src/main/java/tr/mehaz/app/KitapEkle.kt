@@ -31,7 +31,7 @@ private val TR = Locale.forLanguageTag("tr")
 private fun sayi(n: Number): String = NumberFormat.getIntegerInstance(TR).format(n)
 
 /**
- * Menü › Yönetim › Kitap Ekle (Görev 2.2c; sade düzen Görev 4.2c, K36): tek satır özet ve "Dosya seç".
+ * Kütüphane ⚙ › Kitap Ekle (Görev 2.2c; sade düzen Görev 4.2c, K36): tek satır özet ve "Dosya seç".
  * Aktarma sürerken düğme ilerlemeyi gösterir; bitince her kitap tik veya çarpıyla listelenir. Ekrandan
  * çıkınca başarılı olanlar kaybolur, eklenemeyenler sebebiyle kalır. Arama dizini yalnız hazırlanırken
  * veya sorun varsa görünür.

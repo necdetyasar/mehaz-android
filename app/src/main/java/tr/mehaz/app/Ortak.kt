@@ -110,10 +110,11 @@ fun MehazSearchField(
     onClear: () -> Unit,
     modifier: Modifier = Modifier,
     height: Dp = 56.dp,
+    alanModifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(
-        modifier = modifier.fillMaxWidth().height(height),
+        modifier = modifier.fillMaxWidth().height(height).klavyeAlani(),
         shape = RoundedCornerShape(percent = 50),
         color = colors.surface,
         border = BorderStroke(1.dp, LocalMehazColors.current.border),
@@ -137,7 +138,7 @@ fun MehazSearchField(
                 cursorBrush = SolidColor(colors.primary),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { onSearch() }),
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).then(alanModifier),
                 decorationBox = { inner ->
                     Box(contentAlignment = Alignment.CenterStart) {
                         if (value.isEmpty()) {

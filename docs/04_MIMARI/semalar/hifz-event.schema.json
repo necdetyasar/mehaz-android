@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Hıfz/Nida olay zarfı v1 (taslak)",
-  "description": "Hıfz ve Nida olayları bu zarfla kaydedilir. Bilinmeyen şema veya tür reddedilir/karantinaya alınır. Aynı eventId ikinci kez uygulanmaz.",
+  "title": "Hıfz/Vird olay zarfı v1 (taslak)",
+  "description": "Hıfz ve Vird olayları bu zarfla kaydedilir. Bilinmeyen şema veya tür reddedilir/karantinaya alınır. Aynı eventId ikinci kez uygulanmaz.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schemaVersion", "eventId", "type", "occurredAt", "payload", "consentScope"],

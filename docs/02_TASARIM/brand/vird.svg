@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <title>Vird</title>
+  <g fill="none" stroke="#24394A" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M16 22 L60 98 L104 22" stroke-width="15"/>
+    <path d="M45 44 a5.5 5.5 0 0 1 11 0 M64 44 a5.5 5.5 0 0 1 11 0" stroke-width="5.5"/>
+    <path d="M54.5 58 q5.5 4.5 11 0" stroke-width="4.5"/>
+  </g>
+</svg>

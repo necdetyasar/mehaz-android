@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vird logosu: V harfi + iki gülen göz (^ ^) + küçük gülümseme.
+     Kaynak: docs/02_TASARIM/brand/vird.svg. Renk temadan tint ile gelir. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <path
+        android:pathData="M16,22 L60,98 L104,22"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="15"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M45,44 a5.5,5.5 0,0 1,11 0 M64,44 a5.5,5.5 0,0 1,11 0"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="5.5"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M54.5,58 q5.5,4.5 11,0"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round" />
+</vector>

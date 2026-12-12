@@ -59,6 +59,8 @@ class OkuyucuActivity : ComponentActivity() {
     /** Okuyucuya giden kitap bilgisi (içindekiler, sayfa numaraları); açılışta bir kez okunur. */
     @Volatile private var metaJson: String? = null
     @Volatile private var sonKonum: Int? = null
+    @Volatile private var kapakRengi: Long? = null
+    @Volatile private var cilt: String? = null
     @Volatile private var yazilanKonum: Int? = null
 
     /** Veritabanındaki ayar ve işaretler (Görev 2.4); okunamadıysa null. */
@@ -116,8 +118,11 @@ class OkuyucuActivity : ComponentActivity() {
             durumYuklendi = kayitliDurum != null
             yazilanDurum = kayitliDurum
             // Okuyucunun kitap kapağı da ilim dalının rengini taşır (TASARIM 7).
-            val dal = k.kitap(id)?.dal
+            val kayit = k.kitap(id)
+            val dal = kayit?.dal
             metaJson = k.okuyucuMeta(id, tr.mehaz.app.KutuphaneListesi.okuyucuTonu(dal))
+            kapakRengi = kayit?.let { tr.mehaz.app.KutuphaneListesi.kapakRengi(it) }
+            cilt = kayit?.cilt
         }
 
         webView = OkuyucuWebView(this)
@@ -198,6 +203,8 @@ class OkuyucuActivity : ComponentActivity() {
                             aramaTerimleri = aramaTerimleri,
                             defterden = defterden,
                             vurguId = vurguId,
+                            kapakRengi = kapakRengi,
+                            cilt = cilt,
                         ),
                     )
                 }
@@ -224,6 +231,7 @@ class OkuyucuActivity : ComponentActivity() {
                 kitaptaAra = kitapId
                 finish()
             }
+            is KopruIstegi.KitaptaBul -> kitaptaBul(istek, yanit)
             is KopruIstegi.Kopyala -> getSystemService(ClipboardManager::class.java)
                 ?.setPrimaryClip(ClipData.newPlainText("Me'haz", istek.metin))
             KopruIstegi.SifirlamaOnayi -> sifirlamaSor()
@@ -255,6 +263,41 @@ class OkuyucuActivity : ComponentActivity() {
         if (konum == yazilanKonum || metaJson == null) return
         yazilanKonum = konum
         KutuphaneDeposu.konumYaz(applicationContext, kitapId, konum)
+    }
+
+    /** Okuyucunun içinde kitapta arama (1.7.0): uygulamanın arama dizininde, yalnız açık kitapta, 30'ar sonuç. */
+    private fun kitaptaBul(istek: KopruIstegi.KitaptaBul, yanit: JavaScriptReplyProxy) {
+        if (istek.kitap != kitapId) {
+            yanit.postMessage(Kopru.hataYaniti(istek.id))
+            return
+        }
+        val app = applicationContext
+        // Araştır'ın arama sırasında: sayfa yüklemeyi bekletmez, arama bağlantısı tek iş parçacığından kullanılır.
+        tr.mehaz.app.kutuphane.AramaServisi.sirada {
+            val kip = if (istek.tumKelimeler) tr.mehaz.app.core.database.arama.AramaNormu.Kip.TUM_KELIMELER else tr.mehaz.app.core.database.arama.AramaNormu.Kip.TAM_IFADE
+            val s = tr.mehaz.app.core.database.arama.LafizSorgusu.olustur(istek.sorgu, kip)
+            val cevap = if (s == null) {
+                Kopru.bulYaniti(istek.id, uyari = "En az ${tr.mehaz.app.core.database.arama.LafizSorgusu.EN_AZ_HARF} harf veya rakam yazın.")
+            } else {
+                runCatching {
+                    val a = tr.mehaz.app.core.database.arama.LafizArama(KutuphaneDeposu.arama(app))
+                    val ozet = a.ozet(s, listOf(kitapId))
+                    val bulgular = a.bulgular(s, kitapId, istek.sonraki, BUL_ADET)
+                    Kopru.bulYaniti(
+                        istek.id,
+                        toplam = ozet.kitaplar.firstOrNull { it.kitap == kitapId }?.sayfa ?: 0,
+                        kismi = ozet.kismi,
+                        terimler = s.terimler,
+                        sonuclar = bulgular.map { b ->
+                            Kopru.BulSonucu(b.sayfaNo, b.sira, b.bolum, b.pasaj.metin, b.pasaj.vurgular, b.pasaj.basKesik, b.pasaj.sonKesik)
+                        },
+                        devami = bulgular.size == BUL_ADET,
+                    )
+                }.onFailure { Log.e(ETIKET, "Kitapta arama yapılamadı", it) }
+                    .getOrElse { Kopru.hataYaniti(istek.id) }
+            }
+            ana.post { if (!isDestroyed) yanit.postMessage(cevap) }
+        }
     }
 
     private fun geri() {
@@ -320,6 +363,7 @@ class OkuyucuActivity : ComponentActivity() {
 
     companion object {
         private const val ETIKET = "Okuyucu"
+        private const val BUL_ADET = 30
         private const val EK_KITAP = "kitap"
         private const val EK_SAYFA = "sayfa"
         private const val EK_ARAMA = "arama"

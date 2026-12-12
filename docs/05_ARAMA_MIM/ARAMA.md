@@ -41,7 +41,7 @@ alt dallar ve devamı sayfalı (imleç); tüm sonuç belleğe alınmaz
 - Vektörler `library.db` içinde **sqlite-vec** tablosunda (aynı paketli SQLite derlemesi). Telefon ölçeğinde tam tarama yeterlidir; ölçek büyürse ölçüm sonrası karar.
 - Her vektör: parça kimliği, metin özeti, model özeti, boyut, normalizasyon sürümü. Model değişirse ayrı kuşak kurulur, hazır olunca atomik geçiş.
 - Model yoksa: Lafız çalışır; ekranda "Anlam araması için model gerekli" bilgisi. Küçük kavram sözlüğü yalnız sınırlı yedektir, "anlam araması" diye sunulmaz.
-- Aynı model Nida hafızasında da kullanılır (`docs/06_HIFZ_NIDA/HAFIZA.md`); ikinci bir anlam modeli yüklenmez.
+- Aynı model Vird hafızasında da kullanılır (`docs/06_HIFZ_VIRD/HAFIZA.md`); ikinci bir anlam modeli yüklenmez.
 
 ## 7. Hibrit ve Nakil
 **Hibrit** (model hazırsa seçilebilir; açılış kipi her zaman Lafız, K27):

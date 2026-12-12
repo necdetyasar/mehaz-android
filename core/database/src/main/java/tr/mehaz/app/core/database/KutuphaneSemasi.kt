@@ -3,7 +3,7 @@ package tr.mehaz.app.core.database
 import java.io.File
 
 /**
- * `library.db` şeması (docs/04_MIMARI/semalar/v1-reader.sql + v2-kitap-bilgisi.sql + v3-arama-dizini.sql + v4-pasaj.sql). Metinler belgelerle
+ * `library.db` şeması (docs/04_MIMARI/semalar/v1-reader.sql + v2-kitap-bilgisi.sql + v3-arama-dizini.sql + v4-pasaj.sql + v5-arsiv.sql). Metinler belgelerle
  * birebir aynıdır; birim testi karşılaştırır. Yayımlanmış bir geçiş değiştirilmez; yenisi eklenir.
  */
 object KutuphaneSemasi {
@@ -49,11 +49,18 @@ CREATE TABLE search_index(book_id TEXT PRIMARY KEY REFERENCES book(id) ON DELETE
 CREATE TABLE saved_passage(id TEXT PRIMARY KEY,book_id TEXT NOT NULL,page_no INTEGER NOT NULL,quote TEXT NOT NULL CHECK(length(quote) BETWEEN 1 AND 2000),marks TEXT NOT NULL DEFAULT '',terms TEXT NOT NULL,text_revision INTEGER NOT NULL,created_at INTEGER NOT NULL,UNIQUE(book_id,page_no,quote));
 """
 
+    /** v5 kitap arşivi — `semalar/v5-arsiv.sql` ile aynı (Görev 4.5). */
+    const val V5 = """-- v5: kitap arşivi (Görev 4.5). archived_at: arşive kaldırıldığı an (epoch ms); NULL = rafta.
+-- Arşivdeki kitap raflarda ve aramada görünmez; sayfaları, arama dizini ve kişisel kayıtları silinmez. Geri alınınca aynen döner.
+ALTER TABLE book ADD COLUMN archived_at INTEGER CHECK(archived_at IS NULL OR archived_at>0);
+"""
+
     val GECISLER: List<Gecis> = listOf(
         Gecis(1, "v1 okuyucu şeması") { it.betik(V1) },
         Gecis(2, "kitap bilgisi: ilim dalı ve cilt") { it.betik(V2) },
         Gecis(3, "arama dizini durumu") { it.betik(V3) },
         Gecis(4, "Defterim pasajları") { it.betik(V4) },
+        Gecis(5, "kitap arşivi") { it.betik(V5) },
     )
 
     /**

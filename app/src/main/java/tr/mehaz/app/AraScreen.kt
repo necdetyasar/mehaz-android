@@ -1,5 +1,18 @@
 package tr.mehaz.app
 
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -65,12 +78,14 @@ import tr.mehaz.app.core.designsystem.LocalMehazColors
 import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AraScreen(
     padding: PaddingValues,
     state: AraState,
     onOpenOptions: () -> Unit,
     onOpenBulgu: (kitap: String, sayfaNo: Int, terimler: List<String>) -> Unit,
+    panelAcik: Boolean = false,
 ) {
     val focus = LocalFocusManager.current
     val context = LocalContext.current
@@ -84,10 +99,37 @@ fun AraScreen(
         state.sorgu = ""
         state.kapat()
     }
-    if (!state.gonderildi) {
-        AraBaslangic(padding, state, submit, onOpenOptions)
-    } else {
-        AraSonuclar(padding, state, submit, clear, onOpenOptions, onOpenBulgu)
+    // + / seçenek hapı: arama seçenekleri açılırken klavye kapanır. Panel kapanınca, klavye önceden
+    // açıktıysa arama kutusuna basmadan kendiliğinden yeniden açılır.
+    val klavye = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    val odakIstegi = remember { FocusRequester() }
+    var odakli by remember { mutableStateOf(false) }
+    var klavyeAcikti by remember { mutableStateOf(false) }
+    val imeAcik = WindowInsets.isImeVisible
+    val secenekleriAc = {
+        klavyeAcikti = odakli && imeAcik
+        klavye?.hide()
+        focus.clearFocus()
+        onOpenOptions()
+    }
+    LaunchedEffect(panelAcik) {
+        if (!panelAcik && klavyeAcikti) {
+            klavyeAcikti = false
+            withFrameNanos { }
+            runCatching { odakIstegi.requestFocus() }
+            klavye?.show()
+        }
+    }
+    // Kutu dışına dokununca / aşağı kaydırınca klavye gizlenir: MainActivity kökünde (KlavyeDokunma.kt).
+    val alan = Modifier
+        .focusRequester(odakIstegi)
+        .onFocusChanged { odakli = it.isFocused }
+    Box(Modifier.fillMaxSize()) {
+        if (!state.gonderildi) {
+            AraBaslangic(padding, state, submit, secenekleriAc, alan)
+        } else {
+            AraSonuclar(padding, state, submit, clear, secenekleriAc, onOpenBulgu, alan)
+        }
     }
 }
 
@@ -97,6 +139,7 @@ private fun AraBaslangic(
     state: AraState,
     submit: () -> Unit,
     onOpenOptions: () -> Unit,
+    alan: Modifier,
 ) {
     val dark = LocalMehazColors.current.isDark
     Column(
@@ -126,6 +169,7 @@ private fun AraBaslangic(
             onOpenOptions = onOpenOptions,
             onSearch = submit,
             modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth(),
+            alanModifier = alan,
         )
         val context = LocalContext.current
         val gecmis = AramaGecmisi.liste
@@ -182,11 +226,12 @@ private fun AramaKutusu(
     onOpenOptions: () -> Unit,
     onSearch: () -> Unit,
     modifier: Modifier = Modifier,
+    alanModifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
     val extra = LocalMehazColors.current
     Surface(
-        modifier = modifier,
+        modifier = modifier.klavyeAlani(),
         shape = RoundedCornerShape(28.dp),
         color = colors.surface,
         border = BorderStroke(1.dp, extra.border),
@@ -203,7 +248,8 @@ private fun AramaKutusu(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 40.dp)
-                    .padding(horizontal = MehazTokens.Space.S.dp, vertical = MehazTokens.Space.S.dp),
+                    .padding(horizontal = MehazTokens.Space.S.dp, vertical = MehazTokens.Space.S.dp)
+                    .then(alanModifier),
                 decorationBox = { inner ->
                     Box(contentAlignment = Alignment.CenterStart) {
                         if (value.isEmpty()) {
@@ -315,6 +361,7 @@ private fun AraSonuclar(
     clear: () -> Unit,
     onOpenOptions: () -> Unit,
     onOpenBulgu: (String, Int, List<String>) -> Unit,
+    alan: Modifier,
 ) {
     val dark = LocalMehazColors.current.isDark
     val context = LocalContext.current
@@ -349,6 +396,7 @@ private fun AraSonuclar(
                         onSearch = submit,
                         onClear = clear,
                         height = 48.dp,
+                        alanModifier = alan,
                     )
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -363,7 +411,7 @@ private fun AraSonuclar(
                         modifier = Modifier.weight(1f).clickable(role = Role.Button, onClick = onOpenOptions),
                     )
                 }
-                SonucDurumu(sonuc, onYenidenAra = { state.ara(context) })
+                SonucDurumu(sonuc, onYenidenAra = { state.ara(context) }, onSuzgeciKaldir = { state.suzgeciKaldir(context) })
                 Spacer(Modifier.height(MehazTokens.Space.XS.dp))
             }
         }
@@ -382,7 +430,7 @@ private fun AraSonuclar(
 
 /** Sonuç başlığı: sayı, kısmî uyarı, boş sonuç sebebi, arama sürüyor. */
 @Composable
-private fun SonucDurumu(sonuc: AramaSonucu, onYenidenAra: () -> Unit) {
+private fun SonucDurumu(sonuc: AramaSonucu, onYenidenAra: () -> Unit, onSuzgeciKaldir: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     when (sonuc) {
         AramaSonucu.Yok -> Unit
@@ -391,7 +439,10 @@ private fun SonucDurumu(sonuc: AramaSonucu, onYenidenAra: () -> Unit) {
             Spacer(Modifier.width(MehazTokens.Space.M.dp))
             Text("Aranıyor…", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
         }
-        is AramaSonucu.Uyari -> Text(sonuc.mesaj, style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant)
+        is AramaSonucu.Uyari -> Column {
+            Text(sonuc.mesaj, style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant)
+            if (sonuc.suzgeciKaldir) TextButton(onClick = onSuzgeciKaldir) { Text("Süzgeci kaldır") }
+        }
         is AramaSonucu.Hazir -> {
             val o = sonuc.ozet
             val q = "“${sonuc.sorgu.ham.trim()}”"
@@ -432,6 +483,16 @@ private fun SonucDurumu(sonuc: AramaSonucu, onYenidenAra: () -> Unit) {
                             TextButton(onClick = onYenidenAra) { Text("Dizin hazır — yeniden ara") }
                         }
                     }
+                }
+            } else if (o.toplamSayfa == 0 && (sonuc.suzgecsizSayfa ?: 0) > 0) {
+                // Görev 4.4: sonuç süzgeç yüzünden yok.
+                Column {
+                    Text(
+                        "$q süzgece uyan kitaplarda geçmiyor; süzgeç olmadan ${sayi(sonuc.suzgecsizSayfa!!)} sayfada geçiyor.",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = colors.onSurfaceVariant,
+                    )
+                    TextButton(onClick = onSuzgeciKaldir) { Text("Süzgeci kaldır") }
                 }
             } else if (o.toplamSayfa == 0) {
                 Text(

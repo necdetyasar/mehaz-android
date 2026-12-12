@@ -65,7 +65,7 @@ class YedekTest {
             val (m, zip) = al(YedekKapsami.TAM, dosya)
             assertTrue(zip.exists())
             assertEquals(YedekSayilari(kitap = 2, sayfa = 300, konum = 1, yerImi = 1, vurgu = 2, not = 1, pasaj = 1), m.sayilar)
-            assertEquals(4, m.sema)
+            assertEquals(KutuphaneSemasi.GECISLER.size, m.sema)
             assertEquals(YedekKapsami.TAM, m.kapsam)
             assertEquals("0.13.0", m.uygulama)
             assertEquals(m, Yedek.dogrula(zip, File(klasor.root, "d")))
@@ -157,7 +157,7 @@ class YedekTest {
         val json = m.json()
         assertEquals(m, Yedek.manifestOku(json))
         hataBekle("daha yeni bir Me'haz") { Yedek.manifestOku(json.replace("\"surum\":1", "\"surum\":2")) }
-        hataBekle("daha yeni bir Me'haz") { Yedek.manifestOku(json.replace("\"sema\":4", "\"sema\":99")) }
+        hataBekle("daha yeni bir Me'haz") { Yedek.manifestOku(json.replace("\"sema\":${KutuphaneSemasi.GECISLER.size}", "\"sema\":99")) }
         hataBekle("Me'haz yedeği değil") { Yedek.manifestOku(json.replace("mehaz-yedek", "baska")) }
         hataBekle("izinsiz dosya yolu") { Yedek.manifestOku(json.replace("veri/ayarlar.json", "../ayarlar.json")) }
         hataBekle("izinsiz dosya yolu") { Yedek.manifestOku(json.replace("veri/ayarlar.json", "/data/x")) }
@@ -167,7 +167,7 @@ class YedekTest {
         // Manifest ile içerik sürümü uyuşmazsa (sema yanlış yazılmış) veritabanı denetimi yakalar.
         val (_, zip) = Pair(null, File(klasor.root, "cikti/yedek-kisisel.zip"))
         val yanlis = File(klasor.root, "yanlis.zip")
-        yenidenYaz(zip, yanlis) { ad, b -> if (ad == Yedek.MANIFEST) String(b).replace("\"sema\":4", "\"sema\":3").toByteArray() else b }
+        yenidenYaz(zip, yanlis) { ad, b -> if (ad == Yedek.MANIFEST) String(b).replace("\"sema\":${KutuphaneSemasi.GECISLER.size}", "\"sema\":${KutuphaneSemasi.GECISLER.size - 1}").toByteArray() else b }
         hataBekle("veritabanı sürümü manifestle uyuşmuyor") { Yedek.dogrula(yanlis, File(klasor.root, "d")) }
         // Kişisel yedeğin kapsamı "tam" diye değiştirilirse (sayfasız "tam" yedek) içerik denetimi yakalar.
         val sahteTam = File(klasor.root, "sahte-tam.zip")

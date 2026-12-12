@@ -1,4 +1,4 @@
--- hifz.db şeması v1 (Hıfz + hatırlatma + Nida hafızası). library.db'den ayrıdır.
+-- hifz.db şeması v1 (Hıfz + hatırlatma + Vird hafızası). library.db'den ayrıdır.
 -- Zaman: UTC epoch ms. Plan günleri yerel tarih + saat dilimi. Kimlikler TEXT (UUID).
 PRAGMA foreign_keys=ON;
 
@@ -80,7 +80,7 @@ CREATE TABLE outbox(
   command TEXT NOT NULL, payload_json TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('pending','done','failed')),
   retry_count INTEGER NOT NULL DEFAULT 0, next_at INTEGER);
 
--- Nida hafızası (varsayılan kapalı; kullanıcı denetiminde).
+-- Vird hafızası (varsayılan kapalı; kullanıcı denetiminde).
 CREATE TABLE memory(
   id TEXT PRIMARY KEY, type TEXT NOT NULL CHECK(type IN ('episodic','semantic','procedural','relational')),
   key TEXT NOT NULL, value_json TEXT NOT NULL,
@@ -106,9 +106,9 @@ CREATE TABLE reflection_log(
   evidence_ids_json TEXT NOT NULL, recommendation TEXT NOT NULL,
   state TEXT NOT NULL CHECK(state IN ('proposed','accepted','rejected')), version INTEGER NOT NULL);
 
--- Nida sohbeti: varsayılan saklanmaz; kullanıcı isterse süreyle.
-CREATE TABLE nida_message(
-  id TEXT PRIMARY KEY, conversation_id TEXT NOT NULL, role TEXT NOT NULL CHECK(role IN ('user','nida')),
+-- Vird sohbeti: varsayılan saklanmaz; kullanıcı isterse süreyle.
+CREATE TABLE vird_message(
+  id TEXT PRIMARY KEY, conversation_id TEXT NOT NULL, role TEXT NOT NULL CHECK(role IN ('user','vird')),
   text TEXT NOT NULL, created_at INTEGER NOT NULL, expires_at INTEGER);
 
 CREATE TABLE preference(key TEXT PRIMARY KEY, value_json TEXT NOT NULL, updated_at INTEGER NOT NULL);

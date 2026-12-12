@@ -26,6 +26,8 @@ data class KitapKaydi(
     /** Son okunan sayfanın sırası (0'dan). */
     val konumSirasi: Int?,
     val konumZamani: Long?,
+    /** Arşive kaldırıldığı an (epoch ms); rafta ise null (Görev 4.5). */
+    val arsivlenme: Long? = null,
 ) {
     /** Okunan kısım yüzdesi (son okunan sayfa dahil); hiç açılmadıysa null. */
     val yuzde: Int?
@@ -75,7 +77,7 @@ class Kitaplik(private val vt: Veritabani, private val saat: () -> Long = System
                (SELECT max(no) FROM page p WHERE p.book_id=b.id),
                b.added_at, pos.page_no,
                (SELECT idx FROM page p WHERE p.book_id=b.id AND p.no=pos.page_no),
-               pos.updated_at
+               pos.updated_at, b.archived_at
         FROM book b LEFT JOIN position pos ON pos.book_id=b.id
     """.trimIndent()
 
@@ -96,12 +98,20 @@ class Kitaplik(private val vt: Veritabani, private val saat: () -> Long = System
         // Konum kitapta olmayan bir sayfayı gösteriyorsa (olmamalı) yüzde hesaplanmaz.
         konumSirasi = s.intVeyaBos(13),
         konumZamani = s.longVeyaBos(14),
+        arsivlenme = s.longVeyaBos(15),
     )
 
     /** Bütün kitaplar, eklenme sırasıyla. */
     fun liste(): List<KitapKaydi> = vt.sorgu("$listeSql ORDER BY b.added_at, b.rowid") { kayit(it) }
 
     fun kitap(id: String): KitapKaydi? = vt.tek("$listeSql WHERE b.id=?", id) { kayit(it) }
+
+    /**
+     * Kitabı arşive kaldırır ([arsivde] = true) veya rafa geri alır (Görev 4.5). Yalnız `archived_at` değişir;
+     * sayfalar, arama dizini, konum ve kişisel kayıtlar olduğu gibi kalır. Kitap yoksa false.
+     */
+    fun arsivle(id: String, arsivde: Boolean): Boolean =
+        vt.calistir("UPDATE book SET archived_at=? WHERE id=?", if (arsivde) saat() else null, id) == 1
 
     /** Kitap bilgisini değiştirir. Geçersiz bilgide [IllegalArgumentException]; kitap yoksa false. */
     fun bilgiGuncelle(id: String, bilgi: KitapBilgisi): Boolean {

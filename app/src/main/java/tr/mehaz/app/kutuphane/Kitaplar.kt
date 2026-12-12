@@ -16,7 +16,8 @@ import java.util.concurrent.Executors
 /** Kütüphane rafları için kitap listesi durumu. */
 sealed interface KitapListesi {
     data object Yukleniyor : KitapListesi
-    data class Hazir(val kitaplar: List<KitapKaydi>) : KitapListesi
+    /** [kitaplar]: raftakiler (raflar, arama, süzgeç); [arsiv]: arşivdekiler (Görev 4.5), arşive kaldırılma sırasıyla. */
+    data class Hazir(val kitaplar: List<KitapKaydi>, val arsiv: List<KitapKaydi> = emptyList()) : KitapListesi
     data class Hata(val mesaj: String) : KitapListesi
 }
 
@@ -39,7 +40,8 @@ object Kitaplar {
         val app = context.applicationContext
         KutuphaneDeposu.yazici.execute {
             val yeni = try {
-                KitapListesi.Hazir(KutuphaneDeposu.kitaplik(app).liste())
+                val (arsiv, raf) = KutuphaneDeposu.kitaplik(app).liste().partition { it.arsivlenme != null }
+                KitapListesi.Hazir(raf, arsiv.sortedByDescending { it.arsivlenme })
             } catch (t: Throwable) {
                 Log.e(ETIKET, "Kitap listesi okunamadı", t)
                 // Veritabanı yükseltmesi önce yedek alır; yer yoksa yükseltme yapılmaz, veri olduğu gibi kalır.
@@ -54,7 +56,33 @@ object Kitaplar {
         }
     }
 
-    fun kitap(id: String): KitapKaydi? = (liste as? KitapListesi.Hazir)?.kitaplar?.firstOrNull { it.id == id }
+    /** Raftaki veya arşivdeki kitap. */
+    fun kitap(id: String): KitapKaydi? = (liste as? KitapListesi.Hazir)?.let { h -> h.kitaplar.firstOrNull { it.id == id } ?: h.arsiv.firstOrNull { it.id == id } }
+
+    /** Son arşivleme: Kütüphane'de "… arşive kaldırıldı · Geri al" olarak bir kez gösterilir. */
+    var arsivBildirimi: Pair<String, String>? by mutableStateOf(null)
+
+    /**
+     * Kitabı arşive kaldırır veya rafa geri alır (Görev 4.5). Yalnız arşiv işareti değişir; kitap, sayfaları ve
+     * kişisel kayıtlar silinmez. [sonuc] ana iş parçacığında, başarıda null, hatada sade Türkçe sebep ile çağrılır.
+     */
+    fun arsivle(context: Context, id: String, arsivde: Boolean, sonuc: (String?) -> Unit = {}) {
+        val app = context.applicationContext
+        val baslik = kitap(id)?.baslik ?: ""
+        KutuphaneDeposu.yazici.execute {
+            val hata = try {
+                if (Kitaplik(KutuphaneDeposu.vt(app)).arsivle(id, arsivde)) null else "Kitap bulunamadı."
+            } catch (t: Throwable) {
+                Log.e(ETIKET, "Arşiv durumu kaydedilemedi", t)
+                "Kaydedilemedi. Telefonda yer kalmamış olabilir."
+            }
+            ana.post {
+                if (hata == null) arsivBildirimi = if (arsivde) id to baslik else null
+                sonuc(hata)
+            }
+            if (hata == null) yenile(app)
+        }
+    }
 
     /**
      * Kitap bilgisini kaydeder; [sonuc] ana iş parçacığında, başarıda null, hatada sade Türkçe sebep ile çağrılır.

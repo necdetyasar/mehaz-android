@@ -47,7 +47,7 @@ minSdk 35, hedef/derleme SDK ve NDK kararlı sürümde sabit; yerel kütüphanel
 | domain:assistant / data:assistant | MİM sohbeti, RAG, model çalıştırma |
 | domain:hifz / data:hifz | Kur'an metni, ezber birimi, tekrar, plan, oturum |
 | domain:reminder / data:reminder | Politika motoru, alarm, bildirim, teslim kaydı |
-| domain:nida / data:nida | Nida sohbeti, hafıza, davranış motoru, muhasebe |
+| domain:vird / data:vird | Vird sohbeti, hafıza, davranış motoru, muhasebe |
 | data:voice | Dinleme, konuşma, ses algılama |
 | domain:documents / data:documents | Belge işleme, OCR (v3.0) |
 | domain:system | Cihaz durumu, tanılama kuralları, güvenli onarım, temizlik |

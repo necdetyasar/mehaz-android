@@ -1,56 +1,46 @@
 package tr.mehaz.app
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.OutlinedButton
-import tr.mehaz.app.core.database.kitap.KitapKaydi
-import tr.mehaz.app.kutuphane.KitapListesi
-import tr.mehaz.app.kutuphane.Kitaplar
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TriStateCheckbox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import tr.mehaz.app.core.designsystem.MehazIcons
+import tr.mehaz.app.core.database.kitap.KitapKaydi
 import tr.mehaz.app.core.designsystem.MehazTokens
+import tr.mehaz.app.kutuphane.KitapListesi
+import tr.mehaz.app.kutuphane.Kitaplar
 
 /** Cam panelde açılabilen içerikler. */
 sealed interface Panel {
@@ -92,7 +82,17 @@ fun ColumnScope.PanelIcerigi(
                 .verticalScroll(rememberScrollState()),
         ) {
             val kitaplar = (Kitaplar.liste as? KitapListesi.Hazir)?.kitaplar.orEmpty()
-            DalSecimi(kutuphane.dallar, sayac = { KutuphaneListesi.dalSayisi(kitaplar, it) }, onChange = { kutuphane.dallar = it })
+            DalListesi(
+                secili = kutuphane.dallar,
+                kitaplar = kitaplar,
+                tumAdi = "Tüm dallar",
+                baslik = "İlim dalı",
+                onGeri = null,
+                onSec = {
+                    kutuphane.dallar = it
+                    onClose()
+                },
+            )
         }
         Panel.KutuphaneSira -> Column(Modifier.selectableGroup()) {
             KutuphaneSirasi.entries.forEach { sira ->
@@ -132,91 +132,197 @@ fun ColumnScope.PanelIcerigi(
                         onClose()
                         tr.mehaz.app.kutuphane.KitapSilmeIsi.sor(baglam, k.id)
                     },
+                    onArsivle = {
+                        onClose()
+                        Kitaplar.arsivle(baglam, k.id, arsivde = k.arsivlenme == null)
+                    },
                 )
             }
         }
     }
 }
 
-@Composable
-private fun SecimSatiri(label: String, aciklama: String?, selected: Boolean, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        RadioButton(selected = selected, onClick = null)
-        Spacer(Modifier.width(MehazTokens.Space.M.dp))
-        Column {
-            Text(label, style = MaterialTheme.typography.bodyLarge)
-            if (aciklama != null) {
-                Text(aciklama, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-    }
-}
-
-@Composable
-private fun PanelBolumBasligi(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(top = MehazTokens.Space.M.dp, bottom = MehazTokens.Space.XS.dp),
-    )
-}
+/** Araştır + panelinin alt sayfaları (K39). */
+private enum class AraSayfasi { TUR, ESLESME, KAPSAM, MUELLIF, ESER, DIL, KALITE, ARACLAR }
 
 /**
- * Ara kutusundaki + ve hap: arama türü, eşleşme, kapsam (kitaplar), ilim dalı, geçmiş.
- * Hibrit ve Nakil v2.0'da buraya eklenir (bu sürümde görünmez, URUN.md Görünürlük).
+ * Ara kutusundaki + ve hap (K39): üstte Arama | MİM, altında açılır satırlar. Her satır seçili değeri gösterir;
+ * dokununca aynı panelde aramalı liste açılır. Henüz gelmemiş seçenekler soluk ve sürüm etiketli, seçilemez.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AraSecenekleri(ara: AraState) {
     val context = LocalContext.current
     val kitaplar = (Kitaplar.liste as? KitapListesi.Hazir)?.kitaplar.orEmpty()
-    PanelBolumBasligi("Arama türü")
-    Column(Modifier.selectableGroup()) {
-        SecimSatiri("Lafız", "Kelimesi kelimesine arama", selected = true, onClick = {})
-    }
-    PanelBolumBasligi("Eşleşme")
-    Column(Modifier.selectableGroup()) {
-        LafizKipi.entries.forEach { kip ->
-            SecimSatiri(
-                kip.label,
-                if (kip == LafizKipi.TAM) "İfade bir bütün olarak geçmeli" else "Her kelime aynı sayfada, sırası önemsiz",
-                selected = ara.kip == kip,
-                onClick = { ara.kip = kip },
-            )
-        }
-    }
-    // Kapsam = ilim dalı seçimi (K32): hiçbiri seçili değilse bütün kitaplar. Tek kitap kapsamı yalnız
-    // okuyucudaki "Kitapta ara" ile gelir; burada gösterilir ve kaldırılabilir.
-    DalSecimi(
-        ara.dallar,
-        baslik = "Kapsam",
-        aciklama = "Hiçbiri seçili değilse bütün kitaplarda aranır.",
-        sayac = { dalId -> KutuphaneListesi.dalSayisi(kitaplar, dalId) },
-        onChange = {
-            ara.dallar = it
-            ara.kitaplar = emptySet()
-        },
-        ust = {
-            val tek = kitaplar.filter { it.id in ara.kitaplar }
-            if (tek.isNotEmpty()) {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)) {
-                    Text(
-                        "Yalnız şu kitapta: " + tek.joinToString(", ") { it.baslik },
-                        style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.weight(1f),
-                    )
-                    TextButton(onClick = { ara.kitaplar = emptySet() }) { Text("Kaldır") }
+    var sayfa by rememberSaveable { mutableStateOf<AraSayfasi?>(null) }
+    BackHandler(enabled = sayfa != null) { sayfa = null }
+    val geri = { sayfa = null }
+
+    when (sayfa) {
+        AraSayfasi.TUR -> {
+            AltSayfaBasligi("Arama türü", onGeri = geri)
+            Column(Modifier.selectableGroup()) {
+                TekSecimSatiri("Lafız", secili = true, onClick = geri, aciklama = "Kelimesi kelimesine arama")
+                GelecekSecenekler.aramaTurleri.forEach {
+                    TekSecimSatiri(it.ad, secili = false, onClick = {}, aciklama = it.aciklama, etiket = it.etiket)
                 }
             }
-        },
+            GelecekNotu(GelecekSecenekler.V2)
+            return
+        }
+        AraSayfasi.ESLESME -> {
+            AltSayfaBasligi("Eşleşme", onGeri = geri)
+            Column(Modifier.selectableGroup()) {
+                LafizKipi.entries.forEach { kip ->
+                    TekSecimSatiri(
+                        kip.label,
+                        secili = ara.kip == kip,
+                        onClick = {
+                            ara.kip = kip
+                            sayfa = null
+                        },
+                        aciklama = if (kip == LafizKipi.TAM) "İfade bir bütün olarak geçmeli" else "Her kelime aynı sayfada, sırası önemsiz",
+                    )
+                }
+            }
+            return
+        }
+        AraSayfasi.KAPSAM -> {
+            DalListesi(
+                secili = ara.dallar,
+                kitaplar = kitaplar,
+                tumAdi = "Tüm kütüphane",
+                baslik = "Kapsam",
+                onGeri = geri,
+                tekKitap = kitaplar.filter { it.id in ara.kitaplar }.joinToString(", ") { it.baslik }.ifEmpty { null },
+                onTekKitapKaldir = { ara.kitaplar = emptySet() },
+                onSec = {
+                    ara.dallar = it
+                    ara.kitaplar = emptySet()
+                    sayfa = null
+                },
+            )
+            return
+        }
+        AraSayfasi.MUELLIF -> {
+            val s = ara.suzgec
+            CokluListe(
+                baslik = "Müellif",
+                ipucu = "Müellif ara…",
+                ogeler = AramaSuzgeci.muellifler(kitaplar).map { (m, n) -> Triple(m, AramaSuzgeci.muellifAdi(m), n) },
+                secili = s.muellifler,
+                onChange = { ara.suzgec = ara.suzgec.copy(muellifler = it) },
+                onGeri = geri,
+            )
+            return
+        }
+        AraSayfasi.ESER -> {
+            val s = ara.suzgec
+            // Eser listesi diğer seçimlere (kapsam, müellif, dil) uyan kitapları gösterir; seçili olanlar hep görünür.
+            val dalKapsami = SonucDuzeni.kapsam(kitaplar, ara.kitaplar, ara.dallar) ?: kitaplar
+            val adaylar = s.copy(eserler = emptySet()).uygula(dalKapsami)
+            val gorunen = kitaplar.filter { it in adaylar || it.id in s.eserler }
+            CokluListe(
+                baslik = "Eser",
+                ipucu = "Eser ara…",
+                ogeler = gorunen.map { Triple(it.id, listOfNotNull(it.baslik, it.cilt).joinToString(" · "), null) },
+                secili = s.eserler,
+                onChange = { ara.suzgec = ara.suzgec.copy(eserler = it) },
+                onGeri = geri,
+                bosMetin = if (kitaplar.isEmpty()) "Kütüphanede kitap yok." else "Kapsamda bu seçime uyan eser yok.",
+                aciklama = { k -> kitaplar.firstOrNull { it.id == k }?.muellif },
+            )
+            return
+        }
+        AraSayfasi.DIL -> {
+            val s = ara.suzgec
+            AltSayfaBasligi("Dil", onGeri = geri)
+            Column(Modifier.selectableGroup()) {
+                TekSecimSatiri("Tümü", secili = s.diller.isEmpty(), sayi = kitaplar.size, onClick = {
+                    ara.suzgec = s.copy(diller = emptySet())
+                    sayfa = null
+                })
+                AramaSuzgeci.DILLER.forEach { (kod, ad) ->
+                    TekSecimSatiri(ad, secili = s.diller == setOf(kod), sayi = kitaplar.count { it.dil == kod }, onClick = {
+                        ara.suzgec = s.copy(diller = setOf(kod))
+                        sayfa = null
+                    })
+                }
+            }
+            return
+        }
+        AraSayfasi.KALITE -> {
+            AltSayfaBasligi("Kaynak kalitesi", onGeri = geri)
+            GelecekNotu(GelecekSecenekler.V3)
+            Column(Modifier.selectableGroup()) {
+                GelecekSecenekler.kaynakKalitesi.forEach {
+                    TekSecimSatiri(it.ad, secili = false, onClick = {}, aciklama = it.aciklama, etiket = it.etiket)
+                }
+            }
+            return
+        }
+        AraSayfasi.ARACLAR -> {
+            AltSayfaBasligi("İlmî araçlar", onGeri = geri)
+            GelecekNotu(GelecekSecenekler.SONRA)
+            GelecekSecenekler.ilmiAraclar.forEach {
+                TekSecimSatiri(it.ad, secili = false, onClick = {}, aciklama = it.aciklama, etiket = it.etiket)
+            }
+            return
+        }
+        null -> Unit
+    }
+
+    val s = ara.suzgec
+    SecenekGrubu("Arama")
+    SecenekSatiri("Arama türü", "Lafız", onClick = { sayfa = AraSayfasi.TUR })
+    SecenekAyraci()
+    SecenekSatiri("Eşleşme", ara.kip.label, onClick = { sayfa = AraSayfasi.ESLESME })
+    SecenekAyraci()
+    val tek = kitaplar.filter { it.id in ara.kitaplar }
+    SecenekSatiri(
+        "Kapsam",
+        if (tek.isNotEmpty()) "Yalnız: " + tek.joinToString(", ") { it.baslik } else KapsamSecimi.ozet(ara.dallar),
+        onClick = { sayfa = AraSayfasi.KAPSAM },
     )
-    PanelBolumBasligi("Geçmiş")
+
+    SecenekGrubu("Süzgeç")
+    SecenekSatiri(
+        "Müellif",
+        when (s.muellifler.size) {
+            0 -> "Tümü"
+            1 -> AramaSuzgeci.muellifAdi(s.muellifler.single())
+            else -> "${s.muellifler.size} müellif"
+        },
+        onClick = { sayfa = AraSayfasi.MUELLIF },
+    )
+    SecenekAyraci()
+    SecenekSatiri(
+        "Eser",
+        when (s.eserler.size) {
+            0 -> "Tümü"
+            1 -> kitaplar.firstOrNull { it.id in s.eserler }?.baslik ?: "1 eser"
+            else -> "${s.eserler.size} eser"
+        },
+        onClick = { sayfa = AraSayfasi.ESER },
+    )
+    SecenekAyraci()
+    SecenekSatiri(
+        "Dil",
+        if (s.diller.isEmpty()) "Tümü" else AramaSuzgeci.DILLER.filter { it.first in s.diller }.joinToString(", ") { it.second },
+        onClick = { sayfa = AraSayfasi.DIL },
+    )
+    SecenekAyraci()
+    SecenekSatiri("Kaynak kalitesi", "Tümü", onClick = { sayfa = AraSayfasi.KALITE }, etiket = GelecekSecenekler.V3)
+
+    SecenekGrubu("Daha sonra")
+    SecenekSatiri(
+        "İlmî araçlar",
+        GelecekSecenekler.ilmiAraclar.joinToString(" · ") { it.ad },
+        onClick = { sayfa = AraSayfasi.ARACLAR },
+        etiket = GelecekSecenekler.SONRA,
+    )
+
+    SecenekGrubu("Geçmiş")
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -237,96 +343,143 @@ private fun AraSecenekleri(ara: AraState) {
     if (AramaGecmisi.liste.isNotEmpty()) {
         TextButton(onClick = { AramaGecmisi.temizle(context) }) { Text("Geçmişi sil (${AramaGecmisi.liste.size})") }
     }
+
+    val varsayilan = ara.kip == LafizKipi.TAM && ara.dallar.isEmpty() && ara.kitaplar.isEmpty() && s.bos
+    OutlinedButton(
+        onClick = {
+            ara.kip = LafizKipi.TAM
+            ara.dallar = emptySet()
+            ara.kitaplar = emptySet()
+            ara.suzgec = AramaSuzgeci()
+        },
+        enabled = !varsayilan,
+        modifier = Modifier.fillMaxWidth().padding(top = MehazTokens.Space.L.dp),
+    ) { Text("Tümünü sıfırla") }
 }
 
-/** Açılır ilim dalı listesi: ana dal kutusu (tamamı / kısmen / hiç) + ok ile alt dallar. */
-@OptIn(ExperimentalLayoutApi::class)
+/** Çoklu seçim listesi: arama kutusu, "Tümü", kutucuklu satırlar. [ogeler]: (anahtar, ad, sayı). */
 @Composable
-private fun DalSecimi(
+private fun CokluListe(
+    baslik: String,
+    ipucu: String,
+    ogeler: List<Triple<String, String, Int?>>,
     secili: Set<String>,
-    sayac: (String) -> Int,
     onChange: (Set<String>) -> Unit,
-    baslik: String = "İlim dalı",
-    aciklama: String? = null,
-    ust: @Composable () -> Unit = {},
+    onGeri: () -> Unit,
+    bosMetin: String = "Kütüphanede kitap yok.",
+    aciklama: (String) -> String? = { null },
 ) {
-    var acik by remember { mutableStateOf(setOf<String>()) }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.weight(1f)) { PanelBolumBasligi(baslik) }
-        TextButton(onClick = { onChange(emptySet()) }, enabled = secili.isNotEmpty()) { Text("Temizle") }
+    var sorgu by rememberSaveable { mutableStateOf("") }
+    AltSayfaBasligi(baslik, onGeri = onGeri, eylem = "Tamam", onEylem = onGeri)
+    if (ogeler.size > 6) ListeAramaKutusu(sorgu, { sorgu = it }, ipucu)
+    if (ogeler.isEmpty()) {
+        BosListe(bosMetin)
+        return
     }
-    if (aciklama != null) {
-        Text(aciklama, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    if (sorgu.isBlank()) {
+        TekSecimSatiri("Tümü", secili = secili.isEmpty(), onClick = { onChange(emptySet()) })
     }
-    ust()
-    IlimDallari.all.forEach { dal ->
-        val durum = IlimDallari.secim(dal, secili)
-        val genis = dal.id in acik
-        val eserSayisi = sayac(dal.id)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Row(
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)
-                    .toggleable(
-                        value = durum == IlimDallari.Secim.TAMAMI,
-                        role = Role.Checkbox,
-                        onValueChange = { onChange(IlimDallari.anaDalDegistir(dal, secili)) },
-                    ),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                TriStateCheckbox(
-                    state = when (durum) {
-                        IlimDallari.Secim.YOK -> ToggleableState.Off
-                        IlimDallari.Secim.KISMEN -> ToggleableState.Indeterminate
-                        IlimDallari.Secim.TAMAMI -> ToggleableState.On
-                    },
-                    onClick = null,
-                )
-                Spacer(Modifier.width(MehazTokens.Space.S.dp))
-                Text(dal.title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                if (eserSayisi > 0) {
-                    Text(
-                        "$eserSayisi",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-            IconButton(onClick = { acik = if (genis) acik - dal.id else acik + dal.id }) {
-                Icon(
-                    painterResource(MehazIcons.chevronRight),
-                    contentDescription = if (genis) "${dal.title} alt dallarını gizle" else "${dal.title} alt dallarını göster",
-                    modifier = Modifier.size(20.dp).rotate(if (genis) -90f else 90f),
+    val gorunen = ListeArama.suz(ogeler, sorgu) { it.second }
+    if (gorunen.isEmpty()) BosListe("“$sorgu” ile eşleşen yok.")
+    gorunen.forEach { (anahtar, ad, sayi) ->
+        CokluSecimSatiri(
+            ad,
+            secili = anahtar in secili,
+            onChange = { onChange(if (it) secili + anahtar else secili - anahtar) },
+            sayi = sayi,
+            aciklama = aciklama(anahtar),
+        )
+    }
+}
+
+/**
+ * İlim dalı tek seçim listesi (Araştır Kapsam ve Kütüphane filtre, K39): "tümü", ana dallar (› ile alt dallar),
+ * arama kutusu. Seçim [KapsamSecimi] kümesi olarak [onSec] ile döner. [onGeri] null ise üst başlık geri oku taşımaz.
+ */
+@Composable
+private fun DalListesi(
+    secili: Set<String>,
+    kitaplar: List<KitapKaydi>,
+    tumAdi: String,
+    baslik: String,
+    onGeri: (() -> Unit)?,
+    onSec: (Set<String>) -> Unit,
+    tekKitap: String? = null,
+    onTekKitapKaldir: () -> Unit = {},
+) {
+    var acikAna by rememberSaveable { mutableStateOf<String?>(null) }
+    var sorgu by rememberSaveable { mutableStateOf("") }
+    BackHandler(enabled = acikAna != null) { acikAna = null }
+    val durum = KapsamSecimi.durum(secili)
+    val altSayi = { id: String -> kitaplar.count { it.dal == id } }
+
+    val ana = acikAna?.let { id -> IlimDallari.all.firstOrNull { it.id == id } }
+    if (ana != null) {
+        AltSayfaBasligi(ana.title, onGeri = { acikAna = null })
+        Column(Modifier.selectableGroup()) {
+            TekSecimSatiri(
+                "${ana.title} (tamamı)",
+                secili = tekKitap == null && durum == KapsamSecimi.Durum.Ana(ana),
+                sayi = KutuphaneListesi.dalSayisi(kitaplar, ana.id),
+                onClick = { onSec(KapsamSecimi.anaDal(ana)) },
+            )
+            ana.children.forEach { alt ->
+                TekSecimSatiri(
+                    alt.title,
+                    secili = tekKitap == null && durum == KapsamSecimi.Durum.Alt(ana, alt),
+                    sayi = altSayi(alt.id),
+                    onClick = { onSec(KapsamSecimi.altDal(alt)) },
                 )
             }
         }
-        if (genis) {
-            FlowRow(
-                modifier = Modifier.padding(start = 40.dp, bottom = MehazTokens.Space.S.dp),
-                horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp),
-            ) {
-                dal.children.forEach { alt ->
-                    val on = alt.id in secili
-                    FilterChip(
-                        selected = on,
-                        onClick = { onChange(if (on) secili - alt.id else secili + alt.id) },
-                        label = { Text(alt.title) },
-                    )
-                }
+        return
+    }
+
+    if (onGeri != null) AltSayfaBasligi(baslik, onGeri = onGeri)
+    if (tekKitap != null) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)) {
+            RadioButton(selected = true, onClick = null)
+            Spacer(Modifier.width(MehazTokens.Space.S.dp))
+            Text("Yalnız şu kitapta: $tekKitap", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            TextButton(onClick = onTekKitapKaldir) { Text("Kaldır") }
+        }
+    }
+    ListeAramaKutusu(sorgu, { sorgu = it }, "Dal ara…")
+    Column(Modifier.selectableGroup()) {
+        if (sorgu.isBlank()) {
+            TekSecimSatiri(tumAdi, secili = tekKitap == null && durum == KapsamSecimi.Durum.Tum, sayi = kitaplar.size, onClick = { onSec(emptySet()) })
+            if (durum is KapsamSecimi.Durum.Karisik) {
+                TekSecimSatiri(IlimDallari.ozet(secili), secili = true, onClick = {}, aciklama = "Önceki çoklu seçim; yenisini seçince kalkar")
             }
         }
+        val (analar, altlar) = KapsamSecimi.ara(sorgu)
+        analar.forEach { d ->
+            val altSecili = (durum as? KapsamSecimi.Durum.Alt)?.takeIf { it.ana == d }?.alt
+            TekSecimSatiri(
+                d.title,
+                secili = tekKitap == null && durum == KapsamSecimi.Durum.Ana(d),
+                sayi = KutuphaneListesi.dalSayisi(kitaplar, d.id),
+                aciklama = altSecili?.let { "Seçili: ${it.title}" },
+                onClick = { onSec(KapsamSecimi.anaDal(d)) },
+                ileri = { acikAna = d.id },
+            )
+        }
+        altlar.forEach { (d, alt) ->
+            TekSecimSatiri(
+                alt.title,
+                secili = tekKitap == null && durum == KapsamSecimi.Durum.Alt(d, alt),
+                sayi = altSayi(alt.id),
+                aciklama = d.title,
+                onClick = { onSec(KapsamSecimi.altDal(alt)) },
+            )
+        }
+        if (sorgu.isNotBlank() && analar.isEmpty() && altlar.isEmpty()) BosListe("“$sorgu” ile eşleşen dal yok.")
     }
 }
 
 /** Kitap ayrıntısı: kapak, bilgi, ilerleme; Oku ve Bilgileri düzenle (Görev 2.3). */
 @Composable
-private fun KitapAyrintisi(k: KitapKaydi, onOku: () -> Unit, onDuzenle: () -> Unit, onSil: () -> Unit) {
+private fun KitapAyrintisi(k: KitapKaydi, onOku: () -> Unit, onDuzenle: () -> Unit, onSil: () -> Unit, onArsivle: () -> Unit) {
     Row {
         KitapKapagi(k, Modifier.width(96.dp))
         Spacer(Modifier.width(MehazTokens.Space.L.dp))
@@ -359,6 +512,17 @@ private fun KitapAyrintisi(k: KitapKaydi, onOku: () -> Unit, onDuzenle: () -> Un
         Text(if (k.konum != null) "Kaldığın yerden devam et" else "Oku")
     }
     OutlinedButton(onClick = onDuzenle, modifier = Modifier.fillMaxWidth()) { Text("Bilgileri düzenle") }
+    // Arşiv (Görev 4.5): kitap raftan ve aramadan kalkar; kitap ve notlar silinmez.
+    OutlinedButton(onClick = onArsivle, modifier = Modifier.fillMaxWidth()) {
+        Text(if (k.arsivlenme == null) "Arşivle" else "Arşivden çıkar")
+    }
+    if (k.arsivlenme == null) {
+        Text(
+            "Arşivdeki kitap raflarda ve aramada görünmez; notları, vurguları ve yer imleri kalır. Kütüphane › Arşiv'den geri alınır.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
     TextButton(onClick = onSil, modifier = Modifier.fillMaxWidth()) { Text("Kitabı sil", color = MaterialTheme.colorScheme.error) }
 }
 

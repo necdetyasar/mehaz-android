@@ -1,4 +1,4 @@
-# Nida'nın hafızası
+# Vird'in hafızası
 Ana referans **OpenAmika** (github.com/zeekk0/OpenAmika, kod MIT). Oradan alınan: kanıta dayalı uzun süreli hafıza (BM25 + anlam vektörü), üç katmanlı düşünme, arka plan muhasebesi, hafıza çıkarımı. Alınmayan: Python/Windows çalışma ortamı, Live2D avatar, ses ve görsel varlıklar (ayrı ve kısıtlı lisanslı), kamera, akıllı ev, sunucular.
 
 **Görev 7.2a:** OpenAmika'yı belirli bir commit'te sabitle; LICENSE ve `brain/` altındaki hafıza, çıkarım ve muhasebe kodunu ve testlerini oku; dosya adlarını doğrulamadan varsayma. Kotlin karşılığını davranış eşitliği testleriyle yaz (birebir port zorunlu değil). Kopyalanan veya uyarlanan her parça için lisans bildirimi. Not: OpenAmika büyük modeller (27B+) önerir; 12 GB telefonda hafıza çıkarımı zayıf kalabilir, bu yüzden çıkarım varsayılan kapalı ve kullanıcı onaylıdır. Büyük RAM'li cihazda kalite artar.

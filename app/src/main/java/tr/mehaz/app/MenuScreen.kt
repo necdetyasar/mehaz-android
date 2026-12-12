@@ -60,8 +60,8 @@ import tr.mehaz.app.core.designsystem.MehazTokens
 /** Menü satırları, URUN.md sırasıyla. */
 enum class MenuSayfa(val title: String, val subtitle: String, val icon: Int) {
     DEFTERIM("Defterim", "Notlar, vurgular, yer imleri, pasajlar", MehazIcons.notebook),
-    GORUNUM("Görünüm", "Tema ve cam", MehazIcons.palette),
-    YONETIM("Yönetim", "Kitap ekle, depolama ve yedek", MehazIcons.sliders),
+    GORUNUM("Görünüm", "Tema, yazı ölçeği, cam, hareket", MehazIcons.palette),
+    YEDEK("Yedek ve geri yükleme", "Defterim, ayarlar ve kitap bilgileri", MehazIcons.sliders),
     SISTEM("Sistem", "Sağlık ve kayıtlar", MehazIcons.pulse),
     HAKKINDA("Hakkında", "Sürüm ve lisanslar", MehazIcons.info),
 }
@@ -72,6 +72,10 @@ class MenuState {
     var defterBolumu by mutableStateOf(DefterBolumu.NOTLAR)
     var defterSorgu by mutableStateOf("")
     var defterSira by mutableStateOf(DefterSirasi.ESERE_GORE)
+
+    /** Defterim süzgeci (Görev 4.4): bölümler arasında korunur. */
+    var defterSuzgec by mutableStateOf(DefterSuzgeci())
+    var defterSuzgecAcik by mutableStateOf(false)
 }
 
 
@@ -99,7 +103,7 @@ fun MenuScreen(
                 state.defterBolumu = bolum
                 state.sayfa = MenuSayfa.DEFTERIM
             })
-            MenuGrubu(listOf(MenuSayfa.GORUNUM, MenuSayfa.YONETIM, MenuSayfa.SISTEM)) { state.sayfa = it }
+            MenuGrubu(listOf(MenuSayfa.GORUNUM, MenuSayfa.YEDEK, MenuSayfa.SISTEM)) { state.sayfa = it }
             MenuGrubu(listOf(MenuSayfa.HAKKINDA)) { state.sayfa = it }
             return@ScreenColumn
         }
@@ -108,14 +112,14 @@ fun MenuScreen(
         when (sayfa) {
             MenuSayfa.DEFTERIM -> DefterimSayfasi(state, onOpenDefterKaydi)
             MenuSayfa.GORUNUM -> Gorunum(theme, onThemeChange, glassUserEnabled, onGlassUserEnabledChange, glassExplanation)
-            MenuSayfa.YONETIM -> Yonetim()
+            MenuSayfa.YEDEK -> YedekKarti()
             MenuSayfa.SISTEM -> SistemSayfasi()
             MenuSayfa.HAKKINDA -> Hakkinda(versionText, onOpenLicense)
         }
     }
 }
 
-private val THEME_OPTIONS = listOf(
+internal val THEME_OPTIONS = listOf(
     AppTheme.SYSTEM to "Sistem",
     AppTheme.LIGHT to "Açık",
     AppTheme.DARK to "Koyu",
@@ -168,6 +172,66 @@ private fun Gorunum(
             }
             Spacer(Modifier.width(MehazTokens.Space.M.dp))
             Switch(checked = glassUserEnabled, onCheckedChange = null)
+        }
+    }
+
+    // Görev 4.5: uygulama arayüzünün yazı ölçeği; okuyucunun kendi yazı ayarı ayrıdır.
+    val context = LocalContext.current
+    SectionTitle("Yazı ölçeği")
+    CardColumn {
+        Column(Modifier.selectableGroup()) {
+            YaziOlcegi.SECENEKLER.forEach { (yuzde, ad) ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)
+                        .selectable(selected = ArayuzAyari.olcek == yuzde, role = Role.RadioButton, onClick = { ArayuzAyari.olcekYap(context, yuzde) })
+                        .padding(horizontal = MehazTokens.Space.L.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    RadioButton(selected = ArayuzAyari.olcek == yuzde, onClick = null)
+                    Spacer(Modifier.width(MehazTokens.Space.M.dp))
+                    Text(ad, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                    Text("%$yuzde", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+        Text(
+            "Menüler, düğmeler ve listeler büyür. Kitap yazısı okuyucunun kendi ayarından değişir.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp),
+        )
+    }
+
+    SectionTitle("Hareket azaltma")
+    CardColumn {
+        Column(Modifier.selectableGroup()) {
+            HareketAyari.entries.forEach { h ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)
+                        .selectable(selected = ArayuzAyari.hareket == h, role = Role.RadioButton, onClick = { ArayuzAyari.hareketYap(context, h) })
+                        .padding(horizontal = MehazTokens.Space.L.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    RadioButton(selected = ArayuzAyari.hareket == h, onClick = null)
+                    Spacer(Modifier.width(MehazTokens.Space.M.dp))
+                    Column {
+                        Text(h.label, style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            when (h) {
+                                HareketAyari.SISTEM -> "Telefonun \"animasyonları kaldır\" ayarına uyar"
+                                HareketAyari.ACIK -> "Geçişler anında olur; kayma ve solma yok"
+                                HareketAyari.KAPALI -> "Geçişler her zaman yumuşak"
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
         }
     }
 }
@@ -469,6 +533,9 @@ private fun DefterimSayfasi(state: MenuState, onOpenKayit: (Defter.Kayit) -> Uni
         bilgi = null
     }
     val tur = bolum.silme()
+    // Renk süzgeci yalnız vurgu ve notlarda (yer imi ve pasajın rengi yok).
+    val renkVar = bolum == DefterBolumu.NOTLAR || bolum == DefterBolumu.VURGULAR
+    val suzgecBos = state.defterSuzgec.bos(renkVar)
     val hepsi: List<Defter.Kayit> = when {
         d !is DefterDurumu.Hazir -> emptyList()
         bolum == DefterBolumu.NOTLAR -> d.notlar
@@ -495,11 +562,12 @@ private fun DefterimSayfasi(state: MenuState, onOpenKayit: (Defter.Kayit) -> Uni
         TextButton(onClick = { aktarma = true }) { Text("Dışa aktar") }
     }
     if (aktarma && d is DefterDurumu.Hazir) {
-        val gorunen = DefterListesi.ara(hepsi, state.defterSorgu)
+        // "Bu bölüm": arama ve süzgece uyan kayıtlar (Görev 4.4).
+        val gorunen = state.defterSuzgec.uygula(DefterListesi.ara(hepsi, state.defterSorgu), renkVar)
         DisaAktarmaPenceresi(
             bolumAdi = bolum.label,
             bolumSayisi = gorunen.size,
-            aramaVar = state.defterSorgu.isNotBlank(),
+            aramaVar = state.defterSorgu.isNotBlank() || !suzgecBos,
             tumSayisi = d.vurgular.size + d.yerImleri.size + d.pasajlar.size,
             onVazgec = { aktarma = false },
             onAktar = { tumu, bicim ->
@@ -553,8 +621,8 @@ private fun DefterimSayfasi(state: MenuState, onOpenKayit: (Defter.Kayit) -> Uni
             KucukSecim(sira.label, selected = state.defterSira == sira, onClick = { state.defterSira = sira })
         }
         Spacer(Modifier.weight(1f))
-        // Arama doluyken gizli: "Tümünü sil" yalnız görünenleri değil bölümün hepsini siler.
-        if (tur != null && state.defterSorgu.isBlank()) {
+        // Arama veya süzgeç varken gizli: "Tümünü sil" yalnız görünenleri değil bölümün hepsini siler.
+        if (tur != null && state.defterSorgu.isBlank() && suzgecBos) {
             TextButton(
                 onClick = { silme = tumSilme(tur, hepsi.size) },
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
@@ -562,9 +630,33 @@ private fun DefterimSayfasi(state: MenuState, onOpenKayit: (Defter.Kayit) -> Uni
         }
     }
 
-    val kayitlar = DefterListesi.ara(hepsi, state.defterSorgu)
+    // Süzgeç (Görev 4.4): eser, tarih, renk; arama ve sıralamayla birlikte.
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        TextButton(onClick = { state.defterSuzgecAcik = !state.defterSuzgecAcik }) {
+            Text((if (state.defterSuzgecAcik) "Süzgeç ▴" else "Süzgeç ▾") + if (suzgecBos) "" else " · açık")
+        }
+        Spacer(Modifier.weight(1f))
+        if (!suzgecBos) TextButton(onClick = { state.defterSuzgec = DefterSuzgeci() }) { Text("Süzgeci kaldır") }
+    }
+    if (state.defterSuzgecAcik) {
+        DefterSuzgecBolumu(state.defterSuzgec, hepsi, renkVar, onChange = { state.defterSuzgec = it })
+    }
+
+    val aranan = DefterListesi.ara(hepsi, state.defterSorgu)
+    val kayitlar = state.defterSuzgec.uygula(aranan, renkVar)
+    if (!suzgecBos || state.defterSorgu.isNotBlank()) {
+        Text(
+            "${kayitlar.size} / ${hepsi.size} kayıt",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
     if (kayitlar.isEmpty()) {
-        Text("Sonuç yok.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            if (aranan.isNotEmpty() && !suzgecBos) "Süzgece uyan kayıt yok." else "Sonuç yok.",
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     } else when (state.defterSira) {
         DefterSirasi.EN_YENI -> DefterListesi.enYeni(kayitlar).forEach { k ->
             DefterKarti(k, bolum, eserAdiyla = true, onOpen = { onOpenKayit(k) }, onSil = { tur?.let { silme = tekSilme(it, k) } })
@@ -645,7 +737,7 @@ private fun DisaAktarmaPenceresi(
             Column(Modifier.selectableGroup()) {
                 Text("Ne aktarılsın?", style = MaterialTheme.typography.titleSmall)
                 SecimSatiri(
-                    "Bu bölüm: $bolumAdi ($bolumSayisi kayıt${if (aramaVar) ", aramaya uyanlar" else ""})",
+                    "Bu bölüm: $bolumAdi ($bolumSayisi kayıt${if (aramaVar) ", arama ve süzgece uyanlar" else ""})",
                     secili = !tumu,
                     etkin = bolumSayisi > 0,
                 ) { tumu = false }
@@ -755,22 +847,6 @@ private fun DefterKarti(k: Defter.Kayit, bolum: DefterBolumu, eserAdiyla: Boolea
             }
         }
     }
-}
-
-/** Yalnız bilgi satırı (düğme değil): henüz çalışmayan işlevi açıkça söyler. */
-@Composable
-private fun BilgiSatiri(title: String, subtitle: String) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp)) {
-        Text(title, style = MaterialTheme.typography.bodyLarge)
-        Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-@Composable
-private fun Yonetim() {
-    KitapEkleBolumu()
-    YedekKarti()
-    DepolamaKarti()
 }
 
 private fun veritabaniMotoru(): String = runCatching {

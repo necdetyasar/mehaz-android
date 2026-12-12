@@ -1,17 +1,17 @@
 # Durum
 
-- Tarih: 10 Aralık 2026
-- Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
-- Kod: Görev 4.2 — Yedek al (Kişisel / Tam, tek .zip, denetimli) ve yedekten geri yükle (doğrulama → deneme gösterimi → önceki verinin kopyası → tek işlemde uygulama). Önceki: Görev 4.1 — Defterim tamam: Araştır'dan pasaj kaydetme, kayda dokununca tam yere (vurguya kayar, geri Defterim'e), "konum belirsiz" uyarısı, dışa aktarma (Metin/Markdown). Önceki: Görev 3.2 — Araştır'da gerçek Lafız araması (Tam ifade / Tüm kelimeler, kapsam, ilim dalı, eser başına 3 pasaj, Devamı, geçmiş); sonuçtan okuyucu boyalı açılır; okuyucuda "Kitapta ara". Önceki: arama dizini (3.1), okuyucu `library.db`'den, raflar ve Defterim gerçek veriyle. Araştır'da artık örnek veri yok.
-- Sıradaki: **Görev 4.4 — Süzgeçler: Araştır ve Defterim** (yeni sohbette).
-- Son onaylanan görev: 4.3 (11.12.2026, telefonda 0.16.0)
+- Tarih: 11 Aralık 2026
+- Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Vird birleşik plan)
+- Kod: 1.7.0 — okuyucuda kitap içi arama ve yeni kapak (K45), Mim çekmecesi sadeleşti, yuvarlak düğmeler küçüldü. Önceki 1.6.6 — uygulamanın her yerinde yazı kutusu dışına dokununca ve aşağı kaydırınca klavye gizlenir. Önceki 1.6.3 — Mim menüsü (çekmece) de klavyeyi gizleyip dönüşte açar. Önceki 1.6.2 — ad Vird, yeni V logosu, klavye düzeltmeleri (K44). Önceki: Görev 6.1 — Model denemesi (1.6.0): `:native:llm` (llama.cpp alt modül, commit 8b80239, ince JNI), Mim › Modeller › Model denemesi ekranı (GGUF kopyala, yükle, 10 Türkçe + 10 Arapça soru, hız/ilk belirteç/bellek/ısı ölçümü, rapor). Önceki: T.1 rev. 5 (1.5.5) — çekmecede simgesiz adlar, Vird ile konuş ayrı kart, boş sohbette kutuya basınca logo+kutu ortalanır. Önceki: Görev T.1 (K42) — nihai tasarım (1.5.0–1.5.4).
+- Sıradaki (12.12.2026): Görev 6.1 kapandı — dil modeli **Gemma 4 E4B**, varsayılan profil 4096 + 6 iş parçacığı (K43). Sırada **6.2 Model Merkezi** Model Merkezi → 6.3–6.6 (v2.0) → 7.1–7.8 Vird (v2.5) → 8.1–8.4 TXT/PDF (v3.0) → 9.1–9.3 OCR (v3.5). Kullanıcı 12.12.2026'da T.1 için yeni APK beklemeden Aşama 6'ya geçmeyi istedi.
+- Son onaylanan görev: 6.1 (12.12.2026, telefonda ölçüm; model Gemma 4 E4B)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
 ## Kullanıcıdan beklenenler (ilgili görev gelince)
 - İmza anahtarı için GitHub Secrets kurulumu (Görev 0.2'de adım adım anlatılır).
 - `Kütüphane.html` (Görev 2.2'de telefonda içe aktarılır, depoya konmaz).
-- Kur'an metni (Tanzil) ve tilavet sesleri (Görev 5.1–5.2).
-- Hocanın hafızlık düzeni: günlük süre, mevcut ezber, yöntem (Görev 5.3).
+- Dil modeli, anlam modeli, Türkçe dinleme ve ses dosyaları (Aşama 6–7; adaylar telefonda ölçülerek seçilir).
+- Ezber defterinin başlangıç bilgisi: mevcut ezber ve günlük düzen (Görev 7.1).
 
 ## Görev günlüğü
 (Her görev sonunda: tarih · görev · yapılan · test sonucu · açık kalan · telefonda onay durumu)
@@ -306,3 +306,177 @@
 - CI: 48816917473 (commit 6fcca75) başarılı; deneme gösterimi açıkken temizlik düzeltmesiyle 48818264298 başarılı. app-release.apk SHA-256: `64a8f6f70c565d7b8d2bc81fd8d0d1fadc4d936609753d49b97c0b3fde2e9122`.
 - Açık kalan: Performans bölümü; IZIN_GERI_ALINDI, MODEL_*, ALARM_* kodları ilgili sürümlerde. Depolama dağılımı her açılışta veritabanını tarar (büyük kütüphanede 1–2 sn arka planda).
 - Telefonda onay: **onaylandı** 11.12.2026 (0.16.0, "tamamını onaylıyorum").
+
+### 11.12.2026 · Görev 5.1 · Hıfz veritabanı ve Kur'an metni (0.17.0, Zor)
+- Kullanıcı `/gorev 5.1` ile istedi; 4.4 (Süzgeçler) henüz yapılmadı, sırası atlandı.
+- `:domain:hifz`: `HifzSemasi` (`hifz.db` v1 = `semalar/hifz.sql` birebir, aynı paketli SQLite, geçiş yöneticisi), `TanzilOkuyucu` (Tanzil "Text (with aya numbers)" `sure|ayet|metin`, düz metin (6.236 satır) ve XML; UTF-8, 114 sure, her surenin ayet sayısı, toplam 6.236, tekrar/eksik, Arapça harf var / Latin harf yok, Tanzil telif bloğu zorunlu; bir hata = paket bütünüyle red), `KuranMetni` (tek işlemde yükleme; önceki metin ancak yenisi tamamen yazılınca gider; paket SHA-256 ve her ayetin SHA-256'sı saklanır, ayet okunurken özet yeniden denetlenir, tutmazsa gösterilmez; aynı dosya ikinci kez eklenmez), `MushafBilgisi` (sure/cüz/sayfa; Medine Mushafı 604 sayfa). Sayılar Tanzil quran-data.js'ten (CC BY 3.0) araçla üretildi (`araclar/hifz/`; dosya çalıştırılmadan metin olarak okundu; iki bağımsız kopya birebir aynı).
+- `:feature:hifz`: `AyetGorunumu` — Sure · Cüz · Sayfa seçimi, önceki/sonraki, listeden sure/cüz, numarayla sayfa; Amiri Quran, sağdan sola; sure başlığı (Arapça/Türkçe ad, ayet sayısı, Mekkî/Medenî), besmele ayrı satırda (Tanzil metninde 1. ayetin başındaki besmele yalnız gösterimde ayrılır; ayrılamazsa ayrı satır gösterilmez), ayet sonu ﴿n﴾, her ayette `sure:ayet · Cüz · Sayfa`.
+- Uygulama: Menü › Yönetim › **Kur'an metni** kartı (Dosya seç, Ayetleri aç; sonuç tik/çarpı). Hakkında'da yüklü metnin başlığı, Tanzil kaynak/lisans satırı ve dosyanın kendi telif bloğu. Lisanslar'a Tanzil meta verisi. Kur'an metni depoda ve APK'da yok.
+- Denetçi bulguları düzeltildi: besmelenin iki kez görünme riski, ekran dönünce listenin başa atlaması, başarı mesajı ("sayı ve biçim denetlendi"; bilinen resmî Tanzil özetiyle karşılaştırma yok — elde güvenilir özet listesi yok), test girdisi (.so), yorumdaki gerçek ayet metni kaldırıldı.
+- Test (yerelde, kotlinc + gcc): domain:hifz 27/27 (MushafBilgisi 4, MushafSecimi 4, AyetGosterimi 4, TanzilOkuyucu 7, HifzSemasi 3, KuranMetni 5; uydurma 6.236 ayetlik Tanzil dosyalarıyla); core:database 145/145; LicensesTest geçti. Gerçek Tanzil dosyasının bir parçasıyla (yalnız oturumda, depoya girmedi) biçimin okunduğu görüldü. Compose ekranları yalnız CI'de derlenir.
+- CI: 48831210738 (commit 9afc62a) başarılı; düzeltmelerle 48832393863 (commit 0dccea9) başarılı: derleme (yeni modüller dahil), birim testler, lint, INTERNET yok, imzalı release. app-release.apk SHA-256: `83354812037a445f09ed771fe6f071b093d0b9003a9852b890009cb68f59b877`.
+- Açık kalan / kullanıcıya soru: (1) Kur'an metni kartı ve ayet görünümü belgelerde Yönetim'de yok (URUN/EKRANLAR); Hıfz sekmesi 5.6'ya kadar gizli olduğu için geçici olarak buraya kondu — kullanıcı onaylarsa KARARLAR'a yazılacak. (2) `hifz.db` henüz Yedek'te yok (içinde yalnız yeniden yüklenebilir metin var); 5.3'te ezber verisi gelmeden eklenmeli. (3) Yazı boyutu ayarı yok.
+- Telefonda onay: **denenmedi**; kullanıcı K42 ile Hıfz ve tilaveti kaldırma kararı verdi (11.12.2026).
+
+### 11.12.2026 · Görev 5.1 revizyonu · Hıfz sekmesi açıldı (0.17.1)
+- Kullanıcı Yönetim yerleşimini reddetti: "direkt sekmeye dahil et, gizliyi kaldır". K38: alt çubukta 4 sekme; Hıfz sekmesi metin yoksa yükleme kartını, varsa ayet görünümünü gösterir; sağ üstte "Kur'an metni" (başka dosya seç). Yönetim'deki kart kaldırıldı; Hakkında'daki Tanzil bildirimi kaldı. URUN/EKRANLAR/PLAN (5.6) notları. 5.6'ya kadar Hıfz işleri bu sekme üzerinden ilerler.
+- Test: MainDestinationTest'e sekme testi eklendi. CI 48834139193 (commit 0268b67) başarılı. app-release.apk SHA-256: `15219f57861fbd2b89deab62a99b434ef9a262c0eb6e179bb5b77f3b2bf17bdf`.
+- Hıfz simgesi (1.1'de "tasarım onayı 5.6'da" diye bekliyordu) artık görünüyor.
+- Telefonda onay: **onaylandı** 11.12.2026 (0.17.1, "5.1 onaylı").
+
+### 11.12.2026 · Aşama 0–5 atlanan iş analizi (kullanıcı isteği)
+- 4.4 Süzgeçler: kartı var (önceki taramada belgede olup kartta olmadığı bulunup eklendi), yapılmadı. Kullanıcı `/gorev 5.1` istediği için atlandı.
+- Kartı olup yapılmamış başka görev yok (0.1–4.3 yapıldı; 5.1 yapıldı).
+- Belgede olup hiçbir kartta olmayanlar: (1) İlk açılış akışı (URUN.md: tema seçimi, Kütüphane.html). (2) Görünüm'de yazı ölçeği ve hareket azaltma ayarı (EKRANLAR; şimdi yalnız tema ve cam; hareket azaltma sistem ayarını izliyor). (3) Kitap eklerken önizleme ve bilgi düzeltme adımı (URUN akışı); Kütüphane'de uzun basınca "arşiv" (EKRANLAR). (4) `hifz.db`'nin yedeğe girmesi (VERI.md "Hıfz verisi"; 5.3'ten önce gerekli).
+- Telefonda açık onay kaydı olmayanlar: 2.4 (0.9.0/0.9.1), 2.5 birebirlik turu (eski HTML ile yan yana), 3.1 (kartta telefon maddesi yok); sonraki görevler bunların üstüne onaylandı.
+- Küçük açıklar: temizlenen 3 HTML öğesinin kitabı raporlanmıyor; tema değişince okuyucu kısa an yeniden yükleniyor; telefonda arama hızı ölçülmedi.
+
+### 11.12.2026 · Görev 4.4 · Süzgeçler: Araştır ve Defterim (0.18.0)
+- Araştır: + panelinde Kapsam'ın altında **Süzgeç**: Dil (kütüphanede iki dil varsa), Müellif (kitap sayılarıyla; müellifi yazılmamışlar tek grupta), Eser (kapsam ve diğer seçimlere uyanlar; seçililer hep görünür). Başlık içinde "veya", başlıklar arası "ve". Özet hapta ("Müellif: X · Arapça"). Süzgece uyan kitap yoksa sebep + "Süzgeci kaldır"; süzgeçle sonuç çıkmaz ama süzgeçsiz çıkıyorsa "süzgeç olmadan N sayfada geçiyor" + "Süzgeci kaldır" (yalnız bu durumda ikinci bir sayım sorgusu yapılır). "Kitapta ara" süzgeci sıfırlar; kütüphaneden kalkan eser/müellif seçimden düşer.
+- Defterim: "Süzgeç ▾" ile açılır: Eser (bölümde birden çok eser varsa), Tarih (Tüm zamanlar · Bugün · Son 7 gün · Son 30 gün · Son 1 yıl · Aralık seç… takvimle), Renk (yalnız Vurgular ve Notlar). Bölümler arasında korunur; arama ve sıralamayla birlikte çalışır; "N / M kayıt"; süzgeç varken "Tümünü sil" gizli; "Bu bölüm" dışa aktarması süzülmüş kayıtları alır.
+- Test (yerelde, kotlinc): AramaSuzgeciTest 4, DefterSuzgeciTest 4, DefterListesiTest 5 → 13/13. Arayüz yalnız CI'de derlendi.
+- CI: 48837715427 (commit e9dbab0) başarılı (derleme, birim testler, lint, INTERNET yok, imzalı release). app-release.apk SHA-256: `897f58863de0753f4c253db1f4113a086e355279a9090c3b266f7da660ef6c6e`.
+- Açık: büyük kütüphanede müellif/eser listesi uzun olabilir. Takvim aralığı telefonun saat dilimine göre gün başı–gün sonu.
+- Telefonda onay: **onaylandı** 11.12.2026 (0.18.0, "hepsi iyi çalışıyor"). Kullanıcı: + paneli çok karışık → panel yeniden düzenlenecek; ileride gelecek bütün seçenekler şimdiden tasarımda görünsün istedi (önce yazılı konuşma).
+
+
+### 11.12.2026 · 4.4 ek · Seçenek panelleri yeniden düzenlendi (0.18.1, K39)
+- Kullanıcı kararları: gelecek seçenekler soluk + sürüm etiketli; Kapsam tek seçim (Claude'a bırakıldı → tek seçim); İlmî araçlar "sonra" etiketiyle; aynı düzen Defterim süzgeci ve Kütüphane filtresinde.
+- Araştır + paneli: üstte Arama | MİM (MİM soluk "v2.0'da": Tahkik · Mütalaa · Sohbet). Satırlar: Arama türü (Lafız; Hibrit, Nakil soluk), Eşleşme, Kapsam (Tüm kütüphane / ana dal / › alt dal, "Dal ara…", "Yalnız şu kitapta … Kaldır"), Müellif ve Eser (aramalı çoklu liste, "Tümü", "Tamam"), Dil (Tümü · Arapça · Türkçe), Kaynak kalitesi (soluk "v3.0'da"), İlmî araçlar (soluk "sonra"), Geçmiş, "Tümünü sıfırla". Alt listeler aynı panelde açılır; geri tuşu önce listeyi kapatır.
+- Kütüphane filtresi: aynı tek seçimli dal listesi; seçince panel kapanır. Defterim süzgeci: Eser · Tarih · Renk satırları, dokunulan satırın altında liste.
+- Eski sürümden kalan çoklu dal seçimi kaybolmaz: listede "önceki çoklu seçim" olarak görünür, yeni seçimle değişir.
+- Belgeler: K39 (KARARLAR), URUN Görünürlük istisnası ve Kapsam tanımı, EKRANLAR (+ paneli, Kütüphane filtre, Defterim süzgeci).
+- Test (yerelde, kotlinc): SecenekListesiTest 7/7 (kapsam tek seçim durumları, özet, dal araması Türkçe harf farkı, liste araması, gelecek seçenek etiketleri). Arayüz yalnız CI'de derlenir.
+- CI: 48843208349 (commit 4a13582) başarılı (derleme, birim testler, lint, INTERNET yok, imzalı release). app-release.apk SHA-256: `edb79b3d038e18f993226443044d6f6d17267c755e9edaa5244751201105b040`.
+- Telefonda onay: **denenmedi**; kullanıcı K42 ile Hıfz ve tilaveti kaldırma kararı verdi (11.12.2026).
+
+### 11.12.2026 · Görev 4.5 · Eksik kalanlar: ilk açılış, Görünüm ayarları, kitap arşivi (0.19.0)
+- Ön durum: 0.18.1 (K39 panel düzeni) telefonda **onaylandı** 11.12.2026 ("0.18.1 onaylı").
+- **İlk açılış:** yalnız boş kurulumda (library.db yokken) bir kez; logo, kısa gizlilik cümlesi, Tema (Sistem · Açık · Koyu · Sepya, hemen uygulanır), "Kütüphane.html ekle" (Menü › Yönetim'e götürür), "Şimdilik atla"; geri tuşu atlar. Güncellemeyle gelen eski kurulumda çıkmaz. İzin istenmez.
+- **Menü › Görünüm:** Yazı ölçeği (Küçük %90 · Normal · Büyük %115 · En büyük %130; telefonun yazı boyutunun üstüne, okuyucu etkilenmez) ve Hareket azaltma (Sistem · Açık · Kapalı; Açık iken panel ve sekme geçişleri anında). İkisi de ayar yedeğine girer (eski yedeklerde varsayılan).
+- **Arşiv:** library.db geçiş 5 (`semalar/v5-arsiv.sql`, `book.archived_at`; yükseltmeden önce yedek). Kapağa uzun bas › "Arşivle" (açıklamalı); Kütüphane üstünde "“X” arşive kaldırıldı · Geri al". Rafların altında "Arşiv (N)": liste, dokununca okunur, "Geri al". Arşivdeki kitap raflarda, Araştır'da (her kapsamda) ve "dizin eksik" hesabında yok; arama dizini, konum, not/vurgu/yer imi/pasaj silinmez. Arşivdeki kitabın okuyucusundan "Kitapta ara" sebebini yazar. Yedekten geri yüklemede arşiv durumu kitap bilgisiyle gelir.
+- Belgeler: K40 (KARARLAR), EKRANLAR (Kütüphane arşivi), semalar/README.
+- Test (yerelde, kotlinc + yerel SQLite): core:database 150/150 (yeni: v4→v5 yedekli geçiş, arşiv kısıtı, Kitaplik arşivle/geri al, aramada arşiv kapsam dışı, eksik dizinde arşiv sayılmaz, geri yüklemede arşiv durumu; YedekTest şema sürümü sabit 4 yerine geçiş sayısından). app: ArayuzAyariTest 3, SecenekListesiTest 7, AramaSuzgeciTest 4 → 14/14. Arayüz yalnız CI'de derlenir.
+- CI: 48846993214 (commit af3e968) başarılı (derleme, birim testler, lint, INTERNET yok, imzalı release). app-release.apk SHA-256: `c86342969788fd0b240ee24e66020d56e81fc99aede98580f3d40f59f887bbee`.
+- Açık: büyük kütüphanede arşiv listesi tek sütun (sayfalama yok). Arşivdeki kitap Defterim'den açılabilir (bilerek: kayıtlar silinmez).
+- Telefonda onay: **onaylandı** 11.12.2026 ("0.19.0 onaylı").
+
+### 11.12.2026 · Görev 5.2 · Ezber ekranı ve tilavet (0.20.0)
+- **Tilavet ekleme** (Hıfz › Tilavet): kârî adı + "Dosyaları seç" (çoklu) veya "Klasör seç" (iki alt klasöre kadar). Ad `SSSAAA.uzantı`; ilk baytlarla ses denetimi, 50 MB sınırı, SHA-256, `files/tilavet/` içine önce `.yaziliyor` adıyla kopya, bitince yeniden adlandırma (uygulama kopyalarken kapanırsa yarım dosya bir sonraki eklemede silinir), `recitation_asset` (şema değişmedi). Aynı ayet yeniden eklenirse eskisinin yerine geçer. Kârî listesi (ayet/sure/boyut), seçim, onaylı silme. Tilavet yedeğe girmez.
+- **Ezber:** Göster · Gizle · İlk kelime; gizli ayete dokununca açılır. Ayete uzun bas = yalnız o ayet; ayet etiketine dokun = "Aralık başı (A) / sonu (B) / kaldır". Seçili aralık kenar çizgisiyle, çalan ayet arka planla gösterilir ve ekranda tutulur.
+- **Oynatıcı:** altta Dinle/Duraklat/Devam/Durdur; aralık yoksa açık bölüm. Ayar: tekrar 1/3/5/7/10, duraklama 0/1/2/3/5 sn (sessiz WAV öğesi), hız 0.75–1.5 (hemen), döngü. Sesi olmayan ayet atlanır ve sayısı yazılır. Media3 1.8.0 `MediaSessionService`: ekran kapanınca, kilit ekranında ve bildirimde sürer; kulaklık çıkınca durur. Lisans: Media3 + Guava (Apache 2.0), KAYNAKLAR ve lisans ekranında.
+- Denetçi (alt ajan) bulguları ve yapılanlar: Media3 hata kodları `SessionError` (lint); başka uygulamalar (kilit ekranı/bildirim denetimi) listeyi ve hızı değiştiremez, kimlik uid ile; kârî silinince yalnız o kârî çalıyorsa durur (silme işinin içinde); yarım `.yaziliyor` dosyaları temizlenir; sessizlik dosyası her seferinde yeniden üretilmez; servis koparsa denetleyici yeniden bağlanır; "■" düğmesine "Durdur" etiketi; ayet etiketi dokunma alanı 48 dp. Açık bırakılan: aynı ayet aynı uzantıyla yeniden eklenirken veritabanı yazımı başarısız olursa dosya yeni, kayıt eski kalır (ses kaybolmaz; bir sonraki eklemede düzelir). Kart "sure veya cüz bazında" diyor: uygulama ayet ayet dosyaları (SSSAAA) sure/cüz/hepsi topluca seçtirerek ekliyor; tek parça sure dosyası (zaman tablosu ister) bu görevde yok — kullanıcıya soruldu.
+- Belgeler: K41, EKRANLAR (Hıfz).
+- Test (yerelde, kotlinc): domain:hifz 40/40 (yeni TilavetTest 13: ad çözme, ses imzası, plan tekrar/duraklama/döngü/eksik, medya kimliği, sessiz WAV, aralık seçimi, Tilavetler ekle/yerine geç/sil/kârî özeti; ilk kelime). Arayüz ve servis yalnız CI'de derlenir.
+- CI: ilk denemede lint `SessionResult` sabitleri ve Media3 `UnstableApi` (düzeltildi); iki kez Maven Central 429/çözülemedi hatası (geçici; `gradle.properties`'e yeniden deneme, `settings.gradle.kts`'e Central'ın Google yansısı eklendi). APK izinlerinde Media3'ün eklediği `ACCESS_NETWORK_STATE` görüldü, manifestte kaldırıldı. Son: 48855752482 (commit 4b86d4e) başarılı; izinler yalnız FOREGROUND_SERVICE, FOREGROUND_SERVICE_MEDIA_PLAYBACK (+ AndroidX iç izni), INTERNET yok. app-release.apk SHA-256: `a8461fda646939515f7d475e0a4534d6988104b148ad402d4d6c8b5525429682`.
+- Telefonda onay: **denenmedi**; kullanıcı K42 ile Hıfz ve tilaveti kaldırma kararı verdi (11.12.2026).
+
+### 11.12.2026 · K42 · Yön değişikliği ve Aşama T
+- Kullanıcı kararı: Hıfz sekmesi, Kur'an metni, tilavet ve ezber kontrolü kalkar; ikinci sekme MİM, Vird onun içinde; ayarlar sekmelerin içinde (MİM ⚙, Kütüphane ⚙); Menü'de Yedek; Araştır yalnız kelime araması. Görünürlük kuralı değişti: bütün ekranların nihai tasarımı "Önizleme · vX" / "Örnek" etiketleriyle APK'da görünür (CLAUDE.md ve URUN.md güncellendi).
+- Tasarım tuvali (kullanıcıya özel, depoda değil): https://claude.ai/artifact/Jwv9ydihiLBWdG5Ldxc6Tt — MİM ana sayfa, sohbet (örnek soru-cevap canlı), Vird, geçmiş, ezber defteri, hatırlatmalar, Hafızam, MİM ayarları, Kütüphane ayarları, Menü. Kullanıcı onayladı.
+- Belgeler: PLAN (sürüm tablosu, Aşama 5 kapandı, Aşama T, Aşama 7 yeniden, 10 iptal), KARARLAR K42, URUN (Gezinme, Görünürlük), CLAUDE.md.
+
+### 11.12.2026 · Görev T.1 · Nihai tasarım APK'da (K42, Zor)
+- Yapılan: Hıfz modülleri (`:domain:hifz`, `:feature:hifz`), Kur'an metni, tilavet, Media3, Tanzil kaldırıldı; telefondaki `files/hifz.db*`, `files/tilavet/` ve `hifz_tilavet` ayarı ilk açılışta bir kez silinir (`K42Temizligi`; kitap, Defterim, ayar, yedek klasörüne dokunmaz). Alt çubuk Araştır · MİM · Kütüphane · Menü. MİM sekmesi önizlemesi (`MimScreen.kt`, örnek veri `MimOrnek.kt`): ana sayfa + Vird kartı, sohbet (Tahkik · Mütalaa · Sohbet · Vird; aşamalı örnek cevap, Durdur, yer tutuculu kaynak kartları), Geçmiş, Ezber defteri, Hatırlatmalar, Hafızam, MİM ayarları (Modeller: hepsi "Yüklü değil"). Her parça "Önizleme · vX", örnek veri "Örnek"; çalışmayan düğme "Bu özellik vX'te gelir" der; örnek veri hiçbir yere yazılmaz. Kütüphane ⚙: Kitap Ekle, PDF/TXT (v3.0), OCR (v3.5), İşlem Merkezi önizlemesi, Arşiv, Depolama. Menü: Yönetim yerine "Yedek ve geri yükleme". Araştır + panelinden MİM kalktı. Belgeler: EKRANLAR, URUN (adlandırma, akışlar), KAYNAKLAR. Sürüm 1.5.0 (36).
+- Denetçi: klavye altında kalan yazma alanı, `@OptIn` eksiği, 48dp altı dokunma hedefleri, Durdur'un TalkBack adı, sessiz "Kitap sil" satırı, "Sohbetleri sakla" belgeye aykırı metni, temizlik bayrağı, kalıntılar (`araclar/hifz`) bulundu; hepsi düzeltildi.
+- Test: Actions 48879615980 (fcc26f2) ve 48880374696 (430501a) başarılı: derleme, birim testler (yeni `MimOrnekTest`: yer tutucu kaynak, etiketler, süzgeç, temizliğin yalnız Hıfz dosyalarını silmesi), lint, INTERNET kontrolü. Release APK SHA-256 `b20cae71283b39a0f37a52a8caeffa30f4d0b42f8e0cc054767e59145621feb9` (artifact 16572671880). Telefonda denenmedi.
+- Açık kalan: önizleme ekranları işlevsizdir (Aşama 6–7). Ana sayfada klavye açıkken yazma alanının üstünde alt çubuk payı kadar boşluk kalabilir; telefonda bakılacak.
+- Telefonda onay: bekliyor
+
+### 11.12.2026 · Görev T.1 revizyonu · MİM ve Vird tek ekran (1.5.1)
+- Yapılan (kullanıcının referans görselleriyle): MİM sekmesi tek sohbet ekranı; sol üst yuvarlak menü → çekmece (MİM · Vird · Modeller, Geçmiş: Tümü · MİM · Vird); ortada temaya göre boyanan MİM harfi logosu (kullanıcının görselinden tek renk maske) ve "MİM'e sorun"; yazma alanında + ile kip (Kaynaklı soru · Kitap üzerine · Serbest sohbet · Vird ile konuş), yalnız Vird'de etkin mikrofon, ↑ gönder; sohbette etkin kip hapı. Vird kartı, 4 hızlı başlangıç ve son sohbetler kaldırıldı. Yeni dişli çark; Kütüphane ⚙ beyaz yuvarlak düğmede.
+- Test: Actions 48887964098 (3955b3c) başarılı (derleme, birim test, lint, INTERNET kontrolü). Release APK SHA-256 `4a875bdd1c6241d9be039dee45595ee579effab2a80320c6fd63dcc069ae3cb1` (artifact 16574234147). Telefonda denenmedi.
+- Telefonda onay: bekliyor
+
+### 11.12.2026 · Görev T.1 revizyon 2–3 · MİM gezinmesi (1.5.2 → 1.5.3)
+- Yapılan: MİM'de alt çubuk gizli; MİM'den çıkış iki kez geri kaydırma (2 sn); gönderince/boş yere dokununca klavye kapanır; Geçmiş'te uzun basışla onaylı silme (örnek, yalnız bellekte); çekmece sola kaydırınca kapanır; "Mim" adı; Mim · Vird · Modeller'den geri çekmeceye döner; sohbetteyken sol üst geri ok (ve geri kaydırma) çekmeceyi açar, çekmecede bir geri daha boş ekrana döner; "Mim'e sor", alt açıklama kaldırıldı.
+- Test: Actions 48890825667 (9d4c649) ve 48891273128 (c8bc1b1) başarılı. Release APK SHA-256 `8a7ac65779322117ff55243e80805b2f54b2a047a1d505803284bc14eb72720d` (artifact 16577816943). Telefonda denenmedi.
+- Telefonda onay: bekliyor
+
+### 12.12.2026 · Görev T.1 revizyon 4 · Yazma kutusu ve Vird logosu (1.5.4)
+- Yapılan: ilk harfte klavyenin kaybolması düzeltildi (yazma kutusu iki düzen arasında yeniden kurulmuyor; tek düzen); kutuya basınca genişleyip yukarı kayar; Vird logosu (kullanıcının SVG'si Compose'da çizilir, temanın ana rengiyle); sohbette düz çizgili geri ok; çekmece yazıları küçüldü; Mim · Vird · Modeller sayfalarında açıklamalar kaldırıldı.
+- Test: Actions 48925446832 (562c444) başarılı. Release APK SHA-256 `7c0fc4cf40c478d188ac1ae5c18ce82b8ca292e2a9a9fddc1f58e6bc2cd8e868` (artifact 16595262492). Telefonda denenmedi.
+- Telefonda onay: bekliyor
+
+### 12.12.2026 · Görev T.1 revizyon 5 (1.5.5)
+- Yapılan (kullanıcının ekran görüntüleriyle): Mim çekmecesinde Mim · Vird · Modeller satırlarında simge yok, yalnız ad. Vird sayfasında "Vird ile konuş" en üstte ayrı kart (Vird logosu, temanın hafif seçili rengi `primaryContainer`; dokununca Vird sohbeti). Boş sohbette yazma kutusuna basınca logo, başlık ve kutu birlikte klavyenin üstünde ortalanır (önceden kutu altta kalıp sayfa yukarı kayıyor, logo ekrandan çıkıyordu). Yazma kutusu yine tek yerde çağrılır (klavye kaybolma düzeltmesi korunur). EKRANLAR.md güncellendi.
+- Not: logonun kaybolma sebebi cihazda görülemedi; büyük olasılıkla sistem odaktaki kutuyu klavyenin üstüne kaydırırken Compose'un klavye boşluğu da eklendi (çift kayma). Kutu artık odakta zaten yukarıda olduğu için bu kayma gerekmez.
+- Test: Actions 48927921672 (c882df6) başarılı. Telefonda denenmedi (kullanıcı yeni APK istemedi; 6.1 APK'sında birlikte gelir).
+- Telefonda onay: bekliyor (T.1 tümü)
+
+### 12.12.2026 · Görev 6.1 · Model denemesi (Zor) (1.6.0)
+- `:native:llm` modülü: llama.cpp git alt modülü `native/llm/llama.cpp` (commit 8b80239087ff…, 2026-12-11; `LlamaCpp.COMMIT` birim testte alt modül kaydıyla eşlenir). Kendi ince JNI katmanımız `mehaz_llm.cpp` (resmî `examples/llama.android` `ai_chat.cpp`'den uyarlama): yükle, model özeti (GGUF'tan: ad, mimari, boyut, parametre, bağlam, şablon), soru hazırla (modelin jinja şablonu, düşünme kapalı, kullanıcı metninde özel belirteç ayrıştırılmaz), akışlı belirteç (UTF-8 bayt), iptal (soru işlenirken de, `abort_callback`), boşalt. Kotlin: `DilModeli` (tek model, kilitli, engelleyici çağrılar), `BellekPlani`, `Gguf` başlık denetimi, `UretimOlcumu`.
+- arm64: işlemciye göre CPU kütüphanesi seçimi (GGML_BACKEND_DL + tüm varyantlar + KleidiAI + OpenMP), bunun için `useLegacyPackaging` (kütüphaneler kurulumda açılır). x86_64 yalnız emülatör: tek genel kütüphane. NDK 27.3 + `ANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES` (16 KiB); CI yeni adımla her .so'nun hizasını denetler. CI zaman aşımı 30 → 75 dk, `submodules: true`.
+- Ekran: Mim › Modeller › **Model denemesi** (önizleme değil, çalışır). .gguf seçilir → GGUF başlığı ve boş yer denetlenir → `files/modeller/deneme/` içine kopyalanır (ilerleme, durdur, yarım kopya silinir; yedeğe girmez, asıl dosyaya dokunulmaz). Bağlam 2048/4096, iş parçacığı 2/4/6. Yükle (bellek yetmezse rakamlı uyarı, "Yine de dene"). 20 soru / Türkçe 10 / Arapça 10; canlı cevap, Durdur, ekran açık kalır. Sonuçlar: medyan hız ve ilk belirteç; soru kartları; rapor Markdown (kopyala / .md kaydet). Cevaplar "model çıktısı — kaynak değil" başlıklı.
+- Lisanslar: llama.cpp/ggml (MIT), cpp-httplib + JSON for Modern C++ (MIT), subprocess.h (kamu malı), KleidiAI (Apache-2.0), LLVM OpenMP (Apache-2.0 + LLVM istisnası) — Lisanslar ekranı ve KAYNAKLAR. `llama-common` içindeki indirme kodu derlenir ama hiç çağrılmaz; INTERNET izni yok (CI denetler).
+- Karar kaydı: K43. Belgeler: EKRANLAR, KAYNAKLAR, DERLEME.
+- Bu ortamda yapılan denemeler: llama.cpp Linux'ta derlendi, `mehaz_llm.cpp` hiç tanımsız sembol kalmadan bağlandı; uydurma küçük bir GGUF (rastgele ağırlık, Qwen2 sözlüğü, depoya girmedi) ile Java'dan JNI uçtan uca çalıştırıldı: yükleme, özet, Türkçe ve Arapça soru (özel belirteç içeren kullanıcı metni dahil), akışlı üretim, başka iş parçacığından iptal, bağlama sığmayan soru (-1), boşaltma sonrası çağrı (-5), olmayan dosya (1) beklendiği gibi. Kotlin saf mantık testleri (OlcumTest 7, DenemeTest 4) kotlinc + JUnit ile çalıştırıldı, geçti. Android derlemesi, lint ve diğer testler yalnız CI'da.
+- Test: Actions 48929226726 (6adbc8b) başarılı ilk denemede (~11 dk): derleme (iki ABI, llama.cpp dahil), birim testler, lint, 16 KiB denetimi (arm64'te 15, x86_64'te 8 .so; hepsi 0x4000), INTERNET kontrolü, imzalı release + imza doğrulaması. arm64 CPU varyantları: armv8.0, 8.2 (×2), 8.6, 9.0, 9.2 (×2). Release APK ~98 MB (önceki ~10 MB; yerel kütüphaneler), SHA-256 `9ada538bbbe453a6717db8c57cd08477f6024dc00cb829f16cb91845352b2afa` (artifact 16597187897). Telefonda denenmedi.
+- Denetçi bulguları ve yapılanlar: (1) model şablonu okunamazsa uygulama çöküyordu (yerelde bozuk şablonlu GGUF ile görüldü) → bütün JNI girişlerinde hata yakalanır, "sohbet şablonu okunamadı" mesajı; düzeltme sonrası aynı dosyayla çökme yok. (2) kütüphaneler arası C++ hata yakalama için `ANDROID_STL=c++_shared` (libc++ lisansı eklendi). (3) model boşaltılınca/silinince "Raporu kopyala/Kaydet" boş kalıyordu → sonuçlar kendi yükleme kaydıyla saklanır, rapor yazılamazsa boş dosya silinir ve uyarı çıkar. (4) yeniden yükleme sonuçları uyarısız siliyordu → onay penceresi. (6) üretimde işleme hatası normal bitiş sayılıyordu → bitiş nedeni ayrı okunur, hata raporda hata olarak yazılır. (7) Durdur kaybolabiliyordu → iptal bayrağını yalnız soru dizisinin başı sıfırlar. (8) girdi artık gerçek UTF-8 bayt (emoji bozulmaz; yerelde denendi). (10) boyutu bilinmeyen dosya kopyalanırken boş yer 512 MB'ın altına inerse durur. (11) OpenMP "statik" değil, düzeltildi. (12) etiket URUN.md'deki "Kütüphane kaynağı değil". (13) 16 KiB denetimi sayısal karşılaştırır. Açık: (5) "Yine de dene" MODELLER.md'deki "sığmazsa yükleme yok" ilkesine istisnadır → kullanıcıya soruldu; (9) çıktıdaki bozuk bayt/yarım karakter küçük görünüm sorunu; (14) iptal süresi ölçülmüyor.
+- Düzeltme sonrası test: Actions 48930652717 (65538d2) başarılı: derleme, birim testler, lint, 16 KiB (libc++_shared.so dahil hepsi 16384), INTERNET, imzalı release. Release APK SHA-256 `9da143efdd2edbe194c598b4723e87215c6d892543e1049c006c86bbbcaae6f3` (artifact 16598630593). Telefonda denenmedi.
+- Telefonda onay: bekliyor (ölçüm raporları)
+- Açık kalan: Ölçüm protokolündeki "3 soğuk + 5 ılık" otomatik değil (Yeniden yükle + yeniden çalıştırma ile elle yapılır); 10 dakikalık pil/ısı ölçümü ayrı düğme değil (20 soru yaklaşık bu süreyi doldurur). Tam bellek planlayıcısı (profil adayları, düşük profille yeniden deneme) Görev 6.2. Model seçimi telefondaki ölçümden sonra.
+
+### 12.12.2026 · Tasarım revizyonu (T.1 rev. 6) — 1.6.1
+- Kullanıcı: "Yine de dene" kalsın (K43'e onay yazıldı). Modeller iniyor; bu arada revizyon istedi.
+- Alt çubuk inceltildi: 68 → 56dp (yalnız simgeli, K33; dokunma alanı 48dp kalır). DESIGN_TOKENS.json ve TASARIM.md eşlendi.
+- Araştır: + veya seçenek hapına basınca klavye kapanır, odak bırakılır; klavye yalnız kutuya basınca açılır.
+- Mim + menüsü Claude'un + menüsü gibi: yazma kutusunun üstünde, sola hizalı, 264dp genişlikte yuvarlak kart (simge + ad; Kaynaklı soru · Kitap üzerine · Serbest sohbet, çizgi, Vird ile konuş; seçili işaretli). Ayrı pencere (Popup): dışarı dokununca, geri hareketiyle veya seçimle kapanır. Açılırken klavye gizlenir; kapanınca klavye önceden açıksa kutuya basmadan yeniden açılır.
+- Test: Actions 48946184117 (f424252) başarılı (derleme, testler, lint, 16 KiB, INTERNET, imzalı release; artifact 16605900353). Telefonda denenmedi.
+- Açık soru: "Vird" adı (Türkçede kız adı) değişsin mi — kullanıcıya öneriler sunuldu, karar bekleniyor; karar gelmeden ad değişmez.
+
+
+### 12.12.2026 · Ad değişikliği Vird + yeni logo + klavye düzeltmeleri (T.1 rev. 7) — 1.6.2
+- Yapılan: eşlikçinin adı **Nida → Vird** her yerde (kod, arayüz, belgeler; klasör `docs/06_HIFZ_VIRD`, `VIRD.md`; ekler Vird'e, Vird'in, Vird'i). K44 yazıldı.
+- Yeni logo: V harfi + iki gülen göz (^ ^) + küçük gülümseme. `docs/02_TASARIM/brand/vird.svg`, uygulamada `ic_vird.xml` + `VirdLogo.kt`; eski `NidaLogo.kt` silindi. Tarayıcıda çizilip büyük ve küçük boyda bakıldı.
+- Mim + menüsü: 1.6.1'deki ayrı pencere (Popup) klavyeyi geri açamıyordu (kullanıcı: "Hala eskisi gibi"). Menü artık aynı ekranın üstünde çiziliyor; açılırken odak bırakılıp klavye gizleniyor, menü hangi yoldan kapanırsa kapansın klavye önceden açıksa yazma kutusuna odak verilip klavye açılıyor. Menü açıkken düzen kaymıyor.
+- Araştır: + / seçenek hapı ile panel açılırken klavye kapanıyor; panel kapanınca klavye önceden açıksa arama kutusuna basmadan açılıyor (başlangıç ve sonuç ekranında).
+- Denenen: yalnız CI derlemesi ve birim testleri. Telefonda denenmedi.
+- Açık: telefonda klavye davranışı; Görev 6.1 model ölçümü.
+
+### 12.12.2026 · Mim klavye düzeltmesi 2 — 1.6.3
+- Kullanıcı (1.6.2): "menüye basıldığı zaman klavye gizlenmiyor". Sebep: sol üst menü düğmesi çekmeceyi açarken klavyeyi kapatmıyordu (1.6.2 yalnız + menüsünü düzeltmişti).
+- Yapılan: çekmece ve + menüsü tek kurala bağlandı. Hangisi açılırsa klavye gizlenir, açıktıysa `MimState.klavyeGeriAcilsin` ile hatırlanır. Sohbete dönülünce (seçim, dışarı dokunma, geri, alt sayfadan dönüş) yazma kutusuna odak verilir ve klavye kendiliğinden açılır.
+- Denenen: yalnız CI. Telefonda denenmedi.
+
+### 12.12.2026 · Kutu dışına dokununca klavye gizlenir — 1.6.4
+- Kullanıcı 1.6.3'te Mim klavyesinin düzgün çalıştığını bildirdi.
+- Yapılan: Mim ve Araştır'da yazma/arama kutusunun dışına dokununca klavye gizlenir (`KlavyeDokunma.kt`). Dokunma en son aşamada dinlenir; düğmeler önce kendi işini yapar, kaydırma klavyeyi kapatmaz. + / menü dönüşünde klavyenin yeniden açılması korunur.
+- Denenen: yalnız CI. Telefonda denenmedi.
+
+### 12.12.2026 · Aşağı kaydırınca da klavye gizlenir — 1.6.5
+- Kullanıcı: dokunmanın yanında parmakla aşağı kaydırınca da klavye gizlensin, ikisi de olsun.
+- Yapılan: Mim ve Araştır'da ekranda aşağı kaydırma (dikey hareket yataydan büyük, eşiğin iki katı) klavyeyi gizler; yukarı/yana kaydırma gizlemez. Kutu dışına dokunma 1.6.4'teki gibi.
+- Denenen: yalnız CI. Telefonda denenmedi.
+
+### 12.12.2026 · Klavye gizleme her yerde — 1.6.6
+- Kullanıcı: dokunma ve aşağı kaydırma ile gizleme yalnız Mim ve Araştır'da değil, klavye açılan her yerde olsun.
+- Yapılan: kural uygulamanın kökünde (MainActivity) tek yerde. Odaktaki yazı kutusu `klavyeAlani()` ile yerini bildirir; içine dokunmak klavyeyi kapatmaz. Kapsanan kutular: Mim yazma alanı, Araştır arama kutusu, ortak arama alanı (Kütüphane, sonuçlar vb.), liste arama kutuları, Kitap düzenle alanları. Yeni yazı kutusu eklenirse `klavyeAlani()` eklenmeli.
+- Kapsam dışı: okuyucu (ayrı ekran, WebView) ve sistem pencereleri (ör. tarih seçici).
+- Denenen: yalnız CI. Telefonda denenmedi.
+
+### 12.12.2026 · Tasarım revizyonu (kullanıcının ekran görüntüleri) — 1.7.0
+- Mim çekmecesi: Geçmiş yanındaki "Örnek" yalnız örnek sohbet görünürken kalır (K42 kuralı; kullanıcıya soruldu), "Sohbet yok." ve "Silmek için uzun bas." kalktı, "Yeni sohbet" yuvarlak çerçeveli düğme, süzgeç "MİM" → "Mim".
+- Mim sol üst ve Kütüphane ⚙ yuvarlak düğmesi 52 → 44dp (dokunma alanı 48dp).
+- Okuyucu (K45): kitapta ara okuyucunun içinde panel (uygulamanın dizininde, yalnız bu kitapta, 30'ar sonuç, Tam ifade · Tüm kelimeler; sonuca dokununca boyalı sayfa, geri listeye). Kapak Kütüphane kapağı tasarımında, bilgiler kapağın içinde; altında düz "Kaldığın yerden devam et" ve "Baştan oku" (kayıt yoksa "Okumaya başla").
+- Denenen: KopruTest (11 test) yerelde geçti; okuyucu masaüstü Chromium'da köprü taklidiyle açıldı (kapak Türkçe/Arapça, gece teması, arama paneli, sonuçtan sayfa, geri ile liste). CI bekleniyor. Telefonda denenmedi.
+- Açık: kullanıcı "Örnek" etiketinin tamamen kalkmasını isterse K42 görünürlük kuralının değişmesi gerekir.
+
+### 12.12.2026 · Görev 6.1 telefonda ölçüm — 1. model: Gemma 4 E4B (Q4_K_M, 5.02 GB)
+- Cihaz Xiaomi (MT6897), uygulama 1.7.0, bağlam 4096, 4 iş parçacığı. Yükleme 12.9 sn; uygulama belleği 6.6 GB (tepe 6.63 GB); pil 32.6 → 38.7 °C, ısı uyarısı yok; 20 soruda pil %39 → %34.
+- Hız (medyan): Türkçe üretim 3.9 belirteç/sn, ilk belirteç 2.4 sn; Arapça 3.7 belirteç/sn, ilk belirteç 2.4 sn. Soru işleme ~20 belirteç/sn. 1 cevap 256 sınırında kesildi.
+- İçerik (yalnız model ölçümü; kaynak değil): dil akıcı, biçim düzgün; ancak fıkhî ayrıntıda belirgin hatalar: Hanefî'de vitri "sünnet" dedi (TR ve AR), abdest farzlarına Hanefî'de farz olmayan niyeti kattı, zekât sınıflarını karıştırdı, Hanefî farz/vâcip farkını yanlış anlattı, "ictihad"ı fıkıh anlamıyla değil sözlük anlamıyla verdi. Bu, MİM'in cevabı kaynak pasajlarına dayandırması (model metni kaynak sayılmaz) ilkesini doğrular.
+- Sıradaki: aynı ayarlarla Qwen3.5 4B ölçümü; ikisi karşılaştırılıp seçim K43'e yazılacak.
+
+### 12.12.2026 · Görev 6.1 telefonda ölçüm — 2. model: Qwen3.5 4B (Q4_K_M, 2.80 GB)
+- Aynı ayarlar (4096 / 4). Yükleme 12.5 sn; uygulama belleği 6.0 GB (tepe 6.07 GB); pil 34.2 → 40.6 °C (sıcak başladı), ısı uyarısı yok; pil %32 → %27.
+- Hız (medyan): Türkçe üretim 5.1 belirteç/sn, ilk belirteç 2.6 sn; Arapça 6.7 belirteç/sn, ilk belirteç 1.7 sn. Gemma'dan Türkçede ~%30, Arapçada ~%80 hızlı. 3 cevap 256 sınırında kesildi.
+- İçerik: Türkçesi bozuk (anlamsız terimler: abdestte "göğüs yıkamak"; sehiv secdesinde uydurma kurallar; tekrar döngüleri: 8. ve 10. soru), Arapçada farz/vâcip tanımını tersine çevirdi, Ebû Hanîfe için "Mâlikiyye" dedi. Gemma'nın dili belirgin şekilde daha düzgün.
+- Öneri: MİM ve Vird'in dil modeli **Gemma 4 E4B**. Sebep: model kaynak değil, görevi bulunan pasajı düzgün Türkçeyle özetlemek; Qwen'in Türkçesi buna yetmiyor. Hız için ayrıca 6 iş parçacığıyla bir Gemma ölçümü önerildi. Onaylanınca K43'e yazılacak.
+
+### 12.12.2026 · Görev 6.1 telefonda ölçüm — Gemma 4 E4B, 6 iş parçacığı · model seçimi
+- Ayarlar 4096 / 6. Yükleme 13.8 sn; uygulama belleği 6.71 GB (tepe 6.75 GB); pil 34.6 → 40.6 °C, ısı uyarısı yok; pil %23 → %17.
+- Hız (medyan): Türkçe 4.9 belirteç/sn (4 iş parçacığında 3.9, ~%25 hızlı), ilk belirteç 1.84 sn (2.4); Arapça 4.3 belirteç/sn (3.7, ~%16 hızlı), ilk belirteç 2.05 sn (2.4). Soru işleme ~27 belirteç/sn (~20). Bellek ve ısı artışı 4 iş parçacığıyla aynı düzeyde. 1 cevap 256 sınırında kesildi.
+- İçerik: dil yine düzgün; fıkhî hatalar sürüyor (vitir "sünnet", zekât sınıfları karışık, "ictihad" sözlük anlamıyla). Kaynağa dayanma ilkesi değişmez.
+- **Karar (kullanıcı onayı 12.12.2026):** dil modeli Gemma 4 E4B (Q4_K_M); varsayılan profil bağlam 4096 + 6 iş parçacığı → K43'e yazıldı.
+- Görev 6.1 kapandı (telefonda ölçüldü, kullanıcı onayladı). Sıradaki: **Görev 6.2 Model Merkezi** (kullanıcı onayıyla başlar).

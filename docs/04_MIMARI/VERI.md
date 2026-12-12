@@ -4,7 +4,7 @@
 | Dosya | İçerik | Şema |
 |---|---|---|
 | `library.db` | Kitaplar, sayfalar, içindekiler, arama dizini, konum, işaretler, ayarlar; v2.0'da anlam dizini ve MİM sohbetleri | `semalar/v1-reader.sql` (v1), `semalar/v2-kitap-bilgisi.sql` (ilim dalı, cilt; Görev 2.3), `semalar/core-draft.sql` (v3.0 hedefi) |
-| `hifz.db` | Kur'an metni, ezber birimleri, tekrar kartları ve kayıtları, plan, oturum, hatırlatma, olaylar, Nida hafızası | `semalar/hifz.sql` |
+| `hifz.db` | Kur'an metni, ezber birimleri, tekrar kartları ve kayıtları, plan, oturum, hatırlatma, olaylar, Vird hafızası | `semalar/hifz.sql` |
 
 İkisi de aynı paketli SQLite ile açılır. Veritabanları arası yabancı anahtar yoktur; bağlar uygulama katmanında doğrulanır. Dini kaynak metni ile kişisel hafıza aynı tabloda tutulmaz.
 
@@ -22,7 +22,7 @@ Kitap uygulamanın özel alanına kopyalanır; dış dosyaya bağlı kalınmaz. 
 ## Kişisel veri ve silme
 - Notlar, vurgular, yer imleri kitap silinse de korunur (yabancı anahtar yok, "kaynak silindi" işareti).
 - Silme sırası: arşiv → çöp → kalıcı silme. Kalıcı silmeden önce etki listesi (bağlı notlar, kaynak bağlantıları) ve ayrı onay.
-- Nida hafızasında silme: kayıt + kanıt bağı + türetilmiş özet/vektör birlikte silinir; aynı olaydan yeniden üretilmesini engelleyen içeriksiz iz (tombstone) kalır.
+- Vird hafızasında silme: kayıt + kanıt bağı + türetilmiş özet/vektör birlikte silinir; aynı olaydan yeniden üretilmesini engelleyen içeriksiz iz (tombstone) kalır.
 - Dış dosyayı silmek ayrı, açık izin ister. Temizlik kişisel veri silmez.
 
 ## Yedek

@@ -11,9 +11,12 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
+        with:
+          # llama.cpp alt modülü (native/llm/llama.cpp), commit sabit
+          submodules: true
 
       - uses: actions/setup-java@v4
         with:
@@ -25,6 +28,26 @@ jobs:
 
       - name: Derle, birim testler, lint
         run: ./gradlew --no-daemon assembleDebug testDebugUnitTest lintDebug
+
+      - name: Yerel kütüphaneler 16 KiB hizalı mı (Görev 6.1)
+        run: |
+          set -euo pipefail
+          APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
+          rm -rf hiza && mkdir hiza && unzip -q "$APK" 'lib/*' -d hiza
+          READELF=$(ls "$ANDROID_HOME"/ndk/*/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf | head -1)
+          hata=0
+          for so in $(find hiza/lib -name '*.so'); do
+            enkucuk=$("$READELF" -lW "$so" | awk '$1=="LOAD"{print $NF}' | while read -r h; do printf '%d\n' "$h"; done | sort -n | head -1)
+            echo "$so $enkucuk"
+            if [ -z "$enkucuk" ] || [ "$enkucuk" -lt 16384 ]; then echo "::error::$so 16 KiB hizalı değil ($enkucuk)"; hata=1; fi
+          done
+          ls hiza/lib/arm64-v8a | tee -a "$GITHUB_STEP_SUMMARY"
+          exit $hata
+
+      - name: Lint hatalarını yaz (başarısızsa)
+        if: failure()
+        run: |
+          for f in $(find . -path '*lint_intermediate_text_report*' -name '*.txt'); do echo "== $f"; grep -A3 ': Error:' "$f" || true; done
 
       - name: INTERNET izni kontrolü
         run: |
@@ -143,5 +166,9 @@ jobs:
             app/build/test-results/
             core/*/build/reports/
             core/*/build/test-results/
+            domain/*/build/reports/
+            domain/*/build/test-results/
+            feature/*/build/reports/
+            feature/*/build/test-results/
           retention-days: 14
           if-no-files-found: ignore

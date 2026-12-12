@@ -97,7 +97,7 @@ fun SistemSayfasi() {
                         GuvenliIslem.VERITABANINI_DENETLE ->
                             OutlinedButton(onClick = { Sistem.denetle(context) }, enabled = islem !is Sistem.Islem.Suruyor) { Text("Yeniden denetle") }
                         GuvenliIslem.TEMIZLIK -> Kucuk("Yer açmak için aşağıdaki Temizlik bölümünü kullan.", Modifier)
-                        GuvenliIslem.YEDEK_AL -> Kucuk("Yedek: Menü › Yönetim › Yedek.", Modifier)
+                        GuvenliIslem.YEDEK_AL -> Kucuk("Yedek: Menü › Yedek ve geri yükleme.", Modifier)
                     }
                 }
             }
@@ -255,7 +255,7 @@ private fun KayitlarKarti(ozet: Sistem.Ozet) {
     }
 }
 
-/** Menü › Yönetim › Depolama (Görev 4.3): veritabanının içindeki gerçek dağılım ve dosya boyutları. */
+/** Kütüphane ⚙ › Depolama (Görev 4.3): veritabanının içindeki gerçek dağılım ve dosya boyutları. */
 @Composable
 fun DepolamaKarti() {
     val context = LocalContext.current

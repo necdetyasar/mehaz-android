@@ -82,7 +82,7 @@ fun KitapDuzenleme(k: KitapKaydi, onBitti: () -> Unit) {
         label = { Text("Eser adı") },
         singleLine = true,
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().klavyeAlani(),
     )
     OutlinedTextField(
         value = muellif,
@@ -90,7 +90,7 @@ fun KitapDuzenleme(k: KitapKaydi, onBitti: () -> Unit) {
         label = { Text("Müellif") },
         singleLine = true,
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().klavyeAlani(),
     )
     OutlinedTextField(
         value = cilt,
@@ -98,7 +98,7 @@ fun KitapDuzenleme(k: KitapKaydi, onBitti: () -> Unit) {
         label = { Text("Cilt") },
         placeholder = { Text("ör. 3. cilt veya 4 cilt (boş bırakılabilir)") },
         singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().klavyeAlani(),
     )
 
     SectionTitle("İlim dalı")

@@ -137,7 +137,7 @@ class GeriYukleme(private val vt: Veritabani) {
 
     private fun birlestir() {
         vt.calistir(
-            """UPDATE main.book SET title=s.title, title_ar=s.title_ar, author=s.author, category=s.category, volume=s.volume
+            """UPDATE main.book SET title=s.title, title_ar=s.title_ar, author=s.author, category=s.category, volume=s.volume, archived_at=s.archived_at
                FROM y.book s WHERE main.book.id=s.id AND ($KITAP_FARK_KOSULU)""",
         )
         vt.calistir(
@@ -198,9 +198,9 @@ class GeriYukleme(private val vt: Veritabani) {
 
     private companion object {
         const val KITAP_FARK_KOSULU =
-            "main.book.title IS NOT s.title OR main.book.title_ar IS NOT s.title_ar OR main.book.author IS NOT s.author OR main.book.category IS NOT s.category OR main.book.volume IS NOT s.volume"
+            "main.book.title IS NOT s.title OR main.book.title_ar IS NOT s.title_ar OR main.book.author IS NOT s.author OR main.book.category IS NOT s.category OR main.book.volume IS NOT s.volume OR main.book.archived_at IS NOT s.archived_at"
         const val KITAP_FARKLI =
-            "SELECT count(*) FROM main.book m JOIN y.book s ON s.id=m.id WHERE m.title IS NOT s.title OR m.title_ar IS NOT s.title_ar OR m.author IS NOT s.author OR m.category IS NOT s.category OR m.volume IS NOT s.volume"
+            "SELECT count(*) FROM main.book m JOIN y.book s ON s.id=m.id WHERE m.title IS NOT s.title OR m.title_ar IS NOT s.title_ar OR m.author IS NOT s.author OR m.category IS NOT s.category OR m.volume IS NOT s.volume OR m.archived_at IS NOT s.archived_at"
         const val KONUM_FARKLI =
             "SELECT count(*) FROM main.position m JOIN y.position s ON s.book_id=m.book_id WHERE m.page_no<>s.page_no"
         const val VURGU_FARKLI =

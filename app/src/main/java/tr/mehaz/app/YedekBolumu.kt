@@ -50,7 +50,7 @@ private fun mb(b: Long): String =
 private const val SONUC_SURESI = 4_000L
 
 /**
- * Menü › Yönetim › Yedek (Görev 4.2; sade düzen Görev 4.2c, K36). Kapsam seçimi, "Yedek al" ve "Geri yükle".
+ * Menü › Yedek ve geri yükleme (Görev 4.2; sade düzen Görev 4.2c, K36). Kapsam seçimi, "Yedek al" ve "Geri yükle".
  * Süren iş düğmenin yerinde ilerlemeyle görünür; başarı birkaç saniye tik ile gösterilip düğmeler geri gelir,
  * hata kırmızı çarpıyla kalır. Geri yüklemenin deneme gösterimi aşağıdan açılan panelde.
  */

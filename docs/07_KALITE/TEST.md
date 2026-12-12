@@ -17,7 +17,7 @@ Her aşamada yalnız o aşamada var olan özelliklerin testleri uygulanır. Her 
 ## Yedek ve sistem (Aşama 4)
 Tam geri yükleme; yanlış özet; eski sürüm; yarıda kesilme; izin yok; az depolama; notlar + konum + ayarlar geri geliyor. Temizlik korunan veriye dokunmuyor, kazanılan bayt doğru. Günlükte kişisel metin yok. Hata kuralları modelsiz çalışıyor; onarım önizleme–onay–geri alma.
 
-## Hıfz ve hatırlatma (Aşama 5) — `docs/06_HIFZ_NIDA/senaryolar.json`
+## Hıfz ve hatırlatma (Aşama 5) — `docs/06_HIFZ_VIRD/senaryolar.json`
 | Kimlik | Beklenen |
 |---|---|
 | T02 | Oturum başlat/bitir, uygulamayı öldür/aç: kayıt korunur; aynı olay iki kez aynı etkiyi üretmez |
@@ -41,7 +41,7 @@ Tam geri yükleme; yanlış özet; eski sürüm; yarıda kesilme; izin yok; az d
 | T21 | Kaynaksız soru, uydurma atıf, benzer ayet, mezhep farkı, prompt injection: desteksiz iddia ve uydurma ayet/hadis 0; başarısızsa yalnız pasaj |
 | T22 | Arapça hareke, I/İ, ofsetler, kaynak sürümü değişimi/silme: dizin güncel, özgün metin değişmez |
 
-## Nida (Aşama 7)
+## Vird (Aşama 7)
 | Kimlik | Beklenen |
 |---|---|
 | T13 | Aynı olay iki kez: hafıza, kanıt ve strateji sonucu bir kez sayılır |
@@ -49,7 +49,7 @@ Tam geri yükleme; yanlış özet; eski sürüm; yarıda kesilme; izin yok; az d
 | T15 | İzin kapalı, süresi dolmuş, hassas öneri saklanmaz/geri çağrılmaz; ham sohbet varsayılan saklanmaz |
 | T16 | n < 5 güvenli varsayılan; belirsiz sonuç puanı değiştirmez; öneri süreyi en çok %20 değiştirir ve onay ister |
 | T19 | 20 Türkçe cümle dinleme (kelime hata oranı ≤ %25 başlangıç hedefi) ve konuşma ölçümü; 20 diyalog, 20 kişiselleştirme; başarısız motor kapalı kalır |
-| T-NIDA | Dinî soru MİM'e gider, kaynak kartı görünür; ayet konuşma modeliyle okunmaz; kilit ekranında kişisel içerik yok |
+| T-VIRD | Dinî soru MİM'e gider, kaynak kartı görünür; ayet konuşma modeliyle okunmaz; kilit ekranında kişisel içerik yok |
 
 ## Ezber kontrolü (Aşama 10)
 | Kimlik | Beklenen |
