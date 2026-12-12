@@ -276,8 +276,15 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
                 if (s.mesajlar.isNotEmpty()) OrnekEtiketi(Modifier.padding(end = MehazTokens.Space.XS.dp))
                 OnizlemeEtiketi(if (nida) Surum.V2_5 else Surum.V2_0)
             }
+            // Boş sohbette kutuya basınca logo, başlık ve yazma kutusu birlikte klavyenin üstünde ortalanır
+            // (kutu aşağıda kalıp sayfa yukarı kaymaz, logo kaybolmaz). Kutu yine tek yerde çağrılır.
+            val ortada = s.mesajlar.isEmpty() && odakli
             if (s.mesajlar.isEmpty()) {
-                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                if (ortada) Spacer(Modifier.weight(1f))
+                Box(
+                    Modifier.then(if (ortada) Modifier else Modifier.weight(1f)).fillMaxWidth().padding(bottom = if (ortada) MehazTokens.Space.XL.dp else 0.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         if (nida) {
                             NidaLogo(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onPrimary, Modifier.size(92.dp))
@@ -341,6 +348,7 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
                     }
                 },
             )
+            if (ortada) Spacer(Modifier.weight(1f))
         }
         if (state.cekmeceAcik) Cekmece(state)
     }
@@ -615,11 +623,10 @@ private fun Cekmece(state: MimState) {
             ) {
                 Text("Mim", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(MehazTokens.Space.XXL.dp))
-                CekmeceSatiri("Mim", { state.git(MimSayfa.MIM_AYAR) }) { CekmeceSimgesi(MehazIcons.mim) }
-                CekmeceSatiri("Nida", { state.git(MimSayfa.NIDA) }) {
-                    NidaLogo(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onPrimary, Modifier.size(24.dp))
-                }
-                CekmeceSatiri("Modeller", { state.git(MimSayfa.MODELLER) }) { CekmeceSimgesi(MehazIcons.sliders) }
+                // Yalnız adlar; simge yok (T.1 rev. 5).
+                CekmeceSatiri("Mim") { state.git(MimSayfa.MIM_AYAR) }
+                CekmeceSatiri("Nida") { state.git(MimSayfa.NIDA) }
+                CekmeceSatiri("Modeller") { state.git(MimSayfa.MODELLER) }
                 Spacer(Modifier.height(MehazTokens.Space.XXL.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Geçmiş", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -664,12 +671,7 @@ private fun Cekmece(state: MimState) {
 }
 
 @Composable
-private fun CekmeceSimgesi(@androidx.annotation.DrawableRes icon: Int) {
-    Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(24.dp))
-}
-
-@Composable
-private fun CekmeceSatiri(ad: String, onClick: () -> Unit, icon: @Composable () -> Unit) {
+private fun CekmeceSatiri(ad: String, onClick: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -677,8 +679,6 @@ private fun CekmeceSatiri(ad: String, onClick: () -> Unit, icon: @Composable () 
             .heightIn(min = 56.dp)
             .clickable(role = Role.Button, onClick = onClick),
     ) {
-        icon()
-        Spacer(Modifier.width(MehazTokens.Space.L.dp))
         Text(ad, style = MaterialTheme.typography.titleLarge)
     }
 }
@@ -714,11 +714,12 @@ private fun ColumnScope.MimAyarSayfasi(state: MimState) {
 @Composable
 private fun ColumnScope.NidaSayfasi(state: MimState) {
     OnizlemeBasligi("Nida", Surum.V2_5, onBack = { state.geri() })
+    NidaKonusKarti {
+        state.sohbet.kip = MimKip.NIDA
+        state.sohbeteDon()
+    }
+    Spacer(Modifier.height(MehazTokens.Space.M.dp))
     CardColumn {
-        OnizlemeSatiri("Nida ile konuş", null, null, onClick = {
-            state.sohbet.kip = MimKip.NIDA
-            state.sohbeteDon()
-        })
         OnizlemeSatiri("Ezber defteri", "Bugünkü işler ve ezberlerin", null, onClick = { state.git(MimSayfa.DEFTER) })
         OnizlemeSatiri("Hatırlatmalar", "Saatler ve kurallar", null, onClick = { state.git(MimSayfa.HATIRLATMA) })
         OnizlemeSatiri("Hafızam", "Nida'nın hatırladıkları", null, onClick = { state.git(MimSayfa.HAFIZA) })
@@ -728,6 +729,27 @@ private fun ColumnScope.NidaSayfasi(state: MimState) {
         AnahtarSatiri("Sesli cevap", "Nida cevaplarını okur", true, Surum.V2_5)
         OnizlemeSatiri("Konuşma hızı", "Normal", Surum.V2_5)
         OnizlemeSatiri("Sohbetleri sakla", "Saklanmaz (varsayılan)", Surum.V2_5)
+    }
+}
+
+/** Nida sayfasının başındaki ayrı kart: temanın hafif rengiyle (seçili zemin); dokununca Nida sohbeti açılır. */
+@Composable
+private fun NidaKonusKarti(onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        shape = RoundedCornerShape(MehazTokens.Radius.CARD.dp),
+        color = colors.primaryContainer,
+        modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.heightIn(min = 72.dp).padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.M.dp),
+        ) {
+            NidaLogo(colors.primary, colors.onPrimary, Modifier.size(40.dp))
+            Spacer(Modifier.width(MehazTokens.Space.L.dp))
+            Text("Nida ile konuş", style = MaterialTheme.typography.titleMedium, color = colors.onPrimaryContainer, modifier = Modifier.weight(1f))
+            Icon(painterResource(MehazIcons.chevronRight), contentDescription = null, tint = colors.onPrimaryContainer)
+        }
     }
 }
 
