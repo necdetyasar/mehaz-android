@@ -114,7 +114,7 @@ fun MehazSearchField(
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(
-        modifier = modifier.fillMaxWidth().height(height),
+        modifier = modifier.fillMaxWidth().height(height).klavyeAlani(),
         shape = RoundedCornerShape(percent = 50),
         color = colors.surface,
         border = BorderStroke(1.dp, LocalMehazColors.current.border),

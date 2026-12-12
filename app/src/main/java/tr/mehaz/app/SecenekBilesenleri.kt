@@ -138,7 +138,7 @@ fun ListeAramaKutusu(metin: String, onChange: (String) -> Unit, ipucu: String) {
             null
         },
         shape = RoundedCornerShape(MehazTokens.Radius.FIELD.dp),
-        modifier = Modifier.fillMaxWidth().padding(vertical = MehazTokens.Space.S.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = MehazTokens.Space.S.dp).klavyeAlani(),
     )
 }
 

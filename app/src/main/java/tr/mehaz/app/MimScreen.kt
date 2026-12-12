@@ -303,13 +303,8 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
     val kaydirma = rememberScrollState()
     LaunchedEffect(s.mesajlar.size, s.mesajlar.lastOrNull()?.asama) { kaydirma.animateScrollTo(kaydirma.maxValue) }
 
-    // Yazma kutusunun dışına dokununca (kaydırma değil) klavye gizlenir.
-    Box(
-        Modifier
-            .fillMaxSize()
-            .onGloballyPositioned { kokKonumu = it.positionInRoot() }
-            .disariDokununcaKlavyeyiKapat(haric = { kutuSiniri }, kapat = klavyeyiKapat),
-    ) {
+    // Kutu dışına dokununca / aşağı kaydırınca klavye gizlenir: MainActivity kökünde (KlavyeDokunma.kt).
+    Box(Modifier.fillMaxSize().onGloballyPositioned { kokKonumu = it.positionInRoot() }) {
         Column(
             Modifier
                 .fillMaxSize()
@@ -373,7 +368,7 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
                     }
                 }
             }
-            Box(Modifier.onGloballyPositioned { kutuSiniri = it.boundsInRoot() }) {
+            Box(Modifier.onGloballyPositioned { kutuSiniri = it.boundsInRoot() }.klavyeAlani()) {
             YazmaAlani(
                 s = s,
                 odakIstegi = odakIstegi,

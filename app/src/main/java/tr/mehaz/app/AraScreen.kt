@@ -120,13 +120,11 @@ fun AraScreen(
             klavye?.show()
         }
     }
-    var alanSiniri by remember { mutableStateOf<Rect?>(null) }
+    // Kutu dışına dokununca / aşağı kaydırınca klavye gizlenir: MainActivity kökünde (KlavyeDokunma.kt).
     val alan = Modifier
         .focusRequester(odakIstegi)
         .onFocusChanged { odakli = it.isFocused }
-        .onGloballyPositioned { alanSiniri = it.boundsInRoot() }
-    // Arama kutusunun dışına dokununca (kaydırma değil) klavye gizlenir.
-    Box(Modifier.fillMaxSize().disariDokununcaKlavyeyiKapat(haric = { alanSiniri }, kapat = { if (odakli) { klavye?.hide(); focus.clearFocus() } })) {
+    Box(Modifier.fillMaxSize()) {
         if (!state.gonderildi) {
             AraBaslangic(padding, state, submit, secenekleriAc, alan)
         } else {
@@ -233,7 +231,7 @@ private fun AramaKutusu(
     val colors = MaterialTheme.colorScheme
     val extra = LocalMehazColors.current
     Surface(
-        modifier = modifier,
+        modifier = modifier.klavyeAlani(),
         shape = RoundedCornerShape(28.dp),
         color = colors.surface,
         border = BorderStroke(1.dp, extra.border),

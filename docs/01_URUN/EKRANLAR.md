@@ -48,3 +48,7 @@ Sırasıyla: **Defterim · Görünüm · Yedek ve geri yükleme · Sistem · Hak
 - **Yedek ve geri yükleme:** kapsam seçimi, "Yedek al", "Geri yükle" (deneme gösterimiyle). Yıkıcı işlemden önce etki özeti ve ayrı onay.
 - **Sistem:** sağlık özeti, gerçek uyarı sayısı; bölümler: Cihaz, Hatalar, İşlem kayıtları, Veritabanı sağlığı, Performans, Temizlik. v1.0 (K37): Sağlık · Cihaz · Veritabanı · Temizlik · Kayıtlar (hata ve işlemler tek listede); Performans sonra. Sorun kartı: sebep, kanıt, önerilen güvenli işlem → önizleme → onay → sonuç. Kayıtlar 14 gün veya 10 MiB ile sınırlı; kişisel metin içermez; gizlilikli dışa aktarma.
 - **Hakkında:** sürüm, lisanslar (tüm bağımlılıklar, yazı tipleri, modeller), gizlilik.
+
+
+## Klavye (her ekranda, 1.6.6)
+- Yazı kutusuna basınca klavye açılır. Kutunun dışına dokununca ya da ekranda parmağı aşağı kaydırınca klavye gizlenir; yukarı veya yana kaydırma gizlemez. Okuyucu ve sistem pencereleri (tarih seçici) bu kuralın dışındadır.

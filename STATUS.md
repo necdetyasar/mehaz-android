@@ -2,7 +2,7 @@
 
 - Tarih: 11 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Vird birleşik plan)
-- Kod: 1.6.5 — Mim ve Araştır'ta kutu dışına dokununca ve aşağı kaydırınca klavye gizlenir. Önceki 1.6.4. Önceki 1.6.3 — Mim menüsü (çekmece) de klavyeyi gizleyip dönüşte açar. Önceki 1.6.2 — ad Vird, yeni V logosu, klavye düzeltmeleri (K44). Önceki: Görev 6.1 — Model denemesi (1.6.0): `:native:llm` (llama.cpp alt modül, commit 8b80239, ince JNI), Mim › Modeller › Model denemesi ekranı (GGUF kopyala, yükle, 10 Türkçe + 10 Arapça soru, hız/ilk belirteç/bellek/ısı ölçümü, rapor). Önceki: T.1 rev. 5 (1.5.5) — çekmecede simgesiz adlar, Vird ile konuş ayrı kart, boş sohbette kutuya basınca logo+kutu ortalanır. Önceki: Görev T.1 (K42) — nihai tasarım (1.5.0–1.5.4).
+- Kod: 1.6.6 — uygulamanın her yerinde yazı kutusu dışına dokununca ve aşağı kaydırınca klavye gizlenir. Önceki 1.6.3 — Mim menüsü (çekmece) de klavyeyi gizleyip dönüşte açar. Önceki 1.6.2 — ad Vird, yeni V logosu, klavye düzeltmeleri (K44). Önceki: Görev 6.1 — Model denemesi (1.6.0): `:native:llm` (llama.cpp alt modül, commit 8b80239, ince JNI), Mim › Modeller › Model denemesi ekranı (GGUF kopyala, yükle, 10 Türkçe + 10 Arapça soru, hız/ilk belirteç/bellek/ısı ölçümü, rapor). Önceki: T.1 rev. 5 (1.5.5) — çekmecede simgesiz adlar, Vird ile konuş ayrı kart, boş sohbette kutuya basınca logo+kutu ortalanır. Önceki: Görev T.1 (K42) — nihai tasarım (1.5.0–1.5.4).
 - Sıradaki (12.12.2026): **Görev 6.1 telefonda ölçüm** (kullanıcı Gemma 4 E4B ve Qwen3.5 4B Q4_K_M dosyalarını telefona indirip Model denemesi'nde çalıştırır, raporları gönderir → seçim K43'e) → 6.2 Model Merkezi → 6.3–6.6 (v2.0) → 7.1–7.8 Vird (v2.5) → 8.1–8.4 TXT/PDF (v3.0) → 9.1–9.3 OCR (v3.5). Kullanıcı 12.12.2026'da T.1 için yeni APK beklemeden Aşama 6'ya geçmeyi istedi.
 - Son onaylanan görev: 4.5 (11.12.2026, telefonda 0.19.0)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
@@ -447,4 +447,10 @@
 ### 12.12.2026 · Aşağı kaydırınca da klavye gizlenir — 1.6.5
 - Kullanıcı: dokunmanın yanında parmakla aşağı kaydırınca da klavye gizlensin, ikisi de olsun.
 - Yapılan: Mim ve Araştır'da ekranda aşağı kaydırma (dikey hareket yataydan büyük, eşiğin iki katı) klavyeyi gizler; yukarı/yana kaydırma gizlemez. Kutu dışına dokunma 1.6.4'teki gibi.
+- Denenen: yalnız CI. Telefonda denenmedi.
+
+### 12.12.2026 · Klavye gizleme her yerde — 1.6.6
+- Kullanıcı: dokunma ve aşağı kaydırma ile gizleme yalnız Mim ve Araştır'da değil, klavye açılan her yerde olsun.
+- Yapılan: kural uygulamanın kökünde (MainActivity) tek yerde. Odaktaki yazı kutusu `klavyeAlani()` ile yerini bildirir; içine dokunmak klavyeyi kapatmaz. Kapsanan kutular: Mim yazma alanı, Araştır arama kutusu, ortak arama alanı (Kütüphane, sonuçlar vb.), liste arama kutuları, Kitap düzenle alanları. Yeni yazı kutusu eklenirse `klavyeAlani()` eklenmeli.
+- Kapsam dışı: okuyucu (ayrı ekran, WebView) ve sistem pencereleri (ör. tarih seçici).
 - Denenen: yalnız CI. Telefonda denenmedi.

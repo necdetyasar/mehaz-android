@@ -7,6 +7,11 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -64,6 +69,18 @@ class MainActivity : ComponentActivity() {
               // Menü › Görünüm › Yazı ölçeği (Görev 4.5): telefonun yazı boyutunun üstüne; okuyucu etkilenmez.
               val d = LocalDensity.current
               CompositionLocalProvider(LocalDensity provides Density(d.density, d.fontScale * ArayuzAyari.olcek / 100f)) {
+                // Her ekranda: yazı kutusunun dışına dokununca ya da aşağı kaydırınca klavye gizlenir (KlavyeDokunma.kt).
+                val odak = LocalFocusManager.current
+                val klavye = LocalSoftwareKeyboardController.current
+                Box(
+                    Modifier.fillMaxSize().disariDokununcaKlavyeyiKapat(
+                        haric = { KlavyeAlani.sinir },
+                        kapat = {
+                            klavye?.hide()
+                            odak.clearFocus()
+                        },
+                    ),
+                ) {
                 MehazApp(
                     theme = theme,
                     onThemeChange = {
@@ -82,6 +99,7 @@ class MainActivity : ComponentActivity() {
                         ilkPrefs.edit().putBoolean("bitti", true).apply()
                     },
                 )
+                }
               }
             }
         }
