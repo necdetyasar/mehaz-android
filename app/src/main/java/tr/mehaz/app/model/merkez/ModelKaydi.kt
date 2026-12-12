@@ -113,6 +113,46 @@ class ModelKaydi(val kok: File) {
         if (yeni != durum) etkinleriYaz(yeni)
     }
 
+    // ───────────── Yükleme sırasında kapanma ─────────────
+    // Model yüklenirken ya da çalışırken Android uygulamayı bellek yüzünden kapatırsa bunu yakalayacak kod çalışmaz.
+    // Bu yüzden yüklemeden önce işaret yazılır, bellekten çıkınca silinir. Uygulama yeniden açıldığında işaret
+    // duruyorsa model o bağlamda kapanmış demektir: bir dahaki planda o bağlam ve üstü denenmez.
+
+    fun yuklemeIsaretiYaz(modelId: String, baglam: Int) {
+        kok.mkdirs()
+        atomikYaz(File(kok, YUKLENIYOR), "$modelId\t$baglam")
+    }
+
+    fun yuklemeIsaretiniSil() {
+        File(kok, YUKLENIYOR).delete()
+    }
+
+    /** Uygulama açılışında bir kez: önceki oturumdan kalan işaret varsa modele "kapandı" kaydı düşer. Kayıt döner. */
+    fun oncekiKapanmayiIsle(): Pair<String, Int>? {
+        val f = File(kok, YUKLENIYOR)
+        if (!f.isFile) return null
+        val parca = runCatching { f.readText().split('\t') }.getOrNull()
+        f.delete()
+        val id = parca?.getOrNull(0)?.takeIf { ModelManifesti.KIMLIK.matches(it) } ?: return null
+        val baglam = parca.getOrNull(1)?.toIntOrNull()?.takeIf { it > 0 } ?: return null
+        val k = File(kok, id)
+        if (!k.isDirectory) return null
+        val eski = kapandiBaglam(id)
+        val yeni = if (eski == null) baglam else minOf(eski, baglam)
+        atomikYaz(File(k, KAPANDI), yeni.toString())
+        return id to yeni
+    }
+
+    /** Bu modelde uygulamanın kapandığı en küçük bağlam; yoksa null. */
+    fun kapandiBaglam(modelId: String): Int? =
+        runCatching { File(File(kok, modelId), KAPANDI).readText().trim().toInt() }.getOrNull()?.takeIf { it > 0 }
+
+    /** Kullanıcı "yeniden dene" derse kapanma kaydı silinir. */
+    fun kapanmaKaydiniSil(modelId: String) {
+        require(ModelManifesti.KIMLIK.matches(modelId)) { "geçersiz kimlik" }
+        File(File(kok, modelId), KAPANDI).delete()
+    }
+
     // ───────────── Rol başına etkin model ─────────────
 
     fun etkinler(): Map<String, RolDurumu> {
@@ -163,6 +203,8 @@ class ModelKaydi(val kok: File) {
         const val MANIFEST = "manifest.json"
         const val ETKIN = "etkin.json"
         const val DENEME = "deneme"
+        const val YUKLENIYOR = ".yukleniyor"
+        const val KAPANDI = "kapandi"
         const val GELEN = ".gelen-"
         const val SILINECEK = ".silinecek-"
         /** Taşıma klasöründeki işaret: içinde dosyanın denemedeki asıl adı yazar. */

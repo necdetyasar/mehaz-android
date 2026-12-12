@@ -70,7 +70,7 @@ class BellekPlanlayiciTest {
         val p = BellekPlanlayici.planla(yapi(agirlik = 5 * GB), cihaz(4 * GB), Profil.OTOMATIK) as Plan.Sigmaz
         assertTrue(p.enAzGereken > p.guvenliBos)
         assertTrue(p.sebep.contains("512"))
-        assertTrue(p.oneri.contains("küçük"))
+        assertTrue(p.oneri.contains("uygulamaları"))
     }
 
     @Test
@@ -125,5 +125,45 @@ class BellekPlanlayiciTest {
         assertEquals(Profil.HAFIF, Profil.adla("HAFIF"))
         assertEquals(Profil.OTOMATIK, Profil.adla(null))
         assertEquals(Profil.OTOMATIK, Profil.adla("bozuk"))
+    }
+
+    /** Telefonda görülen durum (Xiaomi 14, 12.12.2026): 11.05 GB toplam, 5.33 GB boş, Gemma 4 E4B 5.03 GB. */
+    private fun gemmaYapisi() = Yapi((5.03 * GB).toLong(), 42, listOf(2), 8, 2560, 256, 256, null, null, null, 18, 262144, 131072)
+
+    @Test
+    fun agirlikToplamBellekBütcesineSayilir() {
+        val c = Cihaz(bosBellek = (5.33 * GB).toLong(), esik = 500 * MB, dusukBellek = false, cekirdek = 8, isilDurum = 0, toplamBellek = (11.05 * GB).toLong())
+        val p = BellekPlanlayici.planla(gemmaYapisi(), c, Profil.OTOMATIK) as Plan.Sigar
+        assertEquals(4096, p.baglam)
+        assertEquals(6, p.isParcacigi)
+        assertTrue(p.hesap.toplam <= p.butce!!)
+        assertTrue(p.not!!.contains("Android"))
+        // Toplam bellek bilinmezse eski katı kural: sığmaz.
+        assertTrue(BellekPlanlayici.planla(gemmaYapisi(), c.copy(toplamBellek = 0), Profil.OTOMATIK) is Plan.Sigmaz)
+    }
+
+    @Test
+    fun calismaBellegiAnlikBosaSigmazsaYuklemeYok() {
+        val c = Cihaz(bosBellek = GB, esik = 500 * MB, dusukBellek = false, cekirdek = 8, isilDurum = 0, toplamBellek = 12 * GB)
+        val p = BellekPlanlayici.planla(gemmaYapisi(), c, Profil.OTOMATIK) as Plan.Sigmaz
+        assertTrue(p.sebep.contains("Şu an"))
+        assertTrue(p.oneri.contains("uygulamaları"))
+    }
+
+    @Test
+    fun kucukTelefondaBütceAsilir() {
+        val c = Cihaz(bosBellek = 6 * GB, esik = 500 * MB, dusukBellek = false, cekirdek = 8, isilDurum = 0, toplamBellek = 8 * GB)
+        val p = BellekPlanlayici.planla(gemmaYapisi(), c, Profil.OTOMATIK) as Plan.Sigmaz
+        assertTrue(p.sebep.contains("büyük"))
+        assertEquals(8 * GB / 100 * 65, p.guvenliBos)
+    }
+
+    @Test
+    fun kapanmaKaydiBaglamiSinirlar() {
+        val c = Cihaz(bosBellek = 6 * GB, esik = 500 * MB, dusukBellek = false, cekirdek = 8, isilDurum = 0, toplamBellek = 12 * GB)
+        val p = BellekPlanlayici.planla(gemmaYapisi(), c, Profil.OTOMATIK, enCokBaglam = 4096) as Plan.Sigar
+        assertEquals(2048, p.baglam)
+        assertTrue(p.not!!.contains("kapandı"))
+        assertTrue(BellekPlanlayici.planla(gemmaYapisi(), c, Profil.OTOMATIK, enCokBaglam = 512) is Plan.Sigmaz)
     }
 }

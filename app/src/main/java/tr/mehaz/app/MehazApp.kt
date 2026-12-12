@@ -168,7 +168,7 @@ fun MehazApp(
                 ) { target ->
                     stateHolder.SaveableStateProvider(target.route) {
                         when (target) {
-                            MainDestination.MIM -> MimScreen(padding = noDockPadding, state = mim)
+                            MainDestination.MIM -> MimScreen(padding = noDockPadding, state = mim, onCikis = { current = MainDestination.START.route })
                             MainDestination.ARASTIR -> AraScreen(
                                 padding = if (araSonucu) noDockPadding else contentPadding,
                                 state = ara,

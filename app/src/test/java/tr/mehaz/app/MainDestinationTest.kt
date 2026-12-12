@@ -8,7 +8,7 @@ import tr.mehaz.app.core.designsystem.MehazDock
 class MainDestinationTest {
     @Test
     fun dortSekmeSirasiyla() {
-        assertEquals(listOf("Araştır", "MİM", "Kütüphane", "Menü"), MainDestination.visible.map { it.label })
+        assertEquals(listOf("Araştır", "Mim", "Kütüphane", "Menü"), MainDestination.visible.map { it.label })
     }
 
     @Test

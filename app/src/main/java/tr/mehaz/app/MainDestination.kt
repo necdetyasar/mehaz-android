@@ -9,7 +9,7 @@ import tr.mehaz.app.core.designsystem.MehazIcons
  */
 enum class MainDestination(val route: String, val label: String, val icon: Int) {
     ARASTIR("arastir", "Araştır", MehazIcons.search),
-    MIM("mim", "MİM", MehazIcons.mim),
+    MIM("mim", "Mim", MehazIcons.mim),
     KUTUPHANE("kutuphane", "Kütüphane", MehazIcons.library),
     MENU("menu", "Menü", MehazIcons.menu);
 

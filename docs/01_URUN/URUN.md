@@ -5,25 +5,25 @@
 - İnternetsiz, reklamsız, hesapsız. Kitap, not, sohbet, hafıza ve model telefonda kalır.
 - Üç parça, tek uygulama:
   - **Kütüphane ve okuyucu** — kitapları içe aktar, oku, işaretle.
-  - **MİM** (ميم) — kaynaklı ilmî araştırma asistanı.
+  - **Mim** (ميم) — kaynaklı ilmî araştırma asistanı.
   - **Hıfz ve Vird** — hafızlık düzeni ve sesli, hafızalı eşlikçi.
 - Donanım: asgari 12 GB RAM (referans Xiaomi 14). Sabit bellek bütçesi yoktur; daha güçlü cihazda daha büyük model kod değişmeden çalışır.
 
-## MİM ile Vird'in ayrımı
+## Mim ile Vird'in ayrımı
 Aynı altyapıyı (model yükleyici, arama, kanıt kapısı) paylaşırlar; görevleri, ekranları ve kişilikleri ayrıdır.
 
-| | MİM | Vird |
+| | Mim | Vird |
 |---|---|---|
-| Yer | Araştır sekmesi (+ panelinde MİM modu) | Hıfz sekmesi, uygulama kısayolu, bildirim |
+| Yer | Araştır sekmesi (+ panelinde Mim modu) | Hıfz sekmesi, uygulama kısayolu, bildirim |
 | İş | İlmî araştırma, kitapla sohbet | Ezber planı, tekrar, hatırlatma, motivasyon, sohbet |
 | Ton | Ölçülü, kaynak odaklı | Sıcak, kısa, cesaretlendirici, suçlamayan |
 | Kişisel hafıza | Yok (yalnız araştırma geçmişi) | Var (OpenAmika yaklaşımı, kullanıcı denetiminde) |
 | Ses | Yok | Bas-konuş dinleme, sesli cevap |
-| Dinî soru | Kendisi cevaplar (kaynaklı) | Soruyu MİM Tahkik'e gönderir, kaynak kartıyla sesli okur |
+| Dinî soru | Kendisi cevaplar (kaynaklı) | Soruyu Mim Tahkik'e gönderir, kaynak kartıyla sesli okur |
 
 ## Gezinme
-Alt çubuk, sırasıyla: **Araştır · MİM · Kütüphane · Menü** (K42). Ana Sayfa yoktur; uygulama Araştır ile açılır.
-- K42: Araştır yalnız kelime aramasıdır; MİM ayrı sekmedir, Vird onun içindedir. (K27'nin "tek sekme" kısmı geçersiz.)
+Alt çubuk, sırasıyla: **Araştır · Mim · Kütüphane · Menü** (K42). Ana Sayfa yoktur; uygulama Araştır ile açılır.
+- K42: Araştır yalnız kelime aramasıdır; Mim ayrı sekmedir, Vird onun içindedir. (K27'nin "tek sekme" kısmı geçersiz.)
 - v1.0'da Hıfz sekmesi yoktu (üç sekme). K38: Görev 5.1 revizyonunda (0.17.1) açıldı; sekmede yalnız çalışan bölümler görünür.
 - Telefon: yüzen hap biçimli alt çubuk, eşit hücreler, seçili sekmede kayan kapsül, simge + etiket. Tablette yan ray, aynı sıra.
 - Okuyucu tam ekrandır, alt çubuk gizlenir. Her sekmenin geri yığını ayrı korunur.
@@ -41,25 +41,25 @@ Arayüzde bu adlar kullanılır. Kısa, anlaşılır; uygun yerde dinî/ilmî te
 | Arama türü | **Nakil** | Yalnız kanıt kapısından geçmiş özgün pasajlar; yorum yok |
 | Araştır | **Kapsam** | Tek seçim: tüm kütüphane, bir ana dal veya bir alt dal (K32, K39). Arama kutusundaki + ile açılır. Yanında Müellif · Eser · Dil süzgeci (Görev 4.4) |
 | Defterim | **Notlar · Vurgular · Yer İmleri · Pasajlar** | Araştırmalar v2.0'da eklenir |
-| MİM modu | **Tahkik** | Tüm kütüphanede araştırma; kaynak ve sayfasıyla cevap |
-| MİM modu | **Mütalaa** | Tek kitap veya seçili kitaplarla sohbet |
-| MİM modu | **Sohbet** | Model bilgisi; "Kütüphane kaynağı değil" etiketli |
-| MİM (K42) | **Tahkik · Mütalaa · Sohbet · Vird** | MİM sekmesindeki kipler; Vird v2.5 |
+| Mim modu | **Tahkik** | Tüm kütüphanede araştırma; kaynak ve sayfasıyla cevap |
+| Mim modu | **Mütalaa** | Tek kitap veya seçili kitaplarla sohbet |
+| Mim modu | **Sohbet** | Model bilgisi; "Kütüphane kaynağı değil" etiketli |
+| Mim (K42) | **Tahkik · Mütalaa · Sohbet · Vird** | Mim sekmesindeki kipler; Vird v2.5 |
 | Vird (K42) | **Ezber defteri · Hatırlatmalar · Hafızam** | Ezber Mushaf'tan yapılır; defter yalnız takip eder |
 | Tekrar türü | **Yeni Ders · Yakın Tekrar · Eski Tekrar** | Ezber defterinde; Sabak · Sabki · Manzil karşılığı |
 | Kalite etiketi | **OCR – kontrol edilmedi** | Taranmış ve okunup onaylanmamış metin |
 | Kaynak etiketi | **Kütüphane kaynağı değil** | Model bilgisi |
 | Menü | **Defterim · Görünüm · Yedek ve geri yükleme · Sistem · Hakkında** | K42 |
 | Kütüphane ⚙ | **Kitap Ekle · PDF veya TXT ekle · Taranmış PDF (OCR) · İşlem Merkezi · Arşiv · Depolama** | K42 |
-| MİM ⚙ | **Modeller · MİM · Vird** | K42; Model Merkezi'nin yerini alır |
+| Mim ⚙ | **Modeller · Mim · Vird** | K42; Model Merkezi'nin yerini alır |
 
 Araştır ekranında büyük logonun altında yalnız "Me'haz" yazar; slogan veya açıklama yoktur.
 
 ## Görünürlük
 **K42 (geçerli kural):** Bütün ekranlar nihai tasarımıyla görünür. Henüz çalışmayan bölüm **"Önizleme · vX"** etiketi taşır; düğmesine basınca "Bu özellik vX'te gelir" der, hiçbir düğme sessiz kalmaz. Örnek sohbet ve örnek veri **"Örnek"** etiketlidir, kaydedilmez, yedeğe girmez. Sahte istatistik gerçekmiş gibi gösterilmez; uydurma kaynak hiç gösterilmez (yer tutucu). Aşağıdaki sürüm listesi K42'den önceki durumdur, sürüm etiketleri için geçerlidir.
-- **v1.0** — Araştır: Lafız (Tam ifade / Tüm kelimeler), kitap kapsamı, Filtre; + panelinde yalnız Lafız (MİM modları görünmez). Menü: Defterim, Görünüm, Yönetim (Kitap Ekle — yalnız Kütüphane.html, Depolama ve Yedek), Sistem, Hakkında.
+- **v1.0** — Araştır: Lafız (Tam ifade / Tüm kelimeler), kitap kapsamı, Filtre; + panelinde yalnız Lafız (Mim modları görünmez). Menü: Defterim, Görünüm, Yönetim (Kitap Ekle — yalnız Kütüphane.html, Depolama ve Yedek), Sistem, Hakkında.
 - **v1.5** — Hıfz sekmesi (Bugün, Ezber, Gelişim). Hafızam ve Vird görünmez.
-- **v2.0** — + panelinde Hibrit, Nakil ve MİM modları (Tahkik · Mütalaa · Sohbet), Model Merkezi.
+- **v2.0** — + panelinde Hibrit, Nakil ve Mim modları (Tahkik · Mütalaa · Sohbet), Model Merkezi.
 - **v2.5** — Vird, Hafızam, sesli düğmeler.
 - **v3.0** — Kitap Ekle'de TXT/PDF, İşlem Merkezi, Kaynak Kalitesi.
 
@@ -67,9 +67,9 @@ Araştır ekranında büyük logonun altında yalnız "Me'haz" yazar; slogan vey
 - **İlk açılış:** kısa ve atlanabilir: tema seçimi, Kütüphane.html içe aktarma. Hesap yok, izin istenmez (bildirim izni ancak Vird hatırlatması açılırken istenir).
 - **Araştır → kaynak:** sorgu → arama türü → eser başına üç pasaj → pasaja dokun → okuyucu doğru sayfada, eşleşme boyalı → geri dönünce sonuçlar ve kaydırma yerinde.
 - **Kitap ekle → oku:** Kütüphane › ⚙ › Kitap Ekle → dosya → önizleme ve bilgi düzeltme → içe aktarma → rafta kapak → dokun → son konum; kayıtlı konum yoksa kitap kapağı (K28).
-- **MİM:** MİM sekmesi → kip (Tahkik · Mütalaa · Sohbet) → kapsam → soru → gerçek ilerleme, durdurulabilir → kaynak kartlı cevap → sayfaya git veya Defterim'e kaydet. Model yoksa kaynak pasajları ve MİM ⚙ › Modeller kısayolu.
+- **Mim:** Mim sekmesi → kip (Tahkik · Mütalaa · Sohbet) → kapsam → soru → gerçek ilerleme, durdurulabilir → kaynak kartlı cevap → sayfaya git veya Defterim'e kaydet. Model yoksa kaynak pasajları ve Mim ⚙ › Modeller kısayolu.
 - **Ezber günü (v2.5):** Vird hatırlatır → kullanıcı Mushaf'tan çalışır → Ezber defterinde "Yaptım" → Vird kısa bir söz söyler.
-- **Okuma ve Defterim:** metne uzun bas → vurgu, not, kopyala (kaynaklı), MİM'e sor (v2.0) → Defterim'de nota dokun → tam yere dön.
+- **Okuma ve Defterim:** metne uzun bas → vurgu, not, kopyala (kaynaklı), Mim'e sor (v2.0) → Defterim'de nota dokun → tam yere dön.
 - **Silme, yedek, sistem:** her yıkıcı işlemde önce etkisi gösterilir, ayrı onay alınır. Yedekten geri yüklemede önce deneme gösterimi.
 
 ## Kapsam dışı

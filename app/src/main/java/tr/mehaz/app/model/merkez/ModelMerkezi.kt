@@ -82,6 +82,10 @@ object ModelMerkezi {
         private set
     var profil: Profil by mutableStateOf(Profil.OTOMATIK)
         private set
+    /** modelId → uygulamanın kapandığı bağlam (bu ve üstü denenmez). */
+    var kapanmalar: Map<String, Int> by mutableStateOf(emptyMap())
+        private set
+    @Volatile private var kapanmaDenetlendi = false
 
     val mesgul: Boolean get() = calisan != null
 
@@ -121,6 +125,13 @@ object ModelMerkezi {
 
     private fun yenileIcinden(app: Context) {
         val k = kayit(app)
+        if (!kapanmaDenetlendi) {
+            kapanmaDenetlendi = true
+            runCatching { k.oncekiKapanmayiIsle() }.getOrNull()?.let { (id, b) ->
+                val ad = k.bul(id)?.manifest?.name ?: id
+                mesaj = Mesaj("Önceki sefer $ad bağlam $b ile yüklüyken uygulama kapandı (büyük ihtimalle bellek). Bundan sonra daha küçük bağlamla denenir.", true)
+            }
+        }
         if (calisan == null) runCatching { k.artiklariTemizle() }
         val l = k.listele()
         val y = yapilar.filterKeys { id -> l.modeller.any { it.manifest.modelId == id } }.toMutableMap()
@@ -131,6 +142,7 @@ object ModelMerkezi {
                 .onFailure { Log.w(ETIKET, "başlık okunamadı: ${m.manifest.modelId}") }
         }
         yapilar = y
+        kapanmalar = l.modeller.mapNotNull { m -> k.kapandiBaglam(m.manifest.modelId)?.let { m.manifest.modelId to it } }.toMap()
         modeller = l.modeller
         bozuk = l.bozuk
         rol = k.rol(ROL)
@@ -146,9 +158,11 @@ object ModelMerkezi {
         cekirdek = Runtime.getRuntime().availableProcessors(),
         isilDurum = o.isilDurum,
         serbestKalacak = DilModeli.yukluDosya?.length() ?: 0L,
+        toplamBellek = o.toplamBellek,
     )
 
-    fun plan(modelId: String, o: CihazOlcumu): Plan? = yapilar[modelId]?.let { BellekPlanlayici.planla(it, planCihazi(o), profil) }
+    fun plan(modelId: String, o: CihazOlcumu): Plan? =
+        yapilar[modelId]?.let { BellekPlanlayici.planla(it, planCihazi(o), profil, kapanmalar[modelId]) }
 
     private fun basla(is_: Is): Boolean {
         if (calisan != null || ModelDenemesi.mesgul) {
@@ -371,7 +385,7 @@ object ModelMerkezi {
     private class Sigmadi(val plan: Plan.Sigmaz) : Exception()
 
     fun sigmazMetni(p: Plan.Sigmaz): String =
-        "${p.sebep} Gereken ${DenemeRaporu.gb(p.enAzGereken)}, güvenle kullanılabilir boş bellek ${DenemeRaporu.gb(p.guvenliBos.coerceAtLeast(0))}. ${p.oneri}"
+        "${p.sebep} Gereken ${DenemeRaporu.gb(p.enAzGereken)}, kullanılabilir ${DenemeRaporu.gb(p.guvenliBos.coerceAtLeast(0))}. ${p.oneri}"
 
     private fun calistirTest(app: Context, m: ModelKaydi.Kayitli, yapi: BellekPlanlayici.Yapi): TestSonucu {
         val dosya = m.dosya
@@ -382,13 +396,15 @@ object ModelMerkezi {
         // Ağır kaynak tek: önce bellekteki model boşaltılır, sonra boş bellek taze ölçülür (iyimser plan olmasın).
         DilModeli.bosalt()
         ModelDenemesi.disaridanDegisti()
-        val plan = BellekPlanlayici.planla(yapi, planCihazi(CihazOlcumu.olc(app)).copy(serbestKalacak = 0), profil)
+        val plan = BellekPlanlayici.planla(yapi, planCihazi(CihazOlcumu.olc(app)).copy(serbestKalacak = 0), profil, kapanmalar[m.manifest.modelId])
         if (plan is Plan.Sigmaz) throw Sigmadi(plan)
         plan as Plan.Sigar
         var baglam = plan.baglam
         val esb = plan.isParcacigi
         var not = plan.not
+        val k = kayit(app)
         try {
+            k.yuklemeIsaretiYaz(m.manifest.modelId, baglam)
             calisan = Is.Yukleniyor(m.manifest.name, baglam, esb)
             val yuklemeMs = try {
                 DilModeli.yukle(dosya, baglam, esb).second
@@ -399,6 +415,7 @@ object ModelMerkezi {
                 runCatching { DilModeli.bosalt() }
                 baglam = alt
                 not = listOfNotNull(not, "İlk deneme belleğe sığmadı; bağlam $alt ile yüklendi").joinToString(" · ")
+                k.yuklemeIsaretiYaz(m.manifest.modelId, baglam)
                 calisan = Is.Yukleniyor(m.manifest.name, baglam, esb)
                 DilModeli.yukle(dosya, baglam, esb).second
             }
@@ -413,6 +430,17 @@ object ModelMerkezi {
             return TestSonucu(baglam, esb, yuklemeMs, u, sonra.rss, not)
         } finally {
             runCatching { DilModeli.bosalt() }
+            runCatching { k.yuklemeIsaretiniSil() }
+        }
+    }
+
+    /** Kapanma kaydını sil: model yeniden en büyük uygun bağlamla denenir. */
+    fun kapanmayiUnut(context: Context, modelId: String) {
+        val app = context.applicationContext
+        if (!basla(Is.Kaydediliyor(modelId))) return
+        guvenli(app) {
+            runCatching { kayit(app).kapanmaKaydiniSil(modelId) }
+            bitir(app, Mesaj("Kapanma kaydı silindi; model yeniden büyük bağlamla denenecek.", false))
         }
     }
 

@@ -72,10 +72,14 @@ object BellekPlanlayici {
         val serbestKalacak: Long = 0,
         /** Aynı anda çalışan başka ağır işlerin payı (dizinleme, OCR). */
         val rakipIsler: Long = 0,
+        /** Telefonun toplam belleği; 0 = bilinmiyor (o zaman her şey anlık boş belleğe sığmak zorunda). */
+        val toplamBellek: Long = 0,
     )
 
     data class Hesap(val agirlik: Long, val kv: Long, val araBellek: Long, val calisma: Long, val kvKaba: Boolean) {
         val toplam: Long get() = topla(agirlik, kv, araBellek, calisma)
+        /** Diskten geri okunamayan kısım (KV, ara bellek, çalışma payı): anlık boş belleğe sığmak zorunda. */
+        val kalici: Long get() = topla(kv, araBellek, calisma)
     }
 
     sealed interface Plan {
@@ -86,6 +90,8 @@ object BellekPlanlayici {
             val isParcacigi: Int,
             val hesap: Hesap,
             override val guvenliBos: Long,
+            /** Toplam bellekten modele ayrılabilecek en çok bayt; bilinmiyorsa null. */
+            val butce: Long?,
             /** Planı değiştiren durum (ısı, düşük bellek, kapasite); yoksa null. */
             val not: String?,
             /** Bellek hatasında bir kez denenecek daha düşük bağlam; yoksa null. */
@@ -149,35 +155,71 @@ object BellekPlanlayici {
 
     private const val ISIL_ORTA = 2
 
-    fun planla(y: Yapi, c: Cihaz, secilen: Profil): Plan {
+    /** Toplam belleğin modele ayrılabilecek payı (yüzde). Kalanı Android ve diğer uygulamalar içindir. */
+    const val BUTCE_YUZDE = 65
+
+    fun butce(c: Cihaz): Long? = if (c.toplamBellek <= 0) null else try {
+        Math.subtractExact(c.toplamBellek / 100 * BUTCE_YUZDE, c.rakipIsler)
+    } catch (e: ArithmeticException) {
+        Long.MIN_VALUE
+    }
+
+    /**
+     * İki sınır (1.8.1, telefonda ölçümden sonra):
+     * 1) Kalıcı kısım (KV + ara bellek + çalışma payı) anlık güvenli boş belleğe sığar. Bu bellek geri alınamaz.
+     * 2) Ağırlık + kalıcı kısım, toplam belleğin %[BUTCE_YUZDE]'ini geçmez. Ağırlık dosyadan eşlenir (mmap):
+     *    Android gerekince arka plandaki uygulamaları kapatıp ve dosya önbelleğini boşaltıp yer açar; bu yüzden
+     *    "şu an boş" bellekle değil, telefonun toplam belleğiyle sınırlanır. Sıfır RAM sayılmaz: tamamı bütçeye girer.
+     * Toplam bellek bilinmiyorsa eski katı kural: hepsi anlık boş belleğe sığar.
+     * [enCokBaglam]: bu modelde daha önce uygulama kapandıysa o bağlam ve üstü denenmez.
+     */
+    fun planla(y: Yapi, c: Cihaz, secilen: Profil, enCokBaglam: Int? = null): Plan {
         val p = etkinProfil(secilen, c)
         val guvenli = guvenliBos(c)
+        val butce = butce(c)
         val kapasite = y.baglamKapasitesi
-        val adaylar = p.baglamlar.filter { kapasite == null || it <= kapasite }.ifEmpty { listOf(p.baglamlar.last()) }
+        val adaylar = p.baglamlar.filter { (kapasite == null || it <= kapasite) && (enCokBaglam == null || it < enCokBaglam) }
+        if (adaylar.isEmpty()) {
+            return Plan.Sigmaz(
+                sebep = "Bu modelle önceki yüklemede uygulama kapandı ve denenecek daha küçük bağlam kalmadı.",
+                enAzGereken = hesap(y, p.baglamlar.last()).toplam,
+                guvenliBos = guvenli,
+                oneri = "Daha küçük bir model seç ya da modeli silip yeniden ekle.",
+            )
+        }
         val notlar = buildList {
             if (p != secilen) add("Telefon ısındı: ${p.ad} profil")
             if (c.dusukBellek) add("Telefon bellek sıkıntısında")
+            if (enCokBaglam != null) add("Önceki yüklemede uygulama kapandı; bağlam $enCokBaglam'ün altında")
         }
+        fun sigar(h: Hesap): Boolean =
+            if (butce == null) h.toplam <= guvenli else h.kalici <= guvenli && h.toplam <= butce
         // Düşük bellek bildirimi varken en büyük adayla yüklenmez: bir alttan başlanır.
         val ilk = if (c.dusukBellek && adaylar.size > 1) 1 else 0
         for (i in ilk until adaylar.size) {
             val b = adaylar[i]
             val h = hesap(y, b)
-            if (h.toplam <= guvenli) {
+            if (sigar(h)) {
                 val n = notlar.toMutableList()
-                if (i > 0 && b < p.baglamlar.first()) n += "Bellek için bağlam $b"
-                return Plan.Sigar(b, isParcacigi(p, c), h, guvenli, n.joinToString(" · ").ifEmpty { null }, adaylar.getOrNull(i + 1))
+                if (b < p.baglamlar.first() && enCokBaglam == null) n += "Bellek için bağlam $b"
+                if (h.toplam > guvenli) n += "Android gerekirse arka plandaki uygulamaları kapatıp yer açar"
+                return Plan.Sigar(b, isParcacigi(p, c), h, guvenli, butce, n.joinToString(" · ").ifEmpty { null }, adaylar.getOrNull(i + 1))
             }
         }
-        val enAz = hesap(y, adaylar.last()).toplam
+        val h = hesap(y, adaylar.last())
+        val butceAsildi = butce != null && h.toplam > butce
         return Plan.Sigmaz(
-            sebep = "Model en küçük bağlamla (${adaylar.last()} belirteç) bile belleğe sığmıyor.",
-            enAzGereken = enAz,
-            guvenliBos = guvenli,
-            oneri = if (y.agirlikBayti >= guvenli.coerceAtLeast(0)) {
-                "Bu telefon için daha küçük bir model ya da daha düşük niceleme (ör. Q4) seç."
+            sebep = if (butceAsildi) {
+                "Model bu telefonun belleği için büyük: en küçük bağlamla (${adaylar.last()}) bile telefonun modele ayırabileceği belleği aşıyor."
             } else {
-                "Açık uygulamaları kapatıp yeniden dene ya da daha küçük bir model seç."
+                "Şu an boş bellek yetmiyor (en küçük bağlam ${adaylar.last()} belirteç)."
+            },
+            enAzGereken = if (butce == null || butceAsildi) h.toplam else h.kalici,
+            guvenliBos = if (butceAsildi) butce!! else guvenli,
+            oneri = if (butceAsildi) {
+                "Daha küçük bir model ya da daha düşük niceleme seç."
+            } else {
+                "Açık uygulamaları kapatıp yeniden dene."
             },
         )
     }

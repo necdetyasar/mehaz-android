@@ -243,8 +243,10 @@ private fun ModelSatiri(k: ModelKaydi.Kayitli, etkin: Boolean, acik: Boolean, ci
             Text(
                 when (plan) {
                     null -> if (cihaz == null) "Bellek planı: ölçülüyor…" else "Bellek planı: model başlığı okunamadı."
-                    is Plan.Sigar -> "Şu an yüklense: bağlam ${plan.baglam} · ${plan.isParcacigi} iş parçacığı · gereken ~${DenemeRaporu.gb(plan.hesap.toplam)}" +
-                        " / güvenli boş ${DenemeRaporu.gb(plan.guvenliBos)}" + (plan.not?.let { "\n$it" } ?: "") +
+                    is Plan.Sigar -> "Şu an yüklense: bağlam ${plan.baglam} · ${plan.isParcacigi} iş parçacığı\n" +
+                        "Gereken ~${DenemeRaporu.gb(plan.hesap.toplam)} (model ${DenemeRaporu.gb(plan.hesap.agirlik)} + çalışma belleği ${DenemeRaporu.gb(plan.hesap.kalici)})" +
+                        (plan.butce?.let { " · modele ayrılabilir ${DenemeRaporu.gb(it)}" } ?: "") +
+                        " · şu an güvenli boş ${DenemeRaporu.gb(plan.guvenliBos.coerceAtLeast(0))}" + (plan.not?.let { "\n$it" } ?: "") +
                         if (plan.hesap.kvKaba) "\n(Model yapısı eksik; bellek kaba tahminle hesaplandı.)" else ""
                     is Plan.Sigmaz -> "Şu an yüklenemez: " + m.sigmazMetni(plan)
                 },
@@ -252,6 +254,11 @@ private fun ModelSatiri(k: ModelKaydi.Kayitli, etkin: Boolean, acik: Boolean, ci
                 color = if (plan is Plan.Sigmaz) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(top = MehazTokens.Space.XS.dp),
             )
+            m.kapanmalar[mf.modelId]?.let { b ->
+                TextButton(onClick = { m.kapanmayiUnut(context, mf.modelId) }, enabled = !isVar) {
+                    Text("Kapanma kaydını sil (bağlam $b) · yeniden büyük bağlamla dene")
+                }
+            }
             m.testler[mf.modelId]?.let { t ->
                 val u = t.olcum
                 Text(

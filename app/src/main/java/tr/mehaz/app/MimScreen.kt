@@ -182,6 +182,8 @@ class MimState {
     val silinenGecmis = mutableStateListOf<String>()
     /** Çıkış için ilk geri kaydırmanın zamanı (iki kez kaydırınca MİM'den çıkılır). */
     var cikisDenemesi = 0L
+    /** Çekmece başlığındaki ok: Mim'den çıkar (uygulama kabuğu verir). */
+    var cikis: () -> Unit = {}
 
     fun git(s: MimSayfa) {
         cekmeceAcik = false
@@ -216,7 +218,8 @@ class MimState {
 }
 
 @Composable
-fun MimScreen(padding: PaddingValues, state: MimState) {
+fun MimScreen(padding: PaddingValues, state: MimState, onCikis: () -> Unit = {}) {
+    state.cikis = onCikis
     when (state.sayfa) {
         null -> SohbetEkrani(padding, state)
         MimSayfa.MIM_AYAR -> ScreenColumn(padding) { MimAyarSayfasi(state) }
@@ -341,7 +344,7 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
                         } else {
                             Icon(
                                 painterResource(MehazIcons.mimHarf),
-                                contentDescription = "MİM",
+                                contentDescription = "Mim",
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.height(92.dp).width(30.dp),
                             )
@@ -362,7 +365,7 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
                     s.mesajlar.forEach { m -> if (m.ben) BenimMesajim(m) else CevapMesaji(m) }
                     if (s.bekleyen == null) {
                         Text(
-                            "MİM bir yapay zekâdır ve hata yapabilir. Alıntıyı kaynağından doğrula.",
+                            "Mim bir yapay zekâdır ve hata yapabilir. Alıntıyı kaynağından doğrula.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -712,7 +715,20 @@ private fun Cekmece(state: MimState) {
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = MehazTokens.Space.XXL.dp, vertical = MehazTokens.Space.XXL.dp),
             ) {
-                Text("Mim", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.SemiBold)
+                // Başlıktaki ok Mim'den çıkar (iki kez geri kaydırmayla aynı; kullanıcı isteği 1.8.1).
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)
+                        .clickable(role = Role.Button, onClickLabel = "Mim'den çık") {
+                            state.cekmeceAcik = false
+                            state.cikis()
+                        },
+                ) {
+                    Icon(painterResource(MehazIcons.back), contentDescription = null)
+                    Spacer(Modifier.width(MehazTokens.Space.S.dp))
+                    Text("Mim", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.SemiBold)
+                }
                 Spacer(Modifier.height(MehazTokens.Space.XXL.dp))
                 // Yalnız adlar; simge yok (T.1 rev. 5).
                 CekmeceSatiri("Mim") { state.git(MimSayfa.MIM_AYAR) }

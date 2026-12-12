@@ -165,4 +165,25 @@ class ModelKaydiTest {
         kayit.artiklariTemizle()
         assertTrue(k.dosya.isFile)
     }
+
+    @Test
+    fun yuklemeSirasindaKapanmaHatirlanir() {
+        val a = ekle("a").manifest.modelId
+        assertNull(kayit.oncekiKapanmayiIsle())
+        kayit.yuklemeIsaretiYaz(a, 4096)
+        // Uygulama kapandı; yeni açılışta:
+        assertEquals(a to 4096, kayit.oncekiKapanmayiIsle())
+        assertEquals(4096, kayit.kapandiBaglam(a))
+        kayit.yuklemeIsaretiYaz(a, 2048)
+        kayit.oncekiKapanmayiIsle()
+        assertEquals(2048, kayit.kapandiBaglam(a))
+        // Normal bitişte işaret silinir; kayıt değişmez.
+        kayit.yuklemeIsaretiYaz(a, 1024)
+        kayit.yuklemeIsaretiniSil()
+        assertNull(kayit.oncekiKapanmayiIsle())
+        assertEquals(2048, kayit.kapandiBaglam(a))
+        assertEquals(1, kayit.listele().modeller.size)
+        kayit.kapanmaKaydiniSil(a)
+        assertNull(kayit.kapandiBaglam(a))
+    }
 }
