@@ -1,0 +1,126 @@
+package tr.mehaz.app.core.database.arama
+
+import tr.mehaz.app.core.database.Veritabani
+import tr.mehaz.app.core.database.anlam.AnlamDizini
+
+/** Hibrit sonuçta bir sayfanın nasıl bulunduğu (ARAMA.md 7: eşleşme türü görünür). */
+enum class EslesmeTuru(val etiket: String) {
+    LAFIZ("lafız"),
+    ANLAM("anlam"),
+    IKISI("lafız + anlam"),
+}
+
+/**
+ * Hibrit arama (ARAMA.md 7, Görev 6.3c): lafız (FTS5, bm25 sırası) ve anlam (vektör, kosinüs sırası) listeleri
+ * RRF ile birleşir: puan = Σ 1 / (k + sıra). Ham bm25 ve kosinüs puanları toplanmaz. Puan yalnız ilgidir, kaynağın
+ * güvenilirliği değildir. Pasaj metni ve sayfa numarası her zaman veritabanındaki kitap metninden gelir.
+ *
+ * Her iki liste en çok [ADAY] sayfadır; sonuç belleğe sığar (bütün kütüphane taranmaz).
+ */
+class HibritArama(private val vt: Veritabani, private val anlam: AnlamDizini = AnlamDizini(vt)) {
+
+    /**
+     * [kitaplar]: eşleşmesi olan kitaplar, en iyi sonucu en üstte olandan başlayarak; sayı = sonuçtaki sayfa sayısı.
+     * [bulgular]: kitap başına sayfalar, puan sırasıyla. [lafizEksik]: lafız dizini bitmemiş kitaplar.
+     * [anlamDurumu]: anlam dizininin bu modeldeki durumu (null: model yok, yalnız lafız çalıştı).
+     */
+    data class Sonuc(
+        val kitaplar: List<LafizArama.KitapSayisi>,
+        val bulgular: Map<String, List<LafizArama.Bulgu>>,
+        val lafizEksik: List<String>,
+        val anlamDurumu: AnlamDizini.Durum?,
+    )
+
+    private class Aday(val sayfa: Long, val kitap: String) {
+        var lafiz: Int? = null
+        var anlam: Int? = null
+        var anlamBas: Int = 0
+        var puan = 0.0
+    }
+
+    /**
+     * [sorguVektoru] ve [modelOzeti] null ise yalnız lafız listesi kullanılır (model hazır değil). [kitaplar] null:
+     * arşivde olmayan bütün kitaplar.
+     */
+    fun ara(
+        s: LafizSorgusu,
+        sorguVektoru: FloatArray?,
+        modelOzeti: String?,
+        kitaplar: Collection<String>?,
+        aday: Int = ADAY,
+        k: Int = RRF_K,
+    ): Sonuc {
+        require(aday > 0 && k > 0)
+        if (kitaplar != null && kitaplar.isEmpty()) return Sonuc(emptyList(), emptyMap(), emptyList(), null)
+        val adaylar = LinkedHashMap<Long, Aday>()
+        lafizSirasi(s, kitaplar, aday).forEachIndexed { i, (sayfa, kitap) ->
+            adaylar.getOrPut(sayfa) { Aday(sayfa, kitap) }.lafiz = i + 1
+        }
+        var anlamDurumu: AnlamDizini.Durum? = null
+        if (sorguVektoru != null && modelOzeti != null) {
+            anlamDurumu = anlam.durum(modelOzeti, sorguVektoru.size)
+            anlam.ara(sorguVektoru, modelOzeti, kitaplar, aday).forEachIndexed { i, e ->
+                val a = adaylar.getOrPut(e.sayfaId) { Aday(e.sayfaId, e.kitap) }
+                a.anlam = i + 1
+                a.anlamBas = e.bas
+            }
+        }
+        for (a in adaylar.values) {
+            a.puan = (a.lafiz?.let { 1.0 / (k + it) } ?: 0.0) + (a.anlam?.let { 1.0 / (k + it) } ?: 0.0)
+        }
+        val sirali = adaylar.values.sortedWith(compareByDescending<Aday> { it.puan }.thenBy { it.sayfa })
+        val arapca = HashMap<String, Boolean>()
+        val bulgular = LinkedHashMap<String, MutableList<LafizArama.Bulgu>>()
+        val lafiz = LafizArama(vt)
+        for (a in sirali) {
+            val b = bulgu(a, s, lafiz, arapca) ?: continue
+            bulgular.getOrPut(a.kitap) { ArrayList() } += b
+        }
+        val kitapSirasi = bulgular.map { (kitap, l) -> LafizArama.KitapSayisi(kitap, l.size) }
+        return Sonuc(kitapSirasi, bulgular, lafizEksik(kitaplar), anlamDurumu)
+    }
+
+    private fun bulgu(a: Aday, s: LafizSorgusu, lafiz: LafizArama, arapca: HashMap<String, Boolean>): LafizArama.Bulgu? {
+        data class Ham(val sira: Int, val no: Int, val baslik: String?, val bloklar: String)
+        val h = vt.tek("SELECT idx, no, title, blocks FROM page WHERE id=?", a.sayfa) {
+            Ham(it.int(0), it.int(1), it.metin(2), it.metin(3) ?: "[]")
+        } ?: return null
+        val ar = arapca.getOrPut(a.kitap) { vt.tek("SELECT lang FROM book WHERE id=?", a.kitap) { it.metin(0) } == "ar" }
+        val metin = SayfaMetni.cikar(h.bloklar)
+        val tur = when {
+            a.lafiz != null && a.anlam != null -> EslesmeTuru.IKISI
+            a.lafiz != null -> EslesmeTuru.LAFIZ
+            else -> EslesmeTuru.ANLAM
+        }
+        val pasaj = if (a.lafiz != null) Pasaj.olustur(metin, s, ar) else Pasaj.kesit(metin, a.anlamBas, ar)
+        return LafizArama.Bulgu(a.kitap, h.sira, h.no, h.baslik ?: lafiz.bolum(a.kitap, h.no), pasaj, tur)
+    }
+
+    /** Lafız sırası: MATCH varsa bm25 (FTS5 `rank`), yalnız iki harfli terimlerde sayfa sırası. */
+    private fun lafizSirasi(s: LafizSorgusu, kitaplar: Collection<String>?, adet: Int): List<Pair<Long, String>> {
+        val (kosul, degerler) = LafizArama.kosul(s)
+        val (kapsam, kapsamDeger) = LafizArama.kapsam(kitaplar)
+        val sira = if (s.terimler.any { it.length >= 3 }) "f.rank, p.id" else "p.id"
+        return vt.sorgu(
+            "SELECT p.id, p.book_id FROM page_fts f JOIN page p ON p.id=f.rowid WHERE $kosul$kapsam ORDER BY $sira LIMIT ?",
+            *(degerler + kapsamDeger + listOf(adet)).toTypedArray(),
+        ) { it.long(0) to (it.metin(1) ?: "") }
+    }
+
+    private fun lafizEksik(kitaplar: Collection<String>?): List<String> = vt.sorgu(
+        """SELECT b.id FROM book b LEFT JOIN search_index s ON s.book_id=b.id
+           WHERE NOT coalesce(s.done=1 AND s.text_revision=b.text_revision AND s.norm_version=?, 0)
+             AND EXISTS(SELECT 1 FROM page p WHERE p.book_id=b.id AND p.searchable=1)
+             AND b.archived_at IS NULL
+             ${if (kitaplar == null) "" else "AND b.id IN (${kitaplar.joinToString(",") { "?" }})"}
+           ORDER BY b.added_at, b.rowid""",
+        AramaNormu.SURUM, *(kitaplar?.toTypedArray() ?: emptyArray()),
+    ) { it.metin(0) ?: "" }
+
+    companion object {
+        /** Her listeden en çok bu kadar sayfa (ARAMA.md 7: yeniden sıralayıcı ileride ilk 30–100 adayda). */
+        const val ADAY = 100
+        /** RRF başlangıç değeri (ARAMA.md 7). */
+        const val RRF_K = 60
+    }
+}

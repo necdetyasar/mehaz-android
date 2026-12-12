@@ -1,0 +1,69 @@
+package tr.mehaz.app.core.database.anlam
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import tr.mehaz.app.core.database.MiniJson
+import tr.mehaz.app.core.database.arama.SayfaMetni
+
+class ParcalayiciTest {
+    private val say: (String) -> Int = { m -> m.split(' ').count { it.isNotBlank() } }
+    private fun bloklar(vararg b: Pair<String, String>) = MiniJson.yaz(b.map { listOf(it.first, it.second) })
+    private fun kelimeler(n: Int, on: String) = (1..n).joinToString(" ") { "$on$it" }
+
+    @Test fun kisaSayfaTekParca() {
+        val j = bloklar("h2" to "Namaz Bahsi", "p" to "Namaz dinin direğidir.")
+        val p = Parcalayici.parcala(j, say)
+        assertEquals(1, p.size)
+        assertEquals(SayfaMetni.cikar(j), p[0].metin)
+    }
+
+    @Test fun bosVeAranmayanSayfaParcasiz() {
+        assertEquals(0, Parcalayici.parcala(bloklar("M" to "künye", "x" to "gizli"), say).size)
+        assertEquals(0, Parcalayici.parcala("bozuk", say).size)
+    }
+
+    /** Her parça sınırın içinde, sayfa metnindeki yeri kesin, ardışık parçalar örtüşür, hiçbir yer atlanmaz. */
+    @Test fun uzunSayfaOrtusmeliParcalar() {
+        val j = bloklar(*(1..12).map { "p" to kelimeler(90, "k$it.") + "." }.toTypedArray())
+        val metin = SayfaMetni.cikar(j)
+        val p = Parcalayici.parcala(j, say, enCok = 200, ortusme = 20)
+        assertTrue(p.size >= 6)
+        for (x in p) {
+            assertTrue("${say(x.metin)}", say(x.metin) <= 200)
+            assertEquals(metin.substring(x.bas, x.son), x.metin)
+        }
+        for (i in 1 until p.size) {
+            assertTrue("örtüşme yok: $i", p[i].bas < p[i - 1].son)
+            val ortak = say(metin.substring(p[i].bas, p[i - 1].son))
+            assertTrue("örtüşme $ortak", ortak in 1..20)
+        }
+        assertEquals(0, p.first().bas)
+        assertEquals(metin.trimEnd().length, p.last().son)
+    }
+
+    @Test fun uzunParagrafCumleVeKelimedenBolunur() {
+        val cumleli = bloklar("p" to (1..10).joinToString(" ") { kelimeler(50, "c$it.") + "." })
+        assertTrue(Parcalayici.parcala(cumleli, say, enCok = 120, ortusme = 10).all { say(it.metin) <= 120 })
+        val tekCumle = bloklar("p" to kelimeler(1000, "w"))
+        val p = Parcalayici.parcala(tekCumle, say, enCok = 120, ortusme = 10)
+        assertTrue(p.size >= 9)
+        assertTrue(p.all { say(it.metin) <= 120 })
+    }
+
+    @Test fun baslikSonrakiBloklaKalir() {
+        val j = bloklar("p" to kelimeler(150, "a"), "h2" to "Oruç Bahsi", "p" to kelimeler(60, "b"))
+        val p = Parcalayici.parcala(j, say, enCok = 200, ortusme = 20)
+        assertEquals(2, p.size)
+        assertTrue(p[1].metin.startsWith("Oruç Bahsi b1"))
+        // Başlıkla başlayan parça örtüşme taşımaz.
+        assertTrue(p[1].bas >= p[0].son)
+    }
+
+    @Test fun cokKisaSonParcaOncekineKatilir() {
+        val j = bloklar("p" to kelimeler(195, "a"), "p" to "son kısa")
+        val p = Parcalayici.parcala(j, say, enCok = 200, ortusme = 20)
+        assertEquals(1, p.size)
+        assertTrue(p[0].metin.endsWith("son kısa"))
+    }
+}

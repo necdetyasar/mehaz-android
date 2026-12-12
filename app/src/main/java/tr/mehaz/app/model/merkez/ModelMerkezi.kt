@@ -8,6 +8,13 @@ import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import tr.mehaz.app.anlam.AnlamDizinleyici
+import tr.mehaz.app.anlam.AnlamModeliHatasi
+import tr.mehaz.app.anlam.AnlamMotoru
+import tr.mehaz.app.anlam.OnnxGomucu
+import tr.mehaz.app.core.database.anlam.AnlamDizini
+import tr.mehaz.app.core.database.anlam.BelirtecleyiciHatasi
+import tr.mehaz.app.kutuphane.KutuphaneDeposu
 import tr.mehaz.app.llm.DilModeli
 import tr.mehaz.app.llm.ModelHatasi
 import tr.mehaz.app.llm.UretimOlcumu
@@ -63,6 +70,9 @@ object ModelMerkezi {
 
     var calisan: Is? by mutableStateOf(null)
         private set
+    /** Süren iş anlam modeline mi ait (ilerleme o bölümde gösterilir). */
+    var anlamIsi: Boolean by mutableStateOf(false)
+        private set
     var mesaj: Mesaj? by mutableStateOf(null)
         private set
     var modeller: List<ModelKaydi.Kayitli> by mutableStateOf(emptyList())
@@ -70,6 +80,14 @@ object ModelMerkezi {
     var bozuk: List<File> by mutableStateOf(emptyList())
         private set
     var rol: ModelKaydi.RolDurumu by mutableStateOf(ModelKaydi.RolDurumu(null, null))
+        private set
+    /** Anlam modelleri (rol "embedding", Görev 6.3) ve etkin olanı. */
+    var anlamModelleri: List<ModelKaydi.Kayitli> by mutableStateOf(emptyList())
+        private set
+    var anlamRol: ModelKaydi.RolDurumu by mutableStateOf(ModelKaydi.RolDurumu(null, null))
+        private set
+    /** modelId → son anlam testi (yalnız bu oturumda). */
+    var anlamTestleri: Map<String, AnlamTesti> by mutableStateOf(emptyMap())
         private set
     /** Model denemesinin (6.1) klasöründeki dosyalar: Merkez'e taşınabilir. */
     var denemeDosyalari: List<File> by mutableStateOf(emptyList())
@@ -133,7 +151,10 @@ object ModelMerkezi {
             }
         }
         if (calisan == null) runCatching { k.artiklariTemizle() }
-        val l = k.listele()
+        val hepsi = k.listele()
+        val l = hepsi.copy(modeller = hepsi.modeller.filter { it.manifest.role == ROL })
+        anlamModelleri = hepsi.modeller.filter { it.manifest.role == AnlamDosyalari.ROL }
+        anlamRol = k.rol(AnlamDosyalari.ROL)
         val y = yapilar.filterKeys { id -> l.modeller.any { it.manifest.modelId == id } }.toMutableMap()
         for (m in l.modeller) {
             if (m.manifest.modelId in y) continue
@@ -164,7 +185,7 @@ object ModelMerkezi {
     fun plan(modelId: String, o: CihazOlcumu): Plan? =
         yapilar[modelId]?.let { BellekPlanlayici.planla(it, planCihazi(o), profil, kapanmalar[modelId]) }
 
-    private fun basla(is_: Is): Boolean {
+    private fun basla(is_: Is, anlam: Boolean = false): Boolean {
         if (calisan != null || ModelDenemesi.mesgul) {
             mesaj = Mesaj(if (ModelDenemesi.mesgul) "Model denemesi sürüyor; bitince yeniden dene." else "Başka bir model işi sürüyor.", true)
             return false
@@ -172,6 +193,7 @@ object ModelMerkezi {
         iptalIstendi = false
         mesaj = null
         calisan = is_
+        anlamIsi = anlam
         return true
     }
 
@@ -313,19 +335,20 @@ object ModelMerkezi {
     /** Kayıtlı dosyanın özetini yeniden hesaplar ve manifestle karşılaştırır (bozulma denetimi). */
     fun dogrula(context: Context, modelId: String) {
         val app = context.applicationContext
-        val m = modeller.firstOrNull { it.manifest.modelId == modelId } ?: return
-        if (!basla(Is.Dogrulaniyor(m.manifest.name, 0, m.manifest.anaDosya.bytes))) return
+        val m = (modeller + anlamModelleri).firstOrNull { it.manifest.modelId == modelId } ?: return
+        if (!basla(Is.Dogrulaniyor(m.manifest.name, 0, m.manifest.anaDosya.bytes), anlam = m.manifest.role == AnlamDosyalari.ROL)) return
         guvenli(app) {
             val sonuc = try {
-                val f = m.dosya
-                val beklenen = m.manifest.anaDosya
-                if (f.length() != beklenen.bytes) {
-                    Mesaj("Dosya bozulmuş: boyutu manifestle aynı değil. Modeli silip yeniden ekle.", true)
-                } else {
-                    val sha = ModelKaydi.ozet(f, { calisan = Is.Dogrulaniyor(m.manifest.name, it, beklenen.bytes) }, { !iptalIstendi })
-                    if (sha == beklenen.sha256) Mesaj("Özet doğru: dosya eklendiği gibi.", false)
-                    else Mesaj("Dosya bozulmuş: özet manifestle aynı değil. Modeli silip yeniden ekle.", true)
+                // Bütün dosyalar (anlam modelinde model + belirteçleyici + varsa veri) denetlenir.
+                var bozuk: String? = null
+                for (beklenen in m.manifest.files) {
+                    val f = File(m.klasor, beklenen.path)
+                    if (f.length() != beklenen.bytes) { bozuk = "boyutu"; break }
+                    val sha = ModelKaydi.ozet(f, { calisan = Is.Dogrulaniyor(beklenen.path, it, beklenen.bytes) }, { !iptalIstendi })
+                    if (sha != beklenen.sha256) { bozuk = "özeti"; break }
                 }
+                if (bozuk == null) Mesaj("Özet doğru: dosya eklendiği gibi.", false)
+                else Mesaj("Dosya bozulmuş: $bozuk manifestle aynı değil. Modeli silip yeniden ekle.", true)
             } catch (e: IptalHatasi) {
                 Mesaj("Doğrulama durduruldu.", false)
             } catch (e: Exception) {
@@ -393,6 +416,8 @@ object ModelMerkezi {
             throw ModelHatasi("Model dosyası değişmiş ya da eksik. Özeti doğrula ya da modeli yeniden ekle.")
         }
         DilModeli.baslat(app)
+        // Anlam modeli de bellekten çıkar; dizinleme dil modeli yüklüyken bekler (aynı anda tek ağır iş).
+        AnlamMotoru.bosalt()
         // Ağır kaynak tek: önce bellekteki model boşaltılır, sonra boş bellek taze ölçülür (iyimser plan olmasın).
         DilModeli.bosalt()
         ModelDenemesi.disaridanDegisti()
@@ -465,16 +490,25 @@ object ModelMerkezi {
      */
     fun sil(context: Context, modelId: String) {
         val app = context.applicationContext
-        val m = modeller.firstOrNull { it.manifest.modelId == modelId }
-        if (!basla(Is.Siliniyor(m?.manifest?.name ?: modelId))) return
+        val m = (modeller + anlamModelleri).firstOrNull { it.manifest.modelId == modelId }
+        if (!basla(Is.Siliniyor(m?.manifest?.name ?: modelId), anlam = m?.manifest?.role == AnlamDosyalari.ROL)) return
         guvenli(app) {
             val sonuc = try {
                 val k = kayit(app)
                 val klasor = File(k.kok, modelId)
                 if (DilModeli.yukluDosya?.parentFile == klasor) DilModeli.bosalt()
+                val anlam = k.bul(modelId)?.manifest?.takeIf { it.role == AnlamDosyalari.ROL }
+                if (anlam != null) {
+                    // Önce kullanım durur, sonra bu modelden türetilen anlam dizini silinir (kitaplara dokunulmaz).
+                    AnlamDizinleyici.durdur()
+                    AnlamMotoru.bosaltEger(klasor)
+                    AnlamDizini(KutuphaneDeposu.vt(app)).modelinKusaklariniSil(anlam.anaDosya.sha256)
+                }
                 k.sil(modelId)
                 testler = testler - modelId
-                Mesaj("Silindi: ${m?.manifest?.name ?: modelId}", false)
+                anlamTestleri = anlamTestleri - modelId
+                if (anlam != null) AnlamDizinleyici.baslat(app)
+                Mesaj("Silindi: ${m?.manifest?.name ?: modelId}" + if (anlam != null) " · anlam dizini de silindi" else "", false)
             } catch (e: Exception) {
                 Log.e(ETIKET, "silme", e)
                 Mesaj("Silinemedi: ${e.javaClass.simpleName}", true)
@@ -491,10 +525,160 @@ object ModelMerkezi {
             val sonuc = runCatching {
                 val k = kayit(app)
                 if (DilModeli.yukluDosya?.parentFile == File(k.kok, klasor.name)) DilModeli.bosalt()
+                AnlamMotoru.bosaltEger(File(k.kok, klasor.name))
                 k.sil(klasor.name)
                 Mesaj("Okunamayan kayıt silindi.", false)
             }.getOrElse { Mesaj("Silinemedi: ${it.javaClass.simpleName}", true) }
             bitir(app, sonuc)
+        }
+    }
+
+    // ───────────── Anlam modeli (rol "embedding", Görev 6.3a) ─────────────
+
+    /**
+     * Anlam testi: model açılır, iki yakın ve bir uzak cümle vektöre çevrilir. [yakin] > [uzak] olmalı (anlam modeli
+     * çalışıyor demektir); sonuç kaynak değildir, yalnız modelin doğru dosyalarla çalıştığını gösterir.
+     */
+    data class AnlamTesti(val boyut: Int, val yuklemeMs: Long, val gommeMs: Long, val yakin: Double, val uzak: Double) {
+        val gecti: Boolean get() = yakin > uzak
+    }
+
+    const val ANLAM_SORU = "Namaz nasıl kılınır?"
+    const val ANLAM_YAKIN = "Namazın kılınışı: tekbir, kıyam, kıraat, rükû ve secde."
+    const val ANLAM_UZAK = "Alışverişte satıcı ile alıcının karşılıklı rızası şarttır."
+
+    private fun anlamTestiYap(m: ModelKaydi.Kayitli): AnlamTesti {
+        val tok = m.manifest.files.firstOrNull { it.purpose == AnlamDosyalari.AMAC_BELIRTECLEYICI }
+            ?: throw AnlamModeliHatasi("Belirteçleyici kayıtta yok.")
+        return anlamTestiYap(m.dosya, File(m.klasor, tok.path), m.manifest.anaDosya.sha256)
+    }
+
+    private fun anlamTestiYap(model: File, tok: File, ozet: String): AnlamTesti {
+        AnlamMotoru.bosalt()
+        val t0 = System.nanoTime()
+        OnnxGomucu.ac(model, tok, ozet, Runtime.getRuntime().availableProcessors().coerceIn(1, 4)).use { g ->
+            val t1 = System.nanoTime()
+            val q = g.sorgu(ANLAM_SORU)
+            val v = g.belgeler(listOf(null to ANLAM_YAKIN, null to ANLAM_UZAK))
+            val t2 = System.nanoTime()
+            fun kos(a: FloatArray, b: FloatArray) = a.indices.sumOf { a[it].toDouble() * b[it] }
+            return AnlamTesti(g.boyut, (t1 - t0) / 1_000_000, (t2 - t1) / 1_000_000, kos(q, v[0]), kos(q, v[1]))
+        }
+    }
+
+    /** Anlam modeli ekle: .onnx (+ varsa .onnx_data) ve tokenizer.model birlikte seçilir; hepsi kopyalanıp doğrulanır. */
+    fun anlamIceAktar(context: Context, uriler: List<Uri>) {
+        val app = context.applicationContext
+        val secilen = uriler.map { u -> adVeBoyut(app, u).let { (ad, b) -> AnlamDosyalari.Secilen(ad, b) } to u }
+        val plan = AnlamDosyalari.planla(secilen.map { it.first }).getOrElse {
+            mesaj = Mesaj(it.message ?: "Dosyalar uygun değil.", true)
+            return
+        }
+        val uri = secilen.associate { it.first to it.second }
+        val modelAdi = plan.model.second
+        if (!basla(Is.Kopyalaniyor(modelAdi, 0, plan.toplam), anlam = true)) return
+        guvenli(app) {
+            val k = kayit(app)
+            var gecici: File? = null
+            val sonuc = try {
+                k.kok.mkdirs()
+                val bos = StatFs(k.kok.path).availableBytes
+                plan.toplam?.let { t -> if (t + YER_PAYI > bos) throw ModelHatasi("Yer yetmiyor: ${DenemeRaporu.gb(t)} gerekli, ${DenemeRaporu.gb(bos)} boş.") }
+                val g = k.geciciKlasor().also { gecici = it }
+                val kopyalar = ArrayList<ModelManifesti.Dosya>()
+                var toplamOkunan = 0L
+                for ((s, ad) in plan.hepsi) {
+                    val hedef = File(g, ad)
+                    val (n, sha) = (app.contentResolver.openInputStream(uri.getValue(s)) ?: throw IOException("açılamadı")).use { girdi ->
+                        ModelKaydi.kopyala(girdi, hedef, { okunan ->
+                            calisan = Is.Kopyalaniyor(ad, toplamOkunan + okunan, plan.toplam)
+                            if (StatFs(k.kok.path).availableBytes < YER_PAYI) throw ModelHatasi("Telefonda yer kalmadı; kopya durduruldu.")
+                        }, { !iptalIstendi })
+                    }
+                    if (s.boyut != null && n != s.boyut) throw ModelHatasi("Dosya eksik kopyalandı: $ad")
+                    toplamOkunan += n
+                    calisan = Is.Dogrulaniyor(ad, 0, n)
+                    val yeniden = ModelKaydi.ozet(hedef, { calisan = Is.Dogrulaniyor(ad, it, n) }, { !iptalIstendi })
+                    if (yeniden != sha) throw ModelHatasi("Kopya doğrulanamadı ($ad). Kayıt yapılmadı; yeniden dene.")
+                    val amac = when {
+                        s == plan.model.first -> AnlamDosyalari.AMAC_MODEL
+                        s == plan.belirtecleyici.first -> AnlamDosyalari.AMAC_BELIRTECLEYICI
+                        else -> AnlamDosyalari.AMAC_VERI
+                    }
+                    kopyalar += ModelManifesti.Dosya(ad, sha, n, amac)
+                }
+                val modelDosyasi = kopyalar.first()
+                k.ayniOzet(modelDosyasi.sha256)?.let { throw ModelHatasi("Bu model zaten ekli: ${it.manifest.name}") }
+                calisan = Is.Yukleniyor(modelAdi, 0, 0)
+                val t = anlamTestiYap(File(g, modelDosyasi.path), File(g, plan.belirtecleyici.second), modelDosyasi.sha256)
+                val man = AnlamDosyalari.manifest(kopyalar, t.boyut)
+                k.kaydet(g, man)
+                anlamTestleri = anlamTestleri + (man.modelId to t)
+                Mesaj("Eklendi: ${man.name} · özet doğrulandı · ${t.boyut} boyut. Kullanmak için Etkinleştir'e bas.", false)
+            } catch (e: IptalHatasi) {
+                Mesaj("İçe aktarma durduruldu.", false)
+            } catch (e: ModelHatasi) {
+                Mesaj(e.message ?: "Eklenemedi.", true)
+            } catch (e: AnlamModeliHatasi) {
+                Mesaj(e.message ?: "Anlam modeli çalışmadı.", true)
+            } catch (e: BelirtecleyiciHatasi) {
+                Mesaj(e.message ?: "Belirteçleyici okunamadı.", true)
+            } catch (e: OutOfMemoryError) {
+                Mesaj("Bellek yetmedi; diğer uygulamaları kapatıp yeniden dene.", true)
+            } catch (e: Exception) {
+                Log.e(ETIKET, "anlam içe aktarma", e)
+                Mesaj("Eklenemedi: ${e.javaClass.simpleName}", true)
+            } finally {
+                gecici?.takeIf { it.exists() }?.deleteRecursively()
+            }
+            bitir(app, sonuc)
+        }
+    }
+
+    /** Anlam modelini test et ya da (test geçerse) etkinleştir. Etkinleşince anlam dizini arka planda kurulur. */
+    fun anlamTest(context: Context, modelId: String, etkinlestir: Boolean) {
+        val app = context.applicationContext
+        val m = anlamModelleri.firstOrNull { it.manifest.modelId == modelId } ?: return
+        if (!basla(Is.Yukleniyor(m.manifest.name, 0, 0), anlam = true)) return
+        guvenli(app) {
+            val sonuc = try {
+                AnlamDizinleyici.durdur()
+                val t = anlamTestiYap(m)
+                anlamTestleri = anlamTestleri + (modelId to t)
+                if (!t.gecti) {
+                    Mesaj("Anlam testi geçmedi: yakın cümle uzak cümleden daha benzer çıkmadı. Doğru tokenizer.model seçildi mi?" + if (etkinlestir) " Etkin model değişmedi." else "", true)
+                } else if (etkinlestir) {
+                    kayit(app).etkinlestir(AnlamDosyalari.ROL, modelId)
+                    Mesaj("${m.manifest.name} artık anlam modeli. Anlam dizini arka planda kurulur; Araştır › + › Arama türü › Hibrit.", false)
+                } else {
+                    Mesaj("Anlam testi geçti.", false)
+                }
+            } catch (e: AnlamModeliHatasi) {
+                Mesaj((e.message ?: "Anlam modeli çalışmadı.") + if (etkinlestir) " Etkin model değişmedi." else "", true)
+            } catch (e: BelirtecleyiciHatasi) {
+                Mesaj(e.message ?: "Belirteçleyici okunamadı.", true)
+            } catch (e: OutOfMemoryError) {
+                Mesaj("Bellek yetmedi.", true)
+            } catch (e: Exception) {
+                Log.e(ETIKET, "anlam testi", e)
+                Mesaj("Test yapılamadı: ${e.javaClass.simpleName}", true)
+            }
+            bitir(app, sonuc)
+            AnlamDizinleyici.baslat(app)
+        }
+    }
+
+    /** Önceki anlam modeline dön; dizin o modelin kuşağıyla yeniden kurulur. */
+    fun anlamGeriDon(context: Context) {
+        val app = context.applicationContext
+        if (!basla(Is.Kaydediliyor("Önceki anlam modeli"), anlam = true)) return
+        guvenli(app) {
+            val k = kayit(app)
+            val sonuc = if (k.geriDon(AnlamDosyalari.ROL)) Mesaj("Önceki anlam modeline dönüldü; anlam dizini onunla kurulur.", false)
+            else Mesaj("Dönülecek önceki anlam modeli yok.", true)
+            AnlamMotoru.bosalt()
+            bitir(app, sonuc)
+            AnlamDizinleyici.baslat(app)
         }
     }
 

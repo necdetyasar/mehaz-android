@@ -448,8 +448,23 @@ private fun SonucDurumu(sonuc: AramaSonucu, onYenidenAra: () -> Unit, onSuzgeciK
             val q = "“${sonuc.sorgu.ham.trim()}”"
             if (o.toplamSayfa > 0) {
                 Text(
-                    "$q için ${o.kitaplar.size} eserde ${sayi(o.toplamSayfa)} sayfa" + if (o.kismi) " (kısmî)" else "",
+                    "$q için ${o.kitaplar.size} eserde ${sayi(o.toplamSayfa)} sayfa" +
+                        (if (sonuc.tur == AramaTuru.HIBRIT) " · en ilgili sonuçlar" else "") +
+                        if (o.kismi) " (kısmî)" else "",
                     style = MaterialTheme.typography.bodyMedium,
+                    color = colors.onSurfaceVariant,
+                )
+            }
+            if (sonuc.tur == AramaTuru.HIBRIT) {
+                // ARAMA.md 7: anlam araması bütün eşleşmeleri bulmayı garanti etmez; ekranda belirtilir.
+                Text(
+                    buildString {
+                        append("Hibrit: kelime ve anlam eşleşmeleri birlikte sıralandı. Anlam araması bütün eşleşmeleri bulmayı garanti etmez; tamamı için Lafız.")
+                        sonuc.anlamDurumu?.takeIf { !it.hazir }?.let {
+                            append(" Anlam dizini kısmî: ${sayi(it.hazirSayfa)} / ${sayi(it.toplamSayfa)} sayfa.")
+                        }
+                    },
+                    style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant,
                 )
             }
@@ -604,6 +619,8 @@ private fun SonucSatiri(
                         "${k.birim ?: "s."} ${b.sayfaNo}",
                         b.bolum?.let { if (it.length > 40) it.take(39) + "…" else it },
                         if (kip == AramaNormu.Kip.TAM_IFADE && p.gecis > 1) "${p.gecis}${if (p.gecis >= tr.mehaz.app.core.database.arama.Pasaj.EN_COK_GECIS) "+" else ""} geçiş" else null,
+                        // Hibrit: eşleşme türü görünür (ARAMA.md 7).
+                        b.eslesme?.etiket,
                     ).joinToString(" · "),
                     color = colors.onSurfaceVariant,
                     maxLines = 1,

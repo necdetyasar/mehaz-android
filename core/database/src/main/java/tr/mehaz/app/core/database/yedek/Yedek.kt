@@ -119,17 +119,22 @@ object Yedek {
             if (iptal()) throw IptalEdildi()
             val sema: Int
             val sayilar: YedekSayilari
+            var anlamSilindi = false
             val vt: File
             Veritabani.ac(anlik).use { s ->
                 sema = s.semaSurumu
                 if (sema < 1 || sema > KutuphaneSemasi.GECISLER.size) throw YedekHatasi("Veritabanı sürümü tanınmadı ($sema).")
                 sayilar = say(s)
+                // Anlam dizini (Görev 6.3) hiçbir yedeğe girmez: modele bağlı türetilmiş veridir, yer kaplar, yeniden kurulur.
+                anlamSilindi = s.tek("SELECT 1 FROM sqlite_master WHERE name='sem_gen'") { 1 } != null &&
+                    (s.tek("SELECT count(*) FROM sem_gen") { it.int(0) } ?: 0) > 0
+                if (anlamSilindi) s.calistir("DELETE FROM sem_gen")
                 if (kapsam == YedekKapsami.KISISEL) s.islem { KITAP_ICERIGI.forEach { t -> s.calistir("DELETE FROM $t") } }
                 butunluk(s)
             }
-            if (kapsam == YedekKapsami.KISISEL) {
+            if (kapsam == YedekKapsami.KISISEL || anlamSilindi) {
                 // Silinen sayfaların yerini geri vermek için sıkıştırılmış ikinci kopya.
-                vt = File(calisma, "kisisel.db")
+                vt = File(calisma, "sikisik.db")
                 Veritabani.ac(anlik).use { it.yedekle(vt) }
                 anlik.delete()
             } else {

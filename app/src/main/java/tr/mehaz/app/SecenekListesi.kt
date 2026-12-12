@@ -75,7 +75,6 @@ object GelecekSecenekler {
     data class Oge(val ad: String, val aciklama: String, val etiket: String)
 
     val aramaTurleri = listOf(
-        Oge("Hibrit", "Lafız + anlam araması", V2),
         Oge("Nakil", "Yalnız doğrulanmış özgün pasajlar; yorum yok", V2),
     )
 

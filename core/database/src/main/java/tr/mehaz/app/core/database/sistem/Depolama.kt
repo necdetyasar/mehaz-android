@@ -27,7 +27,7 @@ object Depolama {
             when {
                 ad == null -> diger += boyut
                 ad in KITAP -> kitap += boyut
-                ad.startsWith("page_fts") || ad == "search_index" -> dizin += boyut
+                ad.startsWith("page_fts") || ad == "search_index" || ad.startsWith("sem_") -> dizin += boyut
                 ad in KISISEL -> kisisel += boyut
                 else -> diger += boyut
             }

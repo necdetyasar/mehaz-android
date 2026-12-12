@@ -52,8 +52,11 @@ class LafizArama(private val vt: Veritabani) {
         val kismi: Boolean get() = eksikKitaplar.isNotEmpty()
     }
 
-    /** Bir sonuç: kitabın [sira]. sayfası (0'dan), gerçek sayfa numarası [sayfaNo], bölüm başlığı ve pasaj. */
-    data class Bulgu(val kitap: String, val sira: Int, val sayfaNo: Int, val bolum: String?, val pasaj: Pasaj)
+    /**
+     * Bir sonuç: kitabın [sira]. sayfası (0'dan), gerçek sayfa numarası [sayfaNo], bölüm başlığı ve pasaj.
+     * [eslesme]: Hibrit aramada eşleşme türü (lafız / anlam / ikisi); Lafız aramasında null.
+     */
+    data class Bulgu(val kitap: String, val sira: Int, val sayfaNo: Int, val bolum: String?, val pasaj: Pasaj, val eslesme: EslesmeTuru? = null)
 
     /** [kitaplar] null ise bütün kitaplar (arşivdekiler hariç). */
     fun ozet(s: LafizSorgusu, kitaplar: Collection<String>?): Ozet {
@@ -103,7 +106,7 @@ class LafizArama(private val vt: Veritabani) {
     }
 
     /** Sayfanın içinde bulunduğu son içindekiler başlığı. */
-    private fun bolum(kitap: String, no: Int): String? = vt.tek(
+    internal fun bolum(kitap: String, no: Int): String? = vt.tek(
         "SELECT title FROM toc WHERE book_id=? AND page_no<=? ORDER BY page_no DESC, ord DESC LIMIT 1",
         kitap, no,
     ) { it.metin(0) }
@@ -129,7 +132,7 @@ class LafizArama(private val vt: Veritabani) {
         }
 
         /** Arşivdeki kitaplar (Görev 4.5) hiçbir kapsamda aranmaz. */
-        private fun kapsam(kitaplar: Collection<String>?): Pair<String, List<Any>> {
+        internal fun kapsam(kitaplar: Collection<String>?): Pair<String, List<Any>> {
             val arsivsiz = " AND p.book_id IN (SELECT id FROM book WHERE archived_at IS NULL)"
             return if (kitaplar == null) arsivsiz to emptyList()
             else "$arsivsiz AND p.book_id IN (${kitaplar.joinToString(",") { "?" }})" to kitaplar.toList()
@@ -189,6 +192,19 @@ data class Pasaj(
                 .map { (it.first - a)..(it.last - a) }
                 .toList()
             return Pasaj(metin.substring(a, z), vurgular, a > 0, z < metin.length, gecis)
+        }
+
+        /**
+         * Anlam eşleşmesinin pasajı (Görev 6.3c): sayfa metninde parçanın başından itibaren 2–4 satır, boyasız
+         * (anlam eşleşmesinde boyanacak kelime yoktur). [bas]: parçanın sayfa metnindeki başlangıcı.
+         */
+        fun kesit(sayfaMetni: String, bas: Int, arapca: Boolean): Pasaj {
+            val metin = sayfaMetni.replace("\u0001", "").replace("\u0002", "")
+            // Kalın yazı imleri silinince konum kayar: başlangıçtan önceki imler düşülür.
+            val b = bas.coerceIn(0, sayfaMetni.length)
+            val a = (b - sayfaMetni.substring(0, b).count { it == '\u0001' || it == '\u0002' }).coerceIn(0, metin.length)
+            val z = kelimeSonu(metin, minOf(metin.length, a + if (arapca) 125 else 165)).coerceAtLeast(a)
+            return Pasaj(metin.substring(a, z).trim(), emptyList(), a > 0, z < metin.length, 0)
         }
 
         /** [aday]'dan ileri, ilk kelime başına (en çok [sinir]'e kadar; bulunamazsa [aday]). */

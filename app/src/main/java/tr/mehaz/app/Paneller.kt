@@ -161,8 +161,26 @@ private fun AraSecenekleri(ara: AraState) {
     when (sayfa) {
         AraSayfasi.TUR -> {
             AltSayfaBasligi("Arama türü", onGeri = geri)
+            // Görev 6.3: Hibrit yalnız anlam modeli etkinse seçilir; açılışta her zaman Lafız (K27).
+            val anlam = tr.mehaz.app.anlam.AnlamDizinleyici.durum
+            val hibritVar = anlam !is tr.mehaz.app.anlam.AnlamDurumu.ModelYok
             Column(Modifier.selectableGroup()) {
-                TekSecimSatiri("Lafız", secili = true, onClick = geri, aciklama = "Kelimesi kelimesine arama")
+                TekSecimSatiri("Lafız", secili = ara.tur == AramaTuru.LAFIZ, onClick = {
+                    ara.tur = AramaTuru.LAFIZ
+                    sayfa = null
+                }, aciklama = "Kelimesi kelimesine arama; bütün geçtiği yerler")
+                TekSecimSatiri(
+                    "Hibrit",
+                    secili = ara.tur == AramaTuru.HIBRIT,
+                    onClick = {
+                        if (hibritVar) {
+                            ara.tur = AramaTuru.HIBRIT
+                            sayfa = null
+                        }
+                    },
+                    aciklama = if (hibritVar) "Kelime + anlam: aynı kelime geçmese de yakın anlamlı pasajlar · " + anlamDurumMetni(anlam)
+                    else "Anlam araması için model gerekli (Mim › Modeller › Anlam modeli)",
+                )
                 GelecekSecenekler.aramaTurleri.forEach {
                     TekSecimSatiri(it.ad, secili = false, onClick = {}, aciklama = it.aciklama, etiket = it.etiket)
                 }
@@ -274,7 +292,7 @@ private fun AraSecenekleri(ara: AraState) {
 
     val s = ara.suzgec
     SecenekGrubu("Arama")
-    SecenekSatiri("Arama türü", "Lafız", onClick = { sayfa = AraSayfasi.TUR })
+    SecenekSatiri("Arama türü", ara.tur.label, onClick = { sayfa = AraSayfasi.TUR })
     SecenekAyraci()
     SecenekSatiri("Eşleşme", ara.kip.label, onClick = { sayfa = AraSayfasi.ESLESME })
     SecenekAyraci()

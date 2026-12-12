@@ -13,6 +13,9 @@ object Licenses {
         LicenseEntry("Haze (chrisbanes/haze)", "1.7.1", "Apache-2.0", APACHE),
         LicenseEntry("AndroidX WebKit", "1.14.0", "Apache-2.0", APACHE),
         LicenseEntry("SQLite", "3.54.1 (FTS5; uygulamayla derlenir)", "Kamu malı", "lisanslar/sqlite-kamu-mali.txt"),
+        // Görev 6.3: anlam araması. Model dosyası (EmbeddingGemma) APK'da yoktur; kullanıcı ekler (Gemma kullanım şartları).
+        LicenseEntry("sqlite-vec", "v0.1.9 (SQLite ile birlikte derlenir)", "MIT veya Apache-2.0", "lisanslar/sqlite-vec-MIT.txt"),
+        LicenseEntry("ONNX Runtime (Android)", "1.28.0 · içindeki üçüncü taraf bileşenler aynı metinde", "MIT", "lisanslar/onnxruntime-MIT.txt"),
         LicenseEntry(
             "Diğer AndroidX ve Kotlin bileşenleri",
             "core, lifecycle, savedstate, collection, kotlinx-coroutines…; bağımlılıklarla gelir",

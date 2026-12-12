@@ -64,7 +64,7 @@ class SecenekListesiTest {
 
     @Test
     fun gelecekSeceneklerEtiketli() {
-        assertEquals(listOf("Hibrit", "Nakil"), GelecekSecenekler.aramaTurleri.map { it.ad })
+        assertEquals(listOf("Nakil"), GelecekSecenekler.aramaTurleri.map { it.ad })
         GelecekSecenekler.aramaTurleri.forEach { assertEquals("v2.0'da", it.etiket) }
         GelecekSecenekler.kaynakKalitesi.forEach { assertEquals("v3.0'da", it.etiket) }
         assertEquals("Bu seçenek v2.0 ile gelecek.", GelecekSecenekler.mesaj(GelecekSecenekler.V2))

@@ -155,9 +155,8 @@ object MimOrnek {
 
     data class Model(val ad: String, val aciklama: String, val surum: Surum)
 
-    /** Model Merkezi'nde henüz çalışmayan roller (dil modeli Görev 6.2'de çalışır hâle geldi). */
+    /** Model Merkezi'nde henüz çalışmayan roller (dil modeli 6.2'de, anlam modeli 6.3'te çalışır hâle geldi). */
     val digerModeller = listOf(
-        Model("Anlamla arama modeli", "Aynı kelime geçmese de aynı konudaki pasajları bulur. Vird'in hafızası da bunu kullanır.", Surum.V2_0),
         Model("Türkçe dinleme", "Bas-konuş ile söylediğini yazıya çevirir.", Surum.V2_5),
         Model("Vird'in sesi", "Vird'in cevaplarını okuyan Türkçe ses. Birkaç sesi dinleyip seçersin. Kur'an ayeti bu sesle okunmaz.", Surum.V2_5),
     )

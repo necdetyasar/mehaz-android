@@ -179,6 +179,7 @@ object GeriYuklemeIsi {
                 Defterim.yenile(app)
                 IceAktarma.ozetiYenile(app)
                 AramaDizinleyici.baslat(app)
+                tr.mehaz.app.anlam.AnlamDizinleyici.baslat(app)
             }
         }
     }

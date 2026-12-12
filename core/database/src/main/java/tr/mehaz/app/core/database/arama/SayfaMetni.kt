@@ -19,18 +19,25 @@ object SayfaMetni {
     private val ADLI = mapOf("amp" to "&", "lt" to "<", "gt" to ">", "quot" to "\"", "apos" to "'", "nbsp" to " ")
 
     /** [bloklarJson]: `page.blocks` (`[[tür, içerik], …]`). Geçersizse boş metin. */
-    fun cikar(bloklarJson: String): String {
-        val bloklar = runCatching { MiniJson.oku(bloklarJson) as? List<*> }.getOrNull() ?: return ""
+    fun cikar(bloklarJson: String): String = bolumler(bloklarJson).joinToString(" ") { it.metin }
+
+    /** Aranan bloklar sırayla ([cikar] bunları tek boşlukla birleştirir). [tur] blok türü (ör. "p", "h2"). */
+    data class Bolum(val tur: String, val metin: String) {
+        val baslik: Boolean get() = tur == "h" || tur == "h1" || tur == "h2" || tur == "h3"
+    }
+
+    fun bolumler(bloklarJson: String): List<Bolum> {
+        val bloklar = runCatching { MiniJson.oku(bloklarJson) as? List<*> }.getOrNull() ?: return emptyList()
         return bloklar.mapNotNull { b ->
             val l = b as? List<*> ?: return@mapNotNull null
             val tur = l.getOrNull(0) as? String ?: return@mapNotNull null
             val icerik = l.getOrNull(1) as? String ?: return@mapNotNull null
             when {
                 tur in ATLA -> null
-                tur == "H" -> htmlMetni(icerik)
-                else -> icerik
+                tur == "H" -> Bolum(tur, htmlMetni(icerik))
+                else -> Bolum(tur, icerik)
             }
-        }.joinToString(" ")
+        }
     }
 
     /** Referans okuyucudaki `h2t`. */

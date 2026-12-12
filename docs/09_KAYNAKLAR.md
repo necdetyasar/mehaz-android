@@ -10,15 +10,15 @@ Aralık 2026 araştırmasıdır; sürüm ve commit'ler kullanıldıkları görev
 | LLVM OpenMP (libomp), LLVM libc++ (c++_shared), NDK 27.3 | arm64 çoklu iş parçacığı; ortak C++ kütüphanesi (libomp.so, libc++_shared.so APK'da) | Apache-2.0 + LLVM istisnası |
 | Gemma 4 E2B/E4B/12B (Google) | Dil modeli adayı | Apache-2.0 |
 | Qwen3.5 0.8B/2B/4B/9B | Dil modeli adayı | Model kartına bakılır (Apache-2.0 bekleniyor) |
-| EmbeddingGemma 308M | Anlam araması ve Vird hafızası | Gemma kullanım şartları |
-| ONNX Runtime Android | Anlam, tilavet tanıma | MIT |
+| EmbeddingGemma 308M | Anlam araması ve Vird hafızası. **Görev 6.3:** kullanıcı ONNX dosyasını + `tokenizer.model`'i Model Merkezi'ne ekler (APK'da yok) | Gemma kullanım şartları |
+| ONNX Runtime Android | Anlam, tilavet tanıma. **Görev 6.3'te sabitlendi: 1.28.0** (1.29.0+ Android paketi ağ telemetrisi ve INTERNET izni ekliyor; K49) | MIT (+ ThirdPartyNotices) |
 | sherpa-onnx (github.com/k2-fsa/sherpa-onnx) | Dinleme, konuşma, ses algılama | Apache-2.0 |
 | seda-v0.2-tiny (atasoglu) | Türkçe dinleme (akışlı) | Model CC BY-SA 4.0; kod Apache-2.0 |
 | Türkçe Whisper base/small (sherpa-onnx int8) | Türkçe dinleme adayı | Apache-2.0 |
 | Zerre TTS, Okur TTS | Türkçe konuşma adayı | Apache-2.0 |
 | seda-tts | Türkçe konuşma adayı | Model kartına bakılır |
 | Silero VAD | Ses algılama | MIT |
-| sqlite-vec | Vektör araması (SQLite içinde) | MIT/Apache-2.0 |
+| sqlite-vec | Vektör araması (SQLite içinde). **Görev 6.3'te sabitlendi:** v0.1.9 amalgamation, `core/database/src/main/cpp/sqlite-vec` (kaynak ve özet `KAYNAK.md`) | MIT/Apache-2.0 |
 | SQLite | Veritabanı | Kamu malı |
 | FSRS-Kotlin (open-spaced-repetition) | Tekrar zamanlaması (FSRS-6) | MIT |
 | py-fsrs / ts-fsrs | Altın test verisi üretimi (yalnız test) | MIT |
@@ -43,6 +43,8 @@ Sürümler `gradle/libs.versions.toml` ve `gradle/wrapper/gradle-wrapper.propert
 | AndroidX Activity Compose | 1.11.0 (Görev 1.2'de 1.10.1'den yükseltildi: Haze, Activity 1.11.0 istiyor) | 0.1 | Apache-2.0 |
 | AndroidX WebKit (androidx.webkit:webkit) | 1.14.0 | 2.1 | Apache-2.0 |
 | SQLite (resmî amalgamation, `core/database/src/main/cpp/sqlite`, değiştirilmemiş; kaynağı ve özetleri `KAYNAK.md`) | 3.54.1 | 2.2 | Kamu malı (public domain) |
+| sqlite-vec (amalgamation, değiştirilmemiş; `core/database/src/main/cpp/sqlite-vec/KAYNAK.md`) | v0.1.9 | 6.3 | MIT veya Apache-2.0 (MIT metni APK'da) |
+| ONNX Runtime Android (com.microsoft.onnxruntime:onnxruntime-android) | 1.28.0 (16 KiB hizalı; izin eklemez) | 6.3 | MIT; üçüncü taraf bildirimleri `assets/lisanslar/onnxruntime-MIT.txt` içinde |
 | Android NDK / CMake (yalnız derleme) | 27.3.13750724 / 3.22.1 | 2.2 | Apache-2.0 ve diğerleri (derleme aracı; APK'ya NDK'dan yalnız sistem kütüphanelerine bağlantı girer) |
 | JUnit (yalnız test) | 4.13.2 | 0.1 | EPL-1.0 |
 | Haze (dev.chrisbanes.haze:haze) | 1.7.1 (Compose ui/foundation'ı 1.9.3'e çeker; Gradle bunu sabit çözer) | 1.2 | Apache-2.0 |

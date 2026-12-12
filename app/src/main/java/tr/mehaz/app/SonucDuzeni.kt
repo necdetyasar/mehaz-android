@@ -29,11 +29,14 @@ object SonucDuzeni {
         strength = java.text.Collator.PRIMARY
     }
 
-    /** [sayilar]: kitap başına eşleşen sayfa; listede olmayan kitap (ör. bu arada silinmiş) atlanır. */
-    fun grupla(kitaplar: List<KitapKaydi>, sayilar: List<LafizArama.KitapSayisi>): List<AnaGrup> {
+    /**
+     * [sayilar]: kitap başına eşleşen sayfa; listede olmayan kitap (ör. bu arada silinmiş) atlanır. [sirali]: eserler
+     * verilen sırada kalır (Hibrit: en ilgili sonucu olan eser önce); değilse çok eşleşen önce.
+     */
+    fun grupla(kitaplar: List<KitapKaydi>, sayilar: List<LafizArama.KitapSayisi>, sirali: Boolean = false): List<AnaGrup> {
         val kayit = kitaplar.associateBy { it.id }
         val eserler = sayilar.filter { it.sayfa > 0 }.mapNotNull { s -> kayit[s.kitap]?.let { EserGrubu(it, s.sayfa) } }
-            .sortedWith(compareByDescending<EserGrubu> { it.sayfa }.thenBy(collator) { it.kitap.baslik })
+            .let { l -> if (sirali) l else l.sortedWith(compareByDescending<EserGrubu> { it.sayfa }.thenBy(collator) { it.kitap.baslik }) }
         val dallar = IlimDallari.all.mapNotNull { dal ->
             val bu = eserler.filter { KutuphaneListesi.anaDal(it.kitap)?.id == dal.id }
             if (bu.isEmpty()) return@mapNotNull null

@@ -112,5 +112,6 @@ class MainActivity : ComponentActivity() {
         tr.mehaz.app.kutuphane.Defterim.yenile(this)
         // Arama dizini eksikse arka planda tamamlanır; kesildiyse kaldığı yerden sürer (Görev 3.1).
         tr.mehaz.app.kutuphane.AramaDizinleyici.baslat(this)
+        tr.mehaz.app.anlam.AnlamDizinleyici.baslat(this)
     }
 }

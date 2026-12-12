@@ -21,6 +21,12 @@ enum class LafizKipi(val label: String, val kip: AramaNormu.Kip) {
     TUM("Tüm kelimeler", AramaNormu.Kip.TUM_KELIMELER),
 }
 
+/** Arama türü (ARAMA.md 7, K27): açılışta her zaman Lafız; Hibrit yalnız anlam modeli etkinse seçilebilir. */
+enum class AramaTuru(val label: String) {
+    LAFIZ("Lafız"),
+    HIBRIT("Hibrit"),
+}
+
 /** Araştır'daki son aramanın durumu. */
 sealed interface AramaSonucu {
     data object Yok : AramaSonucu
@@ -42,6 +48,10 @@ sealed interface AramaSonucu {
         val kapsamBoyutu: Int,
         val nesil: Int,
         val suzgecsizSayfa: Int? = null,
+        /** Hibrit (Görev 6.3c): bütün sonuçlar bellekte (en çok 100+100 aday); Devamı buradan açılır. */
+        val tur: AramaTuru = AramaTuru.LAFIZ,
+        val hibritTumu: Map<String, List<LafizArama.Bulgu>> = emptyMap(),
+        val anlamDurumu: tr.mehaz.app.core.database.anlam.AnlamDizini.Durum? = null,
     ) : AramaSonucu
 }
 
@@ -51,6 +61,8 @@ class AraState {
     var sorgu by mutableStateOf("")
     var gonderildi by mutableStateOf(false)
     var kip by mutableStateOf(LafizKipi.TAM)
+    /** Süreç başında hep Lafız (K27); kaydedilmez. */
+    var tur by mutableStateOf(AramaTuru.LAFIZ)
 
     /** Seçili alt dal kimlikleri; boşsa tüm kütüphane. */
     var dallar by mutableStateOf(setOf<String>())
@@ -76,7 +88,7 @@ class AraState {
     /** Arama kutusundaki özet hap: "Lafız · Tam ifade" (+ kapsam ve dal). */
     val ozet: String
         get() = buildString {
-            append("Lafız · ").append(kip.label)
+            append(tur.label).append(" · ").append(kip.label)
             kapsamOzeti()?.let { append(" · ").append(it) }
             if (dallar.isNotEmpty()) append(" · ").append(KapsamSecimi.ozet(dallar))
             suzgec.ozet((Kitaplar.liste as? KitapListesi.Hazir)?.kitaplar.orEmpty())?.let { append(" · ").append(it) }
@@ -152,6 +164,10 @@ class AraState {
             return
         }
         val kapsam = if (suzgec.bos) dalKapsami else suzulmus.takeIf { it.size < hepsi.size }
+        if (tur == AramaTuru.HIBRIT) {
+            hibritAra(context, s, kapsam, hepsi)
+            return
+        }
         sonuc = AramaSonucu.Calisiyor
         var no = 0
         no = AramaServisi.ara(
@@ -178,10 +194,46 @@ class AraState {
         }
     }
 
+    /** Hibrit arama (Görev 6.3c): sonuç sırası RRF; eser kartlarında ilk [SonucDuzeni.ILK] pasaj, Devamı bellekten. */
+    private fun hibritAra(context: Context, s: LafizSorgusu, kapsam: List<KitapKaydi>?, hepsi: List<KitapKaydi>) {
+        sonuc = AramaSonucu.Calisiyor
+        var no = 0
+        no = AramaServisi.hibrit(context, s, kapsam?.map { it.id }) { r ->
+            r.fold(
+                onSuccess = { h ->
+                    h.bulgular.forEach { (k, l) -> bulgular[k] = l.take(SonucDuzeni.ILK) }
+                    val ozet = LafizArama.Ozet(h.kitaplar, h.lafizEksik)
+                    sonuc = AramaSonucu.Hazir(
+                        sorgu = s,
+                        ozet = ozet,
+                        kitaplar = hepsi,
+                        gruplar = SonucDuzeni.grupla(hepsi, h.kitaplar, sirali = true),
+                        kapsamBoyutu = kapsam?.size ?: hepsi.size,
+                        nesil = no,
+                        tur = AramaTuru.HIBRIT,
+                        hibritTumu = h.bulgular,
+                        anlamDurumu = h.anlamDurumu,
+                    )
+                },
+                onFailure = {
+                    sonuc = AramaSonucu.Uyari(
+                        (it as? tr.mehaz.app.anlam.AnlamModeliHatasi)?.message
+                            ?: "Hibrit arama şimdi yapılamadı. Lafız ile arayabilirsiniz; kitapların etkilenmedi.",
+                    )
+                },
+            )
+        }
+    }
+
     /** Eserin sonraki [SonucDuzeni.DEVAM] pasajı. */
     fun devam(context: Context, kitap: String) {
         val h = sonuc as? AramaSonucu.Hazir ?: return
         if (yukleniyor[kitap] == true) return
+        if (h.tur == AramaTuru.HIBRIT) {
+            val eski = bulgular[kitap].orEmpty()
+            bulgular[kitap] = h.hibritTumu[kitap].orEmpty().take(eski.size + SonucDuzeni.DEVAM)
+            return
+        }
         val son = bulgular[kitap]?.lastOrNull()?.sira ?: -1
         yukleniyor[kitap] = true
         AramaServisi.devam(context, h.nesil, h.sorgu, kitap, son, SonucDuzeni.DEVAM) { r ->

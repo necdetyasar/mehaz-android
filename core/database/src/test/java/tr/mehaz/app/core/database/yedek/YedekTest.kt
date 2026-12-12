@@ -90,7 +90,8 @@ class YedekTest {
             val (m, zip) = al(YedekKapsami.KISISEL, dosya)
             assertEquals(tam.sayilar, m.sayilar) // sayılar kütüphanenin; deneme gösterimi için
             assertEquals(YedekKapsami.KISISEL, m.kapsam)
-            assertTrue("kişisel ${zip.length()} < tam ${tamZip.length()}", zip.length() * 3 < tamZip.length())
+            // Şemadaki boş tablolar (v6 anlam dizini dahil) sabit birkaç KB ekler; kişisel yedek yine çok küçük.
+            assertTrue("kişisel ${zip.length()} < tam ${tamZip.length()}", zip.length() * 2 < tamZip.length())
             Veritabani.ac(vtCikar(zip), salt = true).use { y ->
                 assertEquals(0, y.tek("SELECT count(*) FROM page") { it.int(0) })
                 assertEquals(0, y.tek("SELECT count(*) FROM toc") { it.int(0) })
@@ -102,6 +103,25 @@ class YedekTest {
             assertEquals(m, Yedek.dogrula(zip, File(klasor.root, "d")))
             // Kaynak veritabanına dokunulmadı.
             assertEquals(300, v.tek("SELECT count(*) FROM page") { it.int(0) })
+        }
+    }
+
+    /** Anlam dizini (Görev 6.3) türetilmiş veridir: tam yedekte de yer almaz; kaynak veritabanındaki dizin kalır. */
+    @Test fun anlamDiziniYedegeGirmez() {
+        val (dosya, v) = kutuphane()
+        v.use {
+            v.calistir("INSERT INTO sem_gen(model_sha256,dim,norm_version,chunk_version,state,created_at) VALUES(?,2,1,1,'active',1)", "a".repeat(64))
+            val g = v.sonEklenenId
+            val sayfa = v.tek("SELECT id FROM page LIMIT 1") { it.long(0) }!!
+            v.calistir("INSERT INTO sem_chunk(gen,page_id,ord,start,\"end\",text_sha256,embedding) VALUES(?,?,0,0,5,'x',?)", g, sayfa, ByteArray(8))
+            val (m, zip) = al(YedekKapsami.TAM, dosya)
+            Veritabani.ac(vtCikar(zip), salt = true).use { y ->
+                assertEquals(0, y.tek("SELECT count(*) FROM sem_gen") { it.int(0) })
+                assertEquals(0, y.tek("SELECT count(*) FROM sem_chunk") { it.int(0) })
+                assertEquals(300, y.tek("SELECT count(*) FROM page") { it.int(0) })
+            }
+            assertEquals(m, Yedek.dogrula(zip, File(klasor.root, "d2")))
+            assertEquals(1, v.tek("SELECT count(*) FROM sem_chunk") { it.int(0) })
         }
     }
 

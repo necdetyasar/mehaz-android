@@ -4,6 +4,9 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import tr.mehaz.app.anlam.AnlamModeliHatasi
+import tr.mehaz.app.anlam.AnlamMotoru
+import tr.mehaz.app.core.database.arama.HibritArama
 import tr.mehaz.app.core.database.arama.LafizArama
 import tr.mehaz.app.core.database.arama.LafizSorgusu
 import java.util.concurrent.Executors
@@ -54,6 +57,27 @@ object AramaServisi {
                 }
                 Ilk(ozet, bulgular, suzgecsiz)
             }.onFailure { Log.e(ETIKET, "Arama yapılamadı", it) }
+            ana.post { if (no == nesil.get()) sonuc(r) }
+        }
+        return no
+    }
+
+    /**
+     * Hibrit arama (Görev 6.3c): sorgu anlam modeliyle vektöre çevrilir (model kısa süre bellekte kalır), lafız ve
+     * anlam listeleri RRF ile birleşir. Anlam modeli yoksa [AnlamModeliHatasi] ile biter.
+     */
+    fun hibrit(context: Context, s: LafizSorgusu, kapsam: List<String>?, sonuc: (Result<HibritArama.Sonuc>) -> Unit): Int {
+        val app = context.applicationContext
+        val no = nesil.incrementAndGet()
+        isci.execute {
+            if (no != nesil.get()) return@execute
+            val r = runCatching {
+                val (ozet, _) = AnlamMotoru.kimlik(app)
+                    ?: throw AnlamModeliHatasi("Anlam araması için model gerekli: Mim › Modeller › Anlam modeli. Şimdilik Lafız ile arayın.")
+                val vektor = AnlamMotoru.kullan(app) { it.sorgu(s.ham.trim()) }
+                    ?: throw AnlamModeliHatasi("Anlam modeli bulunamadı.")
+                HibritArama(KutuphaneDeposu.arama(app)).ara(s, vektor, ozet, kapsam)
+            }.onFailure { Log.e(ETIKET, "Hibrit arama yapılamadı", it) }
             ana.post { if (no == nesil.get()) sonuc(r) }
         }
         return no

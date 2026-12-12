@@ -14,10 +14,11 @@ val yerelSqliteDerle by tasks.registering(Exec::class) {
     doFirst { yerelSqliteKutuphanesi.get().asFile.parentFile.mkdirs() }
     commandLine(
         "cc", "-O1", "-shared", "-fPIC",
-        "-I${javaEvi.resolve("include")}", "-I${javaEvi.resolve("include/linux")}",
+        "-I${javaEvi.resolve("include")}", "-I${javaEvi.resolve("include/linux")}", "-I${cpp.resolve("sqlite")}",
         "-o", yerelSqliteKutuphanesi.get().asFile.absolutePath,
         cpp.resolve("mehaz_sqlite_jni.c").absolutePath,
         cpp.resolve("mehaz_sqlite_motor.c").absolutePath,
+        cpp.resolve("mehaz_sqlite_vec.c").absolutePath,
         "-lpthread", "-lm",
     )
 }

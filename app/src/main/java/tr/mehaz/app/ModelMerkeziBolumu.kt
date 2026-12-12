@@ -123,7 +123,7 @@ fun ColumnScope.ModelMerkeziBolumu() {
         }
         Column(bosluk) {
             if (calisan != null) {
-                IsGostergesi(calisan)
+                if (!m.anlamIsi) IsGostergesi(calisan)
             } else {
                 OutlinedButton(onClick = { secici.launch(arrayOf("application/octet-stream", "*/*")) }, modifier = Modifier.fillMaxWidth()) {
                     Text("Dosyadan ekle (.gguf)")
@@ -131,6 +131,9 @@ fun ColumnScope.ModelMerkeziBolumu() {
             }
         }
     }
+
+    // ── Anlam modeli (Görev 6.3) ──
+    AnlamModeliBolumu(acik = acik, onAc = { id -> acik = if (acik == id) null else id })
 
     // ── Model denemesinden taşıma ──
     if (m.denemeDosyalari.isNotEmpty()) {
@@ -179,7 +182,11 @@ private fun IsGostergesi(i: Is) {
             { m.iptal() },
         )
         is Is.Yukleniyor -> IlerlemeDugmesi(
-            if (i.baglam > 0) "Yükleniyor · bağlam ${i.baglam} · ${i.isParcacigi} iş parçacığı" else "Bellek planlanıyor…",
+            when {
+                i.baglam > 0 -> "Yükleniyor · bağlam ${i.baglam} · ${i.isParcacigi} iş parçacığı"
+                m.anlamIsi -> "Anlam modeli açılıyor ve deneniyor…"
+                else -> "Bellek planlanıyor…"
+            },
             null,
             null,
         )
@@ -289,6 +296,155 @@ private fun ModelSatiri(k: ModelKaydi.Kayitli, etkin: Boolean, acik: Boolean, ci
                     "${mf.name} (${DenemeRaporu.gb(mf.toplamBayt)}) uygulamadan silinir; bellekteyse önce çıkarılır. " +
                         (if (etkin) "Bu etkin model: varsa önceki model etkin olur, yoksa Mim dil modelsiz kalır. " else "") +
                         "Bu modelden türetilmiş dizin yok. Telefondaki asıl dosyana dokunulmaz.",
+                )
+            },
+            confirmButton = { TextButton(onClick = { silinsinMi = false; m.sil(context, mf.modelId) }) { Text("Sil") } },
+            dismissButton = { TextButton(onClick = { silinsinMi = false }) { Text("Vazgeç") } },
+        )
+    }
+}
+
+/**
+ * Anlam modeli bölümü (Görev 6.3): EmbeddingGemma ONNX + tokenizer.model eklenir, test edilir, etkinleştirilir.
+ * Etkin model anlam dizinini arka planda kurar; Araştır'da Hibrit seçilebilir.
+ */
+@Composable
+private fun ColumnScope.AnlamModeliBolumu(acik: String?, onAc: (String) -> Unit) {
+    val context = LocalContext.current
+    val m = ModelMerkezi
+    val bosluk = Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp)
+    val secici = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uriler ->
+        if (uriler.isNotEmpty()) m.anlamIceAktar(context, uriler)
+    }
+    SectionTitle("Anlam modeli · Hibrit arama")
+    CardColumn {
+        val calisan = m.calisan
+        if (m.anlamModelleri.isEmpty()) {
+            Text(
+                "Henüz anlam modeli yok. EmbeddingGemma'nın ONNX dosyasını (.onnx; ağırlığı ayrıysa .onnx_data da) ve aynı klasördeki tokenizer.model dosyasını birlikte seç. " +
+                    "Dosyalar uygulamaya kopyalanır ve özetleri doğrulanır.",
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = bosluk,
+            )
+        }
+        m.anlamModelleri.forEach { k ->
+            AnlamModelSatiri(k, etkin = m.anlamRol.etkin == k.manifest.modelId, acik = acik == k.manifest.modelId, isVar = calisan != null, onAc = { onAc(k.manifest.modelId) })
+        }
+        val onceki = m.anlamModelleri.firstOrNull { it.manifest.modelId == m.anlamRol.onceki }
+        if (onceki != null) {
+            TextButton(onClick = { m.anlamGeriDon(context) }, enabled = calisan == null, modifier = Modifier.padding(start = MehazTokens.Space.S.dp)) {
+                Text("Önceki anlam modeline dön · ${onceki.manifest.name}")
+            }
+        }
+        if (m.anlamRol.etkin != null) {
+            Text(
+                anlamDurumMetni(tr.mehaz.app.anlam.AnlamDizinleyici.durum),
+                style = MaterialTheme.typography.bodySmall,
+                modifier = bosluk,
+            )
+        }
+        Column(bosluk) {
+            if (calisan != null) {
+                if (m.anlamIsi) IsGostergesi(calisan)
+            } else {
+                OutlinedButton(onClick = { secici.launch(arrayOf("*/*")) }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Dosyalardan ekle (.onnx + tokenizer.model)")
+                }
+            }
+        }
+    }
+}
+
+/** Anlam dizininin durumu, ekranda tek satır. */
+fun anlamDurumMetni(d: tr.mehaz.app.anlam.AnlamDurumu): String {
+    val nf = java.text.NumberFormat.getIntegerInstance(java.util.Locale.forLanguageTag("tr"))
+    return when (d) {
+        tr.mehaz.app.anlam.AnlamDurumu.ModelYok -> "Anlam araması için model gerekli (Mim › Modeller › Anlam modeli)."
+        tr.mehaz.app.anlam.AnlamDurumu.Bilinmiyor -> "Anlam dizini denetleniyor…"
+        is tr.mehaz.app.anlam.AnlamDurumu.Hazirlaniyor -> "Anlam dizini hazırlanıyor: ${nf.format(d.hazirSayfa)} / ${nf.format(d.toplamSayfa)} sayfa."
+        is tr.mehaz.app.anlam.AnlamDurumu.Bekliyor -> "Anlam dizini ${nf.format(d.hazirSayfa)} / ${nf.format(d.toplamSayfa)} sayfa · ${d.sebep}."
+        is tr.mehaz.app.anlam.AnlamDurumu.Hazir -> "Anlam dizini hazır: ${nf.format(d.toplamSayfa)} sayfa."
+        is tr.mehaz.app.anlam.AnlamDurumu.Hata -> d.mesaj
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AnlamModelSatiri(k: ModelKaydi.Kayitli, etkin: Boolean, acik: Boolean, isVar: Boolean, onAc: () -> Unit) {
+    val context = LocalContext.current
+    val m = ModelMerkezi
+    val mf = k.manifest
+    var silinsinMi by remember { mutableStateOf(false) }
+    val kucuk = MaterialTheme.typography.bodySmall
+    val soluk = MaterialTheme.colorScheme.onSurfaceVariant
+    Column {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)
+                .clickable(role = Role.Button, onClickLabel = if (acik) "Ayrıntıyı gizle" else "Ayrıntıyı göster", onClick = onAc)
+                .padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp),
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(mf.name, style = MaterialTheme.typography.bodyLarge, fontWeight = if (etkin) FontWeight.SemiBold else FontWeight.Normal)
+                Text(
+                    listOfNotNull(DenemeRaporu.gb(mf.toplamBayt), mf.quantization, mf.embeddingDimension?.let { "$it boyut" }).joinToString(" · ") +
+                        if (etkin) " · etkin" else "",
+                    style = kucuk,
+                    color = if (etkin) MaterialTheme.colorScheme.primary else soluk,
+                )
+            }
+            Text(if (acik) " ▴" else " ▾", color = soluk)
+        }
+        if (!acik) return@Column
+        Column(Modifier.padding(start = MehazTokens.Space.L.dp, end = MehazTokens.Space.L.dp, bottom = MehazTokens.Space.S.dp)) {
+            Text(
+                "Motor: ONNX Runtime ${mf.engineVersion} · Niceleme: ${mf.quantization ?: "bilinmiyor"}\n" +
+                    "Vektör boyutu: ${mf.embeddingDimension ?: "?"}\n" +
+                    "Lisans: ${mf.license ?: "bilinmiyor"}\n" +
+                    "Dosyalar: ${mf.files.joinToString { it.path }}\n" +
+                    "Eklendi: ${mf.importedAt?.take(10) ?: "?"}",
+                style = kucuk,
+                color = soluk,
+            )
+            Text(
+                "SHA-256: ${mf.anaDosya.sha256.take(16)}… (dokun: kopyala)",
+                style = kucuk,
+                color = soluk,
+                modifier = Modifier.clickable(role = Role.Button, onClickLabel = "Özeti kopyala") {
+                    context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("SHA-256", mf.anaDosya.sha256))
+                    Toast.makeText(context, "Özet kopyalandı.", Toast.LENGTH_SHORT).show()
+                },
+            )
+            m.anlamTestleri[mf.modelId]?.let { t ->
+                Text(
+                    "Son test: yükleme ${"%.1f".format(t.yuklemeMs / 1000.0)} sn · 3 cümle ${t.gommeMs} ms\n" +
+                        "benzerlik: yakın cümle ${"%.2f".format(t.yakin)} · uzak cümle ${"%.2f".format(t.uzak)} → " +
+                        if (t.gecti) "geçti" else "geçmedi",
+                    style = kucuk,
+                    color = if (t.gecti) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(top = MehazTokens.Space.XS.dp),
+                )
+            }
+            FlowRow {
+                if (!etkin) TextButton(onClick = { m.anlamTest(context, mf.modelId, etkinlestir = true) }, enabled = !isVar) { Text("Etkinleştir") }
+                TextButton(onClick = { m.anlamTest(context, mf.modelId, etkinlestir = false) }, enabled = !isVar) { Text("Test et") }
+                TextButton(onClick = { m.dogrula(context, mf.modelId) }, enabled = !isVar) { Text("Özeti doğrula") }
+                TextButton(onClick = { silinsinMi = true }, enabled = !isVar) { Text("Sil") }
+            }
+        }
+    }
+    if (silinsinMi) {
+        AlertDialog(
+            onDismissRequest = { silinsinMi = false },
+            title = { Text("Anlam modeli silinsin mi?") },
+            text = {
+                Text(
+                    "${mf.name} (${DenemeRaporu.gb(mf.toplamBayt)}) uygulamadan silinir. Bu modelle kurulan anlam dizini de silinir " +
+                        "(kitaplara ve Defterim'e dokunulmaz). " +
+                        (if (etkin) "Bu etkin model: varsa önceki model etkin olur, yoksa Hibrit arama kapanır, Lafız çalışır. " else "") +
+                        "Telefondaki asıl dosyalarına dokunulmaz.",
                 )
             },
             confirmButton = { TextButton(onClick = { silinsinMi = false; m.sil(context, mf.modelId) }) { Text("Sil") } },
