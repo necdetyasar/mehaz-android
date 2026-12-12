@@ -60,6 +60,18 @@ std::string jdize(JNIEnv *env, jstring s) {
     return r;
 }
 
+// Kotlin metni gerçek UTF-8 bayt olarak gönderir (GetStringUTFChars "değiştirilmiş UTF-8" verir; emoji bozulur).
+std::string jbaytdize(JNIEnv *env, jbyteArray a) {
+    if (a == nullptr) return {};
+    const jsize n = env->GetArrayLength(a);
+    std::string r((size_t) n, '\0');
+    if (n > 0) env->GetByteArrayRegion(a, 0, n, reinterpret_cast<jbyte *>(&r[0]));
+    return r;
+}
+
+// Son üretimin neden bittiği: 0 sürüyor/yok · 1 son belirteç · 2 sınır · 3 iptal · 4 işleme hatası
+int g_bitis = 0;
+
 jbyteArray jbayt(JNIEnv *env, const std::string &s) {
     jbyteArray a = env->NewByteArray((jsize) s.size());
     if (a && !s.empty()) env->SetByteArrayRegion(a, 0, (jsize) s.size(), reinterpret_cast<const jbyte *>(s.data()));
@@ -135,7 +147,7 @@ Java_tr_mehaz_app_llm_YerelMotor_sistemBilgisi(JNIEnv *env, jobject) {
     return env->NewStringUTF(llama_print_system_info());
 }
 
-// 0: tamam · 1: model açılamadı · 2: bağlam kurulamadı
+// 0: tamam · 1: model açılamadı · 2: bağlam kurulamadı · 3: sohbet şablonu okunamadı · 4: beklenmeyen hata
 JNIEXPORT jint JNICALL
 Java_tr_mehaz_app_llm_YerelMotor_yukle(JNIEnv *env, jobject, jstring jyol, jint baglam, jint is_parcacigi) {
     serbest_birak();
@@ -143,7 +155,11 @@ Java_tr_mehaz_app_llm_YerelMotor_yukle(JNIEnv *env, jobject, jstring jyol, jint 
     const std::string yol = jdize(env, jyol);
 
     llama_model_params mp = llama_model_default_params();
-    g_model = llama_model_load_from_file(yol.c_str(), mp);
+    try {
+        g_model = llama_model_load_from_file(yol.c_str(), mp);
+    } catch (...) {
+        g_model = nullptr;
+    }
     if (!g_model) {
         LOGE("model açılamadı");
         return 1;
@@ -159,19 +175,32 @@ Java_tr_mehaz_app_llm_YerelMotor_yukle(JNIEnv *env, jobject, jstring jyol, jint 
     cp.n_threads_batch = is_parcacigi;
     cp.abort_callback = iptal_mi;
     cp.abort_callback_data = nullptr;
-    g_ctx = llama_init_from_model(g_model, cp);
+    try {
+        g_ctx = llama_init_from_model(g_model, cp);
+    } catch (...) {
+        g_ctx = nullptr;
+    }
     if (!g_ctx) {
         LOGE("bağlam kurulamadı");
         serbest_birak();
         return 2;
     }
-    g_batch = common_batch(g_ctx);
-    g_sablon = common_chat_templates_init(g_model, "");
-
-    common_params_sampling sp;
-    sp.temp = 0.3f;       // resmî bağlamadaki değer
-    sp.seed = 1234;       // ölçümler tekrarlanabilir olsun
-    g_sampler = common_sampler_init(g_model, sp);
+    // Şablon çözümleme ve örnekleyici kurulumu hata fırlatabilir: uygulama çökmesin, açıklamalı dönsün.
+    try {
+        g_batch = common_batch(g_ctx);
+        g_sablon = common_chat_templates_init(g_model, "");
+        common_params_sampling sp;
+        sp.temp = 0.3f;       // resmî bağlamadaki değer
+        sp.seed = 1234;       // ölçümler tekrarlanabilir olsun
+        g_sampler = common_sampler_init(g_model, sp);
+    } catch (const std::exception &e) {
+        LOGE("şablon/örnekleyici kurulamadı: %s", e.what());
+        serbest_birak();
+        return 3;
+    } catch (...) {
+        serbest_birak();
+        return 3;
+    }
     if (!g_sampler) {
         serbest_birak();
         return 2;
@@ -201,16 +230,17 @@ Java_tr_mehaz_app_llm_YerelMotor_modelOzeti(JNIEnv *env, jobject) {
 // Bir soru: bellek temizlenir, sistem + kullanıcı metni modelin şablonuyla biçimlenir ve işlenir.
 // Dönüş: >= 0 sorudaki belirteç sayısı · -1 bağlama sığmadı · -2 işleme hatası · -3 iptal · -4 şablon hatası · -5 model yok
 JNIEXPORT jint JNICALL
-Java_tr_mehaz_app_llm_YerelMotor_hazirla(JNIEnv *env, jobject, jstring jsistem, jstring jkullanici, jint en_cok) {
+Java_tr_mehaz_app_llm_YerelMotor_hazirla(JNIEnv *env, jobject, jbyteArray jsistem, jbyteArray jkullanici, jint en_cok) {
     if (!g_ctx || !g_sampler) return -5;
-    g_iptal.store(false);
+    // İptal bayrağı burada sıfırlanmaz: soru başlamadan basılan Durdur kaybolmasın (Kotlin sıfırlar).
+    g_bitis = 0;
     g_yarim.clear();
     g_konum = 0;
     llama_memory_clear(llama_get_memory(g_ctx), false);
     common_sampler_reset(g_sampler);
 
-    const std::string sistem = jdize(env, jsistem);
-    const std::string kullanici = jdize(env, jkullanici);
+    const std::string sistem = jbaytdize(env, jsistem);
+    const std::string kullanici = jbaytdize(env, jkullanici);
 
     common_chat_prompt istem;
     try {
@@ -231,6 +261,8 @@ Java_tr_mehaz_app_llm_YerelMotor_hazirla(JNIEnv *env, jobject, jstring jsistem, 
         istem = common_chat_templates_apply(g_sablon.get(), girdi).prompt;
     } catch (const std::exception &e) {
         LOGE("şablon hatası: %s", e.what());
+        return -4;
+    } catch (...) {
         return -4;
     }
 
@@ -256,23 +288,43 @@ Java_tr_mehaz_app_llm_YerelMotor_hazirla(JNIEnv *env, jobject, jstring jsistem, 
 // Sonraki parça: UTF-8 bayt (boş olabilir: karakter yarım) · null: bitti (son belirteç, sınır, bağlam, iptal ya da hata)
 JNIEXPORT jbyteArray JNICALL
 Java_tr_mehaz_app_llm_YerelMotor_sonraki(JNIEnv *env, jobject) {
-    if (!g_ctx || !g_sampler) return nullptr;
-    if (g_iptal.load() || g_konum >= g_son) return nullptr;
+    if (!g_ctx || !g_sampler) { g_bitis = 4; return nullptr; }
+    if (g_iptal.load()) { g_bitis = 3; return nullptr; }
+    if (g_konum >= g_son) { g_bitis = 2; return nullptr; }
+    try {
+        const llama_token t = common_sampler_sample(g_sampler, g_ctx, -1);
+        common_sampler_accept(g_sampler, t, true);
+        if (llama_vocab_is_eog(llama_model_get_vocab(g_model), t)) { g_bitis = 1; return nullptr; }
 
-    const llama_token t = common_sampler_sample(g_sampler, g_ctx, -1);
-    common_sampler_accept(g_sampler, t, true);
-    if (llama_vocab_is_eog(llama_model_get_vocab(g_model), t)) return nullptr;
+        g_batch.clear();
+        g_batch.add(t, g_konum, 0, true);
+        if (llama_process(g_ctx, LLAMA_PROCESS_TYPE_DECODE, g_batch.get()) != 0) {
+            g_bitis = g_iptal.load() ? 3 : 4;
+            return nullptr;
+        }
+        g_konum++;
 
-    g_batch.clear();
-    g_batch.add(t, g_konum, 0, true);
-    if (llama_process(g_ctx, LLAMA_PROCESS_TYPE_DECODE, g_batch.get()) != 0) return nullptr;
-    g_konum++;
+        g_yarim += common_token_to_piece(g_ctx, t, /* special */ false);
+        const size_t n = tam_utf8(g_yarim);
+        const std::string hazir = g_yarim.substr(0, n);
+        g_yarim.erase(0, n);
+        return jbayt(env, hazir);
+    } catch (...) {
+        g_bitis = 4;
+        return nullptr;
+    }
+}
 
-    g_yarim += common_token_to_piece(g_ctx, t, /* special */ false);
-    const size_t n = tam_utf8(g_yarim);
-    const std::string hazir = g_yarim.substr(0, n);
-    g_yarim.erase(0, n);
-    return jbayt(env, hazir);
+// Son üretimin bitiş nedeni (yukarıdaki g_bitis kodları).
+JNIEXPORT jint JNICALL
+Java_tr_mehaz_app_llm_YerelMotor_bitisNedeni(JNIEnv *, jobject) {
+    return g_bitis;
+}
+
+// Kotlin, yeni soruya başlamadan iptal bayrağını sıfırlar.
+JNIEXPORT void JNICALL
+Java_tr_mehaz_app_llm_YerelMotor_iptaliSifirla(JNIEnv *, jobject) {
+    g_iptal.store(false);
 }
 
 // Başka iş parçacığından: soru işlenirken ve üretimde durdurur.

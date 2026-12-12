@@ -1,4 +1,4 @@
-LLVM OpenMP çalışma kitaplığı (libomp) — Android NDK r27 ile gelir, arm64 model kütüphanesiyle birlikte APK'ya girer (libomp.so).
+LLVM OpenMP (libomp.so, arm64) ve LLVM libc++ (libc++_shared.so) — Android NDK r27 ile gelir, yerel model kütüphaneleriyle APK'ya girer.
 Lisans: Apache License 2.0 (metni "Apache-2.0" kaydında), aşağıdaki LLVM istisnasıyla.
 
 ---- LLVM Exceptions to the Apache 2.0 License ----

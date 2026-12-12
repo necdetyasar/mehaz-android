@@ -24,6 +24,8 @@ android {
                 // 16 KiB sayfa boyutu (NDK r27): yerel kütüphaneler 16 KiB hizalı bağlanır.
                 arguments += "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON"
                 arguments += "-DBUILD_SHARED_LIBS=ON"
+                // Birden çok .so arasında C++ hata yakalama ancak ortak C++ kütüphanesiyle güvenilir (NDK belgesi).
+                arguments += "-DANDROID_STL=c++_shared"
                 arguments += "-DLLAMA_BUILD_COMMON=ON"
                 arguments += "-DLLAMA_BUILD_APP=OFF"
                 arguments += "-DLLAMA_BUILD_TESTS=OFF"

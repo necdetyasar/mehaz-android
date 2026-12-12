@@ -47,6 +47,7 @@ object DilModeli {
         when (YerelMotor.yukle(dosya.absolutePath, baglam, isParcacigi)) {
             0 -> Unit
             1 -> throw ModelHatasi("Model açılamadı: dosya bozuk ya da bu model mimarisi desteklenmiyor.")
+            3 -> throw ModelHatasi("Modelin sohbet şablonu okunamadı; bu model bu sürümle kullanılamıyor.")
             else -> throw ModelHatasi("Model belleğe sığmadı ya da hazırlanamadı (bağlam: $baglam).")
         }
         val sure = SystemClock.elapsedRealtime() - t0
@@ -56,17 +57,26 @@ object DilModeli {
     }
 
     /**
+     * İptal bayrağını kaldırır. Bir soru dizisinin başında bir kez çağrılır; [cevapla] kendisi sıfırlamaz,
+     * böylece sorular arasında basılan Durdur kaybolmaz.
+     */
+    fun iptaliSifirla() {
+        if (!baslatildi) return
+        iptalIstendi = false
+        YerelMotor.iptaliSifirla()
+    }
+
+    /**
      * Tek soru, tek cevap (önceki konuşma hatırlanmaz). [parca] her yeni metin parçasında çağrılır.
      * İptal edilirse o ana kadarki cevap ve ölçüm döner ([UretimOlcumu.iptal] = true).
      */
     fun cevapla(sistem: String, soru: String, enCok: Int, parca: (String) -> Unit = {}): UretimOlcumu = synchronized(kilit) {
         check(yukluModel != null) { "model yüklü değil" }
-        iptalIstendi = false
         val t0 = SystemClock.elapsedRealtime()
-        val soruBelirteci = YerelMotor.hazirla(sistem, soru, enCok)
+        val soruBelirteci = YerelMotor.hazirla(sistem.toByteArray(Charsets.UTF_8), soru.toByteArray(Charsets.UTF_8), enCok)
         when (soruBelirteci) {
             -1 -> throw ModelHatasi("Soru bağlama sığmadı.")
-            -3 -> return@synchronized UretimOlcumu(0, 0, null, SystemClock.elapsedRealtime() - t0, "", iptal = true).also { iptalIstendi = false }
+            -3 -> return@synchronized UretimOlcumu(0, 0, null, SystemClock.elapsedRealtime() - t0, "", iptal = true)
             -4 -> throw ModelHatasi("Modelin sohbet şablonu çalışmadı.")
             -5 -> throw ModelHatasi("Model yüklü değil.")
         }
@@ -88,8 +98,10 @@ object DilModeli {
                 parca(s)
             }
         }
-        val iptalEdildi = iptalIstendi
-        iptalIstendi = false
+        val bitis = YerelMotor.bitisNedeni()
+        // İşleme hatasıyla yarıda kalan cevap normal bitmiş gibi sayılmaz (ölçümü bozmasın).
+        if (bitis == 4) throw ModelHatasi("Cevap üretilirken model hata verdi (${belirtec} belirteçten sonra).")
+        val iptalEdildi = bitis == 3 || iptalIstendi
         UretimOlcumu(
             soruBelirteci = soruBelirteci,
             uretilenBelirtec = belirtec,
@@ -115,7 +127,6 @@ object DilModeli {
         if (!baslatildi) return@synchronized
         YerelMotor.bosalt()
         yukluModel = null
-        iptalIstendi = false
     }
 }
 

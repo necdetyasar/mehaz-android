@@ -9,8 +9,10 @@ internal object YerelMotor {
     external fun sistemBilgisi(): String
     external fun yukle(yol: String, baglam: Int, isParcacigi: Int): Int
     external fun modelOzeti(): ByteArray
-    external fun hazirla(sistem: String, kullanici: String, enCok: Int): Int
+    external fun hazirla(sistem: ByteArray, kullanici: ByteArray, enCok: Int): Int
     external fun sonraki(): ByteArray?
+    external fun bitisNedeni(): Int
+    external fun iptaliSifirla()
     external fun iptal()
     external fun bosalt()
     external fun kapat()

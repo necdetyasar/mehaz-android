@@ -37,9 +37,9 @@ jobs:
           READELF=$(ls "$ANDROID_HOME"/ndk/*/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf | head -1)
           hata=0
           for so in $(find hiza/lib -name '*.so'); do
-            enkucuk=$("$READELF" -lW "$so" | awk '$1=="LOAD"{print $NF}' | sort -u | head -1)
+            enkucuk=$("$READELF" -lW "$so" | awk '$1=="LOAD"{print $NF}' | while read -r h; do printf '%d\n' "$h"; done | sort -n | head -1)
             echo "$so $enkucuk"
-            case "$enkucuk" in 0x4000|0x10000) ;; *) echo "::error::$so 16 KiB hizalı değil ($enkucuk)"; hata=1;; esac
+            if [ -z "$enkucuk" ] || [ "$enkucuk" -lt 16384 ]; then echo "::error::$so 16 KiB hizalı değil ($enkucuk)"; hata=1; fi
           done
           ls hiza/lib/arm64-v8a | tee -a "$GITHUB_STEP_SUMMARY"
           exit $hata

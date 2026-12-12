@@ -72,17 +72,29 @@ fun ColumnScope.ModelDenemeSayfasi(onBack: () -> Unit) {
         if (uri != null) d.kopyala(context, uri)
     }
     val kaydet = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/markdown")) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
         val r = d.rapor(context)
-        if (uri != null && r != null) {
-            val ok = runCatching { context.contentResolver.openOutputStream(uri)?.use { it.write(r.toByteArray()) } != null }.getOrDefault(false)
-            Toast.makeText(context, if (ok) "Rapor kaydedildi." else "Rapor kaydedilemedi.", Toast.LENGTH_SHORT).show()
-        }
+        val ok = r != null && runCatching { context.contentResolver.openOutputStream(uri)?.use { it.write(r.toByteArray()) } != null }.getOrDefault(false)
+        // Yazılamadıysa seçicinin oluşturduğu boş dosya bırakılmaz.
+        if (!ok) runCatching { android.provider.DocumentsContract.deleteDocument(context.contentResolver, uri) }
+        Toast.makeText(context, if (ok) "Rapor kaydedildi." else "Rapor kaydedilemedi.", Toast.LENGTH_SHORT).show()
+    }
+
+    var yenidenYukleSor by remember { mutableStateOf(false) }
+    if (yenidenYukleSor) {
+        AlertDialog(
+            onDismissRequest = { yenidenYukleSor = false },
+            title = { Text("Sonuçlar silinsin mi?") },
+            text = { Text("Yeniden yükleyince bu ekrandaki sonuçlar silinir. Saklamak istiyorsan önce raporu kopyala ya da kaydet.") },
+            confirmButton = { TextButton(onClick = { yenidenYukleSor = false; d.yukle(context) }) { Text("Yükle") } },
+            dismissButton = { TextButton(onClick = { yenidenYukleSor = false }) { Text("Vazgeç") } },
+        )
     }
 
     SubpageHeader("Model denemesi", onBack)
     Text(
         "Telefonunda hangi dil modelinin daha iyi çalıştığını ölçer: hız, ilk cevap süresi, bellek, ısı. " +
-            "Cevaplar modelin ürettiği metindir, kaynak değildir.",
+            "Cevaplar modelin ürettiği metindir: Kütüphane kaynağı değil.",
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -125,7 +137,7 @@ fun ColumnScope.ModelDenemeSayfasi(onBack: () -> Unit) {
             if (durum is Durum.Yukleniyor) {
                 IlerlemeDugmesi("Yükleniyor · ${durum.ad}", null, null)
             } else {
-                Button(onClick = { d.yukle(context) }, enabled = !d.mesgul && d.secili != null, modifier = Modifier.fillMaxWidth()) {
+                Button(onClick = { if (d.sonuclar.isNotEmpty()) yenidenYukleSor = true else d.yukle(context) }, enabled = !d.mesgul && d.secili != null, modifier = Modifier.fillMaxWidth()) {
                     Text(if (ozet == null) "Yükle" else "Yeniden yükle")
                 }
             }
@@ -187,16 +199,17 @@ fun ColumnScope.ModelDenemeSayfasi(onBack: () -> Unit) {
             )
             Row(bosluk) {
                 OutlinedButton(onClick = {
-                    d.rapor(context)?.let { r ->
+                    val r = d.rapor(context)
+                    if (r != null) {
                         context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("Me'haz model denemesi", r))
-                        Toast.makeText(context, "Rapor kopyalandı.", Toast.LENGTH_SHORT).show()
                     }
+                    Toast.makeText(context, if (r != null) "Rapor kopyalandı." else "Rapor oluşturulamadı.", Toast.LENGTH_SHORT).show()
                 }, enabled = !d.mesgul, modifier = Modifier.weight(1f)) { Text("Raporu kopyala") }
                 Spacer(Modifier.width(MehazTokens.Space.S.dp))
                 OutlinedButton(onClick = { kaydet.launch("mehaz-model-denemesi.md") }, enabled = !d.mesgul, modifier = Modifier.weight(1f)) { Text("Kaydet") }
             }
         }
-        Text("Cevaplar (model çıktısı — kaynak değil)", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Cevaplar · Kütüphane kaynağı değil", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         d.sonuclar.forEach { r -> SonucKarti(r) }
     }
 

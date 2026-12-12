@@ -52,7 +52,7 @@ class DenemeTest {
             ),
         )
         val r = DenemeRaporu.markdown(k)
-        assertTrue(r.contains("kaynak değil"))
+        assertTrue(r.contains("Kütüphane kaynağı değil"))
         assertTrue(r.contains("| 1 | Türkçe | 30 | 0.50 sn | 10.0 | 11 | 1.50 sn |  |"))
         assertTrue(r.contains("| 11 | Arapça | ? | ? | ? | ? | ? | Soru bağlama sığmadı. |"))
         assertTrue(r.contains("Yükleme: 4.20 sn"))

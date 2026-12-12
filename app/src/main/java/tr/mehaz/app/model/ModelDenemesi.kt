@@ -28,6 +28,7 @@ object ModelDenemesi {
     private const val ETIKET = "MehazModelDeneme"
     private const val YAZILIYOR = ".kopyalaniyor"
     const val EN_COK = 256
+    private const val YER_PAYI = 512L * 1024 * 1024
 
     sealed interface Durum {
         data object Bos : Durum
@@ -55,8 +56,16 @@ object ModelDenemesi {
         private set
     var yuklemeMs by mutableStateOf(0L)
         private set
-    private var yuklemeOncesi: CihazOlcumu? = null
-    private var yuklemeSonrasi: CihazOlcumu? = null
+    /** Sonuçların ait olduğu yükleme: model boşaltılsa ya da silinse de rapor bununla yazılır. */
+    private data class Oturum(
+        val ozet: ModelOzeti,
+        val baglam: Int,
+        val isParcacigi: Int,
+        val yuklemeMs: Long,
+        val once: CihazOlcumu,
+        val sonra: CihazOlcumu,
+    )
+    private var oturum: Oturum? = null
     private var son: CihazOlcumu? = null
     /** Durum nesneleri arka plan iş parçacığından yazılır; listeler her seferinde yeni liste olarak atanır. */
     var sonuclar: List<SoruSonucu> by mutableStateOf(emptyList())
@@ -111,7 +120,7 @@ object ModelDenemesi {
                 val hedef = File(k, hedefAd)
                 if (hedef.exists()) throw ModelHatasi("Bu adla bir model zaten var: $hedefAd")
                 val bos = StatFs(k.path).availableBytes
-                if (boyut != null && boyut + 512L * BellekPlani.MB > bos) {
+                if (boyut != null && boyut + YER_PAYI > bos) {
                     throw ModelHatasi("Yer yetmiyor: ${DenemeRaporu.gb(boyut)} gerekli, ${DenemeRaporu.gb(bos)} boş.")
                 }
                 val girdi = app.contentResolver.openInputStream(uri) ?: throw ModelHatasi("Dosya açılamadı.")
@@ -138,6 +147,8 @@ object ModelDenemesi {
                             if (okunan - son >= 32L * BellekPlani.MB) {
                                 son = okunan
                                 durum = Durum.Kopyalaniyor(hedefAd, okunan, boyut)
+                                // Boyutu bilinmeyen dosya diski doldurmasın (kitaplar ve Defterim yazılabilsin).
+                                if (StatFs(k.path).availableBytes < YER_PAYI) throw ModelHatasi("Telefonda yer kalmadı; kopya durduruldu.")
                             }
                         }
                         c.fd.sync()
@@ -197,10 +208,11 @@ object ModelDenemesi {
                 DilModeli.baslat(app)
                 ozet = null
                 sonuclar = emptyList()
+                oturum = null
                 canliMetin = ""
-                yuklemeOncesi = CihazOlcumu.olc(app)
+                val yuklemeOncesi = CihazOlcumu.olc(app)
                 val (o, ms) = DilModeli.yukle(dosya, b, t)
-                yuklemeSonrasi = CihazOlcumu.olc(app)
+                oturum = Oturum(o, b, t, ms, yuklemeOncesi, CihazOlcumu.olc(app))
                 son = null
                 yuklemeMs = ms
                 ozet = o
@@ -235,6 +247,8 @@ object ModelDenemesi {
         sonuclar = sonuclar.filter { s -> sorular.none { it.no == s.soru.no } }
         durum = Durum.Calisiyor(1, sorular.size, sorular.first())
         isci.execute {
+            DilModeli.iptaliSifirla()
+            if (iptalIstendi) DilModeli.iptal()
             for ((i, soru) in sorular.withIndex()) {
                 if (iptalIstendi) break
                 durum = Durum.Calisiyor(i + 1, sorular.size, soru)
@@ -260,22 +274,21 @@ object ModelDenemesi {
     // ───────────── Rapor ─────────────
 
     fun rapor(context: Context): String? {
-        val o = ozet ?: return null
-        val once = yuklemeOncesi ?: return null
-        val sonra = yuklemeSonrasi ?: return null
+        val o = oturum ?: return null
+        if (sonuclar.isEmpty()) return null
         val pi = runCatching { context.packageManager.getPackageInfo(context.packageName, 0) }.getOrNull()
         return DenemeRaporu.markdown(
             DenemeKaydi(
                 cihaz = "${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE} · ${Build.SOC_MANUFACTURER} ${Build.SOC_MODEL}",
                 uygulamaSurumu = "${pi?.versionName ?: "?"} (${pi?.longVersionCode ?: "?"})",
                 motor = "llama.cpp ${LlamaCpp.COMMIT.take(7)} (${LlamaCpp.TARIH})",
-                ozet = o,
-                baglam = baglam,
-                isParcacigi = isParcacigi,
+                ozet = o.ozet,
+                baglam = o.baglam,
+                isParcacigi = o.isParcacigi,
                 enCok = EN_COK,
-                yuklemeMs = yuklemeMs,
-                yuklemeOncesi = once,
-                yuklemeSonrasi = sonra,
+                yuklemeMs = o.yuklemeMs,
+                yuklemeOncesi = o.once,
+                yuklemeSonrasi = o.sonra,
                 son = son,
                 sonuclar = sonuclar,
             ),

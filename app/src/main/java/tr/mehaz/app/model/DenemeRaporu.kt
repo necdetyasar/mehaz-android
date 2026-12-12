@@ -95,7 +95,7 @@ object DenemeRaporu {
             appendLine("| ${r.soru.no} | ${r.soru.dil.ad} | ${u?.soruBelirteci ?: "?"} | ${sn(u?.ilkBelirtecMs)} | ${ondalik(u?.belirtecSaniye)} | ${u?.uretilenBelirtec ?: "?"} | ${sn(u?.toplamMs)} | $not |")
         }
         appendLine()
-        appendLine("## Cevaplar (model çıktısı — kaynak değil)")
+        appendLine("## Cevaplar (model çıktısı · Kütüphane kaynağı değil)")
         for (r in k.sonuclar) {
             appendLine()
             appendLine("### ${r.soru.no}. ${r.soru.metin}")

@@ -23,7 +23,7 @@ object Licenses {
         LicenseEntry("llama.cpp ve ggml", "commit 8b80239 (2026-12-11)", "MIT", "lisanslar/llama-cpp-MIT.txt"),
         LicenseEntry("cpp-httplib, JSON for Modern C++, subprocess.h", "llama.cpp içinde gelir; ağ kodu kullanılmaz", "MIT · Kamu malı", "lisanslar/llama-cpp-MIT.txt"),
         LicenseEntry("Arm KleidiAI", "v1.32.0 (llama.cpp ile derlenir, arm64)", "Apache-2.0", APACHE),
-        LicenseEntry("LLVM OpenMP (libomp)", "Android NDK 27.3 (arm64)", "Apache-2.0 + LLVM istisnası", "lisanslar/llvm-exception.txt"),
+        LicenseEntry("LLVM OpenMP ve libc++", "Android NDK 27.3", "Apache-2.0 + LLVM istisnası", "lisanslar/llvm-exception.txt"),
         LicenseEntry("Google Sans Flex", "google/fonts 021c06b", "OFL-1.1", "lisanslar/google-sans-flex-OFL.txt"),
         LicenseEntry("Amiri", "google/fonts 021c06b", "OFL-1.1", "lisanslar/amiri-OFL.txt"),
         LicenseEntry("Amiri Quran", "google/fonts 021c06b", "OFL-1.1", "lisanslar/amiri-quran-OFL.txt"),

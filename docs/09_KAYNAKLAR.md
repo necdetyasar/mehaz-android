@@ -7,7 +7,7 @@ Aralık 2026 araştırmasıdır; sürüm ve commit'ler kullanıldıkları görev
 | llama.cpp (github.com/ggml-org/llama.cpp), `examples/llama.android` | Yerel dil modeli, Android bağlaması. **Görev 6.1'de sabitlendi:** alt modül `native/llm/llama.cpp`, commit `8b80239087ffda0531dd438f8646f34720636b24` (2026-12-11) | MIT |
 | llama.cpp ile gelenler: cpp-httplib 0.70.0, JSON for Modern C++ 3.12.0, subprocess.h (sheredom) | `llama-common` içinde derlenir. İndirme kodu çağrılmaz; uygulamada INTERNET izni yok | MIT · MIT · Kamu malı (Unlicense) |
 | Arm KleidiAI v1.32.0 | arm64 matris çekirdekleri (llama.cpp derlemede indirir, MD5 sabit) | Apache-2.0 |
-| LLVM OpenMP (libomp), NDK 27.3 | arm64 çoklu iş parçacığı (libomp.so APK'da) | Apache-2.0 + LLVM istisnası |
+| LLVM OpenMP (libomp), LLVM libc++ (c++_shared), NDK 27.3 | arm64 çoklu iş parçacığı; ortak C++ kütüphanesi (libomp.so, libc++_shared.so APK'da) | Apache-2.0 + LLVM istisnası |
 | Gemma 4 E2B/E4B/12B (Google) | Dil modeli adayı | Apache-2.0 |
 | Qwen3.5 0.8B/2B/4B/9B | Dil modeli adayı | Model kartına bakılır (Apache-2.0 bekleniyor) |
 | EmbeddingGemma 308M | Anlam araması ve Nida hafızası | Gemma kullanım şartları |
