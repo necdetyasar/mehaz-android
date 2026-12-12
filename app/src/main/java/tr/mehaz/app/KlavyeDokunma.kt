@@ -17,9 +17,10 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 
 /**
- * Ekranda yazma/arama kutusunun dışına dokununca klavyeyi gizler (Mim ve Araştır).
- * Dokunma en son aşamada (Final) dinlenir: düğmeler kendi işini önce yapar, hiçbir dokunma yutulmaz.
- * Kaydırma (parmak kayarsa) klavyeyi kapatmaz. [haric]: dokunulunca kapatılmayacak alan, kök koordinatında.
+ * Mim ve Araştır'da klavyeyi iki yolla gizler: yazma/arama kutusunun dışına dokununca ve ekranda parmağı
+ * aşağı kaydırınca (kutunun üstünde de). Yukarı ya da yana kaydırma gizlemez. Dokunma en son aşamada
+ * (Final) dinlenir: düğmeler kendi işini önce yapar, hiçbir dokunma yutulmaz.
+ * [haric]: dokunulunca kapatılmayacak alan, kök koordinatında.
  */
 @Composable
 fun Modifier.disariDokununcaKlavyeyiKapat(haric: () -> Rect?, kapat: () -> Unit): Modifier {
@@ -33,10 +34,17 @@ fun Modifier.disariDokununcaKlavyeyiKapat(haric: () -> Rect?, kapat: () -> Unit)
                 val ilk = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Final)
                 val esik = viewConfiguration.touchSlop
                 var kaydi = false
+                var kapandi = false
                 while (true) {
                     val olay = awaitPointerEvent(PointerEventPass.Final)
                     val p = olay.changes.firstOrNull { it.id == ilk.id } ?: break
-                    if ((p.position - ilk.position).getDistance() > esik) kaydi = true
+                    val fark = p.position - ilk.position
+                    if (fark.getDistance() > esik) kaydi = true
+                    // Aşağı kaydırma: dikey hareket yataydan büyük ve eşiğin iki katını geçince bir kez gizler.
+                    if (!kapandi && fark.y > esik * 2 && fark.y > kotlin.math.abs(fark.x)) {
+                        guncelKapat()
+                        kapandi = true
+                    }
                     if (!p.pressed) {
                         val alan = guncelHaric()
                         if (!kaydi && (alan == null || !alan.contains(ilk.position + kok))) guncelKapat()
