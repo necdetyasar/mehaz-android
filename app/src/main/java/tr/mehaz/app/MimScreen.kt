@@ -1,5 +1,7 @@
 package tr.mehaz.app
 
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.layout
@@ -278,7 +280,7 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
     // Menü klavye açıkken açıldıysa düzen (genişlik, ortalama) menü kapanana dek odaklı gibi kalır.
     val odakTutuluyor = odakli || (state.kipMenusuAcik && state.klavyeGeriAcilsin)
     var kokKonumu by remember { mutableStateOf(Offset.Zero) }
-    var kutuKonumu by remember { mutableStateOf(Offset.Zero) }
+    var kutuSiniri by remember { mutableStateOf<Rect?>(null) }
     val klavyeyiKapat = {
         klavye?.hide()
         odak.clearFocus()
@@ -301,13 +303,18 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
     val kaydirma = rememberScrollState()
     LaunchedEffect(s.mesajlar.size, s.mesajlar.lastOrNull()?.asama) { kaydirma.animateScrollTo(kaydirma.maxValue) }
 
-    Box(Modifier.fillMaxSize().onGloballyPositioned { kokKonumu = it.positionInRoot() }) {
+    // Yazma kutusunun dışına dokununca (kaydırma değil) klavye gizlenir.
+    Box(
+        Modifier
+            .fillMaxSize()
+            .onGloballyPositioned { kokKonumu = it.positionInRoot() }
+            .disariDokununcaKlavyeyiKapat(haric = { kutuSiniri }, kapat = klavyeyiKapat),
+    ) {
         Column(
             Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .imePadding()
-                .pointerInput(Unit) { detectTapGestures { klavyeyiKapat() } },
+                .imePadding(),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // Sohbetteyken sol üst geri oktur; o da geri kaydırma da menüyü (çekmece) açar.
@@ -366,7 +373,7 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
                     }
                 }
             }
-            Box(Modifier.onGloballyPositioned { kutuKonumu = it.positionInRoot() }) {
+            Box(Modifier.onGloballyPositioned { kutuSiniri = it.boundsInRoot() }) {
             YazmaAlani(
                 s = s,
                 odakIstegi = odakIstegi,
@@ -412,8 +419,9 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
                 modifier = Modifier.layout { olculebilir, kisit ->
                     val p = olculebilir.measure(kisit.copy(minWidth = 0, minHeight = 0))
                     layout(kisit.maxWidth, kisit.maxHeight) {
-                        val x = (kutuKonumu.x - kokKonumu.x).toInt() + bosluk
-                        val y = (kutuKonumu.y - kokKonumu.y).toInt() - p.height - bosluk
+                        val kutu = kutuSiniri?.topLeft ?: Offset.Zero
+                        val x = (kutu.x - kokKonumu.x).toInt() + bosluk
+                        val y = (kutu.y - kokKonumu.y).toInt() - p.height - bosluk
                         p.place(x.coerceIn(0, (kisit.maxWidth - p.width).coerceAtLeast(0)), y.coerceAtLeast(0))
                     }
                 },

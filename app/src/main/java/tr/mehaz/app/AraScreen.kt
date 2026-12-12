@@ -1,5 +1,8 @@
 package tr.mehaz.app
 
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.FocusRequester
@@ -117,11 +120,18 @@ fun AraScreen(
             klavye?.show()
         }
     }
-    val alan = Modifier.focusRequester(odakIstegi).onFocusChanged { odakli = it.isFocused }
-    if (!state.gonderildi) {
-        AraBaslangic(padding, state, submit, secenekleriAc, alan)
-    } else {
-        AraSonuclar(padding, state, submit, clear, secenekleriAc, onOpenBulgu, alan)
+    var alanSiniri by remember { mutableStateOf<Rect?>(null) }
+    val alan = Modifier
+        .focusRequester(odakIstegi)
+        .onFocusChanged { odakli = it.isFocused }
+        .onGloballyPositioned { alanSiniri = it.boundsInRoot() }
+    // Arama kutusunun dışına dokununca (kaydırma değil) klavye gizlenir.
+    Box(Modifier.fillMaxSize().disariDokununcaKlavyeyiKapat(haric = { alanSiniri }, kapat = { if (odakli) { klavye?.hide(); focus.clearFocus() } })) {
+        if (!state.gonderildi) {
+            AraBaslangic(padding, state, submit, secenekleriAc, alan)
+        } else {
+            AraSonuclar(padding, state, submit, clear, secenekleriAc, onOpenBulgu, alan)
+        }
     }
 }
 
