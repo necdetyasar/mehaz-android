@@ -392,3 +392,8 @@
 - Yapılan: MİM'de alt çubuk gizli; MİM'den çıkış iki kez geri kaydırma (2 sn); gönderince/boş yere dokununca klavye kapanır; Geçmiş'te uzun basışla onaylı silme (örnek, yalnız bellekte); çekmece sola kaydırınca kapanır; "Mim" adı; Mim · Nida · Modeller'den geri çekmeceye döner; sohbetteyken sol üst geri ok (ve geri kaydırma) çekmeceyi açar, çekmecede bir geri daha boş ekrana döner; "Mim'e sor", alt açıklama kaldırıldı.
 - Test: Actions 48890825667 (9d4c649) ve 48891273128 (c8bc1b1) başarılı. Release APK SHA-256 `8a7ac65779322117ff55243e80805b2f54b2a047a1d505803284bc14eb72720d` (artifact 16577816943). Telefonda denenmedi.
 - Telefonda onay: bekliyor
+
+### 12.12.2026 · Görev T.1 revizyon 4 · Yazma kutusu ve Nida logosu (1.5.4)
+- Yapılan: ilk harfte klavyenin kaybolması düzeltildi (yazma kutusu iki düzen arasında yeniden kurulmuyor; tek düzen); kutuya basınca genişleyip yukarı kayar; Nida logosu (kullanıcının SVG'si Compose'da çizilir, temanın ana rengiyle); sohbette düz çizgili geri ok; çekmece yazıları küçüldü; Mim · Nida · Modeller sayfalarında açıklamalar kaldırıldı.
+- Test: Actions 48925446832 (562c444) başarılı. Release APK SHA-256 `7c0fc4cf40c478d188ac1ae5c18ce82b8ca292e2a9a9fddc1f58e6bc2cd8e868` (artifact 16595262492). Telefonda denenmedi.
+- Telefonda onay: bekliyor
