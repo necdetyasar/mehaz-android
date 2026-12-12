@@ -1,0 +1,311 @@
+package tr.mehaz.app
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import tr.mehaz.app.core.designsystem.MehazTokens
+import tr.mehaz.app.model.CihazOlcumu
+import tr.mehaz.app.model.DenemeRaporu
+import tr.mehaz.app.model.merkez.BellekPlanlayici.Plan
+import tr.mehaz.app.model.merkez.ModelKaydi
+import tr.mehaz.app.model.merkez.ModelMerkezi
+import tr.mehaz.app.model.merkez.ModelMerkezi.Is
+import java.io.File
+
+/**
+ * Mim › Modeller: Model Merkezi'nin dil modeli bölümü (Görev 6.2). Çalışan özelliktir, önizleme değildir.
+ * Telefonun canlı belleği, pili ve ısısı birkaç saniyede bir yenilenir; her modelin o anki bellek planı gösterilir.
+ */
+@Composable
+fun ColumnScope.ModelMerkeziBolumu() {
+    val context = LocalContext.current
+    val m = ModelMerkezi
+    var cihaz by remember { mutableStateOf<CihazOlcumu?>(null) }
+    var acik by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(Unit) { m.yenile(context) }
+    LaunchedEffect(Unit) {
+        val app = context.applicationContext
+        while (true) {
+            cihaz = withContext(Dispatchers.Default) { runCatching { CihazOlcumu.olc(app) }.getOrNull() }
+            delay(3000)
+        }
+    }
+    val secici = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) m.iceAktar(context, uri)
+    }
+    val bosluk = Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp)
+
+    m.mesaj?.let { SonucSatiri(it.metin, basarili = !it.hata, modifier = Modifier.clickable { m.mesajiKapat() }) }
+
+    // ── Telefon ──
+    SectionTitle("Telefon")
+    CardColumn {
+        val c = cihaz
+        Text(
+            if (c == null) {
+                "Ölçülüyor…"
+            } else {
+                buildString {
+                    append("Boş bellek ${DenemeRaporu.gb(c.bosBellek)} / ${DenemeRaporu.gb(c.toplamBellek)}")
+                    if (c.dusukBellek) append(" · bellek sıkışık")
+                    append("\nPil ")
+                    append(c.pilYuzdesi?.let { "%$it" } ?: "?")
+                    c.pilSicakligi?.let { append(" · ${"%.1f".format(it)} °C") }
+                    append(" · ısı: ${isilAdi(c.isilDurum)}")
+                    append("\nPerformans profili: ${m.profil.ad} (Mim ayarlarından değişir)")
+                }
+            },
+            style = MaterialTheme.typography.bodySmall,
+            modifier = bosluk,
+        )
+    }
+
+    // ── Dil modeli ──
+    SectionTitle("Dil modeli · Mim ve Vird")
+    CardColumn {
+        val calisan = m.calisan
+        if (m.modeller.isEmpty()) {
+            Text(
+                "Henüz dil modeli yok. .gguf dosyasını ekle: uygulamaya kopyalanır ve özeti doğrulanır; telefondaki asıl dosyana dokunulmaz.",
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = bosluk,
+            )
+        }
+        m.modeller.forEach { k ->
+            val id = k.manifest.modelId
+            ModelSatiri(
+                k = k,
+                etkin = m.rol.etkin == id,
+                acik = acik == id,
+                cihaz = cihaz,
+                isVar = calisan != null,
+                onAc = { acik = if (acik == id) null else id },
+            )
+        }
+        val onceki = m.modeller.firstOrNull { it.manifest.modelId == m.rol.onceki }
+        if (onceki != null) {
+            TextButton(onClick = { m.geriDon(context) }, enabled = calisan == null, modifier = Modifier.padding(start = MehazTokens.Space.S.dp)) {
+                Text("Önceki modele dön · ${onceki.manifest.name}")
+            }
+        }
+        Column(bosluk) {
+            if (calisan != null) {
+                IsGostergesi(calisan)
+            } else {
+                OutlinedButton(onClick = { secici.launch(arrayOf("application/octet-stream", "*/*")) }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Dosyadan ekle (.gguf)")
+                }
+            }
+        }
+    }
+
+    // ── Model denemesinden taşıma ──
+    if (m.denemeDosyalari.isNotEmpty()) {
+        SectionTitle("Model denemesindeki dosyalar")
+        CardColumn {
+            Text(
+                "Model denemesine kopyaladığın dosyayı yeniden kopyalamadan Merkez'e taşıyabilirsin; denemeden çıkar.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = bosluk,
+            )
+            m.denemeDosyalari.forEach { f -> DenemeSatiri(f, m.calisan == null) }
+        }
+    }
+
+    // ── Okunamayan kayıtlar ──
+    if (m.bozuk.isNotEmpty()) {
+        SectionTitle("Okunamayan kayıtlar")
+        CardColumn {
+            m.bozuk.forEach { f ->
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = bosluk) {
+                    Text(f.name, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                    TextButton(onClick = { m.bozukSil(context, f) }, enabled = m.calisan == null) { Text("Sil") }
+                }
+            }
+        }
+    }
+}
+
+private fun isilAdi(d: Int?): String = when (d) {
+    null -> "?"
+    0 -> "yok"
+    1 -> "hafif"
+    2 -> "orta"
+    3 -> "ağır"
+    else -> "kritik"
+}
+
+@Composable
+private fun IsGostergesi(i: Is) {
+    val m = ModelMerkezi
+    when (i) {
+        is Is.Kopyalaniyor -> IlerlemeDugmesi(
+            "Kopyalanıyor · ${DenemeRaporu.gb(i.okunan)}" + (i.toplam?.let { " / ${DenemeRaporu.gb(it)}" } ?: ""),
+            i.toplam?.takeIf { it > 0 }?.let { i.okunan.toFloat() / it },
+            { m.iptal() },
+        )
+        is Is.Dogrulaniyor -> IlerlemeDugmesi(
+            "Özet doğrulanıyor · ${DenemeRaporu.gb(i.okunan)} / ${DenemeRaporu.gb(i.toplam)}",
+            if (i.toplam > 0) i.okunan.toFloat() / i.toplam else null,
+            { m.iptal() },
+        )
+        is Is.Yukleniyor -> IlerlemeDugmesi(
+            if (i.baglam > 0) "Yükleniyor · bağlam ${i.baglam} · ${i.isParcacigi} iş parçacığı" else "Bellek planlanıyor…",
+            null,
+            null,
+        )
+        is Is.Uretiyor -> IlerlemeDugmesi("Kısa test cevabı üretiliyor…", null, { m.iptal() })
+        is Is.Siliniyor -> IlerlemeDugmesi("Siliniyor · ${i.ad}", null, null)
+        is Is.Kaydediliyor -> IlerlemeDugmesi("Kaydediliyor…", null, null)
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ModelSatiri(k: ModelKaydi.Kayitli, etkin: Boolean, acik: Boolean, cihaz: CihazOlcumu?, isVar: Boolean, onAc: () -> Unit) {
+    val context = LocalContext.current
+    val m = ModelMerkezi
+    val mf = k.manifest
+    var silinsinMi by remember { mutableStateOf(false) }
+    val kucuk = MaterialTheme.typography.bodySmall
+    val soluk = MaterialTheme.colorScheme.onSurfaceVariant
+    Column {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)
+                .clickable(role = Role.Button, onClickLabel = if (acik) "Ayrıntıyı gizle" else "Ayrıntıyı göster", onClick = onAc)
+                .padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp),
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(mf.name, style = MaterialTheme.typography.bodyLarge, fontWeight = if (etkin) FontWeight.SemiBold else FontWeight.Normal)
+                Text(
+                    listOfNotNull(DenemeRaporu.gb(mf.toplamBayt), mf.quantization, mf.architecture).joinToString(" · ") +
+                        if (etkin) " · etkin" else "",
+                    style = kucuk,
+                    color = if (etkin) MaterialTheme.colorScheme.primary else soluk,
+                )
+            }
+            Text(if (acik) " ▴" else " ▾", color = soluk)
+        }
+        if (!acik) return@Column
+        Column(Modifier.padding(start = MehazTokens.Space.L.dp, end = MehazTokens.Space.L.dp, bottom = MehazTokens.Space.S.dp)) {
+            Text(
+                "Mimari: ${mf.architecture ?: "bilinmiyor"} · Niceleme: ${mf.quantization ?: "bilinmiyor"}\n" +
+                    "Bağlam kapasitesi: ${mf.contextCapacity?.toString() ?: "bilinmiyor"} belirteç\n" +
+                    "Lisans: ${mf.license ?: "bilinmiyor"}\n" +
+                    "Dosya: ${mf.anaDosya.path}\n" +
+                    "Eklendi: ${mf.importedAt?.take(10) ?: "?"} · motor llama.cpp ${mf.engineVersion.take(7)}",
+                style = kucuk,
+                color = soluk,
+            )
+            Text(
+                "SHA-256: ${mf.anaDosya.sha256.take(16)}… (dokun: kopyala)",
+                style = kucuk,
+                color = soluk,
+                modifier = Modifier.clickable(role = Role.Button, onClickLabel = "Özeti kopyala") {
+                    context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("SHA-256", mf.anaDosya.sha256))
+                    Toast.makeText(context, "Özet kopyalandı.", Toast.LENGTH_SHORT).show()
+                },
+            )
+            // Canlı bellek planı: şu an yüklense hangi profil seçilirdi.
+            val plan = cihaz?.let { m.plan(mf.modelId, it) }
+            Text(
+                when (plan) {
+                    null -> if (cihaz == null) "Bellek planı: ölçülüyor…" else "Bellek planı: model başlığı okunamadı."
+                    is Plan.Sigar -> "Şu an yüklense: bağlam ${plan.baglam} · ${plan.isParcacigi} iş parçacığı · gereken ~${DenemeRaporu.gb(plan.hesap.toplam)}" +
+                        " / güvenli boş ${DenemeRaporu.gb(plan.guvenliBos)}" + (plan.not?.let { "\n$it" } ?: "") +
+                        if (plan.hesap.kvKaba) "\n(Model yapısı eksik; bellek kaba tahminle hesaplandı.)" else ""
+                    is Plan.Sigmaz -> "Şu an yüklenemez: " + m.sigmazMetni(plan)
+                },
+                style = kucuk,
+                color = if (plan is Plan.Sigmaz) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(top = MehazTokens.Space.XS.dp),
+            )
+            m.testler[mf.modelId]?.let { t ->
+                val u = t.olcum
+                Text(
+                    "Son test: yükleme ${"%.1f".format(t.yuklemeMs / 1000.0)} sn · bağlam ${t.baglam} · ${t.isParcacigi} iş parçacığı\n" +
+                        "ilk belirteç ${u.ilkBelirtecMs?.let { "%.2f sn".format(it / 1000.0) } ?: "?"} · " +
+                        "${u.belirtecSaniye?.let { "%.1f".format(it) } ?: "?"} belirteç/sn · tepe bellek ${DenemeRaporu.gb(t.tepeRss)}" +
+                        (t.not?.let { "\n$it" } ?: ""),
+                    style = kucuk,
+                    modifier = Modifier.padding(top = MehazTokens.Space.XS.dp),
+                )
+                Text("Test cevabı · model metni, kaynak değil:", style = MaterialTheme.typography.labelSmall, color = soluk)
+                Text(u.metin.trim().ifBlank { "(boş)" }, style = kucuk.copy(textDirection = TextDirection.Content), maxLines = 4)
+            }
+            FlowRow {
+                if (!etkin) TextButton(onClick = { m.etkinlestir(context, mf.modelId) }, enabled = !isVar) { Text("Etkinleştir") }
+                TextButton(onClick = { m.test(context, mf.modelId) }, enabled = !isVar) { Text("Test et") }
+                TextButton(onClick = { m.dogrula(context, mf.modelId) }, enabled = !isVar) { Text("Özeti doğrula") }
+                TextButton(onClick = { silinsinMi = true }, enabled = !isVar) { Text("Sil") }
+            }
+        }
+    }
+    if (silinsinMi) {
+        AlertDialog(
+            onDismissRequest = { silinsinMi = false },
+            title = { Text("Model silinsin mi?") },
+            text = {
+                Text(
+                    "${mf.name} (${DenemeRaporu.gb(mf.toplamBayt)}) uygulamadan silinir; bellekteyse önce çıkarılır. " +
+                        (if (etkin) "Bu etkin model: varsa önceki model etkin olur, yoksa Mim dil modelsiz kalır. " else "") +
+                        "Bu modelden türetilmiş dizin yok. Telefondaki asıl dosyana dokunulmaz.",
+                )
+            },
+            confirmButton = { TextButton(onClick = { silinsinMi = false; m.sil(context, mf.modelId) }) { Text("Sil") } },
+            dismissButton = { TextButton(onClick = { silinsinMi = false }) { Text("Vazgeç") } },
+        )
+    }
+}
+
+@Composable
+private fun DenemeSatiri(f: File, etkin: Boolean) {
+    val context = LocalContext.current
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.XS.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(f.name, style = MaterialTheme.typography.bodyMedium)
+            Text(DenemeRaporu.gb(f.length()), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        TextButton(onClick = { ModelMerkezi.denemedenTasi(context, f) }, enabled = etkin) { Text("Merkez'e taşı") }
+    }
+}

@@ -1,0 +1,226 @@
+package tr.mehaz.app.model.merkez
+
+import tr.mehaz.app.core.database.MiniJson
+import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
+import java.io.InputStream
+import java.security.MessageDigest
+
+/**
+ * Model Merkezi'nin dosya kaydı (Görev 6.2). Android'e bağlı değildir; birim testte geçici klasörle denenir.
+ *
+ * Yapı (`files/modeller/`):
+ * - `<modelId>/manifest.json` + model dosyası: kayıtlı model. Klasör ancak bütün dosyalar yazılıp özet doğrulanınca
+ *   tek bir yeniden adlandırmayla (atomik) yerine konur; yarım kayıt listede hiç görünmez.
+ * - `.gelen-*`: sürmekte olan içe aktarma; `.silinecek-*`: silinmekte olan model. İkisi de iş yokken temizlenir.
+ * - `etkin.json`: rol başına etkin ve bir önceki model (geri dönüş için).
+ * - `deneme/`: Görev 6.1 Model denemesinin dosyaları (manifestsiz; Merkez'e taşınabilir).
+ * Model dosyaları yedeğe girmez; telefondaki asıl dosyaya hiç dokunulmaz.
+ */
+class ModelKaydi(val kok: File) {
+    data class Kayitli(val manifest: ModelManifesti, val klasor: File) {
+        val dosya: File get() = File(klasor, manifest.anaDosya.path)
+    }
+
+    data class RolDurumu(val etkin: String?, val onceki: String?)
+
+    /** Okunabilen modeller ve manifesti bozuk klasörler (silinebilsinler diye ayrı). */
+    data class Liste(val modeller: List<Kayitli>, val bozuk: List<File>)
+
+    fun listele(): Liste {
+        val modeller = ArrayList<Kayitli>()
+        val bozuk = ArrayList<File>()
+        kok.listFiles()?.filter { it.isDirectory && !it.name.startsWith('.') && it.name != DENEME }?.forEach { k ->
+            val m = runCatching { ModelManifesti.coz(File(k, MANIFEST).readText()) }.getOrNull()
+            if (m != null && m.modelId == k.name && m.files.all { File(k, it.path).isFile }) modeller += Kayitli(m, k) else bozuk += k
+        }
+        modeller.sortWith(compareBy({ it.manifest.role }, { it.manifest.name.lowercase() }))
+        return Liste(modeller, bozuk.sortedBy { it.name })
+    }
+
+    fun bul(modelId: String?): Kayitli? = modelId?.let { id -> listele().modeller.firstOrNull { it.manifest.modelId == id } }
+
+    fun ayniOzet(sha256: String): Kayitli? = listele().modeller.firstOrNull { k -> k.manifest.files.any { it.sha256 == sha256 } }
+
+    /** Yarım içe aktarma ve silme artıkları. Yalnız hiçbir model işi sürmüyorken çağrılır. */
+    fun artiklariTemizle() {
+        kok.listFiles()?.filter { it.isDirectory && (it.name.startsWith(GELEN) || it.name.startsWith(SILINECEK)) }
+            ?.forEach { it.deleteRecursively() }
+        File(kok, ETKIN + YAZILIYOR).delete()
+    }
+
+    /** Yeni içe aktarma için boş geçici klasör. */
+    fun geciciKlasor(): File {
+        kok.mkdirs()
+        val k = File(kok, GELEN + System.nanoTime().toString(36))
+        if (!k.mkdir()) throw IOException("geçici klasör açılamadı")
+        return k
+    }
+
+    /**
+     * [gecici] klasördeki dosyalarla modeli kaydeder: manifest önce geçici adla yazılıp diske işlenir, sonra klasör
+     * tek adımda `<modelId>` adını alır. Aynı kimlik varsa kayıt yapılmaz.
+     */
+    fun kaydet(gecici: File, manifest: ModelManifesti): Kayitli {
+        manifest.files.forEach { f ->
+            val d = File(gecici, f.path)
+            require(d.isFile && d.length() == f.bytes) { "manifestteki dosya klasörde yok ya da boyutu farklı: ${f.path}" }
+        }
+        atomikYaz(File(gecici, MANIFEST), manifest.json())
+        val hedef = File(kok, manifest.modelId)
+        if (hedef.exists()) throw IOException("bu kimlikle model zaten var")
+        if (!gecici.renameTo(hedef)) throw IOException("model klasörü yerine konamadı")
+        return Kayitli(manifest, hedef)
+    }
+
+    /**
+     * Modeli siler. Önce klasör `.silinecek-*` adını alır (listeden hemen düşer), sonra içi silinir; yarıda kalırsa
+     * artık temizliği bitirir. Etkin ya da önceki modelse rol durumu güncellenir: etkin silinince önceki model etkin olur.
+     */
+    fun sil(modelId: String) {
+        val k = File(kok, modelId)
+        require(k.parentFile == kok && !modelId.startsWith('.') && modelId != DENEME) { "geçersiz kimlik" }
+        val durum = etkinler()
+        val yeni = durum.mapValues { (_, r) ->
+            when (modelId) {
+                r.etkin -> RolDurumu(r.onceki?.takeIf { it != modelId && File(kok, it).isDirectory }, null)
+                r.onceki -> RolDurumu(r.etkin, null)
+                else -> r
+            }
+        }
+        if (yeni != durum) etkinleriYaz(yeni)
+        if (!k.exists()) return
+        val cop = File(kok, SILINECEK + modelId + "-" + System.nanoTime().toString(36))
+        if (!k.renameTo(cop)) throw IOException("silinemedi")
+        cop.deleteRecursively()
+    }
+
+    // ───────────── Rol başına etkin model ─────────────
+
+    fun etkinler(): Map<String, RolDurumu> {
+        val f = File(kok, ETKIN)
+        if (!f.isFile) return emptyMap()
+        return runCatching {
+            val m = MiniJson.oku(f.readText()) as Map<*, *>
+            val roller = m["roller"] as Map<*, *>
+            roller.entries.mapNotNull { (k, v) ->
+                val r = v as? Map<*, *> ?: return@mapNotNull null
+                val rol = k as? String ?: return@mapNotNull null
+                if (rol !in ModelManifesti.ROLLER) return@mapNotNull null
+                rol to RolDurumu(
+                    (r["etkin"] as? String)?.takeIf { ModelManifesti.KIMLIK.matches(it) },
+                    (r["onceki"] as? String)?.takeIf { ModelManifesti.KIMLIK.matches(it) },
+                )
+            }.toMap()
+        }.getOrDefault(emptyMap())
+    }
+
+    fun rol(rol: String): RolDurumu = etkinler()[rol] ?: RolDurumu(null, null)
+
+    /** [modelId] bu rolün etkin modeli olur; eski etkin "önceki" olarak saklanır (geri dönüş). */
+    fun etkinlestir(rol: String, modelId: String) {
+        val k = bul(modelId) ?: throw IOException("model bulunamadı")
+        require(k.manifest.role == rol) { "model bu role ait değil" }
+        val r = rol(rol)
+        if (r.etkin == modelId) return
+        etkinleriYaz(etkinler() + (rol to RolDurumu(modelId, r.etkin ?: r.onceki)))
+    }
+
+    /** Önceki modele dön: etkin ile önceki yer değiştirir. Önceki model artık yoksa hiçbir şey değişmez. */
+    fun geriDon(rol: String): Boolean {
+        val r = rol(rol)
+        val onceki = r.onceki ?: return false
+        if (bul(onceki) == null) return false
+        etkinleriYaz(etkinler() + (rol to RolDurumu(onceki, r.etkin)))
+        return true
+    }
+
+    private fun etkinleriYaz(durum: Map<String, RolDurumu>) {
+        kok.mkdirs()
+        val roller = durum.toSortedMap().mapValues { (_, r) -> linkedMapOf("etkin" to r.etkin, "onceki" to r.onceki) }
+        atomikYaz(File(kok, ETKIN), MiniJson.yaz(linkedMapOf("schemaVersion" to 1, "roller" to roller)))
+    }
+
+    companion object {
+        const val MANIFEST = "manifest.json"
+        const val ETKIN = "etkin.json"
+        const val DENEME = "deneme"
+        const val GELEN = ".gelen-"
+        const val SILINECEK = ".silinecek-"
+        private const val YAZILIYOR = ".yaziliyor"
+        private const val TAMPON = 1 shl 20
+
+        /** Metni önce yan dosyaya yazar, diske işler, sonra yerine koyar: yarım dosya kalmaz. */
+        fun atomikYaz(hedef: File, metin: String) {
+            val gecici = File(hedef.parentFile, hedef.name + YAZILIYOR)
+            FileOutputStream(gecici).use { c ->
+                c.write(metin.toByteArray(Charsets.UTF_8))
+                c.fd.sync()
+            }
+            if (!gecici.renameTo(hedef)) {
+                gecici.delete()
+                throw IOException("yazılamadı: ${hedef.name}")
+            }
+        }
+
+        fun hex(b: ByteArray): String = b.joinToString("") { "%02x".format(it.toInt() and 0xFF) }
+
+        /**
+         * [girdi]'yi [hedef]'e akışlı kopyalar ve aynı anda SHA-256 hesaplar. Dosya diske işlenir.
+         * [ilerleme] okunan baytla çağrılır (her ~32 MB'de); [devam] false dönerse ya da yer biterse [IptalHatasi]/[IOException].
+         */
+        fun kopyala(
+            girdi: InputStream,
+            hedef: File,
+            ilerleme: (Long) -> Unit = {},
+            devam: () -> Boolean = { true },
+        ): Pair<Long, String> {
+            val md = MessageDigest.getInstance("SHA-256")
+            var okunan = 0L
+            FileOutputStream(hedef).use { c ->
+                val t = ByteArray(TAMPON)
+                var son = 0L
+                while (true) {
+                    if (!devam()) throw IptalHatasi()
+                    val r = girdi.read(t)
+                    if (r < 0) break
+                    md.update(t, 0, r)
+                    c.write(t, 0, r)
+                    okunan += r
+                    if (okunan - son >= 32L * 1024 * 1024) {
+                        son = okunan
+                        ilerleme(okunan)
+                    }
+                }
+                c.fd.sync()
+            }
+            ilerleme(okunan)
+            return okunan to hex(md.digest())
+        }
+
+        /** Dosyanın SHA-256 özeti (yazılan kopyayı diskten yeniden okuyarak doğrulamak için). */
+        fun ozet(dosya: File, ilerleme: (Long) -> Unit = {}, devam: () -> Boolean = { true }): String {
+            val md = MessageDigest.getInstance("SHA-256")
+            dosya.inputStream().use { g ->
+                val t = ByteArray(TAMPON)
+                var okunan = 0L
+                var son = 0L
+                while (true) {
+                    if (!devam()) throw IptalHatasi()
+                    val r = g.read(t)
+                    if (r < 0) break
+                    md.update(t, 0, r)
+                    okunan += r
+                    if (okunan - son >= 32L * 1024 * 1024) {
+                        son = okunan
+                        ilerleme(okunan)
+                    }
+                }
+            }
+            return hex(md.digest())
+        }
+    }
+}
+
+class IptalHatasi : Exception("iptal")

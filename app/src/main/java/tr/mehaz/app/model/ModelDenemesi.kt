@@ -76,6 +76,20 @@ object ModelDenemesi {
     val mesgul: Boolean
         get() = durum is Durum.Kopyalaniyor || durum is Durum.Yukleniyor || durum is Durum.Calisiyor
 
+    /** Model Merkezi de aynı motoru kullanır: biri çalışırken öteki iş başlatmaz (aynı anda tek ağır model). */
+    private val merkezMesgul: Boolean get() = tr.mehaz.app.model.merkez.ModelMerkezi.mesgul
+
+    /**
+     * Model Merkezi motora başka model yükledi ya da bu modeli boşalttı: buradaki "yüklü" bilgisi düşer.
+     * Sonuçlar ve rapor kalır (rapor kendi oturum bilgisiyle yazılır); soru çalıştırmak için yeniden yüklenir.
+     */
+    fun disaridanDegisti() {
+        if (ozet != null) {
+            ozet = null
+            if (durum == Durum.Bos) durum = Durum.Bilgi("Model Merkezi motoru kullandı; denemeye devam etmek için yeniden yükle.")
+        }
+    }
+
     private val isci = Executors.newSingleThreadExecutor()
     @Volatile private var iptalIstendi = false
 
@@ -106,7 +120,7 @@ object ModelDenemesi {
     // ───────────── Kopyalama ─────────────
 
     fun kopyala(context: Context, uri: Uri) {
-        if (mesgul) return
+        if (mesgul || merkezMesgul) return
         val app = context.applicationContext
         iptalIstendi = false
         val (ad, boyut) = adVeBoyut(app, uri)
@@ -174,7 +188,7 @@ object ModelDenemesi {
     }
 
     fun sil(context: Context, dosya: File) {
-        if (mesgul) return
+        if (mesgul || merkezMesgul) return
         val app = context.applicationContext
         isci.execute {
             if (ozet?.dosyaAdi == dosya.name) {
@@ -192,7 +206,7 @@ object ModelDenemesi {
     /** [yineDe] true ise bellek denetimi geçmese de yüklenir (kullanıcı uyarıyı gördü). */
     fun yukle(context: Context, yineDe: Boolean = false) {
         val dosya = secili ?: return
-        if (mesgul) return
+        if (mesgul || merkezMesgul) return
         val app = context.applicationContext
         bellekUyarisi = null
         val once = CihazOlcumu.olc(app)
@@ -230,7 +244,7 @@ object ModelDenemesi {
     }
 
     fun bosalt() {
-        if (mesgul) return
+        if (mesgul || merkezMesgul) return
         isci.execute {
             runCatching { DilModeli.bosalt() }
             ozet = null
@@ -241,7 +255,12 @@ object ModelDenemesi {
     // ───────────── Sorular ─────────────
 
     fun calistir(context: Context, sorular: List<DenemeSorulari.Soru>) {
-        if (mesgul || ozet == null) return
+        if (mesgul || merkezMesgul || ozet == null) return
+        // Motorda başka model varsa (Model Merkezi yükledi) yanlış modelle ölçülmez.
+        if (DilModeli.yukluDosya?.name != ozet?.dosyaAdi) {
+            disaridanDegisti()
+            return
+        }
         val app = context.applicationContext
         iptalIstendi = false
         sonuclar = sonuclar.filter { s -> sorular.none { it.no == s.soru.no } }

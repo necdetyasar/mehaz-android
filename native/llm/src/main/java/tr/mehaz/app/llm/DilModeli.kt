@@ -18,6 +18,9 @@ object DilModeli {
     @Volatile private var baslatildi = false
     @Volatile var yukluModel: ModelOzeti? = null
         private set
+    /** Yüklü modelin dosyası (Model Merkezi ve Model denemesi aynı motoru paylaşır; kim yüklediğini buradan anlar). */
+    @Volatile var yukluDosya: File? = null
+        private set
 
     /** Yerel kütüphaneler yüklenemezse (desteklenmeyen işlemci, eksik dosya) açıklamalı hata. */
     fun baslat(context: Context) = synchronized(kilit) {
@@ -43,16 +46,18 @@ object DilModeli {
         require(baglam in 256..32768) { "bağlam" }
         require(isParcacigi in 1..16) { "iş parçacığı" }
         yukluModel = null
+        yukluDosya = null
         val t0 = SystemClock.elapsedRealtime()
         when (YerelMotor.yukle(dosya.absolutePath, baglam, isParcacigi)) {
             0 -> Unit
             1 -> throw ModelHatasi("Model açılamadı: dosya bozuk ya da bu model mimarisi desteklenmiyor.")
             3 -> throw ModelHatasi("Modelin sohbet şablonu okunamadı; bu model bu sürümle kullanılamıyor.")
-            else -> throw ModelHatasi("Model belleğe sığmadı ya da hazırlanamadı (bağlam: $baglam).")
+            else -> throw ModelHatasi("Model belleğe sığmadı ya da hazırlanamadı (bağlam: $baglam).", bellekHatasi = true)
         }
         val sure = SystemClock.elapsedRealtime() - t0
         val ozet = ModelOzeti.coz(YerelMotor.modelOzeti().toString(Charsets.UTF_8), dosya.name)
         yukluModel = ozet
+        yukluDosya = dosya
         ozet to sure
     }
 
@@ -127,7 +132,9 @@ object DilModeli {
         if (!baslatildi) return@synchronized
         YerelMotor.bosalt()
         yukluModel = null
+        yukluDosya = null
     }
 }
 
-class ModelHatasi(mesaj: String) : Exception(mesaj)
+/** [bellekHatasi]: model bellekte hazırlanamadı; planlayıcı bir kez daha düşük profille dener. */
+class ModelHatasi(mesaj: String, val bellekHatasi: Boolean = false) : Exception(mesaj)

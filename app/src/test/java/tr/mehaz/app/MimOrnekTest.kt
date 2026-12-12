@@ -47,7 +47,7 @@ class MimOrnekTest {
 
     @Test
     fun hicbirModelYukluGosterilmezVeSurumMesajlari() {
-        assertEquals(4, MimOrnek.modeller.size)
+        assertEquals(3, MimOrnek.digerModeller.size)
         assertEquals("Bu özellik v2.0'da gelir.", Surum.V2_0.gelirMesaji)
         assertEquals("Bu özellik v2.5'te gelir.", Surum.V2_5.gelirMesaji)
         assertEquals("Bu özellik v3.5'te gelir.", Surum.V3_5.gelirMesaji)

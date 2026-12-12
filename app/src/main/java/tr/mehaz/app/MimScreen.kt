@@ -75,6 +75,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import tr.mehaz.app.model.merkez.BellekPlanlayici
+import tr.mehaz.app.model.merkez.ModelMerkezi
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -779,21 +781,24 @@ private fun CekmeceSatiri(ad: String, onClick: () -> Unit) {
 @Composable
 private fun ColumnScope.MimAyarSayfasi(state: MimState) {
     val context = LocalContext.current
-    OnizlemeBasligi("Mim", Surum.V2_0, onBack = { state.geri() })
+    // Satırların kendi önizleme etiketi var; Performans profili çalışır (Görev 6.2b).
+    SubpageHeader("Mim", onBack = { state.geri() })
     CardColumn {
         OnizlemeSatiri("Açılış kipi", "Kaynaklı soru", Surum.V2_0)
         AnahtarSatiri("Katı mod", "Yalnız doğrulanmış alıntıyla cevap; desteksiz cümle yazılmaz", false, Surum.V2_0)
         Column(Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp)) {
             Text("Performans profili", style = MaterialTheme.typography.bodyLarge)
-            Text("Telefonun ısınırsa Hafif'e iner", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            val profiller = listOf("Otomatik", "Hafif", "Dengeli", "Güçlü")
+            Text("Otomatik: telefon ısınırsa Hafif'e iner", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // Görev 6.2b: çalışır; bellek planlayıcısı her yüklemede bu profilin adaylarını dener (güvenlik sınırı içinde).
+            LaunchedEffect(Unit) { ModelMerkezi.profiliOku(context) }
+            val profiller = BellekPlanlayici.Profil.entries
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = MehazTokens.Space.S.dp)) {
-                profiller.forEachIndexed { i, ad ->
+                profiller.forEachIndexed { i, p ->
                     SegmentedButton(
-                        selected = i == 0,
-                        onClick = { if (i != 0) gelecekUyarisi(context, Surum.V2_0) },
+                        selected = ModelMerkezi.profil == p,
+                        onClick = { ModelMerkezi.profilSec(context, p) },
                         shape = SegmentedButtonDefaults.itemShape(i, profiller.size),
-                    ) { Text(ad, maxLines = 1) }
+                    ) { Text(p.ad, maxLines = 1) }
                 }
             }
         }
@@ -846,13 +851,17 @@ private fun VirdKonusKarti(onClick: () -> Unit) {
 @Composable
 private fun ColumnScope.ModellerSayfasi(state: MimState) {
     val context = LocalContext.current
-    OnizlemeBasligi("Modeller", Surum.V2_0, onBack = { state.geri() })
+    // Görev 6.2: dil modeli bölümü çalışır (Model Merkezi); diğer roller önizlemedir, etiketleri satırlarında.
+    SubpageHeader("Modeller", onBack = { state.geri() })
+    ModelMerkeziBolumu()
+    Spacer(Modifier.height(MehazTokens.Space.M.dp))
     // Görev 6.1: çalışan ölçüm aracı (önizleme değil).
     CardColumn {
         OnizlemeSatiri("Model denemesi", "Hız, bellek ve ısı ölçümü · .gguf dosyası", null, onClick = { state.git(MimSayfa.MODEL_DENEMESI) })
     }
+    SectionTitle("Diğer modeller")
     CardColumn {
-        MimOrnek.modeller.forEachIndexed { i, m ->
+        MimOrnek.digerModeller.forEachIndexed { i, m ->
             val acik = state.acikModel == i
             Column {
                 Row(
