@@ -107,7 +107,7 @@ Eski `Kütüphane.html` okuyucunun birebir aynısı; aynı kod kullanılıyor.
 - **Görünüm:** Uygulama teması (açık, koyu, sepya, sistem), yazı büyüklüğü, cam efektini kapatma, hareketleri azaltma.
 - **Yönetim:**
   - *Kitap Ekle* — v1.0'da Kütüphane.html; v3.0'da PDF ve TXT. Her kitap eklenince yeşil tik, eklenemezse kırmızı çarpı ve sebebi. Kitap silmek için Kütüphane'de kapağa uzun bas › "Kitabı sil"; o kitaptaki notları da silmek istersen onayda işaretlersin, yoksa saklanır.
-  - *Model Merkezi* — yapay zekâ modellerini eklersin, test edersin, etkinleştirirsin. Telefonun RAM'ini, pilini, ısısını gösterir; sığmayan modeli yüklemez, sebebini söyler. (v2.0)
+  - *Model Merkezi* (Mim menüsü › Modeller) — yapay zekâ modellerini eklersin, test edersin, etkinleştirirsin, önceki modele dönersin, silersin. Telefonun belleğini, pilini, ısısını gösterir; sığmayan modeli yüklemez, sebebini rakamlarla söyler. Dil modeli bölümü 1.8.0'dan beri çalışır; diğer modeller v2.0–v2.5.
   - *İşlem Merkezi* — kitap işleme adımları ve ilerlemesi; duraklat, sürdür, iptal. (v3.0)
   - *Kaynak Kalitesi* — taranmış kitaplarda şüpheli sayfalar. (v3.0)
   - *Yedek* — Kişisel (notlar, işaretler, ayarlar; küçük) veya Tam (bütün kitaplar dahil) yedek al; yedekten geri yükle. *Depolama* — kitapların, arama dizininin, notların ve kopyaların ne kadar yer kapladığı; telefondaki boş yer. Geri yüklemeden önce ne olacağını gösterir, mevcut veriyi önce yedekler.
