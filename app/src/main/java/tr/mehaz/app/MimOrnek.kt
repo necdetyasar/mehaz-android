@@ -1,7 +1,7 @@
 package tr.mehaz.app
 
 /**
- * MİM ve Nida önizlemesinin (K42, Görev T.1) örnek verisi. Hiçbiri kaydedilmez, yedeğe girmez.
+ * MİM ve Vird önizlemesinin (K42, Görev T.1) örnek verisi. Hiçbiri kaydedilmez, yedeğe girmez.
  * Uydurma kaynak yoktur: eser, müellif ve sayfa yerinde yalnız köşeli parantezli yer tutucu durur.
  * Gerçek cevaplar Aşama 6'da (v2.0) kütüphaneden, alıntısı koddan getirilerek gelir.
  */
@@ -9,7 +9,7 @@ enum class MimKip(val ad: String, val harf: String, val gorunenAd: String, val m
     TAHKIK("Tahkik", "T", "MİM · Tahkik", "Kaynaklı soru", "Bütün kütüphane, alıntılı ve sayfalı cevap"),
     MUTALAA("Mütalaa", "M", "MİM · Mütalaa", "Kitap üzerine", "Seçtiğin kitap veya pasaj"),
     SOHBET("Sohbet", "S", "MİM · Sohbet", "Serbest sohbet", "Model bilgisi · kütüphane kaynağı değil"),
-    NIDA("Nida", "N", "Nida", "Nida ile konuş", "Sesli sohbet, motivasyon, ezber takibi"),
+    VIRD("Vird", "V", "Vird", "Vird ile konuş", "Sesli sohbet, motivasyon, ezber takibi"),
 }
 
 data class MimKaynak(val no: Int, val eser: String, val kunye: String)
@@ -30,12 +30,12 @@ object MimOrnek {
     const val KAYNAK_DEGIL = "Kütüphane kaynağı değil"
 
     val ornekSorular = listOf("Niyetin ameldeki yeri", "Kazâ namazı nasıl kılınır", "Tevekkül ile tedbir")
-    val nidaOrnekleri = listOf("Bugün ne çalışayım?", "Biraz moralim bozuk", "Bu hafta nasıl gitti?")
+    val virdOrnekleri = listOf("Bugün ne çalışayım?", "Biraz moralim bozuk", "Bu hafta nasıl gitti?")
 
-    /** Kaynaklı kiplerde aşamalar; Sohbet ve Nida yalnız "Yazıyor…" gösterir. */
+    /** Kaynaklı kiplerde aşamalar; Sohbet ve Vird yalnız "Yazıyor…" gösterir. */
     fun asamalar(kip: MimKip): List<String> = when (kip) {
         MimKip.TAHKIK, MimKip.MUTALAA -> listOf("Kitaplarında aranıyor…", "Alıntılar doğrulanıyor…")
-        MimKip.SOHBET, MimKip.NIDA -> listOf("Yazıyor…")
+        MimKip.SOHBET, MimKip.VIRD -> listOf("Yazıyor…")
     }
 
     fun cevap(id: Long, kip: MimKip, soru: String): MimMesaj = when (kip) {
@@ -45,9 +45,9 @@ object MimOrnek {
                 "bu yüzden etiketlidir. Kaynaklı cevap için Tahkik'e geç.",
             etiket = KAYNAK_DEGIL,
         )
-        MimKip.NIDA -> MimMesaj(
+        MimKip.VIRD -> MimMesaj(
             id, ben = false, kip = kip,
-            metin = "Örnek Nida cevabı. İlmî bir soruysa kaynaklı cevaplaması için MİM'e (Tahkik) sorarım; " +
+            metin = "Örnek Vird cevabı. İlmî bir soruysa kaynaklı cevaplaması için MİM'e (Tahkik) sorarım; " +
                 "cevabı ve kaynağını sana gösteririm. Bu arada bugün Bakara 5. sayfa sırada, unutmadım.",
         )
         MimKip.MUTALAA -> MimMesaj(
@@ -71,7 +71,7 @@ object MimOrnek {
 
     /** Sohbet açılırken gösterilen örnek konuşma (yalnız bellekte). */
     fun baslangic(kip: MimKip): List<MimMesaj> = when (kip) {
-        MimKip.NIDA -> listOf(
+        MimKip.VIRD -> listOf(
             MimMesaj(1, ben = false, kip = kip, metin = "Selamün aleyküm. Bugün sırada Bakara 5. sayfa var. İstersen yalnızca iki dakikayla başlayalım."),
             MimMesaj(2, ben = true, kip = kip, metin = "Bugün biraz yorgunum."),
             MimMesaj(3, ben = false, kip = kip, metin = "Anlıyorum. O zaman bugün yalnız yakın tekrarı yapalım, on dakika yeter. Yeni derse yarın dinç başlarsın. Akşam 20:30'da hatırlatayım mı?"),
@@ -87,21 +87,21 @@ object MimOrnek {
     data class GecmisOgesi(val grup: String, val ad: String, val kip: MimKip, val isaret: String)
 
     val gecmis = listOf(
-        GecmisOgesi("Sabitlenen", "Hafızlık hedeflerim", MimKip.NIDA, "Sabit"),
+        GecmisOgesi("Sabitlenen", "Hafızlık hedeflerim", MimKip.VIRD, "Sabit"),
         GecmisOgesi("Bugün", "Teyemmümün şartları", MimKip.TAHKIK, "3 kaynak"),
-        GecmisOgesi("Bugün", "Sabah tekrarı", MimKip.NIDA, ""),
-        GecmisOgesi("Dün", "Akşam tekrarı nasıl geçti", MimKip.NIDA, ""),
+        GecmisOgesi("Bugün", "Sabah tekrarı", MimKip.VIRD, ""),
+        GecmisOgesi("Dün", "Akşam tekrarı nasıl geçti", MimKip.VIRD, ""),
         GecmisOgesi("Dün", "[Kitap adı] 3. bölüm üzerine", MimKip.MUTALAA, ""),
         GecmisOgesi("Bu hafta", "Niyet ve amel ilişkisi", MimKip.TAHKIK, "5 kaynak"),
-        GecmisOgesi("Bu hafta", "Moralim bozuktu", MimKip.NIDA, ""),
+        GecmisOgesi("Bu hafta", "Moralim bozuktu", MimKip.VIRD, ""),
         GecmisOgesi("Bu hafta", "Usûl kavramları", MimKip.SOHBET, "kaynak değil"),
     )
 
-    /** "Tümü", "MİM" veya "Nida" süzgeci. */
+    /** "Tümü", "MİM" veya "Vird" süzgeci. */
     fun gecmisSuz(suzgec: String): List<GecmisOgesi> = gecmis.filter {
         when (suzgec) {
-            "Nida" -> it.kip == MimKip.NIDA
-            "MİM" -> it.kip != MimKip.NIDA
+            "Vird" -> it.kip == MimKip.VIRD
+            "MİM" -> it.kip != MimKip.VIRD
             else -> true
         }
     }
@@ -157,9 +157,9 @@ object MimOrnek {
 
     /** Hiçbir model yüklü değildir; MİM ayarları bunları "Yüklü değil" diye gösterir. */
     val modeller = listOf(
-        Model("Dil modeli (MİM ve Nida)", "Soruları anlayan ve cevap yazan model. Adaylar telefonunda ölçülerek seçilecek.", Surum.V2_0),
-        Model("Anlamla arama modeli", "Aynı kelime geçmese de aynı konudaki pasajları bulur. Nida'nın hafızası da bunu kullanır.", Surum.V2_0),
+        Model("Dil modeli (MİM ve Vird)", "Soruları anlayan ve cevap yazan model. Adaylar telefonunda ölçülerek seçilecek.", Surum.V2_0),
+        Model("Anlamla arama modeli", "Aynı kelime geçmese de aynı konudaki pasajları bulur. Vird'in hafızası da bunu kullanır.", Surum.V2_0),
         Model("Türkçe dinleme", "Bas-konuş ile söylediğini yazıya çevirir.", Surum.V2_5),
-        Model("Nida'nın sesi", "Nida'nın cevaplarını okuyan Türkçe ses. Birkaç sesi dinleyip seçersin. Kur'an ayeti bu sesle okunmaz.", Surum.V2_5),
+        Model("Vird'in sesi", "Vird'in cevaplarını okuyan Türkçe ses. Birkaç sesi dinleyip seçersin. Kur'an ayeti bu sesle okunmaz.", Surum.V2_5),
     )
 }

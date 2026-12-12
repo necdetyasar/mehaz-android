@@ -23,7 +23,7 @@ EPUB, DOCX; resim (JPG/PNG/TIFF); klasör ve alt klasör tarama; kamera ve "payl
 - Tecvid geri bildirimi (quran-muaalem, FastConformer-Quran tecvid başı) — hoca doğrulaması şart.
 - Akışlı tilavet takibi (okurken ayet ayet ilerleme).
 
-## Nida
+## Vird
 - Gemma 4'ün dahili ses girişi llama.cpp'de çalışırsa ayrı dinleme modelinin kaldırılması.
 - Büyük RAM'li cihazda zengin hafıza çıkarımı ve ilişki hafızası.
 

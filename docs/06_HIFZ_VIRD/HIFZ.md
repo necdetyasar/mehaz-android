@@ -1,5 +1,5 @@
 # Hıfz — hafızlık algoritması
-Hıfz modelsiz çalışır. Nida (v2.5) bunun üstüne eklenen bir katmandır; Hıfz ona bağlı değildir.
+Hıfz modelsiz çalışır. Vird (v2.5) bunun üstüne eklenen bir katmandır; Hıfz ona bağlı değildir.
 
 ## 1. Kur'an metni
 - Kanonik metin **Tanzil** (Uthmani veya Simple; kullanıcı seçer). Kullanıcı dosyayı indirip dosya seçiciyle verir; depoda ve APK'da yoktur.

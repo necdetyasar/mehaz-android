@@ -10,7 +10,7 @@ Aralık 2026 araştırmasıdır; sürüm ve commit'ler kullanıldıkları görev
 | LLVM OpenMP (libomp), LLVM libc++ (c++_shared), NDK 27.3 | arm64 çoklu iş parçacığı; ortak C++ kütüphanesi (libomp.so, libc++_shared.so APK'da) | Apache-2.0 + LLVM istisnası |
 | Gemma 4 E2B/E4B/12B (Google) | Dil modeli adayı | Apache-2.0 |
 | Qwen3.5 0.8B/2B/4B/9B | Dil modeli adayı | Model kartına bakılır (Apache-2.0 bekleniyor) |
-| EmbeddingGemma 308M | Anlam araması ve Nida hafızası | Gemma kullanım şartları |
+| EmbeddingGemma 308M | Anlam araması ve Vird hafızası | Gemma kullanım şartları |
 | ONNX Runtime Android | Anlam, tilavet tanıma | MIT |
 | sherpa-onnx (github.com/k2-fsa/sherpa-onnx) | Dinleme, konuşma, ses algılama | Apache-2.0 |
 | seda-v0.2-tiny (atasoglu) | Türkçe dinleme (akışlı) | Model CC BY-SA 4.0; kod Apache-2.0 |
@@ -29,7 +29,7 @@ Aralık 2026 araştırmasıdır; sürüm ve commit'ler kullanıldıkları görev
 | Haze (chrisbanes/haze) | Cam bulanıklığı | Apache-2.0 |
 | Media3 (v2.5'te sesli hatırlatma için yeniden), WorkManager, Compose, Material 3 | Android | Apache-2.0 |
 | Google Sans Flex, Amiri, Amiri Quran | Yazı tipleri | OFL |
-| OpenAmika (github.com/zeekk0/OpenAmika) | Nida hafızası mimarisi (Kotlin uyarlaması) | Kod MIT; avatar/ses varlıkları ayrı ve kısıtlı — alınmaz |
+| OpenAmika (github.com/zeekk0/OpenAmika) | Vird hafızası mimarisi (Kotlin uyarlaması) | Kod MIT; avatar/ses varlıkları ayrı ve kısıtlı — alınmaz |
 
 ## Sabitlenmiş derleme bağımlılıkları
 Sürümler `gradle/libs.versions.toml` ve `gradle/wrapper/gradle-wrapper.properties` içinde sabittir.

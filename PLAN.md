@@ -11,7 +11,7 @@ Aşama sırası ve kapsamın **tek yetkili belgesi** budur. Kullanım: Claude Co
 | v1.0 | 0–4 | Kitaplar içe aktarılır, birebir okuyucu, Lafız araması, Defterim, yedek. Günlük kullanıma hazır. |
 | v1.5 | T | Nihai tasarım: bütün ekranların son hâli (K42). Henüz çalışmayan bölümler "Önizleme · vX" etiketiyle görünür. Hıfz ve tilavet kalktı. |
 | v2.0 | 6 | MİM sekmesi: yerel model, Model Merkezi, Hibrit ve Nakil arama, Tahkik · Mütalaa · Sohbet, sohbet geçmişi. |
-| v2.5 | 7 | Nida (MİM sekmesinin içinde): ezber defteri, hatırlatmalar, yazılı ve sesli sohbet, hafıza, haftalık değerlendirme. |
+| v2.5 | 7 | Vird (MİM sekmesinin içinde): ezber defteri, hatırlatmalar, yazılı ve sesli sohbet, hafıza, haftalık değerlendirme. |
 | v3.0 | 8 | Yeni kitap ekleme: TXT, PDF, İşlem Merkezi. |
 | v3.5 | 9 | OCR: taranmış PDF'yi metne çevirme. |
 | sonrası | — | `docs/VIZYON.md` (EPUB/DOCX, ilmî araçlar, kırık mana…) |
@@ -152,7 +152,7 @@ Telefonda: uygulama verisi silinince ilk açılış görünür, atlanabilir, bir
 **v1.0: uygulama günlük kullanıma hazır.**
 
 ## Aşama 5 — Hıfz çekirdeği (K42 ile kapandı)
-5.1 yapıldı (Kur'an metni, ayet görünümü). 5.2 (ezber ekranı ve tilavet) yapıldı ama telefonda onaylanmadan kullanıcı kararıyla kaldırıldı; 5.3–5.6 iptal. Kullanıcı ezberi Mushaf'tan yapar; uygulamada Arapça Kur'an metni ve tilavet oynatıcısı yoktur. Ezber takibi ve hatırlatmalar Nida'ya taşındı (Aşama 7).
+5.1 yapıldı (Kur'an metni, ayet görünümü). 5.2 (ezber ekranı ve tilavet) yapıldı ama telefonda onaylanmadan kullanıcı kararıyla kaldırıldı; 5.3–5.6 iptal. Kullanıcı ezberi Mushaf'tan yapar; uygulamada Arapça Kur'an metni ve tilavet oynatıcısı yoktur. Ezber takibi ve hatırlatmalar Vird'e taşındı (Aşama 7).
 
 ## Aşama T — Nihai tasarım ve arayüz iskeleti (K42)
 Oku: `docs/08_KARARLAR.md` K42, `docs/01_URUN/EKRANLAR.md`.
@@ -161,7 +161,7 @@ Oku: `docs/08_KARARLAR.md` K42, `docs/01_URUN/EKRANLAR.md`.
 - a) Tasarım: bütün ekranların son hâli tasarım tuvalinde (kullanıcı onaylı); her bölümde hangi sürümde çalışacağı yazılı.
 - b) Temizlik: Hıfz sekmesi, Kur'an metni, tilavet ve Media3 kalkar; telefondaki `hifz.db` ve tilavet dosyaları silinir (kitap, Defterim, ayar verisine dokunulmaz). Araştır + panelindeki MİM seçenekleri kalkar.
 - c) Yerleşim: alt çubuk **Araştır · MİM · Kütüphane · Menü**. Kütüphane sağ üstte ⚙ (kitap ekle, arama dizini, arşiv, kitap depolaması). Menü: Defterim · Görünüm · Yedek ve geri yükleme · Sistem · Hakkında (Yönetim kalkar).
-- d) MİM sekmesi önizlemesi: ana sayfa, sohbet (Tahkik · Mütalaa · Sohbet · Nida), geçmiş, ezber defteri, hatırlatmalar, Hafızam, MİM ayarları (Modeller). Henüz çalışmayan her ekran "Önizleme · v2.0/v2.5" etiketli; örnek sohbet ve örnek veriler "Örnek" etiketli ve kaydedilmez. Kaynak kartlarında uydurma kaynak yoktur, yer tutucu vardır.
+- d) MİM sekmesi önizlemesi: ana sayfa, sohbet (Tahkik · Mütalaa · Sohbet · Vird), geçmiş, ezber defteri, hatırlatmalar, Hafızam, MİM ayarları (Modeller). Henüz çalışmayan her ekran "Önizleme · v2.0/v2.5" etiketli; örnek sohbet ve örnek veriler "Örnek" etiketli ve kaydedilmez. Kaynak kartlarında uydurma kaynak yoktur, yer tutucu vardır.
 
 Telefonda: alt çubukta MİM var, Hıfz yok; Kütüphane ⚙ kitap eklemeyi açar; Menü'de Yedek var; MİM'de örnek soru sorulunca "Örnek" etiketli cevap gelir; kitaplar, notlar, ayarlar yerinde.
 
@@ -192,25 +192,25 @@ Oku: `docs/05_ARAMA_MIM/MIM.md`, `docs/01_URUN/EKRANLAR.md` (MİM)
 
 **v2.0**
 
-## Aşama 7 — Nida (MİM sekmesinin içinde)
-Bu aşamanın her görevinde oku: `docs/06_HIFZ_NIDA/NIDA.md`.
+## Aşama 7 — Vird (MİM sekmesinin içinde)
+Bu aşamanın her görevinde oku: `docs/06_HIFZ_VIRD/VIRD.md`.
 
 ### 7.1 Ezber defteri ve motivasyon · Tek seferde · Standart
 - Arapça metin olmadan: sure/cüz/sayfa bazında ezber durumu (Yeni · Tekrarda · Ezberde), bugünün işleri, "Yaptım". Önce yedeğe girer (Kişisel ve Tam yedek).
-- Motivasyon metinleri (`docs/06_HIFZ_NIDA/motivasyon.json`; ayet/hadis içermez). Modelsiz çalışır.
+- Motivasyon metinleri (`docs/06_HIFZ_VIRD/motivasyon.json`; ayet/hadis içermez). Modelsiz çalışır.
 
 ### 7.2 Hatırlatma motoru · Parçalı · Zor
-Oku: `docs/06_HIFZ_NIDA/HATIRLATMA.md`, `docs/06_HIFZ_NIDA/politika.json`
+Oku: `docs/06_HIFZ_VIRD/HATIRLATMA.md`, `docs/06_HIFZ_VIRD/politika.json`
 - a) **Önce Xiaomi denemesi:** kesin alarm, ekran kapalı, pil tasarrufu, yeniden başlatma; sonuç STATUS'a.
 - b) Politika motoru (sessiz saat, günlük sınır, bekleme süresi, sürüm kontrolü) + birim testleri (`senaryolar.json`).
 - c) Bildirim, ertele, bugün durdur; izin reddinde uygulama içi kutu.
 
-### 7.3 Nida yazılı sohbet · Tek seferde · Zor
-- Nida kişiliği, ezber defteri bağlamı, dinî soruyu MİM Tahkik'e yönlendirme ve kaynak kartıyla gösterme; öneriler onay kartıyla.
-- Giriş noktaları: MİM ana sayfasındaki Nida kartı, sohbetteki Nida kipi, simgeye uzun basınca "Nida ile konuş".
+### 7.3 Vird yazılı sohbet · Tek seferde · Zor
+- Vird kişiliği, ezber defteri bağlamı, dinî soruyu MİM Tahkik'e yönlendirme ve kaynak kartıyla gösterme; öneriler onay kartıyla.
+- Giriş noktaları: MİM ana sayfasındaki Vird kartı, sohbetteki Vird kipi, simgeye uzun basınca "Vird ile konuş".
 
 ### 7.4 Hafıza (OpenAmika uyarlaması) · Parçalı · Zor
-Oku: `docs/06_HIFZ_NIDA/HAFIZA.md`
+Oku: `docs/06_HIFZ_VIRD/HAFIZA.md`
 - a) OpenAmika'yı sabit commit'te incele, Kotlin karşılığını tasarla, lisans bildirimi.
 - b) Hafıza kayıtları, kanıt bağları, geri çağırma. c) Hafızam ekranı: gör, düzelt, sil.
 
@@ -220,7 +220,7 @@ Oku: `docs/06_HIFZ_NIDA/HAFIZA.md`
 - sherpa-onnx; seda-v0.2-tiny ve Türkçe Whisper (base) karşılaştırması; bas-konuş, düzenlenebilir metin.
 
 ### 7.7 Türkçe konuşma · Tek seferde · Zor
-- Zerre, Okur ve seda-tts telefonda denenir; kullanıcı dinleyip seçer. Nida cevaplarını sesli okur, kesilebilir. Kur'an ayeti sesle okunmaz.
+- Zerre, Okur ve seda-tts telefonda denenir; kullanıcı dinleyip seçer. Vird cevaplarını sesli okur, kesilebilir. Kur'an ayeti sesle okunmaz.
 
 ### 7.8 Sesli hatırlatma · Tek seferde · Standart
 

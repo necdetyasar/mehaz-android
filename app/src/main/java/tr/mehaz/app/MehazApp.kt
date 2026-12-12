@@ -173,6 +173,7 @@ fun MehazApp(
                                 padding = if (araSonucu) noDockPadding else contentPadding,
                                 state = ara,
                                 onOpenOptions = { openPanel(Panel.AraSecenekleri) },
+                                panelAcik = panelOpen,
                                 // Sonuç okuyucuda o sayfada, eşleşmeler boyalı açılır; geri ile sonuçlara dönülür.
                                 onOpenBulgu = { kitap, sayfa, terimler -> OkuyucuActivity.ac(context, kitap, sayfa, terimler) },
                             )

@@ -11,7 +11,7 @@ Adaylar Aralık 2026 itibarıyladır; seçim telefonda ölçülerek yapılır (G
 
 | Rol | Motor | Adaylar | Not |
 |---|---|---|---|
-| Dil modeli (MİM, Nida) | llama.cpp, GGUF | **Gemma 4 E4B** (Apache-2.0), **Qwen3.5 4B** (Q4_K_M) | 12 GB için. 16–24 GB: Gemma 4 12B, Qwen3.5 9B. 32 GB+: Qwen3.5 27B sınıfı. |
+| Dil modeli (MİM, Vird) | llama.cpp, GGUF | **Gemma 4 E4B** (Apache-2.0), **Qwen3.5 4B** (Q4_K_M) | 12 GB için. 16–24 GB: Gemma 4 12B, Qwen3.5 9B. 32 GB+: Qwen3.5 27B sınıfı. |
 | Anlam (arama + hafıza) | ONNX Runtime | **EmbeddingGemma 308M** | Tek model iki işe; lisans (Gemma Terms) kayıt edilir |
 | Türkçe dinleme | sherpa-onnx | **seda-v0.2-tiny** (akışlı, ~7 MB), Türkçe Whisper base (int8) | seda modeli CC BY-SA 4.0; kişisel kullanımda sorun yok |
 | Türkçe konuşma | sherpa-onnx veya ONNX Runtime | **Zerre** (Apache-2.0, 8.5 MB), **Okur** (Apache-2.0), seda-tts | Piper Türkçe sesi ticari olmayan lisanslı, kullanılmaz |

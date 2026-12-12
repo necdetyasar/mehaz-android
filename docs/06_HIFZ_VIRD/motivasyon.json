@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "aciklama": "Nida'nın hazır motivasyon ve hatırlatma metinleri. Ayet veya hadis içermez. Kullanıcı okuyup onaylar; düzenleyebilir veya kendi metnini ekleyebilir.",
+  "aciklama": "Vird'in hazır motivasyon ve hatırlatma metinleri. Ayet veya hadis içermez. Kullanıcı okuyup onaylar; düzenleyebilir veya kendi metnini ekleyebilir.",
   "durum": "kullanici-onayi-bekliyor",
   "gruplar": {
     "baslangic": [

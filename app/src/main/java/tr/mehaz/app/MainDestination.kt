@@ -5,7 +5,7 @@ import tr.mehaz.app.core.designsystem.MehazIcons
 
 /**
  * Alt çubuk sekmeleri, URUN.md "Gezinme" sırasıyla (K42): Araştır · MİM · Kütüphane · Menü.
- * Araştır yalnız kelime aramasıdır; MİM ayrı sekmedir, Nida onun içindedir. Hıfz sekmesi K42 ile kalktı.
+ * Araştır yalnız kelime aramasıdır; MİM ayrı sekmedir, Vird onun içindedir. Hıfz sekmesi K42 ile kalktı.
  */
 enum class MainDestination(val route: String, val label: String, val icon: Int) {
     ARASTIR("arastir", "Araştır", MehazIcons.search),

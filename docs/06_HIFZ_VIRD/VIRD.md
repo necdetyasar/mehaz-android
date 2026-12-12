@@ -1,5 +1,5 @@
-# Nida — sesli ve hafızalı eşlikçi
-Nida, Hıfz'ın eşlikçisidir. MİM ile aynı model yükleyiciyi ve kaynak motorunu kullanır; görevi, ekranı ve kişiliği ayrıdır (`docs/01_URUN/URUN.md`).
+# Vird — sesli ve hafızalı eşlikçi
+Vird, Hıfz'ın eşlikçisidir. MİM ile aynı model yükleyiciyi ve kaynak motorunu kullanır; görevi, ekranı ve kişiliği ayrıdır (`docs/01_URUN/URUN.md`).
 
 ## Ne yapar
 - Günün planını anlatır, "2 dakikayla başlayalım" der, ertelemeyi suçlamadan karşılar.
@@ -24,7 +24,7 @@ niyet:
 çıktı: metin; ses açıksa konuşma modeli ile okunur (cümle cümle, kesilebilir)
 ```
 - Mikrofon ve hoparlör aynı anda açık tutulmaz. Kullanıcı konuşmaya başlamak için önce oynatmayı keser (düğme).
-- Model yoksa: Nida hazır metinlerle ve Hıfz verisiyle çalışır; sohbet "Model gerekli" der.
+- Model yoksa: Vird hazır metinlerle ve Hıfz verisiyle çalışır; sohbet "Model gerekli" der.
 - Sohbet metni varsayılan saklanmaz; kullanıcı isterse süre seçer. Ses kaydı geçicidir.
 
 ## Üç katmanlı düşünme (OpenAmika yaklaşımı)

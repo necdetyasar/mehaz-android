@@ -21,7 +21,7 @@ class MimOrnekTest {
     fun sohbetCevabiKaynakDegilEtiketiTasir() {
         assertEquals(MimOrnek.KAYNAK_DEGIL, MimOrnek.cevap(1, MimKip.SOHBET, "x").etiket)
         assertTrue(MimOrnek.cevap(1, MimKip.SOHBET, "x").kaynaklar.isEmpty())
-        assertTrue(MimOrnek.cevap(1, MimKip.NIDA, "x").kaynaklar.isEmpty())
+        assertTrue(MimOrnek.cevap(1, MimKip.VIRD, "x").kaynaklar.isEmpty())
     }
 
     @Test
@@ -35,14 +35,14 @@ class MimOrnekTest {
     @Test
     fun kaynakliKiplerIkiAsamaGosterir() {
         assertEquals(2, MimOrnek.asamalar(MimKip.TAHKIK).size)
-        assertEquals(listOf("Yazıyor…"), MimOrnek.asamalar(MimKip.NIDA))
+        assertEquals(listOf("Yazıyor…"), MimOrnek.asamalar(MimKip.VIRD))
     }
 
     @Test
     fun gecmisSuzgeci() {
         assertEquals(MimOrnek.gecmis.size, MimOrnek.gecmisSuz("Tümü").size)
-        assertTrue(MimOrnek.gecmisSuz("Nida").all { it.kip == MimKip.NIDA })
-        assertTrue(MimOrnek.gecmisSuz("MİM").none { it.kip == MimKip.NIDA })
+        assertTrue(MimOrnek.gecmisSuz("Vird").all { it.kip == MimKip.VIRD })
+        assertTrue(MimOrnek.gecmisSuz("MİM").none { it.kip == MimKip.VIRD })
     }
 
     @Test

@@ -23,7 +23,7 @@
 - Hadis hükmü, fetva, mezhep görüşü uzman doğrulaması olmadan kesin hüküm diye sunulmaz. İhtilaf, istisna, şart, sayı ve olumsuzluk korunur.
 - Ayet ve hadisi model üretmez; ekranda görünen her ayet metni kanonik Kur'an paketinden, her alıntı kitap veritabanından gelir.
 
-## Nida ve kişisel veri
+## Vird ve kişisel veri
 - Hafıza varsayılan **kapalıdır**; kullanıcı açar. Ham sohbet metni ve ses kaydı varsayılan saklanmaz.
 - İbadet, sağlık veya duygu hakkında kendiliğinden tanı veya hassas çıkarım saklanmaz; kullanıcı söylemediyse yazılmaz.
 - Kilit ekranında kişisel içerikli bildirim gösterilmez (genel metin).

@@ -1,5 +1,15 @@
 package tr.mehaz.app
 
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -65,12 +75,14 @@ import tr.mehaz.app.core.designsystem.LocalMehazColors
 import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AraScreen(
     padding: PaddingValues,
     state: AraState,
     onOpenOptions: () -> Unit,
     onOpenBulgu: (kitap: String, sayfaNo: Int, terimler: List<String>) -> Unit,
+    panelAcik: Boolean = false,
 ) {
     val focus = LocalFocusManager.current
     val context = LocalContext.current
@@ -84,17 +96,32 @@ fun AraScreen(
         state.sorgu = ""
         state.kapat()
     }
-    // + / seçenek hapı: arama seçenekleri açılırken klavye kapanır; klavye yalnız kutuya basınca açılır.
+    // + / seçenek hapı: arama seçenekleri açılırken klavye kapanır. Panel kapanınca, klavye önceden
+    // açıktıysa arama kutusuna basmadan kendiliğinden yeniden açılır.
     val klavye = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    val odakIstegi = remember { FocusRequester() }
+    var odakli by remember { mutableStateOf(false) }
+    var klavyeAcikti by remember { mutableStateOf(false) }
+    val imeAcik = WindowInsets.isImeVisible
     val secenekleriAc = {
+        klavyeAcikti = odakli && imeAcik
         klavye?.hide()
         focus.clearFocus()
         onOpenOptions()
     }
+    LaunchedEffect(panelAcik) {
+        if (!panelAcik && klavyeAcikti) {
+            klavyeAcikti = false
+            withFrameNanos { }
+            runCatching { odakIstegi.requestFocus() }
+            klavye?.show()
+        }
+    }
+    val alan = Modifier.focusRequester(odakIstegi).onFocusChanged { odakli = it.isFocused }
     if (!state.gonderildi) {
-        AraBaslangic(padding, state, submit, secenekleriAc)
+        AraBaslangic(padding, state, submit, secenekleriAc, alan)
     } else {
-        AraSonuclar(padding, state, submit, clear, secenekleriAc, onOpenBulgu)
+        AraSonuclar(padding, state, submit, clear, secenekleriAc, onOpenBulgu, alan)
     }
 }
 
@@ -104,6 +131,7 @@ private fun AraBaslangic(
     state: AraState,
     submit: () -> Unit,
     onOpenOptions: () -> Unit,
+    alan: Modifier,
 ) {
     val dark = LocalMehazColors.current.isDark
     Column(
@@ -133,6 +161,7 @@ private fun AraBaslangic(
             onOpenOptions = onOpenOptions,
             onSearch = submit,
             modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth(),
+            alanModifier = alan,
         )
         val context = LocalContext.current
         val gecmis = AramaGecmisi.liste
@@ -189,6 +218,7 @@ private fun AramaKutusu(
     onOpenOptions: () -> Unit,
     onSearch: () -> Unit,
     modifier: Modifier = Modifier,
+    alanModifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
     val extra = LocalMehazColors.current
@@ -210,7 +240,8 @@ private fun AramaKutusu(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 40.dp)
-                    .padding(horizontal = MehazTokens.Space.S.dp, vertical = MehazTokens.Space.S.dp),
+                    .padding(horizontal = MehazTokens.Space.S.dp, vertical = MehazTokens.Space.S.dp)
+                    .then(alanModifier),
                 decorationBox = { inner ->
                     Box(contentAlignment = Alignment.CenterStart) {
                         if (value.isEmpty()) {
@@ -322,6 +353,7 @@ private fun AraSonuclar(
     clear: () -> Unit,
     onOpenOptions: () -> Unit,
     onOpenBulgu: (String, Int, List<String>) -> Unit,
+    alan: Modifier,
 ) {
     val dark = LocalMehazColors.current.isDark
     val context = LocalContext.current
@@ -356,6 +388,7 @@ private fun AraSonuclar(
                         onSearch = submit,
                         onClear = clear,
                         height = 48.dp,
+                        alanModifier = alan,
                     )
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {

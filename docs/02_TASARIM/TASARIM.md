@@ -22,9 +22,10 @@ Google Sans Flex (arayüz), Amiri (Arapça metin), Amiri Quran (Kur'an ve Arapç
 ## 4. Simgeler ve alt çubuk
 - Tek aile, çizgisel 24dp vektör, çizgi ~1.75–2dp, yuvarlak uç. Emoji yok. Aynı işlev her yerde aynı simge; farklı işlevler farklı.
 - Alt çubuk: Araştır büyüteç (K27; `brand/ic_mehaz_research.xml` MİM kipi için saklı); Hıfz açık mushaf/rahle (tasarım aşamasında önerilir); Kütüphane iki dik bir eğik kitap; Menü iki yatay çizgi (üst uzun, alt kısa).
-- Diğerleri: Defterim not defteri-kalem, Görünüm palet, Yönetim kaydırıcılar, Sistem nabız, Hakkında bilgi, Nida ses dalgası, Model işlemci, Kitap ekle dosya-artı, OCR taranmış metin, yedek veritabanı-ok, yer imi, filtre, geçmiş, hata.
+- Diğerleri: Defterim not defteri-kalem, Görünüm palet, Yönetim kaydırıcılar, Sistem nabız, Hakkında bilgi, Vird ses dalgası, Model işlemci, Kitap ekle dosya-artı, OCR taranmış metin, yedek veritabanı-ok, yer imi, filtre, geçmiş, hata.
 - Alt çubuk: yüzen hap, 56dp (yalnız simge, K33; 12.12.2026 inceltildi), kenarlardan 12dp; 4 veya 5 eşit hücre; seçili hücrede opak kapsül, yatay kayarak geçer. Klavye, okuyucu ve tam ekran panellerde gizlenir. İçeriğin alt boşluğu çubuk yüksekliği + güvenli alandan büyüktür.
 - Logo: `brand/` klasöründeki biçim korunur; açık/koyu sürümler oradadır.
+- Vird logosu (K44): `brand/vird.svg` — 120×120 görünüm kutusu, V (çizgi 15, yuvarlak uç), iki gülen göz (yarıçap 5.5, çizgi 5.5) ve gülümseme (çizgi 4.5). Tek renk; uygulamada temanın ana rengiyle (`ic_vird.xml`).
 
 ## 5. Cam
 - Gerçek arka plan bulanıklığı: **Haze** kütüphanesi (github.com/chrisbanes/haze), kararlı sürüm, sabit, lisans kayıtlı. Kararlı sürüm uygun değilse kullanıcıya sorulur.

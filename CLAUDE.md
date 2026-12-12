@@ -1,6 +1,6 @@
 # Me'haz — çalışma kuralları (Claude Code)
 
-Bu depo **Me'haz** Android uygulamasıdır: çevrimdışı İslami ilimler kütüphanesi + kaynaklı araştırma asistanı **MİM** ve onun içindeki sesli, hafızalı eşlikçi **Nida** (K42).
+Bu depo **Me'haz** Android uygulamasıdır: çevrimdışı İslami ilimler kütüphanesi + kaynaklı araştırma asistanı **MİM** ve onun içindeki sesli, hafızalı eşlikçi **Vird** (K42).
 Kullanıcı yazılımcı değildir, telefondan çalışır, Türkçe yazışır.
 
 ## Her görevde
@@ -42,7 +42,7 @@ Dur ve kullanıcıya sor. Öncelik sırası: `PLAN.md` > `docs/03_OKUYUCU` (okuy
 | `docs/03_OKUYUCU` | Okuyucu şartnamesi, kitap biçimi, Android uyarlaması |
 | `docs/04_MIMARI` | Modüller, veri, güvenlik, şemalar |
 | `docs/05_ARAMA_MIM` | Arama, belge işleme, MİM, yerel modeller |
-| `docs/06_HIFZ_NIDA` | Hıfz algoritması, hatırlatma, Nida, hafıza |
+| `docs/06_HIFZ_VIRD` | Hıfz algoritması, hatırlatma, Vird, hafıza |
 | `docs/07_KALITE` | Derleme, test, performans, riskler |
 | `docs/08_KARARLAR.md` | Karar kaydı |
 | `docs/09_KAYNAKLAR.md` | Dış projeler, modeller, lisanslar |

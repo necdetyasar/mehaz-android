@@ -1,9 +1,9 @@
 # Durum
 
 - Tarih: 11 Aralık 2026
-- Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Nida birleşik plan)
-- Kod: Görev 6.1 — Model denemesi (1.6.0): `:native:llm` (llama.cpp alt modül, commit 8b80239, ince JNI), Mim › Modeller › Model denemesi ekranı (GGUF kopyala, yükle, 10 Türkçe + 10 Arapça soru, hız/ilk belirteç/bellek/ısı ölçümü, rapor). Önceki: T.1 rev. 5 (1.5.5) — çekmecede simgesiz adlar, Nida ile konuş ayrı kart, boş sohbette kutuya basınca logo+kutu ortalanır. Önceki: Görev T.1 (K42) — nihai tasarım (1.5.0–1.5.4).
-- Sıradaki (12.12.2026): **Görev 6.1 telefonda ölçüm** (kullanıcı Gemma 4 E4B ve Qwen3.5 4B Q4_K_M dosyalarını telefona indirip Model denemesi'nde çalıştırır, raporları gönderir → seçim K43'e) → 6.2 Model Merkezi → 6.3–6.6 (v2.0) → 7.1–7.8 Nida (v2.5) → 8.1–8.4 TXT/PDF (v3.0) → 9.1–9.3 OCR (v3.5). Kullanıcı 12.12.2026'da T.1 için yeni APK beklemeden Aşama 6'ya geçmeyi istedi.
+- Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Vird birleşik plan)
+- Kod: 1.6.2 — ad Vird, yeni V logosu, klavye düzeltmeleri (K44). Önceki: Görev 6.1 — Model denemesi (1.6.0): `:native:llm` (llama.cpp alt modül, commit 8b80239, ince JNI), Mim › Modeller › Model denemesi ekranı (GGUF kopyala, yükle, 10 Türkçe + 10 Arapça soru, hız/ilk belirteç/bellek/ısı ölçümü, rapor). Önceki: T.1 rev. 5 (1.5.5) — çekmecede simgesiz adlar, Vird ile konuş ayrı kart, boş sohbette kutuya basınca logo+kutu ortalanır. Önceki: Görev T.1 (K42) — nihai tasarım (1.5.0–1.5.4).
+- Sıradaki (12.12.2026): **Görev 6.1 telefonda ölçüm** (kullanıcı Gemma 4 E4B ve Qwen3.5 4B Q4_K_M dosyalarını telefona indirip Model denemesi'nde çalıştırır, raporları gönderir → seçim K43'e) → 6.2 Model Merkezi → 6.3–6.6 (v2.0) → 7.1–7.8 Vird (v2.5) → 8.1–8.4 TXT/PDF (v3.0) → 9.1–9.3 OCR (v3.5). Kullanıcı 12.12.2026'da T.1 için yeni APK beklemeden Aşama 6'ya geçmeyi istedi.
 - Son onaylanan görev: 4.5 (11.12.2026, telefonda 0.19.0)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
@@ -372,34 +372,34 @@
 - Telefonda onay: **denenmedi**; kullanıcı K42 ile Hıfz ve tilaveti kaldırma kararı verdi (11.12.2026).
 
 ### 11.12.2026 · K42 · Yön değişikliği ve Aşama T
-- Kullanıcı kararı: Hıfz sekmesi, Kur'an metni, tilavet ve ezber kontrolü kalkar; ikinci sekme MİM, Nida onun içinde; ayarlar sekmelerin içinde (MİM ⚙, Kütüphane ⚙); Menü'de Yedek; Araştır yalnız kelime araması. Görünürlük kuralı değişti: bütün ekranların nihai tasarımı "Önizleme · vX" / "Örnek" etiketleriyle APK'da görünür (CLAUDE.md ve URUN.md güncellendi).
-- Tasarım tuvali (kullanıcıya özel, depoda değil): https://claude.ai/artifact/Jwv9ydihiLBWdG5Ldxc6Tt — MİM ana sayfa, sohbet (örnek soru-cevap canlı), Nida, geçmiş, ezber defteri, hatırlatmalar, Hafızam, MİM ayarları, Kütüphane ayarları, Menü. Kullanıcı onayladı.
+- Kullanıcı kararı: Hıfz sekmesi, Kur'an metni, tilavet ve ezber kontrolü kalkar; ikinci sekme MİM, Vird onun içinde; ayarlar sekmelerin içinde (MİM ⚙, Kütüphane ⚙); Menü'de Yedek; Araştır yalnız kelime araması. Görünürlük kuralı değişti: bütün ekranların nihai tasarımı "Önizleme · vX" / "Örnek" etiketleriyle APK'da görünür (CLAUDE.md ve URUN.md güncellendi).
+- Tasarım tuvali (kullanıcıya özel, depoda değil): https://claude.ai/artifact/Jwv9ydihiLBWdG5Ldxc6Tt — MİM ana sayfa, sohbet (örnek soru-cevap canlı), Vird, geçmiş, ezber defteri, hatırlatmalar, Hafızam, MİM ayarları, Kütüphane ayarları, Menü. Kullanıcı onayladı.
 - Belgeler: PLAN (sürüm tablosu, Aşama 5 kapandı, Aşama T, Aşama 7 yeniden, 10 iptal), KARARLAR K42, URUN (Gezinme, Görünürlük), CLAUDE.md.
 
 ### 11.12.2026 · Görev T.1 · Nihai tasarım APK'da (K42, Zor)
-- Yapılan: Hıfz modülleri (`:domain:hifz`, `:feature:hifz`), Kur'an metni, tilavet, Media3, Tanzil kaldırıldı; telefondaki `files/hifz.db*`, `files/tilavet/` ve `hifz_tilavet` ayarı ilk açılışta bir kez silinir (`K42Temizligi`; kitap, Defterim, ayar, yedek klasörüne dokunmaz). Alt çubuk Araştır · MİM · Kütüphane · Menü. MİM sekmesi önizlemesi (`MimScreen.kt`, örnek veri `MimOrnek.kt`): ana sayfa + Nida kartı, sohbet (Tahkik · Mütalaa · Sohbet · Nida; aşamalı örnek cevap, Durdur, yer tutuculu kaynak kartları), Geçmiş, Ezber defteri, Hatırlatmalar, Hafızam, MİM ayarları (Modeller: hepsi "Yüklü değil"). Her parça "Önizleme · vX", örnek veri "Örnek"; çalışmayan düğme "Bu özellik vX'te gelir" der; örnek veri hiçbir yere yazılmaz. Kütüphane ⚙: Kitap Ekle, PDF/TXT (v3.0), OCR (v3.5), İşlem Merkezi önizlemesi, Arşiv, Depolama. Menü: Yönetim yerine "Yedek ve geri yükleme". Araştır + panelinden MİM kalktı. Belgeler: EKRANLAR, URUN (adlandırma, akışlar), KAYNAKLAR. Sürüm 1.5.0 (36).
+- Yapılan: Hıfz modülleri (`:domain:hifz`, `:feature:hifz`), Kur'an metni, tilavet, Media3, Tanzil kaldırıldı; telefondaki `files/hifz.db*`, `files/tilavet/` ve `hifz_tilavet` ayarı ilk açılışta bir kez silinir (`K42Temizligi`; kitap, Defterim, ayar, yedek klasörüne dokunmaz). Alt çubuk Araştır · MİM · Kütüphane · Menü. MİM sekmesi önizlemesi (`MimScreen.kt`, örnek veri `MimOrnek.kt`): ana sayfa + Vird kartı, sohbet (Tahkik · Mütalaa · Sohbet · Vird; aşamalı örnek cevap, Durdur, yer tutuculu kaynak kartları), Geçmiş, Ezber defteri, Hatırlatmalar, Hafızam, MİM ayarları (Modeller: hepsi "Yüklü değil"). Her parça "Önizleme · vX", örnek veri "Örnek"; çalışmayan düğme "Bu özellik vX'te gelir" der; örnek veri hiçbir yere yazılmaz. Kütüphane ⚙: Kitap Ekle, PDF/TXT (v3.0), OCR (v3.5), İşlem Merkezi önizlemesi, Arşiv, Depolama. Menü: Yönetim yerine "Yedek ve geri yükleme". Araştır + panelinden MİM kalktı. Belgeler: EKRANLAR, URUN (adlandırma, akışlar), KAYNAKLAR. Sürüm 1.5.0 (36).
 - Denetçi: klavye altında kalan yazma alanı, `@OptIn` eksiği, 48dp altı dokunma hedefleri, Durdur'un TalkBack adı, sessiz "Kitap sil" satırı, "Sohbetleri sakla" belgeye aykırı metni, temizlik bayrağı, kalıntılar (`araclar/hifz`) bulundu; hepsi düzeltildi.
 - Test: Actions 48879615980 (fcc26f2) ve 48880374696 (430501a) başarılı: derleme, birim testler (yeni `MimOrnekTest`: yer tutucu kaynak, etiketler, süzgeç, temizliğin yalnız Hıfz dosyalarını silmesi), lint, INTERNET kontrolü. Release APK SHA-256 `b20cae71283b39a0f37a52a8caeffa30f4d0b42f8e0cc054767e59145621feb9` (artifact 16572671880). Telefonda denenmedi.
 - Açık kalan: önizleme ekranları işlevsizdir (Aşama 6–7). Ana sayfada klavye açıkken yazma alanının üstünde alt çubuk payı kadar boşluk kalabilir; telefonda bakılacak.
 - Telefonda onay: bekliyor
 
-### 11.12.2026 · Görev T.1 revizyonu · MİM ve Nida tek ekran (1.5.1)
-- Yapılan (kullanıcının referans görselleriyle): MİM sekmesi tek sohbet ekranı; sol üst yuvarlak menü → çekmece (MİM · Nida · Modeller, Geçmiş: Tümü · MİM · Nida); ortada temaya göre boyanan MİM harfi logosu (kullanıcının görselinden tek renk maske) ve "MİM'e sorun"; yazma alanında + ile kip (Kaynaklı soru · Kitap üzerine · Serbest sohbet · Nida ile konuş), yalnız Nida'da etkin mikrofon, ↑ gönder; sohbette etkin kip hapı. Nida kartı, 4 hızlı başlangıç ve son sohbetler kaldırıldı. Yeni dişli çark; Kütüphane ⚙ beyaz yuvarlak düğmede.
+### 11.12.2026 · Görev T.1 revizyonu · MİM ve Vird tek ekran (1.5.1)
+- Yapılan (kullanıcının referans görselleriyle): MİM sekmesi tek sohbet ekranı; sol üst yuvarlak menü → çekmece (MİM · Vird · Modeller, Geçmiş: Tümü · MİM · Vird); ortada temaya göre boyanan MİM harfi logosu (kullanıcının görselinden tek renk maske) ve "MİM'e sorun"; yazma alanında + ile kip (Kaynaklı soru · Kitap üzerine · Serbest sohbet · Vird ile konuş), yalnız Vird'de etkin mikrofon, ↑ gönder; sohbette etkin kip hapı. Vird kartı, 4 hızlı başlangıç ve son sohbetler kaldırıldı. Yeni dişli çark; Kütüphane ⚙ beyaz yuvarlak düğmede.
 - Test: Actions 48887964098 (3955b3c) başarılı (derleme, birim test, lint, INTERNET kontrolü). Release APK SHA-256 `4a875bdd1c6241d9be039dee45595ee579effab2a80320c6fd63dcc069ae3cb1` (artifact 16574234147). Telefonda denenmedi.
 - Telefonda onay: bekliyor
 
 ### 11.12.2026 · Görev T.1 revizyon 2–3 · MİM gezinmesi (1.5.2 → 1.5.3)
-- Yapılan: MİM'de alt çubuk gizli; MİM'den çıkış iki kez geri kaydırma (2 sn); gönderince/boş yere dokununca klavye kapanır; Geçmiş'te uzun basışla onaylı silme (örnek, yalnız bellekte); çekmece sola kaydırınca kapanır; "Mim" adı; Mim · Nida · Modeller'den geri çekmeceye döner; sohbetteyken sol üst geri ok (ve geri kaydırma) çekmeceyi açar, çekmecede bir geri daha boş ekrana döner; "Mim'e sor", alt açıklama kaldırıldı.
+- Yapılan: MİM'de alt çubuk gizli; MİM'den çıkış iki kez geri kaydırma (2 sn); gönderince/boş yere dokununca klavye kapanır; Geçmiş'te uzun basışla onaylı silme (örnek, yalnız bellekte); çekmece sola kaydırınca kapanır; "Mim" adı; Mim · Vird · Modeller'den geri çekmeceye döner; sohbetteyken sol üst geri ok (ve geri kaydırma) çekmeceyi açar, çekmecede bir geri daha boş ekrana döner; "Mim'e sor", alt açıklama kaldırıldı.
 - Test: Actions 48890825667 (9d4c649) ve 48891273128 (c8bc1b1) başarılı. Release APK SHA-256 `8a7ac65779322117ff55243e80805b2f54b2a047a1d505803284bc14eb72720d` (artifact 16577816943). Telefonda denenmedi.
 - Telefonda onay: bekliyor
 
-### 12.12.2026 · Görev T.1 revizyon 4 · Yazma kutusu ve Nida logosu (1.5.4)
-- Yapılan: ilk harfte klavyenin kaybolması düzeltildi (yazma kutusu iki düzen arasında yeniden kurulmuyor; tek düzen); kutuya basınca genişleyip yukarı kayar; Nida logosu (kullanıcının SVG'si Compose'da çizilir, temanın ana rengiyle); sohbette düz çizgili geri ok; çekmece yazıları küçüldü; Mim · Nida · Modeller sayfalarında açıklamalar kaldırıldı.
+### 12.12.2026 · Görev T.1 revizyon 4 · Yazma kutusu ve Vird logosu (1.5.4)
+- Yapılan: ilk harfte klavyenin kaybolması düzeltildi (yazma kutusu iki düzen arasında yeniden kurulmuyor; tek düzen); kutuya basınca genişleyip yukarı kayar; Vird logosu (kullanıcının SVG'si Compose'da çizilir, temanın ana rengiyle); sohbette düz çizgili geri ok; çekmece yazıları küçüldü; Mim · Vird · Modeller sayfalarında açıklamalar kaldırıldı.
 - Test: Actions 48925446832 (562c444) başarılı. Release APK SHA-256 `7c0fc4cf40c478d188ac1ae5c18ce82b8ca292e2a9a9fddc1f58e6bc2cd8e868` (artifact 16595262492). Telefonda denenmedi.
 - Telefonda onay: bekliyor
 
 ### 12.12.2026 · Görev T.1 revizyon 5 (1.5.5)
-- Yapılan (kullanıcının ekran görüntüleriyle): Mim çekmecesinde Mim · Nida · Modeller satırlarında simge yok, yalnız ad. Nida sayfasında "Nida ile konuş" en üstte ayrı kart (Nida logosu, temanın hafif seçili rengi `primaryContainer`; dokununca Nida sohbeti). Boş sohbette yazma kutusuna basınca logo, başlık ve kutu birlikte klavyenin üstünde ortalanır (önceden kutu altta kalıp sayfa yukarı kayıyor, logo ekrandan çıkıyordu). Yazma kutusu yine tek yerde çağrılır (klavye kaybolma düzeltmesi korunur). EKRANLAR.md güncellendi.
+- Yapılan (kullanıcının ekran görüntüleriyle): Mim çekmecesinde Mim · Vird · Modeller satırlarında simge yok, yalnız ad. Vird sayfasında "Vird ile konuş" en üstte ayrı kart (Vird logosu, temanın hafif seçili rengi `primaryContainer`; dokununca Vird sohbeti). Boş sohbette yazma kutusuna basınca logo, başlık ve kutu birlikte klavyenin üstünde ortalanır (önceden kutu altta kalıp sayfa yukarı kayıyor, logo ekrandan çıkıyordu). Yazma kutusu yine tek yerde çağrılır (klavye kaybolma düzeltmesi korunur). EKRANLAR.md güncellendi.
 - Not: logonun kaybolma sebebi cihazda görülemedi; büyük olasılıkla sistem odaktaki kutuyu klavyenin üstüne kaydırırken Compose'un klavye boşluğu da eklendi (çift kayma). Kutu artık odakta zaten yukarıda olduğu için bu kayma gerekmez.
 - Test: Actions 48927921672 (c882df6) başarılı. Telefonda denenmedi (kullanıcı yeni APK istemedi; 6.1 APK'sında birlikte gelir).
 - Telefonda onay: bekliyor (T.1 tümü)
@@ -421,7 +421,15 @@
 - Kullanıcı: "Yine de dene" kalsın (K43'e onay yazıldı). Modeller iniyor; bu arada revizyon istedi.
 - Alt çubuk inceltildi: 68 → 56dp (yalnız simgeli, K33; dokunma alanı 48dp kalır). DESIGN_TOKENS.json ve TASARIM.md eşlendi.
 - Araştır: + veya seçenek hapına basınca klavye kapanır, odak bırakılır; klavye yalnız kutuya basınca açılır.
-- Mim + menüsü Claude'un + menüsü gibi: yazma kutusunun üstünde, sola hizalı, 264dp genişlikte yuvarlak kart (simge + ad; Kaynaklı soru · Kitap üzerine · Serbest sohbet, çizgi, Nida ile konuş; seçili işaretli). Ayrı pencere (Popup): dışarı dokununca, geri hareketiyle veya seçimle kapanır. Açılırken klavye gizlenir; kapanınca klavye önceden açıksa kutuya basmadan yeniden açılır.
+- Mim + menüsü Claude'un + menüsü gibi: yazma kutusunun üstünde, sola hizalı, 264dp genişlikte yuvarlak kart (simge + ad; Kaynaklı soru · Kitap üzerine · Serbest sohbet, çizgi, Vird ile konuş; seçili işaretli). Ayrı pencere (Popup): dışarı dokununca, geri hareketiyle veya seçimle kapanır. Açılırken klavye gizlenir; kapanınca klavye önceden açıksa kutuya basmadan yeniden açılır.
 - Test: Actions 48946184117 (f424252) başarılı (derleme, testler, lint, 16 KiB, INTERNET, imzalı release; artifact 16605900353). Telefonda denenmedi.
-- Açık soru: "Nida" adı (Türkçede kız adı) değişsin mi — kullanıcıya öneriler sunuldu, karar bekleniyor; karar gelmeden ad değişmez.
+- Açık soru: "Vird" adı (Türkçede kız adı) değişsin mi — kullanıcıya öneriler sunuldu, karar bekleniyor; karar gelmeden ad değişmez.
 
+
+### 12.12.2026 · Ad değişikliği Vird + yeni logo + klavye düzeltmeleri (T.1 rev. 7) — 1.6.2
+- Yapılan: eşlikçinin adı **Nida → Vird** her yerde (kod, arayüz, belgeler; klasör `docs/06_HIFZ_VIRD`, `VIRD.md`; ekler Vird'e, Vird'in, Vird'i). K44 yazıldı.
+- Yeni logo: V harfi + iki gülen göz (^ ^) + küçük gülümseme. `docs/02_TASARIM/brand/vird.svg`, uygulamada `ic_vird.xml` + `VirdLogo.kt`; eski `NidaLogo.kt` silindi. Tarayıcıda çizilip büyük ve küçük boyda bakıldı.
+- Mim + menüsü: 1.6.1'deki ayrı pencere (Popup) klavyeyi geri açamıyordu (kullanıcı: "Hala eskisi gibi"). Menü artık aynı ekranın üstünde çiziliyor; açılırken odak bırakılıp klavye gizleniyor, menü hangi yoldan kapanırsa kapansın klavye önceden açıksa yazma kutusuna odak verilip klavye açılıyor. Menü açıkken düzen kaymıyor.
+- Araştır: + / seçenek hapı ile panel açılırken klavye kapanıyor; panel kapanınca klavye önceden açıksa arama kutusuna basmadan açılıyor (başlangıç ve sonuç ekranında).
+- Denenen: yalnız CI derlemesi ve birim testleri. Telefonda denenmedi.
+- Açık: telefonda klavye davranışı; Görev 6.1 model ölçümü.

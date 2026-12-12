@@ -1,13 +1,14 @@
 package tr.mehaz.app
 
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.window.Popup
-import androidx.compose.ui.window.PopupPositionProvider
-import androidx.compose.ui.window.PopupProperties
-import androidx.compose.ui.unit.IntRect
-import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.HorizontalDivider
@@ -97,13 +98,13 @@ import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
 
 /**
- * MİM sekmesi (K42, T.1 revizyonu): MİM ve Nida tek ekranı paylaşır. Kip yazma alanındaki + ile seçilir
- * (Kaynaklı soru · Kitap üzerine · Serbest sohbet · Nida ile konuş). Sol üstteki menü çekmeceyi açar:
- * MİM · Nida · Modeller ve Geçmiş. Hepsi önizlemedir; örnek veri yalnız bellekte durur.
+ * MİM sekmesi (K42, T.1 revizyonu): MİM ve Vird tek ekranı paylaşır. Kip yazma alanındaki + ile seçilir
+ * (Kaynaklı soru · Kitap üzerine · Serbest sohbet · Vird ile konuş). Sol üstteki menü çekmeceyi açar:
+ * MİM · Vird · Modeller ve Geçmiş. Hepsi önizlemedir; örnek veri yalnız bellekte durur.
  */
-enum class MimSayfa { MIM_AYAR, NIDA, MODELLER, MODEL_DENEMESI, DEFTER, HATIRLATMA, HAFIZA }
+enum class MimSayfa { MIM_AYAR, VIRD, MODELLER, MODEL_DENEMESI, DEFTER, HATIRLATMA, HAFIZA }
 
-private val CEKMECE_SAYFALARI = setOf(MimSayfa.MIM_AYAR, MimSayfa.NIDA, MimSayfa.MODELLER)
+private val CEKMECE_SAYFALARI = setOf(MimSayfa.MIM_AYAR, MimSayfa.VIRD, MimSayfa.MODELLER)
 
 /** Sohbetin bellekteki örnek mesajları; kaydedilmez. */
 @Stable
@@ -180,7 +181,7 @@ class MimState {
         if (sayfa != s) yigin.add(s)
     }
 
-    /** Bir geri. Çekmeceden açılan Mim · Nida · Modeller sayfasından dönünce çekmece yeniden açılır. */
+    /** Bir geri. Çekmeceden açılan Mim · Vird · Modeller sayfasından dönünce çekmece yeniden açılır. */
     fun geri() {
         if (yigin.isEmpty()) return
         val cikan = yigin.removeAt(yigin.lastIndex)
@@ -211,7 +212,7 @@ fun MimScreen(padding: PaddingValues, state: MimState) {
     when (state.sayfa) {
         null -> SohbetEkrani(padding, state)
         MimSayfa.MIM_AYAR -> ScreenColumn(padding) { MimAyarSayfasi(state) }
-        MimSayfa.NIDA -> ScreenColumn(padding) { NidaSayfasi(state) }
+        MimSayfa.VIRD -> ScreenColumn(padding) { VirdSayfasi(state) }
         MimSayfa.MODELLER -> ScreenColumn(padding) { ModellerSayfasi(state) }
         MimSayfa.MODEL_DENEMESI -> ScreenColumn(padding) { ModelDenemeSayfasi(onBack = { state.geri() }) }
         MimSayfa.DEFTER -> ScreenColumn(padding) { DefterSayfasi(state) }
@@ -235,13 +236,14 @@ fun YuvarlakDugme(@androidx.annotation.DrawableRes icon: Int, aciklama: String, 
     }
 }
 
-// ───────────────────────── Sohbet ekranı (MİM + Nida) ─────────────────────────
+// ───────────────────────── Sohbet ekranı (MİM + Vird) ─────────────────────────
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
     val context = LocalContext.current
     val s = state.sohbet
-    val nida = s.kip == MimKip.NIDA
+    val vird = s.kip == MimKip.VIRD
     // Gönderince ve boş yere dokununca klavye kapanır; yazma alanına dokununca yeniden açılır.
     val klavye = LocalSoftwareKeyboardController.current
     val odak = LocalFocusManager.current
@@ -250,6 +252,23 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
     val odakIstegi = remember { FocusRequester() }
     // + menüsü açılırken klavye açık mıydı: kapanınca yeniden açmak için.
     var klavyeAcikti by remember { mutableStateOf(false) }
+    val imeAcik = WindowInsets.isImeVisible
+    // Menü klavye açıkken açıldıysa düzen (genişlik, ortalama) menü kapanana dek odaklı gibi kalır.
+    val odakTutuluyor = odakli || (state.kipMenusuAcik && klavyeAcikti)
+    // Menü hangi yoldan kapanırsa kapansın (seçim, dışarı dokunma, geri): klavye önceden açıktıysa
+    // kutuya basmadan yeniden açılır. Çekmeceye geçerken açılmaz.
+    LaunchedEffect(state.kipMenusuAcik) {
+        if (!state.kipMenusuAcik && klavyeAcikti) {
+            klavyeAcikti = false
+            if (!state.cekmeceAcik) {
+                withFrameNanos { }
+                runCatching { odakIstegi.requestFocus() }
+                klavye?.show()
+            }
+        }
+    }
+    var kokKonumu by remember { mutableStateOf(Offset.Zero) }
+    var kutuKonumu by remember { mutableStateOf(Offset.Zero) }
     val klavyeyiKapat = {
         klavye?.hide()
         odak.clearFocus()
@@ -272,7 +291,7 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
     val kaydirma = rememberScrollState()
     LaunchedEffect(s.mesajlar.size, s.mesajlar.lastOrNull()?.asama) { kaydirma.animateScrollTo(kaydirma.maxValue) }
 
-    Box(Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize().onGloballyPositioned { kokKonumu = it.positionInRoot() }) {
         Column(
             Modifier
                 .fillMaxSize()
@@ -289,11 +308,11 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
                 }
                 Spacer(Modifier.weight(1f))
                 if (s.mesajlar.isNotEmpty()) OrnekEtiketi(Modifier.padding(end = MehazTokens.Space.XS.dp))
-                OnizlemeEtiketi(if (nida) Surum.V2_5 else Surum.V2_0)
+                OnizlemeEtiketi(if (vird) Surum.V2_5 else Surum.V2_0)
             }
             // Boş sohbette kutuya basınca logo, başlık ve yazma kutusu birlikte klavyenin üstünde ortalanır
             // (kutu aşağıda kalıp sayfa yukarı kaymaz, logo kaybolmaz). Kutu yine tek yerde çağrılır.
-            val ortada = s.mesajlar.isEmpty() && odakli
+            val ortada = s.mesajlar.isEmpty() && odakTutuluyor
             if (s.mesajlar.isEmpty()) {
                 if (ortada) Spacer(Modifier.weight(1f))
                 Box(
@@ -301,8 +320,8 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
                     contentAlignment = Alignment.Center,
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        if (nida) {
-                            NidaLogo(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onPrimary, Modifier.size(92.dp))
+                        if (vird) {
+                            VirdLogo(MaterialTheme.colorScheme.primary, Modifier.size(92.dp))
                         } else {
                             Icon(
                                 painterResource(MehazIcons.mimHarf),
@@ -313,7 +332,7 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
                         }
                         Spacer(Modifier.height(MehazTokens.Space.L.dp))
                         Text(
-                            if (nida) "Nida ile konuş" else "Mim'e sor",
+                            if (vird) "Vird ile konuş" else "Mim'e sor",
                             style = MaterialTheme.typography.headlineMedium,
                             color = MaterialTheme.colorScheme.onBackground,
                         )
@@ -332,29 +351,12 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    if (nida && state.dinliyor) {
-                        Text("Dinliyorum… (Türkçe dinleme v2.5'te gelir)", style = MaterialTheme.typography.bodyMedium, color = NIDA_YAZI)
+                    if (vird && state.dinliyor) {
+                        Text("Dinliyorum… (Türkçe dinleme v2.5'te gelir)", style = MaterialTheme.typography.bodyMedium, color = VIRD_YAZI)
                     }
                 }
             }
-            // + menüsü (Claude'daki gibi): kutunun üstünde açılan kart. Açılırken klavye gizlenir; dışarı dokununca,
-            // geri hareketiyle ya da seçimle kapanır ve klavye açıktıysa kendiliğinden yeniden açılır.
-            val menuyuKapat = {
-                state.kipMenusuAcik = false
-                if (klavyeAcikti) {
-                    klavyeAcikti = false
-                    runCatching { odakIstegi.requestFocus() }
-                    klavye?.show()
-                }
-            }
-            Box {
-            if (state.kipMenusuAcik) {
-                KipMenusu(secili = s.kip, onKapat = menuyuKapat) { k ->
-                    s.kip = k
-                    if (k != MimKip.NIDA) state.dinliyor = false
-                    menuyuKapat()
-                }
-            }
+            Box(Modifier.onGloballyPositioned { kutuKonumu = it.positionInRoot() }) {
             YazmaAlani(
                 s = s,
                 odakIstegi = odakIstegi,
@@ -363,57 +365,73 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
                     klavyeyiKapat()
                 },
                 onOdak = { odakli = it },
-                genis = odakli || s.mesajlar.isNotEmpty() || s.girdi.isNotEmpty(),
-                dinliyor = nida && state.dinliyor,
+                genis = odakTutuluyor || s.mesajlar.isNotEmpty() || s.girdi.isNotEmpty(),
+                dinliyor = vird && state.dinliyor,
                 onArti = {
                     if (state.kipMenusuAcik) {
-                        menuyuKapat()
+                        state.kipMenusuAcik = false
                     } else {
-                        klavyeAcikti = odakli
+                        // Klavye açıksa gizlenir (odak bırakılır); kapanınca yukarıdaki etki geri açar.
+                        klavyeAcikti = odakli && imeAcik
+                        odak.clearFocus()
                         klavye?.hide()
                         state.kipMenusuAcik = true
                     }
                 },
                 onMikrofon = {
-                    if (nida) {
+                    if (vird) {
                         state.dinliyor = !state.dinliyor
                         gelecekUyarisi(context, Surum.V2_5)
                     } else {
-                        Toast.makeText(context, "Mikrofon, + › Nida ile konuş seçilince açılır.", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Mikrofon, + › Vird ile konuş seçilince açılır.", Toast.LENGTH_SHORT).show()
                     }
                 },
             )
             }
             if (ortada) Spacer(Modifier.weight(1f))
         }
+        // + menüsü (Claude'daki gibi): yazma kutusunun üstünde açılan kart. Aynı pencerede durur ki klavye
+        // denetimi bizde kalsın. Dışarı dokununca, geri hareketiyle ya da seçimle kapanır.
+        if (state.kipMenusuAcik) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .pointerInput(Unit) { detectTapGestures { state.kipMenusuAcik = false } },
+            )
+            val bosluk = with(LocalDensity.current) { MehazTokens.Space.S.dp.roundToPx() }
+            KipMenusu(
+                secili = s.kip,
+                modifier = Modifier.layout { olculebilir, kisit ->
+                    val p = olculebilir.measure(kisit.copy(minWidth = 0, minHeight = 0))
+                    layout(kisit.maxWidth, kisit.maxHeight) {
+                        val x = (kutuKonumu.x - kokKonumu.x).toInt() + bosluk
+                        val y = (kutuKonumu.y - kokKonumu.y).toInt() - p.height - bosluk
+                        p.place(x.coerceIn(0, (kisit.maxWidth - p.width).coerceAtLeast(0)), y.coerceAtLeast(0))
+                    }
+                },
+            ) { k ->
+                s.kip = k
+                if (k != MimKip.VIRD) state.dinliyor = false
+                state.kipMenusuAcik = false
+            }
+        }
         if (state.cekmeceAcik) Cekmece(state)
     }
 }
 
-/** + menüsü: yazma kutusunun üstünde, soldan hizalı kart (Claude'un + menüsü gibi). Dışarı dokununca ve geri ile kapanır. */
+/** + menüsü kartı: yazma kutusunun üstünde, soldan hizalı (Claude'un + menüsü gibi). Yerini [modifier] verir. */
 @Composable
-private fun KipMenusu(secili: MimKip, onKapat: () -> Unit, onSec: (MimKip) -> Unit) {
-    val bosluk = with(LocalDensity.current) { MehazTokens.Space.S.dp.roundToPx() }
-    val konum = remember(bosluk) {
-        object : PopupPositionProvider {
-            override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize): IntOffset {
-                val x = if (layoutDirection == LayoutDirection.Ltr) anchorBounds.left + bosluk else anchorBounds.right - popupContentSize.width - bosluk
-                val y = (anchorBounds.top - popupContentSize.height - bosluk).coerceAtLeast(0)
-                return IntOffset(x.coerceIn(0, (windowSize.width - popupContentSize.width).coerceAtLeast(0)), y)
-            }
-        }
-    }
-    Popup(popupPositionProvider = konum, onDismissRequest = onKapat, properties = PopupProperties(focusable = true)) {
+private fun KipMenusu(secili: MimKip, modifier: Modifier, onSec: (MimKip) -> Unit) {
         Surface(
             shape = RoundedCornerShape(28.dp),
             color = MaterialTheme.colorScheme.surface,
             border = BorderStroke(1.dp, LocalMehazColors.current.border),
             shadowElevation = 8.dp,
-            modifier = Modifier.width(264.dp),
+            modifier = modifier.width(264.dp),
         ) {
             Column(Modifier.padding(vertical = MehazTokens.Space.M.dp)) {
                 MimKip.entries.forEach { k ->
-                    if (k == MimKip.NIDA) {
+                    if (k == MimKip.VIRD) {
                         HorizontalDivider(
                             color = LocalMehazColors.current.border,
                             modifier = Modifier.padding(horizontal = MehazTokens.Space.XL.dp, vertical = MehazTokens.Space.S.dp),
@@ -428,7 +446,7 @@ private fun KipMenusu(secili: MimKip, onKapat: () -> Unit, onSec: (MimKip) -> Un
                             .padding(horizontal = MehazTokens.Space.XL.dp),
                     ) {
                         when (k) {
-                            MimKip.NIDA -> NidaLogo(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onPrimary, Modifier.size(24.dp))
+                            MimKip.VIRD -> VirdLogo(MaterialTheme.colorScheme.onSurface, Modifier.size(24.dp))
                             else -> Icon(painterResource(k.simge), contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(24.dp))
                         }
                         Spacer(Modifier.width(MehazTokens.Space.L.dp))
@@ -438,7 +456,6 @@ private fun KipMenusu(secili: MimKip, onKapat: () -> Unit, onSec: (MimKip) -> Un
                 }
             }
         }
-    }
 }
 
 private val MimKip.simge: Int
@@ -472,11 +489,11 @@ private fun DaireDugme(
     }
 }
 
-/** Yazma alanı: + (kip) · metin · Nida mikrofonu · MİM gönder (↑) / Durdur. Sohbet başlayınca iki satır olur, altta etkin kip görünür. */
+/** Yazma alanı: + (kip) · metin · Vird mikrofonu · MİM gönder (↑) / Durdur. Sohbet başlayınca iki satır olur, altta etkin kip görünür. */
 @Composable
 private fun YazmaAlani(s: SohbetDurumu, odakIstegi: FocusRequester, onGonder: () -> Unit, onOdak: (Boolean) -> Unit, genis: Boolean, dinliyor: Boolean, onArti: () -> Unit, onMikrofon: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    val nida = s.kip == MimKip.NIDA
+    val vird = s.kip == MimKip.VIRD
     val bekliyor = s.bekleyen != null
     val metin: @Composable (Modifier) -> Unit = { mod ->
         BasicTextField(
@@ -491,7 +508,7 @@ private fun YazmaAlani(s: SohbetDurumu, odakIstegi: FocusRequester, onGonder: ()
             decorationBox = { inner ->
                 Box(contentAlignment = Alignment.CenterStart) {
                     if (s.girdi.isEmpty()) {
-                        Text(if (nida) "Nida'ya yaz" else "Mim'e sor", style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant)
+                        Text(if (vird) "Vird'e yaz" else "Mim'e sor", style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant)
                     }
                     inner()
                 }
@@ -504,10 +521,10 @@ private fun YazmaAlani(s: SohbetDurumu, odakIstegi: FocusRequester, onGonder: ()
     val sag: @Composable () -> Unit = {
         DaireDugme(
             MehazIcons.mic,
-            if (dinliyor) "Dinlemeyi durdur" else "Nida'ya sesle konuş",
-            if (dinliyor) NIDA_ZEMIN else colors.surfaceVariant,
-            if (dinliyor) NIDA_YAZI else colors.onSurface,
-            etkin = nida,
+            if (dinliyor) "Dinlemeyi durdur" else "Vird'e sesle konuş",
+            if (dinliyor) VIRD_ZEMIN else colors.surfaceVariant,
+            if (dinliyor) VIRD_YAZI else colors.onSurface,
+            etkin = vird,
             onClick = onMikrofon,
         )
         Spacer(Modifier.width(MehazTokens.Space.S.dp))
@@ -595,7 +612,7 @@ private fun CevapMesaji(m: MimMesaj) {
         Text(
             m.kip.gorunenAd + if (m.kaynaklar.isNotEmpty() && m.asama == null) " · ${m.kaynaklar.size} kaynaktan" else "",
             style = MaterialTheme.typography.labelMedium,
-            color = if (m.kip == MimKip.NIDA) NIDA_YAZI else MaterialTheme.colorScheme.onSurfaceVariant,
+            color = if (m.kip == MimKip.VIRD) VIRD_YAZI else MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (m.asama != null) {
             Text(m.asama, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -626,7 +643,7 @@ private fun SimgeDugmesi(@androidx.annotation.DrawableRes icon: Int, aciklama: S
     }
 }
 
-// ───────────────────────── Çekmece: MİM · Nida · Modeller · Geçmiş ─────────────────────────
+// ───────────────────────── Çekmece: MİM · Vird · Modeller · Geçmiş ─────────────────────────
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -684,7 +701,7 @@ private fun Cekmece(state: MimState) {
                 Spacer(Modifier.height(MehazTokens.Space.XXL.dp))
                 // Yalnız adlar; simge yok (T.1 rev. 5).
                 CekmeceSatiri("Mim") { state.git(MimSayfa.MIM_AYAR) }
-                CekmeceSatiri("Nida") { state.git(MimSayfa.NIDA) }
+                CekmeceSatiri("Vird") { state.git(MimSayfa.VIRD) }
                 CekmeceSatiri("Modeller") { state.git(MimSayfa.MODELLER) }
                 Spacer(Modifier.height(MehazTokens.Space.XXL.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -695,7 +712,7 @@ private fun Cekmece(state: MimState) {
                     TextButton(onClick = { state.sohbet.yeni(); state.cekmeceAcik = false }) { Text("Yeni sohbet") }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp), modifier = Modifier.padding(vertical = MehazTokens.Space.S.dp)) {
-                    listOf("Tümü", "MİM", "Nida").forEach { ad -> Hap(ad, secili = state.gecmisSuzgec == ad) { state.gecmisSuzgec = ad } }
+                    listOf("Tümü", "MİM", "Vird").forEach { ad -> Hap(ad, secili = state.gecmisSuzgec == ad) { state.gecmisSuzgec = ad } }
                 }
                 val gorunen = MimOrnek.gecmisSuz(state.gecmisSuzgec).filter { it.ad !in state.silinenGecmis }
                 if (gorunen.isEmpty()) {
@@ -719,8 +736,8 @@ private fun Cekmece(state: MimState) {
                             },
                     ) {
                         Text(o.ad, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Normal, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                        if (o.kip == MimKip.NIDA) {
-                            Surface(shape = CircleShape, color = NIDA_YAZI, modifier = Modifier.size(10.dp)) {}
+                        if (o.kip == MimKip.VIRD) {
+                            Surface(shape = CircleShape, color = VIRD_YAZI, modifier = Modifier.size(10.dp)) {}
                         }
                     }
                 }
@@ -742,7 +759,7 @@ private fun CekmeceSatiri(ad: String, onClick: () -> Unit) {
     }
 }
 
-// ───────────────────────── MİM · Nida · Modeller sayfaları ─────────────────────────
+// ───────────────────────── MİM · Vird · Modeller sayfaları ─────────────────────────
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -771,29 +788,29 @@ private fun ColumnScope.MimAyarSayfasi(state: MimState) {
 }
 
 @Composable
-private fun ColumnScope.NidaSayfasi(state: MimState) {
-    OnizlemeBasligi("Nida", Surum.V2_5, onBack = { state.geri() })
-    NidaKonusKarti {
-        state.sohbet.kip = MimKip.NIDA
+private fun ColumnScope.VirdSayfasi(state: MimState) {
+    OnizlemeBasligi("Vird", Surum.V2_5, onBack = { state.geri() })
+    VirdKonusKarti {
+        state.sohbet.kip = MimKip.VIRD
         state.sohbeteDon()
     }
     Spacer(Modifier.height(MehazTokens.Space.M.dp))
     CardColumn {
         OnizlemeSatiri("Ezber defteri", "Bugünkü işler ve ezberlerin", null, onClick = { state.git(MimSayfa.DEFTER) })
         OnizlemeSatiri("Hatırlatmalar", "Saatler ve kurallar", null, onClick = { state.git(MimSayfa.HATIRLATMA) })
-        OnizlemeSatiri("Hafızam", "Nida'nın hatırladıkları", null, onClick = { state.git(MimSayfa.HAFIZA) })
+        OnizlemeSatiri("Hafızam", "Vird'in hatırladıkları", null, onClick = { state.git(MimSayfa.HAFIZA) })
     }
     SectionTitle("Ayarlar")
     CardColumn {
-        AnahtarSatiri("Sesli cevap", "Nida cevaplarını okur", true, Surum.V2_5)
+        AnahtarSatiri("Sesli cevap", "Vird cevaplarını okur", true, Surum.V2_5)
         OnizlemeSatiri("Konuşma hızı", "Normal", Surum.V2_5)
         OnizlemeSatiri("Sohbetleri sakla", "Saklanmaz (varsayılan)", Surum.V2_5)
     }
 }
 
-/** Nida sayfasının başındaki ayrı kart: temanın hafif rengiyle (seçili zemin); dokununca Nida sohbeti açılır. */
+/** Vird sayfasının başındaki ayrı kart: temanın hafif rengiyle (seçili zemin); dokununca Vird sohbeti açılır. */
 @Composable
-private fun NidaKonusKarti(onClick: () -> Unit) {
+private fun VirdKonusKarti(onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Surface(
         shape = RoundedCornerShape(MehazTokens.Radius.CARD.dp),
@@ -804,9 +821,9 @@ private fun NidaKonusKarti(onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.heightIn(min = 72.dp).padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.M.dp),
         ) {
-            NidaLogo(colors.primary, colors.onPrimary, Modifier.size(40.dp))
+            VirdLogo(colors.primary, Modifier.size(40.dp))
             Spacer(Modifier.width(MehazTokens.Space.L.dp))
-            Text("Nida ile konuş", style = MaterialTheme.typography.titleMedium, color = colors.onPrimaryContainer, modifier = Modifier.weight(1f))
+            Text("Vird ile konuş", style = MaterialTheme.typography.titleMedium, color = colors.onPrimaryContainer, modifier = Modifier.weight(1f))
             Icon(painterResource(MehazIcons.chevronRight), contentDescription = null, tint = colors.onPrimaryContainer)
         }
     }
@@ -854,8 +871,8 @@ private fun ColumnScope.ModellerSayfasi(state: MimState) {
     }
 }
 
-private val NIDA_ZEMIN = Color(0xFFF4EEDF)
-private val NIDA_YAZI = Color(0xFF5E5233)
+private val VIRD_ZEMIN = Color(0xFFF4EEDF)
+private val VIRD_YAZI = Color(0xFF5E5233)
 
 @Composable
 private fun OnizlemeBasligi(baslik: String, surum: Surum, onBack: () -> Unit, ornek: Boolean = false) {
@@ -871,10 +888,10 @@ private fun OnizlemeBasligi(baslik: String, surum: Surum, onBack: () -> Unit, or
 
 @Composable
 private fun Rozet(kip: MimKip, boyut: Int = 30) {
-    val nida = kip == MimKip.NIDA
+    val vird = kip == MimKip.VIRD
     Surface(
         shape = RoundedCornerShape(9.dp),
-        color = if (nida) NIDA_ZEMIN else LocalMehazColors.current.selected,
+        color = if (vird) VIRD_ZEMIN else LocalMehazColors.current.selected,
         modifier = Modifier.size(boyut.dp),
     ) {
         Box(contentAlignment = Alignment.Center) {
@@ -882,7 +899,7 @@ private fun Rozet(kip: MimKip, boyut: Int = 30) {
                 kip.harf,
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold,
-                color = if (nida) NIDA_YAZI else MaterialTheme.colorScheme.primary,
+                color = if (vird) VIRD_YAZI else MaterialTheme.colorScheme.primary,
             )
         }
     }
@@ -967,7 +984,7 @@ private fun ColumnScope.DefterSayfasi(state: MimState) {
     val context = LocalContext.current
     OnizlemeBasligi("Ezber defteri", Surum.V2_5, onBack = { state.geri() }, ornek = true)
     Text(
-        "Ezberini Mushaf'tan yaparsın; burada yalnız ne ezberlediğini ve tekrarlarını işaretlersin. Nida bunu takip eder.",
+        "Ezberini Mushaf'tan yaparsın; burada yalnız ne ezberlediğini ve tekrarlarını işaretlersin. Vird bunu takip eder.",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -1045,15 +1062,15 @@ private fun ColumnScope.HatirlatmaSayfasi(state: MimState) {
     CardColumn {
         OnizlemeSatiri("Sessiz saatler", "23:00 – 07:00 arası hatırlatma yok", Surum.V2_5)
         OnizlemeSatiri("Kaçırırsam", "Bir kez, yarım saat sonra nazikçe", Surum.V2_5)
-        OnizlemeSatiri("Nida sesli hatırlatsın", "Bildirime dokununca Nida konuşur", Surum.V2_5)
+        OnizlemeSatiri("Vird sesli hatırlatsın", "Bildirime dokununca Vird konuşur", Surum.V2_5)
     }
     SectionTitle("Bildirim örneği")
     Surface(shape = RoundedCornerShape(MehazTokens.Radius.FIELD.dp), color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, LocalMehazColors.current.border)) {
         Row(Modifier.fillMaxWidth().padding(MehazTokens.Space.M.dp), verticalAlignment = Alignment.CenterVertically) {
-            Rozet(MimKip.NIDA)
+            Rozet(MimKip.VIRD)
             Spacer(Modifier.width(MehazTokens.Space.M.dp))
             Column(Modifier.weight(1f)) {
-                Text("Nida · 20:30", style = MaterialTheme.typography.labelLarge)
+                Text("Vird · 20:30", style = MaterialTheme.typography.labelLarge)
                 Text("Akşam tekrarı zamanı. Bakara 1–4, on dakika yeter.", style = MaterialTheme.typography.bodyMedium)
             }
             OrnekEtiketi()
@@ -1069,7 +1086,7 @@ private fun ColumnScope.HafizaSayfasi(state: MimState) {
     val context = LocalContext.current
     OnizlemeBasligi("Hafızam", Surum.V2_5, onBack = { state.geri() }, ornek = true)
     Text(
-        "Nida'nın senin hakkında hatırladıkları. Hepsini görürsün; istediğini silersin. Yalnız telefonda durur.",
+        "Vird'in senin hakkında hatırladıkları. Hepsini görürsün; istediğini silersin. Yalnız telefonda durur.",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )

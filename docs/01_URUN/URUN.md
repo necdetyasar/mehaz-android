@@ -6,13 +6,13 @@
 - Üç parça, tek uygulama:
   - **Kütüphane ve okuyucu** — kitapları içe aktar, oku, işaretle.
   - **MİM** (ميم) — kaynaklı ilmî araştırma asistanı.
-  - **Hıfz ve Nida** — hafızlık düzeni ve sesli, hafızalı eşlikçi.
+  - **Hıfz ve Vird** — hafızlık düzeni ve sesli, hafızalı eşlikçi.
 - Donanım: asgari 12 GB RAM (referans Xiaomi 14). Sabit bellek bütçesi yoktur; daha güçlü cihazda daha büyük model kod değişmeden çalışır.
 
-## MİM ile Nida'nın ayrımı
+## MİM ile Vird'in ayrımı
 Aynı altyapıyı (model yükleyici, arama, kanıt kapısı) paylaşırlar; görevleri, ekranları ve kişilikleri ayrıdır.
 
-| | MİM | Nida |
+| | MİM | Vird |
 |---|---|---|
 | Yer | Araştır sekmesi (+ panelinde MİM modu) | Hıfz sekmesi, uygulama kısayolu, bildirim |
 | İş | İlmî araştırma, kitapla sohbet | Ezber planı, tekrar, hatırlatma, motivasyon, sohbet |
@@ -23,13 +23,13 @@ Aynı altyapıyı (model yükleyici, arama, kanıt kapısı) paylaşırlar; gör
 
 ## Gezinme
 Alt çubuk, sırasıyla: **Araştır · MİM · Kütüphane · Menü** (K42). Ana Sayfa yoktur; uygulama Araştır ile açılır.
-- K42: Araştır yalnız kelime aramasıdır; MİM ayrı sekmedir, Nida onun içindedir. (K27'nin "tek sekme" kısmı geçersiz.)
+- K42: Araştır yalnız kelime aramasıdır; MİM ayrı sekmedir, Vird onun içindedir. (K27'nin "tek sekme" kısmı geçersiz.)
 - v1.0'da Hıfz sekmesi yoktu (üç sekme). K38: Görev 5.1 revizyonunda (0.17.1) açıldı; sekmede yalnız çalışan bölümler görünür.
 - Telefon: yüzen hap biçimli alt çubuk, eşit hücreler, seçili sekmede kayan kapsül, simge + etiket. Tablette yan ray, aynı sıra.
 - Okuyucu tam ekrandır, alt çubuk gizlenir. Her sekmenin geri yığını ayrı korunur.
 - Derin bağlantılar kimlik bazlıdır; silinmiş veya bozuk hedefte açıklayıcı hata gösterilir, yanlış sayfaya gidilmez.
 
-Rotalar (mantıksal): `ara`, `ara/sonuc/{sorguId}`, `arastir`, `arastir/sohbet/{id}`, `hifz` (bugun, ezber, gelisim, hafizam), `hifz/nida`, `kutuphane`, `kutuphane/dal/{id}`, `kutuphane/eser/{id}`, `okuyucu/{belgeId}/{konum?}`, `menu`, `menu/defterim`, `menu/gorunum`, `menu/yonetim`, `menu/sistem`, `menu/hakkinda`.
+Rotalar (mantıksal): `ara`, `ara/sonuc/{sorguId}`, `arastir`, `arastir/sohbet/{id}`, `hifz` (bugun, ezber, gelisim, hafizam), `hifz/vird`, `kutuphane`, `kutuphane/dal/{id}`, `kutuphane/eser/{id}`, `okuyucu/{belgeId}/{konum?}`, `menu`, `menu/defterim`, `menu/gorunum`, `menu/yonetim`, `menu/sistem`, `menu/hakkinda`.
 
 ## Adlandırma
 Arayüzde bu adlar kullanılır. Kısa, anlaşılır; uygun yerde dinî/ilmî terim.
@@ -44,31 +44,31 @@ Arayüzde bu adlar kullanılır. Kısa, anlaşılır; uygun yerde dinî/ilmî te
 | MİM modu | **Tahkik** | Tüm kütüphanede araştırma; kaynak ve sayfasıyla cevap |
 | MİM modu | **Mütalaa** | Tek kitap veya seçili kitaplarla sohbet |
 | MİM modu | **Sohbet** | Model bilgisi; "Kütüphane kaynağı değil" etiketli |
-| MİM (K42) | **Tahkik · Mütalaa · Sohbet · Nida** | MİM sekmesindeki kipler; Nida v2.5 |
-| Nida (K42) | **Ezber defteri · Hatırlatmalar · Hafızam** | Ezber Mushaf'tan yapılır; defter yalnız takip eder |
+| MİM (K42) | **Tahkik · Mütalaa · Sohbet · Vird** | MİM sekmesindeki kipler; Vird v2.5 |
+| Vird (K42) | **Ezber defteri · Hatırlatmalar · Hafızam** | Ezber Mushaf'tan yapılır; defter yalnız takip eder |
 | Tekrar türü | **Yeni Ders · Yakın Tekrar · Eski Tekrar** | Ezber defterinde; Sabak · Sabki · Manzil karşılığı |
 | Kalite etiketi | **OCR – kontrol edilmedi** | Taranmış ve okunup onaylanmamış metin |
 | Kaynak etiketi | **Kütüphane kaynağı değil** | Model bilgisi |
 | Menü | **Defterim · Görünüm · Yedek ve geri yükleme · Sistem · Hakkında** | K42 |
 | Kütüphane ⚙ | **Kitap Ekle · PDF veya TXT ekle · Taranmış PDF (OCR) · İşlem Merkezi · Arşiv · Depolama** | K42 |
-| MİM ⚙ | **Modeller · MİM · Nida** | K42; Model Merkezi'nin yerini alır |
+| MİM ⚙ | **Modeller · MİM · Vird** | K42; Model Merkezi'nin yerini alır |
 
 Araştır ekranında büyük logonun altında yalnız "Me'haz" yazar; slogan veya açıklama yoktur.
 
 ## Görünürlük
 **K42 (geçerli kural):** Bütün ekranlar nihai tasarımıyla görünür. Henüz çalışmayan bölüm **"Önizleme · vX"** etiketi taşır; düğmesine basınca "Bu özellik vX'te gelir" der, hiçbir düğme sessiz kalmaz. Örnek sohbet ve örnek veri **"Örnek"** etiketlidir, kaydedilmez, yedeğe girmez. Sahte istatistik gerçekmiş gibi gösterilmez; uydurma kaynak hiç gösterilmez (yer tutucu). Aşağıdaki sürüm listesi K42'den önceki durumdur, sürüm etiketleri için geçerlidir.
 - **v1.0** — Araştır: Lafız (Tam ifade / Tüm kelimeler), kitap kapsamı, Filtre; + panelinde yalnız Lafız (MİM modları görünmez). Menü: Defterim, Görünüm, Yönetim (Kitap Ekle — yalnız Kütüphane.html, Depolama ve Yedek), Sistem, Hakkında.
-- **v1.5** — Hıfz sekmesi (Bugün, Ezber, Gelişim). Hafızam ve Nida görünmez.
+- **v1.5** — Hıfz sekmesi (Bugün, Ezber, Gelişim). Hafızam ve Vird görünmez.
 - **v2.0** — + panelinde Hibrit, Nakil ve MİM modları (Tahkik · Mütalaa · Sohbet), Model Merkezi.
-- **v2.5** — Nida, Hafızam, sesli düğmeler.
+- **v2.5** — Vird, Hafızam, sesli düğmeler.
 - **v3.0** — Kitap Ekle'de TXT/PDF, İşlem Merkezi, Kaynak Kalitesi.
 
 ## Akışlar
-- **İlk açılış:** kısa ve atlanabilir: tema seçimi, Kütüphane.html içe aktarma. Hesap yok, izin istenmez (bildirim izni ancak Nida hatırlatması açılırken istenir).
+- **İlk açılış:** kısa ve atlanabilir: tema seçimi, Kütüphane.html içe aktarma. Hesap yok, izin istenmez (bildirim izni ancak Vird hatırlatması açılırken istenir).
 - **Araştır → kaynak:** sorgu → arama türü → eser başına üç pasaj → pasaja dokun → okuyucu doğru sayfada, eşleşme boyalı → geri dönünce sonuçlar ve kaydırma yerinde.
 - **Kitap ekle → oku:** Kütüphane › ⚙ › Kitap Ekle → dosya → önizleme ve bilgi düzeltme → içe aktarma → rafta kapak → dokun → son konum; kayıtlı konum yoksa kitap kapağı (K28).
 - **MİM:** MİM sekmesi → kip (Tahkik · Mütalaa · Sohbet) → kapsam → soru → gerçek ilerleme, durdurulabilir → kaynak kartlı cevap → sayfaya git veya Defterim'e kaydet. Model yoksa kaynak pasajları ve MİM ⚙ › Modeller kısayolu.
-- **Ezber günü (v2.5):** Nida hatırlatır → kullanıcı Mushaf'tan çalışır → Ezber defterinde "Yaptım" → Nida kısa bir söz söyler.
+- **Ezber günü (v2.5):** Vird hatırlatır → kullanıcı Mushaf'tan çalışır → Ezber defterinde "Yaptım" → Vird kısa bir söz söyler.
 - **Okuma ve Defterim:** metne uzun bas → vurgu, not, kopyala (kaynaklı), MİM'e sor (v2.0) → Defterim'de nota dokun → tam yere dön.
 - **Silme, yedek, sistem:** her yıkıcı işlemde önce etkisi gösterilir, ayrı onay alınır. Yedekten geri yüklemede önce deneme gösterimi.
 

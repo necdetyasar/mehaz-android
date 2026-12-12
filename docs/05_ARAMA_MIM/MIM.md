@@ -33,8 +33,8 @@ Ayrı durum eksenleri: dosya bütünlüğü · konum/bibliyografya · metin katm
 ## Sohbet ekranı ve kayıt
 Mesajlar, kapsam hapı, mod seçimi, geçmiş (yeniden adlandır, sil), takip sorusu, durdur, yeniden dene, kopyala, Defterim'e kaydet, kaynakça ile Markdown dışa aktarma. Sohbet geçmişi yereldir, silinebilir. Araştırma kaydı: soru, model, kapsam, seçilen kanıt sürümleri.
 
-## Nida'dan gelen sorular
-Nida dinî bir soruyu Tahkik'e iletir; MİM aynı kurallarla cevaplar. Nida cevabı ve kaynak kartını gösterir, isterse cevap metnini sesli okur. Ayet metni sesli okunmaz; ayet için kaynak kartı ve varsa insan tilaveti.
+## Vird'den gelen sorular
+Vird dinî bir soruyu Tahkik'e iletir; MİM aynı kurallarla cevaplar. Vird cevabı ve kaynak kartını gösterir, isterse cevap metnini sesli okur. Ayet metni sesli okunmaz; ayet için kaynak kartı ve varsa insan tilaveti.
 
 ## Kalite ölçümü
 Gerçek Türkçe ve Arapça klasik kaynaklardan soru seti; uzman etiketi gerektiren yerler ayrıca işaretli. Ölç: kaynak bulma (recall@5), yanlış kabul, gereksiz ret, gecikme, iptal, bellek, prompt injection, yanlış sayfa, kaynaksız soru, değişmiş dosya, çapraz dil. Daha güzel cevap için kapı gevşetilmez; "sıfır hata" garantisi verilmez.

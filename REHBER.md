@@ -5,7 +5,7 @@ Uygulamanın bütün özellikleri, ekran ekran, sade dille. Bu belge senin okuma
 Telefonunda çalışan, internete hiç bağlanmayan bir İslami ilimler kütüphanesi. Üç parçadan oluşur:
 - **Kütüphane ve okuyucu:** Kitaplarını eklersin, eski HTML okuyucunun birebir aynısıyla okursun.
 - **MİM:** Kitaplarında araştırma yapan, cevabını sayfa ve kaynağıyla veren asistan.
-- **Hıfz ve Nida:** Hafızlık düzenin, tekrarların ve sana sesle eşlik eden Nida.
+- **Hıfz ve Vird:** Hafızlık düzenin, tekrarların ve sana sesle eşlik eden Vird.
 
 Alt çubukta dört sekme vardır: **Araştır · Hıfz · Kütüphane · Menü.** (Hıfz gelene kadar üç.) Çubukta yalnız simgeler görünür; adlar yazılmaz.
 
@@ -15,7 +15,7 @@ Alt çubukta dört sekme vardır: **Araştır · Hıfz · Kütüphane · Menü.*
 | v1.0 | Kitaplar, okuyucu, Lafız araması, Defterim, yedek |
 | v1.5 | Hıfz sekmesi (plan, tekrar, ezber, hatırlatma) |
 | v2.0 | Yapay zekâ: Hibrit ve Nakil arama, MİM |
-| v2.5 | Nida: sesli sohbet, hafıza |
+| v2.5 | Vird: sesli sohbet, hafıza |
 | v3.0 | PDF/TXT ekleme, taranmış kitaplar (OCR) |
 | v3.5 | Ezber kontrolü (okumanı dinleyip hata gösterme) |
 
@@ -69,18 +69,18 @@ Ekran kapansa da ses devam eder. Bölüm bitince kendini değerlendirirsin: **Te
 
 **Hatırlatmalar:** Sen açarsan gelir. Sessiz saatlerde (varsayılan 22:00–07:00) gelmez, günde en çok 3 kez, aralarında en az yarım saat. Ertele (10/30 dk), bugün durdur veya tamamen kapat. Kilit ekranında kişisel bilgi görünmez.
 
-**Hafızam:** Nida'nın senin hakkında hatırladıkları. Her birinin ne zaman ve nereden geldiğini görür, düzeltir ya da silersin. (v2.5)
+**Hafızam:** Vird'in senin hakkında hatırladıkları. Her birinin ne zaman ve nereden geldiğini görür, düzeltir ya da silersin. (v2.5)
 
-## 4. Nida
+## 4. Vird
 Hıfz yolculuğunda yanındaki ses. (v2.5) Hıfz ekranının sağ üstündeki düğmeyle veya telefonda uygulama simgesine uzun basarak açılır.
-- **Sesli konuşma:** Düğmeye basıp konuşursun, Nida yazıya çevirir (düzeltebilirsin), cevaplar ve istersen sesli okur. Konuşurken araya girebilirsin. Her şey telefonda olur; birkaç saniye sürebilir.
+- **Sesli konuşma:** Düğmeye basıp konuşursun, Vird yazıya çevirir (düzeltebilirsin), cevaplar ve istersen sesli okur. Konuşurken araya girebilirsin. Her şey telefonda olur; birkaç saniye sürebilir.
 - **Motivasyon:** "Planladığımız vakit geldi, iki dakikayla başlayalım mı?" gibi kısa, suçlamayan sözler. Seni ve hedeflerini hatırlar.
 - **Tekrar yardımı:** Hangi bölümün zayıf olduğunu, bugün neye öncelik vermen gerektiğini söyler.
 - **Sohbet:** Canın sıkıldığında konuşabilirsin. Bir dostun ya da hocanın yerini tutmaz; bunu bilir ve gerektiğinde söyler.
-- **Dinî soru:** Nida cevap uydurmaz. Soruyu MİM'in Tahkik moduna gönderir, kaynaklı cevabı gösterir ve sesli okur.
+- **Dinî soru:** Vird cevap uydurmaz. Soruyu MİM'in Tahkik moduna gönderir, kaynaklı cevabı gösterir ve sesli okur.
 - **Ayetler:** Ayetler yapay sesle okunmaz; senin eklediğin kârinin sesiyle çalınır.
 - **Haftalık muhasebe:** Haftada bir, istediğin zaman, son haftanı özetler ve tek küçük öneri yapar (ör. "Akşam oturumların daha verimli, saati değiştirelim mi?"). Kabul etmezsen bir şey değişmez.
-- **Hafıza:** Varsayılan kapalıdır. Açarsan Nida tercihlerini ve verdiğin sözleri hatırlar ("yarın Mülk'ü bitireceğim"). Konuşmadan bir şey öğrenmek isterse önce "Hatırlayayım mı?" diye sorar. Sağlık, ibadet veya duygu hakkında kendiliğinden bir şey kaydetmez.
+- **Hafıza:** Varsayılan kapalıdır. Açarsan Vird tercihlerini ve verdiğin sözleri hatırlar ("yarın Mülk'ü bitireceğim"). Konuşmadan bir şey öğrenmek isterse önce "Hatırlayayım mı?" diye sorar. Sağlık, ibadet veya duygu hakkında kendiliğinden bir şey kaydetmez.
 - Mikrofon yalnız sen bastığında açılır; açıkken ekranda görünür.
 
 ## 5. Kütüphane
@@ -118,15 +118,15 @@ Eski `Kütüphane.html` okuyucunun birebir aynısı; aynı kod kullanılıyor.
 Uygulamanın içinde model gelmez; dosyalarını sen telefona indirip Model Merkezi'nden eklersin. Plandaki adaylar (telefonda denenip en iyisi seçilecek):
 | İş | Model |
 |---|---|
-| MİM ve Nida'nın beyni | Gemma 4 E4B veya Qwen3.5 4B |
-| Anlam araması ve Nida'nın hafızası | EmbeddingGemma |
+| MİM ve Vird'in beyni | Gemma 4 E4B veya Qwen3.5 4B |
+| Anlam araması ve Vird'in hafızası | EmbeddingGemma |
 | Türkçe dinleme | seda-v0.2-tiny veya Türkçe Whisper |
 | Türkçe konuşma | Zerre, Okur veya seda-tts (sen dinleyip seçersin) |
 | Ezber kontrolü | FastConformer-Quran veya Tilawi |
 Telefonun RAM'i büyüdükçe daha büyük model kullanılabilir; kod değişmez.
 
 ## Gizlilik
-İnternet izni yoktur. Kitapların, notların, sohbetlerin, Nida'nın hafızası ve modeller yalnız telefonunda durur; buluta gitmez. Yedeği nereye alacağını sen seçersin.
+İnternet izni yoktur. Kitapların, notların, sohbetlerin, Vird'in hafızası ve modeller yalnız telefonunda durur; buluta gitmez. Yedeği nereye alacağını sen seçersin.
 
 ## Senden beklenenler
 | Ne zaman | Ne |
