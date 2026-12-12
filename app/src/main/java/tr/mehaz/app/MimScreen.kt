@@ -105,7 +105,7 @@ import tr.mehaz.app.core.designsystem.MehazTokens
 
 /**
  * MİM sekmesi (K42, T.1 revizyonu): MİM ve Vird tek ekranı paylaşır. Kip yazma alanındaki + ile seçilir
- * (Kaynaklı soru · Kitap üzerine · Serbest sohbet · Vird ile konuş). Sol üstteki menü çekmeceyi açar:
+ * (Tahkik · Mütalaa · Sohbet · Vird ile konuş). Sol üstteki menü çekmeceyi açar:
  * MİM · Vird · Modeller ve Geçmiş. Hepsi önizlemedir; örnek veri yalnız bellekte durur.
  */
 enum class MimSayfa { MIM_AYAR, VIRD, MODELLER, MODEL_DENEMESI, DEFTER, HATIRLATMA, HAFIZA }
@@ -715,19 +715,11 @@ private fun Cekmece(state: MimState) {
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = MehazTokens.Space.XXL.dp, vertical = MehazTokens.Space.XXL.dp),
             ) {
-                // Başlıktaki ok Mim'den çıkar (iki kez geri kaydırmayla aynı; kullanıcı isteği 1.8.1).
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)
-                        .clickable(role = Role.Button, onClickLabel = "Mim'den çık") {
-                            state.cekmeceAcik = false
-                            state.cikis()
-                        },
-                ) {
-                    Icon(painterResource(MehazIcons.back), contentDescription = null)
-                    Spacer(Modifier.width(MehazTokens.Space.S.dp))
-                    Text("Mim", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.SemiBold)
+                // Sol üst: menü düğmesiyle aynı yuvarlak düğme, içinde geri oku; Mim'den çıkar
+                // (iki kez geri kaydırmayla aynı). "Mim" yazısı yok: alt çubukta zaten yazıyor (1.8.2, kullanıcı).
+                YuvarlakDugme(MehazIcons.arrowLeft, "Mim'den çık") {
+                    state.cekmeceAcik = false
+                    state.cikis()
                 }
                 Spacer(Modifier.height(MehazTokens.Space.XXL.dp))
                 // Yalnız adlar; simge yok (T.1 rev. 5).
@@ -800,7 +792,7 @@ private fun ColumnScope.MimAyarSayfasi(state: MimState) {
     // Satırların kendi önizleme etiketi var; Performans profili çalışır (Görev 6.2b).
     SubpageHeader("Mim", onBack = { state.geri() })
     CardColumn {
-        OnizlemeSatiri("Açılış kipi", "Kaynaklı soru", Surum.V2_0)
+        OnizlemeSatiri("Açılış kipi", "Tahkik", Surum.V2_0)
         AnahtarSatiri("Katı mod", "Yalnız doğrulanmış alıntıyla cevap; desteksiz cümle yazılmaz", false, Surum.V2_0)
         Column(Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp)) {
             Text("Performans profili", style = MaterialTheme.typography.bodyLarge)

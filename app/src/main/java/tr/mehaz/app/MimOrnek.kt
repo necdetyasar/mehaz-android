@@ -6,9 +6,9 @@ package tr.mehaz.app
  * Gerçek cevaplar Aşama 6'da (v2.0) kütüphaneden, alıntısı koddan getirilerek gelir.
  */
 enum class MimKip(val ad: String, val harf: String, val gorunenAd: String, val menuAdi: String, val aciklama: String) {
-    TAHKIK("Tahkik", "T", "Mim · Tahkik", "Kaynaklı soru", "Bütün kütüphane, alıntılı ve sayfalı cevap"),
-    MUTALAA("Mütalaa", "M", "Mim · Mütalaa", "Kitap üzerine", "Seçtiğin kitap veya pasaj"),
-    SOHBET("Sohbet", "S", "Mim · Sohbet", "Serbest sohbet", "Model bilgisi · kütüphane kaynağı değil"),
+    TAHKIK("Tahkik", "T", "Mim · Tahkik", "Tahkik", "Bütün kütüphane, alıntılı ve sayfalı cevap"),
+    MUTALAA("Mütalaa", "M", "Mim · Mütalaa", "Mütalaa", "Seçtiğin kitap veya pasaj"),
+    SOHBET("Sohbet", "S", "Mim · Sohbet", "Sohbet", "Model bilgisi · kütüphane kaynağı değil"),
     VIRD("Vird", "V", "Vird", "Vird ile konuş", "Sesli sohbet, motivasyon, ezber takibi"),
 }
 

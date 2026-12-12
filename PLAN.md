@@ -190,6 +190,12 @@ Oku: `docs/05_ARAMA_MIM/MIM.md`, `docs/01_URUN/EKRANLAR.md` (MİM)
 ### 6.6 İddia doğrulama ve kaynak açma · Parçalı · Zor
 - Alıntı eşleşmesi, kaynak kartı, okuyucuda tam yerin açılması, Defterim'e kaydet.
 
+### 6.7 Metin araçları · Parçalı · Zor
+Oku: `docs/05_ARAMA_MIM/MIM.md`, `docs/03_OKUYUCU` (seçim çubuğu), `docs/01_URUN/EKRANLAR.md` (Mim). 6.3–6.6 bittikten sonra. Alıntı, ayet ve sayfa her zaman koddan gelir; model metni kaynak sayılmaz (K48).
+- a) **Okuyucu seçim çubuğu (Arapça seçimde):** Kırık mana · Tercüme (birebir / anlamca) · Açıkla · Kök/lügat · İ'rab. Dokununca Mim, seçili pasajla Mütalaa kipinde açılır; Arapça aslı üstte, Türkçesi altta; model metni "Mim tercümesi · Kütüphane kaynağı değil" etiketli. Kök/lügat önce kütüphanedeki lügatlerden (kaynaklı). Meal kütüphanede varsa oradan. Ayet sentetik sesle okunmaz.
+- b) **Tahkik içinde istek türleri** (ayrı menü yok, yazarak): tahric (ayet/hadis hangi kitaplarda; yalnız bulunan yerler, sayfasıyla) · görüş karşılaştırma (mezhep/müellif; her görüş kaynaklı, yoksa "bulunamadı") · konu taraması (bütün kitaplarda, kitap kitap kaynaklı özet) · ıstılah (önce tarif pasajları). Türkçe soru Arapça anahtar kelimelere de çevrilir: kelime ve anlam araması birlikte.
+- c) **Kaynak kartı ve şerh:** Künye kopyala (eser, müellif, baskı, cilt, sayfa veritabanından); kitap bilgisine "şerh ettiği kitap" alanı (geçiş + test); Şerhiyle aç: okuyucuda metin ve şerh geniş ekranda yan yana, telefonda üst üste.
+
 **v2.0**
 
 ## Aşama 7 — Vird (MİM sekmesinin içinde)
