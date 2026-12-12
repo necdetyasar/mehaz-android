@@ -461,3 +461,9 @@
 - Okuyucu (K45): kitapta ara okuyucunun içinde panel (uygulamanın dizininde, yalnız bu kitapta, 30'ar sonuç, Tam ifade · Tüm kelimeler; sonuca dokununca boyalı sayfa, geri listeye). Kapak Kütüphane kapağı tasarımında, bilgiler kapağın içinde; altında düz "Kaldığın yerden devam et" ve "Baştan oku" (kayıt yoksa "Okumaya başla").
 - Denenen: KopruTest (11 test) yerelde geçti; okuyucu masaüstü Chromium'da köprü taklidiyle açıldı (kapak Türkçe/Arapça, gece teması, arama paneli, sonuçtan sayfa, geri ile liste). CI bekleniyor. Telefonda denenmedi.
 - Açık: kullanıcı "Örnek" etiketinin tamamen kalkmasını isterse K42 görünürlük kuralının değişmesi gerekir.
+
+### 12.12.2026 · Görev 6.1 telefonda ölçüm — 1. model: Gemma 4 E4B (Q4_K_M, 5.02 GB)
+- Cihaz Xiaomi (MT6897), uygulama 1.7.0, bağlam 4096, 4 iş parçacığı. Yükleme 12.9 sn; uygulama belleği 6.6 GB (tepe 6.63 GB); pil 32.6 → 38.7 °C, ısı uyarısı yok; 20 soruda pil %39 → %34.
+- Hız (medyan): Türkçe üretim 3.9 belirteç/sn, ilk belirteç 2.4 sn; Arapça 3.7 belirteç/sn, ilk belirteç 2.4 sn. Soru işleme ~20 belirteç/sn. 1 cevap 256 sınırında kesildi.
+- İçerik (yalnız model ölçümü; kaynak değil): dil akıcı, biçim düzgün; ancak fıkhî ayrıntıda belirgin hatalar: Hanefî'de vitri "sünnet" dedi (TR ve AR), abdest farzlarına Hanefî'de farz olmayan niyeti kattı, zekât sınıflarını karıştırdı, Hanefî farz/vâcip farkını yanlış anlattı, "ictihad"ı fıkıh anlamıyla değil sözlük anlamıyla verdi. Bu, MİM'in cevabı kaynak pasajlarına dayandırması (model metni kaynak sayılmaz) ilkesini doğrular.
+- Sıradaki: aynı ayarlarla Qwen3.5 4B ölçümü; ikisi karşılaştırılıp seçim K43'e yazılacak.
