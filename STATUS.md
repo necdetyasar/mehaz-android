@@ -467,3 +467,9 @@
 - Hız (medyan): Türkçe üretim 3.9 belirteç/sn, ilk belirteç 2.4 sn; Arapça 3.7 belirteç/sn, ilk belirteç 2.4 sn. Soru işleme ~20 belirteç/sn. 1 cevap 256 sınırında kesildi.
 - İçerik (yalnız model ölçümü; kaynak değil): dil akıcı, biçim düzgün; ancak fıkhî ayrıntıda belirgin hatalar: Hanefî'de vitri "sünnet" dedi (TR ve AR), abdest farzlarına Hanefî'de farz olmayan niyeti kattı, zekât sınıflarını karıştırdı, Hanefî farz/vâcip farkını yanlış anlattı, "ictihad"ı fıkıh anlamıyla değil sözlük anlamıyla verdi. Bu, MİM'in cevabı kaynak pasajlarına dayandırması (model metni kaynak sayılmaz) ilkesini doğrular.
 - Sıradaki: aynı ayarlarla Qwen3.5 4B ölçümü; ikisi karşılaştırılıp seçim K43'e yazılacak.
+
+### 12.12.2026 · Görev 6.1 telefonda ölçüm — 2. model: Qwen3.5 4B (Q4_K_M, 2.80 GB)
+- Aynı ayarlar (4096 / 4). Yükleme 12.5 sn; uygulama belleği 6.0 GB (tepe 6.07 GB); pil 34.2 → 40.6 °C (sıcak başladı), ısı uyarısı yok; pil %32 → %27.
+- Hız (medyan): Türkçe üretim 5.1 belirteç/sn, ilk belirteç 2.6 sn; Arapça 6.7 belirteç/sn, ilk belirteç 1.7 sn. Gemma'dan Türkçede ~%30, Arapçada ~%80 hızlı. 3 cevap 256 sınırında kesildi.
+- İçerik: Türkçesi bozuk (anlamsız terimler: abdestte "göğüs yıkamak"; sehiv secdesinde uydurma kurallar; tekrar döngüleri: 8. ve 10. soru), Arapçada farz/vâcip tanımını tersine çevirdi, Ebû Hanîfe için "Mâlikiyye" dedi. Gemma'nın dili belirgin şekilde daha düzgün.
+- Öneri (kullanıcı onayı bekliyor): MİM ve Vird'in dil modeli **Gemma 4 E4B**. Sebep: model kaynak değil, görevi bulunan pasajı düzgün Türkçeyle özetlemek; Qwen'in Türkçesi buna yetmiyor. Hız için ayrıca 6 iş parçacığıyla bir Gemma ölçümü önerildi. Onaylanınca K43'e yazılacak.
