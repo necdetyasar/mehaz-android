@@ -602,5 +602,5 @@
 - Geçmiş: uzun basınca satırın altında başlıksız menü (Sabitle · Yeniden adlandır · Sil onaylı), sabitlenenler iğne simgeli, son 5 + "Daha fazla göster".
 - Sekmeden çıkınca giriş ekranı (döndürme/karanlık mod hariç). Süren cevap arka planda biter ve kaydedilir; üst şeritte "Arka planda yazıyor · Göster" ile geri bağlanır; o sohbet bitene kadar silinemez; Yeni sohbet onu kesmez; taslak korunur.
 - Denetçi (17255c5): kritik yok; 4 orta (arka plan işinde sessiz Gönder/Geçmiş, Yeni sohbet işi kesiyordu, silme koruması, boş ekranda kutu ortada) ve düşükler düzeltildi. Bilinçli bırakılan: yazma kutusu düğmeleri 40dp (Claude gibi ince; 48dp'nin altında), klavye üstünde 8dp kenar payı, ic_mehaz_refresh 1.14.2'de (Yeniden yaz) kullanılacak. Not: AraScreen'de aynı çift klavye boşluğu olabilir (kapsam dışı).
-- CI: ilk koşu import eksikliğinden düştü (49135070273), düzeltildi.
+- CI: ilk koşular import eksikliği ve bir lint kuralı (LocalActivity) yüzünden düştü, düzeltildi. 49136837238 başarılı: derleme, birim testler, lint, INTERNET yok, imzalı APK; release artifact 16686114290.
 - Açık: telefonda denenmedi. Sıradaki: 1.14.2 Sohbet ve gizlilik (Devam et, Düzenle, Yeniden yaz, KV önbelleği, Markdown, sabit kimlik cevapları, gizlilik önlemleri).
