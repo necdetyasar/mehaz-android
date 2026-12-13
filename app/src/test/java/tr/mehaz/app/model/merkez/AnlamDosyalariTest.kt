@@ -99,4 +99,42 @@ class AnlamDosyalariTest {
         assertTrue(runCatching { adlar(m.copyOf(m.size - 7)) }.isFailure)
         assertTrue(runCatching { adlar(byteArrayOf(0x0F, 1, 2)) }.isFailure)
     }
+
+    // ── GGUF anlam modeli (1.13.0, K52) ──
+
+    @Test fun ggufSecimiTekDosya() {
+        assertEquals("embeddinggemma-300M-Q8_0.gguf", AnlamDosyalari.ggufSecimi(listOf(s("embeddinggemma-300M-Q8_0.gguf"))).getOrThrow()!!.ad)
+        assertNull(AnlamDosyalari.ggufSecimi(listOf(s("model.onnx"), s("tokenizer.model"))).getOrThrow())
+        assertTrue(AnlamDosyalari.ggufSecimi(listOf(s("a.gguf"), s("tokenizer.model"))).isFailure)
+        assertTrue(AnlamDosyalari.ggufSecimi(listOf(s("a.gguf"), s("b.GGUF"))).isFailure)
+    }
+
+    private fun bilgi(mimari: String?): GgufBilgisi {
+        val y = GgufYazici()
+        if (mimari != null) y.metin("general.architecture", mimari).metin("general.name", "Embeddinggemma 300M").u32("general.file_type", 7)
+            .u32("$mimari.context_length", 2048)
+        return GgufOkuyucu.oku(java.io.ByteArrayInputStream(y.bayt()))
+    }
+
+    @Test fun ggufYalnizEmbeddingGemma() {
+        assertNull(AnlamDosyalari.ggufRedSebebi(bilgi("gemma-embedding")))
+        assertTrue(AnlamDosyalari.ggufRedSebebi(bilgi("llama"))!!.contains("EmbeddingGemma"))
+        assertTrue(AnlamDosyalari.ggufRedSebebi(bilgi("bert"))!!.contains("bert"))
+        assertTrue(AnlamDosyalari.ggufRedSebebi(bilgi(null))!!.contains("mimari"))
+    }
+
+    @Test fun ggufManifestSemayaUygun() {
+        val m = AnlamDosyalari.ggufManifest("embeddinggemma-300M-Q8_0.gguf", "c".repeat(64), 330_000_000, bilgi("gemma-embedding"), 768, Instant.parse("2026-12-13T10:00:00Z"))
+        assertEquals("embedding", m.role)
+        assertEquals("llama.cpp", m.engine)
+        assertEquals(tr.mehaz.app.llm.LlamaCpp.COMMIT, m.engineVersion)
+        assertEquals("GGUF", m.format)
+        assertEquals("gemma-embedding", m.architecture)
+        assertEquals("Q8_0", m.quantization)
+        assertEquals(768, m.embeddingDimension)
+        assertEquals(1, m.files.size)
+        assertEquals(AnlamDosyalari.AMAC_MODEL, m.anaDosya.purpose)
+        assertNull(m.license)
+        assertEquals(m, ModelManifesti.coz(m.json()))
+    }
 }

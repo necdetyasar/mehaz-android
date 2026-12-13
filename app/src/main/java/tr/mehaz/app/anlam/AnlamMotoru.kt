@@ -22,7 +22,7 @@ object AnlamMotoru {
     private const val PAY = 400L * 1024 * 1024
 
     private val kilit = Any()
-    private var yuklu: OnnxGomucu? = null
+    private var yuklu: YerelGomucu? = null
     private var yukluId: String? = null
     /** Zamanlayıcı kendi iş parçacığında: kilit dizinleme ya da yükleme sürerken ana iş parçacığını dondurmasın. */
     private val ana: Handler by lazy { Handler(android.os.HandlerThread("MehazAnlamZaman").apply { start() }.looper) }
@@ -33,11 +33,15 @@ object AnlamMotoru {
     fun cekirdek(context: Context, modelOzeti: String): Int =
         ayar(context).getInt("cekirdek_$modelOzeti", 4).coerceIn(1, Runtime.getRuntime().availableProcessors().coerceAtLeast(1))
 
-    fun cekirdekKaydet(context: Context, modelOzeti: String, cekirdek: Int) {
-        ayar(context).edit().putInt("cekirdek_$modelOzeti", cekirdek).apply()
+    fun cekirdekKaydet(context: Context, modelOzeti: String, cekirdek: Int, hiz: Double) {
+        ayar(context).edit().putInt("cekirdek_$modelOzeti", cekirdek).putFloat("hiz_$modelOzeti", hiz.toFloat()).apply()
         // Yüklü model eski ayarla açıldıysa sonraki kullanımda yenisiyle açılsın.
         bosalt()
     }
+
+    /** Son "Test et"in ölçtüğü en iyi hız (saniyede parça); iki motor oturumlar arasında karşılaştırılabilsin. */
+    fun hiz(context: Context, modelOzeti: String): Double? =
+        ayar(context).getFloat("hiz_$modelOzeti", -1f).takeIf { it > 0f }?.toDouble()
 
     private fun ayar(context: Context) = context.applicationContext.getSharedPreferences("anlam", Context.MODE_PRIVATE)
 
@@ -58,7 +62,7 @@ object AnlamMotoru {
      * Etkin modeli (gerekirse yükleyerek) verir; model yoksa null. Bellek yetmezse ya da dosya bozuksa
      * [AnlamModeliHatasi]. Dönen nesne [kullan] bloğu içinde kullanılmalı (arada bellekten çıkmasın).
      */
-    fun <T> kullan(context: Context, blok: (OnnxGomucu) -> T): T? {
+    fun <T> kullan(context: Context, blok: (YerelGomucu) -> T): T? {
         val app = context.applicationContext
         val m = etkin(app) ?: return null
         synchronized(kilit) {
@@ -71,12 +75,13 @@ object AnlamMotoru {
         }
     }
 
-    private fun yukle(app: Context, m: ModelKaydi.Kayitli): OnnxGomucu {
+    private fun yukle(app: Context, m: ModelKaydi.Kayitli): YerelGomucu {
         yuklu?.close()
         yuklu = null
         yukluId = null
         val model = m.dosya
-        val belirtecleyici = m.manifest.files.firstOrNull { it.purpose == AnlamDosyalari.AMAC_BELIRTECLEYICI }?.let { File(m.klasor, it.path) }
+        val llama = m.manifest.engine == AnlamDosyalari.MOTOR_LLAMA
+        val belirtecleyici = if (llama) null else m.manifest.files.firstOrNull { it.purpose == AnlamDosyalari.AMAC_BELIRTECLEYICI }?.let { File(m.klasor, it.path) }
             ?: throw AnlamModeliHatasi("Anlam modelinin belirteçleyici dosyası kayıtta yok; modeli silip yeniden ekle.")
         m.manifest.files.forEach { f ->
             if (File(m.klasor, f.path).length() != f.bytes) throw AnlamModeliHatasi("Anlam modelinin dosyası değişmiş ya da eksik (${f.path}). Modeli yeniden ekle.")
@@ -87,7 +92,8 @@ object AnlamMotoru {
             throw AnlamModeliHatasi("Anlam modeli için bellek yetmiyor (boş ${gb(o.bosBellek)}, gereken ~${gb(gereken + o.esik)}). Diğer uygulamaları kapatıp yeniden dene.")
         }
         val cekirdek = cekirdek(app, m.manifest.anaDosya.sha256)
-        val g = OnnxGomucu.ac(model, belirtecleyici, m.manifest.anaDosya.sha256, cekirdek)
+        val g: YerelGomucu = if (llama) LlamaGomucu.ac(app, model, m.manifest.anaDosya.sha256, cekirdek)
+        else OnnxGomucu.ac(model, belirtecleyici!!, m.manifest.anaDosya.sha256, cekirdek)
         if (m.manifest.embeddingDimension != null && g.boyut != m.manifest.embeddingDimension) {
             g.close()
             throw AnlamModeliHatasi("Anlam modelinin boyutu kayıttakiyle aynı değil; modeli yeniden ekle.")
@@ -129,13 +135,17 @@ object AnlamMotoru {
         return object : Gomucu {
             override val boyut: Int = modelBoyutu
             override val modelOzeti: String = ozet
-            private fun <T> k(b: (OnnxGomucu) -> T): T {
+            private fun <T> k(b: (YerelGomucu) -> T): T {
                 if (etkin(app)?.manifest?.modelId != m.manifest.modelId) throw AnlamModeliHatasi("Anlam modeli değişti.")
                 return kullan(app, b) ?: throw AnlamModeliHatasi("Anlam modeli yok.")
             }
-            // Belirteçleyici bir kez alınır; sayım modeli kilitlemez (parçalama sayfa başına onlarca kez sayar).
-            @Volatile private var sp: tr.mehaz.app.core.database.anlam.SentencePiece? = null
-            override fun belirtecSay(metin: String): Int = (sp ?: k { it.belirtecleyici }.also { sp = it }).say(metin)
+            // ONNX: belirteçleyici bir kez alınır, sayım modeli kilitlemez (parçalama sayfa başına onlarca kez sayar).
+            // llama.cpp: belirteçleyici modelin içindedir; sayım model kilidinde yapılır.
+            @Volatile private var sayac: ((String) -> Int)? = null
+            override fun belirtecSay(metin: String): Int {
+                sayac?.let { return it(metin) }
+                return k { g -> g.serbestSayac?.let { sayac = it }; g.belirtecSay(metin) }
+            }
             override fun belgeler(parcalar: List<Pair<String?, String>>) = k { it.belgeler(parcalar) }
             override fun sorgu(metin: String) = k { it.sorgu(metin) }
         }

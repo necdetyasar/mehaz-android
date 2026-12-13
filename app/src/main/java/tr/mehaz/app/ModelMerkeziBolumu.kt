@@ -321,7 +321,8 @@ private fun ColumnScope.AnlamModeliBolumu(acik: String?, onAc: (String) -> Unit)
         val calisan = m.calisan
         if (m.anlamModelleri.isEmpty()) {
             Text(
-                "Henüz anlam modeli yok. EmbeddingGemma'nın ONNX dosyasını (.onnx; .onnx dosyası küçükse ağırlığı aynı adlı .onnx_data dosyasındadır, onu da) ve aynı klasördeki tokenizer.model dosyasını birlikte seç. " +
+                "Henüz anlam modeli yok. İki yol var: EmbeddingGemma GGUF dosyası (.gguf, tek dosya; llama.cpp ile çalışır) ya da " +
+                    "EmbeddingGemma'nın ONNX dosyası (.onnx; .onnx dosyası küçükse ağırlığı aynı adlı .onnx_data dosyasındadır, onu da) ile aynı klasördeki tokenizer.model birlikte. " +
                     "Dosyalar uygulamaya kopyalanır ve özetleri doğrulanır.",
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = bosluk,
@@ -532,8 +533,13 @@ private fun AnlamModelSatiri(k: ModelKaydi.Kayitli, etkin: Boolean, acik: Boolea
         ) {
             Column(Modifier.weight(1f)) {
                 Text(mf.name, style = MaterialTheme.typography.bodyLarge, fontWeight = if (etkin) FontWeight.SemiBold else FontWeight.Normal)
+                val hiz = remember(mf.modelId, m.anlamTestleri) { tr.mehaz.app.anlam.AnlamMotoru.hiz(context, mf.anaDosya.sha256) }
                 Text(
-                    listOfNotNull(DenemeRaporu.gb(mf.toplamBayt), mf.quantization, mf.embeddingDimension?.let { "$it boyut" }).joinToString(" · ") +
+                    listOfNotNull(
+                        if (mf.engine == tr.mehaz.app.model.merkez.AnlamDosyalari.MOTOR_LLAMA) "GGUF · llama.cpp" else "ONNX",
+                        DenemeRaporu.gb(mf.toplamBayt), mf.quantization, mf.embeddingDimension?.let { "$it boyut" },
+                        hiz?.let { "hız ${"%.1f".format(it)} parça/sn" } ?: "hız ölçülmedi (▾ › Test et)",
+                    ).joinToString(" · ") +
                         if (etkin) " · etkin" else "",
                     style = kucuk,
                     color = if (etkin) MaterialTheme.colorScheme.primary else soluk,
@@ -544,7 +550,7 @@ private fun AnlamModelSatiri(k: ModelKaydi.Kayitli, etkin: Boolean, acik: Boolea
         if (!acik) return@Column
         Column(Modifier.padding(start = MehazTokens.Space.L.dp, end = MehazTokens.Space.L.dp, bottom = MehazTokens.Space.S.dp)) {
             Text(
-                "Motor: ONNX Runtime ${mf.engineVersion} · Niceleme: ${mf.quantization ?: "bilinmiyor"}\n" +
+                (if (mf.engine == tr.mehaz.app.model.merkez.AnlamDosyalari.MOTOR_LLAMA) "Motor: llama.cpp ${mf.engineVersion.take(7)}" else "Motor: ONNX Runtime ${mf.engineVersion}") + " · Niceleme: ${mf.quantization ?: "bilinmiyor"}\n" +
                     "Vektör boyutu: ${mf.embeddingDimension ?: "?"}\n" +
                     "Lisans: ${mf.license ?: "bilinmiyor"}\n" +
                     "Dosyalar: ${mf.files.joinToString { it.path }}\n" +

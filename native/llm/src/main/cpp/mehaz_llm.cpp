@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <atomic>
 #include <cstring>
+#include <mutex>
 #include <string>
 #include <vector>
 
@@ -127,6 +128,56 @@ int coz(const std::vector<llama_token> &belirtecler, bool son_logit) {
     }
     return 0;
 }
+
+// ───────────── Anlam (gömme) modeli: sohbet modelinden ayrı (1.13.0, K52) ─────────────
+// Her açılan model ayrı bir tutamaçtır (Kotlin'de long) ve kendi kilidiyle korunur; sohbet modelinin değişkenlerine
+// dokunmaz. Ağırlıklar bellek eşlemeyle (mmap) açılır. Belirteç dizisi ONNX yoluyla aynı kurulur:
+// [bos] + metin (özel belirteç ayrıştırılmaz) + [eos].
+constexpr int GOMME_BATCH = 1024;  // bir çalıştırmadaki en çok belirteç (bir parça buna sığar)
+constexpr int GOMME_SIRA = 8;      // bir çalıştırmadaki en çok parça
+
+struct Gomme {
+    std::mutex kilit;
+    llama_model *model = nullptr;
+    llama_context *ctx = nullptr;
+    common_batch batch;
+    int boyut = 0;
+
+    ~Gomme() {
+        batch = common_batch();
+        if (ctx) llama_free(ctx);
+        if (model) llama_model_free(model);
+    }
+
+    std::vector<llama_token> belirtecler(const std::string &metin, int en_cok) const {
+        const llama_vocab *vocab = llama_model_get_vocab(model);
+        std::vector<llama_token> govde = common_tokenize(vocab, metin, /* add_special */ false, /* parse_special */ false);
+        const llama_token bas = llama_vocab_bos(vocab);
+        const llama_token son = llama_vocab_eos(vocab);
+        const int ozel = (bas != LLAMA_TOKEN_NULL ? 1 : 0) + (son != LLAMA_TOKEN_NULL ? 1 : 0);
+        const int n = std::max(0, std::min((int) govde.size(), en_cok - ozel));
+        std::vector<llama_token> r;
+        r.reserve(n + ozel);
+        if (bas != LLAMA_TOKEN_NULL) r.push_back(bas);
+        r.insert(r.end(), govde.begin(), govde.begin() + n);
+        if (son != LLAMA_TOKEN_NULL) r.push_back(son);
+        return r;
+    }
+
+    // Toplanan partiyi çalıştırır; her sıranın vektörünü [cikti]'ya (sıra numarasına göre) yazar. 0: tamam
+    int calistir(int sira_sayisi, float *cikti) {
+        if (batch.size() == 0) return 0;
+        if (llama_process(ctx, LLAMA_PROCESS_TYPE_DECODE, batch.get()) != 0) return -2;
+        for (int s = 0; s < sira_sayisi; s++) {
+            const float *e = llama_get_embeddings_seq(ctx, s);
+            if (!e) return -2;
+            std::memcpy(cikti + (size_t) s * boyut, e, sizeof(float) * boyut);
+        }
+        return 0;
+    }
+};
+
+Gomme *gomme(jlong t) { return reinterpret_cast<Gomme *>(t); }
 
 }  // namespace
 
@@ -336,6 +387,121 @@ Java_tr_mehaz_app_llm_YerelMotor_iptal(JNIEnv *, jobject) {
 JNIEXPORT void JNICALL
 Java_tr_mehaz_app_llm_YerelMotor_bosalt(JNIEnv *, jobject) {
     serbest_birak();
+}
+
+
+// ───────────── Anlam modeli JNI ─────────────
+
+// Dönüş: tutamaç (> 0) · -1 model açılamadı · -2 bağlam kurulamadı · -3 gömme modeli değil (havuzlama yok) · -4 beklenmeyen hata
+JNIEXPORT jlong JNICALL
+Java_tr_mehaz_app_llm_YerelMotor_gommeAc(JNIEnv *env, jobject, jstring jyol, jint is_parcacigi) {
+    const std::string yol = jdize(env, jyol);
+    auto *g = new (std::nothrow) Gomme();
+    if (!g) return -4;
+    try {
+        llama_model_params mp = llama_model_default_params();
+        g->model = llama_model_load_from_file(yol.c_str(), mp);
+        if (!g->model) { LOGE("anlam modeli açılamadı"); delete g; return -1; }
+        llama_context_params cp = llama_context_default_params();
+        cp.n_ctx = GOMME_BATCH;
+        cp.n_batch = GOMME_BATCH;
+        cp.n_ubatch = GOMME_BATCH;  // çift yönlü dikkat: bir parça tek çalıştırmada bütün görülmeli
+        cp.n_seq_max = GOMME_SIRA;
+        cp.kv_unified = true;
+        cp.embeddings = true;
+        cp.pooling_type = LLAMA_POOLING_TYPE_UNSPECIFIED;  // modelin kendi havuzlaması (EmbeddingGemma: ortalama)
+        cp.n_threads = is_parcacigi;
+        cp.n_threads_batch = is_parcacigi;
+        g->ctx = llama_init_from_model(g->model, cp);
+        if (!g->ctx) { LOGE("anlam bağlamı kurulamadı"); delete g; return -2; }
+        const auto havuz = llama_pooling_type(g->ctx);
+        g->boyut = llama_model_n_embd_out(g->model);
+        if (havuz == LLAMA_POOLING_TYPE_NONE || havuz == LLAMA_POOLING_TYPE_RANK || g->boyut <= 0 || g->boyut > 8192) {
+            delete g;
+            return -3;
+        }
+        g->batch = common_batch(g->ctx);
+    } catch (const std::exception &e) {
+        LOGE("anlam modeli: %s", e.what());
+        delete g;
+        return -4;
+    } catch (...) {
+        delete g;
+        return -4;
+    }
+    return reinterpret_cast<jlong>(g);
+}
+
+JNIEXPORT jint JNICALL
+Java_tr_mehaz_app_llm_YerelMotor_gommeBoyutu(JNIEnv *, jobject, jlong t) {
+    return gomme(t)->boyut;
+}
+
+// Metnin belirteç sayısı (özel belirteçler hariç) · -1 hata
+JNIEXPORT jint JNICALL
+Java_tr_mehaz_app_llm_YerelMotor_gommeSay(JNIEnv *env, jobject, jlong t, jbyteArray jmetin) {
+    Gomme *g = gomme(t);
+    try {
+        const std::string metin = jbaytdize(env, jmetin);
+        return (jint) common_tokenize(llama_model_get_vocab(g->model), metin, false, false).size();
+    } catch (...) {
+        return -1;
+    }
+}
+
+// Metinlerin vektörleri art arda (n × boyut, normalize edilmemiş) · null: hata
+JNIEXPORT jfloatArray JNICALL
+Java_tr_mehaz_app_llm_YerelMotor_gommeHesapla(JNIEnv *env, jobject, jlong t, jobjectArray jmetinler, jint en_cok) {
+    Gomme *g = gomme(t);
+    std::lock_guard<std::mutex> k(g->kilit);
+    const jsize n = env->GetArrayLength(jmetinler);
+    const int sinir = std::max(4, std::min((int) en_cok, GOMME_BATCH));
+    const int d = g->boyut;
+    try {
+        std::vector<float> sonuc((size_t) n * d);
+        std::vector<float> parti((size_t) GOMME_SIRA * d);
+        g->batch.clear();
+        int sira = 0;
+        jsize ilk = 0;  // partideki ilk metnin sırası
+        for (jsize i = 0; i < n; i++) {
+            auto *ja = (jbyteArray) env->GetObjectArrayElement(jmetinler, i);
+            const std::string metin = jbaytdize(env, ja);
+            env->DeleteLocalRef(ja);
+            const auto b = g->belirtecler(metin, sinir);
+            if (sira >= GOMME_SIRA || g->batch.size() + (int) b.size() > GOMME_BATCH) {
+                if (g->calistir(sira, parti.data()) != 0) { g->batch.clear(); return nullptr; }
+                std::memcpy(sonuc.data() + (size_t) ilk * d, parti.data(), sizeof(float) * sira * d);
+                g->batch.clear();
+                sira = 0;
+                ilk = i;
+            }
+            for (size_t j = 0; j < b.size(); j++) g->batch.add(b[j], (llama_pos) j, sira, true);
+            sira++;
+        }
+        if (sira > 0) {
+            if (g->calistir(sira, parti.data()) != 0) { g->batch.clear(); return nullptr; }
+            std::memcpy(sonuc.data() + (size_t) ilk * d, parti.data(), sizeof(float) * sira * d);
+        }
+        g->batch.clear();
+        jfloatArray r = env->NewFloatArray((jsize) sonuc.size());
+        if (r) env->SetFloatArrayRegion(r, 0, (jsize) sonuc.size(), sonuc.data());
+        return r;
+    } catch (const std::exception &e) {
+        LOGE("anlam hesabı: %s", e.what());
+        g->batch.clear();
+        return nullptr;
+    } catch (...) {
+        g->batch.clear();
+        return nullptr;
+    }
+}
+
+// Tutamaç bundan sonra kullanılmaz (Kotlin garanti eder).
+JNIEXPORT void JNICALL
+Java_tr_mehaz_app_llm_YerelMotor_gommeKapat(JNIEnv *, jobject, jlong t) {
+    Gomme *g = gomme(t);
+    { std::lock_guard<std::mutex> k(g->kilit); }  // süren hesap bitsin
+    delete g;
 }
 
 JNIEXPORT void JNICALL

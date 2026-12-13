@@ -16,6 +16,7 @@ object DilModeli {
     private val kilit = Any()
 
     @Volatile private var baslatildi = false
+    val baslatildiMi: Boolean get() = baslatildi
     @Volatile var yukluModel: ModelOzeti? = null
         private set
     /** Yüklü modelin dosyası (Model Merkezi ve Model denemesi aynı motoru paylaşır; kim yüklediğini buradan anlar). */

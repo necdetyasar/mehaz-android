@@ -13,6 +13,13 @@ import java.nio.LongBuffer
 
 class AnlamModeliHatasi(mesaj: String) : Exception(mesaj)
 
+/** Bellekte açık bir anlam modeli (ONNX Runtime ya da llama.cpp); [AnlamMotoru] ikisini aynı biçimde kullanır. */
+interface YerelGomucu : Gomucu, AutoCloseable {
+    /** Model kilidi ve yüklü model gerektirmeyen belirteç sayacı (varsa); dizinleme sayfa başına onlarca kez sayar. */
+    val serbestSayac: ((String) -> Int)? get() = null
+    override fun close()
+}
+
 /**
  * EmbeddingGemma'yı ONNX Runtime ile çalıştırır (Görev 6.3a). Model ve belirteçleyici kullanıcının Model Merkezi'ne
  * eklediği dosyalardır; ağ yok. Girdi: `input_ids` + `attention_mask` (int64); çıktı: `sentence_embedding`
@@ -28,9 +35,11 @@ class OnnxGomucu private constructor(
     val belirtecleyici: SentencePiece,
     override val modelOzeti: String,
     override val boyut: Int,
-) : Gomucu, AutoCloseable {
+) : YerelGomucu {
 
     @Volatile private var kapali = false
+
+    override val serbestSayac: (String) -> Int get() = belirtecleyici::say
 
     private val sp get() = belirtecleyici
 

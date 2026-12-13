@@ -10,7 +10,7 @@ Aralık 2026 araştırmasıdır; sürüm ve commit'ler kullanıldıkları görev
 | LLVM OpenMP (libomp), LLVM libc++ (c++_shared), NDK 27.3 | arm64 çoklu iş parçacığı; ortak C++ kütüphanesi (libomp.so, libc++_shared.so APK'da) | Apache-2.0 + LLVM istisnası |
 | Gemma 4 E2B/E4B/12B (Google) | Dil modeli adayı | Apache-2.0 |
 | Qwen3.5 0.8B/2B/4B/9B | Dil modeli adayı | Model kartına bakılır (Apache-2.0 bekleniyor) |
-| EmbeddingGemma 308M | Anlam araması ve Vird hafızası. **Görev 6.3:** kullanıcı ONNX dosyasını + `tokenizer.model`'i Model Merkezi'ne ekler (APK'da yok) | Gemma kullanım şartları |
+| EmbeddingGemma 308M | Anlam araması ve Vird hafızası. **Görev 6.3:** kullanıcı ONNX dosyasını + `tokenizer.model`'i Model Merkezi'ne ekler (APK'da yok). **1.13.0 (K52):** ya da GGUF dosyasını (ör. ggml-org/embeddinggemma-300M-GGUF, Q8_0); llama.cpp ile çalışır | Gemma kullanım şartları |
 | ONNX Runtime Android | Anlam, tilavet tanıma. **Görev 6.3'te sabitlendi: 1.28.0** (1.29.0+ Android paketi ağ telemetrisi ve INTERNET izni ekliyor; K49) | MIT (+ ThirdPartyNotices) |
 | sherpa-onnx (github.com/k2-fsa/sherpa-onnx) | Dinleme, konuşma, ses algılama | Apache-2.0 |
 | seda-v0.2-tiny (atasoglu) | Türkçe dinleme (akışlı) | Model CC BY-SA 4.0; kod Apache-2.0 |

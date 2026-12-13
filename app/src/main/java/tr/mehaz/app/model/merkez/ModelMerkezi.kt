@@ -11,7 +11,9 @@ import androidx.compose.runtime.setValue
 import tr.mehaz.app.anlam.AnlamDizinleyici
 import tr.mehaz.app.anlam.AnlamModeliHatasi
 import tr.mehaz.app.anlam.AnlamMotoru
+import tr.mehaz.app.anlam.LlamaGomucu
 import tr.mehaz.app.anlam.OnnxGomucu
+import tr.mehaz.app.anlam.YerelGomucu
 import tr.mehaz.app.core.database.anlam.AnlamDizini
 import tr.mehaz.app.core.database.anlam.BelirtecleyiciHatasi
 import tr.mehaz.app.kutuphane.KutuphaneDeposu
@@ -563,9 +565,12 @@ object ModelMerkezi {
     const val ANLAM_UZAK = "Alışverişte satıcı ile alıcının karşılıklı rızası şarttır."
 
     private fun anlamTestiYap(app: Context, m: ModelKaydi.Kayitli): AnlamTesti {
+        if (m.manifest.engine == AnlamDosyalari.MOTOR_LLAMA) {
+            return anlamTestiYap(app, m.manifest.anaDosya.sha256) { c -> LlamaGomucu.ac(app, m.dosya, m.manifest.anaDosya.sha256, c) }
+        }
         val tok = m.manifest.files.firstOrNull { it.purpose == AnlamDosyalari.AMAC_BELIRTECLEYICI }
             ?: throw AnlamModeliHatasi("Belirteçleyici kayıtta yok.")
-        return anlamTestiYap(app, m.dosya, File(m.klasor, tok.path), m.manifest.anaDosya.sha256)
+        return anlamTestiYap(app, m.manifest.anaDosya.sha256) { c -> OnnxGomucu.ac(m.dosya, File(m.klasor, tok.path), m.manifest.anaDosya.sha256, c) }
     }
 
     /**
@@ -573,7 +578,7 @@ object ModelMerkezi {
      * hızlı olan dizinleme için kaydedilir ([AnlamMotoru.cekirdek]). Telefonun büyük/küçük çekirdek düzeninde hangisinin
      * hızlı olduğu ölçmeden bilinemez.
      */
-    private fun anlamTestiYap(app: Context, model: File, tok: File, ozet: String): AnlamTesti {
+    private fun anlamTestiYap(app: Context, ozet: String, ac: (Int) -> YerelGomucu): AnlamTesti {
         AnlamMotoru.bosalt()
         val adaylar = listOf(4, 6).filter { it <= Runtime.getRuntime().availableProcessors() }.ifEmpty { listOf(Runtime.getRuntime().availableProcessors().coerceAtLeast(1)) }
         val hizlar = LinkedHashMap<Int, Double>()
@@ -581,7 +586,7 @@ object ModelMerkezi {
         for (c in adaylar) {
             if (iptalIstendi) break
             val t0 = System.nanoTime()
-            OnnxGomucu.ac(model, tok, ozet, c).use { g ->
+            ac(c).use { g ->
                 val t1 = System.nanoTime()
                 if (temel == null) {
                     val q = g.sorgu(ANLAM_SORU)
@@ -598,7 +603,7 @@ object ModelMerkezi {
             }
         }
         val secilen = hizlar.maxByOrNull { it.value }?.key
-        if (secilen != null) AnlamMotoru.cekirdekKaydet(app, ozet, secilen)
+        if (secilen != null) AnlamMotoru.cekirdekKaydet(app, ozet, secilen, hizlar.getValue(secilen))
         val t = temel ?: throw ModelHatasi("Test durduruldu.")
         return t.copy(hizlar = hizlar, secilen = secilen)
     }
@@ -607,6 +612,11 @@ object ModelMerkezi {
     fun anlamIceAktar(context: Context, uriler: List<Uri>) {
         val app = context.applicationContext
         val secilen = uriler.map { u -> adVeBoyut(app, u).let { (ad, b) -> AnlamDosyalari.Secilen(ad, b) } to u }
+        val gguf = AnlamDosyalari.ggufSecimi(secilen.map { it.first }).getOrElse {
+            mesaj = Mesaj(it.message ?: "Dosyalar uygun değil.", true)
+            return
+        }
+        if (gguf != null) return anlamGgufIceAktar(app, gguf, secilen.single().second)
         val plan = AnlamDosyalari.planla(secilen.map { it.first }).getOrElse {
             mesaj = Mesaj(it.message ?: "Dosyalar uygun değil.", true)
             return
@@ -663,7 +673,7 @@ object ModelMerkezi {
                 val modelDosyasi = kopyalar.first()
                 k.ayniOzet(modelDosyasi.sha256)?.let { throw ModelHatasi("Bu model zaten ekli: ${it.manifest.name}") }
                 calisan = Is.Yukleniyor(modelAdi, 0, 0)
-                val t = anlamTestiYap(app, File(g, modelDosyasi.path), File(g, plan.belirtecleyici.second), modelDosyasi.sha256)
+                val t = anlamTestiYap(app, modelDosyasi.sha256) { c -> OnnxGomucu.ac(File(g, modelDosyasi.path), File(g, plan.belirtecleyici.second), modelDosyasi.sha256, c) }
                 val man = AnlamDosyalari.manifest(kopyalar, t.boyut)
                 k.kaydet(g, man)
                 anlamTestleri = anlamTestleri + (man.modelId to t)
@@ -680,6 +690,63 @@ object ModelMerkezi {
                 Mesaj("Bellek yetmedi; diğer uygulamaları kapatıp yeniden dene.", true)
             } catch (e: Exception) {
                 Log.e(ETIKET, "anlam içe aktarma", e)
+                Mesaj("Eklenemedi: ${e.javaClass.simpleName}", true)
+            } finally {
+                gecici?.takeIf { it.exists() }?.deleteRecursively()
+            }
+            bitir(app, sonuc)
+        }
+    }
+
+    /**
+     * GGUF anlam modeli ekle (1.13.0, K52): tek .gguf dosyası. Önce yalnız başlık okunur (EmbeddingGemma değilse
+     * kopyalanmadan reddedilir); sonra kopyalanır, özet doğrulanır, llama.cpp ile açılıp test edilir.
+     */
+    private fun anlamGgufIceAktar(app: Context, s: AnlamDosyalari.Secilen, uri: Uri) {
+        val ad = IceAktarmaDenetimi.guvenliAd(s.ad)
+        if (!basla(Is.Kopyalaniyor(ad, 0, s.boyut), anlam = true)) return
+        guvenli(app) {
+            val k = kayit(app)
+            var gecici: File? = null
+            val sonuc = try {
+                val onBilgi = (app.contentResolver.openInputStream(uri) ?: throw IOException("açılamadı")).use { GgufOkuyucu.oku(it) }
+                AnlamDosyalari.ggufRedSebebi(onBilgi)?.let { throw ModelHatasi(it) }
+                k.kok.mkdirs()
+                val bos = StatFs(k.kok.path).availableBytes
+                s.boyut?.let { t -> if (t + YER_PAYI > bos) throw ModelHatasi("Yer yetmiyor: ${DenemeRaporu.gb(t)} gerekli, ${DenemeRaporu.gb(bos)} boş.") }
+                val g = k.geciciKlasor().also { gecici = it }
+                val hedef = File(g, ad)
+                val (n, sha) = (app.contentResolver.openInputStream(uri) ?: throw IOException("açılamadı")).use { girdi ->
+                    ModelKaydi.kopyala(girdi, hedef, { okunan ->
+                        calisan = Is.Kopyalaniyor(ad, okunan, s.boyut)
+                        if (StatFs(k.kok.path).availableBytes < YER_PAYI) throw ModelHatasi("Telefonda yer kalmadı; kopya durduruldu.")
+                    }, { !iptalIstendi })
+                }
+                if (s.boyut != null && n != s.boyut) throw ModelHatasi("Dosya eksik kopyalandı.")
+                val bilgi = GgufOkuyucu.oku(hedef)
+                AnlamDosyalari.ggufRedSebebi(bilgi)?.let { throw ModelHatasi(it) }
+                calisan = Is.Dogrulaniyor(ad, 0, n)
+                val yeniden = ModelKaydi.ozet(hedef, { calisan = Is.Dogrulaniyor(ad, it, n) }, { !iptalIstendi })
+                if (yeniden != sha) throw ModelHatasi("Kopya doğrulanamadı ($ad). Kayıt yapılmadı; yeniden dene.")
+                k.ayniOzet(sha)?.let { throw ModelHatasi("Bu model zaten ekli: ${it.manifest.name}") }
+                calisan = Is.Yukleniyor(ad, 0, 0)
+                val t = anlamTestiYap(app, sha) { c -> LlamaGomucu.ac(app, hedef, sha, c) }
+                val man = AnlamDosyalari.ggufManifest(ad, sha, n, bilgi, t.boyut)
+                k.kaydet(g, man)
+                anlamTestleri = anlamTestleri + (man.modelId to t)
+                Mesaj("Eklendi: ${man.name} · özet doğrulandı · ${t.boyut} boyut. Hızı ONNX modeliyle karşılaştırıp hızlı olanı etkinleştir.", false)
+            } catch (e: IptalHatasi) {
+                Mesaj("İçe aktarma durduruldu.", false)
+            } catch (e: ModelHatasi) {
+                Mesaj(e.message ?: "Eklenemedi.", true)
+            } catch (e: GgufHatasi) {
+                Mesaj(e.message ?: "Model dosyası okunamadı.", true)
+            } catch (e: AnlamModeliHatasi) {
+                Mesaj(e.message ?: "Anlam modeli çalışmadı.", true)
+            } catch (e: OutOfMemoryError) {
+                Mesaj("Bellek yetmedi; diğer uygulamaları kapatıp yeniden dene.", true)
+            } catch (e: Exception) {
+                Log.e(ETIKET, "anlam GGUF içe aktarma", e)
                 Mesaj("Eklenemedi: ${e.javaClass.simpleName}", true)
             } finally {
                 gecici?.takeIf { it.exists() }?.deleteRecursively()

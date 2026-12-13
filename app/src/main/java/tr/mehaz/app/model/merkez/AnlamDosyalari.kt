@@ -1,5 +1,6 @@
 package tr.mehaz.app.model.merkez
 
+import tr.mehaz.app.llm.LlamaCpp
 import java.io.BufferedInputStream
 import java.io.File
 import java.io.InputStream
@@ -13,10 +14,15 @@ import java.time.temporal.ChronoUnit
  * Gerekenler: tek bir `.onnx` (EmbeddingGemma ONNX) ve onun `tokenizer.model` dosyası (SentencePiece).
  * Ağırlıkları ayrı dosyada olan ONNX (ör. `model.onnx_data`) için o dosya da seçilir; adı değiştirilmez, çünkü
  * ONNX dosyası onu adıyla bulur.
+ *
+ * 1.13.0 (K52): ya da tek bir EmbeddingGemma `.gguf` dosyası (llama.cpp ile çalışır; belirteçleyici dosyanın içindedir).
  */
 object AnlamDosyalari {
     const val ROL = "embedding"
     const val MOTOR = "onnxruntime"
+    const val MOTOR_LLAMA = "llama.cpp"
+    /** llama.cpp ile kabul edilen anlam modeli mimarisi: istem kalıpları ([GemmaIstemleri]) bu modele göredir. */
+    const val GGUF_MIMARI = "gemma-embedding"
     /** Gradle'daki sabit sürümle aynı (libs.versions.toml `onnxruntime`). */
     const val MOTOR_SURUMU = "1.28.0"
     const val AMAC_MODEL = "model"
@@ -36,6 +42,53 @@ object AnlamDosyalari {
     /** Dosya adı uygulamada: harf, rakam, nokta, tire, alt çizgi (ONNX'in veri dosyası adları bu biçimdedir). */
     fun guvenliAd(ad: String): String =
         ad.substringAfterLast('/').replace(Regex("[^A-Za-z0-9._-]"), "_").trim('.', '_').take(150).ifBlank { "dosya" }
+
+    /**
+     * Seçim bir GGUF anlam modeli mi: tek bir `.gguf` ise o dosya, hiç `.gguf` yoksa null (ONNX yolu).
+     * `.gguf` başka dosyalarla ya da birden çok seçildiyse açıklamalı hata.
+     */
+    fun ggufSecimi(secilen: List<Secilen>): Result<Secilen?> = runCatching {
+        val gguf = secilen.filter { it.ad.endsWith(".gguf", ignoreCase = true) }
+        when {
+            gguf.isEmpty() -> null
+            secilen.size == 1 -> gguf.single()
+            else -> throw IllegalArgumentException("GGUF anlam modeli tek dosyadır; yalnız .gguf dosyasını seç.")
+        }
+    }
+
+    /** GGUF başlığına göre reddetme sebebi (kullanıcıya gösterilir) ya da null (kabul). */
+    fun ggufRedSebebi(b: GgufBilgisi): String? = when {
+        b.mimari == null -> "Model dosyasında mimari bilgisi yok; bu dosya kullanılamaz."
+        b.mimari != GGUF_MIMARI ->
+            "Bu GGUF bir EmbeddingGemma anlam modeli değil (mimari: ${b.mimari}). Anlam modeli olarak yalnız EmbeddingGemma GGUF eklenir."
+        else -> null
+    }
+
+    /** GGUF anlam modeli manifesti (llama.cpp). */
+    fun ggufManifest(
+        ad: String,
+        sha256: String,
+        bayt: Long,
+        b: GgufBilgisi,
+        boyut: Int,
+        simdi: Instant = Instant.now(),
+    ): ModelManifesti = ModelManifesti(
+        modelId = ModelManifesti.kimlikUret(ad, sha256),
+        role = ROL,
+        engine = MOTOR_LLAMA,
+        engineVersion = LlamaCpp.COMMIT,
+        name = (b.ad ?: ad.substringBeforeLast('.')).take(256).ifBlank { "Anlam modeli" },
+        format = "GGUF",
+        architecture = b.mimari,
+        quantization = b.niceleme,
+        contextCapacity = b.baglamKapasitesi,
+        files = listOf(ModelManifesti.Dosya(ad, sha256, bayt, AMAC_MODEL)),
+        license = b.lisans,
+        licenseNotes = null,
+        origin = null,
+        importedAt = simdi.truncatedTo(ChronoUnit.SECONDS).toString(),
+        embeddingDimension = boyut,
+    )
 
     /** Seçimi sınıflar; eksik ya da tanınmayan dosya varsa kullanıcıya gösterilecek sebep ([Result.failure] içinde). */
     fun planla(secilen: List<Secilen>): Result<Plan> = runCatching {
