@@ -114,6 +114,20 @@ object MimMarkdown {
         return false
     }
 
+    /**
+     * Akmakta olan cevap: son satırda kapanmamış "**" henüz yazılmakta olan kalın parçanın başıdır; görünmesin
+     * diye atılır (1.14.3, kullanıcı: "iki yıldız görünüyor"). Kayıtlı cevaba uygulanmaz.
+     */
+    fun akanMetin(metin: String): String {
+        val bas = metin.lastIndexOf('\n') + 1
+        val son = metin.substring(bas)
+        val sayi = Regex("\\*\\*").findAll(son).count()
+        var m = if (sayi % 2 == 1) metin.substring(0, bas) + son.substring(0, son.lastIndexOf("**")) + son.substring(son.lastIndexOf("**") + 2) else metin
+        // Yarım gelen tek yıldız (yeni "**"in ilk yarısı) da beklesin.
+        if (m.endsWith("*") && !m.endsWith("**") && !Regex("(^|\\n)\\s*\\*$").containsMatchIn(m)) m = m.dropLast(1)
+        return m
+    }
+
     /** İşaretsiz düz metin (kopyalama için): maddeler "• ", başlıklar yalın. */
     fun duzMetin(metin: String): String = coz(metin).joinToString("\n") { s ->
         val ic = s.parcalar.joinToString("") { it.metin }

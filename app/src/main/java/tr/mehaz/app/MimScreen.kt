@@ -128,6 +128,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import tr.mehaz.app.core.designsystem.MehazFonts
 import tr.mehaz.app.core.designsystem.LocalMehazColors
 import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
@@ -840,9 +841,10 @@ private fun CevapMesaji(m: SohbetGecmisi.Mesaj, son: Boolean, onDevam: () -> Uni
             color = if (kip == MimKip.VIRD) VIRD_YAZI else MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (m.etiket.isNotEmpty()) EtiketCipi(m.etiket)
-        SelectionContainer { MarkdownMetin(if (devamda) m.metin + MimSohbet.canli else m.metin) }
+        SelectionContainer { MarkdownMetin(if (devamda) MimMarkdown.akanMetin(m.metin + MimSohbet.canli) else m.metin) }
         if (devamda && MimSohbet.canli.isEmpty()) {
-            Text("Devam ediyor…", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // 1.14.3: model yeniden yükleniyorsa söylenir (önceden yalnız "Devam ediyor…" yazıp donmuş görünüyordu).
+            Text(asamaYazisi(MimSohbet.calisan) ?: "Devam ediyor…", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else if (m.durum == SohbetGecmisi.Durum.DURDURULDU && !devamda) {
             Text("Yarıda kaldı.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -860,19 +862,22 @@ private fun CevapMesaji(m: SohbetGecmisi.Mesaj, son: Boolean, onDevam: () -> Uni
     }
 }
 
+/** Bekleme aşamasının yazısı; yazmaya başladıysa null. */
+private fun asamaYazisi(calisan: MimSohbet.Is?): String? = when (calisan) {
+    is MimSohbet.Is.ModelHazirlaniyor -> "Model belleğe yükleniyor… (biraz sürer; sohbet geçmişi kayıtlı, yeniden okunuyor)"
+    MimSohbet.Is.Okuyor -> "Okuyor…"
+    else -> null
+}
+
 /** Yazılmakta olan cevap: önce aşama ("Model hazırlanıyor…", "Okuyor…"), sonra gelen metin. */
 @Composable
 private fun BekleyenCevap(calisan: MimSohbet.Is?, canli: String) {
     Column(verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.M.dp)) {
         Text(MimKip.SOHBET.gorunenAd, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        EtiketCipi(MimSohbet.KAYNAK_DEGIL)
-        val asama = when (calisan) {
-            is MimSohbet.Is.ModelHazirlaniyor -> "Model hazırlanıyor… (ilk soruda biraz sürer)"
-            MimSohbet.Is.Okuyor -> "Okuyor…"
-            else -> null
-        }
+        EtiketCipi(MimSohbet.canliEtiket ?: MimSohbet.KAYNAK_DEGIL)
+        val asama = asamaYazisi(calisan)
         if (canli.isNotEmpty()) {
-            MarkdownMetin(canli)
+            MarkdownMetin(MimMarkdown.akanMetin(canli))
         } else if (asama != null) {
             Text(asama, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else {
@@ -893,7 +898,11 @@ private fun MarkdownMetin(metin: String) {
                 SpanStyle(
                     fontWeight = if (x.kalin) FontWeight.Bold else null,
                     fontStyle = if (x.italik) FontStyle.Italic else null,
-                    fontFamily = if (x.kod) FontFamily.Monospace else null,
+                    fontFamily = when {
+                        x.kod -> FontFamily.Monospace
+                        x.kalin -> MehazFonts.sansKalin
+                        else -> null
+                    },
                     background = if (x.kod) kodZemini else Color.Unspecified,
                 ),
             ) { append(x.metin) }
@@ -1219,6 +1228,25 @@ private fun ColumnScope.MimAyarSayfasi(state: MimState) {
                         onClick = { ModelMerkezi.profilSec(context, p) },
                         shape = SegmentedButtonDefaults.itemShape(i, profiller.size),
                     ) { Text(p.ad, maxLines = 1) }
+                }
+            }
+        }
+        Column(Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp)) {
+            Text("Modeli bellekte tut", style = MaterialTheme.typography.bodyLarge)
+            Text(
+                "Son cevaptan sonra model bu kadar bellekte kalır; sonra telefon rahatlasın diye çıkar. Sohbetler hep kayıtlıdır.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            LaunchedEffect(Unit) { MimSohbet.ayarlariOku(context) }
+            val sureler = MimSohbet.BELLEKTE_TUT_SECENEKLERI
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = MehazTokens.Space.S.dp)) {
+                sureler.forEachIndexed { i, dk ->
+                    SegmentedButton(
+                        selected = MimSohbet.bellekteTutDk == dk,
+                        onClick = { MimSohbet.bellekteTutSec(context, dk) },
+                        shape = SegmentedButtonDefaults.itemShape(i, sureler.size),
+                    ) { Text("$dk dk", maxLines = 1) }
                 }
             }
         }

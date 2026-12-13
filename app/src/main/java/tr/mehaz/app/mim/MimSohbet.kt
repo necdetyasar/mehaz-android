@@ -32,8 +32,10 @@ object MimSohbet {
     const val KAYNAK_DEGIL = "Kütüphane kaynağı değil"
     /** Bir cevapta en çok belirteç (telefonda ~2 belirteç/sn: birkaç dakika). */
     const val EN_COK = 768
-    /** Son cevaptan bu kadar sonra model bellekten çıkar (anlam dizinlemesi sürebilsin). */
-    private const val BOSTA_BOSALT_MS = 3 * 60 * 1000L
+    /** "Modeli bellekte tut" seçenekleri (dakika). Son cevaptan bu kadar sonra model bellekten çıkar (1.14.3). */
+    val BELLEKTE_TUT_SECENEKLERI = listOf(3, 10, 30)
+    private const val PREFS = "mim_sohbet"
+    private const val BELLEKTE_TUT = "bellekte_tut_dk"
     /** Modele gönderilen en çok geçmiş mesaj (uzun sohbette şablon işi büyümesin). */
     private const val EN_COK_TUR = 40
 
@@ -70,6 +72,8 @@ object MimSohbet {
         private set
     /** Yazılmakta olan cevap. */
     var canli: String by mutableStateOf("")
+    /** Akan cevabın etiketi: sabit cevapta "Mim hakkında", modelde null ("Kütüphane kaynağı değil"). */
+    var canliEtiket: String? by mutableStateOf(null)
         private set
     var uyari: Uyari? by mutableStateOf(null)
         private set
@@ -125,6 +129,7 @@ object MimSohbet {
     /** Geçmiş listesini ve etkin modeli yeniler (ekran açılınca). */
     fun yenile(context: Context) {
         val app = context.applicationContext
+        ayarlariOku(app)
         is_ {
             modelAdi = ModelMerkezi.etkinDilModeli(app)?.ad
             modelDenetlendi = true
@@ -282,6 +287,9 @@ object MimSohbet {
         val baslangic = acikSohbet
         val o = oturum
         // Kayıt bitene kadar başka soru gönderilmesin (denetim 1.14.2: sabit cevap ile yeni soru yarışı).
+        iptalIstendi = false
+        canli = ""
+        canliEtiket = SabitCevap.ETIKET
         calisanOturum = o
         calisan = Is.Okuyor
         is_ {
@@ -290,14 +298,39 @@ object MimSohbet {
             val s = baslangic?.takeIf { g.sohbet(it.id) != null } ?: g.yeni(kip, soru)
             if (kesSira != null && s.id == baslangic?.id) g.kes(s.id, kesSira)
             g.ekle(s.id, Rol.BEN, kip, soru)
+            val kayitli = g.mesajlar(s.id)
+            calisanSohbet = s
+            calisanMesajlari = kayitli
+            calisanSohbetId = s.id
+            if (oturum == calisanOturum) {
+                acikSohbet = g.sohbet(s.id)
+                mesajlar = kayitli
+            }
+            gecmis = g.liste(arama)
+            // 1.14.3 (kullanıcı): sabit metin bir anda değil, yazılır gibi akar (~1,5–2 sn). Metin yine koddan gelir.
+            calisan = Is.Yaziyor
+            val parcalar = Regex("\\S+\\s*").findAll(cevap).map { it.value }.toList()
+            val bekle = (1800L / parcalar.size.coerceAtLeast(1)).coerceIn(12L, 40L)
+            for (p in parcalar) {
+                if (iptalIstendi) break
+                canli += p
+                Thread.sleep(bekle)
+            }
+            // Durdurulsa da cevabın tamamı kaydedilir (sabit cevap yarım kalmaz).
             g.ekle(s.id, Rol.MODEL, kip, cevap, etiket = SabitCevap.ETIKET)
-            if (oturum == o) {
+            if (oturum == calisanOturum) {
                 acikSohbet = g.sohbet(s.id)
                 mesajlar = g.mesajlar(s.id)
             }
             gecmis = g.liste(arama)
           } finally {
+            canli = ""
+            canliEtiket = null
             calisan = null
+            calisanSohbetId = null
+            calisanSohbet = null
+            calisanMesajlari = emptyList()
+            iptalIstendi = false
           }
         }
         return true
@@ -474,6 +507,25 @@ object MimSohbet {
     }
 
     /** Bir süre soru gelmezse model bellekten çıkar (başka iş onu kullanmıyorsa). */
+    /** Model son cevaptan kaç dakika sonra bellekten çıkar (anlam dizinlemesi ve öbür uygulamalar yer bulsun). */
+    var bellekteTutDk: Int by mutableStateOf(10)
+        private set
+    @Volatile private var ayarOkundu = false
+
+    fun ayarlariOku(context: Context) {
+        if (ayarOkundu) return
+        val dk = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(BELLEKTE_TUT, 10)
+        bellekteTutDk = dk.takeIf { it in BELLEKTE_TUT_SECENEKLERI } ?: 10
+        ayarOkundu = true
+    }
+
+    fun bellekteTutSec(context: Context, dk: Int) {
+        if (dk !in BELLEKTE_TUT_SECENEKLERI) return
+        bellekteTutDk = dk
+        ayarOkundu = true
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(BELLEKTE_TUT, dk).apply()
+    }
+
     private fun bostaBosaltmayiKur(m: ModelMerkezi.SohbetModeli?) {
         if (m == null) return
         val r = Runnable {
@@ -487,7 +539,7 @@ object MimSohbet {
         ana.post {
             bostaIsi?.let { ana.removeCallbacks(it) }
             bostaIsi = r
-            ana.postDelayed(r, BOSTA_BOSALT_MS)
+            ana.postDelayed(r, bellekteTutDk * 60_000L)
         }
     }
 }

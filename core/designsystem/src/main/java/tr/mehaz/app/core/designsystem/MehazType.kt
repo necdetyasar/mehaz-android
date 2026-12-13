@@ -26,6 +26,12 @@ object MehazFonts {
         sansFlex(FontWeight.Bold),
     )
 
+    /**
+     * Metin içi kalın (Mim cevabındaki **kalın**): değişken yazı tipinin 700 ağırlıklı sabit örneği (fontTools
+     * varLib.instancer, wght=700, opsz=18, wdth=100). Değişken dosya cümle içi kalınlıkta telefonda kalın çizilmedi (1.14.3).
+     */
+    val sansKalin: FontFamily = FontFamily(Font(R.font.google_sans_flex_bold, FontWeight.Bold))
+
     /** Arapça metin. */
     val arabic: FontFamily = FontFamily(
         Font(R.font.amiri_regular, FontWeight.Normal),

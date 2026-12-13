@@ -57,4 +57,12 @@ class MimMarkdownTest {
     @Test fun duzMetin() {
         assertEquals("Başlık\n\n• **değil** kalın: x\n1. bir", MimMarkdown.duzMetin("# Başlık\n\n- \\*\\*değil\\*\\* **kalın**: x\n1. bir"))
     }
+
+    @Test fun akanMetindeYarimKalinGizlenir() {
+        assertEquals("* Namaz: Belirlenen", MimMarkdown.akanMetin("* **Namaz: Belirlenen"))
+        assertEquals("* **Namaz:** vakit", MimMarkdown.akanMetin("* **Namaz:** vakit"))
+        assertEquals("a\n* Oruç", MimMarkdown.akanMetin("a\n* **Oruç"))
+        assertEquals("**A** b ", MimMarkdown.akanMetin("**A** b *"))
+        assertEquals("a\n*", MimMarkdown.akanMetin("a\n*"))
+    }
 }
