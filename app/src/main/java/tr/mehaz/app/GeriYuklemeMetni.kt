@@ -71,6 +71,9 @@ object GeriYuklemeMetni {
         }
         val kisiselKayip = p.yerImi.silinecek + p.vurgu.silinecek + p.pasaj.silinecek + p.sohbet.silinecek
         if (kisiselKayip > 0) l += "Yedekte olmayan ${sayi(kisiselKayip)} kişisel kayıt (yer imi, vurgu, not, pasaj, sohbet) silinecek."
+        if (p.kapsam == YedekKapsami.TAM && p.sohbet.degisecek > 0) {
+            l += "${sayi(p.sohbet.degisecek)} Mim sohbeti yedekteki hâline döner; yedekten sonra yazılan mesajları gider."
+        }
         if (p.eksikKitaplar.isNotEmpty()) {
             l += "${sayi(p.eksikKitaplar.size)} kitap kütüphanede yok (${p.eksikKitaplar.take(3).joinToString(", ")}" +
                 (if (p.eksikKitaplar.size > 3) " …" else "") + "): bilgisi ve son sayfası atlanacak, işaretleri yine eklenecek; kitap eklenince görünür."

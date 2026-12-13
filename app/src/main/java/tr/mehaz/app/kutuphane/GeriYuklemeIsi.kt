@@ -77,6 +77,10 @@ object GeriYuklemeIsi {
             durum = GeriYuklemeDurumu.Hata("Kitap ekleme veya yedek alma sürüyor; bitince yeniden deneyin.")
             return
         }
+        if (tr.mehaz.app.mim.MimSohbet.mesgul) {
+            durum = GeriYuklemeDurumu.Hata("Mim şu an cevap yazıyor; bitince (ya da Durdur'a basınca) yeniden deneyin. Hiçbir veri değişmedi.")
+            return
+        }
         iptalIstendi = false
         durum = GeriYuklemeDurumu.Calisiyor("Dosya kopyalanıyor", 0, 0)
         isci.execute {
@@ -129,6 +133,10 @@ object GeriYuklemeIsi {
         val app = context.applicationContext
         if (IceAktarma.calisiyor || YedekIsi.calisiyor) {
             durum = GeriYuklemeDurumu.Hata("Kitap ekleme veya yedek alma sürüyor; bitince yeniden deneyin.")
+            return
+        }
+        if (tr.mehaz.app.mim.MimSohbet.mesgul) {
+            durum = GeriYuklemeDurumu.Hata("Mim şu an cevap yazıyor; bitince (ya da Durdur'a basınca) yeniden deneyin. Hiçbir veri değişmedi.")
             return
         }
         iptalIstendi = false

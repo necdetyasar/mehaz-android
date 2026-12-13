@@ -145,13 +145,7 @@ object ModelMerkezi {
 
     private fun yenileIcinden(app: Context) {
         val k = kayit(app)
-        if (!kapanmaDenetlendi) {
-            kapanmaDenetlendi = true
-            runCatching { k.oncekiKapanmayiIsle() }.getOrNull()?.let { (id, b) ->
-                val ad = k.bul(id)?.manifest?.name ?: id
-                mesaj = Mesaj("Önceki sefer $ad bağlam $b ile yüklüyken uygulama kapandı (büyük ihtimalle bellek). Bundan sonra daha küçük bağlamla denenir.", true)
-            }
-        }
+        kapanmayiDenetle(k)
         if (calisan == null) runCatching { k.artiklariTemizle() }
         val hepsi = k.listele()
         val l = hepsi.copy(modeller = hepsi.modeller.filter { it.manifest.role == ROL })
@@ -171,6 +165,20 @@ object ModelMerkezi {
         rol = k.rol(ROL)
         denemeDosyalari = File(k.kok, ModelKaydi.DENEME).listFiles()
             ?.filter { it.isFile && it.name.endsWith(".gguf", ignoreCase = true) }?.sortedBy { it.name }.orEmpty()
+    }
+
+    /**
+     * Uygulama açılışından sonra bir kez: önceki oturumda model yüklüyken uygulama kapandıysa modele "kapandı" kaydı
+     * düşer (sonra daha küçük bağlam denenir). Modeller sayfası ve Mim sohbeti, işareti yazmadan önce çağırır.
+     */
+    @Synchronized
+    private fun kapanmayiDenetle(k: ModelKaydi) {
+        if (kapanmaDenetlendi) return
+        kapanmaDenetlendi = true
+        runCatching { k.oncekiKapanmayiIsle() }.getOrNull()?.let { (id, b) ->
+            val ad = k.bul(id)?.manifest?.name ?: id
+            mesaj = Mesaj("Önceki sefer $ad bağlam $b ile yüklüyken uygulama kapandı (büyük ihtimalle bellek). Bundan sonra daha küçük bağlamla denenir.", true)
+        }
     }
 
     /** O anki cihaz durumundan planlayıcı girdisi. Bellekteki model yeniden yüklenirken önce boşaltılacağı için payı geri sayılır. */
@@ -199,6 +207,7 @@ object ModelMerkezi {
             )
             return false
         }
+        tr.mehaz.app.mim.MimSohbet.bostaBirakmayiIptal()
         iptalIstendi = false
         mesaj = null
         calisan = is_
@@ -439,7 +448,10 @@ object ModelMerkezi {
         // Ağır kaynak tek: önce bellekteki model boşaltılır, sonra boş bellek taze ölçülür (iyimser plan olmasın).
         DilModeli.bosalt()
         ModelDenemesi.disaridanDegisti()
-        val plan = BellekPlanlayici.planla(yapi, planCihazi(CihazOlcumu.olc(app)).copy(serbestKalacak = 0), profil, kapanmalar[m.manifest.modelId])
+        // Kapanma kaydı diskten okunur (Modeller sayfası hiç açılmadan Mim'den yüklenebilir).
+        kapanmayiDenetle(k)
+        val kapandi = listOfNotNull(kapanmalar[m.manifest.modelId], runCatching { k.kapandiBaglam(m.manifest.modelId) }.getOrNull()).minOrNull()
+        val plan = BellekPlanlayici.planla(yapi, planCihazi(CihazOlcumu.olc(app)).copy(serbestKalacak = 0), profil, kapandi)
         if (plan is Plan.Sigmaz) throw Sigmadi(plan)
         plan as Plan.Sigar
         var baglam = plan.baglam

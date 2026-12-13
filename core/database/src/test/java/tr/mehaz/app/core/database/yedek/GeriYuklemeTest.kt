@@ -173,21 +173,32 @@ class GeriYuklemeTest {
             val bir = g.liste().first { it.baslik == "birinci" }
             assertEquals(listOf("soru bir", "cevap bir"), g.mesajlar(bir.id).map { it.metin })
             assertTrue(y.plan(acikKisisel.vt, YedekKapsami.KISISEL).degisiklikYok)
-            // Cihazda sohbete devam edildiyse yedekteki gelir (deneme gösteriminde "değişecek").
+            // Cihazda sohbete devam edildiyse yeni mesajlar kalır; ad yedektekinden gelir (deneme gösteriminde "değişecek").
             g.ekle(bir.id, SohbetGecmisi.Rol.BEN, "sohbet", "yeni soru", zaman = 20)
+            g.yenidenAdlandir(bir.id, "değişti")
+            // Yalnız yeni mesaj eklemek değişiklik sayılmaz (yedekteki her şey cihazda var).
+            g.yenidenAdlandir(bir.id, "birinci")
+            assertTrue(y.plan(acikKisisel.vt, YedekKapsami.KISISEL).degisiklikYok)
             g.yenidenAdlandir(bir.id, "değişti")
             assertEquals(GeriYukleme.Degisim(0, 1, 0), y.plan(acikKisisel.vt, YedekKapsami.KISISEL).sohbet)
             y.uygula(acikKisisel.vt, YedekKapsami.KISISEL, File(klasor.root, "onceki/sk2.db"))
             assertEquals("birinci", g.sohbet(bir.id)!!.baslik)
-            assertEquals(listOf("soru bir", "cevap bir"), g.mesajlar(bir.id).map { it.metin })
+            assertEquals(listOf("soru bir", "cevap bir", "yeni soru"), g.mesajlar(bir.id).map { it.metin })
+            assertEquals(20L, g.sohbet(bir.id)!!.guncelleme)
+            // Cihazda silinmiş (yedekte olan) mesaj sona geri eklenir; sıra çakışmaz.
+            c.calistir("DELETE FROM chat_message WHERE text='soru bir'")
+            assertEquals(GeriYukleme.Degisim(0, 1, 0), y.plan(acikKisisel.vt, YedekKapsami.KISISEL).sohbet)
+            y.uygula(acikKisisel.vt, YedekKapsami.KISISEL, File(klasor.root, "onceki/sk3.db"))
+            assertEquals(listOf("cevap bir", "yeni soru", "soru bir"), g.mesajlar(bir.id).map { it.metin })
+            assertTrue(y.plan(acikKisisel.vt, YedekKapsami.KISISEL).degisiklikYok)
             // Tam: cihazdaki yalnız yedektekiyle değişir; yerel sohbet gider (deneme gösteriminde "silinecek").
             y.hazirla(acikTam.vt)
-            assertEquals(GeriYukleme.Degisim(0, 0, 1), y.plan(acikTam.vt, YedekKapsami.TAM).sohbet)
+            assertEquals(GeriYukleme.Degisim(0, 1, 1), y.plan(acikTam.vt, YedekKapsami.TAM).sohbet) // "birinci"de fazladan mesaj var
             y.uygula(acikTam.vt, YedekKapsami.TAM, File(klasor.root, "onceki/st.db"))
             assertNull(g.sohbet(yerel.id))
             assertEquals(listOf("ikinci", "birinci"), g.liste().map { it.baslik })
             assertTrue(g.liste()[0].sabit)
-            assertEquals(2, g.mesajlar(bir.id).size)
+            assertEquals(listOf("soru bir", "cevap bir"), g.mesajlar(bir.id).map { it.metin })
         }
     }
 

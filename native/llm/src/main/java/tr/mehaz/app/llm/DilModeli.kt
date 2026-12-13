@@ -170,6 +170,14 @@ object DilModeli {
         YerelMotor.iptal()
     }
 
+    /** Yalnız [dosya] yüklüyse boşaltır (denetim ve boşaltma aynı kilit içinde). */
+    fun bosaltEger(dosya: File) = synchronized(kilit) {
+        if (!baslatildi || yukluDosya?.absolutePath != dosya.absolutePath) return@synchronized
+        YerelMotor.bosalt()
+        yukluModel = null
+        yukluDosya = null
+    }
+
     fun bosalt() = synchronized(kilit) {
         if (!baslatildi) return@synchronized
         YerelMotor.bosalt()

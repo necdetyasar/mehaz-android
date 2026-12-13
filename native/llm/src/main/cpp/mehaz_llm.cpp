@@ -226,6 +226,7 @@ int soru_hazirla(const std::string &sistem, const std::vector<common_chat_msg> &
     size_t bas = 0;
     try {
         while (true) {
+            if (g_iptal.load()) return -3;  // uzun geçmişte kırpma sürerken de Durdur tutsun
             belirtecler = istem_belirtecleri(sistem, mesajlar, bas);
             if (belirtecler.empty()) return -4;
             if (!kirp || (int) belirtecler.size() + pay + BAGLAM_PAYI < g_baglam) break;

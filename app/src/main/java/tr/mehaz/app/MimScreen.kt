@@ -275,9 +275,8 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
         if (!s.kip.calisiyor) {
             Toast.makeText(context, "${s.kip.menuAdi}: ${s.kip.surum.gelirMesaji} Şimdilik + › Sohbet çalışıyor.", Toast.LENGTH_LONG).show()
         } else if (s.girdi.isNotBlank() && !MimSohbet.mesgul) {
-            MimSohbet.sor(context, s.girdi, s.kip.kayitAdi)
-            // Model yoksa soru kaydedilmez; yazılan metin kutuda kalsın.
-            if (!MimSohbet.modelDenetlendi || MimSohbet.modelAdi != null) s.girdi = ""
+            // Kabul edilmezse (model yok, başka iş sürüyor) yazılan metin kutuda kalır.
+            if (MimSohbet.sor(context, s.girdi, s.kip.kayitAdi)) s.girdi = ""
         }
     }
 
@@ -628,13 +627,16 @@ private fun CevapMesaji(m: SohbetGecmisi.Mesaj) {
         if (m.durum == SohbetGecmisi.Durum.DURDURULDU) {
             Text("Durduruldu.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Row {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             SimgeDugmesi(MehazIcons.copy, "Kopyala") {
-                pano.setText(AnnotatedString(m.metin))
+                // Etiket de kopyalanır: metin başka yerde kaynak gibi görünmesin.
+                pano.setText(AnnotatedString(m.metin + if (m.etiket.isNotEmpty()) "\n\n— ${kip.gorunenAd} · ${m.etiket}" else ""))
                 Toast.makeText(context, "Kopyalandı.", Toast.LENGTH_SHORT).show()
             }
             SimgeDugmesi(MehazIcons.bookmark, "Defterim'e kaydet (Önizleme)") { gelecekUyarisi(context, Surum.V2_0) }
             SimgeDugmesi(MehazIcons.play, "Sesli oku (Önizleme)") { gelecekUyarisi(context, Surum.V2_5) }
+            // Bu iki düğme henüz çalışmıyor (K42 "Görünürlük").
+            OnizlemeEtiketi(Surum.V2_0)
         }
     }
 }

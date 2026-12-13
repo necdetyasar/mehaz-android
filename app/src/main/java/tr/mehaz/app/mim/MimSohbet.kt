@@ -32,6 +32,8 @@ object MimSohbet {
     const val EN_COK = 768
     /** Son cevaptan bu kadar sonra model bellekten çıkar (anlam dizinlemesi sürebilsin). */
     private const val BOSTA_BOSALT_MS = 3 * 60 * 1000L
+    /** Modele gönderilen en çok geçmiş mesaj (uzun sohbette şablon işi büyümesin). */
+    private const val EN_COK_TUR = 40
 
     /** Sohbet kipinin sistem metni. Model kütüphaneye bakmaz; kaynak uydurmaması istenir (yine de cevap kaynak sayılmaz). */
     const val SOHBET_SISTEMI =
@@ -195,13 +197,21 @@ object MimSohbet {
 
     /**
      * Soruyu kaydeder ve cevabı yazdırır. Model yoksa soru kaydedilmez, uyarı çıkar. [kip] bu parçada yalnız "sohbet".
+     * Soru kabul edilmezse false döner (yazma kutusu boşaltılmaz).
      */
-    fun sor(context: Context, metin: String, kip: String = "sohbet") {
+    fun sor(context: Context, metin: String, kip: String = "sohbet"): Boolean {
         val soru = metin.trim()
-        if (soru.isEmpty() || mesgul) return
+        if (soru.isEmpty() || mesgul) return false
         if (ModelMerkezi.mesgul || ModelDenemesi.mesgul) {
             uyari = Uyari("Modeller sayfasında bir iş sürüyor; bitince yeniden sor.")
-            return
+            return false
+        }
+        val app0 = context.applicationContext
+        if (ModelMerkezi.etkinDilModeli(app0) == null) {
+            modelAdi = null
+            modelDenetlendi = true
+            uyari = Uyari("Henüz dil modeli yok. Mim › Modeller'den bir dil modeli ekleyip etkinleştir.", modelSayfasi = true)
+            return false
         }
         val app = context.applicationContext
         bostaIsi?.let { ana.removeCallbacks(it) }
@@ -242,7 +252,8 @@ object MimSohbet {
                     }
                 isaret = sm
                 calisan = Is.Okuyor
-                val turlar = kayitli.mapNotNull { m ->
+                // Modele en çok son [EN_COK_TUR] mesaj gider; sığmayan eskileri motor ayrıca atar.
+                val turlar = kayitli.takeLast(EN_COK_TUR).mapNotNull { m ->
                     when {
                         m.rol == Rol.BEN -> DilModeli.Tur(true, m.metin)
                         m.durum == Durum.HATA || m.metin.isBlank() -> null
@@ -290,6 +301,12 @@ object MimSohbet {
                 bostaBosaltmayiKur(isaret)
             }
         }
+        return true
+    }
+
+    /** Model Merkezi ya da Model denemesi motoru kullanacak: bekleyen "boşta bırak" iptal edilir. */
+    fun bostaBirakmayiIptal() {
+        ana.post { bostaIsi?.let { ana.removeCallbacks(it) }; bostaIsi = null }
     }
 
     /** Bir süre soru gelmezse model bellekten çıkar (başka iş onu kullanmıyorsa). */
@@ -297,10 +314,9 @@ object MimSohbet {
         if (m == null) return
         val r = Runnable {
             isci.execute {
-                if (!mesgul && !ModelMerkezi.mesgul && !ModelDenemesi.mesgul &&
-                    DilModeli.yukluDosya?.absolutePath == m.dosya.absolutePath
-                ) {
-                    runCatching { DilModeli.bosalt() }
+                if (!mesgul && !ModelMerkezi.mesgul && !ModelDenemesi.mesgul) {
+                    // Denetim ve boşaltma motorun kilidi içinde: arada başka iş yüklediyse dokunulmaz.
+                    runCatching { DilModeli.bosaltEger(m.dosya) }
                 }
             }
         }
