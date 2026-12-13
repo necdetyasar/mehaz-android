@@ -180,11 +180,11 @@ private fun AraSecenekleri(ara: AraState) {
                             sayfa = null
                         } else {
                             // K42: düğme sessiz kalmaz.
-                            android.widget.Toast.makeText(context, "Önce Asistan › Ayarlar › Anlam modeli ekle ve etkinleştir.", android.widget.Toast.LENGTH_LONG).show()
+                            android.widget.Toast.makeText(context, "Önce Müzakere › Ayarlar › Anlam modeli ekle ve etkinleştir.", android.widget.Toast.LENGTH_LONG).show()
                         }
                     },
                     aciklama = if (hibritVar) "Kelime + anlam: aynı kelime geçmese de yakın anlamlı pasajlar · " + anlamDurumMetni(anlam)
-                    else "Anlam araması için model gerekli (Asistan › Ayarlar › Anlam modeli)",
+                    else "Anlam araması için model gerekli (Müzakere › Ayarlar › Anlam modeli)",
                 )
                 // Görev 6.4: Nakil modelsiz de çalışır (adaylar Lafız'dan); model etkinse anlam adayları da kapıya girer.
                 TekSecimSatiri(

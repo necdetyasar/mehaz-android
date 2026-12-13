@@ -42,11 +42,11 @@ import tr.mehaz.app.model.merkez.ModelMerkezi
 import tr.mehaz.app.model.merkez.ModelMerkezi.Is
 import java.io.File
 
-/** Asistan › Ayarlar'daki model sayfaları (1.15.0, K54): her biri yalnız kendi bölümünü gösterir. */
+/** Müzakere › Ayarlar'daki model sayfaları (1.15.0, K54): her biri yalnız kendi bölümünü gösterir. */
 enum class ModelBolumu { MIM_VIRD, AYN, ANLAM }
 
 /**
- * Asistan › Ayarlar › model sayfaları: Model Merkezi (Görev 6.2). Çalışan özelliktir, önizleme değildir.
+ * Müzakere › Ayarlar › model sayfaları: Model Merkezi (Görev 6.2). Çalışan özelliktir, önizleme değildir.
  * Telefonun canlı belleği, pili ve ısısı birkaç saniyede bir yenilenir; her modelin o anki bellek planı gösterilir.
  * Dil modeli dosyaları ortaktır; Mim ve Vird ile Ayn'ın etkin modeli ayrı yuvadadır (biri ötekini değiştirmez).
  */
@@ -87,7 +87,10 @@ fun ColumnScope.ModelMerkeziBolumu(bolum: ModelBolumu = ModelBolumu.MIM_VIRD) {
                     append(c.pilYuzdesi?.let { "%$it" } ?: "?")
                     c.pilSicakligi?.let { append(" · ${"%.1f".format(it)} °C") }
                     append(" · ısı: ${isilAdi(c.isilDurum)}")
-                    append("\nPerformans profili: ${m.profil.ad} (Ayarlar › Genel'den değişir)")
+                    if (bolum != ModelBolumu.ANLAM) {
+                        val ayn = bolum == ModelBolumu.AYN
+                        append("\nPerformans profili: ${m.profil(if (ayn) ModelKaydi.YUVA_AYN else ModelMerkezi.ROL).ad} (${if (ayn) "Ayn" else "Mim"} ayarlarından değişir)")
+                    }
                 }
             },
             style = MaterialTheme.typography.bodySmall,
@@ -266,7 +269,7 @@ private fun ModelSatiri(k: ModelKaydi.Kayitli, yuva: String, etkin: Boolean, aci
                 },
             )
             // Canlı bellek planı: şu an yüklense hangi profil seçilirdi.
-            val plan = cihaz?.let { m.plan(mf.modelId, it) }
+            val plan = cihaz?.let { m.plan(mf.modelId, it, yuva) }
             Text(
                 when (plan) {
                     null -> if (cihaz == null) "Bellek planı: ölçülüyor…" else "Bellek planı: model başlığı okunamadı."
@@ -301,7 +304,7 @@ private fun ModelSatiri(k: ModelKaydi.Kayitli, yuva: String, etkin: Boolean, aci
             }
             FlowRow {
                 if (!etkin) TextButton(onClick = { m.etkinlestir(context, mf.modelId, yuva) }, enabled = !isVar) { Text("Etkinleştir") }
-                TextButton(onClick = { m.test(context, mf.modelId) }, enabled = !isVar) { Text("Test et") }
+                TextButton(onClick = { m.test(context, mf.modelId, yuva) }, enabled = !isVar) { Text("Test et") }
                 TextButton(onClick = { m.dogrula(context, mf.modelId) }, enabled = !isVar) { Text("Özeti doğrula") }
                 TextButton(onClick = { silinsinMi = true }, enabled = !isVar) { Text("Sil") }
             }
@@ -527,7 +530,7 @@ private fun OncelikPenceresi(onKapat: () -> Unit) {
 fun anlamDurumMetni(d: tr.mehaz.app.anlam.AnlamDurumu): String {
     val nf = java.text.NumberFormat.getIntegerInstance(java.util.Locale.forLanguageTag("tr"))
     return when (d) {
-        tr.mehaz.app.anlam.AnlamDurumu.ModelYok -> "Anlam araması için model gerekli (Asistan › Ayarlar › Anlam modeli)."
+        tr.mehaz.app.anlam.AnlamDurumu.ModelYok -> "Anlam araması için model gerekli (Müzakere › Ayarlar › Anlam modeli)."
         tr.mehaz.app.anlam.AnlamDurumu.Bilinmiyor -> "Anlam dizini denetleniyor…"
         is tr.mehaz.app.anlam.AnlamDurumu.Hazirlaniyor -> "Anlam dizini hazırlanıyor: ${nf.format(d.hazirSayfa)} / ${nf.format(d.toplamSayfa)} sayfa" +
             (d.hizMetni()?.let { " · $it." } ?: ".") + (d.ayrinti?.let { "\nÖlçüm: $it." } ?: "")

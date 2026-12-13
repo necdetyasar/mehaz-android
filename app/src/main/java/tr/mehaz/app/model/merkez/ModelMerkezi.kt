@@ -106,8 +106,15 @@ object ModelMerkezi {
     /** modelId → son test (yalnız bu oturumda). */
     var testler: Map<String, TestSonucu> by mutableStateOf(emptyMap())
         private set
-    var profil: Profil by mutableStateOf(Profil.OTOMATIK)
+    /**
+     * Performans profili, model yuvası başına (1.15.1, kullanıcı: Mim ve Vird bir, Ayn ayrı ayarlanır).
+     * Eski tek "profil" anahtarı Mim ve Vird yuvasınındır.
+     */
+    var profiller: Map<String, Profil> by mutableStateOf(emptyMap())
         private set
+    fun profil(yuva: String = ROL): Profil = profiller[yuva] ?: Profil.OTOMATIK
+    /** Bellekteki dil modeli hangi profille yüklendi: profil değişince sohbet modeli yeniden yüklenir. */
+    @Volatile private var yukluProfil: Profil? = null
     /** modelId → uygulamanın kapandığı bağlam (bu ve üstü denenmez). */
     var kapanmalar: Map<String, Int> by mutableStateOf(emptyMap())
         private set
@@ -121,16 +128,19 @@ object ModelMerkezi {
 
     private fun kayit(context: Context) = ModelKaydi(File(context.filesDir, "modeller"))
 
+    private fun profilAnahtari(yuva: String) = if (yuva == ROL) PROFIL else "$PROFIL.$yuva"
+
     fun profiliOku(context: Context) {
         if (profilOkundu) return
-        profil = Profil.adla(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(PROFIL, null))
+        val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        profiller = listOf(ROL, ModelKaydi.YUVA_AYN).associateWith { Profil.adla(p.getString(profilAnahtari(it), null)) }
         profilOkundu = true
     }
 
-    fun profilSec(context: Context, p: Profil) {
-        profil = p
-        profilOkundu = true
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(PROFIL, p.name).apply()
+    fun profilSec(context: Context, yuva: String, p: Profil) {
+        profiliOku(context)
+        profiller = profiller + (yuva to p)
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(profilAnahtari(yuva), p.name).apply()
     }
 
     fun mesajiKapat() {
@@ -199,8 +209,8 @@ object ModelMerkezi {
         toplamBellek = o.toplamBellek,
     )
 
-    fun plan(modelId: String, o: CihazOlcumu): Plan? =
-        yapilar[modelId]?.let { BellekPlanlayici.planla(it, planCihazi(o), profil, kapanmalar[modelId]) }
+    fun plan(modelId: String, o: CihazOlcumu, yuva: String = ROL): Plan? =
+        yapilar[modelId]?.let { BellekPlanlayici.planla(it, planCihazi(o), profil(yuva), kapanmalar[modelId]) }
 
     private fun basla(is_: Is, anlam: Boolean = false): Boolean {
         if (calisan != null || ModelDenemesi.mesgul || tr.mehaz.app.mim.MimSohbet.mesgul) {
@@ -388,7 +398,7 @@ object ModelMerkezi {
     // ───────────── c) Test, geri dönüş, silme ─────────────
 
     /** Test et: canlı belleğe göre planla, yükle, kısa üret, ölç, bellekten çıkar. */
-    fun test(context: Context, modelId: String) = testliIs(context, modelId, etkinlestir = false, yuva = ROL)
+    fun test(context: Context, modelId: String, yuva: String = ROL) = testliIs(context, modelId, etkinlestir = false, yuva = yuva)
 
     /**
      * Etkinleştir: önce aynı test yapılır. Geçerse model rolün etkin modeli olur, eski etkin "önceki" diye saklanır.
@@ -407,7 +417,7 @@ object ModelMerkezi {
         if (!basla(Is.Yukleniyor(m.manifest.name, 0, 0))) return
         guvenli(app) {
             val sonuc = try {
-                val t = calistirTest(app, m, yapi)
+                val t = calistirTest(app, m, yapi, yuva)
                 testler = testler + (modelId to t)
                 if (etkinlestir) {
                     kayit(app).etkinlestir(yuva, modelId)
@@ -445,7 +455,7 @@ object ModelMerkezi {
      * Yükleme sürerken kapanma işareti yazılır (uygulama kapanırsa sonraki sefer daha küçük bağlam denenir); işareti
      * silmek çağırana kalır.
      */
-    private fun planlaVeYukle(app: Context, m: ModelKaydi.Kayitli, yapi: BellekPlanlayici.Yapi, k: ModelKaydi, durum: (Int, Int) -> Unit): Yuklendi {
+    private fun planlaVeYukle(app: Context, m: ModelKaydi.Kayitli, yapi: BellekPlanlayici.Yapi, k: ModelKaydi, profil: Profil, durum: (Int, Int) -> Unit): Yuklendi {
         val dosya = m.dosya
         if (!dosya.isFile || dosya.length() != m.manifest.anaDosya.bytes) {
             throw ModelHatasi("Model dosyası değişmiş ya da eksik. Özeti doğrula ya da modeli yeniden ekle.")
@@ -455,6 +465,7 @@ object ModelMerkezi {
         AnlamMotoru.bosalt()
         // Ağır kaynak tek: önce bellekteki model boşaltılır, sonra boş bellek taze ölçülür (iyimser plan olmasın).
         DilModeli.bosalt()
+        yukluProfil = profil
         ModelDenemesi.disaridanDegisti()
         // Kapanma kaydı diskten okunur (Modeller sayfası hiç açılmadan Mim'den yüklenebilir).
         kapanmayiDenetle(k)
@@ -486,10 +497,10 @@ object ModelMerkezi {
         return Yuklendi(baglam, esb, yuklemeMs, not)
     }
 
-    private fun calistirTest(app: Context, m: ModelKaydi.Kayitli, yapi: BellekPlanlayici.Yapi): TestSonucu {
+    private fun calistirTest(app: Context, m: ModelKaydi.Kayitli, yapi: BellekPlanlayici.Yapi, yuva: String): TestSonucu {
         val k = kayit(app)
         try {
-            val y = planlaVeYukle(app, m, yapi, k) { b, e -> calisan = Is.Yukleniyor(m.manifest.name, b, e) }
+            val y = planlaVeYukle(app, m, yapi, k, profil(yuva)) { b, e -> calisan = Is.Yukleniyor(m.manifest.name, b, e) }
             calisan = Is.Uretiyor(m.manifest.name)
             DilModeli.iptaliSifirla()
             if (iptalIstendi) DilModeli.iptal()
@@ -528,13 +539,14 @@ object ModelMerkezi {
         val k = kayit(app)
         val m = runCatching { k.bul(k.rol(yuva).etkin) }.getOrNull() ?: return null
         val ozet = DilModeli.yukluModel
-        if (ozet != null && DilModeli.yukluDosya?.absolutePath == m.dosya.absolutePath) {
+        val profil = profil(yuva)
+        if (ozet != null && DilModeli.yukluDosya?.absolutePath == m.dosya.absolutePath && yukluProfil == profil) {
             return SohbetModeli(m.manifest.name, m.manifest.modelId, m.dosya, ozet.baglam)
         }
         val yapi = yapilar[m.manifest.modelId] ?: runCatching { BellekPlanlayici.Yapi.gguf(GgufOkuyucu.oku(m.dosya), m.manifest.anaDosya.bytes) }
-            .getOrElse { throw ModelHatasi("Model dosyasının başlığı okunamadı; Asistan › Ayarlar'da Özeti doğrula ile denetle.") }
+            .getOrElse { throw ModelHatasi("Model dosyasının başlığı okunamadı; Müzakere › Ayarlar'da Özeti doğrula ile denetle.") }
         try {
-            val y = planlaVeYukle(app, m, yapi, k) { b, _ -> durum(m.manifest.name, b) }
+            val y = planlaVeYukle(app, m, yapi, k, profil) { b, _ -> durum(m.manifest.name, b) }
             return SohbetModeli(m.manifest.name, m.manifest.modelId, m.dosya, y.baglam)
         } catch (e: Sigmadi) {
             runCatching { DilModeli.bosalt() }

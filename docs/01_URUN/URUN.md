@@ -22,7 +22,7 @@ Aynı altyapıyı (model yükleyici, arama, kanıt kapısı) paylaşırlar; gör
 | Dinî soru | Kendisi cevaplar (kaynaklı) | Soruyu Mim Tahkik'e gönderir, kaynak kartıyla sesli okur |
 
 ## Gezinme
-Alt çubuk, sırasıyla: **Araştır · Asistan · Kütüphane · Menü** (K42, K54: sekme adı Asistan; içinde Mim · Vird · Ayn). Ana Sayfa yoktur; uygulama Araştır ile açılır.
+Alt çubuk, sırasıyla: **Araştır · Müzakere · Kütüphane · Menü** (K42, K54, K55: sekme adı Müzakere; içinde Mim · Vird · Ayn). Ana Sayfa yoktur; uygulama Araştır ile açılır.
 - K42: Araştır yalnız kelime aramasıdır; Mim ayrı sekmedir, Vird onun içindedir. (K27'nin "tek sekme" kısmı geçersiz.)
 - v1.0'da Hıfz sekmesi yoktu (üç sekme). K38: Görev 5.1 revizyonunda (0.17.1) açıldı; sekmede yalnız çalışan bölümler görünür.
 - Telefon: yüzen hap biçimli alt çubuk, eşit hücreler, seçili sekmede kayan kapsül, simge + etiket. Tablette yan ray, aynı sıra.
@@ -44,7 +44,7 @@ Arayüzde bu adlar kullanılır. Kısa, anlaşılır; uygun yerde dinî/ilmî te
 | Mim modu | **Tahkik** | Tüm kütüphanede araştırma; kaynak ve sayfasıyla cevap |
 | Mim modu | **Mütalaa** | Tek kitap veya seçili kitaplarla sohbet |
 | Mim modu | **Sohbet** | Model bilgisi; "Kütüphane kaynağı değil" etiketli |
-| Sekme (K54) | **Asistan** | Boş ekran başlığı "Me'haz Asistanları" |
+| Sekme (K55) | **Müzakere** | Giriş: "Me'haz" ve altında "(Müzakere)" |
 | Asistanlar (K54) | **Mim · Vird · Ayn** | + menüsünde; Mim'in kipleri Tahkik · Mütalaa · Sohbet. Ayn: genel bilgi, kütüphane kaynağı değil |
 | Vird (K42) | **Ezber defteri · Hatırlatmalar · Hafızam** | Ezber Mushaf'tan yapılır; defter yalnız takip eder |
 | Tekrar türü | **Yeni Ders · Yakın Tekrar · Eski Tekrar** | Ezber defterinde; Sabak · Sabki · Manzil karşılığı |
@@ -53,7 +53,7 @@ Arayüzde bu adlar kullanılır. Kısa, anlaşılır; uygun yerde dinî/ilmî te
 | Kaynak etiketi | **Mim hakkında · Ayn hakkında** | Kimlik, amaç, gizlilik ve selam sorularına kodun verdiği sabit cevap; model yazmaz (1.14.2, K54) |
 | Menü | **Defterim · Görünüm · Yedek ve geri yükleme · Sistem · Hakkında** | K42 |
 | Kütüphane ⚙ | **Kitap Ekle · PDF veya TXT ekle · Taranmış PDF (OCR) · İşlem Merkezi · Arşiv · Depolama** | K42 |
-| Asistan ⚙ Ayarlar | **Mim ve Vird · Ayn · Arama · Genel · Gizlilik** | K54; çekmecenin sol altında. Model Merkezi'nin yerini alır |
+| Müzakere ⚙ Ayarlar | **Mim ve Vird · Ayn · Arama · Model denemesi · Gizlilik** | K54, K55; çekmecenin sol altında. Performans ve bellekte tutma asistanın kendi sayfasında |
 
 Araştır ekranında büyük logonun altında yalnız "Me'haz" yazar; slogan veya açıklama yoktur.
 

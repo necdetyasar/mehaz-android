@@ -89,6 +89,12 @@ class SohbetGecmisiTest {
             assertEquals(listOf(a.id), g.liste("ihlas").map { it.id })
             assertEquals(listOf(b.id), g.liste("NAMAZ").map { it.id })
             assertEquals(listOf(b.id), g.liste("ışık").map { it.id })
+            // 1.15.1: mesajda bulunan sohbet eşleşen parçayı taşır; başlıkta bulunanda parça yok.
+            assertEquals("Işık ve namaz vakitleri", g.liste("namaz").single().eslesme)
+            assertNull(g.liste("Başka").single().eslesme)
+            val uzun = "a ".repeat(40) + "aranan kelime " + "b ".repeat(60)
+            assertEquals("…a a a a a a a a a a a aranan kelime b b b b b b b b b b b b b b b b b b b b b b b b b b…",
+                SohbetGecmisi.parca(uzun, uzun.indexOf("aranan"), 6))
             assertEquals(2, g.liste("  ").size)
             assertTrue(g.liste("yok böyle").isEmpty())
             // LIKE özel karakterleri sorun çıkarmaz.

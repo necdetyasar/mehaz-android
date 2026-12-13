@@ -73,7 +73,7 @@ enum class Asistan(
     ;
 
     /** Ayarlar'da ve uyarılarda model yuvasının yeri. */
-    val modelYeri: String get() = if (modelYuvasi == ModelKaydi.YUVA_AYN) "Asistan › Ayarlar › Ayn modeli" else "Asistan › Ayarlar › Mim ve Vird modeli"
+    val modelYeri: String get() = if (modelYuvasi == ModelKaydi.YUVA_AYN) "Müzakere › Ayarlar › Ayn modeli" else "Müzakere › Ayarlar › Mim ve Vird modeli"
 
     companion object {
         /** Kipin asistanı. */

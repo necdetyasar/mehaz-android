@@ -37,6 +37,7 @@ object MimSohbet {
     val BELLEKTE_TUT_SECENEKLERI = listOf(3, 10, 30)
     private const val PREFS = "mim_sohbet"
     private const val BELLEKTE_TUT = "bellekte_tut_dk"
+    private const val VARSAYILAN_BELLEKTE_TUT = 10
     /** Modele gönderilen en çok geçmiş mesaj (uzun sohbette şablon işi büyümesin). */
     private const val EN_COK_TUR = 40
 
@@ -504,7 +505,7 @@ object MimSohbet {
                 calisanSohbet = null
                 calisanMesajlari = emptyList()
                 iptalIstendi = false
-                bostaBosaltmayiKur(isaret)
+                bostaBosaltmayiKur(isaret, yuva)
             }
         }
         return true
@@ -515,27 +516,37 @@ object MimSohbet {
         ana.post { bostaIsi?.let { ana.removeCallbacks(it) }; bostaIsi = null }
     }
 
-    /** Bir süre soru gelmezse model bellekten çıkar (başka iş onu kullanmıyorsa). */
-    /** Model son cevaptan kaç dakika sonra bellekten çıkar (anlam dizinlemesi ve öbür uygulamalar yer bulsun). */
-    var bellekteTutDk: Int by mutableStateOf(10)
+    /**
+     * Model son cevaptan kaç dakika sonra bellekten çıkar (anlam dizinlemesi ve öbür uygulamalar yer bulsun).
+     * Model yuvası başına ayrı (1.15.1, kullanıcı: Mim ve Ayn ayrı ayarlanır); Mim ve Vird ortak yuvadadır.
+     */
+    var bellekteTut: Map<String, Int> by mutableStateOf(emptyMap())
         private set
     @Volatile private var ayarOkundu = false
 
+    /** Eski (1.14.3) anahtar Mim ve Vird yuvasınındır; öbür yuvalar ".yuva" ekiyle. */
+    private fun bellekteTutAnahtari(yuva: String) = if (yuva == ModelMerkezi.ROL) BELLEKTE_TUT else "$BELLEKTE_TUT.$yuva"
+
+    fun bellekteTutDk(yuva: String): Int = bellekteTut[yuva] ?: VARSAYILAN_BELLEKTE_TUT
+
     fun ayarlariOku(context: Context) {
         if (ayarOkundu) return
-        val dk = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(BELLEKTE_TUT, 10)
-        bellekteTutDk = dk.takeIf { it in BELLEKTE_TUT_SECENEKLERI } ?: 10
+        val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        bellekteTut = Asistan.entries.map { it.modelYuvasi }.distinct().associateWith { y ->
+            p.getInt(bellekteTutAnahtari(y), VARSAYILAN_BELLEKTE_TUT).takeIf { it in BELLEKTE_TUT_SECENEKLERI } ?: VARSAYILAN_BELLEKTE_TUT
+        }
         ayarOkundu = true
     }
 
-    fun bellekteTutSec(context: Context, dk: Int) {
+    fun bellekteTutSec(context: Context, yuva: String, dk: Int) {
         if (dk !in BELLEKTE_TUT_SECENEKLERI) return
-        bellekteTutDk = dk
-        ayarOkundu = true
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(BELLEKTE_TUT, dk).apply()
+        ayarlariOku(context)
+        bellekteTut = bellekteTut + (yuva to dk)
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(bellekteTutAnahtari(yuva), dk).apply()
     }
 
-    private fun bostaBosaltmayiKur(m: ModelMerkezi.SohbetModeli?) {
+    /** Bir süre soru gelmezse model bellekten çıkar (başka iş onu kullanmıyorsa). */
+    private fun bostaBosaltmayiKur(m: ModelMerkezi.SohbetModeli?, yuva: String) {
         if (m == null) return
         val r = Runnable {
             isci.execute {
@@ -548,7 +559,7 @@ object MimSohbet {
         ana.post {
             bostaIsi?.let { ana.removeCallbacks(it) }
             bostaIsi = r
-            ana.postDelayed(r, bellekteTutDk * 60_000L)
+            ana.postDelayed(r, bellekteTutDk(yuva) * 60_000L)
         }
     }
 }

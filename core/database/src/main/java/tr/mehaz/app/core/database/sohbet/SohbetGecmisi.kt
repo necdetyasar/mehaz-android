@@ -24,6 +24,8 @@ class SohbetGecmisi(private val vt: Veritabani) {
         val olusturma: Long,
         val guncelleme: Long,
         val mesajSayisi: Int,
+        /** Aramada başlıkta değil bir mesajda bulunduysa o mesajdan eşleşmeyi içeren kısa parça (1.15.1). */
+        val eslesme: String? = null,
     )
 
     data class Mesaj(
@@ -52,11 +54,16 @@ class SohbetGecmisi(private val vt: Veritabani) {
         ) { s -> Sohbet(s.metin(0) ?: "", s.metin(1) ?: "", s.metin(2) ?: "", s.int(3) == 1, s.long(4), s.long(5), s.int(6)) }
         val q = kucuk(ara.trim())
         if (q.isEmpty()) return hepsi
-        val eslesen = HashSet<String>()
-        hepsi.forEach { if (kucuk(it.baslik).contains(q)) eslesen += it.id }
-        vt.sorgu("SELECT thread_id, text FROM chat_message") { s -> (s.metin(0) ?: "") to (s.metin(1) ?: "") }
-            .forEach { (id, metin) -> if (id !in eslesen && kucuk(metin).contains(q)) eslesen += id }
-        return hepsi.filter { it.id in eslesen }
+        val baslikta = HashSet<String>()
+        hepsi.forEach { if (kucuk(it.baslik).contains(q)) baslikta += it.id }
+        val parcalar = HashMap<String, String>()
+        vt.sorgu("SELECT thread_id, text FROM chat_message ORDER BY thread_id, ord") { s -> (s.metin(0) ?: "") to (s.metin(1) ?: "") }
+            .forEach { (id, metin) ->
+                if (id in baslikta || id in parcalar) return@forEach
+                val yer = kucuk(metin).indexOf(q)
+                if (yer >= 0) parcalar[id] = parca(metin, yer, q.length)
+            }
+        return hepsi.filter { it.id in baslikta || it.id in parcalar }.map { it.copy(eslesme = parcalar[it.id]) }
     }
 
     fun sohbet(id: String): Sohbet? = liste().firstOrNull { it.id == id }
@@ -149,5 +156,15 @@ class SohbetGecmisi(private val vt: Veritabani) {
         }
 
         internal fun kucuk(s: String): String = s.lowercase(TR).replace('ı', 'i')
+
+        /** Eşleşmenin biraz öncesinden başlayan, tek satırlık kısa parça (çekmece aramasında gösterilir). */
+        internal fun parca(metin: String, yer: Int, uzunluk: Int): String {
+            val bas = (yer - PARCA_ONCE).coerceAtLeast(0).let { b -> if (b == 0) 0 else metin.indexOf(' ', b).takeIf { it in b until yer }?.plus(1) ?: b }
+            val son = (yer + uzunluk + PARCA_SONRA).coerceAtMost(metin.length)
+            val p = metin.substring(bas, son).replace(Regex("\\s+"), " ").trim()
+            return (if (bas > 0) "…" else "") + p + (if (son < metin.length) "…" else "")
+        }
+        private const val PARCA_ONCE = 24
+        private const val PARCA_SONRA = 60
     }
 }
