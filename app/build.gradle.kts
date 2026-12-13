@@ -12,8 +12,8 @@ android {
         applicationId = "tr.mehaz.app"
         minSdk = 35
         targetSdk = 36
-        versionCode = 53
-        versionName = "1.9.0"
+        versionCode = 54
+        versionName = "1.9.1"
 
         ndk {
             // Telefon: arm64-v8a. Emülatör testi: x86_64.

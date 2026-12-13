@@ -321,7 +321,7 @@ private fun ColumnScope.AnlamModeliBolumu(acik: String?, onAc: (String) -> Unit)
         val calisan = m.calisan
         if (m.anlamModelleri.isEmpty()) {
             Text(
-                "Henüz anlam modeli yok. EmbeddingGemma'nın ONNX dosyasını (.onnx; ağırlığı ayrıysa .onnx_data da) ve aynı klasördeki tokenizer.model dosyasını birlikte seç. " +
+                "Henüz anlam modeli yok. EmbeddingGemma'nın ONNX dosyasını (.onnx; .onnx dosyası küçükse ağırlığı aynı adlı .onnx_data dosyasındadır, onu da) ve aynı klasördeki tokenizer.model dosyasını birlikte seç. " +
                     "Dosyalar uygulamaya kopyalanır ve özetleri doğrulanır.",
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = bosluk,

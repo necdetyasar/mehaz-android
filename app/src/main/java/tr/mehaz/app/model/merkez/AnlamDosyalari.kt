@@ -1,5 +1,8 @@
 package tr.mehaz.app.model.merkez
 
+import java.io.BufferedInputStream
+import java.io.File
+import java.io.InputStream
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 
@@ -106,6 +109,128 @@ object AnlamDosyalari {
             k.endsWith("_fp16") -> "fp16"
             k.endsWith("_bnb4") -> "bnb4"
             else -> null
+        }
+    }
+
+    /**
+     * ONNX dosyasının ağırlıklarını aradığı ayrı veri dosyalarının adları (TensorProto.external_data "location").
+     * Dosyanın yalnız yapısı okunur; ağırlık baytları atlanır (büyük tek dosyalı modelde de hızlı).
+     * Bozuk dosyada [IllegalArgumentException].
+     */
+    fun disVeriAdlari(onnx: File): Set<String> = onnx.inputStream().use { disVeriAdlari(it, onnx.length()) }
+
+    fun disVeriAdlari(girdi: InputStream, uzunluk: Long): Set<String> {
+        val o = AkisOkuyucu(BufferedInputStream(girdi, 1 shl 16))
+        val adlar = LinkedHashSet<String>()
+        // ModelProto.graph = 7 → GraphProto.initializer = 5 → TensorProto.external_data = 13 → key/value
+        o.alanlar(uzunluk) { alan, tur ->
+            if (alan == 7 && tur == 2) {
+                o.icine { a2, t2 ->
+                    if (a2 == 5 && t2 == 2) {
+                        o.icine { a3, t3 ->
+                            if (a3 == 13 && t3 == 2) {
+                                var anahtar: String? = null
+                                var deger: String? = null
+                                o.icine { a4, t4 ->
+                                    when {
+                                        a4 == 1 && t4 == 2 -> anahtar = o.metin()
+                                        a4 == 2 && t4 == 2 -> deger = o.metin()
+                                        else -> o.atla(t4)
+                                    }
+                                    true
+                                }
+                                if (anahtar == "location") deger?.let { adlar += it }
+                            } else o.atla(t3)
+                            true
+                        }
+                    } else o.atla(t2)
+                    true
+                }
+            } else o.atla(tur)
+            true
+        }
+        return adlar
+    }
+
+    /** Seçilen dosyalar arasında bulunmayan veri dosyaları; ad güvenli değilse (klasör, "..") hata. */
+    fun eksikVeriler(gerekli: Set<String>, saklananlar: Collection<String>): List<String> {
+        gerekli.forEach { require('/' !in it && '\\' !in it && it != ".." && it.isNotBlank()) { "ONNX dosyası uygulama dışında bir yere işaret ediyor; bu model eklenemez." } }
+        return gerekli.filter { it !in saklananlar }
+    }
+
+    private class AkisOkuyucu(private val g: InputStream) {
+        var pos = 0L
+            private set
+
+        private fun bayt(): Int {
+            val b = g.read()
+            require(b >= 0) { "ONNX dosyası beklenenden kısa." }
+            pos++
+            return b
+        }
+
+        fun varint(): Long {
+            var s = 0L
+            var k = 0
+            while (true) {
+                require(k < 64) { "ONNX dosyası bozuk." }
+                val b = bayt()
+                s = s or ((b and 0x7F).toLong() shl k)
+                if (b < 0x80) return s
+                k += 7
+            }
+        }
+
+        fun uzunluk(): Long = varint().also { require(it >= 0) { "ONNX dosyası bozuk." } }
+
+        fun atlaBayt(n: Long) {
+            var kalan = n
+            while (kalan > 0) {
+                val a = g.skip(kalan)
+                if (a <= 0) { bayt(); kalan-- } else { kalan -= a; pos += a }
+            }
+        }
+
+        fun metin(): String {
+            val n = uzunluk()
+            require(n <= 4096) { "ONNX dosyası bozuk." }
+            val b = ByteArray(n.toInt())
+            var i = 0
+            while (i < b.size) {
+                val r = g.read(b, i, b.size - i)
+                require(r > 0) { "ONNX dosyası beklenenden kısa." }
+                i += r
+            }
+            pos += n
+            return String(b, Charsets.UTF_8)
+        }
+
+        fun atla(tur: Int) {
+            when (tur) {
+                0 -> varint()
+                1 -> atlaBayt(8)
+                2 -> atlaBayt(uzunluk())
+                5 -> atlaBayt(4)
+                else -> throw IllegalArgumentException("ONNX dosyası okunamadı (tanınmayan alan türü $tur).")
+            }
+        }
+
+        /** Uzunluk önekli iç mesajın alanları. */
+        fun icine(blok: (Int, Int) -> Boolean) {
+            val n = uzunluk()
+            alanlar(pos + n, blok)
+        }
+
+        /** [son] konumuna kadar alanları sırayla verir; blok alanı tüketmeli (okumalı ya da [atla]). */
+        fun alanlar(son: Long, blok: (Int, Int) -> Boolean) {
+            while (pos < son) {
+                val e = varint()
+                val alan = (e ushr 3).toInt()
+                val tur = (e and 7).toInt()
+                require(alan > 0) { "ONNX dosyası bozuk." }
+                if (!blok(alan, tur)) return
+            }
+            require(pos == son) { "ONNX dosyası bozuk." }
         }
     }
 

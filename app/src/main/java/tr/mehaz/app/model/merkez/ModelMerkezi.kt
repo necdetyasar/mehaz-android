@@ -596,6 +596,22 @@ object ModelMerkezi {
                         }, { !iptalIstendi })
                     }
                     if (s.boyut != null && n != s.boyut) throw ModelHatasi("Dosya eksik kopyalandı: $ad")
+                    if (s == plan.model.first) {
+                        // Ağırlıkları ayrı dosyada olan ONNX: o dosya seçilmediyse büyük kopyaya girmeden söyle.
+                        val gerekli = try {
+                            AnlamDosyalari.disVeriAdlari(hedef)
+                        } catch (e: IllegalArgumentException) {
+                            throw ModelHatasi(e.message ?: "ONNX dosyası okunamadı.")
+                        }
+                        val eksik = try {
+                            AnlamDosyalari.eksikVeriler(gerekli, plan.veri.map { it.second })
+                        } catch (e: IllegalArgumentException) {
+                            throw ModelHatasi(e.message ?: "ONNX dosyası uygun değil.")
+                        }
+                        if (eksik.isNotEmpty()) {
+                            throw ModelHatasi("Bu modelin ağırlıkları ayrı dosyada: ${eksik.joinToString()}. O dosyayı da indir (adını değiştirme) ve .onnx ile tokenizer.model'le birlikte seç.")
+                        }
+                    }
                     toplamOkunan += n
                     calisan = Is.Dogrulaniyor(ad, 0, n)
                     val yeniden = ModelKaydi.ozet(hedef, { calisan = Is.Dogrulaniyor(ad, it, n) }, { !iptalIstendi })

@@ -58,4 +58,45 @@ class AnlamDosyalariTest {
         assertEquals("q4f16", AnlamDosyalari.niceleme("model_q4f16.onnx"))
         assertNull(AnlamDosyalari.niceleme("model.onnx"))
     }
+
+    // --- ONNX dış veri adları (uydurma protobuf) ---
+    private fun varint(v: Long): ByteArray {
+        val o = java.io.ByteArrayOutputStream()
+        var x = v
+        while (x >= 0x80) { o.write(((x and 0x7F) or 0x80).toInt()); x = x ushr 7 }
+        o.write(x.toInt())
+        return o.toByteArray()
+    }
+    private fun alan(no: Int, tur: Int) = varint((no shl 3 or tur).toLong())
+    private fun len(no: Int, b: ByteArray) = alan(no, 2) + varint(b.size.toLong()) + b
+    private fun str(no: Int, t: String) = len(no, t.toByteArray())
+    private fun vi(no: Int, v: Long) = alan(no, 0) + varint(v)
+    private fun giris(k: String, v: String) = len(13, str(1, k) + str(2, v))
+    private fun tensor(ad: String, konum: String?) =
+        vi(1, 4) + vi(2, 1) + str(8, ad) +
+            (if (konum == null) len(9, ByteArray(64) { it.toByte() }) else giris("location", konum) + giris("offset", "0") + giris("length", "16") + vi(14, 1))
+    private fun model(vararg t: ByteArray): ByteArray {
+        val graf = len(1, str(1, "x") + str(4, "Gather")) + str(2, "g") + t.fold(ByteArray(0)) { a, b -> a + len(5, b) } + len(11, str(1, "input_ids"))
+        return vi(1, 10) + str(2, "uydurma") + len(7, graf) + len(8, str(1, "") + vi(2, 21)) + alan(5, 1) + ByteArray(8) + alan(6, 5) + ByteArray(4)
+    }
+    private fun adlar(b: ByteArray) = AnlamDosyalari.disVeriAdlari(b.inputStream(), b.size.toLong())
+
+    @Test fun disVeriAdlariOkunur() {
+        assertEquals(setOf("model_quantized.onnx_data"), adlar(model(tensor("a", "model_quantized.onnx_data"), tensor("b", "model_quantized.onnx_data"), tensor("c", null))))
+        assertEquals(emptySet<String>(), adlar(model(tensor("a", null))))
+    }
+
+    @Test fun eksikVeriBulunurVeGuvenliOlmayanAdReddedilir() {
+        val g = setOf("model_quantized.onnx_data")
+        assertEquals(listOf("model_quantized.onnx_data"), AnlamDosyalari.eksikVeriler(g, listOf("model_quantized.onnx", "tokenizer.model")))
+        assertTrue(AnlamDosyalari.eksikVeriler(g, listOf("model_quantized.onnx", "model_quantized.onnx_data")).isEmpty())
+        assertTrue(runCatching { AnlamDosyalari.eksikVeriler(setOf("../x"), emptyList()) }.isFailure)
+        assertTrue(runCatching { AnlamDosyalari.eksikVeriler(setOf(".."), emptyList()) }.isFailure)
+    }
+
+    @Test fun bozukOnnxHataVerir() {
+        val m = model(tensor("a", "w.onnx_data"))
+        assertTrue(runCatching { adlar(m.copyOf(m.size - 7)) }.isFailure)
+        assertTrue(runCatching { adlar(byteArrayOf(0x0F, 1, 2)) }.isFailure)
+    }
 }
