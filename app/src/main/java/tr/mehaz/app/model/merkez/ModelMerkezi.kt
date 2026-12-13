@@ -550,6 +550,8 @@ object ModelMerkezi {
         val uzak: Double,
         val hizlar: Map<Int, Double> = emptyMap(),
         val secilen: Int? = null,
+        /** llama.cpp'nin kullandığı işlemci özellikleri (tanı; yalnız GGUF modelde). */
+        val motorBilgisi: String? = null,
     ) {
         val gecti: Boolean get() = yakin > uzak
     }
@@ -567,6 +569,7 @@ object ModelMerkezi {
     private fun anlamTestiYap(app: Context, m: ModelKaydi.Kayitli): AnlamTesti {
         if (m.manifest.engine == AnlamDosyalari.MOTOR_LLAMA) {
             return anlamTestiYap(app, m.manifest.anaDosya.sha256) { c -> LlamaGomucu.ac(app, m.dosya, m.manifest.anaDosya.sha256, c) }
+                .copy(motorBilgisi = runCatching { DilModeli.sistemBilgisi() }.getOrNull())
         }
         val tok = m.manifest.files.firstOrNull { it.purpose == AnlamDosyalari.AMAC_BELIRTECLEYICI }
             ?: throw AnlamModeliHatasi("Belirteçleyici kayıtta yok.")
@@ -731,6 +734,7 @@ object ModelMerkezi {
                 k.ayniOzet(sha)?.let { throw ModelHatasi("Bu model zaten ekli: ${it.manifest.name}") }
                 calisan = Is.Yukleniyor(ad, 0, 0)
                 val t = anlamTestiYap(app, sha) { c -> LlamaGomucu.ac(app, hedef, sha, c) }
+                    .copy(motorBilgisi = runCatching { DilModeli.sistemBilgisi() }.getOrNull())
                 val man = AnlamDosyalari.ggufManifest(ad, sha, n, bilgi, t.boyut)
                 k.kaydet(g, man)
                 anlamTestleri = anlamTestleri + (man.modelId to t)

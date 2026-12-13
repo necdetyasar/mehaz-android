@@ -23,7 +23,8 @@ sealed interface AnlamDurumu {
     data object ModelYok : AnlamDurumu
     data object Bilinmiyor : AnlamDurumu
     /** [dakikada]: son ölçümde dakikada dizinlenen sayfa (yeterli süre geçmeden null). */
-    data class Hazirlaniyor(val hazirSayfa: Int, val toplamSayfa: Int, val dakikada: Double? = null) : AnlamDurumu {
+    /** [ayrinti]: süre dağılımı (tanı, yalnız Model Merkezi'nde): "sayfa başına 2,4 parça · model %70 · bölme %20". */
+    data class Hazirlaniyor(val hazirSayfa: Int, val toplamSayfa: Int, val dakikada: Double? = null, val ayrinti: String? = null) : AnlamDurumu {
         /** "dakikada 35 sayfa · ~4 sa 10 dk kaldı" */
         fun hizMetni(): String? {
             val h = dakikada?.takeIf { it > 0.01 } ?: return null
@@ -80,7 +81,14 @@ object AnlamDizinleyici {
         val app = context.applicationContext
         if (tr.mehaz.app.dizin.Dizinler.anlamDurduruldu(app)) {
             durdur = true
-            isci.execute { durdurulduYayinla(app) }
+            // İşçi o anda bir sayfayı gömüyor olabilir: ekran onu beklemesin, durum hemen yazılır.
+            val yaz = {
+                (durum as? AnlamDurumu.Hazirlaniyor)?.let { d ->
+                    durum = AnlamDurumu.Bekliyor("durduruluyor…", d.hazirSayfa, d.toplamSayfa, kalici = true)
+                }
+            }
+            if (Looper.myLooper() == Looper.getMainLooper()) yaz() else ana.post(yaz)
+            Thread({ durdurulduYayinla(app) }, "anlam-durdur").start()
             return
         }
         durdur = false
@@ -171,6 +179,7 @@ object AnlamDizinleyici {
             }
             val klasor = vt.dosya?.parentFile ?: app.filesDir
             hizBas = android.os.SystemClock.elapsedRealtime() to ilk.hazirSayfa
+            AnlamMotoru.Olcum.sifirla()
             val sonuc = dizin.calis(
                 g,
                 iptalMi = {
@@ -238,7 +247,17 @@ object AnlamDizinleyici {
             val gecen = android.os.SystemClock.elapsedRealtime() - t
             if (gecen >= HIZ_SURESI && d.hazirSayfa > n) (d.hazirSayfa - n) / (gecen / 60_000.0) else null
         }
-        val yeni = if (d.hazir) AnlamDurumu.Hazir(d.toplamSayfa) else AnlamDurumu.Hazirlaniyor(d.hazirSayfa, d.toplamSayfa, hiz)
+        val ayrinti = hizBas?.let { (t, n) ->
+            val gecenNs = (android.os.SystemClock.elapsedRealtime() - t) * 1_000_000.0
+            val sayfa = d.hazirSayfa - n
+            val o = AnlamMotoru.Olcum
+            if (hiz == null || sayfa <= 0 || gecenNs <= 0) null
+            else "sayfa başına ${"%.1f".format(o.parca.get().toDouble() / sayfa)} parça · süre: model %${(100 * o.modelNs.get() / gecenNs).toInt()}" +
+                " · bölme %${(100 * o.sayNs.get() / gecenNs).toInt()}" +
+                (if (o.modelNs.get() > 0) " · model ${"%.1f".format(o.parca.get() / (o.modelNs.get() / 1e9))} parça/sn" else "")
+        }
+        if (durdur && !d.hazir) return // durdurulurken son parti ilerlemesi "durduruldu"nun üstüne yazılmasın
+        val yeni = if (d.hazir) AnlamDurumu.Hazir(d.toplamSayfa) else AnlamDurumu.Hazirlaniyor(d.hazirSayfa, d.toplamSayfa, hiz, ayrinti)
         ana.post { durum = yeni }
     }
 }

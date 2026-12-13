@@ -143,6 +143,15 @@ object AnlamMotoru {
             // llama.cpp: belirteçleyici modelin içindedir; sayım model kilidinde yapılır.
             @Volatile private var sayac: ((String) -> Int)? = null
             override fun belirtecSay(metin: String): Int {
+                val t0 = System.nanoTime()
+                try {
+                    return say(metin)
+                } finally {
+                    Olcum.sayNs.addAndGet(System.nanoTime() - t0)
+                }
+            }
+
+            private fun say(metin: String): Int {
                 sayac?.let { s ->
                     try {
                         return s(metin)
@@ -152,9 +161,26 @@ object AnlamMotoru {
                 }
                 return k { g -> g.serbestSayac?.let { sayac = it }; g.belirtecSay(metin) }
             }
-            override fun belgeler(parcalar: List<Pair<String?, String>>) = k { it.belgeler(parcalar) }
+            override fun belgeler(parcalar: List<Pair<String?, String>>): List<FloatArray> {
+                val t0 = System.nanoTime()
+                val v = k { it.belgeler(parcalar) }
+                Olcum.modelNs.addAndGet(System.nanoTime() - t0)
+                Olcum.parca.addAndGet(parcalar.size.toLong())
+                return v
+            }
             override fun sorgu(metin: String) = k { it.sorgu(metin) }
         }
+    }
+
+    /**
+     * Dizinleme ölçümü (1.13.1, tanı): vekil gömücüde modelde ve belirteç saymada geçen süre ve gömülen parça.
+     * [AnlamDizinleyici] her çalışmanın başında sıfırlar; ekranda süre dağılımı olarak gösterilir.
+     */
+    object Olcum {
+        val modelNs = java.util.concurrent.atomic.AtomicLong()
+        val sayNs = java.util.concurrent.atomic.AtomicLong()
+        val parca = java.util.concurrent.atomic.AtomicLong()
+        fun sifirla() { modelNs.set(0); sayNs.set(0); parca.set(0) }
     }
 
     /** Bellekten çıkarır (dil modeli yüklenmeden önce, model silinmeden önce). Çalışan bir gömme bitince çıkar. */

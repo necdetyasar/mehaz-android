@@ -506,7 +506,7 @@ fun anlamDurumMetni(d: tr.mehaz.app.anlam.AnlamDurumu): String {
         tr.mehaz.app.anlam.AnlamDurumu.ModelYok -> "Anlam araması için model gerekli (Mim › Modeller › Anlam modeli)."
         tr.mehaz.app.anlam.AnlamDurumu.Bilinmiyor -> "Anlam dizini denetleniyor…"
         is tr.mehaz.app.anlam.AnlamDurumu.Hazirlaniyor -> "Anlam dizini hazırlanıyor: ${nf.format(d.hazirSayfa)} / ${nf.format(d.toplamSayfa)} sayfa" +
-            (d.hizMetni()?.let { " · $it." } ?: ".")
+            (d.hizMetni()?.let { " · $it." } ?: ".") + (d.ayrinti?.let { "\nÖlçüm: $it." } ?: "")
         is tr.mehaz.app.anlam.AnlamDurumu.Bekliyor -> "Anlam dizini ${nf.format(d.hazirSayfa)} / ${nf.format(d.toplamSayfa)} sayfa · ${d.sebep}."
         is tr.mehaz.app.anlam.AnlamDurumu.Hazir -> "Anlam dizini hazır: ${nf.format(d.toplamSayfa)} sayfa."
         is tr.mehaz.app.anlam.AnlamDurumu.Hata -> d.mesaj
@@ -573,7 +573,8 @@ private fun AnlamModelSatiri(k: ModelKaydi.Kayitli, etkin: Boolean, acik: Boolea
                         "benzerlik: yakın cümle ${"%.2f".format(t.yakin)} · uzak cümle ${"%.2f".format(t.uzak)} → " +
                         (if (t.gecti) "geçti" else "geçmedi") +
                         (if (t.hizlar.isEmpty()) "" else "\nhız: " + t.hizlar.entries.joinToString(" · ") { (c, h) -> "$c çekirdek ${"%.1f".format(h)} parça/sn" } +
-                            (t.secilen?.let { " → dizinlemede $it" } ?: "")),
+                            (t.secilen?.let { " → dizinlemede $it" } ?: "")) +
+                        (t.motorBilgisi?.let { "\nİşlemci: " + it.trim().take(400) } ?: ""),
                     style = kucuk,
                     color = if (t.gecti) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
                     modifier = Modifier.padding(top = MehazTokens.Space.XS.dp),

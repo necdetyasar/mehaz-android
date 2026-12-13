@@ -158,7 +158,12 @@ class AnlamDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
             val parcalar = Parcalayici.parcala(h.bloklar, g::belirtecSay)
             if (parcalar.isEmpty()) continue
             val ad = listOfNotNull(baslik.takeIf { it.isNotBlank() }, h.bolum?.takeIf { it.isNotBlank() }).joinToString(" — ").ifEmpty { null }
-            val vektorler = g.belgeler(parcalar.map { ad to Parcalayici.modelMetni(it.metin) })
+            // Uzun sayfada Durdur beklemesin: parçalar küçük gruplarla gömülür, aralarda iptal denetlenir.
+            val vektorler = ArrayList<FloatArray>(parcalar.size)
+            for (grup in parcalar.chunked(GOMME_GRUBU)) {
+                if (iptalMi()) return 0 to false
+                vektorler += g.belgeler(grup.map { ad to Parcalayici.modelMetni(it.metin) })
+            }
             check(vektorler.size == parcalar.size) { "gömücü eksik vektör döndürdü" }
             parcalar.forEachIndexed { i, p ->
                 val v = vektorler[i]
@@ -213,6 +218,8 @@ class AnlamDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
     companion object {
         /** Bir partide sayfa: telefonda bir parti birkaç saniyelik gömme işidir (iptal hızlı tepki versin). */
         const val PARTI = 12
+        /** Bir gömme çağrısında en çok parça; aralarda iptal denetlenir (Durdur birkaç saniyede tutsun). */
+        const val GOMME_GRUBU = 4
 
         fun ozet(metin: String): String =
             MessageDigest.getInstance("SHA-256").digest(metin.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it.toInt() and 0xFF) }

@@ -134,7 +134,9 @@ int coz(const std::vector<llama_token> &belirtecler, bool son_logit) {
 // dokunmaz. Ağırlıklar bellek eşlemeyle (mmap) açılır. Belirteç dizisi ONNX yoluyla aynı kurulur:
 // [bos] + metin (özel belirteç ayrıştırılmaz) + [eos].
 constexpr int GOMME_BATCH = 1024;  // bir çalıştırmadaki en çok belirteç (bir parça buna sığar)
-constexpr int GOMME_SIRA = 8;      // bir çalıştırmadaki en çok parça
+// Bir çalıştırmada tek parça (1.13.1): paketlemede dikkat bütün partiye (1024²) hesaplanıyordu; tek tek daha hızlı
+// (masaüstü ölçümü ~%5–10) ve telefonda 1.13.0'ın test hızı ONNX'in yarısıydı.
+constexpr int GOMME_SIRA = 1;
 
 struct Gomme {
     std::mutex kilit;
