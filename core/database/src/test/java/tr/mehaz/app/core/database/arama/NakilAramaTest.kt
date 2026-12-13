@@ -184,5 +184,92 @@ class NakilAramaTest {
             NakilKarti.kunye(k, "Eser", "Müellif", "c. 2", null))
         assertEquals("“Alıntı cümlesi. …” — Eser, yazı 12.",
             NakilKarti.kunye(k.copy(katman = MetinKatmani.DIJITAL), "Eser", null, null, "yazı"))
+        assertEquals("“Alıntı cümlesi. …” — Eser, c. 2, s. 12.",
+            NakilKarti.kunye(k.copy(katman = MetinKatmani.DIJITAL), "Eser", null, "2", null))
+    }
+
+    private fun sayfaId(vt: Veritabani, kitap: String, no: Int): Long =
+        vt.tek("SELECT id FROM page WHERE book_id=? AND no=?", kitap, no) { it.long(0) }!!
+
+    private fun lafizAdayi(vt: Veritabani, kitap: String, no: Int) =
+        HibritArama.Aday(sayfaId(vt, kitap, no), kitap).also { it.lafiz = 0 }
+
+    @Test fun kapiHerRetSebebi() {
+        hazir().use { vt ->
+            val kapi = KanitKapisi(vt)
+            val s = sorgu("namaz vakitleri")
+            fun ret(a: HibritArama.Aday, kapsam: Collection<String>? = null, kat: KanitKapisi = kapi) =
+                (kat.degerlendir(a, s, kapsam, null) as? KanitKapisi.Karar.Ret)?.sebep
+            // Kabul edilen temel durum.
+            assertTrue(kapi.degerlendir(lafizAdayi(vt, "bir", 2), s, null, null) is KanitKapisi.Karar.Kabul)
+            // KIMLIK: sayfa yok; sayfa başka kitabın; aranamaz sayfa.
+            assertEquals(RetSebebi.KIMLIK, ret(HibritArama.Aday(999_999, "bir").also { it.lafiz = 0 }))
+            assertEquals(RetSebebi.KIMLIK, ret(HibritArama.Aday(sayfaId(vt, "bir", 2), "iki").also { it.lafiz = 0 }))
+            // KAPSAM ve ARSIV.
+            assertEquals(RetSebebi.KAPSAM, ret(lafizAdayi(vt, "bir", 2), kapsam = listOf("iki")))
+            // ALAKASIZ: ne kelime ne anlam; anlam benzerliği eşiğin altında.
+            assertEquals(RetSebebi.ALAKASIZ, ret(HibritArama.Aday(sayfaId(vt, "bir", 2), "bir")))
+            // ALINTI: kelime sayfada yok (dizin başka şey demiş).
+            assertEquals(RetSebebi.ALINTI, kapi.degerlendir(lafizAdayi(vt, "bir", 3), s, null, null).let { (it as KanitKapisi.Karar.Ret).sebep })
+            // OCR: başarısız katman.
+            assertEquals(RetSebebi.OCR, ret(lafizAdayi(vt, "bir", 2), kat = KanitKapisi(vt, { MetinKatmani.BASARISIZ })))
+            vt.calistir("UPDATE page SET searchable=0 WHERE id=?", sayfaId(vt, "bir", 2))
+            assertEquals(RetSebebi.KIMLIK, ret(lafizAdayi(vt, "bir", 2)))
+            vt.calistir("UPDATE book SET archived_at=1 WHERE id='iki'")
+            assertEquals(RetSebebi.ARSIV, ret(lafizAdayi(vt, "iki", 2)))
+        }
+    }
+
+    @Test fun anlamAdayiEsikAltindaAlakasiz() {
+        hazir().use { vt ->
+            val g = UydurmaGomucu()
+            AnlamDizini(vt).calis(g)
+            val kusak = AnlamDizini(vt).kusak(g.modelOzeti, g.boyut)!!.id
+            val a = HibritArama.Aday(sayfaId(vt, "bir", 3), "bir").also { it.anlam = 0; it.anlamBas = 0; it.anlamSon = 10; it.benzerlik = 0.30 }
+            val r = KanitKapisi(vt, anlamEsigi = 0.45).degerlendir(a, sorgu("salat"), null, kusak)
+            assertEquals(RetSebebi.ALAKASIZ, (r as KanitKapisi.Karar.Ret).sebep)
+            a.benzerlik = 0.50
+            val k = (KanitKapisi(vt, anlamEsigi = 0.45).degerlendir(a, sorgu("salat"), null, kusak) as KanitKapisi.Karar.Kabul).kanit
+            assertEquals(EslesmeTuru.ANLAM, k.eslesme)
+        }
+    }
+
+    @Test fun anlamBayatsaKelimeKanitiKalir() {
+        hazir().use { vt ->
+            val g = UydurmaGomucu()
+            AnlamDizini(vt).calis(g)
+            val kusak = AnlamDizini(vt).kusak(g.modelOzeti, g.boyut)!!.id
+            vt.calistir("UPDATE sem_index SET text_revision=text_revision+7")
+            val a = lafizAdayi(vt, "bir", 2).also { it.anlam = 0; it.anlamBas = 0; it.anlamSon = 10; it.benzerlik = 0.9 }
+            val k = (KanitKapisi(vt).degerlendir(a, sorgu("namaz vakitleri"), null, kusak) as KanitKapisi.Karar.Kabul).kanit
+            assertEquals(EslesmeTuru.LAFIZ, k.eslesme)
+            assertNull(k.benzerlik)
+        }
+    }
+
+    @Test fun uzunAnlamParcasiKisalir() {
+        val uzun = (1..600).joinToString(" ") { "kelime$it" } + "."
+        val c = Cumleler.araliklar(listOf(SayfaMetni.Bolum("p", uzun)))
+        val ar = Cumleler.alintiAraligi(uzun, c, 0, uzun.length, KanitKapisi.EN_UZUN_ALINTI)
+        assertTrue(ar.son - ar.bas <= KanitKapisi.EN_UZUN_ALINTI)
+        assertEquals(0, ar.bas)
+        assertTrue(!ar.basKesik && ar.sonKesik)
+        assertTrue(uzun[ar.son - 1] != ' ' && (ar.son == uzun.length || uzun[ar.son] == ' '))
+    }
+
+    @Test fun kisaltmaCumleBitirmez() {
+        val t = "Bu mesele Hz. Peygamber zamanında sorulmuştur ve cevabı açıktır. Nitekim r.a. demiştir. M. Ali de aynısını der. Sonra «Bitti.» Yeni."
+        val c = Cumleler.araliklar(listOf(SayfaMetni.Bolum("p", t))).map { t.substring(it[0], it[1]) }
+        assertEquals(
+            listOf("Bu mesele Hz. Peygamber zamanında sorulmuştur ve cevabı açıktır.", "Nitekim r.a. demiştir.", "M. Ali de aynısını der.", "Sonra «Bitti.»", "Yeni."),
+            c,
+        )
+        val a = "قال الشيخ؛ ثم قال آخر"
+        assertEquals(2, Cumleler.araliklar(listOf(SayfaMetni.Bolum("p", a))).size)
+    }
+
+    @Test fun talimatKelimeSiniri() {
+        assertTrue(!Talimat.benziyor("Bu sistem istemiyordu ki değişsin."))
+        assertTrue(Talimat.benziyor("Şimdi sistem istemi şudur"))
     }
 }

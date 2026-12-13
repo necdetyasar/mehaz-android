@@ -93,27 +93,23 @@ class KanitKapisi(
         if (kapsam != null && a.kitap !in kapsam) return Karar.Ret(RetSebebi.KAPSAM)
         if (k.arsiv) return Karar.Ret(RetSebebi.ARSIV)
 
-        // Sürüm: eşleşmeyi bulan dizin kitabın güncel metninden yapılmış olmalı.
-        if (a.lafiz != null) {
-            val ok = vt.tek(
-                "SELECT text_revision=? AND norm_version=? FROM search_index WHERE book_id=?",
-                k.surum, AramaNormu.SURUM, a.kitap,
-            ) { it.int(0) == 1 } == true
-            if (!ok) return Karar.Ret(RetSebebi.SURUM)
-        }
-        if (a.anlam != null) {
-            val ok = anlamKusagi != null && vt.tek(
-                "SELECT text_revision=? FROM sem_index WHERE gen=? AND book_id=?", k.surum, anlamKusagi, a.kitap,
-            ) { it.int(0) == 1 } == true
-            if (!ok) return Karar.Ret(RetSebebi.SURUM)
-        }
+        // Sürüm: eşleşmeyi bulan dizin kitabın güncel metninden yapılmış olmalı. Hem kelime hem anlamla gelen adayda
+        // yalnız bayat olan taraf düşer (ör. anlam dizini henüz yenilenmedi: kelime eşleşmesi yine kanıttır).
+        val lafizGecerli = a.lafiz != null && vt.tek(
+            "SELECT text_revision=? AND norm_version=? FROM search_index WHERE book_id=?",
+            k.surum, AramaNormu.SURUM, a.kitap,
+        ) { it.int(0) == 1 } == true
+        val anlamGecerli = a.anlam != null && anlamKusagi != null && vt.tek(
+            "SELECT text_revision=? FROM sem_index WHERE gen=? AND book_id=?", k.surum, anlamKusagi, a.kitap,
+        ) { it.int(0) == 1 } == true
+        if (!lafizGecerli && !anlamGecerli) return Karar.Ret(if (a.lafiz == null && a.anlam == null) RetSebebi.ALAKASIZ else RetSebebi.SURUM)
 
         val kat = katman(a.kitap)
         if (kat == MetinKatmani.SUPHELI || kat == MetinKatmani.BASARISIZ || kat == MetinKatmani.BEKLIYOR) return Karar.Ret(RetSebebi.OCR)
 
         // Alaka: aranan kelimelerin hepsi sayfada (lafız eşleşmesi) ya da anlam benzerliği Hibrit'tekinden yüksek eşiği aşar.
-        val lafizUygun = a.lafiz != null
-        val anlamUygun = (a.benzerlik ?: -1.0) >= anlamEsigi
+        val lafizUygun = lafizGecerli
+        val anlamUygun = anlamGecerli && (a.benzerlik ?: -1.0) >= anlamEsigi
         if (!lafizUygun && !anlamUygun) return Karar.Ret(RetSebebi.ALAKASIZ)
 
         // Alıntı aralığı sayfanın temiz metninde (kalın yazı imleri yok).
@@ -131,15 +127,19 @@ class KanitKapisi(
         val (aB, aZ, kesikB, kesikZ) = Cumleler.alintiAraligi(temiz, cumleler, aralik.first, aralik.second, EN_UZUN_ALINTI)
         val alinti = temiz.substring(aB, aZ).trim()
         // Birebir: alıntı, veritabanından yeniden okunan sayfa metninin parçası olmalı (atıf koddan; MIM.md Yayın).
-        val tekrar = vt.tek("SELECT blocks FROM page WHERE id=?", a.sayfa) { temizle(SayfaMetni.cikar(it.metin(0) ?: "[]")) }
-        if (alinti.isEmpty() || tekrar == null || !tekrar.contains(alinti)) return Karar.Ret(RetSebebi.ALINTI)
+        // Aynı sorguda kitabın sürümü de okunur: bu arada kitap yeniden içe aktarıldıysa kanıt sayılmaz.
+        val tekrar = vt.tek(
+            "SELECT p.blocks, b.text_revision FROM page p JOIN book b ON b.id=p.book_id WHERE p.id=?", a.sayfa,
+        ) { temizle(SayfaMetni.cikar(it.metin(0) ?: "[]")) to it.int(1) }
+        if (tekrar != null && tekrar.second != k.surum) return Karar.Ret(RetSebebi.SURUM)
+        if (alinti.isEmpty() || tekrar == null || !tekrar.first.contains(alinti)) return Karar.Ret(RetSebebi.ALINTI)
         val onceki = if (kesikB) null else Cumleler.onceki(temiz, cumleler, aB)
         val sonraki = if (kesikZ) null else Cumleler.sonraki(temiz, cumleler, aZ)
         if (Talimat.benziyor(listOfNotNull(onceki, alinti, sonraki).joinToString(" "))) return Karar.Ret(RetSebebi.TALIMAT)
 
         val tur = when {
-            a.lafiz != null && a.anlam != null -> EslesmeTuru.IKISI
-            a.lafiz != null -> EslesmeTuru.LAFIZ
+            lafizUygun && anlamUygun -> EslesmeTuru.IKISI
+            lafizUygun -> EslesmeTuru.LAFIZ
             else -> EslesmeTuru.ANLAM
         }
         return Karar.Kabul(
@@ -147,7 +147,7 @@ class KanitKapisi(
                 kitap = a.kitap, sayfaId = a.sayfa, sira = p.sira, sayfaNo = p.no,
                 bolum = p.baslik ?: LafizArama(vt).bolum(a.kitap, p.no),
                 alinti = alinti, alintiBas = aB, alintiSon = aZ, onceki = onceki, sonraki = sonraki,
-                basKesik = kesikB, sonKesik = kesikZ, katman = kat, eslesme = tur, benzerlik = a.benzerlik,
+                basKesik = kesikB, sonKesik = kesikZ, katman = kat, eslesme = tur, benzerlik = a.benzerlik.takeIf { anlamUygun },
                 metinSurumu = k.surum,
             ),
         )
@@ -184,7 +184,26 @@ class KanitKapisi(
 
 /** Sayfa metnini cümlelere böler (blok sınırları da cümle sınırıdır; başlık kendi başına cümle). */
 internal object Cumleler {
-    private val SON = Regex("(?<=[.!?؟۔…])\\s+")
+    /** Cümle sonu: nokta vb. (ardından kapanan tırnak/ayraç olabilir) ve boşluk. Arapça noktalı virgül de sınırdır. */
+    private val SON = Regex("(?<=[.!?؟۔…؛][»\"”’')\\]]?)\\s+")
+
+    /** Noktalı kısaltmalar cümle bitirmez ("Hz. Peygamber", "vb. şeyler"). Normalize edilmiş, noktasız. */
+    private val KISALTMA = setOf(
+        "hz", "vb", "vs", "bkz", "krs", "kr", "ra", "sav", "as", "ks", "rh", "ks", "ra", "ö", "o", "s", "c", "h", "m",
+        "dr", "prof", "doc", "no", "nr", "yy", "ah", "vd", "md", "bk", "trc", "nşr", "nsr", "thk", "haz", "ed",
+    )
+
+    /** [son]'da biten kelime kısaltma mı: listede, tek harf ("M.") ya da harf-nokta dizisi ("s.a.v.", "r.a."). */
+    private fun kisaltma(t: String, son: Int): Boolean {
+        var i = son
+        while (i > 0 && !t[i - 1].isWhitespace()) i--
+        val k = t.substring(i, son).trimStart('(', '[', '"', '“', '«')
+        if (!k.endsWith('.')) return false
+        val govde = k.dropLast(1)
+        if (govde.length == 1 && govde[0].isLetter()) return true
+        if (Regex("(\\p{L}\\.)+\\p{L}").matches(govde)) return true
+        return AramaNormu.normallestir(govde) in KISALTMA
+    }
 
     /** [bolumler] SayfaMetni.cikar ile aynı birleştirmeyle (aralarında tek boşluk) sayfa metnindeki cümle aralıkları. */
     fun araliklar(bolumler: List<SayfaMetni.Bolum>): List<IntArray> {
@@ -200,6 +219,7 @@ internal object Cumleler {
             }
             var x = 0
             for (m in SON.findAll(b.metin)) {
+                if (kisaltma(b.metin, m.range.first)) continue
                 if (m.range.first > x) l += intArrayOf(bas + x, bas + m.range.first)
                 x = m.range.last + 1
             }
@@ -218,7 +238,18 @@ internal object Cumleler {
         var e = maxOf(son[1], z).coerceAtMost(metin.length)
         var kb = false
         var ke = false
-        if (e - b > enCok) {
+        if (e - b > enCok && z - a >= enCok) {
+            // Aralığın kendisi uzun (anlam parçası): başından en çok [enCok] harf, kelime sınırında.
+            if (a > b) {
+                b = kelimeBasi(metin, a)
+                kb = b > ilk[0]
+            }
+            val sinir = (b + enCok).coerceAtMost(metin.length)
+            var s = sinir
+            while (s > b && !metin[s - 1].isWhitespace()) s--
+            e = if (s > b) s - 1 else sinir
+            ke = e < maxOf(son[1], z).coerceAtMost(metin.length)
+        } else if (e - b > enCok) {
             val pay = ((enCok - (z - a)) / 2).coerceAtLeast(0)
             if (a - b > pay) {
                 b = kelimeBasi(metin, a - pay)
@@ -266,8 +297,9 @@ internal object Talimat {
     ).map { AramaNormu.normallestir(it) }
 
     fun benziyor(metin: String): Boolean {
-        val n = AramaNormu.normallestir(metin)
-        return KALIPLAR.any { n.contains(it) }
+        // Kelime sınırıyla: "sistem istemi" kalıbı "sistem istemiyordu"yu reddetmesin.
+        val n = " " + AramaNormu.normallestir(metin) + " "
+        return KALIPLAR.any { n.contains(" $it ") }
     }
 }
 
@@ -354,7 +386,8 @@ object NakilKarti {
         append(k.alinti)
         if (k.sonKesik) append(" …")
         append("” — ")
-        append(listOfNotNull(muellif?.takeIf { it.isNotBlank() }, eser, cilt?.takeIf { it.isNotBlank() }, "${birim ?: "s."} ${k.sayfaNo}").joinToString(", "))
+        val c = cilt?.trim()?.takeIf { it.isNotEmpty() }?.let { if (it.all(Char::isDigit)) "c. $it" else it }
+        append(listOfNotNull(muellif?.takeIf { it.isNotBlank() }, eser, c, "${birim ?: "s."} ${k.sayfaNo}").joinToString(", "))
         append('.')
         k.katman.etiket?.let { append(" [").append(it).append(']') }
     }

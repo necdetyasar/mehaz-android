@@ -378,8 +378,11 @@ private fun AnlamDizinAraclari() {
     }
     val izinIste = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { verildi ->
         yenile++
-        // İki retten sonra Android pencere açmaz: düğme sessiz kalmasın, bildirim ayarı açılsın.
-        if (!verildi) {
+        // İki retten sonra Android pencere açmaz (gerekçe de istenmez): düğme sessiz kalmasın, bildirim ayarı açılsın.
+        // İlk retten sonra gerekçe istenir; o zaman ayar açılmaz, düğme yeniden sorar.
+        val etkinlik = generateSequence(context) { (it as? android.content.ContextWrapper)?.baseContext }
+            .filterIsInstance<android.app.Activity>().firstOrNull()
+        if (!verildi && etkinlik?.shouldShowRequestPermissionRationale(android.Manifest.permission.POST_NOTIFICATIONS) != true) {
             runCatching {
                 context.startActivity(
                     android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)

@@ -84,7 +84,12 @@ class DizinHizmeti : Service() {
         val isliyor = arama is DizinDurumu.Hazirlaniyor || anlam is AnlamDurumu.Hazirlaniyor ||
             arama is DizinDurumu.Bilinmiyor || anlam is AnlamDurumu.Bilinmiyor
         // İlerleme uzun süre değişmiyorsa (takılmış iş) işlemci boşuna uyanık tutulmaz.
-        val ozet = Dizinler.ozet(arama, anlam)
+        // İki dizinin ilerlemesi birlikte izlenir (bildirim metni yalnız birini gösterir).
+        val ozet = Triple(
+            Dizinler.ozet(arama, anlam).first,
+            (arama as? DizinDurumu.Hazirlaniyor)?.hazirSayfa ?: -1,
+            (anlam as? AnlamDurumu.Hazirlaniyor)?.hazirSayfa ?: -1,
+        )
         val simdi = SystemClock.elapsedRealtime()
         if (ozet != sonOzet) {
             sonOzet = ozet

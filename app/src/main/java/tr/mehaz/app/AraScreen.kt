@@ -484,7 +484,8 @@ private fun SonucDurumu(sonuc: AramaSonucu, onYenidenAra: () -> Unit, onSuzgeciK
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant,
                 )
-                if (o.toplamSayfa == 0) {
+                // Dizin kısmîyken "bulunamadı" denmez; aşağıdaki dizin kartı sebebi söyler.
+                if (o.toplamSayfa == 0 && !o.kismi) {
                     Text(
                         "Kütüphanedeki hazır kaynaklarda yeterli destek bulunamadı.",
                         style = MaterialTheme.typography.bodyLarge,
