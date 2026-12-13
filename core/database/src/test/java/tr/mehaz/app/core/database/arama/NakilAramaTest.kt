@@ -272,4 +272,52 @@ class NakilAramaTest {
         assertTrue(!Talimat.benziyor("Bu sistem istemiyordu ki değişsin."))
         assertTrue(Talimat.benziyor("Şimdi sistem istemi şudur"))
     }
+
+    private fun bolum(vararg b: Pair<String, String>) = b.map { SayfaMetni.Bolum(it.first, it.second) }
+
+    @Test fun tumKelimelerdeEnKisaCumlePenceresi() {
+        // Telefondaki örnek (1.11.0): kelimeler sayfaya dağılmış; alıntı hepsini birlikte içeren en kısa yer olmalı.
+        val b = bolum(
+            "h" to "MESHİ BOZAN ŞEYLER",
+            "p" to "Meshin farzı birdir. Mestin üstünden bir kısmını meshetmektir. Parmaklarını üzerine koyar. " +
+                "Mest üzerine mesh caizdir. Başka bir söz.",
+        )
+        val metin = b.joinToString(" ") { it.metin }
+        val c = Cumleler.araliklar(b)
+        val g = KanitKapisi.gecisler(metin, LafizSorgusu.olustur("mest üzerine mesh", AramaNormu.Kip.TUM_KELIMELER)!!.terimler)!!
+        val (x, y) = KanitKapisi.lafizPenceresi(c, g, KanitKapisi.EN_UZUN_ALINTI)!!
+        assertEquals("Mest üzerine mesh caizdir.", metin.substring(x, y))
+    }
+
+    @Test fun tamIfadeBaslikYerineMetin() {
+        val b = bolum("h" to "MEST ÜZERİNE MESH ETMEK", "p" to "Giriş cümlesi. Mest üzerine mesh etmek caizdir.")
+        val metin = b.joinToString(" ") { it.metin }
+        val g = KanitKapisi.gecisler(metin, LafizSorgusu.olustur("mest üzerine mesh", AramaNormu.Kip.TAM_IFADE)!!.terimler)!!
+        val (x, y) = KanitKapisi.lafizPenceresi(Cumleler.araliklar(b), g, KanitKapisi.EN_UZUN_ALINTI)!!
+        assertEquals("Mest üzerine mesh etmek caizdir.", metin.substring(x, y))
+        // Yalnız başlıkta geçiyorsa başlık alınır.
+        val b2 = bolum("h" to "MEST ÜZERİNE MESH ETMEK", "p" to "Bu konu uzundur.")
+        val m2 = b2.joinToString(" ") { it.metin }
+        val g2 = KanitKapisi.gecisler(m2, LafizSorgusu.olustur("mest üzerine mesh", AramaNormu.Kip.TAM_IFADE)!!.terimler)!!
+        assertEquals("MEST ÜZERİNE MESH ETMEK", KanitKapisi.lafizPenceresi(Cumleler.araliklar(b2), g2, 480)!!.let { m2.substring(it.first, it.second) })
+    }
+
+    @Test fun kelimeBasiGecisTercihEdilir() {
+        val metin = "Kelamcılar burada konuşur. Bu kelam ilmidir."
+        // "kelamcılar" da kelime başı: ikisi de sayılır; kelime içi ("tekelam") sayılmaz.
+        assertEquals(2, KanitKapisi.gecisler(metin, listOf("kelam"))!!.single().size)
+        val g2 = KanitKapisi.gecisler("Tekelam yazar. Kelam güzeldir.", listOf("kelam"))!!
+        assertEquals(1, g2.single().size)
+    }
+
+    @Test fun anlamParcasindaEnIlgiliCumle() {
+        val b = bolum(
+            "h" to "D. MESTLER ÜZERİNE MESH ETMEK",
+            "p" to "Çünkü bu duaların aslı yoktur. Ayaklara giyilmesinden sonra mukim olan bir gün bir gece mest üzerine mesheder. Mukim kişi sefere çıkarsa bekleyemez.",
+        )
+        val metin = b.joinToString(" ") { it.metin }
+        val s = LafizSorgusu.olustur("mest üzerine mesh", AramaNormu.Kip.TAM_IFADE)!!
+        val (x, y) = KanitKapisi.anlamCumlesi(metin, Cumleler.araliklar(b), 0, metin.length, s)!!
+        assertEquals("Ayaklara giyilmesinden sonra mukim olan bir gün bir gece mest üzerine mesheder.", metin.substring(x, y))
+    }
 }

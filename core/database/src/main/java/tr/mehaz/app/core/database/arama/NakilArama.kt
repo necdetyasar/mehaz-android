@@ -115,15 +115,17 @@ class KanitKapisi(
         // Alıntı aralığı sayfanın temiz metninde (kalın yazı imleri yok).
         val ham = SayfaMetni.cikar(p.bloklar)
         val temiz = temizle(ham)
+        val cumleler = Cumleler.araliklar(SayfaMetni.bolumler(p.bloklar).map { it.copy(metin = temizle(it.metin)) })
         val aralik = if (lafizUygun) {
-            lafizAraligi(temiz, s) ?: return Karar.Ret(RetSebebi.ALINTI)
+            // Dizin bulduysa metinde de olmalı; yoksa dizin bayat.
+            val g = gecisler(temiz, s.terimler) ?: return Karar.Ret(RetSebebi.ALINTI)
+            lafizPenceresi(cumleler, g, EN_UZUN_ALINTI) ?: return Karar.Ret(RetSebebi.ALINTI)
         } else {
             val b = temizKonum(ham, a.anlamBas)
             val z = temizKonum(ham, a.anlamSon).coerceAtLeast(b)
             if (b >= z || z > temiz.length) return Karar.Ret(RetSebebi.ALINTI)
-            b to z
+            anlamCumlesi(temiz, cumleler, b, z, s) ?: (b to z)
         }
-        val cumleler = Cumleler.araliklar(SayfaMetni.bolumler(p.bloklar).map { it.copy(metin = temizle(it.metin)) })
         val (aB, aZ, kesikB, kesikZ) = Cumleler.alintiAraligi(temiz, cumleler, aralik.first, aralik.second, EN_UZUN_ALINTI)
         val alinti = temiz.substring(aB, aZ).trim()
         // Birebir: alıntı, veritabanından yeniden okunan sayfa metninin parçası olmalı (atıf koddan; MIM.md Yayın).
@@ -153,26 +155,83 @@ class KanitKapisi(
         )
     }
 
-    /** Sorgudaki terimlerin sayfadaki ilk geçişini kapsayan aralık (temiz metinde); bulunamazsa null. */
-    private fun lafizAraligi(temiz: String, s: LafizSorgusu): Pair<Int, Int>? {
-        val e = AramaNormu.esle(temiz)
-        val l = s.terimler.map { t ->
-            val k = e.metin.indexOf(t)
-            if (k < 0) return null // dizin bulduysa metinde de olmalı; yoksa dizin bayat
-            e.bas[k] to e.son[k + t.length - 1]
-        }
-        val ilk = l.minOf { it.first }
-        val son = l.maxOf { it.second }
-        // Kelimeler sayfaya dağılmışsa alıntı ilk geçen kelimenin çevresidir (alıntı sayfanın tamamı olmasın).
-        if (son - ilk > EN_UZUN_ALINTI) return l.minBy { it.first }
-        return if (son > ilk) ilk to son else null
-    }
-
     companion object {
         /** Alıntı (bağlamsız) en çok bu kadar karakter; daha uzun cümle eşleşmenin çevresinden kesilir. */
         const val EN_UZUN_ALINTI = 480
 
         internal fun temizle(t: String) = t.replace("\u0001", "").replace("\u0002", "")
+
+        /**
+         * Her terimin sayfadaki geçişleri (temiz metinde [bas, son)). Kelime başında geçen varsa yalnız onlar
+         * ("mesh" için "meshetmek" evet, "temesh…" gibi kelime içi hayır); terim hiç geçmiyorsa null.
+         */
+        internal fun gecisler(temiz: String, terimler: List<String>): List<List<IntArray>>? {
+            val e = AramaNormu.esle(temiz)
+            return terimler.map { t ->
+                val hepsi = ArrayList<IntArray>()
+                val bastaki = ArrayList<IntArray>()
+                var k = e.metin.indexOf(t)
+                while (k >= 0) {
+                    val r = intArrayOf(e.bas[k], e.son[k + t.length - 1])
+                    hepsi += r
+                    if (k == 0 || e.metin[k - 1] == ' ') bastaki += r
+                    k = e.metin.indexOf(t, k + 1)
+                }
+                if (hepsi.isEmpty()) return null
+                bastaki.ifEmpty { hepsi }
+            }
+        }
+
+        /**
+         * Lafız alıntısı: bütün terimleri birlikte içeren en kısa ardışık cümle dizisi (en çok [enCok] harf; yalnız
+         * başlıktan oluşmayan önce). Böyle bir dizi yoksa en çok terimi içeren cümle (başlık olmayan önce).
+         */
+        internal fun lafizPenceresi(cumleler: List<IntArray>, gecis: List<List<IntArray>>, enCok: Int): Pair<Int, Int>? {
+            if (cumleler.isEmpty()) return null
+            val icerir = cumleler.map { c ->
+                gecis.indices.filter { t -> gecis[t].any { it[0] < c[1] && it[1] > c[0] } }.toSet()
+            }
+            var en: IntArray? = null // i, j, yalnızBaşlık, uzunluk
+            for (i in cumleler.indices) {
+                if (icerir[i].isEmpty()) continue
+                val var_ = HashSet<Int>()
+                for (j in i until cumleler.size) {
+                    val uz = cumleler[j][1] - cumleler[i][0]
+                    if (uz > enCok && j > i) break
+                    var_ += icerir[j]
+                    if (var_.size == gecis.size) {
+                        val baslik = if ((i..j).all { Cumleler.baslik(cumleler[it]) }) 1 else 0
+                        val aday = intArrayOf(i, j, baslik, uz)
+                        val e = en
+                        if (e == null || compareValuesBy(aday, e, { it[2] }, { it[1] - it[0] }, { it[3] }) < 0) en = aday
+                        break
+                    }
+                }
+            }
+            en?.let { return cumleler[it[0]][0] to cumleler[it[1]][1] }
+            val tek = cumleler.indices.filter { icerir[it].isNotEmpty() }
+                .maxWithOrNull(compareBy<Int>({ icerir[it].size }, { if (Cumleler.baslik(cumleler[it])) 0 else 1 }, { -it }))
+                ?: return null
+            return cumleler[tek][0] to cumleler[tek][1]
+        }
+
+        /**
+         * Yalnız anlamla gelen parçada alıntı, parçanın sorguya en çok benzeyen cümlesidir: sorgu kelimelerinin
+         * kökü (ilk 5 harf) kelime başında en çok geçen cümle; eşitlikte başlık olmayan ve önce gelen. Hiçbiri
+         * geçmiyorsa parçanın ilk başlık olmayan cümlesi.
+         */
+        internal fun anlamCumlesi(temiz: String, cumleler: List<IntArray>, b: Int, z: Int, s: LafizSorgusu): Pair<Int, Int>? {
+            val icinde = cumleler.filter { it[0] < z && it[1] > b }
+            if (icinde.isEmpty()) return null
+            val kokler = s.ifade.split(' ').filter { it.length >= 3 }.map { it.take(5) }.distinct()
+            fun puan(c: IntArray): Int {
+                val n = " " + AramaNormu.normallestir(temiz.substring(c[0], c[1])) + " "
+                return kokler.count { n.contains(" $it") }
+            }
+            val en = icinde.maxWithOrNull(compareBy<IntArray>({ puan(it) }, { if (Cumleler.baslik(it)) 0 else 1 }, { -it[0] }))!!
+            val sec = if (puan(en) == 0) icinde.firstOrNull { !Cumleler.baslik(it) } ?: en else en
+            return sec[0] to sec[1]
+        }
 
         /** Kalın yazı imli metindeki konumun, imler silinmiş metindeki karşılığı. */
         internal fun temizKonum(ham: String, k: Int): Int {
@@ -214,19 +273,22 @@ internal object Cumleler {
             konum += b.metin.length + 1
             if (b.metin.isBlank()) continue
             if (b.baslik) {
-                l += intArrayOf(bas, bas + b.metin.length)
+                l += intArrayOf(bas, bas + b.metin.length, 1)
                 continue
             }
             var x = 0
             for (m in SON.findAll(b.metin)) {
                 if (kisaltma(b.metin, m.range.first)) continue
-                if (m.range.first > x) l += intArrayOf(bas + x, bas + m.range.first)
+                if (m.range.first > x) l += intArrayOf(bas + x, bas + m.range.first, 0)
                 x = m.range.last + 1
             }
-            if (x < b.metin.length) l += intArrayOf(bas + x, bas + b.metin.length)
+            if (x < b.metin.length) l += intArrayOf(bas + x, bas + b.metin.length, 0)
         }
         return l
     }
+
+    /** Cümle bir başlık mı (araliklar'ın üçüncü değeri). */
+    fun baslik(c: IntArray) = c.size > 2 && c[2] == 1
 
     data class Aralik(val bas: Int, val son: Int, val basKesik: Boolean, val sonKesik: Boolean)
 
