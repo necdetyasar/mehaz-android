@@ -150,6 +150,16 @@ object MimSohbet {
         canli = ""
     }
 
+    /** Mim sekmesinden çıkıldı: ekrandaki sohbet kapanır (silinmez); yazılan cevap durmaz, bitince kaydedilir. */
+    fun ekrandanCik() {
+        oturum++
+        acikSohbet = null
+        mesajlar = emptyList()
+        uyari = null
+        not = null
+        canli = ""
+    }
+
     fun uyariyiKapat() {
         uyari = null
     }
@@ -275,7 +285,8 @@ object MimSohbet {
                         etiket = KAYNAK_DEGIL,
                         model = sm.ad,
                     )
-                    if (ekranda()) mesajlar = g.mesajlar(s.id)
+                    // Sekmeden çıkılıp aynı sohbet Geçmiş'ten yeniden açıldıysa da kaydedilen cevap görünsün (1.14.1).
+                    if (ekranda() || acikSohbet?.id == s.id) mesajlar = g.mesajlar(s.id)
                     gecmis = g.liste(arama)
                 } else if (!u.iptal && ekranda()) {
                     uyari = Uyari("Model cevap üretmedi. Yeniden sormayı dene.")

@@ -24,6 +24,17 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.offset
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.union
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.zIndex
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -54,7 +65,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -109,7 +119,7 @@ import tr.mehaz.app.core.designsystem.MehazTokens
 
 /**
  * MİM sekmesi (K42, T.1 revizyonu): MİM ve Vird tek ekranı paylaşır. Kip yazma alanındaki + ile seçilir
- * (Tahkik · Mütalaa · Sohbet · Vird ile konuş). Sol üstteki menü çekmeceyi açar: MİM · Vird · Modeller ve Geçmiş.
+ * (Tahkik · Mütalaa · Sohbet · Vird). Sol üstteki menü çekmeceyi açar: MİM · Vird · Modeller ve Geçmiş.
  * Görev 6.5a: Sohbet kipi yerel dil modeliyle gerçektir, geçmiş kayıtlıdır; diğer kipler "Önizleme" etiketlidir.
  */
 enum class MimSayfa { MIM_AYAR, VIRD, MODELLER, MODEL_DENEMESI, DEFTER, HATIRLATMA, HAFIZA }
@@ -170,6 +180,17 @@ class MimState {
         if (yigin.isEmpty() && cikan in CEKMECE_SAYFALARI) cekmeceAcik = true
     }
 
+    /** Sekmeden çıkınca: alt sayfalar, menüler ve açık sohbet kapanır; bir dahaki girişte boş Mim ekranı. */
+    fun sifirla() {
+        yigin.clear()
+        cekmeceAcik = false
+        kipMenusuAcik = false
+        klavyeGeriAcilsin = false
+        dinliyor = false
+        sohbet.girdi = ""
+        MimSohbet.ekrandanCik()
+    }
+
     /** Sohbet ekranına doğrudan dön (çekmece açılmaz). */
     fun sohbeteDon() {
         yigin.clear()
@@ -192,6 +213,9 @@ class MimState {
 @Composable
 fun MimScreen(padding: PaddingValues, state: MimState, onCikis: () -> Unit = {}) {
     state.cikis = onCikis
+    // Mim sekmesinden çıkınca bir dahaki girişte giriş ekranı açılır (1.14.1, kullanıcı). Sohbet silinmez,
+    // Geçmiş'te durur; yazılmakta olan cevap arka planda bitip kaydedilir.
+    DisposableEffect(Unit) { onDispose { state.sifirla() } }
     when (state.sayfa) {
         null -> SohbetEkrani(padding, state)
         MimSayfa.MIM_AYAR -> ScreenColumn(padding) { MimAyarSayfasi(state) }
@@ -282,20 +306,29 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
 
     // Kutu dışına dokununca / aşağı kaydırınca klavye gizlenir: MainActivity kökünde (KlavyeDokunma.kt).
     Box(Modifier.fillMaxSize().onGloballyPositioned { kokKonumu = it.positionInRoot() }) {
+        val yon = LocalLayoutDirection.current
         Column(
             Modifier
                 .fillMaxSize()
-                .padding(padding)
-                .imePadding(),
+                .padding(start = padding.calculateStartPadding(yon), end = padding.calculateEndPadding(yon), top = padding.calculateTopPadding())
+                // Altta klavye açıksa klavye, değilse gezinme çubuğu kadar boşluk (ikisi üst üste sayılmaz; 1.14.1).
+                .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars).only(WindowInsetsSides.Bottom))
+                .padding(bottom = MehazTokens.Space.S.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                // Sohbetteyken sol üst geri oktur; o da geri kaydırma da menüyü (çekmece) açar.
-                if (bos) {
-                    YuvarlakDugme(MehazIcons.menu, "Mim menüsü") { klavyeyiSakla(); state.kipMenusuAcik = false; state.cekmeceAcik = true }
-                } else {
-                    YuvarlakDugme(MehazIcons.arrowLeft, "Geri: Mim menüsü") { klavyeyiSakla(); state.kipMenusuAcik = false; state.cekmeceAcik = true }
-                }
-                Spacer(Modifier.weight(1f))
+            // Üst şerit: dolu zeminli; mesajlar arkasında kaybolmaz. Sol üst her zaman menü (1.14.1, kullanıcı).
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).zIndex(1f),
+            ) {
+                YuvarlakDugme(MehazIcons.menu, "Mim menüsü") { klavyeyiSakla(); state.kipMenusuAcik = false; state.cekmeceAcik = true }
+                Spacer(Modifier.width(MehazTokens.Space.M.dp))
+                Text(
+                    if (bos) "" else MimSohbet.acikSohbet?.baslik ?: "",
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
                 if (!s.kip.calisiyor) OnizlemeEtiketi(s.kip.surum)
             }
             // Boş sohbette kutuya basınca logo, başlık ve yazma kutusu birlikte klavyenin üstünde ortalanır
@@ -333,7 +366,7 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
                 }
             } else {
                 Column(
-                    Modifier.weight(1f).fillMaxWidth().verticalScroll(kaydirma).padding(vertical = MehazTokens.Space.L.dp),
+                    Modifier.weight(1f).fillMaxWidth().clipToBounds().verticalScroll(kaydirma).padding(vertical = MehazTokens.Space.L.dp),
                     verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.XL.dp),
                 ) {
                     mesajlar.forEach { m -> if (m.rol == SohbetGecmisi.Rol.BEN) BenimMesajim(m.metin) else CevapMesaji(m) }
@@ -362,7 +395,8 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
                     klavyeyiKapat()
                 },
                 onOdak = { odakli = it },
-                genis = odakTutuluyor || !bos || s.girdi.isNotEmpty(),
+                // Claude gibi: yazarken klavyenin üstünde geniş; gönderince ve odak yokken altta ince (1.14.1).
+                genis = odakTutuluyor || s.girdi.isNotEmpty(),
                 dinliyor = vird && state.dinliyor,
                 onArti = {
                     if (state.kipMenusuAcik) {
@@ -378,7 +412,7 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
                         state.dinliyor = !state.dinliyor
                         gelecekUyarisi(context, Surum.V2_5)
                     } else {
-                        Toast.makeText(context, "Mikrofon, + › Vird ile konuş seçilince açılır.", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Mikrofon, + › Vird seçilince açılır.", Toast.LENGTH_SHORT).show()
                     }
                 },
             )
@@ -455,6 +489,9 @@ private fun KipMenusu(secili: MimKip, modifier: Modifier, onSec: (MimKip) -> Uni
         }
 }
 
+/** Yazma kutusundaki yuvarlak düğmelerin boyu (Claude gibi ince kutu, 1.14.1). */
+private const val DUGME = 40
+
 private val MimKip.simge: Int
     get() = when (this) {
         MimKip.TAHKIK -> MehazIcons.research
@@ -481,7 +518,7 @@ private fun DaireDugme(
             .clickable(role = Role.Button, onClickLabel = aciklama, onClick = onClick),
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(painterResource(icon), contentDescription = aciklama, tint = renk, modifier = Modifier.size(24.dp))
+            Icon(painterResource(icon), contentDescription = aciklama, tint = renk, modifier = Modifier.size(if (boyut < 48) 20.dp else 24.dp))
         }
     }
 }
@@ -512,7 +549,7 @@ private fun YazmaAlani(s: SohbetDurumu, bekliyor: Boolean, odakIstegi: FocusRequ
         )
     }
     val arti: @Composable () -> Unit = {
-        DaireDugme(MehazIcons.plus, "Sohbet türü", colors.surfaceVariant, colors.onSurface, onClick = onArti)
+        DaireDugme(MehazIcons.plus, "Sohbet türü", colors.surfaceVariant, colors.onSurface, boyut = DUGME, onClick = onArti)
     }
     val sag: @Composable () -> Unit = {
         DaireDugme(
@@ -521,6 +558,7 @@ private fun YazmaAlani(s: SohbetDurumu, bekliyor: Boolean, odakIstegi: FocusRequ
             if (dinliyor) VIRD_ZEMIN else colors.surfaceVariant,
             if (dinliyor) VIRD_YAZI else colors.onSurface,
             etkin = vird,
+            boyut = DUGME,
             onClick = onMikrofon,
         )
         Spacer(Modifier.width(MehazTokens.Space.S.dp))
@@ -528,28 +566,28 @@ private fun YazmaAlani(s: SohbetDurumu, bekliyor: Boolean, odakIstegi: FocusRequ
             shape = CircleShape,
             color = colors.primary,
             modifier = Modifier
-                .size(48.dp)
+                .size(DUGME.dp)
                 .alpha(if (bekliyor || s.girdi.isNotBlank()) 1f else 0.45f)
                 .semantics { contentDescription = if (bekliyor) "Durdur" else "Gönder" }
                 .clickable(role = Role.Button, onClick = { if (bekliyor) MimSohbet.durdur() else onGonder() }),
         ) {
             Box(contentAlignment = Alignment.Center) {
                 if (bekliyor) {
-                    Surface(shape = RoundedCornerShape(3.dp), color = colors.onPrimary, modifier = Modifier.size(14.dp)) {}
+                    Surface(shape = RoundedCornerShape(2.dp), color = colors.onPrimary, modifier = Modifier.size(12.dp)) {}
                 } else {
-                    Icon(painterResource(MehazIcons.arrowUp), contentDescription = null, tint = colors.onPrimary)
+                    Icon(painterResource(MehazIcons.arrowUp), contentDescription = null, tint = colors.onPrimary, modifier = Modifier.size(20.dp))
                 }
             }
         }
     }
     // Tek düzen: metin alanı hep aynı yerde kalır (düzen değişince yeniden kurulup klavye kaybolmasın).
     Surface(
-        shape = RoundedCornerShape(if (genis) 28.dp else 40.dp),
+        shape = RoundedCornerShape(if (genis) 24.dp else 50.dp),
         color = colors.surface,
         border = BorderStroke(1.dp, LocalMehazColors.current.border),
         modifier = Modifier.fillMaxWidth().animateContentSize(),
     ) {
-        Column(Modifier.padding(if (genis) MehazTokens.Space.M.dp else MehazTokens.Space.S.dp)) {
+        Column(Modifier.padding(if (genis) MehazTokens.Space.S.dp else 6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (!genis) {
                     arti()
@@ -558,7 +596,7 @@ private fun YazmaAlani(s: SohbetDurumu, bekliyor: Boolean, odakIstegi: FocusRequ
                 metin(
                     Modifier
                         .weight(1f)
-                        .padding(horizontal = if (genis) MehazTokens.Space.S.dp else 0.dp, vertical = if (genis) MehazTokens.Space.L.dp else MehazTokens.Space.M.dp)
+                        .padding(horizontal = if (genis) MehazTokens.Space.S.dp else 0.dp, vertical = if (genis) MehazTokens.Space.M.dp else MehazTokens.Space.S.dp)
                         .focusRequester(odakIstegi)
                         .onFocusChanged { onOdak(it.isFocused) },
                 )
@@ -574,9 +612,9 @@ private fun YazmaAlani(s: SohbetDurumu, bekliyor: Boolean, odakIstegi: FocusRequ
                     Surface(
                         shape = RoundedCornerShape(50),
                         color = colors.surfaceVariant,
-                        modifier = Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClickLabel = "Sohbet türünü değiştir", onClick = onArti),
+                        modifier = Modifier.heightIn(min = DUGME.dp).clickable(role = Role.Button, onClickLabel = "Sohbet türünü değiştir", onClick = onArti),
                     ) {
-                        Box(contentAlignment = Alignment.Center, modifier = Modifier.heightIn(min = 48.dp).padding(horizontal = MehazTokens.Space.L.dp)) {
+                        Box(contentAlignment = Alignment.Center, modifier = Modifier.heightIn(min = DUGME.dp).padding(horizontal = MehazTokens.Space.L.dp)) {
                             Text(s.kip.menuAdi, style = MaterialTheme.typography.labelLarge, maxLines = 1)
                         }
                     }
@@ -718,28 +756,12 @@ private fun Cekmece(state: MimState) {
         ) { _, d -> surukle = (surukle + d).coerceAtMost(0f) }
     }
     val context = LocalContext.current
-    // Uzun basınca: sabitle, yeniden adlandır, sil (onaylı).
-    var secenekli by remember { mutableStateOf<SohbetGecmisi.Sohbet?>(null) }
+    // Uzun basınca sohbetin altında Claude tarzı başlıksız menü: sabitle, yeniden adlandır, sil (onaylı) (1.14.1).
+    var secenekli by remember { mutableStateOf<String?>(null) }
+    // Son 5 sohbet; altında "Daha fazla göster" (1.14.1, kullanıcı).
+    var hepsi by remember { mutableStateOf(false) }
     var silinecek by remember { mutableStateOf<SohbetGecmisi.Sohbet?>(null) }
     var adlandirilan by remember { mutableStateOf<SohbetGecmisi.Sohbet?>(null) }
-    secenekli?.let { o ->
-        AlertDialog(
-            onDismissRequest = { secenekli = null },
-            title = { Text(o.baslik, maxLines = 2, overflow = TextOverflow.Ellipsis) },
-            text = {
-                Column {
-                    CekmeceSatiri(if (o.sabit) "Sabitlemeyi kaldır" else "Sabitle") {
-                        MimSohbet.sabitle(context, o.id, !o.sabit)
-                        secenekli = null
-                    }
-                    CekmeceSatiri("Yeniden adlandır") { adlandirilan = o; secenekli = null }
-                    CekmeceSatiri("Sil") { silinecek = o; secenekli = null }
-                }
-            },
-            confirmButton = {},
-            dismissButton = { TextButton(onClick = { secenekli = null }) { Text("Vazgeç") } },
-        )
-    }
     silinecek?.let { o ->
         AlertDialog(
             onDismissRequest = { silinecek = null },
@@ -845,8 +867,10 @@ private fun Cekmece(state: MimState) {
                 if (gorunen.isEmpty() && MimSohbet.arama.isNotBlank()) {
                     Text("Bulunamadı.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                gorunen.forEach { o ->
+                val kisa = !hepsi && MimSohbet.arama.isBlank() && gorunen.size > GECMIS_KISA
+                (if (kisa) gorunen.take(GECMIS_KISA) else gorunen).forEach { o ->
                     val acik = MimSohbet.acikSohbet?.id == o.id
+                    Box {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
@@ -855,7 +879,7 @@ private fun Cekmece(state: MimState) {
                             .combinedClickable(
                                 role = Role.Button,
                                 onLongClickLabel = "Sabitle, yeniden adlandır, sil",
-                                onLongClick = { secenekli = o },
+                                onLongClick = { secenekli = o.id },
                             ) {
                                 if (MimSohbet.bekleniyor && !acik) {
                                     Toast.makeText(context, "Mim cevap yazıyor; önce Durdur'a bas.", Toast.LENGTH_SHORT).show()
@@ -875,17 +899,60 @@ private fun Cekmece(state: MimState) {
                             modifier = Modifier.weight(1f),
                         )
                         if (o.sabit) {
-                            Text("Sabit", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = MehazTokens.Space.S.dp))
+                            Icon(
+                                painterResource(MehazIcons.pin),
+                                contentDescription = "Sabitlenmiş",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(start = MehazTokens.Space.S.dp).size(16.dp),
+                            )
                         }
                         if (o.kip == MimKip.VIRD.kayitAdi) {
                             Spacer(Modifier.width(MehazTokens.Space.S.dp))
                             Surface(shape = CircleShape, color = VIRD_YAZI, modifier = Modifier.size(10.dp)) {}
                         }
                     }
+                    DropdownMenu(
+                        expanded = secenekli == o.id,
+                        onDismissRequest = { secenekli = null },
+                        shape = RoundedCornerShape(16.dp),
+                    ) {
+                        SecenekSatiri(MehazIcons.pin, if (o.sabit) "Sabitlemeyi kaldır" else "Sabitle") {
+                            MimSohbet.sabitle(context, o.id, !o.sabit)
+                            secenekli = null
+                        }
+                        SecenekSatiri(MehazIcons.edit, "Yeniden adlandır") { adlandirilan = o; secenekli = null }
+                        HorizontalDivider(Modifier.padding(vertical = MehazTokens.Space.XS.dp))
+                        SecenekSatiri(MehazIcons.trash, "Sil", MaterialTheme.colorScheme.error) { silinecek = o; secenekli = null }
+                    }
+                    }
+                }
+                if (kisa) {
+                    Text(
+                        "Daha fazla göster",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .clickable(role = Role.Button) { hepsi = true }
+                            .wrapContentHeight(Alignment.CenterVertically),
+                    )
                 }
             }
         }
     }
+}
+
+private const val GECMIS_KISA = 5
+
+@Composable
+private fun SecenekSatiri(@androidx.annotation.DrawableRes icon: Int, ad: String, renk: Color = Color.Unspecified, onClick: () -> Unit) {
+    val r = if (renk == Color.Unspecified) MaterialTheme.colorScheme.onSurface else renk
+    DropdownMenuItem(
+        text = { Text(ad, color = r) },
+        leadingIcon = { Icon(painterResource(icon), contentDescription = null, tint = r, modifier = Modifier.size(20.dp)) },
+        onClick = onClick,
+    )
 }
 
 @Composable

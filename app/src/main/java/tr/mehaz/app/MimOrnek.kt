@@ -9,7 +9,7 @@ enum class MimKip(val ad: String, val harf: String, val gorunenAd: String, val m
     TAHKIK("Tahkik", "T", "Mim · Tahkik", "Tahkik", "Bütün kütüphane, alıntılı ve sayfalı cevap", "tahkik"),
     MUTALAA("Mütalaa", "M", "Mim · Mütalaa", "Mütalaa", "Seçtiğin kitap veya pasaj", "mutalaa"),
     SOHBET("Sohbet", "S", "Mim · Sohbet", "Sohbet", "Model bilgisi · kütüphane kaynağı değil", "sohbet"),
-    VIRD("Vird", "V", "Vird", "Vird ile konuş", "Sesli sohbet, motivasyon, ezber takibi", "vird"),
+    VIRD("Vird", "V", "Vird", "Vird", "Sesli sohbet, motivasyon, ezber takibi", "vird"),
     ;
 
     /** Bu sürümde çalışıyor mu (Görev 6.5a: yalnız Sohbet). Çalışmayan kip "Önizleme" etiketiyle görünür. */
