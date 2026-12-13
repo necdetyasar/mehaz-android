@@ -118,4 +118,35 @@ class HibritAramaTest {
             assertTrue(r.kitaplar.isNotEmpty())
         }
     }
+
+    /** Alakasız anlam kuyruğu eşikle kesilir; lafız sonuçları eşikten etkilenmez. */
+    @Test fun anlamEsigiKuyruguKeser() {
+        hazir().use { vt ->
+            val g = UydurmaGomucu()
+            AnlamDizini(vt).calis(g)
+            val s = LafizSorgusu.olustur("namaz", AramaNormu.Kip.TAM_IFADE)!!
+            val gevsek = HibritArama(vt).ara(s, g.sorgu("namaz"), g.modelOzeti, null, esik = -1.0, pencere = 2.0)
+            // Eşiksiz: anlam listesi dizindeki bütün sayfaları getirir (alakasız "ticaret"/"Miras" sayfaları da).
+            assertEquals(14, gevsek.kitaplar.sumOf { it.sayfa })
+            val sik = HibritArama(vt).ara(s, g.sorgu("namaz"), g.modelOzeti, null, esik = 1.01, pencere = 0.0)
+            val l = sik.bulgular.values.flatten()
+            assertTrue(l.none { it.eslesme == EslesmeTuru.ANLAM })
+            assertEquals(2, l.size) // yalnız lafız sayfaları kalır
+            val varsayilan = HibritArama(vt).ara(s, g.sorgu("namaz"), g.modelOzeti, null).kitaplar.sumOf { it.sayfa }
+            assertTrue(varsayilan in 2 until 14)
+        }
+    }
+
+    /** RRF puanı eşitse kelimesi geçen sayfa önce gelir. */
+    @Test fun esitPuandaLafizOnce() {
+        hazir().use { vt ->
+            val g = UydurmaGomucu()
+            AnlamDizini(vt).calis(g)
+            val s = LafizSorgusu.olustur("ticaret", AramaNormu.Kip.TAM_IFADE)!!
+            val r = HibritArama(vt).ara(s, g.sorgu("namaz"), g.modelOzeti, null, esik = -1.0, pencere = 2.0)
+            // Lafız 1. ve anlam 1. aynı puanı alır (1/61); lafız olan önde.
+            val ilk = r.bulgular.values.flatten().let { l -> r.kitaplar.first().kitap.let { k -> r.bulgular.getValue(k).first() } }
+            assertTrue(ilk.eslesme != EslesmeTuru.ANLAM)
+        }
+    }
 }

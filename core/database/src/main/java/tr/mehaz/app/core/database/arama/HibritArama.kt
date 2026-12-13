@@ -49,6 +49,8 @@ class HibritArama(private val vt: Veritabani, private val anlam: AnlamDizini = A
         kitaplar: Collection<String>?,
         aday: Int = ADAY,
         k: Int = RRF_K,
+        esik: Double = ESIK,
+        pencere: Double = PENCERE,
     ): Sonuc {
         require(aday > 0 && k > 0)
         if (kitaplar != null && kitaplar.isEmpty()) return Sonuc(emptyList(), emptyMap(), emptyList(), null)
@@ -59,7 +61,11 @@ class HibritArama(private val vt: Veritabani, private val anlam: AnlamDizini = A
         var anlamDurumu: AnlamDizini.Durum? = null
         if (sorguVektoru != null && modelOzeti != null) {
             anlamDurumu = anlam.durum(modelOzeti, sorguVektoru.size)
-            anlam.ara(sorguVektoru, modelOzeti, kitaplar, aday).forEachIndexed { i, e ->
+            // En yakın [aday] parça her zaman döner; alakasız kuyruk eşikle kesilir: benzerlik en az [esik] ve
+            // en iyi sonuca [pencere] kadar yakın (ölçülüp ayarlanacak, K49).
+            val ham = anlam.ara(sorguVektoru, modelOzeti, kitaplar, aday)
+            val enIyi = ham.firstOrNull()?.let { 1.0 - it.uzaklik } ?: 0.0
+            ham.filter { e -> (1.0 - e.uzaklik).let { it >= esik && it >= enIyi - pencere } }.forEachIndexed { i, e ->
                 val a = adaylar.getOrPut(e.sayfaId) { Aday(e.sayfaId, e.kitap) }
                 a.anlam = i + 1
                 a.anlamBas = e.bas
@@ -68,7 +74,12 @@ class HibritArama(private val vt: Veritabani, private val anlam: AnlamDizini = A
         for (a in adaylar.values) {
             a.puan = (a.lafiz?.let { 1.0 / (k + it) } ?: 0.0) + (a.anlam?.let { 1.0 / (k + it) } ?: 0.0)
         }
-        val sirali = adaylar.values.sortedWith(compareByDescending<Aday> { it.puan }.thenBy { it.sayfa })
+        // Eşit puanda kelimesi geçen önce (lafız + anlam, sonra lafız, sonra anlam).
+        val sirali = adaylar.values.sortedWith(
+            compareByDescending<Aday> { it.puan }
+                .thenByDescending { (if (it.lafiz != null) 2 else 0) + (if (it.anlam != null) 1 else 0) }
+                .thenBy { it.sayfa },
+        )
         val arapca = HashMap<String, Boolean>()
         val bulgular = LinkedHashMap<String, MutableList<LafizArama.Bulgu>>()
         val lafiz = LafizArama(vt)
@@ -120,6 +131,10 @@ class HibritArama(private val vt: Veritabani, private val anlam: AnlamDizini = A
     companion object {
         /** Her listeden en çok bu kadar sayfa (ARAMA.md 7: yeniden sıralayıcı ileride ilk 30–100 adayda). */
         const val ADAY = 100
+        /** Anlam eşleşmesi için en az kosinüs benzerliği. */
+        const val ESIK = 0.30
+        /** Anlam eşleşmesi en iyi anlam sonucundan en çok bu kadar düşük benzerlikte olabilir. */
+        const val PENCERE = 0.12
         /** RRF başlangıç değeri (ARAMA.md 7). */
         const val RRF_K = 60
     }

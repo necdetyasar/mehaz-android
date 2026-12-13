@@ -617,10 +617,10 @@ private fun SonucSatiri(
                     modifier = Modifier.weight(1f),
                     text = listOfNotNull(
                         "${k.birim ?: "s."} ${b.sayfaNo}",
+                        // Hibrit: eşleşme türü görünür (ARAMA.md 7); başlık uzunsa kesilmesin diye öne.
+                        b.eslesme?.etiket,
                         b.bolum?.let { if (it.length > 40) it.take(39) + "…" else it },
                         if (kip == AramaNormu.Kip.TAM_IFADE && p.gecis > 1) "${p.gecis}${if (p.gecis >= tr.mehaz.app.core.database.arama.Pasaj.EN_COK_GECIS) "+" else ""} geçiş" else null,
-                        // Hibrit: eşleşme türü görünür (ARAMA.md 7).
-                        b.eslesme?.etiket,
                     ).joinToString(" · "),
                     color = colors.onSurfaceVariant,
                     maxLines = 1,
