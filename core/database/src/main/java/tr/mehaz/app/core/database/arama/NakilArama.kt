@@ -119,7 +119,7 @@ class KanitKapisi(
         // Lafız kanıtı: bütün kelimeler alıntıda birlikte geçmeli (sayfaya dağılmış kelimeler kanıt değildir; telefonda
         // görüldü, 1.11.1). Dizin bulup metinde yoksa dizin bayattır.
         val lafizAralik = if (lafizUygun) {
-            val g = gecisler(temiz, s.terimler) ?: return Karar.Ret(RetSebebi.ALINTI)
+            val g = gecisler(temiz, s.terimler, s.kip) ?: return Karar.Ret(RetSebebi.ALINTI)
             lafizPenceresi(cumleler, g, EN_UZUN_ALINTI)
         } else {
             null
@@ -171,7 +171,7 @@ class KanitKapisi(
          * Her terimin sayfadaki geçişleri (temiz metinde [bas, son)). Kelime başında geçen varsa yalnız onlar
          * ("mesh" için "meshetmek" evet, "temesh…" gibi kelime içi hayır); terim hiç geçmiyorsa null.
          */
-        internal fun gecisler(temiz: String, terimler: List<String>): List<List<IntArray>>? {
+        internal fun gecisler(temiz: String, terimler: List<String>, kip: AramaNormu.Kip = AramaNormu.Kip.TUM_KELIMELER): List<List<IntArray>>? {
             val e = AramaNormu.esle(temiz)
             return terimler.map { t ->
                 val hepsi = ArrayList<IntArray>()
@@ -180,11 +180,14 @@ class KanitKapisi(
                 while (k >= 0) {
                     val r = intArrayOf(e.bas[k], e.son[k + t.length - 1])
                     hepsi += r
-                    if (k == 0 || e.metin[k - 1] == ' ') bastaki += r
+                    if (k == 0 || e.metin[k - 1] == ' ') {
+                        // Katı Tam ifade (K51): yalnız iki ucu da kelime sınırında olan geçiş.
+                        if (sinirda(kip, e.metin, k, t.length)) bastaki += r
+                    }
                     k = e.metin.indexOf(t, k + 1)
                 }
                 if (hepsi.isEmpty()) return null
-                bastaki.ifEmpty { hepsi }
+                if (kip == AramaNormu.Kip.TAM_IFADE) bastaki.ifEmpty { return null } else bastaki.ifEmpty { hepsi }
             }
         }
 

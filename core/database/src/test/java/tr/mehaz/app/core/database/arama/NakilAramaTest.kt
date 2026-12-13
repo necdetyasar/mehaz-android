@@ -150,7 +150,7 @@ class NakilAramaTest {
             val g = UydurmaGomucu()
             AnlamDizini(vt).calis(g)
             vt.calistir("UPDATE sem_index SET text_revision=text_revision+7")
-            val r = NakilArama(vt, anlamEsigi = 0.1).ara(sorgu("salat"), g.sorgu("salat"), g.modelOzeti, null)
+            val r = NakilArama(vt, anlamEsigi = 0.1).ara(sorgu("salat", AramaNormu.Kip.TUM_KELIMELER), g.sorgu("salat"), g.modelOzeti, null)
             assertTrue(r.kanitlar.values.flatten().none { it.eslesme != EslesmeTuru.LAFIZ })
             assertTrue((r.reddedilen[RetSebebi.SURUM] ?: 0) > 0)
         }

@@ -65,7 +65,10 @@ object AnlamDizinleyici {
         private set
 
     private val isci = Executors.newSingleThreadExecutor { r ->
-        Thread({ Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND); r.run() }, "anlam-dizini")
+        // Normal öncelik (1.12.0): "arka plan" önceliği, model oturumunun iş parçacıklarına da geçer ve telefon onları
+        // yavaş çekirdeklere/düşük frekansa iter (telefonda dakikada ~21 sayfa → ~6 sayfa görüldü). İş zaten ön plan
+        // hizmetinde ve en çok 4–6 iş parçacığıyla yürür; arayüz için çekirdek kalır.
+        Thread({ Process.setThreadPriority(Process.THREAD_PRIORITY_DEFAULT); r.run() }, "anlam-dizini")
     }
     private val ana = Handler(Looper.getMainLooper())
     private val calisiyor = AtomicBoolean(false)

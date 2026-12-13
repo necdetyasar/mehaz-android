@@ -66,6 +66,14 @@ class LafizSorgusu private constructor(val ham: String, val kip: AramaNormu.Kip,
 }
 
 /**
+ * Katı Tam ifade (K51): normalize metinde [k]'de başlayan [uz] uzunluklu geçiş kelime sınırında mı (önünde ve
+ * arkasında boşluk ya da metnin başı/sonu). Tüm kelimeler kipinde her geçiş sayılır.
+ */
+internal fun sinirda(kip: AramaNormu.Kip, nm: CharSequence, k: Int, uz: Int): Boolean =
+    kip != AramaNormu.Kip.TAM_IFADE ||
+        ((k == 0 || nm[k - 1] == ' ') && (k + uz >= nm.length || nm[k + uz] == ' '))
+
+/**
  * Lafız araması (ARAMA.md 4–5) `page_fts` dizininde. Sonuçlar kitap kitap sayılır; pasajlar sayfa sırasıyla,
  * istenen kadar (imleçle: son gösterilen sayfanın sırasından sonrası) okunur; bütün sonuç belleğe alınmaz.
  * Pasaj metni ve sayfa numarası her zaman veritabanındaki kitap metninden gelir.
@@ -169,6 +177,12 @@ class LafizArama(private val vt: Veritabani) {
                 parcalar += "f.text LIKE ?"
                 degerler += "%$k%"
             }
+            // Katı Tam ifade (K51): ifade kelime sınırında başlayıp bitmeli ("abdestin farzi", "abdestin farzidir"
+            // değil). Trigram dizini alt dizi bulur; sınır, bulunan sayfalarda boşlukla çevrili metinde denetlenir.
+            if (s.kip == AramaNormu.Kip.TAM_IFADE) {
+                parcalar += "(' ' || f.text || ' ') LIKE ?"
+                degerler += "% ${s.ifade} %"
+            }
             return parcalar.joinToString(" AND ") to degerler
         }
 
@@ -208,9 +222,14 @@ data class Pasaj(
                 var k = e.metin.indexOf(t)
                 var n = 0
                 while (k >= 0 && n < EN_COK_GECIS) {
-                    bulunan += k until k + t.length
-                    n++
-                    k = e.metin.indexOf(t, k + t.length)
+                    // Katı Tam ifade: kelime içindeki geçiş boyanmaz ve sayılmaz (K51).
+                    if (sinirda(s.kip, e.metin, k, t.length)) {
+                        bulunan += k until k + t.length
+                        n++
+                        k = e.metin.indexOf(t, k + t.length)
+                    } else {
+                        k = e.metin.indexOf(t, k + 1)
+                    }
                 }
                 gecis = minOf(gecis, n)
             }

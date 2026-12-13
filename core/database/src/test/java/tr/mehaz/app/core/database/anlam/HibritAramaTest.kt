@@ -53,7 +53,7 @@ class HibritAramaTest {
         hazir().use { vt ->
             val g = UydurmaGomucu()
             AnlamDizini(vt).calis(g)
-            val s = LafizSorgusu.olustur("namaz", AramaNormu.Kip.TAM_IFADE)!!
+            val s = LafizSorgusu.olustur("namaz", AramaNormu.Kip.TUM_KELIMELER)!!
             val r = HibritArama(vt).ara(s, g.sorgu("namaz"), g.modelOzeti, null)
             val hepsi = r.bulgular.values.flatten()
             val tur = hepsi.associate { (it.kitap + ":" + no(vt, it.kitap, it.sira)) to it.eslesme }
@@ -124,7 +124,7 @@ class HibritAramaTest {
         hazir().use { vt ->
             val g = UydurmaGomucu()
             AnlamDizini(vt).calis(g)
-            val s = LafizSorgusu.olustur("namaz", AramaNormu.Kip.TAM_IFADE)!!
+            val s = LafizSorgusu.olustur("namaz", AramaNormu.Kip.TUM_KELIMELER)!!
             val gevsek = HibritArama(vt).ara(s, g.sorgu("namaz"), g.modelOzeti, null, esik = -1.0, pencere = 2.0)
             // Eşiksiz: anlam listesi dizindeki bütün sayfaları getirir (alakasız "ticaret"/"Miras" sayfaları da).
             assertEquals(14, gevsek.kitaplar.sumOf { it.sayfa })

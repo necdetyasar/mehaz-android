@@ -117,6 +117,8 @@ class HibritArama(private val vt: Veritabani, private val anlam: AnlamDizini = A
         for (a in adaylar.values) {
             a.puan = (a.lafiz?.let { lafizAgirlik / (k + it) } ?: 0.0) + (a.anlam?.let { 1.0 / (k + it) } ?: 0.0)
         }
+        // Katı Tam ifade (K51): ifadenin geçmediği sayfa gösterilmez; anlam yalnız sıralamaya katılır.
+        if (s.kip == AramaNormu.Kip.TAM_IFADE) adaylar.values.removeAll { it.lafiz == null }
         // Eşit puanda kelimesi geçen önce (lafız + anlam, sonra lafız, sonra anlam).
         val sirali = adaylar.values.sortedWith(
             compareByDescending<Aday> { it.puan }
