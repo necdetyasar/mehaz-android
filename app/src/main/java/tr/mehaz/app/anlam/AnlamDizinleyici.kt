@@ -82,8 +82,9 @@ object AnlamDizinleyici {
         if (tr.mehaz.app.dizin.Dizinler.anlamDurduruldu(app)) {
             durdur = true
             // İşçi o anda bir sayfayı gömüyor olabilir: ekran onu beklemesin, durum hemen yazılır.
-            val yaz = {
-                (durum as? AnlamDurumu.Hazirlaniyor)?.let { d ->
+            val yaz: () -> Unit = {
+                val d = durum
+                if (d is AnlamDurumu.Hazirlaniyor) {
                     durum = AnlamDurumu.Bekliyor("durduruluyor…", d.hazirSayfa, d.toplamSayfa, kalici = true)
                 }
             }
