@@ -227,7 +227,8 @@ class GeriYuklemeTest {
             g.uygula(acik.vt, YedekKapsami.KISISEL, File(klasor.root, "onceki/e.db"))
             assertEquals("eski not", c.tek("SELECT note FROM highlight") { it.metin(0) })
             // Yedek bağlantısı ayrıldı: ikinci bir bağlama yapılabilir.
-            assertEquals(1, c.sorgu("PRAGMA database_list") { it.metin(1) }.size)
+            // (v8 geçişindeki ALTER TABLE "temp" şemasını da açar; o sayılmaz.)
+            assertEquals(listOf("main"), c.sorgu("PRAGMA database_list") { it.metin(1) }.filter { it != "temp" })
         }
     }
 
@@ -276,7 +277,7 @@ class GeriYuklemeTest {
             }
             assertEquals(once, anlik(v))
             assertEquals(40, v.tek("SELECT count(*) FROM page") { it.int(0) })
-            assertEquals(1, v.sorgu("PRAGMA database_list") { it.metin(1) }.size)
+            assertEquals(listOf("main"), v.sorgu("PRAGMA database_list") { it.metin(1) }.filter { it != "temp" })
             assertFalse(v.islemde)
         }
     }

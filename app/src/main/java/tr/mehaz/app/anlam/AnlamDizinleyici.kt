@@ -139,7 +139,7 @@ object AnlamDizinleyici {
         val d = runCatching { AnlamDizini(KutuphaneDeposu.vt(app)).durum(g.first, g.second) }.getOrNull() ?: return
         ana.post {
             durum = if (d.hazir) AnlamDurumu.Hazir(d.toplamSayfa)
-            else AnlamDurumu.Bekliyor("durduruldu; Mim › Modeller'den sürdürülür", d.hazirSayfa, d.toplamSayfa, kalici = true)
+            else AnlamDurumu.Bekliyor("durduruldu; Asistan › Ayarlar › Anlam modeli'nden sürdürülür", d.hazirSayfa, d.toplamSayfa, kalici = true)
         }
     }
 

@@ -164,7 +164,7 @@ class ModelKaydi(val kok: File) {
             roller.entries.mapNotNull { (k, v) ->
                 val r = v as? Map<*, *> ?: return@mapNotNull null
                 val rol = k as? String ?: return@mapNotNull null
-                if (rol !in ModelManifesti.ROLLER) return@mapNotNull null
+                if (rol !in ModelManifesti.ROLLER && rol !in YUVALAR) return@mapNotNull null
                 rol to RolDurumu(
                     (r["etkin"] as? String)?.takeIf { ModelManifesti.KIMLIK.matches(it) },
                     (r["onceki"] as? String)?.takeIf { ModelManifesti.KIMLIK.matches(it) },
@@ -175,10 +175,13 @@ class ModelKaydi(val kok: File) {
 
     fun rol(rol: String): RolDurumu = etkinler()[rol] ?: RolDurumu(null, null)
 
-    /** [modelId] bu rolün etkin modeli olur; eski etkin "önceki" olarak saklanır (geri dönüş). */
+    /**
+     * [modelId] bu rolün (ya da yuvanın) etkin modeli olur; eski etkin "önceki" olarak saklanır (geri dönüş).
+     * Yuva (1.15.0): aynı roldeki modeller için ayrı etkin seçim; ör. Ayn'ın dil modeli [YUVA_AYN] ("llm" rolünden).
+     */
     fun etkinlestir(rol: String, modelId: String) {
         val k = bul(modelId) ?: throw IOException("model bulunamadı")
-        require(k.manifest.role == rol) { "model bu role ait değil" }
+        require(k.manifest.role == (YUVALAR[rol] ?: rol)) { "model bu role ait değil" }
         val r = rol(rol)
         if (r.etkin == modelId) return
         etkinleriYaz(etkinler() + (rol to RolDurumu(modelId, r.etkin ?: r.onceki)))
@@ -200,6 +203,10 @@ class ModelKaydi(val kok: File) {
     }
 
     companion object {
+        /** Ayn'ın dil modeli yuvası: Mim ve Vird'den ("llm") bağımsız etkin seçim (1.15.0, K54). */
+        const val YUVA_AYN = "llm.ayn"
+        /** Yuva → modelin manifest rolü. */
+        val YUVALAR = mapOf(YUVA_AYN to "llm")
         const val MANIFEST = "manifest.json"
         const val ETKIN = "etkin.json"
         const val DENEME = "deneme"

@@ -83,6 +83,12 @@ object ModelMerkezi {
         private set
     var rol: ModelKaydi.RolDurumu by mutableStateOf(ModelKaydi.RolDurumu(null, null))
         private set
+    /** Ayn'ın dil modeli yuvası (1.15.0, K54): aynı yüklü modellerden Mim ve Vird'den bağımsız seçim. */
+    var aynRol: ModelKaydi.RolDurumu by mutableStateOf(ModelKaydi.RolDurumu(null, null))
+        private set
+
+    /** Yuvanın etkin/önceki durumu ([ROL] = Mim ve Vird, [ModelKaydi.YUVA_AYN] = Ayn). */
+    fun yuvaDurumu(yuva: String): ModelKaydi.RolDurumu = if (yuva == ModelKaydi.YUVA_AYN) aynRol else rol
     /** Anlam modelleri (rol "embedding", Görev 6.3) ve etkin olanı. */
     var anlamModelleri: List<ModelKaydi.Kayitli> by mutableStateOf(emptyList())
         private set
@@ -163,6 +169,7 @@ object ModelMerkezi {
         modeller = l.modeller
         bozuk = l.bozuk
         rol = k.rol(ROL)
+        aynRol = k.rol(ModelKaydi.YUVA_AYN)
         denemeDosyalari = File(k.kok, ModelKaydi.DENEME).listFiles()
             ?.filter { it.isFile && it.name.endsWith(".gguf", ignoreCase = true) }?.sortedBy { it.name }.orEmpty()
     }
@@ -381,15 +388,15 @@ object ModelMerkezi {
     // ───────────── c) Test, geri dönüş, silme ─────────────
 
     /** Test et: canlı belleğe göre planla, yükle, kısa üret, ölç, bellekten çıkar. */
-    fun test(context: Context, modelId: String) = testliIs(context, modelId, etkinlestir = false)
+    fun test(context: Context, modelId: String) = testliIs(context, modelId, etkinlestir = false, yuva = ROL)
 
     /**
      * Etkinleştir: önce aynı test yapılır. Geçerse model rolün etkin modeli olur, eski etkin "önceki" diye saklanır.
      * Geçmezse hiçbir şey değişmez; önceki model etkin kalır (otomatik geri dönüş).
      */
-    fun etkinlestir(context: Context, modelId: String) = testliIs(context, modelId, etkinlestir = true)
+    fun etkinlestir(context: Context, modelId: String, yuva: String = ROL) = testliIs(context, modelId, etkinlestir = true, yuva = yuva)
 
-    private fun testliIs(context: Context, modelId: String, etkinlestir: Boolean) {
+    private fun testliIs(context: Context, modelId: String, etkinlestir: Boolean, yuva: String) {
         val app = context.applicationContext
         val m = modeller.firstOrNull { it.manifest.modelId == modelId } ?: return
         val yapi = yapilar[modelId]
@@ -403,8 +410,9 @@ object ModelMerkezi {
                 val t = calistirTest(app, m, yapi)
                 testler = testler + (modelId to t)
                 if (etkinlestir) {
-                    kayit(app).etkinlestir(ROL, modelId)
-                    Mesaj("${m.manifest.name} artık Mim ve Vird'in dil modeli. Test geçti.", false)
+                    kayit(app).etkinlestir(yuva, modelId)
+                    val kimin = if (yuva == ModelKaydi.YUVA_AYN) "Ayn'ın" else "Mim ve Vird'in"
+                    Mesaj("${m.manifest.name} artık $kimin dil modeli. Test geçti.", false)
                 } else {
                     Mesaj("Test geçti.", false)
                 }
@@ -501,10 +509,10 @@ object ModelMerkezi {
     /** Mim'in dil modeli: etkin model ve bellekte olup olmadığı. */
     data class SohbetModeli(val ad: String, val modelId: String, val dosya: File, val baglam: Int?)
 
-    /** Etkin dil modeli (rol "llm"); yoksa null. Dosyaya dokunmaz, yüklemez. */
-    fun etkinDilModeli(context: Context): SohbetModeli? {
+    /** Yuvanın etkin dil modeli (varsayılan Mim ve Vird; Ayn için [ModelKaydi.YUVA_AYN]); yoksa null. Yüklemez. */
+    fun etkinDilModeli(context: Context, yuva: String = ROL): SohbetModeli? {
         val k = kayit(context.applicationContext)
-        val m = runCatching { k.bul(k.rol(ROL).etkin) }.getOrNull() ?: return null
+        val m = runCatching { k.bul(k.rol(yuva).etkin) }.getOrNull() ?: return null
         return SohbetModeli(m.manifest.name, m.manifest.modelId, m.dosya, null)
     }
 
@@ -513,18 +521,18 @@ object ModelMerkezi {
      * iş parçacığında yürür. Model yoksa null; sığmazsa ya da açılmazsa [ModelHatasi] (sade Türkçe metinle).
      * [durum] yükleme başlarken (bağlam, iş parçacığı) ile çağrılır.
      */
-    fun sohbetIcinYukle(context: Context, durum: (ad: String, baglam: Int) -> Unit = { _, _ -> }): SohbetModeli? {
+    fun sohbetIcinYukle(context: Context, yuva: String = ROL, durum: (ad: String, baglam: Int) -> Unit = { _, _ -> }): SohbetModeli? {
         val app = context.applicationContext
         profiliOku(app)
         if (calisan != null || ModelDenemesi.mesgul) throw ModelHatasi("Modeller sayfasında bir iş sürüyor; bitince yeniden dene.")
         val k = kayit(app)
-        val m = runCatching { k.bul(k.rol(ROL).etkin) }.getOrNull() ?: return null
+        val m = runCatching { k.bul(k.rol(yuva).etkin) }.getOrNull() ?: return null
         val ozet = DilModeli.yukluModel
         if (ozet != null && DilModeli.yukluDosya?.absolutePath == m.dosya.absolutePath) {
             return SohbetModeli(m.manifest.name, m.manifest.modelId, m.dosya, ozet.baglam)
         }
         val yapi = yapilar[m.manifest.modelId] ?: runCatching { BellekPlanlayici.Yapi.gguf(GgufOkuyucu.oku(m.dosya), m.manifest.anaDosya.bytes) }
-            .getOrElse { throw ModelHatasi("Model dosyasının başlığı okunamadı; Mim › Modeller'de Özeti doğrula ile denetle.") }
+            .getOrElse { throw ModelHatasi("Model dosyasının başlığı okunamadı; Asistan › Ayarlar'da Özeti doğrula ile denetle.") }
         try {
             val y = planlaVeYukle(app, m, yapi, k) { b, _ -> durum(m.manifest.name, b) }
             return SohbetModeli(m.manifest.name, m.manifest.modelId, m.dosya, y.baglam)
@@ -556,13 +564,13 @@ object ModelMerkezi {
     }
 
     /** Önceki modele dön (etkin ile önceki yer değiştirir). Önceki model daha önce test edilip etkinleştirilmişti. */
-    fun geriDon(context: Context) {
+    fun geriDon(context: Context, yuva: String = ROL) {
         val app = context.applicationContext
         if (!basla(Is.Kaydediliyor("Önceki model"))) return
         guvenli(app) {
             val k = kayit(app)
-            val sonuc = if (k.geriDon(ROL)) {
-                Mesaj("Önceki modele dönüldü: ${k.bul(k.rol(ROL).etkin)?.manifest?.name ?: ""}", false)
+            val sonuc = if (k.geriDon(yuva)) {
+                Mesaj("Önceki modele dönüldü: ${k.bul(k.rol(yuva).etkin)?.manifest?.name ?: ""}", false)
             } else {
                 Mesaj("Dönülecek önceki model yok.", true)
             }

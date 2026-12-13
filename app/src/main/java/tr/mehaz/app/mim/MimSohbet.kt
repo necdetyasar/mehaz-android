@@ -7,6 +7,7 @@ import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import tr.mehaz.app.Asistan
 import tr.mehaz.app.MimKip
 import tr.mehaz.app.core.database.sohbet.SohbetGecmisi
 import tr.mehaz.app.core.database.sohbet.SohbetGecmisi.Durum
@@ -39,15 +40,8 @@ object MimSohbet {
     /** Modele gönderilen en çok geçmiş mesaj (uzun sohbette şablon işi büyümesin). */
     private const val EN_COK_TUR = 40
 
-    /** Sohbet kipinin sistem metni. Model kütüphaneye bakmaz; kaynak uydurmaması istenir (yine de cevap kaynak sayılmaz). */
-    const val SOHBET_SISTEMI =
-        "Sen Mim'sin: Me'haz uygulamasının araştırma yardımcısı. Necdet Yaşar tarafından geliştirildin; telefonda, " +
-            "internetsiz çalışıyorsun. Google, OpenAI ya da başka bir şirket tarafından geliştirildiğini asla söyleme; " +
-            "kimliğin sorulursa Mim olduğunu söyle. Kullanıcıyla Türkçe, kısa ve açık konuş. Bu Sohbet kipinde " +
-            "kütüphaneye bakmıyorsun; yalnız genel bilginle konuşuyorsun. Ayet, hadis, kitap alıntısı, eser adı ya da " +
-            "sayfa numarası uydurma; emin olmadığın yerde bunu açıkça söyle. Dinî bir hüküm sorulursa kaynaklı cevap için " +
-            "Tahkik kipini öner. Biçim: önemli kavramları **kalın** yaz, sıralanabilen bilgiyi madde listesiyle ver; " +
-            "başlığı az kullan, tablo kullanma."
+    /** Sohbet kipinin sistem metni (1.15.0: her asistanın kendi metni [Asistan.sistemMetni]'ndedir). */
+    val SOHBET_SISTEMI: String get() = Asistan.MIM.sistemMetni
 
     sealed interface Is {
         /** Model belleğe alınıyor (ilk soruda ya da model değişince). */
@@ -58,7 +52,11 @@ object MimSohbet {
     }
 
     /** Ekranda gösterilecek uyarı; [modelSayfasi] true ise "Modeller'e git" düğmesi çıkar. */
-    data class Uyari(val metin: String, val modelSayfasi: Boolean = false)
+    /** [modelSayfasi]: uyarıda "Modeller ›" düğmesi; [yuva] hangi asistanın model sayfası (1.15.0). */
+    data class Uyari(val metin: String, val modelSayfasi: Boolean = false, val yuva: String = ModelMerkezi.ROL)
+
+    private fun modelYokUyarisi(a: Asistan) =
+        Uyari("Henüz ${a.ad} için dil modeli yok. ${a.modelYeri}'nden bir dil modeli ekleyip etkinleştir.", modelSayfasi = true, yuva = a.modelYuvasi)
 
     var acikSohbet: SohbetGecmisi.Sohbet? by mutableStateOf(null)
         private set
@@ -80,9 +78,12 @@ object MimSohbet {
     /** Bu sohbetteki son cevabın notu (ör. eski turlar bağlama sığmadı). */
     var not: String? by mutableStateOf(null)
         private set
-    /** Etkin dil modelinin adı; null: model yok. İlk denetimden önce de null'dır ([modelDenetlendi]). */
-    var modelAdi: String? by mutableStateOf(null)
-        private set
+    /** Yuva → etkin dil modelinin adı; yoksa null. İlk denetimden önce de null'dır ([modelDenetlendi]). */
+    private var modelAdlari: Map<String, String?> by mutableStateOf(emptyMap())
+    /** Mim ve Vird'in etkin dil modeli. */
+    val modelAdi: String? get() = modelAdlari[ModelMerkezi.ROL]
+    fun modelAdi(yuva: String): String? = modelAdlari[yuva]
+    private fun modelAdiYaz(yuva: String, ad: String?) { modelAdlari = modelAdlari + (yuva to ad) }
     var modelDenetlendi: Boolean by mutableStateOf(false)
         private set
 
@@ -131,7 +132,7 @@ object MimSohbet {
         val app = context.applicationContext
         ayarlariOku(app)
         is_ {
-            modelAdi = ModelMerkezi.etkinDilModeli(app)?.ad
+            modelAdlari = Asistan.entries.map { it.modelYuvasi }.distinct().associateWith { ModelMerkezi.etkinDilModeli(app, it)?.ad }
             modelDenetlendi = true
             gecmis = gecmisi(app).liste(arama)
             // Açık sohbet başka yerden silindiyse (ör. geri yükleme) kapanır.
@@ -264,8 +265,11 @@ object MimSohbet {
     fun sor(context: Context, metin: String, kip: String = "sohbet", kesSira: Int? = null): Boolean {
         val soru = metin.trim()
         if (soru.isEmpty() || mesgul) return false
-        val sabit = if (kip == MimKip.SOHBET.kayitAdi) SabitCevap.bul(soru, modelAdi) else null
-        if (sabit != null) return sabitCevapla(context, soru, kip, sabit, kesSira)
+        // Sabit cevap yalnız çalışan sohbet kiplerinde (Mim Sohbet, Ayn); her asistan kendi kimliğiyle (1.15.0).
+        val asistan = Asistan.kayittan(kip)
+        val kimlik = asistan.kimlik.takeIf { kip == MimKip.SOHBET.kayitAdi || kip == MimKip.AYN.kayitAdi }
+        val sabit = kimlik?.let { SabitCevap.bul(soru, modelAdi(asistan.modelYuvasi), it) }
+        if (sabit != null && kimlik != null) return sabitCevapla(context, soru, kip, sabit, kesSira, kimlik.etiket)
         return baslat(context, kip, Istek.Soru(soru, kesSira))
     }
 
@@ -280,7 +284,7 @@ object MimSohbet {
     fun devamEt(context: Context, m: SohbetGecmisi.Mesaj): Boolean =
         m.rol == Rol.MODEL && !mesgul && baslat(context, m.kip, Istek.DevamEt(m))
 
-    private fun sabitCevapla(context: Context, soru: String, kip: String, cevap: String, kesSira: Int?): Boolean {
+    private fun sabitCevapla(context: Context, soru: String, kip: String, cevap: String, kesSira: Int?, etiket: String): Boolean {
         val app = context.applicationContext
         uyari = null
         not = null
@@ -289,7 +293,7 @@ object MimSohbet {
         // Kayıt bitene kadar başka soru gönderilmesin (denetim 1.14.2: sabit cevap ile yeni soru yarışı).
         iptalIstendi = false
         canli = ""
-        canliEtiket = SabitCevap.ETIKET
+        canliEtiket = etiket
         calisanOturum = o
         calisan = Is.Okuyor
         is_ {
@@ -317,7 +321,7 @@ object MimSohbet {
                 Thread.sleep(bekle)
             }
             // Durdurulsa da cevabın tamamı kaydedilir (sabit cevap yarım kalmaz).
-            g.ekle(s.id, Rol.MODEL, kip, cevap, etiket = SabitCevap.ETIKET)
+            g.ekle(s.id, Rol.MODEL, kip, cevap, etiket = etiket)
             if (oturum == calisanOturum) {
                 acikSohbet = g.sohbet(s.id)
                 mesajlar = g.mesajlar(s.id)
@@ -351,10 +355,13 @@ object MimSohbet {
             return false
         }
         val app = context.applicationContext
-        if (ModelMerkezi.etkinDilModeli(app) == null) {
-            modelAdi = null
+        // Her asistan kendi model yuvasından yükler (Ayn'ın modeli Mim'inkinden bağımsız; 1.15.0).
+        val asistan = Asistan.kayittan(kip)
+        val yuva = asistan.modelYuvasi
+        if (ModelMerkezi.etkinDilModeli(app, yuva) == null) {
+            modelAdiYaz(yuva, null)
             modelDenetlendi = true
-            uyari = Uyari("Henüz dil modeli yok. Mim › Modeller'den bir dil modeli ekleyip etkinleştir.", modelSayfasi = true)
+            uyari = modelYokUyarisi(asistan)
             return false
         }
         bostaIsi?.let { ana.removeCallbacks(it) }
@@ -376,11 +383,11 @@ object MimSohbet {
             // Ekrandaki oturum bu işe bağlı mı (sekmeye dönüp "Göster"le yeniden bağlanabilir).
             fun ekranda() = oturum == calisanOturum
             try {
-                val etkin = ModelMerkezi.etkinDilModeli(app)
-                modelAdi = etkin?.ad
+                val etkin = ModelMerkezi.etkinDilModeli(app, yuva)
+                modelAdiYaz(yuva, etkin?.ad)
                 modelDenetlendi = true
                 if (etkin == null) {
-                    uyari = Uyari("Henüz dil modeli yok. Mim › Modeller'den bir dil modeli ekleyip etkinleştir.", modelSayfasi = true)
+                    uyari = modelYokUyarisi(asistan)
                     return@execute
                 }
                 val g = gecmisi(app)
@@ -430,9 +437,9 @@ object MimSohbet {
                 gecmis = g.liste(arama)
 
                 if (DilModeli.yukluDosya?.absolutePath != etkin.dosya.absolutePath) calisan = Is.ModelHazirlaniyor(etkin.ad, null)
-                val sm = ModelMerkezi.sohbetIcinYukle(app) { ad, b -> calisan = Is.ModelHazirlaniyor(ad, b) }
+                val sm = ModelMerkezi.sohbetIcinYukle(app, yuva) { ad, b -> calisan = Is.ModelHazirlaniyor(ad, b) }
                     ?: run {
-                        uyari = Uyari("Henüz dil modeli yok. Mim › Modeller'den bir dil modeli ekleyip etkinleştir.", modelSayfasi = true)
+                        uyari = modelYokUyarisi(asistan)
                         return@execute
                     }
                 isaret = sm
@@ -441,7 +448,7 @@ object MimSohbet {
                 DilModeli.iptaliSifirla()
                 if (iptalIstendi) DilModeli.iptal()
                 // Modele en çok son [EN_COK_TUR] mesaj gider; sığmayan eskileri motor ayrıca atar.
-                val u = DilModeli.sohbet(SOHBET_SISTEMI, turlar(gidecek), EN_COK, onek = onek, tohum = tohum) { p ->
+                val u = DilModeli.sohbet(asistan.sistemMetni, turlar(gidecek), EN_COK, onek = onek, tohum = tohum) { p ->
                     if (calisan != Is.Yaziyor) calisan = Is.Yaziyor
                     canli += p
                 }

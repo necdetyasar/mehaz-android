@@ -7,6 +7,8 @@
 - Aynı anda tek ağır model. Ses modelleri küçüktür ama dil modeliyle sırayla yüklenir; OCR ve dizinleme işçileri model çalışırken bekler.
 
 ## Roller ve adaylar
+- **Yuva (K54):** dil modeli rolünde iki yuva var: Mim ve Vird ortak (`llm`), Ayn ayrı (`llm.ayn`). Dosya bir kez eklenir; `etkin.json` her yuvanın etkin ve önceki modelini tutar. Yeni asistan yeni yuva demektir.
+
 Adaylar Aralık 2026 itibarıyladır; seçim telefonda ölçülerek yapılır (Görev 6.1, 7.4, 7.5, 10.1) ve `docs/08_KARARLAR.md`'ye yazılır.
 
 | Rol | Motor | Adaylar | Not |

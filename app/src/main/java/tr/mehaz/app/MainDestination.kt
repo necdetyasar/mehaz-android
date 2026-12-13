@@ -4,12 +4,12 @@ import tr.mehaz.app.core.designsystem.DockItem
 import tr.mehaz.app.core.designsystem.MehazIcons
 
 /**
- * Alt çubuk sekmeleri, URUN.md "Gezinme" sırasıyla (K42): Araştır · MİM · Kütüphane · Menü.
- * Araştır yalnız kelime aramasıdır; MİM ayrı sekmedir, Vird onun içindedir. Hıfz sekmesi K42 ile kalktı.
+ * Alt çubuk sekmeleri, URUN.md "Gezinme" sırasıyla (K42; 1.15.0 K54: MİM sekmesinin adı "Asistan"): Araştır · Asistan · Kütüphane · Menü.
+ * Araştır yalnız kelime aramasıdır; Asistan sekmesinde Mim, Vird ve Ayn vardır. Hıfz sekmesi K42 ile kalktı.
  */
 enum class MainDestination(val route: String, val label: String, val icon: Int) {
     ARASTIR("arastir", "Araştır", MehazIcons.search),
-    MIM("mim", "Mim", MehazIcons.mim),
+    MIM("mim", "Asistan", MehazIcons.asistan),
     KUTUPHANE("kutuphane", "Kütüphane", MehazIcons.library),
     MENU("menu", "Menü", MehazIcons.menu);
 

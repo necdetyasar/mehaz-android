@@ -7,6 +7,7 @@ object MehazIcons {
     @DrawableRes val search = R.drawable.ic_mehaz_search
     @DrawableRes val research = R.drawable.ic_mehaz_research
     @DrawableRes val mim = R.drawable.ic_mehaz_mim
+    @DrawableRes val asistan = R.drawable.ic_mehaz_asistan
     @DrawableRes val settings = R.drawable.ic_mehaz_settings
     @DrawableRes val mic = R.drawable.ic_mehaz_mic
     @DrawableRes val history = R.drawable.ic_mehaz_history

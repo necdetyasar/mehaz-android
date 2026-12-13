@@ -183,6 +183,10 @@ Oku: `docs/05_ARAMA_MIM/ARAMA.md` (6–7)
 ### 6.4 Nakil modu · Tek seferde · Zor
 Oku: `docs/05_ARAMA_MIM/MIM.md` (Kanıt kapısı)
 
+### T.2 Asistan iskeleti (1.15.0) · Tek seferde · Zor
+Oku: `docs/08_KARARLAR.md` (K54)
+- Sekme adı Asistan; Mim · Vird · Ayn ortak arayüz, ayrı tanım; Ayn için ayrı model yuvası; Claude benzeri çekmece; kategorili Ayarlar; library.db geçiş 8 (kip `ayn`). Kullanıcı isteğiyle 6.5b'den önce yapıldı.
+
 ### 6.5 MİM sekmesi: Tahkik · Mütalaa · Sohbet · Parçalı · Zor
 Oku: `docs/05_ARAMA_MIM/MIM.md`, `docs/01_URUN/EKRANLAR.md` (MİM)
 - a) Sohbet altyapısı, geçmiş (ara, sabitle, yeniden adlandır, sil), durdur. b) Kip ve kapsam seçimi sohbetin altında (K42; Araştır yalnız kelime araması). c) Kaynak kartları; Araştır sonuçlarında "MİM'e sor".

@@ -20,10 +20,11 @@ class ModelKaydiTest {
         kok.deleteRecursively()
     }
 
-    private fun ekle(ad: String, icerik: ByteArray = ad.toByteArray()): ModelKaydi.Kayitli {
+    private fun ekle(ad: String, icerik: ByteArray = ad.toByteArray(), rol: String = "llm"): ModelKaydi.Kayitli {
         val g = kayit.geciciKlasor()
         val (n, sha) = ModelKaydi.kopyala(ByteArrayInputStream(icerik), File(g, "$ad.gguf"))
         val m = IceAktarmaDenetimi.manifest("$ad.gguf", n, sha, GgufOkuyucu.oku(ByteArrayInputStream(GgufYazici.gemmaBenzeri().bayt())))
+            .let { if (rol == it.role) it else it.copy(role = rol) }
         return kayit.kaydet(g, m)
     }
 
@@ -77,6 +78,28 @@ class ModelKaydiTest {
         k.dosya.delete()
         assertTrue(kayit.listele().modeller.isEmpty())
         assertEquals(1, kayit.listele().bozuk.size)
+    }
+
+    @Test
+    fun aynYuvasiMimdenBagimsiz() {
+        val a = ekle("a").manifest.modelId
+        val b = ekle("b").manifest.modelId
+        kayit.etkinlestir("llm", a)
+        kayit.etkinlestir(ModelKaydi.YUVA_AYN, b)
+        assertEquals(ModelKaydi.RolDurumu(a, null), kayit.rol("llm"))
+        assertEquals(ModelKaydi.RolDurumu(b, null), kayit.rol(ModelKaydi.YUVA_AYN))
+        // Yeniden okununca da (dosyadan) iki yuva ayrı kalır.
+        assertEquals(ModelKaydi.RolDurumu(b, null), ModelKaydi(kayit.kok).rol(ModelKaydi.YUVA_AYN))
+        // Ayn'ın modeli silinince yalnız Ayn yuvası boşalır.
+        kayit.sil(b)
+        assertEquals(ModelKaydi.RolDurumu(null, null), kayit.rol(ModelKaydi.YUVA_AYN))
+        assertEquals(ModelKaydi.RolDurumu(a, null), kayit.rol("llm"))
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun aynYuvasinaAnlamModeliGirmez() {
+        val e = ekle("e", rol = "embedding").manifest.modelId
+        kayit.etkinlestir(ModelKaydi.YUVA_AYN, e)
     }
 
     @Test

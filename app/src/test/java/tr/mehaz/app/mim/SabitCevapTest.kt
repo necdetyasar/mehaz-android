@@ -72,4 +72,16 @@ class SabitCevapTest {
         assertTrue(SabitCevap.bul("amacın ne", null)!!.contains("**Tahkik:**"))
         assertFalse(SabitCevap.bul("seni kim geliştirdi", null)!!.contains("Google"))
     }
+
+    @Test fun aynKendiKimligiyleCevaplar() {
+        val a = SabitCevap.AYN
+        assertTrue(SabitCevap.bul("sen kimsin", null, a)!!.startsWith("Ben Ayn"))
+        assertTrue(SabitCevap.bul("merhaba", null, a)!!.contains("Ben Ayn"))
+        assertTrue(SabitCevap.bul("yapay zeka mısın", "X", a)!!.contains("Ayn'ım"))
+        assertFalse(SabitCevap.bul("amacın ne", null, a)!!.contains("Tahkik"))
+        assertEquals(Konu.GELISTIREN, k("Ayn'ı kim yaptı"))
+        // "aynı" kelimesi Ayn'a hitap sayılmaz.
+        assertNull(k("ikisi aynı şey mi"))
+        assertTrue(SabitCevap.sabitMi(SabitCevap.AYN_ETIKETI) && SabitCevap.sabitMi(SabitCevap.ETIKET) && !SabitCevap.sabitMi("Kütüphane kaynağı değil"))
+    }
 }

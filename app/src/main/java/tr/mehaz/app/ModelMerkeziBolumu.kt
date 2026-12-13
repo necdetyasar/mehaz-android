@@ -42,12 +42,16 @@ import tr.mehaz.app.model.merkez.ModelMerkezi
 import tr.mehaz.app.model.merkez.ModelMerkezi.Is
 import java.io.File
 
+/** Asistan › Ayarlar'daki model sayfaları (1.15.0, K54): her biri yalnız kendi bölümünü gösterir. */
+enum class ModelBolumu { MIM_VIRD, AYN, ANLAM }
+
 /**
- * Mim › Modeller: Model Merkezi'nin dil modeli bölümü (Görev 6.2). Çalışan özelliktir, önizleme değildir.
+ * Asistan › Ayarlar › model sayfaları: Model Merkezi (Görev 6.2). Çalışan özelliktir, önizleme değildir.
  * Telefonun canlı belleği, pili ve ısısı birkaç saniyede bir yenilenir; her modelin o anki bellek planı gösterilir.
+ * Dil modeli dosyaları ortaktır; Mim ve Vird ile Ayn'ın etkin modeli ayrı yuvadadır (biri ötekini değiştirmez).
  */
 @Composable
-fun ColumnScope.ModelMerkeziBolumu() {
+fun ColumnScope.ModelMerkeziBolumu(bolum: ModelBolumu = ModelBolumu.MIM_VIRD) {
     val context = LocalContext.current
     val m = ModelMerkezi
     var cihaz by remember { mutableStateOf<CihazOlcumu?>(null) }
@@ -83,7 +87,7 @@ fun ColumnScope.ModelMerkeziBolumu() {
                     append(c.pilYuzdesi?.let { "%$it" } ?: "?")
                     c.pilSicakligi?.let { append(" · ${"%.1f".format(it)} °C") }
                     append(" · ısı: ${isilAdi(c.isilDurum)}")
-                    append("\nPerformans profili: ${m.profil.ad} (Mim ayarlarından değişir)")
+                    append("\nPerformans profili: ${m.profil.ad} (Ayarlar › Genel'den değişir)")
                 }
             },
             style = MaterialTheme.typography.bodySmall,
@@ -91,8 +95,23 @@ fun ColumnScope.ModelMerkeziBolumu() {
         )
     }
 
+    if (bolum == ModelBolumu.ANLAM) {
+        AnlamModeliBolumu(acik = acik, onAc = { id -> acik = if (acik == id) null else id })
+        return
+    }
+    val yuva = if (bolum == ModelBolumu.AYN) ModelKaydi.YUVA_AYN else ModelMerkezi.ROL
+    val yuvaDurumu = m.yuvaDurumu(yuva)
     // ── Dil modeli ──
-    SectionTitle("Dil modeli · Mim ve Vird")
+    SectionTitle(if (bolum == ModelBolumu.AYN) "Dil modeli · Ayn" else "Dil modeli · Mim ve Vird")
+    if (bolum == ModelBolumu.AYN) {
+        Text(
+            "Model dosyaları ortaktır: eklediğin her dil modeli burada ve Mim ve Vird modeli sayfasında görünür. Ayn için " +
+                "etkinleştirdiğin model Mim'i değiştirmez. Bir modeli silmek onu her yerden siler.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(bottom = MehazTokens.Space.S.dp),
+        )
+    }
     CardColumn {
         val calisan = m.calisan
         if (m.modeller.isEmpty()) {
@@ -106,16 +125,17 @@ fun ColumnScope.ModelMerkeziBolumu() {
             val id = k.manifest.modelId
             ModelSatiri(
                 k = k,
-                etkin = m.rol.etkin == id,
+                yuva = yuva,
+                etkin = yuvaDurumu.etkin == id,
                 acik = acik == id,
                 cihaz = cihaz,
                 isVar = calisan != null,
                 onAc = { acik = if (acik == id) null else id },
             )
         }
-        val onceki = m.modeller.firstOrNull { it.manifest.modelId == m.rol.onceki }
+        val onceki = m.modeller.firstOrNull { it.manifest.modelId == yuvaDurumu.onceki }
         if (onceki != null) {
-            TextButton(onClick = { m.geriDon(context) }, enabled = calisan == null, modifier = Modifier.padding(start = MehazTokens.Space.S.dp)) {
+            TextButton(onClick = { m.geriDon(context, yuva) }, enabled = calisan == null, modifier = Modifier.padding(start = MehazTokens.Space.S.dp)) {
                 Text("Önceki modele dön · ${onceki.manifest.name}")
             }
         }
@@ -130,11 +150,8 @@ fun ColumnScope.ModelMerkeziBolumu() {
         }
     }
 
-    // ── Anlam modeli (Görev 6.3) ──
-    AnlamModeliBolumu(acik = acik, onAc = { id -> acik = if (acik == id) null else id })
-
-    // ── Model denemesinden taşıma ──
-    if (m.denemeDosyalari.isNotEmpty()) {
+    // ── Model denemesinden taşıma (yalnız Mim ve Vird sayfasında) ──
+    if (bolum == ModelBolumu.MIM_VIRD && m.denemeDosyalari.isNotEmpty()) {
         SectionTitle("Model denemesindeki dosyalar")
         CardColumn {
             Text(
@@ -148,7 +165,7 @@ fun ColumnScope.ModelMerkeziBolumu() {
     }
 
     // ── Okunamayan kayıtlar ──
-    if (m.bozuk.isNotEmpty()) {
+    if (bolum == ModelBolumu.MIM_VIRD && m.bozuk.isNotEmpty()) {
         SectionTitle("Okunamayan kayıtlar")
         CardColumn {
             m.bozuk.forEach { f -> BozukSatiri(f, m.calisan == null) }
@@ -196,7 +213,7 @@ private fun IsGostergesi(i: Is) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ModelSatiri(k: ModelKaydi.Kayitli, etkin: Boolean, acik: Boolean, cihaz: CihazOlcumu?, isVar: Boolean, onAc: () -> Unit) {
+private fun ModelSatiri(k: ModelKaydi.Kayitli, yuva: String, etkin: Boolean, acik: Boolean, cihaz: CihazOlcumu?, isVar: Boolean, onAc: () -> Unit) {
     val context = LocalContext.current
     val m = ModelMerkezi
     val mf = k.manifest
@@ -220,6 +237,11 @@ private fun ModelSatiri(k: ModelKaydi.Kayitli, etkin: Boolean, acik: Boolean, ci
                     style = kucuk,
                     color = if (etkin) MaterialTheme.colorScheme.primary else soluk,
                 )
+                // Öbür yuvada etkinse bilgi olarak (1.15.0): silmenin iki tarafı da etkilediği görünsün.
+                val obur = if (yuva == ModelKaydi.YUVA_AYN) m.rol else m.aynRol
+                if (obur.etkin == mf.modelId) {
+                    Text(if (yuva == ModelKaydi.YUVA_AYN) "Mim ve Vird'in modeli" else "Ayn'ın modeli", style = kucuk, color = soluk)
+                }
             }
             Text(if (acik) " ▴" else " ▾", color = soluk)
         }
@@ -278,7 +300,7 @@ private fun ModelSatiri(k: ModelKaydi.Kayitli, etkin: Boolean, acik: Boolean, ci
                 Text(u.metin.trim().ifBlank { "(boş)" }, style = kucuk.copy(textDirection = TextDirection.Content), maxLines = 4)
             }
             FlowRow {
-                if (!etkin) TextButton(onClick = { m.etkinlestir(context, mf.modelId) }, enabled = !isVar) { Text("Etkinleştir") }
+                if (!etkin) TextButton(onClick = { m.etkinlestir(context, mf.modelId, yuva) }, enabled = !isVar) { Text("Etkinleştir") }
                 TextButton(onClick = { m.test(context, mf.modelId) }, enabled = !isVar) { Text("Test et") }
                 TextButton(onClick = { m.dogrula(context, mf.modelId) }, enabled = !isVar) { Text("Özeti doğrula") }
                 TextButton(onClick = { silinsinMi = true }, enabled = !isVar) { Text("Sil") }
@@ -292,7 +314,8 @@ private fun ModelSatiri(k: ModelKaydi.Kayitli, etkin: Boolean, acik: Boolean, ci
             text = {
                 Text(
                     "${mf.name} (${DenemeRaporu.gb(mf.toplamBayt)}) uygulamadan silinir; bellekteyse önce çıkarılır. " +
-                        (if (etkin) "Bu etkin model: varsa önceki model etkin olur, yoksa Mim dil modelsiz kalır. " else "") +
+                        (if (etkin) "Bu etkin model: varsa önceki model etkin olur, yoksa ${if (yuva == ModelKaydi.YUVA_AYN) "Ayn" else "Mim"} dil modelsiz kalır. " else "") +
+                        "Model dosyası ortaktır; silinince Mim, Vird ve Ayn'dan birlikte gider. " +
                         "Bu modelden türetilmiş dizin yok. Telefondaki asıl dosyana dokunulmaz.",
                 )
             },
@@ -501,7 +524,7 @@ private fun OncelikPenceresi(onKapat: () -> Unit) {
 fun anlamDurumMetni(d: tr.mehaz.app.anlam.AnlamDurumu): String {
     val nf = java.text.NumberFormat.getIntegerInstance(java.util.Locale.forLanguageTag("tr"))
     return when (d) {
-        tr.mehaz.app.anlam.AnlamDurumu.ModelYok -> "Anlam araması için model gerekli (Mim › Modeller › Anlam modeli)."
+        tr.mehaz.app.anlam.AnlamDurumu.ModelYok -> "Anlam araması için model gerekli (Asistan › Ayarlar › Anlam modeli)."
         tr.mehaz.app.anlam.AnlamDurumu.Bilinmiyor -> "Anlam dizini denetleniyor…"
         is tr.mehaz.app.anlam.AnlamDurumu.Hazirlaniyor -> "Anlam dizini hazırlanıyor: ${nf.format(d.hazirSayfa)} / ${nf.format(d.toplamSayfa)} sayfa" +
             (d.hizMetni()?.let { " · $it." } ?: ".") + (d.ayrinti?.let { "\nÖlçüm: $it." } ?: "")

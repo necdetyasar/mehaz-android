@@ -18,7 +18,7 @@ class SohbetGecmisi(private val vt: Veritabani) {
     data class Sohbet(
         val id: String,
         val baslik: String,
-        /** Açıldığı kip: tahkik, mutalaa, sohbet, vird. */
+        /** Açıldığı kip: tahkik, mutalaa, sohbet, vird, ayn. */
         val kip: String,
         val sabit: Boolean,
         val olusturma: Long,

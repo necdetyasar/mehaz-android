@@ -8,44 +8,70 @@ import java.util.Locale
  * gitmez. Yalnız kısa mesajlar yakalanır: "Hz. Ömer kimdir?" gibi sorular modele gider.
  */
 object SabitCevap {
-    /** Sabit cevabın etiketi (kütüphane kaynağı değil; Mim'in kendisi hakkında). */
+    /** Sabit cevabın etiketi (kütüphane kaynağı değil; asistanın kendisi hakkında). */
     const val ETIKET = "Mim hakkında"
+    const val AYN_ETIKETI = "Ayn hakkında"
+
+    /** Kayıtlı cevap sabit cevap mı (Yeniden yaz ve Devam et sunulmaz). */
+    fun sabitMi(etiket: String): Boolean = etiket == ETIKET || etiket == AYN_ETIKETI
 
     /** En çok bu kadar kelimelik mesaj yakalanır. */
     const val EN_COK_KELIME = 10
 
     enum class Konu { KIMLIK, GELISTIREN, AMAC, NE_OLDUGU, GIZLILIK, ALEYKUM_SELAM, NASILSIN, SELAM }
 
-    private const val KIMLIK =
-        "Ben Mim. Me'haz'ın araştırma yardımcısıyım; Necdet Yaşar tarafından geliştirildim. Telefonunda, internetsiz " +
-            "çalışırım; sorduğun hiçbir şey dışarı çıkmaz."
-    private const val AMAC =
-        "Üç şekilde yardım ederim:\n\n" +
+    /** Asistanın sabit metinleri (1.15.0: Mim ve Ayn; Vird v2.5'te). */
+    class Kimlik(
+        val ad: String,
+        val etiket: String,
+        val kimlik: String,
+        val amac: String,
+        val selamCumlesi: String,
+        val nasilsin: String,
+    )
+
+    val MIM = Kimlik(
+        ad = "Mim",
+        etiket = ETIKET,
+        kimlik = "Ben Mim. Me'haz'ın araştırma yardımcısıyım; Necdet Yaşar tarafından geliştirildim. Telefonunda, internetsiz " +
+            "çalışırım; sorduğun hiçbir şey dışarı çıkmaz.",
+        amac = "Üç şekilde yardım ederim:\n\n" +
             "- **Tahkik:** Kütüphanendeki kitaplardan alıntılı ve sayfalı cevap.\n" +
             "- **Mütalaa:** Seçtiğin kitap ya da pasaj üzerinde okuma ve açıklama.\n" +
             "- **Sohbet:** Genel bilgiyle konuşma; bunlar kaynak sayılmaz.\n\n" +
-            "Ezber ve tekrar için yanımda Vird var."
+            "Ezber ve tekrar için yanımda Vird var.",
+        selamCumlesi = "Ben Mim, Me'haz'ın araştırma yardımcısıyım. Ne sormak istersin?",
+        nasilsin = "Elhamdülillah, buradayım. Sen nasılsın? Ne üzerine konuşalım?",
+    )
+
+    val AYN = Kimlik(
+        ad = "Ayn",
+        etiket = AYN_ETIKETI,
+        kimlik = "Ben Ayn. Me'haz'ın genel bilgi yardımcısıyım; Necdet Yaşar tarafından geliştirildim. Telefonunda, internetsiz " +
+            "çalışırım; sorduğun hiçbir şey dışarı çıkmaz.",
+        amac = "Genel konularda soru cevaplar, sohbet ederim. Me'haz kütüphanesine bakmam; cevaplarım kaynak sayılmaz ve " +
+            "yanlış olabilir. Kaynaklı araştırma için **Mim**'i kullan.",
+        selamCumlesi = "Ben Ayn, Me'haz'ın genel bilgi yardımcısıyım. Ne sormak istersin?",
+        nasilsin = "İyiyim, buradayım. Sen nasılsın? Ne üzerine konuşalım?",
+    )
+
     private const val GIZLILIK =
         "Uygulamanın internet izni yok. Sorularım da cevaplarım da yalnız bu telefonda durur; Android'in bulut yedeğine de girmez. Sohbetleri istediğin an silebilirsin."
-    private const val ALEYKUM =
-        "Aleyküm selam! Ben Mim, Me'haz'ın araştırma yardımcısıyım. Ne sormak istersin?"
-    private const val MERHABA = "Merhaba! Ben Mim, Me'haz'ın araştırma yardımcısıyım. Ne sormak istersin?"
-    private const val NASILSIN = "Elhamdülillah, buradayım. Sen nasılsın? Ne üzerine konuşalım?"
 
-    private fun neOldugu(modelAdi: String?): String =
-        "Evet, bir yapay zekâyım. Necdet Yaşar'ın Me'haz için hazırladığı Mim'im; telefonunda çalışan açık bir dil modeli " +
+    private fun neOldugu(k: Kimlik, modelAdi: String?): String =
+        "Evet, bir yapay zekâyım. Necdet Yaşar'ın Me'haz için hazırladığı ${k.ad}'ım; telefonunda çalışan açık bir dil modeli " +
             "kullanıyorum" + (modelAdi?.takeIf { it.isNotBlank() }?.let { " (şu an: $it)" } ?: "") +
             ". Cevap yazarken internete hiç çıkmam."
 
-    /** Mesaj sabit cevaplı bir konuysa cevabı, değilse null. */
-    fun bul(mesaj: String, modelAdi: String?): String? = when (konu(mesaj)) {
-        Konu.KIMLIK, Konu.GELISTIREN -> KIMLIK
-        Konu.AMAC -> AMAC
-        Konu.NE_OLDUGU -> neOldugu(modelAdi)
+    /** Mesaj sabit cevaplı bir konuysa [k] asistanının cevabı, değilse null. */
+    fun bul(mesaj: String, modelAdi: String?, k: Kimlik = MIM): String? = when (konu(mesaj)) {
+        Konu.KIMLIK, Konu.GELISTIREN -> k.kimlik
+        Konu.AMAC -> k.amac
+        Konu.NE_OLDUGU -> neOldugu(k, modelAdi)
         Konu.GIZLILIK -> GIZLILIK
-        Konu.ALEYKUM_SELAM -> ALEYKUM
-        Konu.NASILSIN -> NASILSIN
-        Konu.SELAM -> MERHABA
+        Konu.ALEYKUM_SELAM -> "Aleyküm selam! " + k.selamCumlesi
+        Konu.NASILSIN -> k.nasilsin
+        Konu.SELAM -> "Merhaba! " + k.selamCumlesi
         null -> null
     }
 
@@ -120,7 +146,7 @@ object SabitCevap {
 
     /** Soru Mim'e yönelik mi: ikinci tekil/çoğul şahıs (sen, senin, -sin/-sun…) ya da "Mim", "bu uygulama". */
     private val SANA = Regex(
-        "\\b(sen|seni|senin|sana|sende|senden|siz|sizi|sizin|size|mim|mimi|uygulama|uygulaman|kendini|kendinizi|tanisalim|" +
+        "\\b(sen|seni|senin|sana|sende|senden|siz|sizi|sizin|size|mim|mimi|ayn|uygulama|uygulaman|kendini|kendinizi|tanisalim|" +
             "politikan|verilerim|bilgilerim|sorularim|konusmalarim|mesajlarim|yazdiklarim|gizlilik)\\b|" +
             "\\w(sin|sun|siniz|sunuz|din|dun|dunuz|diniz|in|un|iniz|unuz)\\b",
     )
@@ -129,7 +155,7 @@ object SabitCevap {
 
     private const val GELISTIRME = "(yapti|gelistirdi|tasarladi|programladi|olusturdu|yazdi|kodladi|egitti|uretti|kurdu|hazirladi)"
     private val GELISTIREN = listOf(
-        r("\\b(seni|sizi|mimi|mim i) (kim|kimler|hangi sirket|hangi firma)( \\w+)? $GELISTIRME\\b"),
+        r("\\b(seni|sizi|mimi|mim i|ayn i) (kim|kimler|hangi sirket|hangi firma)( \\w+)? $GELISTIRME\\b"),
         r("\\b(kim|kimler|hangi sirket|hangi firma) (seni|sizi) $GELISTIRME\\b"),
         r("\\b(yapimcin|sahibin|gelistiricin|gelistirenin|yaraticin|tasarimcin|programcin|kodlayanin) (kim|kimdir|kimler)\\b"),
         r("\\bkime aitsin\\b"),

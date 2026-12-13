@@ -10,10 +10,12 @@ enum class MimKip(val ad: String, val harf: String, val gorunenAd: String, val m
     MUTALAA("Mütalaa", "M", "Mim · Mütalaa", "Mütalaa", "Seçtiğin kitap veya pasaj", "mutalaa"),
     SOHBET("Sohbet", "S", "Mim · Sohbet", "Sohbet", "Model bilgisi · kütüphane kaynağı değil", "sohbet"),
     VIRD("Vird", "V", "Vird", "Vird", "Sesli sohbet, motivasyon, ezber takibi", "vird"),
+    /** Ayn (1.15.0, K54): genel bilgi asistanı; kendi modeliyle çalışır, kütüphaneye bakmaz. */
+    AYN("Ayn", "A", "Ayn", "Ayn", "Genel bilgi · kütüphane kaynağı değil", "ayn"),
     ;
 
-    /** Bu sürümde çalışıyor mu (Görev 6.5a: yalnız Sohbet). Çalışmayan kip "Önizleme" etiketiyle görünür. */
-    val calisiyor: Boolean get() = this == SOHBET
+    /** Bu sürümde çalışıyor mu (Mim Sohbet 6.5a, Ayn 1.15.0). Çalışmayan kip "Önizleme" etiketiyle görünür. */
+    val calisiyor: Boolean get() = this == SOHBET || this == AYN
     /** Çalışmayan kipin geleceği sürüm. */
     val surum: Surum get() = if (this == VIRD) Surum.V2_5 else Surum.V2_0
 

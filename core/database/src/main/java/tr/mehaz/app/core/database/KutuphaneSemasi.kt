@@ -3,7 +3,7 @@ package tr.mehaz.app.core.database
 import java.io.File
 
 /**
- * `library.db` şeması (docs/04_MIMARI/semalar/v1-reader.sql + v2-kitap-bilgisi.sql + v3-arama-dizini.sql + v4-pasaj.sql + v5-arsiv.sql + v6-anlam-dizini.sql + v7-sohbet.sql). Metinler belgelerle
+ * `library.db` şeması (docs/04_MIMARI/semalar/v1-reader.sql + v2-kitap-bilgisi.sql + v3-arama-dizini.sql + v4-pasaj.sql + v5-arsiv.sql + v6-anlam-dizini.sql + v7-sohbet.sql + v8-sohbet-ayn.sql). Metinler belgelerle
  * birebir aynıdır; birim testi karşılaştırır. Yayımlanmış bir geçiş değiştirilmez; yenisi eklenir.
  */
 object KutuphaneSemasi {
@@ -79,6 +79,22 @@ CREATE INDEX chat_thread_order ON chat_thread(pinned,updated_at);
 CREATE TABLE chat_message(id TEXT PRIMARY KEY,thread_id TEXT NOT NULL REFERENCES chat_thread(id) ON DELETE CASCADE,ord INTEGER NOT NULL CHECK(ord>=0),role TEXT NOT NULL CHECK(role IN ('user','assistant')),kip TEXT NOT NULL CHECK(kip IN ('tahkik','mutalaa','sohbet','vird')),text TEXT NOT NULL CHECK(length(text)<=200000),state TEXT NOT NULL DEFAULT 'done' CHECK(state IN ('done','stopped','error')),label TEXT NOT NULL DEFAULT '',model TEXT NOT NULL DEFAULT '',sources TEXT NOT NULL DEFAULT '[]',created_at INTEGER NOT NULL,UNIQUE(thread_id,ord));
 """
 
+    /** v8 Asistan sekmesi: sohbet kipine 'ayn' — `semalar/v8-sohbet-ayn.sql` ile aynı (1.15.0, K54). */
+    const val V8 = """-- v8: Asistan sekmesi (1.15.0, K54). Ayn'ın sohbetleri de kaydedilir: chat_thread ve chat_message kip kısıtına 'ayn' eklenir.
+-- SQLite kısıtı yerinde değiştiremez; tablolar yeniden kurulur. Önce eskilerin adı değişir (yabancı anahtar yeni ada taşınır;
+-- hiçbir satır silinmez), yeni tablolar kurulur, satırlar aynen kopyalanır, sonra eski tablolar kaldırılır. Öncesinde yedek alınır.
+ALTER TABLE chat_message RENAME TO chat_message_v7;
+ALTER TABLE chat_thread RENAME TO chat_thread_v7;
+DROP INDEX chat_thread_order;
+CREATE TABLE chat_thread(id TEXT PRIMARY KEY,title TEXT NOT NULL CHECK(length(title) BETWEEN 1 AND 200),kip TEXT NOT NULL CHECK(kip IN ('tahkik','mutalaa','sohbet','vird','ayn')),pinned INTEGER NOT NULL DEFAULT 0 CHECK(pinned IN (0,1)),created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL);
+CREATE INDEX chat_thread_order ON chat_thread(pinned,updated_at);
+INSERT INTO chat_thread(id,title,kip,pinned,created_at,updated_at) SELECT id,title,kip,pinned,created_at,updated_at FROM chat_thread_v7;
+CREATE TABLE chat_message(id TEXT PRIMARY KEY,thread_id TEXT NOT NULL REFERENCES chat_thread(id) ON DELETE CASCADE,ord INTEGER NOT NULL CHECK(ord>=0),role TEXT NOT NULL CHECK(role IN ('user','assistant')),kip TEXT NOT NULL CHECK(kip IN ('tahkik','mutalaa','sohbet','vird','ayn')),text TEXT NOT NULL CHECK(length(text)<=200000),state TEXT NOT NULL DEFAULT 'done' CHECK(state IN ('done','stopped','error')),label TEXT NOT NULL DEFAULT '',model TEXT NOT NULL DEFAULT '',sources TEXT NOT NULL DEFAULT '[]',created_at INTEGER NOT NULL,UNIQUE(thread_id,ord));
+INSERT INTO chat_message(id,thread_id,ord,role,kip,text,state,label,model,sources,created_at) SELECT id,thread_id,ord,role,kip,text,state,label,model,sources,created_at FROM chat_message_v7;
+DROP TABLE chat_message_v7;
+DROP TABLE chat_thread_v7;
+"""
+
     val GECISLER: List<Gecis> = listOf(
         Gecis(1, "v1 okuyucu şeması") { it.betik(V1) },
         Gecis(2, "kitap bilgisi: ilim dalı ve cilt") { it.betik(V2) },
@@ -87,6 +103,7 @@ CREATE TABLE chat_message(id TEXT PRIMARY KEY,thread_id TEXT NOT NULL REFERENCES
         Gecis(5, "kitap arşivi") { it.betik(V5) },
         Gecis(6, "anlam dizini") { it.betik(V6) },
         Gecis(7, "Mim sohbet geçmişi") { it.betik(V7) },
+        Gecis(8, "Ayn sohbetleri (sohbet kipine 'ayn')") { it.betik(V8) },
     )
 
     /**
