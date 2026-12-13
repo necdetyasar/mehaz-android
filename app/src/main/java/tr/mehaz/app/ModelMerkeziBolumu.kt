@@ -405,14 +405,10 @@ private fun AnlamDizinAraclari() {
             }
         }
     }
-    // Xiaomi/HyperOS: "Otomatik başlatma" kapalıyken telefon açılınca uygulamaya haber verilmez; dizin ancak uygulama
-    // açılınca sürer (telefonda görüldü, 1.11.0). Bu ayar uygulamadan okunamaz; bu yüzden Xiaomi'de hep gösterilir.
-    val xiaomi = remember { android.os.Build.MANUFACTURER.equals("Xiaomi", ignoreCase = true) }
-    if (bitmedi && (!bildirimIzni || !pilSerbest || xiaomi)) {
+    if (bitmedi && (!bildirimIzni || !pilSerbest)) {
         Text(
             "Dizinleme uygulama kapalıyken ve ekran kilitliyken de sürer; ilerleme bildirimde görünür." +
-                (if (!pilSerbest) " Telefonun pil yönetimi durdurmasın diye Me'haz'ın pil ayarını \"Kısıtlama yok\" yap (Xiaomi: Pil tasarrufu › Kısıtlama yok)." else "") +
-                (if (xiaomi) " Telefon kapanıp açılınca kendiliğinden sürmesi için Me'haz'ın \"Otomatik başlatma\" ayarını aç." else ""),
+                (if (!pilSerbest) " Telefonun pil yönetimi durdurmasın diye Me'haz'ın pil ayarını \"Kısıtlama yok\" yap (Xiaomi: Pil tasarrufu › Kısıtlama yok)." else ""),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = MehazTokens.Space.L.dp),
@@ -430,26 +426,6 @@ private fun AnlamDizinAraclari() {
                         )
                     }
                 }) { Text("Pil ayarını aç") }
-            }
-            if (xiaomi) {
-                TextButton(onClick = {
-                    // Xiaomi'nin otomatik başlatma ekranı; açılamazsa uygulama bilgisi (oradan "Otomatik başlatma").
-                    val ok = runCatching {
-                        context.startActivity(
-                            android.content.Intent().setComponent(
-                                android.content.ComponentName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"),
-                            ),
-                        )
-                    }.isSuccess
-                    if (!ok) {
-                        runCatching {
-                            context.startActivity(
-                                android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-                                    .setData(android.net.Uri.fromParts("package", context.packageName, null)),
-                            )
-                        }
-                    }
-                }) { Text("Otomatik başlatmayı aç") }
             }
         }
     }

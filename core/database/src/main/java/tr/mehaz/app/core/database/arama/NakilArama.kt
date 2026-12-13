@@ -116,11 +116,17 @@ class KanitKapisi(
         val ham = SayfaMetni.cikar(p.bloklar)
         val temiz = temizle(ham)
         val cumleler = Cumleler.araliklar(SayfaMetni.bolumler(p.bloklar).map { it.copy(metin = temizle(it.metin)) })
-        val aralik = if (lafizUygun) {
-            // Dizin bulduysa metinde de olmalı; yoksa dizin bayat.
+        // Lafız kanıtı: bütün kelimeler alıntıda birlikte geçmeli (sayfaya dağılmış kelimeler kanıt değildir; telefonda
+        // görüldü, 1.11.1). Dizin bulup metinde yoksa dizin bayattır.
+        val lafizAralik = if (lafizUygun) {
             val g = gecisler(temiz, s.terimler) ?: return Karar.Ret(RetSebebi.ALINTI)
-            lafizPenceresi(cumleler, g, EN_UZUN_ALINTI) ?: return Karar.Ret(RetSebebi.ALINTI)
+            lafizPenceresi(cumleler, g, EN_UZUN_ALINTI)
         } else {
+            null
+        }
+        val lafizKanit = lafizAralik != null
+        if (!lafizKanit && !anlamUygun) return Karar.Ret(RetSebebi.ALAKASIZ)
+        val aralik = lafizAralik ?: run {
             val b = temizKonum(ham, a.anlamBas)
             val z = temizKonum(ham, a.anlamSon).coerceAtLeast(b)
             if (b >= z || z > temiz.length) return Karar.Ret(RetSebebi.ALINTI)
@@ -140,8 +146,8 @@ class KanitKapisi(
         if (Talimat.benziyor(listOfNotNull(onceki, alinti, sonraki).joinToString(" "))) return Karar.Ret(RetSebebi.TALIMAT)
 
         val tur = when {
-            lafizUygun && anlamUygun -> EslesmeTuru.IKISI
-            lafizUygun -> EslesmeTuru.LAFIZ
+            lafizKanit && anlamUygun -> EslesmeTuru.IKISI
+            lafizKanit -> EslesmeTuru.LAFIZ
             else -> EslesmeTuru.ANLAM
         }
         return Karar.Kabul(
@@ -184,7 +190,7 @@ class KanitKapisi(
 
         /**
          * Lafız alıntısı: bütün terimleri birlikte içeren en kısa ardışık cümle dizisi (en çok [enCok] harf; yalnız
-         * başlıktan oluşmayan önce). Böyle bir dizi yoksa en çok terimi içeren cümle (başlık olmayan önce).
+         * başlıktan oluşmayan önce). Böyle bir dizi yoksa null: kelimeler sayfaya dağılmıştır, lafız kanıtı değildir.
          */
         internal fun lafizPenceresi(cumleler: List<IntArray>, gecis: List<List<IntArray>>, enCok: Int): Pair<Int, Int>? {
             if (cumleler.isEmpty()) return null
@@ -208,11 +214,7 @@ class KanitKapisi(
                     }
                 }
             }
-            en?.let { return cumleler[it[0]][0] to cumleler[it[1]][1] }
-            val tek = cumleler.indices.filter { icerir[it].isNotEmpty() }
-                .maxWithOrNull(compareBy<Int>({ icerir[it].size }, { if (Cumleler.baslik(cumleler[it])) 0 else 1 }, { -it }))
-                ?: return null
-            return cumleler[tek][0] to cumleler[tek][1]
+            return en?.let { cumleler[it[0]][0] to cumleler[it[1]][1] }
         }
 
         /**

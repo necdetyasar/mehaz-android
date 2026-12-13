@@ -320,4 +320,13 @@ class NakilAramaTest {
         val (x, y) = KanitKapisi.anlamCumlesi(metin, Cumleler.araliklar(b), 0, metin.length, s)!!
         assertEquals("Ayaklara giyilmesinden sonra mukim olan bir gün bir gece mest üzerine mesheder.", metin.substring(x, y))
     }
+
+    @Test fun dagilmisKelimelerLafizKanitiDegil() {
+        // Telefondaki örnek (1.11.1): "üzerine" bir cümlede, "mest" ve "mesh" 480 harften uzakta → lafız kanıtı yok.
+        val dolgu = (1..80).joinToString(" ") { "dolgu$it" } + "."
+        val b = bolum("p" to "Testi üzerine düştü. $dolgu Mesti olmazsa ayaklarını mesh eder.")
+        val metin = b.joinToString(" ") { it.metin }
+        val g = KanitKapisi.gecisler(metin, LafizSorgusu.olustur("mest üzerine mesh", AramaNormu.Kip.TUM_KELIMELER)!!.terimler)!!
+        assertNull(KanitKapisi.lafizPenceresi(Cumleler.araliklar(b), g, KanitKapisi.EN_UZUN_ALINTI))
+    }
 }
