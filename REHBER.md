@@ -4,10 +4,9 @@ Uygulamanın bütün özellikleri, ekran ekran, sade dille. Bu belge senin okuma
 ## Kısaca Me'haz
 Telefonunda çalışan, internete hiç bağlanmayan bir İslami ilimler kütüphanesi. Üç parçadan oluşur:
 - **Kütüphane ve okuyucu:** Kitaplarını eklersin, eski HTML okuyucunun birebir aynısıyla okursun.
-- **MİM:** Kitaplarında araştırma yapan, cevabını sayfa ve kaynağıyla veren asistan.
-- **Hıfz ve Vird:** Hafızlık düzenin, tekrarların ve sana sesle eşlik eden Vird.
+- **Müzakere:** asistanlar. **Mim** kitaplarında araştırma yapar, cevabını sayfa ve kaynağıyla verir (Tahkik · Mütalaa · Sohbet); **Vird** ezber takibi ve sesli eşlik (v2.5); **Ayn** dinî olmayan genel bilgi yardımcısı (kütüphane kaynağı değil).
 
-Alt çubukta dört sekme vardır: **Araştır · Hıfz · Kütüphane · Menü.** (Hıfz gelene kadar üç.) Çubukta yalnız simgeler görünür; adlar yazılmaz.
+Alt çubukta dört sekme vardır: **Araştır · Müzakere · Kütüphane · Menü** (1.15.1, K55).
 
 ## Sürümler (neyin ne zaman geleceği)
 | Sürüm | Gelenler |
@@ -107,7 +106,7 @@ Eski `Kütüphane.html` okuyucunun birebir aynısı; aynı kod kullanılıyor.
 - **Görünüm:** Uygulama teması (açık, koyu, sepya, sistem), yazı büyüklüğü, cam efektini kapatma, hareketleri azaltma.
 - **Yönetim:**
   - *Kitap Ekle* — v1.0'da Kütüphane.html; v3.0'da PDF ve TXT. Her kitap eklenince yeşil tik, eklenemezse kırmızı çarpı ve sebebi. Kitap silmek için Kütüphane'de kapağa uzun bas › "Kitabı sil"; o kitaptaki notları da silmek istersen onayda işaretlersin, yoksa saklanır.
-  - *Model Merkezi* (Mim menüsü › Modeller) — yapay zekâ modellerini eklersin, test edersin, etkinleştirirsin, önceki modele dönersin, silersin. Telefonun belleğini, pilini, ısısını gösterir; sığmayan modeli yüklemez, sebebini rakamlarla söyler. Dil modeli bölümü 1.8.0'dan beri çalışır; diğer modeller v2.0–v2.5.
+  - *Model Merkezi* (Müzakere › menü › ⚙ Ayarlar › model sayfaları) — yapay zekâ modellerini eklersin, test edersin, etkinleştirirsin, önceki modele dönersin, silersin. Telefonun belleğini, pilini, ısısını gösterir; sığmayan modeli yüklemez, sebebini rakamlarla söyler. Dil modeli bölümü 1.8.0'dan beri çalışır; diğer modeller v2.0–v2.5.
   - *İşlem Merkezi* — kitap işleme adımları ve ilerlemesi; duraklat, sürdür, iptal. (v3.0)
   - *Kaynak Kalitesi* — taranmış kitaplarda şüpheli sayfalar. (v3.0)
   - *Yedek* — Kişisel (notlar, işaretler, ayarlar; küçük) veya Tam (bütün kitaplar dahil) yedek al; yedekten geri yükle. *Depolama* — kitapların, arama dizininin, notların ve kopyaların ne kadar yer kapladığı; telefondaki boş yer. Geri yüklemeden önce ne olacağını gösterir, mevcut veriyi önce yedekler.

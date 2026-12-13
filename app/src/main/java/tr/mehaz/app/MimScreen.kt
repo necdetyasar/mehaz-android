@@ -338,13 +338,17 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
     LaunchedEffect(Unit) { MimSohbet.yenile(context); MimSohbet.kapsamOku(context) }
     // Görev 6.5b: Tahkik ve Mütalaa'nın kapsamı (yazma kutusunun altındaki hap ve + menüsü).
     val rafKitaplari = (Kitaplar.liste as? KitapListesi.Hazir)?.kitaplar.orEmpty()
-    val kapsamOzeti = MimKapsami.ozet(s.kip, MimSohbet.kapsam) { id -> rafKitaplari.firstOrNull { it.id == id }?.baslik }
+    val kapsamOzeti = if (s.kip == MimKip.MUTALAA && Kitaplar.liste !is KitapListesi.Hazir) {
+        "Kitaplar okunuyor…"
+    } else {
+        MimKapsami.ozet(s.kip, MimSohbet.kapsam) { id -> rafKitaplari.firstOrNull { it.id == id }?.baslik }
+    }
     val kapsamaGit = { state.git(MimSayfa.KAPSAM) }
     val kaydirma = rememberScrollState()
     val mesajlar = MimSohbet.mesajlar
     val bekleniyor = MimSohbet.bekleniyor
     // Claude gibi (1.14.2 öncesi düzeltme, kullanıcı): gönderilen soru ekranın en üstüne gelir, cevap aşağı doğru
-    // akar; eski mesajlar yukarıda kalır. Cevap yazılırken ekran kendiliğinden aşağı kaymaz.
+    // akar; eski mesajlar yukarıda kalır. Cevap kutuya ulaşınca ekran kendiliğinden kayar (1.15.1, aşağıda).
     var gorunumYuksekligi by remember { mutableIntStateOf(0) }
     var sonTurY by remember { mutableIntStateOf(0) }
     var sabitleIstendi by remember { mutableStateOf(false) }
@@ -369,7 +373,8 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
         snapshotFlow { kaydirma.maxValue }.collect { yeniMax ->
             val alttaydi = kaydirma.value >= oncekiMax - takipPayi
             if (MimSohbet.bekleniyor && alttaydi && yeniMax > kaydirma.value && !kaydirma.isScrollInProgress && !sabitleIstendi) {
-                kaydirma.scrollTo(yeniMax)
+                // Araya başka kaydırma girerse iptal edilir; takip sürsün diye toplayıcı düşmez.
+                try { kaydirma.scrollTo(yeniMax) } catch (_: kotlinx.coroutines.CancellationException) { }
             }
             oncekiMax = yeniMax
         }
@@ -487,7 +492,7 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).zIndex(1f),
             ) {
-                YuvarlakDugme(MehazIcons.menu, "Asistan menüsü") { klavyeyiSakla(); state.kipMenusuAcik = false; state.cekmeceAcik = true }
+                YuvarlakDugme(MehazIcons.menu, "Müzakere menüsü") { klavyeyiSakla(); state.kipMenusuAcik = false; state.cekmeceAcik = true }
                 Spacer(Modifier.width(MehazTokens.Space.M.dp))
                 Text(
                     if (bos) "" else MimSohbet.acikSohbet?.baslik ?: "",
@@ -684,8 +689,8 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
 
 /**
  * + menüsü kartı: yazma kutusunun üstünde, soldan hizalı (Claude'un + menüsü gibi). Yerini [modifier] verir.
- * 1.15.0 (K54): yalnız asistanlar (Mim · Vird · Ayn); Mim'e basınca altında Tahkik · Mütalaa · Sohbet açılır.
- * Vird ve Ayn'ın alt kipi yok: basınca doğrudan seçilir.
+ * 1.15.1 (K55): yalnız açık asistanın kipleri (Mim: Tahkik · Mütalaa · Sohbet; Vird ve Ayn: kendileri);
+ * 6.5b (K56): Tahkik ve Mütalaa'da altında Kapsam satırı.
  */
 @Composable
 private fun KipMenusu(asistan: Asistan, secili: MimKip, kapsamOzeti: String?, onKapsam: () -> Unit, modifier: Modifier, onSec: (MimKip) -> Unit) {
@@ -1410,6 +1415,7 @@ private fun Cekmece(state: MimState) {
 @Composable
 private fun CekmeceAramaKutusu(metin: String, onDegis: (String) -> Unit, onOdak: (Boolean) -> Unit, modifier: Modifier) {
     val renkler = MaterialTheme.colorScheme
+    val aramaOdagi = LocalFocusManager.current
     BasicTextField(
         value = metin,
         onValueChange = onDegis,
@@ -1417,6 +1423,8 @@ private fun CekmeceAramaKutusu(metin: String, onDegis: (String) -> Unit, onOdak:
         textStyle = MaterialTheme.typography.bodyLarge.copy(color = renkler.onSurface),
         cursorBrush = SolidColor(renkler.primary),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        // Klavyenin Ara tuşu: sonuçlar zaten yazarken süzülür; klavye kapanır, liste görünür.
+        keyboardActions = KeyboardActions(onSearch = { aramaOdagi.clearFocus() }),
         // Kayıtlı yazı kutusu: içine dokununca klavye kapanmaz.
         modifier = modifier.onFocusChanged { onOdak(it.isFocused) }.klavyeAlani(),
         decorationBox = { ic ->
@@ -1501,10 +1509,9 @@ private fun CekmeceSatiri(ad: String, onClick: () -> Unit) {
 // ───────────────────────── MİM · Vird · Modeller sayfaları ─────────────────────────
 
 /**
- * ⚙ Ayarlar (1.15.0, K54): kategorili. Mim ve Vird aynı dil modelini kullanır, birlikte; Ayn'ın modeli ve ayarları
- * ayrı; anlam modeli (arama) ayrı; telefonun ortak ayarları (performans, bellekte tutma) Genel'de.
+ * ⚙ Ayarlar (1.15.0, K54; 1.15.1 K55): kategorili. Mim ve Vird aynı dil modelini kullanır, birlikte; Ayn'ın modeli
+ * ve ayarları ayrı; anlam modeli (arama) ayrı. Performans ve bellekte tutma asistanın kendi sayfasında.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ColumnScope.AyarlarSayfasi(state: MimState) {
     val context = LocalContext.current
@@ -1642,15 +1649,24 @@ private fun ModelAyarlari(yuva: String, kimin: String) {
 private fun ColumnScope.KapsamSayfasi(state: MimState) {
     val context = LocalContext.current
     LaunchedEffect(Unit) { MimSohbet.kapsamOku(context) }
-    val kitaplar = (Kitaplar.liste as? KitapListesi.Hazir)?.kitaplar.orEmpty()
-    val k = MimSohbet.kapsam.temizle(kitaplar.map { it.id }.toSet())
+    val liste = Kitaplar.liste
+    val kitaplar = (liste as? KitapListesi.Hazir)?.kitaplar.orEmpty()
+    if (liste !is KitapListesi.Hazir) {
+        // Liste okunmadan seçim yazılmaz (kayıtlı kitaplar boş listeyle silinmesin; denetim 6.5b).
+        AltSayfaBasligi(if (state.sohbet.kip == MimKip.MUTALAA) "Mütalaa kitapları" else "Tahkik kapsamı", onGeri = { state.geri() })
+        BosListe(if (liste is KitapListesi.Hata) "Kitap listesi okunamadı: ${liste.mesaj}" else "Kitaplar yükleniyor…")
+        KapsamOnizlemeNotu()
+        return
+    }
+    val k = MimSohbet.kapsam
     if (state.sohbet.kip == MimKip.MUTALAA) {
         CokluListe(
             baslik = "Mütalaa kitapları",
             ipucu = "Kitap ara…",
             ogeler = kitaplar.sortedBy { it.baslik }.map { Triple(it.id, it.baslik, null) },
             secili = k.kitaplar,
-            onChange = { MimSohbet.kapsamSec(context, k.copy(kitaplar = it)) },
+            // Kütüphanede olmayan (silinen) kitaplar Mütalaa seçimi değişince düşer.
+            onChange = { MimSohbet.kapsamSec(context, k.copy(kitaplar = it).temizle(kitaplar.map { b -> b.id }.toSet())) },
             onGeri = { state.geri() },
             bosMetin = "Kütüphanede kitap yok. Kütüphane ⚙ › Kitap Ekle ile ekleyebilirsin.",
             aciklama = { id -> kitaplar.firstOrNull { it.id == id }?.muellif },
@@ -1668,6 +1684,17 @@ private fun ColumnScope.KapsamSayfasi(state: MimState) {
                 state.geri()
             },
         )
+    }
+    KapsamOnizlemeNotu()
+}
+
+/** Kapsam şimdilik yalnız seçilir; Tahkik ve Mütalaa cevaplayınca (6.5c, v2.0) sorulara uygulanır (Görünürlük kuralı). */
+@Composable
+private fun KapsamOnizlemeNotu() {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = MehazTokens.Space.L.dp)) {
+        OnizlemeEtiketi(Surum.V2_0)
+        Spacer(Modifier.width(MehazTokens.Space.S.dp))
+        Text("Seçim saklanır; cevaplara v2.0'da uygulanır.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
