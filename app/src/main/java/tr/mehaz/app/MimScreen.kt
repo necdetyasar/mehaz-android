@@ -217,7 +217,7 @@ fun MimScreen(padding: PaddingValues, state: MimState, onCikis: () -> Unit = {})
     // Mim sekmesinden çıkınca bir dahaki girişte giriş ekranı açılır (1.14.1, kullanıcı). Sohbet silinmez,
     // Geçmiş'te durur; yazılmakta olan cevap arka planda bitip kaydedilir.
     // Ekran yalnız yeniden kuruluyorsa (ör. döndürme, karanlık mod) sıfırlanmaz.
-    val etkinlik = LocalContext.current as? android.app.Activity
+    val etkinlik = androidx.activity.compose.LocalActivity.current
     DisposableEffect(Unit) { onDispose { if (etkinlik?.isChangingConfigurations != true) state.sifirla() } }
     when (state.sayfa) {
         null -> SohbetEkrani(padding, state)
