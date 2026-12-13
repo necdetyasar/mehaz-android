@@ -12,7 +12,7 @@ android {
         applicationId = "tr.mehaz.app"
         minSdk = 35
         targetSdk = 36
-        versionCode = 66
+        versionCode = 67
         versionName = "1.14.1"
 
         ndk {

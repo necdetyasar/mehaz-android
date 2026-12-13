@@ -85,6 +85,10 @@ object MimSohbet {
     private var oturum by mutableStateOf(0)
     private var calisanOturum by mutableStateOf(-1)
 
+    /** Geçmiş'ten sohbet açılınca artar: ekran o sohbeti sonundan gösterir. */
+    var acilma by mutableStateOf(0)
+        private set
+
     /** Cevabı yazılan sohbet (arka planda sürse de); ekrana yeniden bağlanmak ve silmeyi engellemek için. */
     var calisanSohbetId: String? by mutableStateOf(null)
         private set
@@ -140,6 +144,7 @@ object MimSohbet {
             acikSohbet = cs
             mesajlar = calisanMesajlari
             calisanOturum = oturum
+            acilma++
             return
         }
         if (mesgul) return
@@ -150,9 +155,11 @@ object MimSohbet {
         is_ {
             val g = gecmisi(app)
             val s = g.sohbet(id) ?: return@is_
+            val m = g.mesajlar(id)
             if (oturum != o) return@is_
             acikSohbet = s
-            mesajlar = g.mesajlar(id)
+            mesajlar = m
+            acilma++
         }
     }
 

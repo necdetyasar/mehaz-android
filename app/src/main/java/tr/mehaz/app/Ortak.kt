@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -45,6 +46,8 @@ fun ScreenColumn(padding: PaddingValues, content: @Composable ColumnScope.() -> 
     Column(
         modifier = Modifier
             .fillMaxSize()
+            // adjustResize ile pencere kaydırılmaz: klavye açıkken alan klavyenin üstünde biter, odaktaki kutu görünür kalır.
+            .imePadding()
             .verticalScroll(rememberScrollState())
             .padding(padding),
         verticalArrangement = Arrangement.spacedBy(MehazTokens.Layout.CARD_GAP.dp),

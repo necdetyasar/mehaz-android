@@ -19,9 +19,8 @@ import android.widget.Toast
 import androidx.compose.animation.animateContentSize
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.relocation.BringIntoViewResponder
-import androidx.compose.foundation.relocation.bringIntoViewResponder
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.key
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
@@ -256,8 +255,7 @@ fun YuvarlakDugme(@androidx.annotation.DrawableRes icon: Int, aciklama: String, 
 
 // ───────────────────────── Sohbet ekranı (MİM + Vird) ─────────────────────────
 
-@Suppress("DEPRECATION")
-@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
     val context = LocalContext.current
@@ -317,13 +315,16 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
         withFrameNanos { }
         withFrameNanos { }
         kaydirma.animateScrollTo(sonTurY)
-        // Klavye kapanırken görünüm büyür; yer bir kez daha düzeltilir.
+        // Klavye kapanırken görünüm büyür; yer bir kez daha düzeltilir (kullanıcı bu arada kaydırmadıysa).
+        val yer = kaydirma.value
         delay(350)
-        kaydirma.animateScrollTo(sonTurY)
+        if (kaydirma.value == yer && !kaydirma.isScrollInProgress) kaydirma.animateScrollTo(sonTurY)
     }
-    // Geçmiş'ten açılan sohbet sonundan gösterilir.
-    LaunchedEffect(MimSohbet.acikSohbet?.id) {
-        if (sabitleIstendi) return@LaunchedEffect
+    // Soru kaydedilemeden iş bittiyse (model yok, hata) bekleyen sabitleme isteği düşer.
+    LaunchedEffect(MimSohbet.mesgul) { if (!MimSohbet.mesgul) sabitleIstendi = false }
+    // Geçmiş'ten (ya da "Göster"le) açılan sohbet sonundan gösterilir.
+    LaunchedEffect(MimSohbet.acilma) {
+        if (MimSohbet.acilma == 0) return@LaunchedEffect
         withFrameNanos { }
         withFrameNanos { }
         kaydirma.scrollTo(kaydirma.maxValue)
@@ -345,9 +346,8 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
     }
 
     // Kutu dışına dokununca / aşağı kaydırınca klavye gizlenir: MainActivity kökünde (KlavyeDokunma.kt).
-    // Kutuya basınca Android bütün pencereyi yukarı itmesin (logo kayboluyor, kutu ile klavye arasında boşluk
-    // kalıyordu): yazma kutusunun "beni göster" isteği burada durur; kutuyu klavyenin üstüne düzen taşır (1.14.1).
-    Box(Modifier.fillMaxSize().bringIntoViewResponder(PencereyiKaydirma).onGloballyPositioned { kokKonumu = it.positionInRoot() }) {
+    // Kutu klavyenin hemen üstünde: MainActivity adjustResize (pencere kaydırılmaz), boşluğu aşağıdaki ime payı verir (1.14.1).
+    Box(Modifier.fillMaxSize().onGloballyPositioned { kokKonumu = it.positionInRoot() }) {
         val yon = LocalLayoutDirection.current
         Column(
             Modifier
@@ -423,7 +423,7 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
                     verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.XL.dp),
                 ) {
                     mesajlar.forEachIndexed { i, m ->
-                        if (i < sonBen || sonBen < 0) { if (m.rol == SohbetGecmisi.Rol.BEN) BenimMesajim(m.metin) else CevapMesaji(m) }
+                        if (i < sonBen || sonBen < 0) key(m.id) { if (m.rol == SohbetGecmisi.Rol.BEN) BenimMesajim(m.metin) else CevapMesaji(m) }
                     }
                     // Son soru ve cevabı: en az bir ekran boyu; böylece soru en üste kaydırılabilir.
                     Column(
@@ -433,7 +433,7 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
                             .onPlaced { sonTurY = it.positionInParent().y.toInt() },
                         verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.XL.dp),
                     ) {
-                        if (sonBen >= 0) mesajlar.drop(sonBen).forEach { m -> if (m.rol == SohbetGecmisi.Rol.BEN) BenimMesajim(m.metin) else CevapMesaji(m) }
+                        if (sonBen >= 0) mesajlar.drop(sonBen).forEach { m -> key(m.id) { if (m.rol == SohbetGecmisi.Rol.BEN) BenimMesajim(m.metin) else CevapMesaji(m) } }
                         if (bekleniyor) BekleyenCevap(MimSohbet.calisan, MimSohbet.canli)
                         MimSohbet.uyari?.let { UyariKarti(it, state) }
                         MimSohbet.not?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -551,14 +551,6 @@ private fun KipMenusu(secili: MimKip, modifier: Modifier, onSec: (MimKip) -> Uni
                 }
             }
         }
-}
-
-/** Yazma kutusunun "beni göster" isteğini yutar: pencere kaydırılmaz, kutuyu klavyenin üstüne düzen taşır. */
-@Suppress("DEPRECATION")
-@OptIn(ExperimentalFoundationApi::class)
-private val PencereyiKaydirma = object : BringIntoViewResponder {
-    override fun calculateRectForParent(localRect: Rect): Rect = Rect.Zero
-    override suspend fun bringChildIntoView(localRect: () -> Rect?) {}
 }
 
 /** Yazma kutusundaki yuvarlak düğmelerin boyu (Claude gibi ince kutu, 1.14.1). */
