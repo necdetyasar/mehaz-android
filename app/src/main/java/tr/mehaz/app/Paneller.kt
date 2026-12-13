@@ -389,7 +389,7 @@ private fun AraSecenekleri(ara: AraState) {
 
 /** Çoklu seçim listesi: arama kutusu, "Tümü", kutucuklu satırlar. [ogeler]: (anahtar, ad, sayı). */
 @Composable
-private fun CokluListe(
+internal fun CokluListe(
     baslik: String,
     ipucu: String,
     ogeler: List<Triple<String, String, Int?>>,
@@ -398,6 +398,8 @@ private fun CokluListe(
     onGeri: () -> Unit,
     bosMetin: String = "Kütüphanede kitap yok.",
     aciklama: (String) -> String? = { null },
+    /** "Tümü" satırı (boş seçim = hepsi). Mim Mütalaa'da yok: boş seçim "kitap seçilmedi" demektir. */
+    tumu: Boolean = true,
 ) {
     var sorgu by rememberSaveable { mutableStateOf("") }
     AltSayfaBasligi(baslik, onGeri = onGeri, eylem = "Tamam", onEylem = onGeri)
@@ -406,7 +408,7 @@ private fun CokluListe(
         BosListe(bosMetin)
         return
     }
-    if (sorgu.isBlank()) {
+    if (sorgu.isBlank() && tumu) {
         TekSecimSatiri("Tümü", secili = secili.isEmpty(), onClick = { onChange(emptySet()) })
     }
     val gorunen = ListeArama.suz(ogeler, sorgu) { it.second }
@@ -427,7 +429,7 @@ private fun CokluListe(
  * arama kutusu. Seçim [KapsamSecimi] kümesi olarak [onSec] ile döner. [onGeri] null ise üst başlık geri oku taşımaz.
  */
 @Composable
-private fun DalListesi(
+internal fun DalListesi(
     secili: Set<String>,
     kitaplar: List<KitapKaydi>,
     tumAdi: String,

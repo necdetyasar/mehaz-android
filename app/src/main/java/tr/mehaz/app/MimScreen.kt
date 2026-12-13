@@ -107,6 +107,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import tr.mehaz.app.kutuphane.Kitaplar
+import tr.mehaz.app.kutuphane.KitapListesi
 import tr.mehaz.app.model.merkez.BellekPlanlayici
 import tr.mehaz.app.model.merkez.ModelMerkezi
 import androidx.compose.runtime.Stable
@@ -140,7 +142,7 @@ import tr.mehaz.app.core.designsystem.MehazTokens
  * (Tahkik · Mütalaa · Sohbet · Vird). Sol üstteki menü çekmeceyi açar: MİM · Vird · Modeller ve Geçmiş.
  * Görev 6.5a: Sohbet kipi yerel dil modeliyle gerçektir, geçmiş kayıtlıdır; diğer kipler "Önizleme" etiketlidir.
  */
-enum class MimSayfa { AYARLAR, MIM_AYAR, VIRD, AYN_AYAR, MODELLER, AYN_MODEL, ANLAM_MODEL, MODEL_DENEMESI, DEFTER, HATIRLATMA, HAFIZA }
+enum class MimSayfa { AYARLAR, MIM_AYAR, VIRD, AYN_AYAR, MODELLER, AYN_MODEL, ANLAM_MODEL, MODEL_DENEMESI, DEFTER, HATIRLATMA, HAFIZA, KAPSAM }
 
 /** Çekmeceden açılan sayfa (1.15.0: yalnız ⚙ Ayarlar); geri gelince çekmece yeniden açılır. */
 private val CEKMECE_SAYFALARI = setOf(MimSayfa.AYARLAR)
@@ -268,6 +270,7 @@ fun MimScreen(padding: PaddingValues, state: MimState, onCikis: () -> Unit = {})
         MimSayfa.DEFTER -> ScreenColumn(padding) { DefterSayfasi(state) }
         MimSayfa.HATIRLATMA -> ScreenColumn(padding) { HatirlatmaSayfasi(state) }
         MimSayfa.HAFIZA -> ScreenColumn(padding) { HafizaSayfasi(state) }
+        MimSayfa.KAPSAM -> ScreenColumn(padding) { KapsamSayfasi(state) }
     }
 }
 
@@ -332,7 +335,11 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
         odak.clearFocus()
     }
 
-    LaunchedEffect(Unit) { MimSohbet.yenile(context) }
+    LaunchedEffect(Unit) { MimSohbet.yenile(context); MimSohbet.kapsamOku(context) }
+    // Görev 6.5b: Tahkik ve Mütalaa'nın kapsamı (yazma kutusunun altındaki hap ve + menüsü).
+    val rafKitaplari = (Kitaplar.liste as? KitapListesi.Hazir)?.kitaplar.orEmpty()
+    val kapsamOzeti = MimKapsami.ozet(s.kip, MimSohbet.kapsam) { id -> rafKitaplari.firstOrNull { it.id == id }?.baslik }
+    val kapsamaGit = { state.git(MimSayfa.KAPSAM) }
     val kaydirma = rememberScrollState()
     val mesajlar = MimSohbet.mesajlar
     val bekleniyor = MimSohbet.bekleniyor
@@ -619,6 +626,8 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
                 // Claude gibi: yazarken klavyenin üstünde geniş; gönderince ve odak yokken altta ince (1.14.1).
                 genis = odakTutuluyor || s.girdi.isNotEmpty(),
                 dinliyor = vird && state.dinliyor,
+                kapsamOzeti = kapsamOzeti,
+                onKapsam = kapsamaGit,
                 onArti = {
                     if (state.kipMenusuAcik) {
                         state.kipMenusuAcik = false
@@ -651,6 +660,8 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
             KipMenusu(
                 asistan = s.etkinAsistan,
                 secili = s.kip,
+                kapsamOzeti = kapsamOzeti,
+                onKapsam = kapsamaGit,
                 modifier = Modifier.layout { olculebilir, kisit ->
                     val p = olculebilir.measure(kisit.copy(minWidth = 0, minHeight = 0))
                     layout(kisit.maxWidth, kisit.maxHeight) {
@@ -677,7 +688,7 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
  * Vird ve Ayn'ın alt kipi yok: basınca doğrudan seçilir.
  */
 @Composable
-private fun KipMenusu(asistan: Asistan, secili: MimKip, modifier: Modifier, onSec: (MimKip) -> Unit) {
+private fun KipMenusu(asistan: Asistan, secili: MimKip, kapsamOzeti: String?, onKapsam: () -> Unit, modifier: Modifier, onSec: (MimKip) -> Unit) {
     // 1.15.1 (kullanıcı): + menüsünde yalnız açık asistanın kipleri; asistan çekmeceden değişir.
     Surface(
         shape = RoundedCornerShape(28.dp),
@@ -702,6 +713,24 @@ private fun KipMenusu(asistan: Asistan, secili: MimKip, modifier: Modifier, onSe
                     ad = k.menuAdi,
                     onClick = { onSec(k) },
                 )
+            }
+            // Görev 6.5b: Tahkik ve Mütalaa'da kapsam satırı.
+            if (kapsamOzeti != null) {
+                HorizontalDivider(Modifier.padding(vertical = MehazTokens.Space.XS.dp), color = LocalMehazColors.current.border)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 56.dp)
+                        .clickable(role = Role.Button, onClickLabel = "Kapsamı değiştir", onClick = onKapsam)
+                        .padding(horizontal = MehazTokens.Space.XL.dp),
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Kapsam", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Normal)
+                        Text(kapsamOzeti, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    Icon(painterResource(MehazIcons.chevronRight), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
     }
@@ -786,7 +815,7 @@ private fun DaireDugme(
 
 /** Yazma alanı: + (kip) · metin · Vird mikrofonu · MİM gönder (↑) / Durdur. Sohbet başlayınca iki satır olur, altta etkin kip görünür. */
 @Composable
-private fun YazmaAlani(s: SohbetDurumu, bekliyor: Boolean, odakIstegi: FocusRequester, onGonder: () -> Unit, onOdak: (Boolean) -> Unit, genis: Boolean, dinliyor: Boolean, onArti: () -> Unit, onMikrofon: () -> Unit) {
+private fun YazmaAlani(s: SohbetDurumu, bekliyor: Boolean, odakIstegi: FocusRequester, onGonder: () -> Unit, onOdak: (Boolean) -> Unit, genis: Boolean, dinliyor: Boolean, kapsamOzeti: String?, onKapsam: () -> Unit, onArti: () -> Unit, onMikrofon: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val vird = s.kip == MimKip.VIRD
     val metin: @Composable (Modifier) -> Unit = { mod ->
@@ -877,6 +906,22 @@ private fun YazmaAlani(s: SohbetDurumu, bekliyor: Boolean, odakIstegi: FocusRequ
                     ) {
                         Box(contentAlignment = Alignment.Center, modifier = Modifier.heightIn(min = DUGME.dp).padding(horizontal = MehazTokens.Space.L.dp)) {
                             Text(s.kip.menuAdi, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                        }
+                    }
+                    // Görev 6.5b: kapsam hapı (Tahkik: dal, Mütalaa: kitaplar); dokununca kapsam sayfası.
+                    if (kapsamOzeti != null) {
+                        Spacer(Modifier.width(MehazTokens.Space.S.dp))
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = colors.surfaceVariant,
+                            modifier = Modifier
+                                .weight(1f, fill = false)
+                                .heightIn(min = DUGME.dp)
+                                .clickable(role = Role.Button, onClickLabel = "Kapsamı değiştir", onClick = onKapsam),
+                        ) {
+                            Box(contentAlignment = Alignment.Center, modifier = Modifier.heightIn(min = DUGME.dp).padding(horizontal = MehazTokens.Space.L.dp)) {
+                                Text(kapsamOzeti, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
                         }
                     }
                     Spacer(Modifier.weight(1f))
@@ -1586,6 +1631,43 @@ private fun ModelAyarlari(yuva: String, kimin: String) {
                 }
             }
         }
+    }
+}
+
+/**
+ * Kapsam sayfası (Görev 6.5b): Tahkik'te ilim dalı (Araştır'ın Kapsam listesiyle aynı; tek seçim), Mütalaa'da
+ * kitaplar (çoklu seçim, en az bir kitap). Seçim hemen saklanır.
+ */
+@Composable
+private fun ColumnScope.KapsamSayfasi(state: MimState) {
+    val context = LocalContext.current
+    LaunchedEffect(Unit) { MimSohbet.kapsamOku(context) }
+    val kitaplar = (Kitaplar.liste as? KitapListesi.Hazir)?.kitaplar.orEmpty()
+    val k = MimSohbet.kapsam.temizle(kitaplar.map { it.id }.toSet())
+    if (state.sohbet.kip == MimKip.MUTALAA) {
+        CokluListe(
+            baslik = "Mütalaa kitapları",
+            ipucu = "Kitap ara…",
+            ogeler = kitaplar.sortedBy { it.baslik }.map { Triple(it.id, it.baslik, null) },
+            secili = k.kitaplar,
+            onChange = { MimSohbet.kapsamSec(context, k.copy(kitaplar = it)) },
+            onGeri = { state.geri() },
+            bosMetin = "Kütüphanede kitap yok. Kütüphane ⚙ › Kitap Ekle ile ekleyebilirsin.",
+            aciklama = { id -> kitaplar.firstOrNull { it.id == id }?.muellif },
+            tumu = false,
+        )
+    } else {
+        DalListesi(
+            secili = k.dallar,
+            kitaplar = kitaplar,
+            tumAdi = "Tüm kütüphane",
+            baslik = "Tahkik kapsamı",
+            onGeri = { state.geri() },
+            onSec = {
+                MimSohbet.kapsamSec(context, k.copy(dallar = it))
+                state.geri()
+            },
+        )
     }
 }
 

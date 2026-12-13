@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import tr.mehaz.app.Asistan
+import tr.mehaz.app.MimKapsami
 import tr.mehaz.app.MimKip
 import tr.mehaz.app.core.database.sohbet.SohbetGecmisi
 import tr.mehaz.app.core.database.sohbet.SohbetGecmisi.Durum
@@ -38,6 +39,8 @@ object MimSohbet {
     private const val PREFS = "mim_sohbet"
     private const val BELLEKTE_TUT = "bellekte_tut_dk"
     private const val VARSAYILAN_BELLEKTE_TUT = 10
+    private const val KAPSAM_DALLAR = "kapsam_dallar"
+    private const val KAPSAM_KITAPLAR = "kapsam_kitaplar"
     /** Modele gönderilen en çok geçmiş mesaj (uzun sohbette şablon işi büyümesin). */
     private const val EN_COK_TUR = 40
 
@@ -543,6 +546,30 @@ object MimSohbet {
         ayarlariOku(context)
         bellekteTut = bellekteTut + (yuva to dk)
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(bellekteTutAnahtari(yuva), dk).apply()
+    }
+
+    /** Mim'in kapsamı (Görev 6.5b): Tahkik dalı ve Mütalaa kitapları; cihazda saklanır. */
+    var kapsam: MimKapsami by mutableStateOf(MimKapsami())
+        private set
+    @Volatile private var kapsamOkundu = false
+
+    fun kapsamOku(context: Context) {
+        if (kapsamOkundu) return
+        val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        kapsam = MimKapsami(
+            dallar = p.getStringSet(KAPSAM_DALLAR, null)?.toSet().orEmpty(),
+            kitaplar = p.getStringSet(KAPSAM_KITAPLAR, null)?.toSet().orEmpty(),
+        )
+        kapsamOkundu = true
+    }
+
+    fun kapsamSec(context: Context, k: MimKapsami) {
+        kapsam = k
+        kapsamOkundu = true
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putStringSet(KAPSAM_DALLAR, k.dallar.toSet())
+            .putStringSet(KAPSAM_KITAPLAR, k.kitaplar.toSet())
+            .apply()
     }
 
     /** Bir süre soru gelmezse model bellekten çıkar (başka iş onu kullanmıyorsa). */
