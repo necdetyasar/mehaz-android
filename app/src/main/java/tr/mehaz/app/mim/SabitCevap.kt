@@ -1,0 +1,178 @@
+package tr.mehaz.app.mim
+
+import java.util.Locale
+
+/**
+ * Mim'in kimliği, amacı, gizliliği ve selamlaşma için kodun verdiği sabit cevaplar (1.14.2, kullanıcı onayı).
+ * Model bu sorularda her seferinde başka (ve yanlış: "Google geliştirdi") cevap veriyordu; bu cevaplar modele hiç
+ * gitmez. Yalnız kısa mesajlar yakalanır: "Hz. Ömer kimdir?" gibi sorular modele gider.
+ */
+object SabitCevap {
+    /** Sabit cevabın etiketi (kütüphane kaynağı değil; Mim'in kendisi hakkında). */
+    const val ETIKET = "Mim hakkında"
+
+    /** En çok bu kadar kelimelik mesaj yakalanır. */
+    const val EN_COK_KELIME = 10
+
+    enum class Konu { KIMLIK, GELISTIREN, AMAC, NE_OLDUGU, GIZLILIK, ALEYKUM_SELAM, NASILSIN, SELAM }
+
+    private const val KIMLIK =
+        "Ben Mim. Me'haz'ın araştırma yardımcısıyım; Necdet Yaşar tarafından geliştirildim. Telefonunda, internetsiz " +
+            "çalışırım; sorduğun hiçbir şey dışarı çıkmaz."
+    private const val AMAC =
+        "Üç şekilde yardım ederim:\n\n" +
+            "- **Tahkik:** Kütüphanendeki kitaplardan alıntılı ve sayfalı cevap.\n" +
+            "- **Mütalaa:** Seçtiğin kitap ya da pasaj üzerinde okuma ve açıklama.\n" +
+            "- **Sohbet:** Genel bilgiyle konuşma; bunlar kaynak sayılmaz.\n\n" +
+            "Ezber ve tekrar için yanımda Vird var."
+    private const val GIZLILIK =
+        "Uygulamanın internet izni yok. Sorularım da cevaplarım da yalnız bu telefonda durur. Sohbetleri istediğin an silebilirsin."
+    private const val ALEYKUM =
+        "Aleyküm selam! Ben Mim, Me'haz'ın araştırma yardımcısıyım. Ne sormak istersin?"
+    private const val MERHABA = "Merhaba! Ben Mim, Me'haz'ın araştırma yardımcısıyım. Ne sormak istersin?"
+    private const val NASILSIN = "Elhamdülillah, buradayım. Sen nasılsın? Ne üzerine konuşalım?"
+
+    private fun neOldugu(modelAdi: String?): String =
+        "Evet, bir yapay zekâyım. Necdet Yaşar'ın Me'haz için hazırladığı Mim'im; telefonunda çalışan açık bir dil modeli " +
+            "kullanıyorum" + (modelAdi?.takeIf { it.isNotBlank() }?.let { " (şu an: $it)" } ?: "") +
+            ". Cevap yazarken internete hiç çıkmam."
+
+    /** Mesaj sabit cevaplı bir konuysa cevabı, değilse null. */
+    fun bul(mesaj: String, modelAdi: String?): String? = when (konu(mesaj)) {
+        Konu.KIMLIK, Konu.GELISTIREN -> KIMLIK
+        Konu.AMAC -> AMAC
+        Konu.NE_OLDUGU -> neOldugu(modelAdi)
+        Konu.GIZLILIK -> GIZLILIK
+        Konu.ALEYKUM_SELAM -> ALEYKUM
+        Konu.NASILSIN -> NASILSIN
+        Konu.SELAM -> MERHABA
+        null -> null
+    }
+
+    fun konu(mesaj: String): Konu? {
+        val d = duzle(mesaj)
+        if (d.isEmpty()) return null
+        val kelimeler = d.split(' ')
+        if (kelimeler.size > EN_COK_KELIME) return null
+        selam(kelimeler)?.let { return it }
+        // Sıra önemli: "hangi modelsin" ne olduğu, "seni kim yaptı" geliştiren sorusudur.
+        if (GELISTIREN.any { it.containsMatchIn(d) }) return Konu.GELISTIREN
+        if (NE_OLDUGU.any { it.containsMatchIn(d) }) return Konu.NE_OLDUGU
+        if (GIZLILIK_K.any { it.containsMatchIn(d) }) return Konu.GIZLILIK
+        if (AMAC_K.any { it.containsMatchIn(d) }) return Konu.AMAC
+        if (KIMLIK_K.any { it.containsMatchIn(d) }) return Konu.KIMLIK
+        return null
+    }
+
+    /** Yalnız selamdan (ve "Mim", "hocam" gibi hitaplardan) oluşan mesaj selamdır. */
+    private fun selam(k: List<String>): Konu? {
+        var aleykum = false
+        var nasil = false
+        var selam = false
+        var i = 0
+        while (i < k.size) {
+            val w = k[i]
+            val iki = if (i + 1 < k.size) "$w ${k[i + 1]}" else null
+            when {
+                iki != null && iki in IKILI_ALEYKUM -> { aleykum = true; i += 2; continue }
+                iki != null && iki in IKILI_SELAM -> { selam = true; i += 2; continue }
+                iki != null && iki in IKILI_NASIL -> { nasil = true; i += 2; continue }
+                w in TEK_ALEYKUM -> aleykum = true
+                w in TEK_SELAM -> selam = true
+                w in TEK_NASIL -> nasil = true
+                w in HITAP -> Unit
+                else -> return null
+            }
+            i++
+        }
+        return when {
+            aleykum -> Konu.ALEYKUM_SELAM
+            nasil -> Konu.NASILSIN
+            selam -> Konu.SELAM
+            else -> null
+        }
+    }
+
+    private val TEK_ALEYKUM = setOf("sa", "selamunaleykum", "selamunaleykm", "selamualeykum", "slmunaleykum", "aleykumselam", "esselamualeykum")
+    private val IKILI_ALEYKUM = setOf("selamun aleykum", "selamu aleykum", "esselamu aleykum", "aleykum selam", "selamun aleykm")
+    private val TEK_SELAM = setOf(
+        "merhaba", "merhabalar", "mrb", "mrhb", "selam", "selamlar", "slm", "gunaydin", "hey", "hello", "hi", "iyiaksamlar",
+    )
+    private val IKILI_SELAM = setOf(
+        "iyi aksamlar", "iyi geceler", "iyi gunler", "hayirli gunler", "hayirli aksamlar", "hayirli sabahlar",
+        "hayirli geceler", "tunaydin", "kolay gelsin",
+    )
+    private val TEK_NASIL = setOf("nasilsin", "nasilsiniz", "naber", "naptin", "napiyorsun", "nbr", "iyimisin")
+    private val IKILI_NASIL = setOf("ne haber", "iyi misin", "ne var", "ne yapiyorsun", "nasil gidiyor")
+    private val HITAP = setOf("mim", "hocam", "hoca", "kardesim", "dostum", "abi", "efendim", "canim", "ve", "sana", "size", "sen")
+
+    private fun r(s: String) = Regex(s)
+
+    private val GELISTIREN = listOf(
+        r("\\b(seni|sizi|mimi|mim i) (kim|kimler|hangi sirket|hangi firma)( \\w+)? (yapti|gelistirdi|tasarladi|programladi|olusturdu|yazdi|kodladi|egitti|uretti|yaratti|kurdu)"),
+        r("\\b(kim|kimler) (seni|sizi) (yapti|gelistirdi|tasarladi|programladi|olusturdu|yazdi|kodladi|egitti|uretti|yaratti)"),
+        r("\\b(yapimcin|sahibin|gelistiricin|gelistirenin|yaraticin|yaratanin|tasarimcin|yazarin|programcin|kodlayanin|patronun) (kim|kimdir|kimler|ne)"),
+        r("\\bkime aitsin"),
+        r("\\bkim tarafindan (gelistirildin|yapildin|olusturuldun|tasarlandin|programlandin|yazildin|egitildin|uretildin)"),
+        r("\\b(hangi sirket|hangi firma|kim) (seni|sizi)\\b"),
+        r("\\bseni kim\\b"),
+    )
+    private val NE_OLDUGU = listOf(
+        r("\\b(yapay ?zeka|robot|bot|insan|makine|program|chatgpt|gpt|google|gemini|gemma|openai|claude|llama|qwen|bard|siri) ?(mi|mu)(sin|sun|siniz|sunuz)\\b"),
+        r("\\bhangi (model|modeli|dil modeli|yapay ?zeka|yapay ?zekayi|llm)"),
+        r("\\b(modelin|motorun|altyapin) (ne|nedir|hangisi)"),
+        r("\\bhangi ?modelsin\\b"),
+        r("\\bne (modelisin|modeli kullaniyorsun)"),
+        r("\\bgoogle (tarafindan|mi gelistirdi)"),
+    )
+    private val GIZLILIK_K = listOf(
+        r("\\binternet(e|le)? (bagli|baglimi|bagli mi|cikiyor|cikiyor mu|baglaniyor|gerek)"),
+        r("\\binternet(e)? (mi )?(bagli )?(mi|mu)sin\\b"),
+        r("\\b(verilerim|bilgilerim|sorularim|konusmalarim|mesajlarim|yazdiklarim) (nereye|kaydediliyor|saklaniyor|gidiyor|kimde|guvende)"),
+        r("\\b(kaydediyor|kaydediliyor|dinliyor|izliyor) (mu|musun)"),
+        r("\\bbeni (dinliyor|izliyor|kaydediyor)"),
+        r("\\bguvenli (mi|misin|mi sin)\\b"),
+        r("\\bgizlilik\\b"),
+    )
+    private val AMAC_K = listOf(
+        r("\\bne ise yar(arsin|ar sin|iyorsun)"),
+        r("\\b(amacin|gorevin|isin|islevin) (ne|nedir)"),
+        r("\\bne(ler)? (yapabilirsin|yaparsin|yapiyorsun ki|biliyorsun)"),
+        r("\\b(sana|size) ne(ler)? sor(abilirim|ayim)"),
+        r("\\bnasil yardim(ci)? (olursun|olabilirsin|edersin|edebilirsin)"),
+        r("\\bne ise yariyorsun"),
+    )
+    private val KIMLIK_K = listOf(
+        r("\\bkimsin(iz)?\\b"),
+        r("\\b(adin|ismin|adiniz|isminiz) (ne|nedir|neydi)"),
+        r("\\bkendini tanit"),
+        r("\\b(sen|siz) ne(sin|siniz)\\b"),
+        r("^nesin\\b"),
+        r("\\btanisalim\\b"),
+        r("\\bsen kim\\b"),
+    )
+
+    private val TR = Locale.forLanguageTag("tr")
+
+    /** Küçük harf, Türkçe harfler ASCII'ye, noktalama atılır, boşluklar teke iner. */
+    internal fun duzle(s: String): String {
+        val k = s.lowercase(TR)
+        val b = StringBuilder(k.length)
+        for (c in k) {
+            b.append(
+                when (c) {
+                    'ı', 'î', 'ì', 'í' -> 'i'
+                    'ş' -> 's'
+                    'ğ' -> 'g'
+                    'ü', 'û' -> 'u'
+                    'ö' -> 'o'
+                    'ç' -> 'c'
+                    'â', 'à', 'á' -> 'a'
+                    '\'', '’', '`' -> ' '
+                    else -> if (c.isLetterOrDigit()) c else ' '
+                },
+            )
+        }
+        return b.toString().trim().replace(Regex("\\s+"), " ")
+    }
+}

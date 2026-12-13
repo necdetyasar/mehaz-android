@@ -1,7 +1,5 @@
 package tr.mehaz.app
 
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -241,7 +239,7 @@ private fun ModelSatiri(k: ModelKaydi.Kayitli, etkin: Boolean, acik: Boolean, ci
                 style = kucuk,
                 color = soluk,
                 modifier = Modifier.clickable(role = Role.Button, onClickLabel = "Özeti kopyala") {
-                    context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("SHA-256", mf.anaDosya.sha256))
+                    panoyaKopyala(context, "SHA-256", mf.anaDosya.sha256)
                     Toast.makeText(context, "Özet kopyalandı.", Toast.LENGTH_SHORT).show()
                 },
             )
@@ -563,7 +561,7 @@ private fun AnlamModelSatiri(k: ModelKaydi.Kayitli, etkin: Boolean, acik: Boolea
                 style = kucuk,
                 color = soluk,
                 modifier = Modifier.clickable(role = Role.Button, onClickLabel = "Özeti kopyala") {
-                    context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("SHA-256", mf.anaDosya.sha256))
+                    panoyaKopyala(context, "SHA-256", mf.anaDosya.sha256)
                     Toast.makeText(context, "Özet kopyalandı.", Toast.LENGTH_SHORT).show()
                 },
             )

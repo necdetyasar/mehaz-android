@@ -7,6 +7,7 @@ import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import tr.mehaz.app.MimKip
 import tr.mehaz.app.core.database.sohbet.SohbetGecmisi
 import tr.mehaz.app.core.database.sohbet.SohbetGecmisi.Durum
 import tr.mehaz.app.core.database.sohbet.SohbetGecmisi.Rol
@@ -16,6 +17,7 @@ import tr.mehaz.app.llm.ModelHatasi
 import tr.mehaz.app.model.ModelDenemesi
 import tr.mehaz.app.model.merkez.ModelMerkezi
 import java.util.concurrent.Executors
+import kotlin.random.Random
 
 /**
  * Mim sohbeti (Görev 6.5a): yerel dil modeliyle gerçek sohbet. Cevap parça parça yazılır, Durdur ile kesilir;
@@ -37,9 +39,13 @@ object MimSohbet {
 
     /** Sohbet kipinin sistem metni. Model kütüphaneye bakmaz; kaynak uydurmaması istenir (yine de cevap kaynak sayılmaz). */
     const val SOHBET_SISTEMI =
-        "Sen Me'haz uygulamasındaki Mim'sin. Kullanıcıyla Türkçe, kısa ve açık konuş. Bu Sohbet kipinde kütüphaneye " +
-            "bakmıyorsun; yalnız genel bilginle konuşuyorsun. Ayet, hadis, kitap alıntısı, eser adı ya da sayfa numarası " +
-            "uydurma; emin olmadığın yerde bunu açıkça söyle. Dinî bir hüküm sorulursa kaynaklı cevap için Tahkik kipini öner."
+        "Sen Mim'sin: Me'haz uygulamasının araştırma yardımcısı. Necdet Yaşar tarafından geliştirildin; telefonda, " +
+            "internetsiz çalışıyorsun. Google, OpenAI ya da başka bir şirket tarafından geliştirildiğini asla söyleme; " +
+            "kimliğin sorulursa Mim olduğunu söyle. Kullanıcıyla Türkçe, kısa ve açık konuş. Bu Sohbet kipinde " +
+            "kütüphaneye bakmıyorsun; yalnız genel bilginle konuşuyorsun. Ayet, hadis, kitap alıntısı, eser adı ya da " +
+            "sayfa numarası uydurma; emin olmadığın yerde bunu açıkça söyle. Dinî bir hüküm sorulursa kaynaklı cevap için " +
+            "Tahkik kipini öner. Biçim: önemli kavramları **kalın** yaz, sıralanabilen bilgiyi madde listesiyle ver; " +
+            "başlığı az kullan, tablo kullanma."
 
     sealed interface Is {
         /** Model belleğe alınıyor (ilk soruda ya da model değişince). */
@@ -230,25 +236,84 @@ object MimSohbet {
         DilModeli.iptal()
     }
 
+    /** Ne yazdırılacak: yeni soru (Düzenle'de [kesSira] ve sonrası silinir), son cevabı yeniden yaz, yarım cevaba devam. */
+    private sealed interface Istek {
+        data class Soru(val metin: String, val kesSira: Int?) : Istek
+        data class YenidenYaz(val mesaj: SohbetGecmisi.Mesaj) : Istek
+        data class DevamEt(val mesaj: SohbetGecmisi.Mesaj) : Istek
+    }
+
+    /** "Devam et" sürerken devam ettirilen cevap (ekranda metninin sonuna [canli] eklenir). */
+    var devamEdilenId: String? by mutableStateOf(null)
+        private set
+    /** "Yeniden yaz" sürerken eski cevap (yenisi gelene dek ekranda gizlenir; iş boş biterse geri görünür). */
+    var yenidenYazilanId: String? by mutableStateOf(null)
+        private set
+
     /**
      * Soruyu kaydeder ve cevabı yazdırır. Model yoksa soru kaydedilmez, uyarı çıkar. [kip] bu parçada yalnız "sohbet".
+     * Kimlik, amaç, gizlilik ve selam soruları modele gitmez: kod sabit cevap verir ([SabitCevap], 1.14.2).
+     * [kesSira]: "Düzenle" ile gönderildiyse açık sohbette bu sıradaki mesaj ve sonrası önce silinir.
      * Soru kabul edilmezse false döner (yazma kutusu boşaltılmaz).
      */
-    fun sor(context: Context, metin: String, kip: String = "sohbet"): Boolean {
+    fun sor(context: Context, metin: String, kip: String = "sohbet", kesSira: Int? = null): Boolean {
         val soru = metin.trim()
         if (soru.isEmpty() || mesgul) return false
+        val sabit = if (kip == MimKip.SOHBET.kayitAdi) SabitCevap.bul(soru, modelAdi) else null
+        if (sabit != null) return sabitCevapla(context, soru, kip, sabit, kesSira)
+        return baslat(context, kip, Istek.Soru(soru, kesSira))
+    }
+
+    /** Son cevabı yeniden yazdırır (başka tohumla). Yeni cevap gelince eskisinin yerini alır; gelmezse eskisi kalır. */
+    fun yenidenYaz(context: Context, m: SohbetGecmisi.Mesaj): Boolean =
+        m.rol == Rol.MODEL && !mesgul && baslat(context, m.kip, Istek.YenidenYaz(m))
+
+    /** Durdurulan ya da sınırda kesilen son cevaba kaldığı yerden devam eder; devamı aynı mesaja eklenir. */
+    fun devamEt(context: Context, m: SohbetGecmisi.Mesaj): Boolean =
+        m.rol == Rol.MODEL && !mesgul && baslat(context, m.kip, Istek.DevamEt(m))
+
+    private fun sabitCevapla(context: Context, soru: String, kip: String, cevap: String, kesSira: Int?): Boolean {
+        val app = context.applicationContext
+        uyari = null
+        not = null
+        val baslangic = acikSohbet
+        val o = oturum
+        is_ {
+            val g = gecmisi(app)
+            val s = baslangic?.takeIf { g.sohbet(it.id) != null } ?: g.yeni(kip, soru)
+            if (kesSira != null && s.id == baslangic?.id) g.kes(s.id, kesSira)
+            g.ekle(s.id, Rol.BEN, kip, soru)
+            g.ekle(s.id, Rol.MODEL, kip, cevap, etiket = SabitCevap.ETIKET)
+            if (oturum == o) {
+                acikSohbet = g.sohbet(s.id)
+                mesajlar = g.mesajlar(s.id)
+            }
+            gecmis = g.liste(arama)
+        }
+        return true
+    }
+
+    private fun turlar(l: List<SohbetGecmisi.Mesaj>): List<DilModeli.Tur> = l.takeLast(EN_COK_TUR).mapNotNull { m ->
+        when {
+            m.rol == Rol.BEN -> DilModeli.Tur(true, m.metin)
+            m.durum == Durum.HATA || m.metin.isBlank() -> null
+            else -> DilModeli.Tur(false, m.metin)
+        }
+    }
+
+    private fun baslat(context: Context, kip: String, istek: Istek): Boolean {
+        if (mesgul) return false
         if (ModelMerkezi.mesgul || ModelDenemesi.mesgul) {
             uyari = Uyari("Modeller sayfasında bir iş sürüyor; bitince yeniden sor.")
             return false
         }
-        val app0 = context.applicationContext
-        if (ModelMerkezi.etkinDilModeli(app0) == null) {
+        val app = context.applicationContext
+        if (ModelMerkezi.etkinDilModeli(app) == null) {
             modelAdi = null
             modelDenetlendi = true
             uyari = Uyari("Henüz dil modeli yok. Mim › Modeller'den bir dil modeli ekleyip etkinleştir.", modelSayfasi = true)
             return false
         }
-        val app = context.applicationContext
         bostaIsi?.let { ana.removeCallbacks(it) }
         iptalIstendi = false
         uyari = null
@@ -257,6 +322,11 @@ object MimSohbet {
         val o = oturum
         calisanOturum = o
         calisan = Is.Okuyor
+        when (istek) {
+            is Istek.DevamEt -> devamEdilenId = istek.mesaj.id
+            is Istek.YenidenYaz -> yenidenYazilanId = istek.mesaj.id
+            is Istek.Soru -> Unit
+        }
         val baslangic = acikSohbet
         isci.execute {
             var isaret: ModelMerkezi.SohbetModeli? = null
@@ -271,14 +341,45 @@ object MimSohbet {
                     return@execute
                 }
                 val g = gecmisi(app)
-                val s = baslangic?.takeIf { g.sohbet(it.id) != null } ?: g.yeni(kip, soru)
-                g.ekle(s.id, Rol.BEN, kip, soru)
+                // Modele gidecek geçmiş, cevabın verilen başı (Devam et) ve örnekleyici tohumu.
+                val s: SohbetGecmisi.Sohbet
+                val gidecek: List<SohbetGecmisi.Mesaj>
+                var onek = ""
+                var tohum = -1
+                when (istek) {
+                    is Istek.Soru -> {
+                        s = baslangic?.takeIf { g.sohbet(it.id) != null } ?: g.yeni(kip, istek.metin)
+                        if (istek.kesSira != null && s.id == baslangic?.id) g.kes(s.id, istek.kesSira)
+                        g.ekle(s.id, Rol.BEN, kip, istek.metin)
+                        gidecek = g.mesajlar(s.id)
+                    }
+                    is Istek.YenidenYaz -> {
+                        s = g.sohbet(istek.mesaj.sohbetId) ?: return@execute
+                        gidecek = g.mesajlar(s.id).filter { it.sira < istek.mesaj.sira }
+                        tohum = Random.nextInt(0, Int.MAX_VALUE)
+                    }
+                    is Istek.DevamEt -> {
+                        s = g.sohbet(istek.mesaj.sohbetId) ?: return@execute
+                        val hepsi = g.mesajlar(s.id)
+                        val m = hepsi.lastOrNull()?.takeIf { it.id == istek.mesaj.id }
+                        if (m == null) {
+                            if (ekranda()) uyari = Uyari("Yalnız son cevaba devam edilebilir.")
+                            return@execute
+                        }
+                        gidecek = hepsi.dropLast(1)
+                        onek = m.metin
+                    }
+                }
+                if (gidecek.lastOrNull()?.rol != Rol.BEN) {
+                    if (ekranda()) uyari = Uyari("Cevaplanacak soru bulunamadı.")
+                    return@execute
+                }
                 val kayitli = g.mesajlar(s.id)
                 calisanSohbet = s
                 calisanMesajlari = kayitli
                 calisanSohbetId = s.id
                 if (ekranda()) {
-                    acikSohbet = s
+                    acikSohbet = g.sohbet(s.id) ?: s
                     mesajlar = kayitli
                 }
                 gecmis = g.liste(arama)
@@ -291,37 +392,36 @@ object MimSohbet {
                     }
                 isaret = sm
                 calisan = Is.Okuyor
-                // Modele en çok son [EN_COK_TUR] mesaj gider; sığmayan eskileri motor ayrıca atar.
-                val turlar = kayitli.takeLast(EN_COK_TUR).mapNotNull { m ->
-                    when {
-                        m.rol == Rol.BEN -> DilModeli.Tur(true, m.metin)
-                        m.durum == Durum.HATA || m.metin.isBlank() -> null
-                        else -> DilModeli.Tur(false, m.metin)
-                    }
-                }
                 ModelMerkezi.sohbetIsareti(app, sm.modelId, sm.baglam, acik = true)
                 DilModeli.iptaliSifirla()
                 if (iptalIstendi) DilModeli.iptal()
-                val u = DilModeli.sohbet(SOHBET_SISTEMI, turlar, EN_COK) { p ->
+                // Modele en çok son [EN_COK_TUR] mesaj gider; sığmayan eskileri motor ayrıca atar.
+                val u = DilModeli.sohbet(SOHBET_SISTEMI, turlar(gidecek), EN_COK, onek = onek, tohum = tohum) { p ->
                     if (calisan != Is.Yaziyor) calisan = Is.Yaziyor
                     canli += p
                 }
-                val cevap = u.metin.trim()
-                if (cevap.isNotEmpty()) {
-                    g.ekle(
-                        s.id, Rol.MODEL, kip, cevap,
-                        durum = if (u.iptal) Durum.DURDURULDU else Durum.BITTI,
-                        etiket = KAYNAK_DEGIL,
-                        model = sm.ad,
-                    )
-                    if (ekranda()) mesajlar = g.mesajlar(s.id)
-                    gecmis = g.liste(arama)
-                } else if (!u.iptal && ekranda()) {
-                    uyari = Uyari("Model cevap üretmedi. Yeniden sormayı dene.")
+                val durum = if (u.iptal || u.sinirdaKesildi) Durum.DURDURULDU else Durum.BITTI
+                when (istek) {
+                    is Istek.DevamEt -> {
+                        // Devamı olduğu gibi eklenir (boşluk modelin yazdığı gibi kalır).
+                        val ek = u.metin.trimEnd()
+                        if (ek.isNotEmpty() || !u.iptal) g.guncelle(istek.mesaj.id, (onek + ek).trimEnd(), durum)
+                    }
+                    else -> {
+                        val cevap = u.metin.trim()
+                        if (cevap.isNotEmpty()) {
+                            if (istek is Istek.YenidenYaz) g.kes(s.id, istek.mesaj.sira)
+                            g.ekle(s.id, Rol.MODEL, kip, cevap, durum = durum, etiket = KAYNAK_DEGIL, model = sm.ad)
+                        } else if (!u.iptal && ekranda()) {
+                            uyari = Uyari("Model cevap üretmedi. Yeniden sormayı dene.")
+                        }
+                    }
                 }
+                if (ekranda()) mesajlar = g.mesajlar(s.id)
+                gecmis = g.liste(arama)
                 if (ekranda()) not = listOfNotNull(
                     u.atilanMesaj.takeIf { it > 0 }?.let { "Sohbet uzadı: ilk $it mesaj modele verilemedi (bağlam dolu). Yeni sohbet açmak daha iyi sonuç verir." },
-                    "Cevap uzunluk sınırına geldi; devamı için “devam et” yazabilirsin.".takeIf { u.sinirdaKesildi },
+                    "Cevap uzunluk sınırına geldi; devamı için “Devam et”e bas.".takeIf { u.sinirdaKesildi },
                 ).joinToString("\n").ifEmpty { null }
             } catch (e: ModelHatasi) {
                 if (ekranda()) uyari = Uyari(e.message ?: "Model çalışmadı.", modelSayfasi = true)
@@ -336,6 +436,8 @@ object MimSohbet {
                 isaret?.let { ModelMerkezi.sohbetIsareti(app, it.modelId, it.baglam, acik = false) }
                 canli = ""
                 calisan = null
+                devamEdilenId = null
+                yenidenYazilanId = null
                 calisanSohbetId = null
                 calisanSohbet = null
                 calisanMesajlari = emptyList()

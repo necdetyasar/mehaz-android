@@ -41,6 +41,9 @@ std::atomic<bool> g_iptal{false};
 llama_pos g_konum = 0;
 llama_pos g_son = 0;
 std::string g_yarim;  // henüz tamamlanmamış UTF-8 baytları
+// Modelin belleğinde (KV) şu an duran belirteçler, konum 0'dan sırayla (1.14.2). Sohbette yeni soru bu dizinin
+// ortak başını yeniden işlemez; yalnız farklılaştığı yerden sonrası işlenir.
+std::vector<llama_token> g_bellekte;
 
 bool iptal_mi(void *) { return g_iptal.load(std::memory_order_relaxed); }
 
@@ -111,6 +114,14 @@ void serbest_birak() {
     g_konum = 0;
     g_son = 0;
     g_yarim.clear();
+    g_bellekte.clear();
+}
+
+// Bellek tümüyle boşaltılır (hata, iptal ya da tek soruluk ölçüm).
+void bellegi_temizle() {
+    if (g_ctx) llama_memory_clear(llama_get_memory(g_ctx), false);
+    g_bellekte.clear();
+    g_konum = 0;
 }
 
 int coz(const std::vector<llama_token> &belirtecler, bool son_logit) {
@@ -123,7 +134,13 @@ int coz(const std::vector<llama_token> &belirtecler, bool son_logit) {
             g_batch.add(belirtecler[i + j], g_konum + (llama_pos) j, 0, cikti);
         }
         const int r = llama_process(g_ctx, LLAMA_PROCESS_TYPE_DECODE, g_batch.get());
-        if (r != 0) return g_iptal.load() ? -3 : -2;
+        if (r != 0) {
+            // Yarım kalan işlemden sonra bellekte ne kaldığı belirsiz: bir dahaki soru baştan işlenir.
+            const bool iptal = g_iptal.load();
+            bellegi_temizle();
+            return iptal ? -3 : -2;
+        }
+        g_bellekte.insert(g_bellekte.end(), belirtecler.begin() + (long) i, belirtecler.begin() + (long) (i + n));
         g_konum += (llama_pos) n;
     }
     return 0;
@@ -181,6 +198,7 @@ struct Gomme {
 };
 
 int g_atilan = 0;  // son sohbet sorusunda bağlama sığmadığı için atılan eski mesaj sayısı
+int g_yeniden = 0;  // son soruda bellekten yeniden kullanılan (işlenmeyen) belirteç sayısı
 
 // Mesajları şablonla biçimler ve belirteçlere çevirir. Şablon parçaları özel belirteç olarak ayrıştırılır;
 // kullanıcı (ve önceki cevap) metni ayrıştırılmaz (metindeki "<|...|>" komut olmaz). Hata: boş vektör.
@@ -211,15 +229,19 @@ std::vector<llama_token> istem_belirtecleri(const std::string &sistem, const std
 
 
 // Ortak soru hazırlığı. kirp: sığmazsa eski turları at (cevaba bağlamın en az dörtte biri kalsın).
-int soru_hazirla(const std::string &sistem, const std::vector<common_chat_msg> &mesajlar, int en_cok, bool kirp) {
+// onek: modelin cevabının baştan verilen kısmı ("Devam et": yarım kalan cevap); şablondan sonra olduğu gibi eklenir.
+// yeniden_kullan: bellekteki önceki işlemle ortak baş yeniden işlenmez (sohbet). false: bellek boşaltılır (ölçüm).
+int soru_hazirla(const std::string &sistem, const std::vector<common_chat_msg> &mesajlar, int en_cok, bool kirp,
+                 const std::string &onek = "", bool yeniden_kullan = false) {
     if (!g_ctx || !g_sampler) return -5;
     // İptal bayrağı burada sıfırlanmaz: soru başlamadan basılan Durdur kaybolmasın (Kotlin sıfırlar).
     g_bitis = 0;
     g_atilan = 0;
     g_yarim.clear();
-    g_konum = 0;
-    llama_memory_clear(llama_get_memory(g_ctx), false);
+    if (!yeniden_kullan) bellegi_temizle();
     common_sampler_reset(g_sampler);
+    std::vector<llama_token> onek_b;
+    if (!onek.empty()) onek_b = common_tokenize(llama_model_get_vocab(g_model), onek, /* add_special */ false, /* parse_special */ false);
 
     std::vector<llama_token> belirtecler;
     const int pay = std::min(std::max(1, en_cok), g_baglam / 4);
@@ -229,6 +251,7 @@ int soru_hazirla(const std::string &sistem, const std::vector<common_chat_msg> &
             if (g_iptal.load()) return -3;  // uzun geçmişte kırpma sürerken de Durdur tutsun
             belirtecler = istem_belirtecleri(sistem, mesajlar, bas);
             if (belirtecler.empty()) return -4;
+            belirtecler.insert(belirtecler.end(), onek_b.begin(), onek_b.end());
             if (!kirp || (int) belirtecler.size() + pay + BAGLAM_PAYI < g_baglam) break;
             // Bir sonraki kullanıcı mesajına kadar at (en eski kullanıcı + model çifti); son soru kalır.
             size_t yeni = bas + 1;
@@ -245,7 +268,30 @@ int soru_hazirla(const std::string &sistem, const std::vector<common_chat_msg> &
     }
     if ((int) belirtecler.size() + BAGLAM_PAYI >= g_baglam) return -1;
 
-    const int r = coz(belirtecler, true);
+    // Ortak baş: bellekte duran belirteçlerle aynı olan ilk kısım yeniden işlenmez (KV önbelleği, 1.14.2).
+    size_t ortak = 0;
+    if (yeniden_kullan) {
+        while (ortak < g_bellekte.size() && ortak < belirtecler.size() && g_bellekte[ortak] == belirtecler[ortak]) ortak++;
+        if (ortak >= belirtecler.size()) ortak = belirtecler.size() - 1;  // son belirteç işlenmeli (ilk kelime için)
+        llama_memory_t mem = llama_get_memory(g_ctx);
+        if (ortak > 0 && !llama_memory_seq_rm(mem, 0, (llama_pos) ortak, -1)) ortak = 0;
+        if (ortak > 0) {
+            // Kayan pencereli (SWA) modelde pencerenin gerisi bellekten düşmüş olabilir: o zaman baştan işlenir
+            // (llama-server ile aynı denetim).
+            const int n_swa = llama_model_n_swa(g_model);
+            const llama_pos en_az = llama_memory_seq_pos_min(mem, 0);
+            if (en_az < 0 || (n_swa > 0 && en_az > std::max<llama_pos>(0, (llama_pos) ortak - n_swa))) ortak = 0;
+        }
+        if (ortak == 0) {
+            bellegi_temizle();
+        } else {
+            g_bellekte.resize(ortak);
+            g_konum = (llama_pos) ortak;
+        }
+    }
+    g_yeniden = (int) ortak;
+    const std::vector<llama_token> kalan(belirtecler.begin() + (long) ortak, belirtecler.end());
+    const int r = coz(kalan, true);
     if (r != 0) return r;
     g_son = std::min<llama_pos>(g_konum + std::max(1, en_cok), g_baglam - BAGLAM_PAYI);
     return (int) belirtecler.size();
@@ -366,7 +412,8 @@ Java_tr_mehaz_app_llm_YerelMotor_hazirla(JNIEnv *env, jobject, jbyteArray jsiste
 // birlikte modele verilir. Bağlama sığmazsa en eski tur çiftleri (kullanıcı + model) atılır; son soru hiç atılmaz.
 // Kaç mesaj atıldığı atilanMesaj() ile okunur. Dönüş kodları hazirla() ile aynı.
 JNIEXPORT jint JNICALL
-Java_tr_mehaz_app_llm_YerelMotor_hazirlaSohbet(JNIEnv *env, jobject, jbyteArray jsistem, jintArray jroller, jobjectArray jmetinler, jint en_cok) {
+Java_tr_mehaz_app_llm_YerelMotor_hazirlaSohbet(JNIEnv *env, jobject, jbyteArray jsistem, jintArray jroller, jobjectArray jmetinler, jint en_cok,
+                                               jbyteArray jonek, jint tohum) {
     if (jroller == nullptr || jmetinler == nullptr) return -4;
     const jsize n = env->GetArrayLength(jroller);
     if (n <= 0 || n != env->GetArrayLength(jmetinler)) return -4;
@@ -380,7 +427,27 @@ Java_tr_mehaz_app_llm_YerelMotor_hazirlaSohbet(JNIEnv *env, jobject, jbyteArray 
         if (a) env->DeleteLocalRef(a);
     }
     if (mesajlar.back().role != "user") return -4;
-    return soru_hazirla(jbaytdize(env, jsistem), mesajlar, en_cok, true);
+    // tohum >= 0: örnekleyici bu tohumla yeniden kurulur ("Yeniden yaz" başka bir cevap versin).
+    if (tohum >= 0 && g_model) {
+        try {
+            common_params_sampling sp;
+            sp.temp = 0.3f;
+            sp.seed = (uint32_t) tohum;
+            common_sampler *yeni = common_sampler_init(g_model, sp);
+            if (yeni) {
+                if (g_sampler) common_sampler_free(g_sampler);
+                g_sampler = yeni;
+            }
+        } catch (...) {
+        }
+    }
+    const std::string onek = jonek ? jbaytdize(env, jonek) : std::string();
+    return soru_hazirla(jbaytdize(env, jsistem), mesajlar, en_cok, true, onek, true);
+}
+
+JNIEXPORT jint JNICALL
+Java_tr_mehaz_app_llm_YerelMotor_yenidenKullanilan(JNIEnv *, jobject) {
+    return g_yeniden;
 }
 
 JNIEXPORT jint JNICALL
@@ -403,8 +470,10 @@ Java_tr_mehaz_app_llm_YerelMotor_sonraki(JNIEnv *env, jobject) {
         g_batch.add(t, g_konum, 0, true);
         if (llama_process(g_ctx, LLAMA_PROCESS_TYPE_DECODE, g_batch.get()) != 0) {
             g_bitis = g_iptal.load() ? 3 : 4;
+            bellegi_temizle();
             return nullptr;
         }
+        g_bellekte.push_back(t);
         g_konum++;
 
         g_yarim += common_token_to_piece(g_ctx, t, /* special */ false);

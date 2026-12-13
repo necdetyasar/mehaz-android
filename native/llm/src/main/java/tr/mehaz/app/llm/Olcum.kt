@@ -48,6 +48,8 @@ data class UretimOlcumu(
     val sinirdaKesildi: Boolean = false,
     /** Çok turlu sohbette bağlama sığmadığı için modele verilmeyen eski mesaj sayısı. */
     val atilanMesaj: Int = 0,
+    /** Sohbette önceki işlemden bellekte kalıp yeniden işlenmeyen belirteç sayısı (KV önbelleği, 1.14.2). */
+    val yenidenKullanilan: Int = 0,
 ) {
     /** Üretim hızı: ilk belirteçten sonraki belirteçler / süre. Ölçülemiyorsa null. */
     val belirtecSaniye: Double?

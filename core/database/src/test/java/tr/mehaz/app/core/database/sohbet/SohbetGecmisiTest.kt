@@ -38,6 +38,33 @@ class SohbetGecmisiTest {
         }
     }
 
+    @Test fun devamGuncelleVeKes() {
+        vt().use { v ->
+            val g = SohbetGecmisi(v)
+            val s = g.yeni("sohbet", "soru", zaman = 1)
+            g.ekle(s.id, Rol.BEN, "sohbet", "bir", zaman = 2)
+            val c = g.ekle(s.id, Rol.MODEL, "sohbet", "yarım", Durum.DURDURULDU, zaman = 3)
+            g.ekle(s.id, Rol.BEN, "sohbet", "iki", zaman = 4)
+            g.ekle(s.id, Rol.MODEL, "sohbet", "cevap", zaman = 5)
+            // Devam et: metin büyür, durum değişir, sohbet öne gelir.
+            assertTrue(g.guncelle(c.id, "yarım ve tamam", Durum.BITTI, zaman = 9))
+            val m = g.mesajlar(s.id)
+            assertEquals("yarım ve tamam", m[1].metin)
+            assertEquals(Durum.BITTI, m[1].durum)
+            assertEquals(9L, g.sohbet(s.id)!!.guncelleme)
+            assertFalse(g.guncelle("yok", "x", Durum.BITTI))
+            // Düzenle: 2. soru ve sonrası silinir; yeni mesaj sırayı sürdürür.
+            assertEquals(2, g.kes(s.id, 2))
+            assertEquals(listOf(0, 1), g.mesajlar(s.id).map { it.sira })
+            assertEquals(2, g.ekle(s.id, Rol.BEN, "sohbet", "iki (düzeltildi)").sira)
+            // Başka sohbete dokunmaz.
+            val t = g.yeni("sohbet", "öteki")
+            g.ekle(t.id, Rol.BEN, "sohbet", "x")
+            assertEquals(0, g.kes(s.id, 99))
+            assertEquals(1, g.mesajlar(t.id).size)
+        }
+    }
+
     @Test fun siralamaSabitlenenUstte() {
         vt().use { v ->
             val g = SohbetGecmisi(v)

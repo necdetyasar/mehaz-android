@@ -24,6 +24,13 @@ import java.io.InputStream
  */
 @SuppressLint("ViewConstructor")
 class OkuyucuWebView(context: Context) : WebView(context) {
+    /** Okuyucudaki yazı kutularında da klavye öğrenmez (1.14.2, gizlilik). */
+    override fun onCreateInputConnection(outAttrs: android.view.inputmethod.EditorInfo): android.view.inputmethod.InputConnection? {
+        val ic = super.onCreateInputConnection(outAttrs)
+        tr.mehaz.app.gizlilikIsareti(outAttrs)
+        return ic
+    }
+
     override fun startActionMode(callback: ActionMode.Callback?, type: Int): ActionMode? =
         super.startActionMode(callback?.let { SessizSecim(it) }, type)
 

@@ -48,10 +48,10 @@ class BellekPlanlayiciTest {
     @Test
     fun bolBellekteEnBuyukProfil() {
         val p = BellekPlanlayici.planla(yapi(), cihaz(8 * GB), Profil.OTOMATIK) as Plan.Sigar
-        assertEquals(4096, p.baglam)
+        assertEquals(8192, p.baglam)
         assertEquals(6, p.isParcacigi)
         assertNull(p.not)
-        assertEquals(2048, p.dusukBaglam)
+        assertEquals(4096, p.dusukBaglam)
         assertEquals(8 * GB - 768 * MB, p.guvenliBos)
     }
 
@@ -88,13 +88,13 @@ class BellekPlanlayiciTest {
         assertTrue(p.not!!.contains("ısındı"))
         // Kullanıcı Güçlü seçtiyse kendi seçimi korunur (yine güvenlik sınırı içinde).
         val g = BellekPlanlayici.planla(yapi(), cihaz(8 * GB, isil = 2), Profil.GUCLU) as Plan.Sigar
-        assertEquals(4096, g.baglam)
+        assertEquals(8192, g.baglam)
     }
 
     @Test
     fun dusukBellekteBirAlttanBaslar() {
         val p = BellekPlanlayici.planla(yapi(), cihaz(8 * GB, dusuk = true), Profil.OTOMATIK) as Plan.Sigar
-        assertEquals(2048, p.baglam)
+        assertEquals(4096, p.baglam)
         assertTrue(p.not!!.contains("bellek"))
     }
 
@@ -134,7 +134,8 @@ class BellekPlanlayiciTest {
     fun agirlikToplamBellekBütcesineSayilir() {
         val c = Cihaz(bosBellek = (5.33 * GB).toLong(), esik = 500 * MB, dusukBellek = false, cekirdek = 8, isilDurum = 0, toplamBellek = (11.05 * GB).toLong())
         val p = BellekPlanlayici.planla(gemmaYapisi(), c, Profil.OTOMATIK) as Plan.Sigar
-        assertEquals(4096, p.baglam)
+        // 1.14.2: sohbet geçmişi için 8192 (Gemma 4 E4B'de KV küçük, telefonun bütçesine sığar).
+        assertEquals(8192, p.baglam)
         assertEquals(6, p.isParcacigi)
         assertTrue(p.hesap.toplam <= p.butce!!)
         assertTrue(p.not!!.contains("Android"))

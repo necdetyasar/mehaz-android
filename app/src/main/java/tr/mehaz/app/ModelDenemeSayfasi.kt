@@ -1,7 +1,5 @@
 package tr.mehaz.app
 
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -201,7 +199,7 @@ fun ColumnScope.ModelDenemeSayfasi(onBack: () -> Unit) {
                 OutlinedButton(onClick = {
                     val r = d.rapor(context)
                     if (r != null) {
-                        context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("Me'haz model denemesi", r))
+                        panoyaKopyala(context, "Me'haz model denemesi", r)
                     }
                     Toast.makeText(context, if (r != null) "Rapor kopyalandı." else "Rapor oluşturulamadı.", Toast.LENGTH_SHORT).show()
                 }, enabled = !d.mesgul, modifier = Modifier.weight(1f)) { Text("Raporu kopyala") }

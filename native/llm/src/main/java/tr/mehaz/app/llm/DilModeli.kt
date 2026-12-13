@@ -90,8 +90,18 @@ object DilModeli {
      * Çok turlu sohbet (Görev 6.5): [turlar] eskiden yeniye, sonuncusu kullanıcının sorusu. Önceki turlar modele
      * verilir; bağlama sığmayan en eski turlar atılır ([UretimOlcumu.atilanMesaj]). Ardışık aynı roldeki turlar
      * birleştirilir, boş turlar atlanır (sohbet şablonları sıra ister).
+     * [onek]: modelin cevabının verilen başı ("Devam et"); dönen metin yalnız devamıdır.
+     * [tohum]: >= 0 ise örnekleyici bu tohumla kurulur ("Yeniden yaz" başka cevap versin); -1 öncekiyle sürer.
+     * Önceki soruda modelin belleğinde kalan ortak baş yeniden işlenmez (1.14.2).
      */
-    fun sohbet(sistem: String, turlar: List<Tur>, enCok: Int, parca: (String) -> Unit = {}): UretimOlcumu = synchronized(kilit) {
+    fun sohbet(
+        sistem: String,
+        turlar: List<Tur>,
+        enCok: Int,
+        onek: String = "",
+        tohum: Int = -1,
+        parca: (String) -> Unit = {},
+    ): UretimOlcumu = synchronized(kilit) {
         check(yukluModel != null) { "model yüklü değil" }
         val duz = sirala(turlar)
         require(duz.isNotEmpty() && duz.last().kullanici) { "son tur kullanıcının olmalı" }
@@ -101,9 +111,12 @@ object DilModeli {
             IntArray(duz.size) { if (duz[it].kullanici) 0 else 1 },
             Array(duz.size) { duz[it].metin.toByteArray(Charsets.UTF_8) },
             enCok,
+            onek.takeIf { it.isNotEmpty() }?.toByteArray(Charsets.UTF_8),
+            tohum,
         )
         val atilan = if (n >= 0) YerelMotor.atilanMesaj() else 0
-        uret(n, t0, parca).copy(atilanMesaj = atilan)
+        val yeniden = if (n >= 0) YerelMotor.yenidenKullanilan() else 0
+        uret(n, t0, parca).copy(atilanMesaj = atilan, yenidenKullanilan = yeniden)
     }
 
     private fun uret(soruBelirteci: Int, t0: Long, parca: (String) -> Unit): UretimOlcumu {

@@ -10,8 +10,12 @@ internal object YerelMotor {
     external fun yukle(yol: String, baglam: Int, isParcacigi: Int): Int
     external fun modelOzeti(): ByteArray
     external fun hazirla(sistem: ByteArray, kullanici: ByteArray, enCok: Int): Int
-    /** Çok turlu: roller 0 kullanıcı · 1 model; son mesaj kullanıcının. */
-    external fun hazirlaSohbet(sistem: ByteArray, roller: IntArray, metinler: Array<ByteArray>, enCok: Int): Int
+    /**
+     * Çok turlu: roller 0 kullanıcı · 1 model; son mesaj kullanıcının. [onek]: cevabın verilen başı (Devam et) ya da null.
+     * [tohum] >= 0: örnekleyici bu tohumla yeniden kurulur. Bellekteki önceki işlemle ortak baş yeniden işlenmez.
+     */
+    external fun hazirlaSohbet(sistem: ByteArray, roller: IntArray, metinler: Array<ByteArray>, enCok: Int, onek: ByteArray?, tohum: Int): Int
+    external fun yenidenKullanilan(): Int
     external fun atilanMesaj(): Int
     external fun sonraki(): ByteArray?
     external fun bitisNedeni(): Int

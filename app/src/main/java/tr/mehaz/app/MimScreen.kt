@@ -45,7 +45,15 @@ import androidx.compose.ui.zIndex
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.ui.draw.clip
+import tr.mehaz.app.mim.MimMarkdown
+import tr.mehaz.app.mim.SabitCevap
 import androidx.compose.ui.text.AnnotatedString
 import tr.mehaz.app.core.database.sohbet.SohbetGecmisi
 import tr.mehaz.app.mim.MimSohbet
@@ -142,6 +150,8 @@ private val CEKMECE_SAYFALARI = setOf(MimSayfa.MIM_AYAR, MimSayfa.VIRD, MimSayfa
 class SohbetDurumu {
     var kip by mutableStateOf(MimKip.SOHBET)
     var girdi by mutableStateOf("")
+    /** "Düzenle" ile kutuya alınan kendi mesajın; gönderilince o mesaj ve sonrası yenisiyle değişir (onaylı). */
+    var duzenlenen by mutableStateOf<SohbetGecmisi.Mesaj?>(null)
 
     /** Ekranda sohbet yok (boş Mim ekranı). */
     val bos: Boolean get() = MimSohbet.acikSohbet == null && MimSohbet.mesajlar.isEmpty() && !MimSohbet.bekleniyor
@@ -149,6 +159,7 @@ class SohbetDurumu {
     fun yeni() {
         MimSohbet.yeni()
         girdi = ""
+        duzenlenen = null
     }
 }
 
@@ -330,6 +341,48 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
         kaydirma.scrollTo(kaydirma.maxValue)
     }
     val bos = s.bos
+    var duzenlemeOnayi by remember { mutableStateOf(false) }
+    // Başka sohbet açılınca yarım kalan düzenleme bırakılır.
+    LaunchedEffect(MimSohbet.acikSohbet?.id) { s.duzenlenen?.let { if (it.sohbetId != MimSohbet.acikSohbet?.id) s.duzenlenen = null } }
+    val sonId = mesajlar.lastOrNull()?.id
+    val mesajCiz: @Composable (SohbetGecmisi.Mesaj) -> Unit = { m ->
+        if (m.rol == SohbetGecmisi.Rol.BEN) {
+            BenimMesajim(m) { d ->
+                s.duzenlenen = d
+                s.girdi = d.metin
+                runCatching { odakIstegi.requestFocus() }
+                klavye?.show()
+            }
+        } else if (!(bekleniyor && m.id == MimSohbet.yenidenYazilanId)) {
+            CevapMesaji(
+                m,
+                son = m.id == sonId,
+                onDevam = { MimSohbet.devamEt(context, m) },
+                onYenidenYaz = { MimSohbet.yenidenYaz(context, m) },
+            )
+        }
+    }
+    if (duzenlemeOnayi) {
+        val d = s.duzenlenen
+        val sonra = if (d == null) 0 else mesajlar.count { it.sira > d.sira }
+        AlertDialog(
+            onDismissRequest = { duzenlemeOnayi = false },
+            title = { Text("Mesaj değişsin mi?") },
+            text = { Text("Düzenlediğin mesaj ve ardından gelen $sonra mesaj silinir; yeni mesajın gönderilir ve cevabı yeniden yazılır.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    duzenlemeOnayi = false
+                    if (d != null && MimSohbet.sor(context, s.girdi, s.kip.kayitAdi, kesSira = d.sira)) {
+                        s.girdi = ""
+                        s.duzenlenen = null
+                        sabitleIstendi = true
+                        klavyeyiKapat()
+                    }
+                }) { Text("Gönder") }
+            },
+            dismissButton = { TextButton(onClick = { duzenlemeOnayi = false }) { Text("Vazgeç") } },
+        )
+    }
     val gonder: () -> Unit = {
         if (!s.kip.calisiyor) {
             Toast.makeText(context, "${s.kip.menuAdi}: ${s.kip.surum.gelirMesaji} Şimdilik + › Sohbet çalışıyor.", Toast.LENGTH_LONG).show()
@@ -337,10 +390,16 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
             // Sekmeden çıkılmışken başlayan cevap arka planda sürüyor (1.14.1): sessiz kalmaz.
             Toast.makeText(context, "Mim önceki cevabı arka planda yazıyor. Üstteki “Göster”le o sohbete dön ya da bitmesini bekle.", Toast.LENGTH_LONG).show()
         } else if (s.girdi.isNotBlank() && !MimSohbet.mesgul) {
-            // Kabul edilmezse (model yok, başka iş sürüyor) yazılan metin kutuda kalır.
-            if (MimSohbet.sor(context, s.girdi, s.kip.kayitAdi)) {
-                s.girdi = ""
-                sabitleIstendi = true
+            val d = s.duzenlenen
+            if (d != null && d.sohbetId == MimSohbet.acikSohbet?.id && mesajlar.any { it.sira > d.sira }) {
+                duzenlemeOnayi = true
+            } else {
+                // Kabul edilmezse (model yok, başka iş sürüyor) yazılan metin kutuda kalır.
+                if (MimSohbet.sor(context, s.girdi, s.kip.kayitAdi, kesSira = d?.takeIf { it.sohbetId == MimSohbet.acikSohbet?.id }?.sira)) {
+                    s.girdi = ""
+                    s.duzenlenen = null
+                    sabitleIstendi = true
+                }
             }
         }
     }
@@ -423,7 +482,7 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
                     verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.XL.dp),
                 ) {
                     mesajlar.forEachIndexed { i, m ->
-                        if (i < sonBen || sonBen < 0) key(m.id) { if (m.rol == SohbetGecmisi.Rol.BEN) BenimMesajim(m.metin) else CevapMesaji(m) }
+                        if (i < sonBen || sonBen < 0) key(m.id) { mesajCiz(m) }
                     }
                     // Son soru ve cevabı: en az bir ekran boyu; böylece soru en üste kaydırılabilir.
                     Column(
@@ -433,8 +492,9 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
                             .onPlaced { sonTurY = it.positionInParent().y.toInt() },
                         verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.XL.dp),
                     ) {
-                        if (sonBen >= 0) mesajlar.drop(sonBen).forEach { m -> key(m.id) { if (m.rol == SohbetGecmisi.Rol.BEN) BenimMesajim(m.metin) else CevapMesaji(m) } }
-                        if (bekleniyor) BekleyenCevap(MimSohbet.calisan, MimSohbet.canli)
+                        if (sonBen >= 0) mesajlar.drop(sonBen).forEach { m -> key(m.id) { mesajCiz(m) } }
+                        // "Devam et"te yazılan, devam ettirilen cevabın içinde görünür.
+                        if (bekleniyor && MimSohbet.devamEdilenId == null) BekleyenCevap(MimSohbet.calisan, MimSohbet.canli)
                         MimSohbet.uyari?.let { UyariKarti(it, state) }
                         MimSohbet.not?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                         if (!bekleniyor) {
@@ -448,6 +508,14 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
                             Text("Dinliyorum… (Türkçe dinleme v2.5'te gelir)", style = MaterialTheme.typography.bodyMedium, color = VIRD_YAZI)
                         }
                     }
+                }
+            }
+            s.duzenlenen?.let {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(start = MehazTokens.Space.L.dp)) {
+                    Icon(painterResource(MehazIcons.edit), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(MehazTokens.Space.S.dp))
+                    Text("Mesajını düzenliyorsun", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                    TextButton(onClick = { s.duzenlenen = null; s.girdi = "" }) { Text("Vazgeç") }
                 }
             }
             Box(Modifier.onGloballyPositioned { kutuSiniri = it.boundsInRoot() }.klavyeAlani()) {
@@ -690,16 +758,38 @@ private fun YazmaAlani(s: SohbetDurumu, bekliyor: Boolean, odakIstegi: FocusRequ
     }
 }
 
+/** Kendi mesajın. Uzun basınca: Kopyala · Düzenle (1.14.2). */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun BenimMesajim(metin: String) {
+private fun BenimMesajim(m: SohbetGecmisi.Mesaj, onDuzenle: (SohbetGecmisi.Mesaj) -> Unit) {
+    val context = LocalContext.current
+    var menu by remember { mutableStateOf(false) }
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-        Surface(
-            shape = RoundedCornerShape(24.dp),
-            color = LocalMehazColors.current.selected,
-            modifier = Modifier.widthIn(max = 300.dp),
-        ) {
-            SelectionContainer {
-                Text(metin, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
+        Box {
+            Surface(
+                shape = RoundedCornerShape(24.dp),
+                color = LocalMehazColors.current.selected,
+                modifier = Modifier
+                    .widthIn(max = 300.dp)
+                    .clip(RoundedCornerShape(24.dp))
+                    .combinedClickable(onLongClickLabel = "Kopyala, düzenle", onLongClick = { menu = true }) {},
+            ) {
+                Text(m.metin, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
+            }
+            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(16.dp)) {
+                SecenekSatiri(MehazIcons.copy, "Kopyala") {
+                    menu = false
+                    panoyaKopyala(context, "Me'haz", m.metin)
+                    Toast.makeText(context, "Kopyalandı.", Toast.LENGTH_SHORT).show()
+                }
+                SecenekSatiri(MehazIcons.edit, "Düzenle") {
+                    menu = false
+                    if (MimSohbet.mesgul) {
+                        Toast.makeText(context, "Mim cevap yazıyor; önce Durdur'a bas.", Toast.LENGTH_SHORT).show()
+                    } else {
+                        onDuzenle(m)
+                    }
+                }
             }
         }
     }
@@ -712,12 +802,18 @@ private fun EtiketCipi(yazi: String) {
     }
 }
 
-/** Kayıtlı cevap: kip, etiket ("Kütüphane kaynağı değil"), metin, durduysa notu; Kopyala çalışır. */
+/**
+ * Kayıtlı cevap: kip, etiket ("Kütüphane kaynağı değil" ya da "Mim hakkında"), Markdown'lı metin, yarıda kaldıysa notu.
+ * Son cevabın altında: Yeniden yaz ve (yarıda kaldıysa) Devam et (1.14.2). Henüz çalışmayan Defterim'e kaydet ve
+ * Sesli oku düğmeleri gizli (gelecek sürümlerde çalışınca görünür).
+ */
 @Composable
-private fun CevapMesaji(m: SohbetGecmisi.Mesaj) {
+private fun CevapMesaji(m: SohbetGecmisi.Mesaj, son: Boolean, onDevam: () -> Unit, onYenidenYaz: () -> Unit) {
     val context = LocalContext.current
-    val pano = LocalClipboardManager.current
     val kip = MimKip.kayittan(m.kip)
+    val devamda = MimSohbet.devamEdilenId == m.id && MimSohbet.mesgul
+    val sabit = m.etiket == SabitCevap.ETIKET
+    val bosta = !MimSohbet.mesgul
     Column(verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.M.dp)) {
         Text(
             kip.gorunenAd,
@@ -725,20 +821,22 @@ private fun CevapMesaji(m: SohbetGecmisi.Mesaj) {
             color = if (kip == MimKip.VIRD) VIRD_YAZI else MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (m.etiket.isNotEmpty()) EtiketCipi(m.etiket)
-        SelectionContainer { Text(m.metin, style = MaterialTheme.typography.bodyLarge) }
-        if (m.durum == SohbetGecmisi.Durum.DURDURULDU) {
-            Text("Durduruldu.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        SelectionContainer { MarkdownMetin(if (devamda) m.metin + MimSohbet.canli else m.metin) }
+        if (devamda && MimSohbet.canli.isEmpty()) {
+            Text("Devam ediyor…", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        } else if (m.durum == SohbetGecmisi.Durum.DURDURULDU && !devamda) {
+            Text("Yarıda kaldı.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             SimgeDugmesi(MehazIcons.copy, "Kopyala") {
                 // Etiket de kopyalanır: metin başka yerde kaynak gibi görünmesin.
-                pano.setText(AnnotatedString(m.metin + if (m.etiket.isNotEmpty()) "\n\n— ${kip.gorunenAd} · ${m.etiket}" else ""))
+                panoyaKopyala(context, "Me'haz", MimMarkdown.duzMetin(m.metin) + if (m.etiket.isNotEmpty()) "\n\n— ${kip.gorunenAd} · ${m.etiket}" else "")
                 Toast.makeText(context, "Kopyalandı.", Toast.LENGTH_SHORT).show()
             }
-            SimgeDugmesi(MehazIcons.bookmark, "Defterim'e kaydet (Önizleme)") { gelecekUyarisi(context, Surum.V2_0) }
-            SimgeDugmesi(MehazIcons.play, "Sesli oku (Önizleme)") { gelecekUyarisi(context, Surum.V2_5) }
-            // Bu iki düğme henüz çalışmıyor (K42 "Görünürlük").
-            OnizlemeEtiketi(Surum.V2_0)
+            if (son && !sabit && bosta) SimgeDugmesi(MehazIcons.refresh, "Yeniden yaz", onYenidenYaz)
+            if (son && bosta && m.durum == SohbetGecmisi.Durum.DURDURULDU && !sabit) {
+                TextButton(onClick = onDevam) { Text("Devam et") }
+            }
         }
     }
 }
@@ -755,11 +853,59 @@ private fun BekleyenCevap(calisan: MimSohbet.Is?, canli: String) {
             else -> null
         }
         if (canli.isNotEmpty()) {
-            Text(canli, style = MaterialTheme.typography.bodyLarge)
+            MarkdownMetin(canli)
         } else if (asama != null) {
             Text(asama, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else {
             Text("Yazıyor…", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/** Cevaptaki sade Markdown (kalın, italik, başlık, madde, alıntı) çizimi (1.14.2). */
+@Composable
+private fun MarkdownMetin(metin: String) {
+    val satirlar = remember(metin) { MimMarkdown.coz(metin) }
+    val stil = MaterialTheme.typography.bodyLarge
+    val soluk = MaterialTheme.colorScheme.onSurfaceVariant
+    val kodZemini = MaterialTheme.colorScheme.surfaceVariant
+    fun yaz(p: List<MimMarkdown.Parca>): AnnotatedString = buildAnnotatedString {
+        p.forEach { x ->
+            withStyle(
+                SpanStyle(
+                    fontWeight = if (x.kalin) FontWeight.Bold else null,
+                    fontStyle = if (x.italik) FontStyle.Italic else null,
+                    fontFamily = if (x.kod) FontFamily.Monospace else null,
+                    background = if (x.kod) kodZemini else Color.Unspecified,
+                ),
+            ) { append(x.metin) }
+        }
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        satirlar.forEach { st ->
+            when (st.tur) {
+                MimMarkdown.Tur.BOS -> Spacer(Modifier.height(6.dp))
+                MimMarkdown.Tur.BASLIK -> Text(
+                    yaz(st.parcalar),
+                    style = if (st.duzey <= 1) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+                MimMarkdown.Tur.MADDE, MimMarkdown.Tur.NUMARA -> Row(Modifier.padding(start = (st.duzey * 20).dp)) {
+                    Text(
+                        if (st.tur == MimMarkdown.Tur.MADDE) "•" else st.isaret,
+                        style = stil,
+                        modifier = Modifier.widthIn(min = 22.dp).padding(end = 6.dp),
+                    )
+                    Text(yaz(st.parcalar), style = stil)
+                }
+                MimMarkdown.Tur.ALINTI -> Row(Modifier.height(IntrinsicSize.Min)) {
+                    Box(Modifier.width(3.dp).fillMaxHeight().background(LocalMehazColors.current.border))
+                    Spacer(Modifier.width(10.dp))
+                    Text(yaz(st.parcalar), style = stil.copy(fontStyle = FontStyle.Italic), color = soluk)
+                }
+                MimMarkdown.Tur.PARAGRAF -> Text(yaz(st.parcalar), style = stil)
+            }
         }
     }
 }
@@ -1064,6 +1210,19 @@ private fun ColumnScope.MimAyarSayfasi(state: MimState) {
             }
         }
         OnizlemeSatiri("Modeller", "Dil modeli ve anlamla arama", null, onClick = { state.git(MimSayfa.MODELLER) })
+    }
+    SectionTitle("Gizlilik")
+    CardColumn {
+        Column(Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.M.dp), verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
+            // 1.14.2: kullanıcıya açık bilgi; ayar değil.
+            listOf(
+                "Uygulamanın internet izni yok; Mim cevap yazarken dışarı çıkmaz.",
+                "Sohbetler yalnız bu telefonda durur; buluta yedeklenmez, telefondan telefona aktarılmaz.",
+                "Yazı kutularında klavye öğrenmez (Gboard'da gizli kip simgesi görünür).",
+                "Kopyaladığın metin “hassas” işaretlenir; son uygulamalar ekranında içerik gizlenir.",
+                "Dikkat: klavyenin kendi mikrofonuyla (sesle yazma) söylediğin, klavyenin şirketine gidebilir. Mim'in kendi dinlemesi Vird ile (v2.5) telefonda çalışacak.",
+            ).forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        }
     }
 }
 

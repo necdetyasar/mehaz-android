@@ -25,10 +25,10 @@ object BellekPlanlayici {
     const val KABA_KV_BELIRTEC = 128L * 1024
 
     enum class Profil(val ad: String, val baglamlar: List<Int>, val isParcacigi: Int) {
-        OTOMATIK("Otomatik", listOf(4096, 2048, 1024, 512), 6),
+        OTOMATIK("Otomatik", listOf(8192, 4096, 2048, 1024, 512), 6),
         HAFIF("Hafif", listOf(1024, 512), 2),
         DENGELI("Dengeli", listOf(2048, 1024, 512), 4),
-        GUCLU("Güçlü", listOf(4096, 2048, 1024, 512), 6),
+        GUCLU("Güçlü", listOf(8192, 4096, 2048, 1024, 512), 6),
         ;
 
         companion object {

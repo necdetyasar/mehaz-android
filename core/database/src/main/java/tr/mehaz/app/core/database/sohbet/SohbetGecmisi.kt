@@ -109,6 +109,20 @@ class SohbetGecmisi(private val vt: Veritabani) {
         Mesaj(id, sohbetId, sira, rol, kip, kirpik, durum, etiket, model, kaynaklar, zaman)
     }
 
+    /** Mesajın metnini ve durumunu değiştirir ("Devam et": yarım cevabın sonuna eklenen devam). Yoksa false. */
+    fun guncelle(mesajId: String, metin: String, durum: Durum, zaman: Long = System.currentTimeMillis()): Boolean = vt.islem {
+        val sohbetId = vt.tek("SELECT thread_id FROM chat_message WHERE id=?", mesajId) { it.metin(0) } ?: return@islem false
+        vt.calistir("UPDATE chat_message SET text=?, state=? WHERE id=?", metin.take(EN_UZUN_MESAJ), durum.ad, mesajId)
+        vt.calistir("UPDATE chat_thread SET updated_at=max(updated_at,?) WHERE id=?", zaman, sohbetId)
+        true
+    }
+
+    /**
+     * Sohbette [sira] ve sonrasındaki mesajları siler ("Düzenle": düzenlenen soru ve sonrası; "Yeniden yaz": son cevap).
+     * Silinen mesaj sayısı döner.
+     */
+    fun kes(sohbetId: String, sira: Int): Int = vt.calistir("DELETE FROM chat_message WHERE thread_id=? AND ord>=?", sohbetId, sira)
+
     /** Başlığı değiştirir; boş başlık kabul edilmez (false döner). */
     fun yenidenAdlandir(id: String, baslik: String): Boolean {
         val b = baslik.trim().replace(Regex("\\s+"), " ").take(BASLIK_UZUNLUGU)

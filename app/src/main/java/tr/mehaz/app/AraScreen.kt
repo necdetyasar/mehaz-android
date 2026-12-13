@@ -705,8 +705,7 @@ private fun SonucSatiri(
                     Row {
                         TextButton(onClick = {
                             val kunye = tr.mehaz.app.core.database.arama.NakilKarti.kunye(kanit, k.baslik, k.muellif, k.cilt, k.birim)
-                            context.getSystemService(android.content.ClipboardManager::class.java)
-                                ?.setPrimaryClip(android.content.ClipData.newPlainText("Künye", kunye))
+                            panoyaKopyala(context, "Künye", kunye)
                             android.widget.Toast.makeText(context, "Alıntı künyesiyle kopyalandı.", android.widget.Toast.LENGTH_SHORT).show()
                         }) { Text("Künyeyle kopyala") }
                         TextButton(onClick = { onAc(b) }) { Text("Kitapta aç") }

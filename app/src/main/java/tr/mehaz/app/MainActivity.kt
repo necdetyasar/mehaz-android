@@ -29,6 +29,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // Son uygulamalar ekranında içerik görünmez (1.14.2, gizlilik); ekran görüntüsü engellenmez.
+        setRecentsScreenshotEnabled(false)
         val preferences = AppearancePreferences(applicationContext)
         // Arama geçmişi (Görev 3.2) küçük bir ayar dosyasıdır; ekran kurulmadan bir kez okunur.
         AramaGecmisi.yukle(applicationContext)
@@ -81,6 +83,8 @@ class MainActivity : ComponentActivity() {
                         },
                     ),
                 ) {
+                // Bütün yazı kutularında klavye öğrenmez (Gboard gizli kip; 1.14.2).
+                KlavyeOgrenmesin {
                 MehazApp(
                     theme = theme,
                     onThemeChange = {
@@ -99,6 +103,7 @@ class MainActivity : ComponentActivity() {
                         ilkPrefs.edit().putBoolean("bitti", true).apply()
                     },
                 )
+                }
                 }
               }
             }

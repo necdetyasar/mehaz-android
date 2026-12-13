@@ -1,8 +1,6 @@
 package tr.mehaz.app.okuyucu
 
 import android.app.AlertDialog
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
@@ -85,6 +83,8 @@ class OkuyucuActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // Son uygulamalar ekranında içerik görünmez (1.14.2, gizlilik); ekran görüntüsü alınabilir.
+        setRecentsScreenshotEnabled(false)
 
         val id = intent.getStringExtra(EK_KITAP)
         if (id == null || !WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
@@ -232,8 +232,7 @@ class OkuyucuActivity : ComponentActivity() {
                 finish()
             }
             is KopruIstegi.KitaptaBul -> kitaptaBul(istek, yanit)
-            is KopruIstegi.Kopyala -> getSystemService(ClipboardManager::class.java)
-                ?.setPrimaryClip(ClipData.newPlainText("Me'haz", istek.metin))
+            is KopruIstegi.Kopyala -> tr.mehaz.app.panoyaKopyala(this, "Me'haz", istek.metin)
             KopruIstegi.SifirlamaOnayi -> sifirlamaSor()
             is KopruIstegi.EkranAcik -> if (istek.acik) {
                 window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)

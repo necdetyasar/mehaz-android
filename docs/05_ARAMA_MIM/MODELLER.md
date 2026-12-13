@@ -33,7 +33,8 @@ ağır kaynağı kilitle; donanımı taze oku (ActivityManager boş bellek, dü�
 model özetini doğrula
 gereken ≈ ağırlık + KV önbelleği(katman, KV başı, baş boyutu, tür, bağlam) + ara bellek + çalışma payı + güvenlik payı + diğer işler
 güvenli_boş = canlı_boş − max(OS eşiği, test edilmiş pay) − rakip işler
-profil adayları (bağlam 4096 → 2048 → 1024 → 512; iş parçacığı 2–6) içinde sığan ilk profil
+profil adayları (bağlam 8192 → 4096 → 2048 → 1024 → 512 (8192 yalnız Otomatik ve Güçlü, 1.14.2); iş parçacığı 2–6) içinde sığan ilk profil
+sohbette önceki sorudan bellekte kalan ortak baş yeniden işlenmez (KV önbelleği; kayan pencereli modelde pencere geride kaldıysa baştan işlenir)
 sığmazsa: sebep + gereken/boş + öneri; yükleme yok
 üret: iptal edilebilir, çıktı sınırlı; ölç: ilk belirteç süresi, belirteç/sn, RSS
 bellek hatasında kaynakları bırak, bir kez daha düşük profille dene; sonsuz deneme yok
