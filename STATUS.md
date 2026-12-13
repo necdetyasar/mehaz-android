@@ -581,3 +581,9 @@
 - GGUF: parçalar tek tek işlenir (paketlemede dikkat bütün partiye hesaplanıyordu; masaüstünde %5–10 kazanç; telefondaki farkı açıklamaya yetmez). Test sonucunda llama.cpp'nin işlemci özellikleri gösterilir (hangi çekirdek kodu yüklendi: DOTPROD/MATMUL_INT8/KLEIDIAI).
 - Test: core:database 216 geçti; masaüstü JNI denemesi geçti (toplu = tek tek, kosinüs 1,0).
 - CI: 49117667453 (1a03ec0) derlemede durdu (Kotlin lambda dönüş türü); düzeltildi. 49117962920 (771161f, 1.13.1) başarılı; release artifact 16678561314. Telefonda henüz denenmedi.
+
+### 13.12.2026 · 1.13.1 telefonda: ölçüm sonucu
+- Durdur/sürdür artık hemen tutuyor (kullanıcı onayladı).
+- Ölçüm (ONNX, dizinleme sırasında, şarjda, uygulama açık): sayfa başına 8,2 parça · süre: model %97 · bölme %2 · model 1,0 parça/sn · dakikada 7 sayfa · ~19 sa kaldı. Yani yavaşlık bölmeden değil, modelin kendisinden; sayfalar uzun (ortalama ~8 parça ≈ 3.000 belirteç). Test hızı (1,3) ile dizinleme hızı (1,0) farkı arka plan önceliğinden.
+- GGUF işlemci bilgisi: NEON, ARM_FMA, FP16_VA, MATMUL_INT8 (i8mm), SVE, DOTPROD, KLEIDIAI, REPACK, OPENMP — hızlı çekirdek kodu yüklü; yine de 0,6 parça/sn (ONNX'in yarısı). llama.cpp bu model için telefon işlemcisinde ONNX Runtime'dan hızlı değil.
+- Sonuç: işlemciyle (CPU) dakikada 50–100 sayfa bu modelle mümkün değil (≈ 7–14 parça/sn gerekir; elde 1–1,3). Seçenekler kullanıcıya soruldu: ONNX ile sürdür (kalan ~19 saat, arka planda), GPU araştırması, daha küçük model.
