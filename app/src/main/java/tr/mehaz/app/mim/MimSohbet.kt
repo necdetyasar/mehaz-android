@@ -85,6 +85,12 @@ object MimSohbet {
     private var oturum by mutableStateOf(0)
     private var calisanOturum by mutableStateOf(-1)
 
+    /** Cevabı yazılan sohbet (arka planda sürse de); ekrana yeniden bağlanmak ve silmeyi engellemek için. */
+    var calisanSohbetId: String? by mutableStateOf(null)
+        private set
+    @Volatile private var calisanSohbet: SohbetGecmisi.Sohbet? = null
+    @Volatile private var calisanMesajlari: List<SohbetGecmisi.Mesaj> = emptyList()
+
     /** Ekrandaki sohbet için cevap bekleniyor mu (bekleyen balon ve Durdur). */
     val bekleniyor: Boolean get() = calisan != null && calisanOturum == oturum
 
@@ -125,6 +131,17 @@ object MimSohbet {
     }
 
     fun ac(context: Context, id: String) {
+        // Cevabı arka planda yazılan sohbete dönüş: bellekteki hâliyle hemen açılır, bekleyen cevap ve Durdur görünür.
+        val cs = calisanSohbet
+        if (mesgul && cs != null && cs.id == id) {
+            uyari = null
+            not = null
+            oturum++
+            acikSohbet = cs
+            mesajlar = calisanMesajlari
+            calisanOturum = oturum
+            return
+        }
         if (mesgul) return
         val app = context.applicationContext
         uyari = null
@@ -141,13 +158,13 @@ object MimSohbet {
 
     /** Boş sohbet (kayıt ilk soruyla açılır). */
     fun yeni() {
-        if (mesgul) durdur()
+        // Yalnız ekrandaki cevap durur; sekmeden çıkınca arka planda süren cevap bitip kaydedilir (1.14.1).
+        if (bekleniyor) durdur()
         oturum++
         acikSohbet = null
         mesajlar = emptyList()
         uyari = null
         not = null
-        canli = ""
     }
 
     /** Mim sekmesinden çıkıldı: ekrandaki sohbet kapanır (silinmez); yazılan cevap durmaz, bitince kaydedilir. */
@@ -157,7 +174,6 @@ object MimSohbet {
         mesajlar = emptyList()
         uyari = null
         not = null
-        canli = ""
     }
 
     fun uyariyiKapat() {
@@ -184,8 +200,9 @@ object MimSohbet {
         }
     }
 
-    fun sil(context: Context, id: String) {
-        if (mesgul && acikSohbet?.id == id) return
+    /** Cevabı yazılan sohbet silinmez (false); önce Durdur. */
+    fun sil(context: Context, id: String): Boolean {
+        if (mesgul && (acikSohbet?.id == id || calisanSohbetId == id)) return false
         val app = context.applicationContext
         is_ {
             val g = gecmisi(app)
@@ -197,6 +214,7 @@ object MimSohbet {
             }
             gecmis = g.liste(arama)
         }
+        return true
     }
 
     fun durdur() {
@@ -235,7 +253,8 @@ object MimSohbet {
         val baslangic = acikSohbet
         isci.execute {
             var isaret: ModelMerkezi.SohbetModeli? = null
-            fun ekranda() = oturum == o
+            // Ekrandaki oturum bu işe bağlı mı (sekmeye dönüp "Göster"le yeniden bağlanabilir).
+            fun ekranda() = oturum == calisanOturum
             try {
                 val etkin = ModelMerkezi.etkinDilModeli(app)
                 modelAdi = etkin?.ad
@@ -248,6 +267,9 @@ object MimSohbet {
                 val s = baslangic?.takeIf { g.sohbet(it.id) != null } ?: g.yeni(kip, soru)
                 g.ekle(s.id, Rol.BEN, kip, soru)
                 val kayitli = g.mesajlar(s.id)
+                calisanSohbet = s
+                calisanMesajlari = kayitli
+                calisanSohbetId = s.id
                 if (ekranda()) {
                     acikSohbet = s
                     mesajlar = kayitli
@@ -275,7 +297,7 @@ object MimSohbet {
                 if (iptalIstendi) DilModeli.iptal()
                 val u = DilModeli.sohbet(SOHBET_SISTEMI, turlar, EN_COK) { p ->
                     if (calisan != Is.Yaziyor) calisan = Is.Yaziyor
-                    if (ekranda()) canli += p
+                    canli += p
                 }
                 val cevap = u.metin.trim()
                 if (cevap.isNotEmpty()) {
@@ -285,8 +307,7 @@ object MimSohbet {
                         etiket = KAYNAK_DEGIL,
                         model = sm.ad,
                     )
-                    // Sekmeden çıkılıp aynı sohbet Geçmiş'ten yeniden açıldıysa da kaydedilen cevap görünsün (1.14.1).
-                    if (ekranda() || acikSohbet?.id == s.id) mesajlar = g.mesajlar(s.id)
+                    if (ekranda()) mesajlar = g.mesajlar(s.id)
                     gecmis = g.liste(arama)
                 } else if (!u.iptal && ekranda()) {
                     uyari = Uyari("Model cevap üretmedi. Yeniden sormayı dene.")
@@ -296,18 +317,21 @@ object MimSohbet {
                     "Cevap uzunluk sınırına geldi; devamı için “devam et” yazabilirsin.".takeIf { u.sinirdaKesildi },
                 ).joinToString("\n").ifEmpty { null }
             } catch (e: ModelHatasi) {
-                uyari = Uyari(e.message ?: "Model çalışmadı.", modelSayfasi = true)
+                if (ekranda()) uyari = Uyari(e.message ?: "Model çalışmadı.", modelSayfasi = true)
             } catch (e: OutOfMemoryError) {
                 runCatching { DilModeli.bosalt() }
-                uyari = Uyari("Bellek yetmedi; model bellekten çıkarıldı.", modelSayfasi = true)
+                if (ekranda()) uyari = Uyari("Bellek yetmedi; model bellekten çıkarıldı.", modelSayfasi = true)
             } catch (t: Throwable) {
                 Log.e(ETIKET, "sor", t)
                 runCatching { DilModeli.bosalt() }
-                uyari = Uyari("Cevap yazılamadı: ${t.javaClass.simpleName}")
+                if (ekranda()) uyari = Uyari("Cevap yazılamadı: ${t.javaClass.simpleName}")
             } finally {
                 isaret?.let { ModelMerkezi.sohbetIsareti(app, it.modelId, it.baglam, acik = false) }
                 canli = ""
                 calisan = null
+                calisanSohbetId = null
+                calisanSohbet = null
+                calisanMesajlari = emptyList()
                 iptalIstendi = false
                 bostaBosaltmayiKur(isaret)
             }

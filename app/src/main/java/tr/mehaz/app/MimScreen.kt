@@ -189,7 +189,6 @@ class MimState {
         kipMenusuAcik = false
         klavyeGeriAcilsin = false
         dinliyor = false
-        sohbet.girdi = ""
         MimSohbet.ekrandanCik()
     }
 
@@ -217,7 +216,9 @@ fun MimScreen(padding: PaddingValues, state: MimState, onCikis: () -> Unit = {})
     state.cikis = onCikis
     // Mim sekmesinden çıkınca bir dahaki girişte giriş ekranı açılır (1.14.1, kullanıcı). Sohbet silinmez,
     // Geçmiş'te durur; yazılmakta olan cevap arka planda bitip kaydedilir.
-    DisposableEffect(Unit) { onDispose { state.sifirla() } }
+    // Ekran yalnız yeniden kuruluyorsa (ör. döndürme, karanlık mod) sıfırlanmaz.
+    val etkinlik = LocalContext.current as? android.app.Activity
+    DisposableEffect(Unit) { onDispose { if (etkinlik?.isChangingConfigurations != true) state.sifirla() } }
     when (state.sayfa) {
         null -> SohbetEkrani(padding, state)
         MimSayfa.MIM_AYAR -> ScreenColumn(padding) { MimAyarSayfasi(state) }
@@ -300,6 +301,9 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
     val gonder: () -> Unit = {
         if (!s.kip.calisiyor) {
             Toast.makeText(context, "${s.kip.menuAdi}: ${s.kip.surum.gelirMesaji} Şimdilik + › Sohbet çalışıyor.", Toast.LENGTH_LONG).show()
+        } else if (s.girdi.isNotBlank() && MimSohbet.mesgul && !bekleniyor) {
+            // Sekmeden çıkılmışken başlayan cevap arka planda sürüyor (1.14.1): sessiz kalmaz.
+            Toast.makeText(context, "Mim önceki cevabı arka planda yazıyor. Üstteki “Göster”le o sohbete dön ya da bitmesini bekle.", Toast.LENGTH_LONG).show()
         } else if (s.girdi.isNotBlank() && !MimSohbet.mesgul) {
             // Kabul edilmezse (model yok, başka iş sürüyor) yazılan metin kutuda kalır.
             if (MimSohbet.sor(context, s.girdi, s.kip.kayitAdi)) s.girdi = ""
@@ -331,15 +335,19 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
+                if (MimSohbet.mesgul && !bekleniyor && MimSohbet.calisanSohbetId != null) {
+                    // Arka planda yazılan cevap: dokununca o sohbet açılır, bekleyen cevap ve Durdur geri gelir.
+                    TextButton(onClick = { MimSohbet.ac(context, MimSohbet.calisanSohbetId!!) }) {
+                        Text("Arka planda yazıyor · Göster", style = MaterialTheme.typography.labelLarge)
+                    }
+                }
                 if (!s.kip.calisiyor) OnizlemeEtiketi(s.kip.surum)
             }
-            // Boş sohbette kutuya basınca logo, başlık ve yazma kutusu birlikte klavyenin üstünde ortalanır
-            // (kutu aşağıda kalıp sayfa yukarı kaymaz, logo kaybolmaz). Kutu yine tek yerde çağrılır.
-            val ortada = bos && odakTutuluyor
+            // Boş sohbette logo ve başlık kalan alanın ortasında; yazma kutusu her zaman altta, klavye açıkken
+            // klavyenin hemen üstünde (1.14.1, kullanıcı: Claude gibi; eski "kutu ortada" düzeni kalktı).
             if (bos) {
-                if (ortada) Spacer(Modifier.weight(1f))
                 Box(
-                    Modifier.then(if (ortada) Modifier else Modifier.weight(1f)).fillMaxWidth().padding(bottom = if (ortada) MehazTokens.Space.XL.dp else 0.dp),
+                    Modifier.weight(1f).fillMaxWidth(),
                     contentAlignment = Alignment.Center,
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -419,7 +427,6 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
                 },
             )
             }
-            if (ortada) Spacer(Modifier.weight(1f))
         }
         // + menüsü (Claude'daki gibi): yazma kutusunun üstünde açılan kart. Aynı pencerede durur ki klavye
         // denetimi bizde kalsın. Dışarı dokununca, geri hareketiyle ya da seçimle kapanır.
@@ -771,9 +778,12 @@ private fun Cekmece(state: MimState) {
             text = { Text("“${o.baslik}” ve içindeki ${o.mesajSayisi} mesaj kalıcı olarak silinsin mi? Bu geri alınamaz (yedeğin varsa oradan dönebilirsin).") },
             confirmButton = {
                 TextButton(onClick = {
-                    MimSohbet.sil(context, o.id)
                     silinecek = null
-                    Toast.makeText(context, "Sohbet silindi.", Toast.LENGTH_SHORT).show()
+                    if (MimSohbet.sil(context, o.id)) {
+                        Toast.makeText(context, "Sohbet silindi.", Toast.LENGTH_SHORT).show()
+                    } else {
+                        Toast.makeText(context, "Mim bu sohbete cevap yazıyor; önce Durdur'a bas.", Toast.LENGTH_SHORT).show()
+                    }
                 }) { Text("Sil", color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = { TextButton(onClick = { silinecek = null }) { Text("Vazgeç") } },
@@ -883,7 +893,7 @@ private fun Cekmece(state: MimState) {
                                 onLongClickLabel = "Sabitle, yeniden adlandır, sil",
                                 onLongClick = { secenekli = o.id },
                             ) {
-                                if (MimSohbet.bekleniyor && !acik) {
+                                if (MimSohbet.mesgul && !acik && o.id != MimSohbet.calisanSohbetId) {
                                     Toast.makeText(context, "Mim cevap yazıyor; önce Durdur'a bas.", Toast.LENGTH_SHORT).show()
                                 } else {
                                     if (!acik) MimSohbet.ac(context, o.id)
