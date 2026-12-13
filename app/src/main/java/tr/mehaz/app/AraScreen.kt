@@ -421,6 +421,7 @@ private fun AraSonuclar(
                 satir,
                 terimler = h.sorgu.terimler,
                 kip = h.sorgu.kip,
+                nakil = h.nakil,
                 onAc = { b -> onOpenBulgu(b.kitap, b.sayfaNo, h.sorgu.terimler) },
                 onDevam = { state.devam(context, it) },
             )
@@ -448,7 +449,8 @@ private fun SonucDurumu(sonuc: AramaSonucu, onYenidenAra: () -> Unit, onSuzgeciK
             val q = "“${sonuc.sorgu.ham.trim()}”"
             if (o.toplamSayfa > 0) {
                 Text(
-                    "$q için ${o.kitaplar.size} eserde ${sayi(o.toplamSayfa)} sayfa" +
+                    (if (sonuc.tur == AramaTuru.NAKIL) "$q için ${o.kitaplar.size} eserde ${sayi(o.toplamSayfa)} özgün pasaj"
+                    else "$q için ${o.kitaplar.size} eserde ${sayi(o.toplamSayfa)} sayfa") +
                         (if (sonuc.tur == AramaTuru.HIBRIT) " · en ilgili sonuçlar" else "") +
                         if (o.kismi) " (kısmî)" else "",
                     style = MaterialTheme.typography.bodyMedium,
@@ -467,6 +469,28 @@ private fun SonucDurumu(sonuc: AramaSonucu, onYenidenAra: () -> Unit, onSuzgeciK
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant,
                 )
+            }
+            if (sonuc.tur == AramaTuru.NAKIL) {
+                // Görev 6.4 / K50: kapı yalnız biçim ve kaynak denetimi yapar.
+                Text(
+                    buildString {
+                        append("Nakil: yalnız kütüphanedeki kitaplardan, birebir alıntı. Otomatik kontrol, sahihlik veya fetva garantisi değildir.")
+                        if (sonuc.anlamDurumu == null) append(" Yalnız kelime eşleşmesiyle arandı (anlam modeli etkin değil).")
+                        sonuc.anlamDurumu?.takeIf { !it.hazir }?.let {
+                            append(" Anlam dizini kısmî: ${sayi(it.hazirSayfa)} / ${sayi(it.toplamSayfa)} sayfa.")
+                        }
+                        if (sonuc.nakilReddi > 0) append(" ${sayi(sonuc.nakilReddi)} aday kontrolden geçmedi.")
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                )
+                if (o.toplamSayfa == 0) {
+                    Text(
+                        "Kütüphanedeki hazır kaynaklarda yeterli destek bulunamadı.",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = colors.onSurfaceVariant,
+                    )
+                }
             }
             val dizin = AramaDizinleyici.durum
             if (o.kismi) {
@@ -499,6 +523,8 @@ private fun SonucDurumu(sonuc: AramaSonucu, onYenidenAra: () -> Unit, onSuzgeciK
                         }
                     }
                 }
+            } else if (sonuc.tur == AramaTuru.NAKIL) {
+                Unit
             } else if (o.toplamSayfa == 0 && (sonuc.suzgecsizSayfa ?: 0) > 0) {
                 // Görev 4.4: sonuç süzgeç yüzünden yok.
                 Column {
@@ -547,6 +573,7 @@ private fun SonucSatiri(
     satir: SonucDuzeni.Satir,
     terimler: List<String>,
     kip: AramaNormu.Kip,
+    nakil: Map<Pair<String, Int>, tr.mehaz.app.core.database.arama.Kanit>,
     onAc: (LafizArama.Bulgu) -> Unit,
     onDevam: (String) -> Unit,
 ) {
@@ -599,6 +626,7 @@ private fun SonucSatiri(
             val b = satir.bulgu
             val p = b.pasaj
             val k = satir.eser.kitap
+            val kanit = nakil[b.kitap to b.sira]
             val arapca = k.dil == "ar"
             // Görev 4.1: pasajı Defterim'e kaydet / kaldır (gösterilen kesit olduğu gibi kaydedilir).
             val context = androidx.compose.ui.platform.LocalContext.current
@@ -665,9 +693,24 @@ private fun SonucSatiri(
                     },
                     style = (if (arapca) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium)
                         .copy(textDirection = if (arapca) TextDirection.Rtl else TextDirection.Content),
-                    maxLines = 4,
+                    // Nakil: özgün alıntı ve bağlamı kesilmeden görünür (Görev 6.4).
+                    maxLines = if (kanit != null) Int.MAX_VALUE else 4,
                     overflow = TextOverflow.Ellipsis,
                 )
+                if (kanit != null) {
+                    kanit.katman.etiket?.let {
+                        Text(it, style = MaterialTheme.typography.labelMedium, color = colors.error)
+                    }
+                    Row {
+                        TextButton(onClick = {
+                            val kunye = tr.mehaz.app.core.database.arama.NakilKarti.kunye(kanit, k.baslik, k.muellif, k.cilt, k.birim)
+                            context.getSystemService(android.content.ClipboardManager::class.java)
+                                ?.setPrimaryClip(android.content.ClipData.newPlainText("Künye", kunye))
+                            android.widget.Toast.makeText(context, "Alıntı künyesiyle kopyalandı.", android.widget.Toast.LENGTH_SHORT).show()
+                        }) { Text("Künyeyle kopyala") }
+                        TextButton(onClick = { onAc(b) }) { Text("Kitapta aç") }
+                    }
+                }
             }
         }
         is SonucDuzeni.Satir.Devami -> KartParcasi(ust = false, alt = false) {

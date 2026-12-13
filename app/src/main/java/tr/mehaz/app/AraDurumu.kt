@@ -25,6 +25,8 @@ enum class LafizKipi(val label: String, val kip: AramaNormu.Kip) {
 enum class AramaTuru(val label: String) {
     LAFIZ("Lafız"),
     HIBRIT("Hibrit"),
+    /** Görev 6.4: yalnız kanıt kapısından geçen özgün pasajlar, eser başına en çok 3. */
+    NAKIL("Nakil"),
 }
 
 /** Araştır'daki son aramanın durumu. */
@@ -52,6 +54,9 @@ sealed interface AramaSonucu {
         val tur: AramaTuru = AramaTuru.LAFIZ,
         val hibritTumu: Map<String, List<LafizArama.Bulgu>> = emptyMap(),
         val anlamDurumu: tr.mehaz.app.core.database.anlam.AnlamDizini.Durum? = null,
+        /** Nakil (Görev 6.4): (eser, sayfa sırası) → kanıt (künye ve metin katmanı için); kapıdan dönen aday sayısı. */
+        val nakil: Map<Pair<String, Int>, tr.mehaz.app.core.database.arama.Kanit> = emptyMap(),
+        val nakilReddi: Int = 0,
     ) : AramaSonucu
 }
 
@@ -168,6 +173,10 @@ class AraState {
             hibritAra(context, s, kapsam, hepsi)
             return
         }
+        if (tur == AramaTuru.NAKIL) {
+            nakilAra(s, kapsam, hepsi, context)
+            return
+        }
         sonuc = AramaSonucu.Calisiyor
         var no = 0
         no = AramaServisi.ara(
@@ -225,10 +234,39 @@ class AraState {
         }
     }
 
+    /** Nakil (Görev 6.4): kanıtlar eser başına en çok 3; Devamı yok. */
+    private fun nakilAra(s: LafizSorgusu, kapsam: List<KitapKaydi>?, hepsi: List<KitapKaydi>, context: Context) {
+        sonuc = AramaSonucu.Calisiyor
+        var no = 0
+        no = AramaServisi.nakil(context, s, kapsam?.map { it.id }) { r ->
+            r.fold(
+                onSuccess = { n ->
+                    n.kanitlar.forEach { (k, l) -> bulgular[k] = l.map(tr.mehaz.app.core.database.arama.NakilKarti::bulgu) }
+                    sonuc = AramaSonucu.Hazir(
+                        sorgu = s,
+                        ozet = LafizArama.Ozet(n.kitaplar, n.lafizEksik),
+                        kitaplar = hepsi,
+                        gruplar = SonucDuzeni.grupla(hepsi, n.kitaplar, sirali = true),
+                        kapsamBoyutu = kapsam?.size ?: hepsi.size,
+                        nesil = no,
+                        tur = AramaTuru.NAKIL,
+                        anlamDurumu = n.anlamDurumu,
+                        nakil = n.kanitlar.values.flatten().associateBy { it.kitap to it.sira },
+                        nakilReddi = n.reddedilen.values.sum(),
+                    )
+                },
+                onFailure = {
+                    sonuc = AramaSonucu.Uyari("Nakil araması şimdi yapılamadı. Lafız ile arayabilirsiniz; kitapların etkilenmedi.")
+                },
+            )
+        }
+    }
+
     /** Eserin sonraki [SonucDuzeni.DEVAM] pasajı. */
     fun devam(context: Context, kitap: String) {
         val h = sonuc as? AramaSonucu.Hazir ?: return
         if (yukleniyor[kitap] == true) return
+        if (h.tur == AramaTuru.NAKIL) return
         if (h.tur == AramaTuru.HIBRIT) {
             val eski = bulgular[kitap].orEmpty()
             bulgular[kitap] = h.hibritTumu[kitap].orEmpty().take(eski.size + SonucDuzeni.DEVAM)

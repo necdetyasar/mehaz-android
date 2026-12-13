@@ -74,10 +74,6 @@ object GelecekSecenekler {
 
     data class Oge(val ad: String, val aciklama: String, val etiket: String)
 
-    val aramaTurleri = listOf(
-        Oge("Nakil", "Yalnız doğrulanmış özgün pasajlar; yorum yok", V2),
-    )
-
     val kaynakKalitesi = listOf(
         Oge("Tümü", "Bütün metinler", V3),
         Oge("Yalnız doğrulanmış", "Kontrol edilmiş metinler", V3),

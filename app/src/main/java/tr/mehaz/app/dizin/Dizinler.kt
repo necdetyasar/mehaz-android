@@ -35,6 +35,8 @@ object Dizinler {
     fun anlamiDurdur(context: Context) {
         ayar(context).edit().putBoolean("anlam_durduruldu", true).apply()
         AnlamDizinleyici.durdur()
+        // İşçi o anda beklemedeyse (ısı, pil) çalışan parti yok: "durduruldu" hemen yayımlansın, bildirim takılmasın.
+        AnlamDizinleyici.baslat(context)
     }
 
     fun anlamiSurdur(context: Context) {
@@ -81,8 +83,9 @@ object Dizinler {
 class DizinAlicisi : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
+            // Hizmet burada, yayının verdiği kısa izin süresi içinde başlatılır; işi hizmet dizinleyicilere verir.
             Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED ->
-                if (Dizinler.bekliyorMu(context)) Dizinler.baslat(context)
+                if (Dizinler.bekliyorMu(context)) DizinHizmeti.surdur(context)
         }
     }
 }

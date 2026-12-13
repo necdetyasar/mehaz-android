@@ -376,7 +376,18 @@ private fun AnlamDizinAraclari() {
     val pilSerbest = remember(yenile, d) {
         context.getSystemService(android.os.PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName)
     }
-    val izinIste = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { yenile++ }
+    val izinIste = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { verildi ->
+        yenile++
+        // İki retten sonra Android pencere açmaz: düğme sessiz kalmasın, bildirim ayarı açılsın.
+        if (!verildi) {
+            runCatching {
+                context.startActivity(
+                    android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName),
+                )
+            }
+        }
+    }
     var oncelikAcik by remember { mutableStateOf(false) }
     val oncelikSayisi = remember(oncelikAcik) { tr.mehaz.app.dizin.Dizinler.oncelik(context).size }
     FlowRow(Modifier.padding(horizontal = MehazTokens.Space.S.dp)) {
@@ -394,7 +405,7 @@ private fun AnlamDizinAraclari() {
     if (bitmedi && (!bildirimIzni || !pilSerbest)) {
         Text(
             "Dizinleme uygulama kapalıyken ve ekran kilitliyken de sürer; ilerleme bildirimde görünür." +
-                (if (!pilSerbest) " Telefonun pil yönetimi durdurmasın diye Me'haz'ın pil ayarını \"Kısıtlama yok\" yap (Xiaomi: Pil tasarrufu › Kısıtlama yok)." else ""),
+                (if (!pilSerbest) " Telefonun pil yönetimi durdurmasın diye Me'haz'ın pil ayarını \"Kısıtlama yok\" yap (Xiaomi: Pil tasarrufu › Kısıtlama yok; telefon açılınca sürmesi için Otomatik başlatma'yı da aç)." else ""),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = MehazTokens.Space.L.dp),

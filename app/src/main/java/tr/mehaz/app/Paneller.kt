@@ -186,11 +186,18 @@ private fun AraSecenekleri(ara: AraState) {
                     aciklama = if (hibritVar) "Kelime + anlam: aynı kelime geçmese de yakın anlamlı pasajlar · " + anlamDurumMetni(anlam)
                     else "Anlam araması için model gerekli (Mim › Modeller › Anlam modeli)",
                 )
-                GelecekSecenekler.aramaTurleri.forEach {
-                    TekSecimSatiri(it.ad, secili = false, onClick = {}, aciklama = it.aciklama, etiket = it.etiket)
-                }
+                // Görev 6.4: Nakil modelsiz de çalışır (adaylar Lafız'dan); model etkinse anlam adayları da kapıya girer.
+                TekSecimSatiri(
+                    "Nakil",
+                    secili = ara.tur == AramaTuru.NAKIL,
+                    onClick = {
+                        ara.tur = AramaTuru.NAKIL
+                        sayfa = null
+                    },
+                    aciklama = "Yalnız kitaptan, kontrolden geçen özgün pasajlar; eser başına en çok 3, yorum yok" +
+                        if (hibritVar) " · kelime + anlam" else " · kelime eşleşmesiyle (anlam modeli yok)",
+                )
             }
-            GelecekNotu(GelecekSecenekler.V2)
             return
         }
         AraSayfasi.ESLESME -> {

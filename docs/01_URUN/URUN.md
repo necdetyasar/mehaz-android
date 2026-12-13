@@ -64,7 +64,7 @@ Araştır ekranında büyük logonun altında yalnız "Me'haz" yazar; slogan vey
 - **v3.0** — Kitap Ekle'de TXT/PDF, İşlem Merkezi, Kaynak Kalitesi.
 
 ## Akışlar
-- **İlk açılış:** kısa ve atlanabilir: tema seçimi, Kütüphane.html içe aktarma. Hesap yok, izin istenmez (bildirim izni ancak Vird hatırlatması açılırken istenir).
+- **İlk açılış:** kısa ve atlanabilir: tema seçimi, Kütüphane.html içe aktarma. Hesap yok, izin istenmez (bildirim izni ancak Vird hatırlatması açılırken ya da Mim › Modeller'de anlam dizini hazırlanırken, düğmeyle istenir; K49).
 - **Araştır → kaynak:** sorgu → arama türü → eser başına üç pasaj → pasaja dokun → okuyucu doğru sayfada, eşleşme boyalı → geri dönünce sonuçlar ve kaydırma yerinde.
 - **Kitap ekle → oku:** Kütüphane › ⚙ › Kitap Ekle → dosya → önizleme ve bilgi düzeltme → içe aktarma → rafta kapak → dokun → son konum; kayıtlı konum yoksa kitap kapağı (K28).
 - **Mim:** Mim sekmesi → kip (Tahkik · Mütalaa · Sohbet) → kapsam → soru → gerçek ilerleme, durdurulabilir → kaynak kartlı cevap → sayfaya git veya Defterim'e kaydet. Model yoksa kaynak pasajları ve Mim ⚙ › Modeller kısayolu.

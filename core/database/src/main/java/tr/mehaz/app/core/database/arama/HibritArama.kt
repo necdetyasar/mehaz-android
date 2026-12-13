@@ -31,13 +31,27 @@ class HibritArama(private val vt: Veritabani, private val anlam: AnlamDizini = A
         val anlamDurumu: AnlamDizini.Durum?,
     )
 
-    private class Aday(val sayfa: Long, val kitap: String) {
+    /**
+     * Birleşik listedeki bir sayfa. [lafiz]/[anlam]: listelerdeki sırası (yoksa null). [anlamBas]/[anlamSon]: en yakın
+     * anlam parçasının sayfa metnindeki aralığı. [benzerlik]: o parçanın kosinüs benzerliği.
+     */
+    class Aday(val sayfa: Long, val kitap: String) {
         var lafiz: Int? = null
+            internal set
         var anlam: Int? = null
+            internal set
         var anlamBas: Int = 0
+            internal set
+        var anlamSon: Int = 0
+            internal set
         var benzerlik: Double? = null
+            internal set
         var puan = 0.0
+            internal set
     }
+
+    /** Aday listesi ve anlam dizininin durumu (model yoksa null). */
+    class Adaylar(val sirali: List<Aday>, val anlamDurumu: AnlamDizini.Durum?)
 
     /**
      * [sorguVektoru] ve [modelOzeti] null ise yalnız lafız listesi kullanılır (model hazır değil). [kitaplar] null:
@@ -53,8 +67,32 @@ class HibritArama(private val vt: Veritabani, private val anlam: AnlamDizini = A
         esik: Double = ESIK,
         pencere: Double = PENCERE,
     ): Sonuc {
-        require(aday > 0 && k > 0)
         if (kitaplar != null && kitaplar.isEmpty()) return Sonuc(emptyList(), emptyMap(), emptyList(), null)
+        val l = adaylar(s, sorguVektoru, modelOzeti, kitaplar, aday, k, esik, pencere)
+        val arapca = HashMap<String, Boolean>()
+        val bulgular = LinkedHashMap<String, MutableList<LafizArama.Bulgu>>()
+        val lafiz = LafizArama(vt)
+        for (a in l.sirali) {
+            val b = bulgu(a, s, lafiz, arapca) ?: continue
+            bulgular.getOrPut(a.kitap) { ArrayList() } += b
+        }
+        val kitapSirasi = bulgular.map { (kitap, l) -> LafizArama.KitapSayisi(kitap, l.size) }
+        return Sonuc(kitapSirasi, bulgular, lafizEksik(kitaplar), l.anlamDurumu)
+    }
+
+    /** RRF ile birleşik aday listesi (Hibrit ve Nakil ortak). Pasaj üretmez. */
+    fun adaylar(
+        s: LafizSorgusu,
+        sorguVektoru: FloatArray?,
+        modelOzeti: String?,
+        kitaplar: Collection<String>?,
+        aday: Int = ADAY,
+        k: Int = RRF_K,
+        esik: Double = ESIK,
+        pencere: Double = PENCERE,
+    ): Adaylar {
+        require(aday > 0 && k > 0)
+        if (kitaplar != null && kitaplar.isEmpty()) return Adaylar(emptyList(), null)
         val adaylar = LinkedHashMap<Long, Aday>()
         lafizSirasi(s, kitaplar, aday).forEachIndexed { i, (sayfa, kitap) ->
             adaylar.getOrPut(sayfa) { Aday(sayfa, kitap) }.lafiz = i + 1
@@ -70,6 +108,7 @@ class HibritArama(private val vt: Veritabani, private val anlam: AnlamDizini = A
                 val a = adaylar.getOrPut(e.sayfaId) { Aday(e.sayfaId, e.kitap) }
                 a.anlam = i + 1
                 a.anlamBas = e.bas
+                a.anlamSon = e.son
                 a.benzerlik = 1.0 - e.uzaklik
             }
         }
@@ -84,15 +123,7 @@ class HibritArama(private val vt: Veritabani, private val anlam: AnlamDizini = A
                 .thenByDescending { (if (it.lafiz != null) 2 else 0) + (if (it.anlam != null) 1 else 0) }
                 .thenBy { it.sayfa },
         )
-        val arapca = HashMap<String, Boolean>()
-        val bulgular = LinkedHashMap<String, MutableList<LafizArama.Bulgu>>()
-        val lafiz = LafizArama(vt)
-        for (a in sirali) {
-            val b = bulgu(a, s, lafiz, arapca) ?: continue
-            bulgular.getOrPut(a.kitap) { ArrayList() } += b
-        }
-        val kitapSirasi = bulgular.map { (kitap, l) -> LafizArama.KitapSayisi(kitap, l.size) }
-        return Sonuc(kitapSirasi, bulgular, lafizEksik(kitaplar), anlamDurumu)
+        return Adaylar(sirali, anlamDurumu)
     }
 
     private fun bulgu(a: Aday, s: LafizSorgusu, lafiz: LafizArama, arapca: HashMap<String, Boolean>): LafizArama.Bulgu? {
@@ -122,7 +153,7 @@ class HibritArama(private val vt: Veritabani, private val anlam: AnlamDizini = A
         ) { it.long(0) to (it.metin(1) ?: "") }
     }
 
-    private fun lafizEksik(kitaplar: Collection<String>?): List<String> = vt.sorgu(
+    internal fun lafizEksik(kitaplar: Collection<String>?): List<String> = vt.sorgu(
         """SELECT b.id FROM book b LEFT JOIN search_index s ON s.book_id=b.id
            WHERE NOT coalesce(s.done=1 AND s.text_revision=b.text_revision AND s.norm_version=?, 0)
              AND EXISTS(SELECT 1 FROM page p WHERE p.book_id=b.id AND p.searchable=1)

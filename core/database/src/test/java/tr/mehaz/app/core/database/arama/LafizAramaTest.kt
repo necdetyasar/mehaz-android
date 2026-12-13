@@ -71,6 +71,9 @@ class LafizAramaTest {
         assertEquals(AramaNormu.normallestir("mi"), LafizSorgusu.olustur("mi", t)!!.ifade)
         assertEquals(AramaNormu.normallestir("misafir mizan"), LafizSorgusu.olustur("misafir mizan", t)!!.ifade)
         assertTrue(AramaNormu.normallestir("müdür") in LafizSorgusu.SORU_EKLERI)
+        // "müdür" ortada isimdir, sonda soru eki ("caiz müdür").
+        assertEquals(AramaNormu.normallestir("medrese mudur hoca"), LafizSorgusu.olustur("medrese müdür hoca", t)!!.ifade)
+        assertEquals(AramaNormu.normallestir("caiz"), LafizSorgusu.olustur("caiz müdür", t)!!.ifade)
     }
 
     @Test fun sorguNormalizeEdilirVeKisaSorguReddedilir() {

@@ -40,11 +40,15 @@ class LafizSorgusu private constructor(val ham: String, val kip: AramaNormu.Kip,
             l
         }
 
+        /** "müdür", "müdürler" normalde soru ekiyle aynı yazılır; sorgu ortasında isim sayılır (denetim 1.10.0). */
+        private val ISIM_OLABILIR = setOf(AramaNormu.normallestir("müdür"), AramaNormu.normallestir("müdürler"))
+
         internal fun soruEkleriniAt(n: String, kip: AramaNormu.Kip): String {
             val k = n.split(' ').filter { it.isNotEmpty() }
             if (k.all { it in SORU_EKLERI }) return n
             return if (kip == AramaNormu.Kip.TUM_KELIMELER) {
-                k.filter { it !in SORU_EKLERI }.joinToString(" ")
+                // "müdür" de normalde "mudur" olur: bu biçimler yalnız sonda soru eki sayılır.
+                k.dropLastWhile { it in SORU_EKLERI }.filter { it !in SORU_EKLERI || it in ISIM_OLABILIR }.joinToString(" ")
             } else {
                 k.dropLastWhile { it in SORU_EKLERI }.joinToString(" ")
             }

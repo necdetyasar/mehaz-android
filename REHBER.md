@@ -28,7 +28,7 @@ Uygulama bu ekranla açılır. Kitaplarda arama ve MİM'e soru aynı kutudandır
 **Arama türleri**
 - **Lafız:** Yazdığını kitaplarda harfiyen arar. Türkçe ve Arapça; harekeden, ş/s gibi farklardan etkilenmez. Altında iki seçenek: *Tam ifade* (kelimeler yan yana) · *Tüm kelimeler* (aynı sayfada, sırası önemsiz). (v1.0)
 - **Hibrit:** Lafız + anlam araması. "Sabır" yazınca "tahammül" geçen sayfayı da bulabilir. (v2.0)
-- **Nakil:** Yorum yok; yalnız doğrulanmış özgün pasajlar. (v2.0)
+- **Nakil:** Yorum yok; yalnız kontrolden geçen özgün pasajlar, eser başına en çok 3; "Künyeyle kopyala" ve "Kitapta aç". Otomatik kontrol, sahihlik veya fetva garantisi değildir. (1.11.0)
 
 - **Kapsam:** İlim dalı listesi (ana dal ve alt dallar, tik ile). Hiçbiri seçili değilse bütün kitaplarda aranır. Okuyucunun üstündeki büyüteç (*Kitapta ara*) Araştır'ı yalnız o kitapla açar; bu sınır Kapsam'da "Kaldır" ile kalkar.
 - **Geçmiş:** Son aramalar kutunun altında görünür; tek tek veya hepsi silinebilir, + panelinden kapatılabilir. Yalnız telefonda tutulur.

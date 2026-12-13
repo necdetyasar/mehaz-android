@@ -9,6 +9,7 @@ import tr.mehaz.app.anlam.AnlamMotoru
 import tr.mehaz.app.core.database.arama.HibritArama
 import tr.mehaz.app.core.database.arama.LafizArama
 import tr.mehaz.app.core.database.arama.LafizSorgusu
+import tr.mehaz.app.core.database.arama.NakilArama
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -78,6 +79,29 @@ object AramaServisi {
                     ?: throw AnlamModeliHatasi("Anlam modeli bulunamadı.")
                 HibritArama(KutuphaneDeposu.arama(app)).ara(s, vektor, ozet, kapsam)
             }.onFailure { Log.e(ETIKET, "Hibrit arama yapılamadı", it) }
+            ana.post { if (no == nesil.get()) sonuc(r) }
+        }
+        return no
+    }
+
+    /**
+     * Nakil (Görev 6.4): anlam modeli etkinse adaylar Hibrit'ten, değilse yalnız Lafız'dan gelir; hepsi kanıt
+     * kapısından geçer. Model yalnız sorguyu vektöre çevirir; ekrandaki her metin veritabanındandır.
+     */
+    fun nakil(context: Context, s: LafizSorgusu, kapsam: List<String>?, sonuc: (Result<NakilArama.Sonuc>) -> Unit): Int {
+        val app = context.applicationContext
+        val no = nesil.incrementAndGet()
+        isci.execute {
+            if (no != nesil.get()) return@execute
+            val r = runCatching {
+                val kimlik = AnlamMotoru.kimlik(app)
+                val vektor = kimlik?.let {
+                    runCatching { AnlamMotoru.kullan(app) { m -> m.sorgu(s.ham.trim()) } }
+                        .onFailure { e -> Log.e(ETIKET, "Nakil: anlam vektörü yok, yalnız Lafız", e) }
+                        .getOrNull()
+                }
+                NakilArama(KutuphaneDeposu.arama(app)).ara(s, vektor, kimlik?.first?.takeIf { vektor != null }, kapsam)
+            }.onFailure { Log.e(ETIKET, "Nakil araması yapılamadı", it) }
             ana.post { if (no == nesil.get()) sonuc(r) }
         }
         return no

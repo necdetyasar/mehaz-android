@@ -58,6 +58,8 @@ object AnlamDizinleyici {
     private const val EN_AZ_PIL = 20
     /** Hız bu kadar süre ölçüldükten sonra gösterilir. */
     private const val HIZ_SURESI = 60_000L
+    /** Sebepsiz yarım kalan turdan sonra kısa ara (sıcak döngü olmasın). */
+    private const val BOS_TUR_ARASI = 5_000L
 
     var durum: AnlamDurumu by mutableStateOf(AnlamDurumu.Bilinmiyor)
         private set
@@ -83,7 +85,14 @@ object AnlamDizinleyici {
         if (!calisiyor.compareAndSet(false, true)) return
         isci.execute {
             try {
-                while (tekrar.getAndSet(false)) calistir(app)
+                while (tekrar.getAndSet(false)) {
+                    calistir(app)
+                    // Öncelik değişikliği IPTAL dışında bir yoldan bittiyse bayraklar asılı kalmasın.
+                    if (yeniden) {
+                        yeniden = false
+                        durdur = tr.mehaz.app.dizin.Dizinler.anlamDurduruldu(app)
+                    }
+                }
             } finally {
                 calisiyor.set(false)
                 if (tekrar.get()) baslat(app)
@@ -174,14 +183,22 @@ object AnlamDizinleyici {
                 AnlamDizini.Sonuc.HAZIR -> yayinla(d)
                 AnlamDizini.Sonuc.YER_YOK -> ana.post { durum = AnlamDurumu.Bekliyor("telefonda yer az (en az 300 MB gerekir)", d.hazirSayfa, d.toplamSayfa, kalici = true) }
                 AnlamDizini.Sonuc.IPTAL -> when {
+                    // Kullanıcının durdurması öncelik değişikliğinden önce gelir.
+                    tr.mehaz.app.dizin.Dizinler.anlamDurduruldu(app) -> {
+                        yeniden = false
+                        durdur = true
+                        durdurulduYayinla(app)
+                    }
                     yeniden -> {
                         yeniden = false
                         durdur = false
                         tekrar.set(true)
                     }
-                    durdur && tr.mehaz.app.dizin.Dizinler.anlamDurduruldu(app) -> durdurulduYayinla(app)
-                    // Bekleme sebebi yokken bitmedi: bu arada kitap eklendi; hemen yeni tur.
-                    !durdur && sebep == null -> tekrar.set(true)
+                    // Bekleme sebebi yokken bitmedi: bu arada kitap eklendi; kısa aradan sonra yeni tur.
+                    !durdur && sebep == null -> {
+                        Thread.sleep(BOS_TUR_ARASI)
+                        tekrar.set(true)
+                    }
                     !durdur -> bekle(app, sebep!!, d)
                     else -> yayinla(d)
                 }

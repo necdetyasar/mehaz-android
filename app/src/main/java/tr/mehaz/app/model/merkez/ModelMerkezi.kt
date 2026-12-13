@@ -599,7 +599,8 @@ object ModelMerkezi {
         }
         val secilen = hizlar.maxByOrNull { it.value }?.key
         if (secilen != null) AnlamMotoru.cekirdekKaydet(app, ozet, secilen)
-        return temel!!.copy(hizlar = hizlar, secilen = secilen)
+        val t = temel ?: throw ModelHatasi("Test durduruldu.")
+        return t.copy(hizlar = hizlar, secilen = secilen)
     }
 
     /** Anlam modeli ekle: .onnx (+ varsa .onnx_data) ve tokenizer.model birlikte seçilir; hepsi kopyalanıp doğrulanır. */

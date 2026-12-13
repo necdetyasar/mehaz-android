@@ -5,13 +5,16 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
+import android.os.SystemClock
 import android.util.Log
 import tr.mehaz.app.MainActivity
 import tr.mehaz.app.R
@@ -38,7 +41,9 @@ class DizinHizmeti : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == DURDUR) {
+            // Yalnız anlam dizini durur; arama dizini sürüyorsa hizmet açık kalır, bitince denetle kapatır.
             Dizinler.anlamiDurdur(this)
+            if (calisiyor) return START_STICKY
             bitir()
             return START_NOT_STICKY
         }
@@ -47,15 +52,17 @@ class DizinHizmeti : Service() {
         } catch (t: Throwable) {
             // Arka plandan başlatılamadı (Android kısıtı): uygulama açılınca yeniden denenir.
             Log.w(ETIKET, "ön plan hizmeti başlamadı", t)
-            stopSelf()
-            return START_NOT_STICKY
+            // Zaten ön planda çalışıyorsa (ikinci başlatma) çalışan iş kapanmasın.
+            if (!calisiyor) stopSelf()
+            return if (calisiyor) START_STICKY else START_NOT_STICKY
         }
         Dizinler.bekliyorKaydet(this, true)
         // Sistem hizmeti yeniden başlattıysa (süreç kapanmıştı) işi dizinleyicilere yeniden ver. Dizinleyicinin
         // kendisi başlattıysa burada yeniden başlatılmaz (döngü olmasın).
-        if (intent == null) Dizinler.baslat(this)
+        if (intent == null || intent.action == SURDUR) Dizinler.baslat(this)
         if (!calisiyor) {
             calisiyor = true
+            dinle()
             ana.postDelayed(::denetle, ILK_BAKIS)
         }
         return START_STICKY
@@ -76,9 +83,57 @@ class DizinHizmeti : Service() {
         }
         val isliyor = arama is DizinDurumu.Hazirlaniyor || anlam is AnlamDurumu.Hazirlaniyor ||
             arama is DizinDurumu.Bilinmiyor || anlam is AnlamDurumu.Bilinmiyor
-        if (isliyor) uyanikTut() else birak()
+        // İlerleme uzun süre değişmiyorsa (takılmış iş) işlemci boşuna uyanık tutulmaz.
+        val ozet = Dizinler.ozet(arama, anlam)
+        val simdi = SystemClock.elapsedRealtime()
+        if (ozet != sonOzet) {
+            sonOzet = ozet
+            sonDegisim = simdi
+        }
+        if (isliyor && simdi - sonDegisim < TAKILMA) uyanikTut() else birak()
         getSystemService(NotificationManager::class.java)?.notify(BILDIRIM_NO, bildirim())
         ana.postDelayed(::denetle, ARALIK)
+    }
+
+    private var sonOzet: Triple<String, Int, Int>? = null
+    private var sonDegisim = 0L
+    private var alici: BroadcastReceiver? = null
+    private var isiDinleyici: PowerManager.OnThermalStatusChangedListener? = null
+
+    /**
+     * Beklerken (pil, ısı) işlemci uyuyabilir ve zamanlayıcı ilerlemez; şarja takılınca, pil düzelince, tasarruf
+     * kapanınca ya da telefon soğuyunca sistem haber verir ve iş hemen sürer.
+     */
+    private fun dinle() {
+        val a = object : BroadcastReceiver() {
+            override fun onReceive(c: Context, i: Intent) = bekleyeniSurdur()
+        }
+        registerReceiver(
+            a,
+            IntentFilter().apply {
+                addAction(Intent.ACTION_POWER_CONNECTED)
+                addAction(Intent.ACTION_BATTERY_OKAY)
+                addAction(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
+            },
+            Context.RECEIVER_NOT_EXPORTED,
+        )
+        alici = a
+        val pm = getSystemService(PowerManager::class.java)
+        val d = PowerManager.OnThermalStatusChangedListener { s -> if (s < PowerManager.THERMAL_STATUS_SEVERE) bekleyeniSurdur() }
+        pm.addThermalStatusListener(mainExecutor, d)
+        isiDinleyici = d
+    }
+
+    private fun dinlemeyiBirak() {
+        alici?.let { runCatching { unregisterReceiver(it) } }
+        alici = null
+        isiDinleyici?.let { runCatching { getSystemService(PowerManager::class.java).removeThermalStatusListener(it) } }
+        isiDinleyici = null
+    }
+
+    private fun bekleyeniSurdur() {
+        val a = AnlamDizinleyici.durum
+        if (a is AnlamDurumu.Bekliyor && !a.kalici) AnlamDizinleyici.baslat(this)
     }
 
     private fun uyanikTut() {
@@ -95,6 +150,7 @@ class DizinHizmeti : Service() {
 
     private fun bitir() {
         calisiyor = false
+        dinlemeyiBirak()
         ana.removeCallbacksAndMessages(null)
         birak()
         stopForeground(STOP_FOREGROUND_REMOVE)
@@ -103,6 +159,7 @@ class DizinHizmeti : Service() {
 
     override fun onDestroy() {
         calisiyor = false
+        dinlemeyiBirak()
         ana.removeCallbacksAndMessages(null)
         birak()
         super.onDestroy()
@@ -146,9 +203,21 @@ class DizinHizmeti : Service() {
         private const val KANAL = "dizin"
         private const val BILDIRIM_NO = 61
         private const val DURDUR = "tr.mehaz.app.dizin.DURDUR"
+        private const val SURDUR = "tr.mehaz.app.dizin.SURDUR"
+        /** Bu kadar süre ilerleme yoksa uyanık kalma kilidi bırakılır. */
+        private const val TAKILMA = 30 * 60 * 1000L
         private const val ILK_BAKIS = 1_500L
         private const val ARALIK = 5_000L
         private const val KILIT_SURESI = 10 * 60 * 1000L
+
+        /** Telefon açılınca / güncellemeden sonra: hizmet hemen başlar, dizinleyicileri kendisi çalıştırır. */
+        fun surdur(context: Context) {
+            try {
+                context.startForegroundService(Intent(context, DizinHizmeti::class.java).setAction(SURDUR))
+            } catch (t: Throwable) {
+                Log.w(ETIKET, "hizmet sürdürülemedi; uygulama açılınca sürer", t)
+            }
+        }
 
         /** Hizmeti başlatır; Android izin vermezse (arka plandan başlatma kısıtı) yalnız uygulama içinde sürer. */
         fun baslat(context: Context) {
