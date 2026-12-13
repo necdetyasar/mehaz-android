@@ -587,3 +587,4 @@
 - Ölçüm (ONNX, dizinleme sırasında, şarjda, uygulama açık): sayfa başına 8,2 parça · süre: model %97 · bölme %2 · model 1,0 parça/sn · dakikada 7 sayfa · ~19 sa kaldı. Yani yavaşlık bölmeden değil, modelin kendisinden; sayfalar uzun (ortalama ~8 parça ≈ 3.000 belirteç). Test hızı (1,3) ile dizinleme hızı (1,0) farkı arka plan önceliğinden.
 - GGUF işlemci bilgisi: NEON, ARM_FMA, FP16_VA, MATMUL_INT8 (i8mm), SVE, DOTPROD, KLEIDIAI, REPACK, OPENMP — hızlı çekirdek kodu yüklü; yine de 0,6 parça/sn (ONNX'in yarısı). llama.cpp bu model için telefon işlemcisinde ONNX Runtime'dan hızlı değil.
 - Sonuç: işlemciyle (CPU) dakikada 50–100 sayfa bu modelle mümkün değil (≈ 7–14 parça/sn gerekir; elde 1–1,3). Seçenekler kullanıcıya soruldu: ONNX ile sürdür (kalan ~19 saat, arka planda), GPU araştırması, daha küçük model.
+- Kullanıcı kararı (13.12.2026): ONNX ile sürdür, GGUF modeli telefondan silinecek; 6.5'e geç. GPU ve küçük model seçenekleri sonraya not edildi (K52).
