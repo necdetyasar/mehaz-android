@@ -18,7 +18,7 @@ class YedekHatasi(mesaj: String) : Exception(mesaj)
 
 /**
  * Yedek kapsamı (VERI.md "Yedek"). [KISISEL]: kitap kataloğu (ad, müellif, ilim dalı, cilt) ve kişisel veri
- * (son konum, yer imi, vurgu, not, pasaj, okuyucu ayarları); kitap sayfaları ve arama dizini yok, küçüktür.
+ * (son konum, yer imi, vurgu, not, pasaj, Mim sohbetleri, okuyucu ayarları); kitap sayfaları ve arama dizini yok, küçüktür.
  * [TAM]: bütün kütüphane veritabanı (kitap sayfaları ve arama dizini dahil).
  */
 enum class YedekKapsami(val ad: String) { KISISEL("kisisel"), TAM("tam") }
@@ -32,6 +32,8 @@ data class YedekSayilari(
     val vurgu: Int,
     val not: Int,
     val pasaj: Int,
+    /** Mim sohbetleri (v7). Eski yedeklerin manifestinde yoktur; 0 sayılır. */
+    val sohbet: Int = 0,
 )
 
 data class YedekDosyasi(val yol: String, val boyut: Long, val sha256: String)
@@ -60,6 +62,7 @@ data class YedekManifesti(
             "sayilar" to linkedMapOf(
                 "kitap" to sayilar.kitap, "sayfa" to sayilar.sayfa, "konum" to sayilar.konum,
                 "yer_imi" to sayilar.yerImi, "vurgu" to sayilar.vurgu, "not" to sayilar.not, "pasaj" to sayilar.pasaj,
+                "sohbet" to sayilar.sohbet,
             ),
             "dosyalar" to dosyalar.map { linkedMapOf("yol" to it.yol, "boyut" to it.boyut, "sha256" to it.sha256) },
         ),
@@ -316,7 +319,8 @@ object Yedek {
         if (sema < 1) throw YedekHatasi("Yedek bozuk: veritabanı sürümü geçersiz.")
         val s = m["sayilar"] as? Map<*, *> ?: throw YedekHatasi("Yedek bozuk: sayılar yok.")
         fun say(k: String) = tamsayi(s[k])?.takeIf { it >= 0 } ?: throw YedekHatasi("Yedek bozuk: sayılar okunamadı.")
-        val sayilar = YedekSayilari(say("kitap"), say("sayfa"), say("konum"), say("yer_imi"), say("vurgu"), say("not"), say("pasaj"))
+        val sohbet = if (s.containsKey("sohbet")) say("sohbet") else 0
+        val sayilar = YedekSayilari(say("kitap"), say("sayfa"), say("konum"), say("yer_imi"), say("vurgu"), say("not"), say("pasaj"), sohbet)
         val dosyalar = (m["dosyalar"] as? List<*>)?.map { o ->
             val d = o as? Map<*, *> ?: throw YedekHatasi("Yedek bozuk: dosya listesi okunamadı.")
             val yol = d["yol"] as? String ?: throw YedekHatasi("Yedek bozuk: dosya yolu yok.")
@@ -339,7 +343,9 @@ object Yedek {
     /** Kütüphane veritabanındaki gerçek sayılar. */
     fun say(v: Veritabani): YedekSayilari {
         fun n(sql: String) = v.tek(sql) { it.int(0) } ?: 0
-        val pasaj = if (v.tek("SELECT 1 FROM sqlite_master WHERE name='saved_passage'") { 1 } != null) n("SELECT count(*) FROM saved_passage") else 0
+        fun varMi(t: String) = v.tek("SELECT 1 FROM sqlite_master WHERE name=?", t) { 1 } != null
+        val pasaj = if (varMi("saved_passage")) n("SELECT count(*) FROM saved_passage") else 0
+        val sohbet = if (varMi("chat_thread")) n("SELECT count(*) FROM chat_thread") else 0
         return YedekSayilari(
             kitap = n("SELECT count(*) FROM book"),
             sayfa = n("SELECT count(*) FROM page"),
@@ -348,6 +354,7 @@ object Yedek {
             vurgu = n("SELECT count(*) FROM highlight"),
             not = n("SELECT count(*) FROM highlight WHERE note<>''"),
             pasaj = pasaj,
+            sohbet = sohbet,
         )
     }
 

@@ -1,6 +1,6 @@
 // Me'haz yerel dil modeli: ince JNI katmanı (Görev 6.1, K19).
 // Uyarlama kaynağı: llama.cpp examples/llama.android/lib/src/main/cpp/ai_chat.cpp (MIT).
-// Değişenler: tek soru-tek cevap (her soruda bellek temizlenir), sohbet şablonu jinja ile ve düşünme kipi kapalı,
+// Değişenler: her soruda bellek temizlenir; çok turlu sohbette önceki turlar her soruda yeniden işlenir (sığmayan en eski turlar atılır), sohbet şablonu jinja ile ve düşünme kipi kapalı,
 // kullanıcı metnindeki özel belirteçler ayrıştırılmaz, iptal (soru işlenirken de), bağlam dolunca durma (kaydırma yok),
 // metin UTF-8 bayt olarak döner (değiştirilmiş UTF-8 sorunu olmasın).
 // Bütün çağrılar tek bir iş parçacığından yapılır (Kotlin tarafı garanti eder); yalnız iptal() başka iş parçacığından gelir.
@@ -180,6 +180,76 @@ struct Gomme {
     }
 };
 
+int g_atilan = 0;  // son sohbet sorusunda bağlama sığmadığı için atılan eski mesaj sayısı
+
+// Mesajları şablonla biçimler ve belirteçlere çevirir. Şablon parçaları özel belirteç olarak ayrıştırılır;
+// kullanıcı (ve önceki cevap) metni ayrıştırılmaz (metindeki "<|...|>" komut olmaz). Hata: boş vektör.
+std::vector<llama_token> istem_belirtecleri(const std::string &sistem, const std::vector<common_chat_msg> &mesajlar, size_t bas) {
+    common_chat_templates_inputs girdi;
+    if (!sistem.empty()) {
+        common_chat_msg m;
+        m.role = "system";
+        m.content = sistem;
+        girdi.messages.push_back(m);
+    }
+    for (size_t i = bas; i < mesajlar.size(); i++) girdi.messages.push_back(mesajlar[i]);
+    girdi.add_generation_prompt = true;
+    girdi.use_jinja = true;
+    girdi.enable_thinking = false;  // düşünme kipi varsayılan kapalı (MODELLER.md)
+    const common_chat_prompt istem = common_chat_templates_apply(g_sablon.get(), girdi).prompt;
+    const llama_vocab *vocab = llama_model_get_vocab(g_model);
+    std::vector<llama_token> belirtecler;
+    bool ilk = true;
+    for (const auto &parca : istem.parts) {
+        if (parca.text.empty()) continue;
+        auto t = common_tokenize(vocab, parca.text, /* add_special */ ilk, /* parse_special */ !parca.is_input());
+        belirtecler.insert(belirtecler.end(), t.begin(), t.end());
+        ilk = false;
+    }
+    return belirtecler;
+}
+
+
+// Ortak soru hazırlığı. kirp: sığmazsa eski turları at (cevaba bağlamın en az dörtte biri kalsın).
+int soru_hazirla(const std::string &sistem, const std::vector<common_chat_msg> &mesajlar, int en_cok, bool kirp) {
+    if (!g_ctx || !g_sampler) return -5;
+    // İptal bayrağı burada sıfırlanmaz: soru başlamadan basılan Durdur kaybolmasın (Kotlin sıfırlar).
+    g_bitis = 0;
+    g_atilan = 0;
+    g_yarim.clear();
+    g_konum = 0;
+    llama_memory_clear(llama_get_memory(g_ctx), false);
+    common_sampler_reset(g_sampler);
+
+    std::vector<llama_token> belirtecler;
+    const int pay = std::min(std::max(1, en_cok), g_baglam / 4);
+    size_t bas = 0;
+    try {
+        while (true) {
+            belirtecler = istem_belirtecleri(sistem, mesajlar, bas);
+            if (belirtecler.empty()) return -4;
+            if (!kirp || (int) belirtecler.size() + pay + BAGLAM_PAYI < g_baglam) break;
+            // Bir sonraki kullanıcı mesajına kadar at (en eski kullanıcı + model çifti); son soru kalır.
+            size_t yeni = bas + 1;
+            while (yeni < mesajlar.size() && mesajlar[yeni].role != "user") yeni++;
+            if (yeni >= mesajlar.size()) break;
+            bas = yeni;
+            g_atilan = (int) bas;
+        }
+    } catch (const std::exception &e) {
+        LOGE("şablon hatası: %s", e.what());
+        return -4;
+    } catch (...) {
+        return -4;
+    }
+    if ((int) belirtecler.size() + BAGLAM_PAYI >= g_baglam) return -1;
+
+    const int r = coz(belirtecler, true);
+    if (r != 0) return r;
+    g_son = std::min<llama_pos>(g_konum + std::max(1, en_cok), g_baglam - BAGLAM_PAYI);
+    return (int) belirtecler.size();
+}
+
 Gomme *gomme(jlong t) { return reinterpret_cast<Gomme *>(t); }
 
 }  // namespace
@@ -285,58 +355,36 @@ Java_tr_mehaz_app_llm_YerelMotor_modelOzeti(JNIEnv *env, jobject) {
 // Dönüş: >= 0 sorudaki belirteç sayısı · -1 bağlama sığmadı · -2 işleme hatası · -3 iptal · -4 şablon hatası · -5 model yok
 JNIEXPORT jint JNICALL
 Java_tr_mehaz_app_llm_YerelMotor_hazirla(JNIEnv *env, jobject, jbyteArray jsistem, jbyteArray jkullanici, jint en_cok) {
-    if (!g_ctx || !g_sampler) return -5;
-    // İptal bayrağı burada sıfırlanmaz: soru başlamadan basılan Durdur kaybolmasın (Kotlin sıfırlar).
-    g_bitis = 0;
-    g_yarim.clear();
-    g_konum = 0;
-    llama_memory_clear(llama_get_memory(g_ctx), false);
-    common_sampler_reset(g_sampler);
+    std::vector<common_chat_msg> mesajlar(1);
+    mesajlar[0].role = "user";
+    mesajlar[0].content = jbaytdize(env, jkullanici);
+    return soru_hazirla(jbaytdize(env, jsistem), mesajlar, en_cok, false);
+}
 
-    const std::string sistem = jbaytdize(env, jsistem);
-    const std::string kullanici = jbaytdize(env, jkullanici);
-
-    common_chat_prompt istem;
-    try {
-        common_chat_templates_inputs girdi;
-        if (!sistem.empty()) {
-            common_chat_msg m;
-            m.role = "system";
-            m.content = sistem;
-            girdi.messages.push_back(m);
-        }
-        common_chat_msg m;
-        m.role = "user";
-        m.content = kullanici;
-        girdi.messages.push_back(m);
-        girdi.add_generation_prompt = true;
-        girdi.use_jinja = true;
-        girdi.enable_thinking = false;  // düşünme kipi varsayılan kapalı (MODELLER.md)
-        istem = common_chat_templates_apply(g_sablon.get(), girdi).prompt;
-    } catch (const std::exception &e) {
-        LOGE("şablon hatası: %s", e.what());
-        return -4;
-    } catch (...) {
-        return -4;
+// Çok turlu sohbet (Görev 6.5): roller[i] 0 kullanıcı · 1 model; son mesaj kullanıcınındır. Önceki turlar şablonla
+// birlikte modele verilir. Bağlama sığmazsa en eski tur çiftleri (kullanıcı + model) atılır; son soru hiç atılmaz.
+// Kaç mesaj atıldığı atilanMesaj() ile okunur. Dönüş kodları hazirla() ile aynı.
+JNIEXPORT jint JNICALL
+Java_tr_mehaz_app_llm_YerelMotor_hazirlaSohbet(JNIEnv *env, jobject, jbyteArray jsistem, jintArray jroller, jobjectArray jmetinler, jint en_cok) {
+    if (jroller == nullptr || jmetinler == nullptr) return -4;
+    const jsize n = env->GetArrayLength(jroller);
+    if (n <= 0 || n != env->GetArrayLength(jmetinler)) return -4;
+    std::vector<jint> roller((size_t) n);
+    env->GetIntArrayRegion(jroller, 0, n, roller.data());
+    std::vector<common_chat_msg> mesajlar((size_t) n);
+    for (jsize i = 0; i < n; i++) {
+        auto a = (jbyteArray) env->GetObjectArrayElement(jmetinler, i);
+        mesajlar[(size_t) i].role = roller[(size_t) i] == 1 ? "assistant" : "user";
+        mesajlar[(size_t) i].content = jbaytdize(env, a);
+        if (a) env->DeleteLocalRef(a);
     }
+    if (mesajlar.back().role != "user") return -4;
+    return soru_hazirla(jbaytdize(env, jsistem), mesajlar, en_cok, true);
+}
 
-    // Şablon parçaları özel belirteç olarak ayrıştırılır; kullanıcı metni ayrıştırılmaz (metindeki "<|...|>" komut olmaz).
-    const llama_vocab *vocab = llama_model_get_vocab(g_model);
-    std::vector<llama_token> belirtecler;
-    bool ilk = true;
-    for (const auto &parca : istem.parts) {
-        if (parca.text.empty()) continue;
-        auto t = common_tokenize(vocab, parca.text, /* add_special */ ilk, /* parse_special */ !parca.is_input());
-        belirtecler.insert(belirtecler.end(), t.begin(), t.end());
-        ilk = false;
-    }
-    if (belirtecler.empty()) return -4;
-    if ((int) belirtecler.size() + BAGLAM_PAYI >= g_baglam) return -1;
-
-    const int r = coz(belirtecler, true);
-    if (r != 0) return r;
-    g_son = std::min<llama_pos>(g_konum + std::max(1, (int) en_cok), g_baglam - BAGLAM_PAYI);
-    return (jint) belirtecler.size();
+JNIEXPORT jint JNICALL
+Java_tr_mehaz_app_llm_YerelMotor_atilanMesaj(JNIEnv *, jobject) {
+    return g_atilan;
 }
 
 // Sonraki parça: UTF-8 bayt (boş olabilir: karakter yarım) · null: bitti (son belirteç, sınır, bağlam, iptal ya da hata)

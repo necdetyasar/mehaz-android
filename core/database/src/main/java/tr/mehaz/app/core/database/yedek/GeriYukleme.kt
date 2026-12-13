@@ -44,9 +44,11 @@ class GeriYukleme(private val vt: Veritabani) {
         val eksikKitaplar: List<String>,
         /** Değişmeden önce alınacak kopyanın yaklaşık boyutu ve yedeğin uygulanması için gereken boş yer. */
         val gerekenYer: Long,
+        /** Mim sohbetleri (v7); birim sohbettir, mesajları sohbetle birlikte gelir. */
+        val sohbet: Degisim = Degisim(0, 0, 0),
     ) {
         val degisiklikYok: Boolean
-            get() = listOf(kitap, konum, yerImi, vurgu, pasaj, ayar).all { it.bos }
+            get() = listOf(kitap, konum, yerImi, vurgu, pasaj, ayar, sohbet).all { it.bos }
     }
 
     /** Yedek kopyasını güncel şemaya yükseltir (kopyada; özgün yedek dosyasına dokunulmaz). */
@@ -77,6 +79,7 @@ class GeriYukleme(private val vt: Veritabani) {
                 vurgu = tablo("highlight", "m.id=s.id").copy(degisecek = n(VURGU_FARKLI)),
                 pasaj = tablo("saved_passage", "m.id=s.id").copy(degisecek = n(PASAJ_FARKLI)),
                 ayar = tablo("pref", "m.key=s.key").copy(degisecek = n(AYAR_FARKLI)),
+                sohbet = tablo("chat_thread", "m.id=s.id").copy(degisecek = n(SOHBET_FARKLI)),
                 gidecekKitaplar = vt.sorgu("SELECT title FROM main.book m WHERE NOT EXISTS (SELECT 1 FROM y.book s WHERE s.id=m.id) ORDER BY title") { it.metin(0) ?: "" },
                 eksikKitaplar = emptyList(),
                 gerekenYer = gereken,
@@ -96,6 +99,7 @@ class GeriYukleme(private val vt: Veritabani) {
                 n(PASAJ_FARKLI_BIRLESTIRME), 0,
             ),
             ayar = Degisim(n("SELECT count(*) FROM y.pref s WHERE NOT EXISTS (SELECT 1 FROM main.pref m WHERE m.key=s.key)"), n(AYAR_FARKLI), 0),
+            sohbet = Degisim(n("SELECT count(*) FROM y.chat_thread s WHERE NOT EXISTS (SELECT 1 FROM main.chat_thread m WHERE m.id=s.id)"), n(SOHBET_FARKLI), 0),
             gidecekKitaplar = emptyList(),
             eksikKitaplar = vt.sorgu("SELECT title FROM y.book s WHERE NOT EXISTS (SELECT 1 FROM main.book m WHERE m.id=s.id) ORDER BY title") { it.metin(0) ?: "" },
             gerekenYer = gereken,
@@ -126,10 +130,10 @@ class GeriYukleme(private val vt: Veritabani) {
 
     private fun tamDegistir() {
         // Çocuk tablolardan başlayarak boşalt, sonra ana tablolardan başlayarak yedektekini yaz.
-        for (t in listOf("page_fts", "search_index", "position", "toc", "page", "book", "bookmark", "highlight", "saved_passage", "pref")) {
+        for (t in listOf("page_fts", "search_index", "position", "toc", "page", "book", "bookmark", "highlight", "saved_passage", "pref", "chat_message", "chat_thread")) {
             vt.calistir("DELETE FROM main.$t")
         }
-        for (t in listOf("book", "page", "toc", "position", "search_index", "bookmark", "highlight", "saved_passage", "pref")) {
+        for (t in listOf("book", "page", "toc", "position", "search_index", "bookmark", "highlight", "saved_passage", "pref", "chat_thread", "chat_message")) {
             vt.calistir("INSERT INTO main.$t SELECT * FROM y.$t")
         }
         vt.calistir("INSERT INTO main.page_fts(rowid, text) SELECT rowid, text FROM y.page_fts")
@@ -160,6 +164,15 @@ class GeriYukleme(private val vt: Veritabani) {
         )
         vt.calistir("INSERT OR IGNORE INTO main.saved_passage SELECT * FROM y.saved_passage")
         vt.calistir("INSERT INTO main.pref(key,value) SELECT key,value FROM y.pref WHERE true ON CONFLICT(key) DO UPDATE SET value=excluded.value")
+        // Sohbet bir bütündür: yedekteki farklıysa cihazdaki sohbet (mesajlarıyla) yedektekiyle değişir; yoksa eklenir.
+        vt.calistir("DELETE FROM main.chat_message WHERE thread_id IN (SELECT m.id FROM main.chat_thread m JOIN y.chat_thread s ON s.id=m.id WHERE $SOHBET_FARK_KOSULU)")
+        vt.calistir(
+            """UPDATE main.chat_thread SET title=s.title, kip=s.kip, pinned=s.pinned, created_at=s.created_at, updated_at=s.updated_at
+               FROM y.chat_thread s WHERE main.chat_thread.id=s.id AND (main.chat_thread.title IS NOT s.title OR main.chat_thread.kip IS NOT s.kip
+                 OR main.chat_thread.pinned IS NOT s.pinned OR main.chat_thread.created_at IS NOT s.created_at OR main.chat_thread.updated_at IS NOT s.updated_at)""",
+        )
+        vt.calistir("INSERT OR IGNORE INTO main.chat_thread SELECT * FROM y.chat_thread")
+        vt.calistir("INSERT OR IGNORE INTO main.chat_message SELECT * FROM y.chat_message WHERE NOT EXISTS (SELECT 1 FROM main.chat_message o WHERE o.thread_id=y.chat_message.thread_id AND o.ord=y.chat_message.ord)")
     }
 
     /** Yedek kopyasını `y` adıyla bağlar; iş bitince ayırır. ATTACH işlem içinde yapılamaz. */
@@ -193,6 +206,7 @@ class GeriYukleme(private val vt: Veritabani) {
             vurgu = n("SELECT count(*) FROM $sema.highlight"),
             not = n("SELECT count(*) FROM $sema.highlight WHERE note<>''"),
             pasaj = n("SELECT count(*) FROM $sema.saved_passage"),
+            sohbet = n("SELECT count(*) FROM $sema.chat_thread"),
         )
     }
 
@@ -211,6 +225,10 @@ class GeriYukleme(private val vt: Veritabani) {
         /** Birleştirmede, başka bir kayıtla çakışacağı için atlanan güncellemeler sayılmaz ([birlestir] ile aynı koşul). */
         const val PASAJ_FARKLI_BIRLESTIRME =
             "$PASAJ_FARKLI_ICIN AND NOT EXISTS (SELECT 1 FROM main.saved_passage o WHERE o.book_id=s.book_id AND o.page_no=s.page_no AND o.quote=s.quote AND o.id<>s.id)"
+        const val SOHBET_FARK_KOSULU =
+            "m.title IS NOT s.title OR m.kip IS NOT s.kip OR m.pinned IS NOT s.pinned OR m.created_at IS NOT s.created_at OR m.updated_at IS NOT s.updated_at"
+        const val SOHBET_FARKLI =
+            "SELECT count(*) FROM main.chat_thread m JOIN y.chat_thread s ON s.id=m.id WHERE $SOHBET_FARK_KOSULU"
         const val AYAR_FARKLI =
             "SELECT count(*) FROM main.pref m JOIN y.pref s ON s.key=m.key WHERE m.value IS NOT s.value"
     }

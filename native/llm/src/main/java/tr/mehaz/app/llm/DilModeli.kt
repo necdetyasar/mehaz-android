@@ -79,10 +79,37 @@ object DilModeli {
     fun cevapla(sistem: String, soru: String, enCok: Int, parca: (String) -> Unit = {}): UretimOlcumu = synchronized(kilit) {
         check(yukluModel != null) { "model yüklü değil" }
         val t0 = SystemClock.elapsedRealtime()
-        val soruBelirteci = YerelMotor.hazirla(sistem.toByteArray(Charsets.UTF_8), soru.toByteArray(Charsets.UTF_8), enCok)
+        val n = YerelMotor.hazirla(sistem.toByteArray(Charsets.UTF_8), soru.toByteArray(Charsets.UTF_8), enCok)
+        uret(n, t0, parca)
+    }
+
+    /** Sohbette bir tur: kullanıcının mı modelin mi yazdığı ve metni. */
+    data class Tur(val kullanici: Boolean, val metin: String)
+
+    /**
+     * Çok turlu sohbet (Görev 6.5): [turlar] eskiden yeniye, sonuncusu kullanıcının sorusu. Önceki turlar modele
+     * verilir; bağlama sığmayan en eski turlar atılır ([UretimOlcumu.atilanMesaj]). Ardışık aynı roldeki turlar
+     * birleştirilir, boş turlar atlanır (sohbet şablonları sıra ister).
+     */
+    fun sohbet(sistem: String, turlar: List<Tur>, enCok: Int, parca: (String) -> Unit = {}): UretimOlcumu = synchronized(kilit) {
+        check(yukluModel != null) { "model yüklü değil" }
+        val duz = sirala(turlar)
+        require(duz.isNotEmpty() && duz.last().kullanici) { "son tur kullanıcının olmalı" }
+        val t0 = SystemClock.elapsedRealtime()
+        val n = YerelMotor.hazirlaSohbet(
+            sistem.toByteArray(Charsets.UTF_8),
+            IntArray(duz.size) { if (duz[it].kullanici) 0 else 1 },
+            Array(duz.size) { duz[it].metin.toByteArray(Charsets.UTF_8) },
+            enCok,
+        )
+        val atilan = if (n >= 0) YerelMotor.atilanMesaj() else 0
+        uret(n, t0, parca).copy(atilanMesaj = atilan)
+    }
+
+    private fun uret(soruBelirteci: Int, t0: Long, parca: (String) -> Unit): UretimOlcumu {
         when (soruBelirteci) {
             -1 -> throw ModelHatasi("Soru bağlama sığmadı.")
-            -3 -> return@synchronized UretimOlcumu(0, 0, null, SystemClock.elapsedRealtime() - t0, "", iptal = true)
+            -3 -> return UretimOlcumu(0, 0, null, SystemClock.elapsedRealtime() - t0, "", iptal = true)
             -4 -> throw ModelHatasi("Modelin sohbet şablonu çalışmadı.")
             -5 -> throw ModelHatasi("Model yüklü değil.")
         }
@@ -108,7 +135,7 @@ object DilModeli {
         // İşleme hatasıyla yarıda kalan cevap normal bitmiş gibi sayılmaz (ölçümü bozmasın).
         if (bitis == 4) throw ModelHatasi("Cevap üretilirken model hata verdi (${belirtec} belirteçten sonra).")
         val iptalEdildi = bitis == 3 || iptalIstendi
-        UretimOlcumu(
+        return UretimOlcumu(
             soruBelirteci = soruBelirteci,
             uretilenBelirtec = belirtec,
             ilkBelirtecMs = ilk,
@@ -117,7 +144,21 @@ object DilModeli {
             iptal = iptalEdildi,
             uretimMs = if (ilk != null) tSon - (t0 + ilk) else 0,
             soruIslemeMs = tSoru - t0,
+            sinirdaKesildi = bitis == 2 && !iptalEdildi,
         )
+    }
+
+    /** Boş turları atar, ardışık aynı roldekileri birleştirir; baştaki model turları atılır (şablon kullanıcıyla başlar). */
+    internal fun sirala(turlar: List<Tur>): List<Tur> {
+        val l = ArrayList<Tur>()
+        for (t in turlar) {
+            if (t.metin.isBlank()) continue
+            if (l.isEmpty() && !t.kullanici) continue
+            val son = l.lastOrNull()
+            if (son != null && son.kullanici == t.kullanici) l[l.size - 1] = Tur(t.kullanici, son.metin + "\n\n" + t.metin)
+            else l += t
+        }
+        return l
     }
 
     @Volatile private var iptalIstendi = false

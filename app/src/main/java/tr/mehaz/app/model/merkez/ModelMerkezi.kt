@@ -188,8 +188,15 @@ object ModelMerkezi {
         yapilar[modelId]?.let { BellekPlanlayici.planla(it, planCihazi(o), profil, kapanmalar[modelId]) }
 
     private fun basla(is_: Is, anlam: Boolean = false): Boolean {
-        if (calisan != null || ModelDenemesi.mesgul) {
-            mesaj = Mesaj(if (ModelDenemesi.mesgul) "Model denemesi sürüyor; bitince yeniden dene." else "Başka bir model işi sürüyor.", true)
+        if (calisan != null || ModelDenemesi.mesgul || tr.mehaz.app.mim.MimSohbet.mesgul) {
+            mesaj = Mesaj(
+                when {
+                    ModelDenemesi.mesgul -> "Model denemesi sürüyor; bitince yeniden dene."
+                    tr.mehaz.app.mim.MimSohbet.mesgul -> "Mim şu an cevap yazıyor; bitince (ya da Durdur'a basınca) yeniden dene."
+                    else -> "Başka bir model işi sürüyor."
+                },
+                true,
+            )
             return false
         }
         iptalIstendi = false
@@ -412,7 +419,16 @@ object ModelMerkezi {
     fun sigmazMetni(p: Plan.Sigmaz): String =
         "${p.sebep} Gereken ${DenemeRaporu.gb(p.enAzGereken)}, kullanılabilir ${DenemeRaporu.gb(p.guvenliBos.coerceAtLeast(0))}. ${p.oneri}"
 
-    private fun calistirTest(app: Context, m: ModelKaydi.Kayitli, yapi: BellekPlanlayici.Yapi): TestSonucu {
+    /** Yüklenen modelin bağlamı, iş parçacığı, yükleme süresi ve planlayıcı notu. */
+    private data class Yuklendi(val baglam: Int, val isParcacigi: Int, val yuklemeMs: Long, val not: String?)
+
+    /**
+     * Canlı belleğe göre planla ve yükle (test ve Mim sohbeti ortak). Önce anlam modeli ve bellekteki dil modeli
+     * boşaltılır (aynı anda tek ağır model). Bellek hatasında bir kez daha düşük bağlamla denenir; sonsuz deneme yok.
+     * Yükleme sürerken kapanma işareti yazılır (uygulama kapanırsa sonraki sefer daha küçük bağlam denenir); işareti
+     * silmek çağırana kalır.
+     */
+    private fun planlaVeYukle(app: Context, m: ModelKaydi.Kayitli, yapi: BellekPlanlayici.Yapi, k: ModelKaydi, durum: (Int, Int) -> Unit): Yuklendi {
         val dosya = m.dosya
         if (!dosya.isFile || dosya.length() != m.manifest.anaDosya.bytes) {
             throw ModelHatasi("Model dosyası değişmiş ya da eksik. Özeti doğrula ya da modeli yeniden ekle.")
@@ -429,24 +445,31 @@ object ModelMerkezi {
         var baglam = plan.baglam
         val esb = plan.isParcacigi
         var not = plan.not
+        k.yuklemeIsaretiYaz(m.manifest.modelId, baglam)
+        durum(baglam, esb)
+        val yuklemeMs = try {
+            DilModeli.yukle(dosya, baglam, esb).second
+        } catch (e: ModelHatasi) {
+            val alt = plan.dusukBaglam
+            if (!e.bellekHatasi || alt == null) throw e
+            runCatching { DilModeli.bosalt() }
+            baglam = alt
+            not = listOfNotNull(not, "İlk deneme belleğe sığmadı; bağlam $alt ile yüklendi").joinToString(" · ")
+            k.yuklemeIsaretiYaz(m.manifest.modelId, baglam)
+            durum(baglam, esb)
+            DilModeli.yukle(dosya, baglam, esb).second
+        }
+        if (DilModeli.yukluModel?.sablonVar == false) {
+            runCatching { DilModeli.bosalt() }
+            throw ModelHatasi("Modelin sohbet şablonu okunamadı.")
+        }
+        return Yuklendi(baglam, esb, yuklemeMs, not)
+    }
+
+    private fun calistirTest(app: Context, m: ModelKaydi.Kayitli, yapi: BellekPlanlayici.Yapi): TestSonucu {
         val k = kayit(app)
         try {
-            k.yuklemeIsaretiYaz(m.manifest.modelId, baglam)
-            calisan = Is.Yukleniyor(m.manifest.name, baglam, esb)
-            val yuklemeMs = try {
-                DilModeli.yukle(dosya, baglam, esb).second
-            } catch (e: ModelHatasi) {
-                // Bellek hatasında kaynakları bırak, bir kez daha düşük profille dene; sonsuz deneme yok.
-                val alt = plan.dusukBaglam
-                if (!e.bellekHatasi || alt == null) throw e
-                runCatching { DilModeli.bosalt() }
-                baglam = alt
-                not = listOfNotNull(not, "İlk deneme belleğe sığmadı; bağlam $alt ile yüklendi").joinToString(" · ")
-                k.yuklemeIsaretiYaz(m.manifest.modelId, baglam)
-                calisan = Is.Yukleniyor(m.manifest.name, baglam, esb)
-                DilModeli.yukle(dosya, baglam, esb).second
-            }
-            if (DilModeli.yukluModel?.sablonVar == false) throw ModelHatasi("Modelin sohbet şablonu okunamadı.")
+            val y = planlaVeYukle(app, m, yapi, k) { b, e -> calisan = Is.Yukleniyor(m.manifest.name, b, e) }
             calisan = Is.Uretiyor(m.manifest.name)
             DilModeli.iptaliSifirla()
             if (iptalIstendi) DilModeli.iptal()
@@ -454,11 +477,60 @@ object ModelMerkezi {
             if (u.iptal) throw ModelHatasi("Test durduruldu.")
             if (u.uretilenBelirtec == 0) throw ModelHatasi("Model cevap üretmedi.")
             val sonra = CihazOlcumu.olc(app)
-            return TestSonucu(baglam, esb, yuklemeMs, u, sonra.rss, not)
+            return TestSonucu(y.baglam, y.isParcacigi, y.yuklemeMs, u, sonra.rss, y.not)
         } finally {
             runCatching { DilModeli.bosalt() }
             runCatching { k.yuklemeIsaretiniSil() }
         }
+    }
+
+    // ───────────── Mim sohbeti için (Görev 6.5) ─────────────
+
+    /** Mim'in dil modeli: etkin model ve bellekte olup olmadığı. */
+    data class SohbetModeli(val ad: String, val modelId: String, val dosya: File, val baglam: Int?)
+
+    /** Etkin dil modeli (rol "llm"); yoksa null. Dosyaya dokunmaz, yüklemez. */
+    fun etkinDilModeli(context: Context): SohbetModeli? {
+        val k = kayit(context.applicationContext)
+        val m = runCatching { k.bul(k.rol(ROL).etkin) }.getOrNull() ?: return null
+        return SohbetModeli(m.manifest.name, m.manifest.modelId, m.dosya, null)
+    }
+
+    /**
+     * Mim sohbeti için etkin dil modelini belleğe alır (zaten yüklüyse dokunmaz). Engelleyicidir; çağıranın arka plan
+     * iş parçacığında yürür. Model yoksa null; sığmazsa ya da açılmazsa [ModelHatasi] (sade Türkçe metinle).
+     * [durum] yükleme başlarken (bağlam, iş parçacığı) ile çağrılır.
+     */
+    fun sohbetIcinYukle(context: Context, durum: (ad: String, baglam: Int) -> Unit = { _, _ -> }): SohbetModeli? {
+        val app = context.applicationContext
+        profiliOku(app)
+        if (calisan != null || ModelDenemesi.mesgul) throw ModelHatasi("Modeller sayfasında bir iş sürüyor; bitince yeniden dene.")
+        val k = kayit(app)
+        val m = runCatching { k.bul(k.rol(ROL).etkin) }.getOrNull() ?: return null
+        val ozet = DilModeli.yukluModel
+        if (ozet != null && DilModeli.yukluDosya?.absolutePath == m.dosya.absolutePath) {
+            return SohbetModeli(m.manifest.name, m.manifest.modelId, m.dosya, ozet.baglam)
+        }
+        val yapi = yapilar[m.manifest.modelId] ?: runCatching { BellekPlanlayici.Yapi.gguf(GgufOkuyucu.oku(m.dosya), m.manifest.anaDosya.bytes) }
+            .getOrElse { throw ModelHatasi("Model dosyasının başlığı okunamadı; Mim › Modeller'de Özeti doğrula ile denetle.") }
+        try {
+            val y = planlaVeYukle(app, m, yapi, k) { b, _ -> durum(m.manifest.name, b) }
+            return SohbetModeli(m.manifest.name, m.manifest.modelId, m.dosya, y.baglam)
+        } catch (e: Sigmadi) {
+            runCatching { DilModeli.bosalt() }
+            throw ModelHatasi(sigmazMetni(e.plan))
+        } catch (t: Throwable) {
+            runCatching { DilModeli.bosalt() }
+            throw t
+        } finally {
+            runCatching { k.yuklemeIsaretiniSil() }
+        }
+    }
+
+    /** Cevap üretilirken kapanma işareti (uygulama bellekten kapanırsa sonraki sefer daha küçük bağlam denenir). */
+    fun sohbetIsareti(context: Context, modelId: String, baglam: Int?, acik: Boolean) {
+        val k = kayit(context.applicationContext)
+        runCatching { if (acik && baglam != null) k.yuklemeIsaretiYaz(modelId, baglam) else k.yuklemeIsaretiniSil() }
     }
 
     /** Kapanma kaydını sil: model yeniden en büyük uygun bağlamla denenir. */

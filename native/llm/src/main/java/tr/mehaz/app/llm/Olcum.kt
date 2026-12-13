@@ -44,6 +44,10 @@ data class UretimOlcumu(
     /** İlk belirteçten sonuncuya. */
     val uretimMs: Long = 0,
     val soruIslemeMs: Long = 0,
+    /** Cevap sınıra (en çok belirteç ya da bağlam) dayanıp kesildi. */
+    val sinirdaKesildi: Boolean = false,
+    /** Çok turlu sohbette bağlama sığmadığı için modele verilmeyen eski mesaj sayısı. */
+    val atilanMesaj: Int = 0,
 ) {
     /** Üretim hızı: ilk belirteçten sonraki belirteçler / süre. Ölçülemiyorsa null. */
     val belirtecSaniye: Double?

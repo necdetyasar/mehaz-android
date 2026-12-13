@@ -30,6 +30,7 @@ Kitap uygulamanın özel alanına kopyalanır; dış dosyaya bağlı kalınmaz. 
 - Hedef kullanıcının seçtiği klasör. Önce geçici dosyaya yaz, doğrula, sonra tamamla; yarım yedek "başarılı" görünmez. Boş alan önceden kontrol edilir.
 - Geri yükleme: manifest ve özetleri doğrula → deneme gösterimi (kapsam, çakışma, gereken alan) → mevcut veriyi önce yedekle → işlem içinde değiştir. Sessiz üzerine yazma yok.
 - Uygulama (Görev 4.2, K35): kapsamlar "Kişisel veri ve katalog" ve "Tam kütüphane"; biçim sürümü 1, `manifest.json` içinde dosya adları, boyut ve SHA-256, şema sürümü ve sayılar. Eski şemalı yedek geri yüklemeden önce geçici kopyada yükseltilir; daha yeni şemalı yedek reddedilir. Tam = değiştir, Kişisel = birleştir (yedek kazanır, silme yok).
+- Mim sohbet geçmişi (Görev 6.5, şema v7 `chat_thread` + `chat_message`) kişisel veridir: iki kapsamda da yedeğe girer. Tam = cihazdaki sohbetler yedektekiyle değişir; Kişisel = sohbet bir bütündür, yedekteki farklıysa cihazdaki sohbet mesajlarıyla birlikte yedektekiyle değişir, yoksa eklenir; cihazda olup yedekte olmayan sohbet kalır. Anlam dizini (v6) hiçbir yedeğe girmez.
 - Şifreli yedek yalnız gerçekten uygulanıp test edildiğinde sunulur.
 - Testler: tam geri yükleme, yanlış özet, eski sürüm, yarıda kesilen yedek, izin yok, az depolama.
 

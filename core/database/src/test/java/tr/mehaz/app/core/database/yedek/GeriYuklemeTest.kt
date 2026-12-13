@@ -2,6 +2,7 @@ package tr.mehaz.app.core.database.yedek
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Rule
@@ -12,6 +13,7 @@ import tr.mehaz.app.core.database.KutuphaneSemasi
 import tr.mehaz.app.core.database.Veritabani
 import tr.mehaz.app.core.database.arama.AramaDizini
 import tr.mehaz.app.core.database.kitap.Defter
+import tr.mehaz.app.core.database.sohbet.SohbetGecmisi
 import java.io.File
 
 class GeriYuklemeTest {
@@ -138,6 +140,54 @@ class GeriYuklemeTest {
             g.uygula(acik.vt, YedekKapsami.KISISEL, File(klasor.root, "onceki/c2.db"))
             assertEquals("not 1", c.tek("SELECT note FROM highlight WHERE id='h1'") { it.metin(0) })
             assertTrue(g.plan(acik.vt, YedekKapsami.KISISEL).degisiklikYok)
+        }
+    }
+
+    /** Mim sohbetleri (v7) yedeğe girer; tamda aynen gelir, kişiselde birleşir (farklıysa yedekteki). */
+    @Test fun sohbetGecmisiYedeklenirVeGeriGelir() {
+        val (dosyaA, a) = yeniVt("sa")
+        val (acikTam, acikKisisel) = a.use {
+            kitaplar(a, "k1")
+            val g = SohbetGecmisi(a)
+            val s1 = g.yeni("sohbet", "birinci", zaman = 1)
+            g.ekle(s1.id, SohbetGecmisi.Rol.BEN, "sohbet", "soru bir", zaman = 2)
+            g.ekle(s1.id, SohbetGecmisi.Rol.MODEL, "sohbet", "cevap bir", etiket = "Kütüphane kaynağı değil", zaman = 3)
+            val s2 = g.yeni("sohbet", "ikinci", zaman = 4)
+            g.sabitle(s2.id, true)
+            assertEquals(2, Yedek.say(a).sohbet)
+            yedekle(dosyaA, YedekKapsami.TAM, "stam") to yedekle(dosyaA, YedekKapsami.KISISEL, "skis")
+        }
+        assertEquals(2, acikTam.manifest.sayilar.sohbet)
+        assertEquals(2, acikKisisel.manifest.sayilar.sohbet)
+        val (_, c) = yeniVt("sc")
+        c.use {
+            kitaplar(c, "k1")
+            val g = SohbetGecmisi(c)
+            val yerel = g.yeni("sohbet", "yerel", zaman = 9)
+            val y = GeriYukleme(c)
+            // Kişisel: yereldeki kalır, yedektekiler eklenir.
+            y.hazirla(acikKisisel.vt)
+            assertEquals(GeriYukleme.Degisim(2, 0, 0), y.plan(acikKisisel.vt, YedekKapsami.KISISEL).sohbet)
+            y.uygula(acikKisisel.vt, YedekKapsami.KISISEL, File(klasor.root, "onceki/sk.db"))
+            assertEquals(listOf("ikinci", "yerel", "birinci"), g.liste().map { it.baslik })
+            val bir = g.liste().first { it.baslik == "birinci" }
+            assertEquals(listOf("soru bir", "cevap bir"), g.mesajlar(bir.id).map { it.metin })
+            assertTrue(y.plan(acikKisisel.vt, YedekKapsami.KISISEL).degisiklikYok)
+            // Cihazda sohbete devam edildiyse yedekteki gelir (deneme gösteriminde "değişecek").
+            g.ekle(bir.id, SohbetGecmisi.Rol.BEN, "sohbet", "yeni soru", zaman = 20)
+            g.yenidenAdlandir(bir.id, "değişti")
+            assertEquals(GeriYukleme.Degisim(0, 1, 0), y.plan(acikKisisel.vt, YedekKapsami.KISISEL).sohbet)
+            y.uygula(acikKisisel.vt, YedekKapsami.KISISEL, File(klasor.root, "onceki/sk2.db"))
+            assertEquals("birinci", g.sohbet(bir.id)!!.baslik)
+            assertEquals(listOf("soru bir", "cevap bir"), g.mesajlar(bir.id).map { it.metin })
+            // Tam: cihazdaki yalnız yedektekiyle değişir; yerel sohbet gider (deneme gösteriminde "silinecek").
+            y.hazirla(acikTam.vt)
+            assertEquals(GeriYukleme.Degisim(0, 0, 1), y.plan(acikTam.vt, YedekKapsami.TAM).sohbet)
+            y.uygula(acikTam.vt, YedekKapsami.TAM, File(klasor.root, "onceki/st.db"))
+            assertNull(g.sohbet(yerel.id))
+            assertEquals(listOf("ikinci", "birinci"), g.liste().map { it.baslik })
+            assertTrue(g.liste()[0].sabit)
+            assertEquals(2, g.mesajlar(bir.id).size)
         }
     }
 

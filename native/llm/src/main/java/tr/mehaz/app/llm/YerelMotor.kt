@@ -10,6 +10,9 @@ internal object YerelMotor {
     external fun yukle(yol: String, baglam: Int, isParcacigi: Int): Int
     external fun modelOzeti(): ByteArray
     external fun hazirla(sistem: ByteArray, kullanici: ByteArray, enCok: Int): Int
+    /** Çok turlu: roller 0 kullanıcı · 1 model; son mesaj kullanıcının. */
+    external fun hazirlaSohbet(sistem: ByteArray, roller: IntArray, metinler: Array<ByteArray>, enCok: Int): Int
+    external fun atilanMesaj(): Int
     external fun sonraki(): ByteArray?
     external fun bitisNedeni(): Int
     external fun iptaliSifirla()

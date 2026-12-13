@@ -3,7 +3,7 @@ package tr.mehaz.app.core.database
 import java.io.File
 
 /**
- * `library.db` şeması (docs/04_MIMARI/semalar/v1-reader.sql + v2-kitap-bilgisi.sql + v3-arama-dizini.sql + v4-pasaj.sql + v5-arsiv.sql + v6-anlam-dizini.sql). Metinler belgelerle
+ * `library.db` şeması (docs/04_MIMARI/semalar/v1-reader.sql + v2-kitap-bilgisi.sql + v3-arama-dizini.sql + v4-pasaj.sql + v5-arsiv.sql + v6-anlam-dizini.sql + v7-sohbet.sql). Metinler belgelerle
  * birebir aynıdır; birim testi karşılaştırır. Yayımlanmış bir geçiş değiştirilmez; yenisi eklenir.
  */
 object KutuphaneSemasi {
@@ -68,6 +68,17 @@ CREATE INDEX sem_chunk_page ON sem_chunk(page_id);
 CREATE TABLE sem_index(gen INTEGER NOT NULL REFERENCES sem_gen(id) ON DELETE CASCADE,book_id TEXT NOT NULL REFERENCES book(id) ON DELETE CASCADE,text_revision INTEGER NOT NULL,next_idx INTEGER NOT NULL DEFAULT 0,indexed_pages INTEGER NOT NULL DEFAULT 0,total_pages INTEGER NOT NULL,done INTEGER NOT NULL DEFAULT 0 CHECK(done IN (0,1)),updated_at INTEGER NOT NULL,PRIMARY KEY(gen,book_id));
 """
 
+    /** v7 Mim sohbet geçmişi — `semalar/v7-sohbet.sql` ile aynı (Görev 6.5). */
+    const val V7 = """-- v7: Mim sohbet geçmişi (Görev 6.5). Kişisel veridir: yedeğe girer, kullanıcı silebilir. Ağ yok; yalnız cihazda.
+-- chat_thread: bir sohbet. kip: açıldığı kip (tahkik, mutalaa, sohbet, vird); pinned: Geçmiş'te üstte; updated_at: son mesaj anı.
+-- chat_message: sohbetteki mesaj, ord sırasıyla. role: user (kullanıcı) ya da assistant (model). state: done (bitti),
+-- stopped (Durdur'la kesildi), error (hata). label: cevabın etiketi (ör. "Kütüphane kaynağı değil"); model: cevabı yazan model dosyası;
+-- sources: Tahkik kaynak kartları (JSON dizi; kitap, sayfa, alıntı kod tarafından veritabanından getirilir, model yazmaz).
+CREATE TABLE chat_thread(id TEXT PRIMARY KEY,title TEXT NOT NULL CHECK(length(title) BETWEEN 1 AND 200),kip TEXT NOT NULL CHECK(kip IN ('tahkik','mutalaa','sohbet','vird')),pinned INTEGER NOT NULL DEFAULT 0 CHECK(pinned IN (0,1)),created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL);
+CREATE INDEX chat_thread_order ON chat_thread(pinned,updated_at);
+CREATE TABLE chat_message(id TEXT PRIMARY KEY,thread_id TEXT NOT NULL REFERENCES chat_thread(id) ON DELETE CASCADE,ord INTEGER NOT NULL CHECK(ord>=0),role TEXT NOT NULL CHECK(role IN ('user','assistant')),kip TEXT NOT NULL CHECK(kip IN ('tahkik','mutalaa','sohbet','vird')),text TEXT NOT NULL CHECK(length(text)<=200000),state TEXT NOT NULL DEFAULT 'done' CHECK(state IN ('done','stopped','error')),label TEXT NOT NULL DEFAULT '',model TEXT NOT NULL DEFAULT '',sources TEXT NOT NULL DEFAULT '[]',created_at INTEGER NOT NULL,UNIQUE(thread_id,ord));
+"""
+
     val GECISLER: List<Gecis> = listOf(
         Gecis(1, "v1 okuyucu şeması") { it.betik(V1) },
         Gecis(2, "kitap bilgisi: ilim dalı ve cilt") { it.betik(V2) },
@@ -75,6 +86,7 @@ CREATE TABLE sem_index(gen INTEGER NOT NULL REFERENCES sem_gen(id) ON DELETE CAS
         Gecis(4, "Defterim pasajları") { it.betik(V4) },
         Gecis(5, "kitap arşivi") { it.betik(V5) },
         Gecis(6, "anlam dizini") { it.betik(V6) },
+        Gecis(7, "Mim sohbet geçmişi") { it.betik(V7) },
     )
 
     /**

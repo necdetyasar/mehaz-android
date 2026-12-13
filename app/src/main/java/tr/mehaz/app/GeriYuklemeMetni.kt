@@ -43,6 +43,7 @@ object GeriYuklemeMetni {
         degisim("Yer imleri", p.yerImi)?.let { l += it }
         degisim("Vurgular ve notlar", p.vurgu)?.let { l += it }
         degisim("Pasajlar", p.pasaj)?.let { l += it }
+        degisim("Mim sohbetleri", p.sohbet)?.let { l += it }
         degisim("Okuma ayarları", p.ayar)?.let { l += it }
         if (ayarDegisecek) l += "Görünüm ve arama geçmişi yedektekiyle değişecek."
         if (p.degisiklikYok && !ayarDegisecek) {
@@ -68,8 +69,8 @@ object GeriYuklemeMetni {
         if (p.kapsam == YedekKapsami.TAM && p.yedek.sayfa < p.mevcut.sayfa) {
             l += "Kitap sayfaları ${sayi(p.mevcut.sayfa)} → ${sayi(p.yedek.sayfa)} olacak."
         }
-        val kisiselKayip = p.yerImi.silinecek + p.vurgu.silinecek + p.pasaj.silinecek
-        if (kisiselKayip > 0) l += "Yedekte olmayan ${sayi(kisiselKayip)} kişisel kayıt (yer imi, vurgu, not, pasaj) silinecek."
+        val kisiselKayip = p.yerImi.silinecek + p.vurgu.silinecek + p.pasaj.silinecek + p.sohbet.silinecek
+        if (kisiselKayip > 0) l += "Yedekte olmayan ${sayi(kisiselKayip)} kişisel kayıt (yer imi, vurgu, not, pasaj, sohbet) silinecek."
         if (p.eksikKitaplar.isNotEmpty()) {
             l += "${sayi(p.eksikKitaplar.size)} kitap kütüphanede yok (${p.eksikKitaplar.take(3).joinToString(", ")}" +
                 (if (p.eksikKitaplar.size > 3) " …" else "") + "): bilgisi ve son sayfası atlanacak, işaretleri yine eklenecek; kitap eklenince görünür."

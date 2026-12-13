@@ -8,41 +8,14 @@ import java.nio.file.Files
 
 class MimOrnekTest {
     @Test
-    fun ornekKaynaklarUydurmaDegilYerTutucudur() {
-        MimKip.entries.forEach { kip ->
-            (MimOrnek.baslangic(kip) + MimOrnek.cevap(9, kip, "soru")).flatMap { it.kaynaklar }.forEach {
-                assertTrue("Eser adı yer tutucu olmalı: ${it.eser}", it.eser.startsWith("[") && it.eser.endsWith("]"))
-                assertTrue("Künye yer tutucu içermeli: ${it.kunye}", it.kunye.contains("[Müellif]"))
-            }
-        }
-    }
-
-    @Test
-    fun sohbetCevabiKaynakDegilEtiketiTasir() {
-        assertEquals(MimOrnek.KAYNAK_DEGIL, MimOrnek.cevap(1, MimKip.SOHBET, "x").etiket)
-        assertTrue(MimOrnek.cevap(1, MimKip.SOHBET, "x").kaynaklar.isEmpty())
-        assertTrue(MimOrnek.cevap(1, MimKip.VIRD, "x").kaynaklar.isEmpty())
-    }
-
-    @Test
-    fun tahkikCevabiOrnekOldugunuSoylerVeOcrEtiketliKaynakIcerir() {
-        val c = MimOrnek.cevap(1, MimKip.TAHKIK, "Niyet")
-        assertTrue(c.metin.startsWith("Örnek"))
-        assertTrue(c.metin.contains("Niyet"))
-        assertTrue(c.kaynaklar.any { it.kunye.contains("OCR – kontrol edilmedi") })
-    }
-
-    @Test
-    fun kaynakliKiplerIkiAsamaGosterir() {
-        assertEquals(2, MimOrnek.asamalar(MimKip.TAHKIK).size)
-        assertEquals(listOf("Yazıyor…"), MimOrnek.asamalar(MimKip.VIRD))
-    }
-
-    @Test
-    fun gecmisSuzgeci() {
-        assertEquals(MimOrnek.gecmis.size, MimOrnek.gecmisSuz("Tümü").size)
-        assertTrue(MimOrnek.gecmisSuz("Vird").all { it.kip == MimKip.VIRD })
-        assertTrue(MimOrnek.gecmisSuz("Mim").none { it.kip == MimKip.VIRD })
+    fun kipKayitAdlariVeCalisanKip() {
+        // Görev 6.5a: örnek sohbetler kalktı; yalnız Sohbet çalışır, diğerleri Önizleme etiketlidir.
+        assertEquals(listOf("tahkik", "mutalaa", "sohbet", "vird"), MimKip.entries.map { it.kayitAdi })
+        MimKip.entries.forEach { assertEquals(it, MimKip.kayittan(it.kayitAdi)) }
+        assertEquals(MimKip.SOHBET, MimKip.kayittan("bilinmeyen"))
+        assertEquals(listOf(MimKip.SOHBET), MimKip.entries.filter { it.calisiyor })
+        assertEquals(Surum.V2_5, MimKip.VIRD.surum)
+        assertEquals(Surum.V2_0, MimKip.TAHKIK.surum)
     }
 
     @Test
