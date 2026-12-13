@@ -50,7 +50,6 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.ui.draw.clip
 import tr.mehaz.app.mim.MimMarkdown
 import tr.mehaz.app.mim.SabitCevap
@@ -332,7 +331,12 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
         if (kaydirma.value == yer && !kaydirma.isScrollInProgress) kaydirma.animateScrollTo(sonTurY)
     }
     // Soru kaydedilemeden iş bittiyse (model yok, hata) bekleyen sabitleme isteği düşer.
-    LaunchedEffect(MimSohbet.mesgul) { if (!MimSohbet.mesgul) sabitleIstendi = false }
+    LaunchedEffect(MimSohbet.mesgul) {
+        if (MimSohbet.mesgul) return@LaunchedEffect
+        // Sabit cevapta iş ile kayıt aynı anda biter: sabitleme önce çalışsın diye birkaç kare beklenir.
+        repeat(3) { withFrameNanos { } }
+        sabitleIstendi = false
+    }
     // Geçmiş'ten (ya da "Göster"le) açılan sohbet sonundan gösterilir.
     LaunchedEffect(MimSohbet.acilma) {
         if (MimSohbet.acilma == 0) return@LaunchedEffect
@@ -343,11 +347,19 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
     val bos = s.bos
     var duzenlemeOnayi by remember { mutableStateOf(false) }
     // Başka sohbet açılınca yarım kalan düzenleme bırakılır.
-    LaunchedEffect(MimSohbet.acikSohbet?.id) { s.duzenlenen?.let { if (it.sohbetId != MimSohbet.acikSohbet?.id) s.duzenlenen = null } }
+    LaunchedEffect(MimSohbet.acikSohbet?.id) {
+        s.duzenlenen?.let {
+            if (it.sohbetId != MimSohbet.acikSohbet?.id) {
+                s.duzenlenen = null
+                s.girdi = ""
+            }
+        }
+    }
     val sonId = mesajlar.lastOrNull()?.id
     val mesajCiz: @Composable (SohbetGecmisi.Mesaj) -> Unit = { m ->
         if (m.rol == SohbetGecmisi.Rol.BEN) {
-            BenimMesajim(m) { d ->
+            val cevapsiz = m.id == sonId && !bekleniyor
+            BenimMesajim(m, onYenidenSor = if (cevapsiz) ({ MimSohbet.yenidenYaz(context, m) }) else null) { d ->
                 s.duzenlenen = d
                 s.girdi = d.metin
                 runCatching { odakIstegi.requestFocus() }
@@ -761,7 +773,7 @@ private fun YazmaAlani(s: SohbetDurumu, bekliyor: Boolean, odakIstegi: FocusRequ
 /** Kendi mesajın. Uzun basınca: Kopyala · Düzenle (1.14.2). */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun BenimMesajim(m: SohbetGecmisi.Mesaj, onDuzenle: (SohbetGecmisi.Mesaj) -> Unit) {
+private fun BenimMesajim(m: SohbetGecmisi.Mesaj, onYenidenSor: (() -> Boolean)?, onDuzenle: (SohbetGecmisi.Mesaj) -> Unit) {
     val context = LocalContext.current
     var menu by remember { mutableStateOf(false) }
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
@@ -788,6 +800,13 @@ private fun BenimMesajim(m: SohbetGecmisi.Mesaj, onDuzenle: (SohbetGecmisi.Mesaj
                         Toast.makeText(context, "Mim cevap yazıyor; önce Durdur'a bas.", Toast.LENGTH_SHORT).show()
                     } else {
                         onDuzenle(m)
+                    }
+                }
+                // Cevapsız kalmış son soru (hata, boş cevap, model yoktu) yeniden gönderilebilir.
+                if (onYenidenSor != null) {
+                    SecenekSatiri(MehazIcons.refresh, "Yeniden sor") {
+                        menu = false
+                        if (!onYenidenSor()) Toast.makeText(context, "Şu an gönderilemedi.", Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -867,7 +886,6 @@ private fun BekleyenCevap(calisan: MimSohbet.Is?, canli: String) {
 private fun MarkdownMetin(metin: String) {
     val satirlar = remember(metin) { MimMarkdown.coz(metin) }
     val stil = MaterialTheme.typography.bodyLarge
-    val soluk = MaterialTheme.colorScheme.onSurfaceVariant
     val kodZemini = MaterialTheme.colorScheme.surfaceVariant
     fun yaz(p: List<MimMarkdown.Parca>): AnnotatedString = buildAnnotatedString {
         p.forEach { x ->
@@ -898,11 +916,6 @@ private fun MarkdownMetin(metin: String) {
                         modifier = Modifier.widthIn(min = 22.dp).padding(end = 6.dp),
                     )
                     Text(yaz(st.parcalar), style = stil)
-                }
-                MimMarkdown.Tur.ALINTI -> Row(Modifier.height(IntrinsicSize.Min)) {
-                    Box(Modifier.width(3.dp).fillMaxHeight().background(LocalMehazColors.current.border))
-                    Spacer(Modifier.width(10.dp))
-                    Text(yaz(st.parcalar), style = stil.copy(fontStyle = FontStyle.Italic), color = soluk)
                 }
                 MimMarkdown.Tur.PARAGRAF -> Text(yaz(st.parcalar), style = stil)
             }

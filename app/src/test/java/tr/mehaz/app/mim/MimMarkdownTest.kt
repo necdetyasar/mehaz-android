@@ -44,7 +44,7 @@ class MimMarkdownTest {
             """.trimIndent(),
         )
         assertEquals(
-            listOf(Tur.BASLIK, Tur.BOS, Tur.PARAGRAF, Tur.BOS, Tur.MADDE, Tur.MADDE, Tur.MADDE, Tur.NUMARA, Tur.NUMARA, Tur.ALINTI, Tur.BOS, Tur.PARAGRAF),
+            listOf(Tur.BASLIK, Tur.BOS, Tur.PARAGRAF, Tur.BOS, Tur.MADDE, Tur.MADDE, Tur.MADDE, Tur.NUMARA, Tur.NUMARA, Tur.PARAGRAF, Tur.BOS, Tur.PARAGRAF),
             l.map { it.tur },
         )
         assertEquals(2, l[0].duzey)

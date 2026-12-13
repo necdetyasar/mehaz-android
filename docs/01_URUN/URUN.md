@@ -49,6 +49,7 @@ Arayüzde bu adlar kullanılır. Kısa, anlaşılır; uygun yerde dinî/ilmî te
 | Tekrar türü | **Yeni Ders · Yakın Tekrar · Eski Tekrar** | Ezber defterinde; Sabak · Sabki · Manzil karşılığı |
 | Kalite etiketi | **OCR – kontrol edilmedi** | Taranmış ve okunup onaylanmamış metin |
 | Kaynak etiketi | **Kütüphane kaynağı değil** | Model bilgisi |
+| Kaynak etiketi | **Mim hakkında** | Kimlik, amaç, gizlilik ve selam sorularına kodun verdiği sabit cevap; model yazmaz (1.14.2) |
 | Menü | **Defterim · Görünüm · Yedek ve geri yükleme · Sistem · Hakkında** | K42 |
 | Kütüphane ⚙ | **Kitap Ekle · PDF veya TXT ekle · Taranmış PDF (OCR) · İşlem Merkezi · Arşiv · Depolama** | K42 |
 | Mim ⚙ | **Modeller · Mim · Vird** | K42; Model Merkezi'nin yerini alır |
@@ -56,7 +57,7 @@ Arayüzde bu adlar kullanılır. Kısa, anlaşılır; uygun yerde dinî/ilmî te
 Araştır ekranında büyük logonun altında yalnız "Me'haz" yazar; slogan veya açıklama yoktur.
 
 ## Görünürlük
-**K42 (geçerli kural):** Bütün ekranlar nihai tasarımıyla görünür. Henüz çalışmayan bölüm **"Önizleme · vX"** etiketi taşır; düğmesine basınca "Bu özellik vX'te gelir" der, hiçbir düğme sessiz kalmaz. Örnek sohbet ve örnek veri **"Örnek"** etiketlidir, kaydedilmez, yedeğe girmez. Sahte istatistik gerçekmiş gibi gösterilmez; uydurma kaynak hiç gösterilmez (yer tutucu). Aşağıdaki sürüm listesi K42'den önceki durumdur, sürüm etiketleri için geçerlidir.
+**K42 (geçerli kural):** Bütün ekranlar nihai tasarımıyla görünür. Henüz çalışmayan bölüm **"Önizleme · vX"** etiketi taşır; düğmesine basınca "Bu özellik vX'te gelir" der, hiçbir düğme sessiz kalmaz. Örnek sohbet ve örnek veri **"Örnek"** etiketlidir, kaydedilmez, yedeğe girmez. Sahte istatistik gerçekmiş gibi gösterilmez; uydurma kaynak hiç gösterilmez (yer tutucu). İstisna (K53): Mim cevabının altındaki "Defterim'e kaydet" ve "Sesli oku" düğmeleri çalışana kadar gizlidir. Aşağıdaki sürüm listesi K42'den önceki durumdur, sürüm etiketleri için geçerlidir.
 - **v1.0** — Araştır: Lafız (Tam ifade / Tüm kelimeler), kitap kapsamı, Filtre; + panelinde yalnız Lafız (Mim modları görünmez). Menü: Defterim, Görünüm, Yönetim (Kitap Ekle — yalnız Kütüphane.html, Depolama ve Yedek), Sistem, Hakkında.
 - **v1.5** — Hıfz sekmesi (Bugün, Ezber, Gelişim). Hafızam ve Vird görünmez.
 - **v2.0** — + panelinde Hibrit, Nakil ve Mim modları (Tahkik · Mütalaa · Sohbet), Model Merkezi.

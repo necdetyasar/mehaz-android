@@ -6,6 +6,7 @@ Okuyucu, uygulama içine gömülü HTML/CSS/JS’in **WebView** içinde çalış
 - Dosyalar APK içinden `WebViewAssetLoader` (`https://appassets.androidplatform.net/`) ile sunulur. INTERNET izni yok; `blockNetworkLoads` açık; dosya ve içerik erişimi kapalı.
 - Köprü `WebViewCompat.addWebMessageListener`, yalnız bu köken. `addJavascriptInterface` kullanılmaz. Her mesaj doğrulanır.
 - CSP: `default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src data:; connect-src 'none'`.
+- Klavye: WebView `onCreateInputConnection`'da `IME_FLAG_NO_PERSONALIZED_LEARNING` ekler (kitap içi aramada yazılan klavyenin sözlüğüne girmez; K53).
 - Başka adrese gezinme engellenir. Kitap HTML’i `KITAP_BICIMI.md` temizliğinden geçer.
 
 ## Referans koddan değişecekler (yalnız bunlar)

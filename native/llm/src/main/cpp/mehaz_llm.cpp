@@ -33,6 +33,10 @@ constexpr int BAGLAM_PAYI = 4;
 llama_model *g_model = nullptr;
 llama_context *g_ctx = nullptr;
 common_sampler *g_sampler = nullptr;
+// Varsayılan tohum: ölçümler ve sıradan cevaplar tekrarlanabilir olsun. "Yeniden yaz" başka tohumla kurar,
+// sonraki istek yine bununla kurulur (denetim 1.14.2).
+const uint32_t VARSAYILAN_TOHUM = 1234;
+uint32_t g_tohum = VARSAYILAN_TOHUM;
 common_chat_templates_ptr g_sablon;
 common_batch g_batch;
 int g_baglam = 0;
@@ -362,8 +366,9 @@ Java_tr_mehaz_app_llm_YerelMotor_yukle(JNIEnv *env, jobject, jstring jyol, jint 
         g_sablon = common_chat_templates_init(g_model, "");
         common_params_sampling sp;
         sp.temp = 0.3f;       // resmî bağlamadaki değer
-        sp.seed = 1234;       // ölçümler tekrarlanabilir olsun
+        sp.seed = VARSAYILAN_TOHUM;  // ölçümler tekrarlanabilir olsun
         g_sampler = common_sampler_init(g_model, sp);
+        g_tohum = VARSAYILAN_TOHUM;
     } catch (const std::exception &e) {
         LOGE("şablon/örnekleyici kurulamadı: %s", e.what());
         serbest_birak();
@@ -377,6 +382,23 @@ Java_tr_mehaz_app_llm_YerelMotor_yukle(JNIEnv *env, jobject, jstring jyol, jint 
         return 2;
     }
     return 0;
+}
+
+// Örnekleyici istenen tohumla kurulu değilse yeniden kurulur. Kurulamazsa eskisi kalır.
+static void tohumu_kur(uint32_t tohum) {
+    if (!g_model || (g_sampler && g_tohum == tohum)) return;
+    try {
+        common_params_sampling sp;
+        sp.temp = 0.3f;
+        sp.seed = tohum;
+        common_sampler *yeni = common_sampler_init(g_model, sp);
+        if (yeni) {
+            if (g_sampler) common_sampler_free(g_sampler);
+            g_sampler = yeni;
+            g_tohum = tohum;
+        }
+    } catch (...) {
+    }
 }
 
 // UTF-8, sekmeyle ayrılmış: açıklama, mimari, ad, bayt, parametre, eğitim bağlamı, kullanılan bağlam, şablon var mı (1/0)
@@ -405,6 +427,7 @@ Java_tr_mehaz_app_llm_YerelMotor_hazirla(JNIEnv *env, jobject, jbyteArray jsiste
     std::vector<common_chat_msg> mesajlar(1);
     mesajlar[0].role = "user";
     mesajlar[0].content = jbaytdize(env, jkullanici);
+    tohumu_kur(VARSAYILAN_TOHUM);
     return soru_hazirla(jbaytdize(env, jsistem), mesajlar, en_cok, false);
 }
 
@@ -427,20 +450,8 @@ Java_tr_mehaz_app_llm_YerelMotor_hazirlaSohbet(JNIEnv *env, jobject, jbyteArray 
         if (a) env->DeleteLocalRef(a);
     }
     if (mesajlar.back().role != "user") return -4;
-    // tohum >= 0: örnekleyici bu tohumla yeniden kurulur ("Yeniden yaz" başka bir cevap versin).
-    if (tohum >= 0 && g_model) {
-        try {
-            common_params_sampling sp;
-            sp.temp = 0.3f;
-            sp.seed = (uint32_t) tohum;
-            common_sampler *yeni = common_sampler_init(g_model, sp);
-            if (yeni) {
-                if (g_sampler) common_sampler_free(g_sampler);
-                g_sampler = yeni;
-            }
-        } catch (...) {
-        }
-    }
+    // tohum >= 0: örnekleyici bu tohumla kurulur ("Yeniden yaz" başka bir cevap versin); < 0 ise varsayılan tohum.
+    tohumu_kur(tohum >= 0 ? (uint32_t) tohum : VARSAYILAN_TOHUM);
     const std::string onek = jonek ? jbaytdize(env, jonek) : std::string();
     return soru_hazirla(jbaytdize(env, jsistem), mesajlar, en_cok, true, onek, true);
 }

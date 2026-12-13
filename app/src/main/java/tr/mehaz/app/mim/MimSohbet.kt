@@ -264,9 +264,12 @@ object MimSohbet {
         return baslat(context, kip, Istek.Soru(soru, kesSira))
     }
 
-    /** Son cevabı yeniden yazdırır (başka tohumla). Yeni cevap gelince eskisinin yerini alır; gelmezse eskisi kalır. */
+    /**
+     * Son cevabı yeniden yazdırır (başka tohumla). Yeni cevap tamamlanınca eskisinin yerini alır; durdurulursa ya da
+     * boş gelirse eskisi kalır. [m] cevapsız kalmış son soruysa (rol BEN) o soru yeniden cevaplanır, hiçbir şey silinmez.
+     */
     fun yenidenYaz(context: Context, m: SohbetGecmisi.Mesaj): Boolean =
-        m.rol == Rol.MODEL && !mesgul && baslat(context, m.kip, Istek.YenidenYaz(m))
+        !mesgul && baslat(context, m.kip, Istek.YenidenYaz(m))
 
     /** Durdurulan ya da sınırda kesilen son cevaba kaldığı yerden devam eder; devamı aynı mesaja eklenir. */
     fun devamEt(context: Context, m: SohbetGecmisi.Mesaj): Boolean =
@@ -278,7 +281,11 @@ object MimSohbet {
         not = null
         val baslangic = acikSohbet
         val o = oturum
+        // Kayıt bitene kadar başka soru gönderilmesin (denetim 1.14.2: sabit cevap ile yeni soru yarışı).
+        calisanOturum = o
+        calisan = Is.Okuyor
         is_ {
+          try {
             val g = gecmisi(app)
             val s = baslangic?.takeIf { g.sohbet(it.id) != null } ?: g.yeni(kip, soru)
             if (kesSira != null && s.id == baslangic?.id) g.kes(s.id, kesSira)
@@ -289,6 +296,9 @@ object MimSohbet {
                 mesajlar = g.mesajlar(s.id)
             }
             gecmis = g.liste(arama)
+          } finally {
+            calisan = null
+          }
         }
         return true
     }
@@ -355,7 +365,9 @@ object MimSohbet {
                     }
                     is Istek.YenidenYaz -> {
                         s = g.sohbet(istek.mesaj.sohbetId) ?: return@execute
-                        gidecek = g.mesajlar(s.id).filter { it.sira < istek.mesaj.sira }
+                        gidecek = g.mesajlar(s.id).filter {
+                            if (istek.mesaj.rol == Rol.BEN) it.sira <= istek.mesaj.sira else it.sira < istek.mesaj.sira
+                        }
                         tohum = Random.nextInt(0, Int.MAX_VALUE)
                     }
                     is Istek.DevamEt -> {
@@ -409,8 +421,11 @@ object MimSohbet {
                     }
                     else -> {
                         val cevap = u.metin.trim()
-                        if (cevap.isNotEmpty()) {
-                            if (istek is Istek.YenidenYaz) g.kes(s.id, istek.mesaj.sira)
+                        val yenidenYaz = istek as? Istek.YenidenYaz
+                        if (yenidenYaz != null && u.iptal && yenidenYaz.mesaj.rol == Rol.MODEL) {
+                            // Yeniden yazma durduruldu: eski tam cevap kalır, yarım yeni cevap atılır (denetim 1.14.2).
+                        } else if (cevap.isNotEmpty()) {
+                            if (yenidenYaz != null && yenidenYaz.mesaj.rol == Rol.MODEL) g.kes(s.id, yenidenYaz.mesaj.sira)
                             g.ekle(s.id, Rol.MODEL, kip, cevap, durum = durum, etiket = KAYNAK_DEGIL, model = sm.ad)
                         } else if (!u.iptal && ekranda()) {
                             uyari = Uyari("Model cevap üretmedi. Yeniden sormayı dene.")
@@ -434,6 +449,11 @@ object MimSohbet {
                 if (ekranda()) uyari = Uyari("Cevap yazılamadı: ${t.javaClass.simpleName}")
             } finally {
                 isaret?.let { ModelMerkezi.sohbetIsareti(app, it.modelId, it.baglam, acik = false) }
+                // "Göster"le iş sürerken yeniden bağlanıldıysa ekran kayıttan tazelenir (denetim 1.14.2).
+                val biten = calisanSohbetId
+                if (biten != null && ekranda() && acikSohbet?.id == biten) {
+                    runCatching { mesajlar = gecmisi(app).mesajlar(biten) }
+                }
                 canli = ""
                 calisan = null
                 devamEdilenId = null

@@ -15,12 +15,12 @@ class SabitCevapTest {
             .forEach { assertEquals(it, Konu.KIMLIK, k(it)) }
         listOf(
             "seni kim geliştirdi", "Seni kim yaptı?", "seni kim programladı", "kim tarafından geliştirildin",
-            "yapımcın kim", "sahibin kim", "kime aitsin", "Mim'i kim yaptı", "seni hangi şirket geliştirdi",
+            "yapımcın kim", "sahibin kim", "kime aitsin", "kimin eserisin", "Mim'i kim yaptı", "seni hangi şirket geliştirdi",
         ).forEach { assertEquals(it, Konu.GELISTIREN, k(it)) }
     }
 
     @Test fun amacNeOlduguGizlilik() {
-        listOf("ne işe yararsın", "amacın ne", "görevin nedir", "neler yapabilirsin", "sana ne sorabilirim", "nasıl yardımcı olursun")
+        listOf("ne işe yararsın", "amacın ne", "görevin nedir", "neler yapabilirsin", "ne yapabiliyorsun", "sana ne sorabilirim", "nasıl yardımcı olursun")
             .forEach { assertEquals(it, Konu.AMAC, k(it)) }
         listOf(
             "yapay zeka mısın", "Yapay zekâ mısın?", "robot musun", "insan mısın", "ChatGPT misin", "Google musun",
@@ -31,9 +31,9 @@ class SabitCevapTest {
     }
 
     @Test fun selamlar() {
-        listOf("selamünaleyküm", "Selamün aleyküm", "sa", "SA", "selamun aleykum hocam")
+        listOf("selamünaleyküm", "Selamün aleyküm", "sa", "SA", "selamun aleykum hocam", "selamün aleyküm ve rahmetullah", "s.a.", "selamın aleyküm")
             .forEach { assertEquals(it, Konu.ALEYKUM_SELAM, k(it)) }
-        listOf("merhaba", "Merhaba!", "selam", "slm", "günaydın", "iyi akşamlar", "iyi geceler", "hayırlı günler", "merhaba Mim")
+        listOf("merhaba", "Merhaba!", "selam", "slm", "günaydın", "iyi akşamlar", "hayırlı günler", "merhaba Mim")
             .forEach { assertEquals(it, Konu.SELAM, k(it)) }
         listOf("nasılsın", "naber", "merhaba nasılsın", "selam ne haber")
             .forEach { assertEquals(it, Konu.NASILSIN, k(it)) }
@@ -43,7 +43,18 @@ class SabitCevapTest {
         listOf(
             "Hz. Ömer kimdir?", "mürabaha ne demektir", "merhaba, abdestin farzları nelerdir?", "selam kelimesinin kökü ne",
             "İmam Gazali kimdir ve eserleri nelerdir", "Google hakkında ne düşünüyorsun bana uzun uzun anlat lütfen hemen şimdi",
-            "namaz kılmayanın hükmü nedir", "",
+            "namaz kılmayanın hükmü nedir", "", "iyi geceler", "kolay gelsin",
+        ).forEach { assertNull(it, k(it)) }
+    }
+
+    @Test fun baskasinaYonelikSorularModeleGider() {
+        // Denetim 1.14.2: Allah'a, meleklere, genel konulara dair sorular sabit cevaba düşmemeli.
+        listOf(
+            "Allah bizi izliyor mu", "Melekler amellerimizi kaydediyor mu", "Allah beni dinliyor mu",
+            "Allah'tan başka kim sizi rızıklandırır", "Seni kim yarattı", "seni kim korur",
+            "kripto para güvenli mi", "Faizsiz bankacılık güvenli mi?", "İslam'da gizlilik ilkesi nedir",
+            "internet gerekli mi namaz vakitleri için", "Fıkıh hakkında neler biliyorsun",
+            "İmam Şafii hakkında ne biliyorsun", "Bu işin neresi haram", "İslam ekonomisinde hangi model uygulanır",
         ).forEach { assertNull(it, k(it)) }
     }
 

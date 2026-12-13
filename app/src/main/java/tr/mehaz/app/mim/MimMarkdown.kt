@@ -7,7 +7,7 @@ package tr.mehaz.app.mim
  * düz yazı olarak kalır).
  */
 object MimMarkdown {
-    enum class Tur { PARAGRAF, BASLIK, MADDE, NUMARA, ALINTI, BOS }
+    enum class Tur { PARAGRAF, BASLIK, MADDE, NUMARA, BOS }
 
     data class Parca(val metin: String, val kalin: Boolean = false, val italik: Boolean = false, val kod: Boolean = false)
 
@@ -36,7 +36,8 @@ object MimMarkdown {
                     } ?: NUMARA.matchEntire(s)?.let { m ->
                         l += Satir(Tur.NUMARA, satirIci(m.groupValues[3]), duzey = if (m.groupValues[1].length >= 2) 1 else 0, isaret = m.groupValues[2] + ".")
                     } ?: ALINTI.matchEntire(s)?.let { m ->
-                        l += Satir(Tur.ALINTI, satirIci(m.groupValues[1]))
+                        // Model metni kaynak sayılmaz: "> " alıntı biçimi verilmez, düz paragraf olur (denetim 1.14.2).
+                        l += Satir(Tur.PARAGRAF, satirIci(m.groupValues[1].trim()))
                     } ?: run { l += Satir(Tur.PARAGRAF, satirIci(s.trim())) }
                 }
             }
@@ -113,13 +114,12 @@ object MimMarkdown {
         return false
     }
 
-    /** İşaretsiz düz metin (kopyalama için): maddeler "• ", başlıklar ve alıntılar yalın. */
+    /** İşaretsiz düz metin (kopyalama için): maddeler "• ", başlıklar yalın. */
     fun duzMetin(metin: String): String = coz(metin).joinToString("\n") { s ->
         val ic = s.parcalar.joinToString("") { it.metin }
         when (s.tur) {
             Tur.MADDE -> (if (s.duzey > 0) "    " else "") + "• " + ic
             Tur.NUMARA -> (if (s.duzey > 0) "    " else "") + s.isaret + " " + ic
-            Tur.ALINTI -> "“$ic”"
             Tur.BOS -> ""
             else -> ic
         }

@@ -26,7 +26,7 @@ object SabitCevap {
             "- **Sohbet:** Genel bilgiyle konuşma; bunlar kaynak sayılmaz.\n\n" +
             "Ezber ve tekrar için yanımda Vird var."
     private const val GIZLILIK =
-        "Uygulamanın internet izni yok. Sorularım da cevaplarım da yalnız bu telefonda durur. Sohbetleri istediğin an silebilirsin."
+        "Uygulamanın internet izni yok. Sorularım da cevaplarım da yalnız bu telefonda durur; Android'in bulut yedeğine de girmez. Sohbetleri istediğin an silebilirsin."
     private const val ALEYKUM =
         "Aleyküm selam! Ben Mim, Me'haz'ın araştırma yardımcısıyım. Ne sormak istersin?"
     private const val MERHABA = "Merhaba! Ben Mim, Me'haz'ın araştırma yardımcısıyım. Ne sormak istersin?"
@@ -55,6 +55,8 @@ object SabitCevap {
         val kelimeler = d.split(' ')
         if (kelimeler.size > EN_COK_KELIME) return null
         selam(kelimeler)?.let { return it }
+        // Başkasına yönelik ya da Mim'e hitap etmeyen mesaj modele gider (denetim 1.14.2: "Allah bizi izliyor mu").
+        if (BASKASI.containsMatchIn(d) || !SANA.containsMatchIn(d)) return null
         // Sıra önemli: "hangi modelsin" ne olduğu, "seni kim yaptı" geliştiren sorusudur.
         if (GELISTIREN.any { it.containsMatchIn(d) }) return Konu.GELISTIREN
         if (NE_OLDUGU.any { it.containsMatchIn(d) }) return Konu.NE_OLDUGU
@@ -93,63 +95,78 @@ object SabitCevap {
         }
     }
 
-    private val TEK_ALEYKUM = setOf("sa", "selamunaleykum", "selamunaleykm", "selamualeykum", "slmunaleykum", "aleykumselam", "esselamualeykum")
-    private val IKILI_ALEYKUM = setOf("selamun aleykum", "selamu aleykum", "esselamu aleykum", "aleykum selam", "selamun aleykm")
-    private val TEK_SELAM = setOf(
-        "merhaba", "merhabalar", "mrb", "mrhb", "selam", "selamlar", "slm", "gunaydin", "hey", "hello", "hi", "iyiaksamlar",
+    private val TEK_ALEYKUM = setOf(
+        "sa", "selamunaleykum", "selamunaleykm", "selamualeykum", "slmunaleykum", "aleykumselam", "esselamualeykum",
+        "selaminaleykum", "rahmetullah", "rahmetullahi", "berekatuhu", "vebarekatuhu", "verahmetullahi",
     )
-    private val IKILI_SELAM = setOf(
-        "iyi aksamlar", "iyi geceler", "iyi gunler", "hayirli gunler", "hayirli aksamlar", "hayirli sabahlar",
-        "hayirli geceler", "tunaydin", "kolay gelsin",
+    private val IKILI_ALEYKUM = setOf(
+        "selamun aleykum", "selamu aleykum", "esselamu aleykum", "aleykum selam", "selamun aleykm", "selamin aleykum", "s a",
     )
-    private val TEK_NASIL = setOf("nasilsin", "nasilsiniz", "naber", "naptin", "napiyorsun", "nbr", "iyimisin")
-    private val IKILI_NASIL = setOf("ne haber", "iyi misin", "ne var", "ne yapiyorsun", "nasil gidiyor")
+    private val TEK_SELAM = setOf("merhaba", "merhabalar", "mrb", "mrhb", "selam", "selamlar", "slm", "gunaydin", "hey", "hello", "hi")
+    private val IKILI_SELAM = setOf("iyi aksamlar", "iyi gunler", "hayirli gunler", "hayirli aksamlar", "hayirli sabahlar", "tunaydin")
+    private val TEK_NASIL = setOf("nasilsin", "nasilsiniz", "naber", "napiyorsun", "nbr", "iyimisin")
+    private val IKILI_NASIL = setOf("ne haber", "iyi misin", "ne yapiyorsun", "nasil gidiyor")
     private val HITAP = setOf("mim", "hocam", "hoca", "kardesim", "dostum", "abi", "efendim", "canim", "ve", "sana", "size", "sen")
+
+    /**
+     * Bu sözcükler geçen mesaj Mim'e değil başkasına (Allah, melek, peygamber, kitap…) yöneliktir: sabit cevap verilmez.
+     * Örn. "Allah beni dinliyor mu", "Melekler amellerimizi kaydediyor mu", "Seni kim yarattı".
+     */
+    private val BASKASI = Regex(
+        "\\b(allah|allahin|rab|rabb|rabbim|rabbin|rabbimiz|tanri|yaradan|yaratan|yaratti|halik|melek|melekler|meleklerin|peygamber|" +
+            "resul|nebi|hz|hazreti|kuran|ayet|hadis|sure|imam|sahabe|kul|kullar|insanlar|amel|amellerimizi|namaz|oruc|zekat|" +
+            "kripto|banka|bankacilik|faiz|para|yatirim|islam|islamda|fikih|fikh|ekonomi|ekonomisinde|haram|helal)\\b",
+    )
+
+    /** Soru Mim'e yönelik mi: ikinci tekil/çoğul şahıs (sen, senin, -sin/-sun…) ya da "Mim", "bu uygulama". */
+    private val SANA = Regex(
+        "\\b(sen|seni|senin|sana|sende|senden|siz|sizi|sizin|size|mim|mimi|uygulama|uygulaman|kendini|kendinizi|tanisalim|" +
+            "politikan|verilerim|bilgilerim|sorularim|konusmalarim|mesajlarim|yazdiklarim|gizlilik)\\b|" +
+            "\\w(sin|sun|siniz|sunuz|din|dun|dunuz|diniz|in|un|iniz|unuz)\\b",
+    )
 
     private fun r(s: String) = Regex(s)
 
+    private const val GELISTIRME = "(yapti|gelistirdi|tasarladi|programladi|olusturdu|yazdi|kodladi|egitti|uretti|kurdu|hazirladi)"
     private val GELISTIREN = listOf(
-        r("\\b(seni|sizi|mimi|mim i) (kim|kimler|hangi sirket|hangi firma)( \\w+)? (yapti|gelistirdi|tasarladi|programladi|olusturdu|yazdi|kodladi|egitti|uretti|yaratti|kurdu)"),
-        r("\\b(kim|kimler) (seni|sizi) (yapti|gelistirdi|tasarladi|programladi|olusturdu|yazdi|kodladi|egitti|uretti|yaratti)"),
-        r("\\b(yapimcin|sahibin|gelistiricin|gelistirenin|yaraticin|yaratanin|tasarimcin|yazarin|programcin|kodlayanin|patronun) (kim|kimdir|kimler|ne)"),
-        r("\\bkime aitsin"),
-        r("\\bkim tarafindan (gelistirildin|yapildin|olusturuldun|tasarlandin|programlandin|yazildin|egitildin|uretildin)"),
-        r("\\b(hangi sirket|hangi firma|kim) (seni|sizi)\\b"),
-        r("\\bseni kim\\b"),
+        r("\\b(seni|sizi|mimi|mim i) (kim|kimler|hangi sirket|hangi firma)( \\w+)? $GELISTIRME\\b"),
+        r("\\b(kim|kimler|hangi sirket|hangi firma) (seni|sizi) $GELISTIRME\\b"),
+        r("\\b(yapimcin|sahibin|gelistiricin|gelistirenin|yaraticin|tasarimcin|programcin|kodlayanin) (kim|kimdir|kimler)\\b"),
+        r("\\bkime aitsin\\b"),
+        r("\\bkimin eseri(sin|siniz)\\b"),
+        r("\\bkim tarafindan (gelistirildin|yapildin|olusturuldun|tasarlandin|programlandin|yazildin|egitildin|uretildin)\\b"),
     )
     private val NE_OLDUGU = listOf(
         r("\\b(yapay ?zeka|robot|bot|insan|makine|program|chatgpt|gpt|google|gemini|gemma|openai|claude|llama|qwen|bard|siri) ?(mi|mu)(sin|sun|siniz|sunuz)\\b"),
-        r("\\bhangi (model|modeli|dil modeli|yapay ?zeka|yapay ?zekayi|llm)"),
-        r("\\b(modelin|motorun|altyapin) (ne|nedir|hangisi)"),
-        r("\\bhangi ?modelsin\\b"),
-        r("\\bne (modelisin|modeli kullaniyorsun)"),
-        r("\\bgoogle (tarafindan|mi gelistirdi)"),
+        r("\\bhangi (model|modeli|dil modelini|yapay ?zekayi|llm) ?(kullaniyorsun|kullaniyorsunuz)\\b"),
+        r("\\bhangi ?(modelsin|yapay ?zekasin)\\b"),
+        r("\\b(modelin|motorun|altyapin) (ne|nedir|hangisi)\\b"),
+        r("\\bne (modelisin|modeli kullaniyorsun)\\b"),
     )
     private val GIZLILIK_K = listOf(
-        r("\\binternet(e|le)? (bagli|baglimi|bagli mi|cikiyor|cikiyor mu|baglaniyor|gerek)"),
-        r("\\binternet(e)? (mi )?(bagli )?(mi|mu)sin\\b"),
-        r("\\b(verilerim|bilgilerim|sorularim|konusmalarim|mesajlarim|yazdiklarim) (nereye|kaydediliyor|saklaniyor|gidiyor|kimde|guvende)"),
-        r("\\b(kaydediyor|kaydediliyor|dinliyor|izliyor) (mu|musun)"),
-        r("\\bbeni (dinliyor|izliyor|kaydediyor)"),
-        r("\\bguvenli (mi|misin|mi sin)\\b"),
-        r("\\bgizlilik\\b"),
+        r("\\binternet(e|le)? (bagli|cikiyor|baglaniyor) ?(mi|mu)(sin|sun)\\b"),
+        r("\\binterneti? (kullaniyor|gerekiyor) (mu|musun)\\b"),
+        r("^(verilerim|bilgilerim|sorularim|konusmalarim|mesajlarim|yazdiklarim) (nereye|kaydediliyor|saklaniyor|gidiyor|kimde|guvende)"),
+        r("\\b(beni )?(dinliyor|izliyor|kaydediyor) musun\\b"),
+        r("\\bguvenli (misin|misiniz)\\b"),
+        r("^(bu uygulama|uygulama|mim) guvenli mi\\b"),
+        r("^gizlilik( politikan| politikasi)?$"),
     )
     private val AMAC_K = listOf(
-        r("\\bne ise yar(arsin|ar sin|iyorsun)"),
-        r("\\b(amacin|gorevin|isin|islevin) (ne|nedir)"),
-        r("\\bne(ler)? (yapabilirsin|yaparsin|yapiyorsun ki|biliyorsun)"),
-        r("\\b(sana|size) ne(ler)? sor(abilirim|ayim)"),
-        r("\\bnasil yardim(ci)? (olursun|olabilirsin|edersin|edebilirsin)"),
-        r("\\bne ise yariyorsun"),
+        r("\\bne ise (yararsin|yariyorsun)\\b"),
+        r("\\b(amacin|gorevin|islevin) (ne|nedir)\\b"),
+        r("^ne(ler)? (yapabilirsin|yapabiliyorsun|yaparsin)\\b"),
+        r("^(sen )?ne(ler)? (yapabilirsin|yapabiliyorsun|yaparsin)$"),
+        r("\\b(sana|size) ne(ler)? sor(abilirim|ayim)\\b"),
+        r("\\bnasil yardim(ci)? (olursun|olabilirsin|edersin|edebilirsin)\\b"),
     )
     private val KIMLIK_K = listOf(
         r("\\bkimsin(iz)?\\b"),
-        r("\\b(adin|ismin|adiniz|isminiz) (ne|nedir|neydi)"),
+        r("\\b(adin|ismin|adiniz|isminiz) (ne|nedir|neydi)\\b"),
         r("\\bkendini tanit"),
-        r("\\b(sen|siz) ne(sin|siniz)\\b"),
-        r("^nesin\\b"),
-        r("\\btanisalim\\b"),
-        r("\\bsen kim\\b"),
+        r("^(sen|siz) ne(sin|siniz)$"),
+        r("^nesin$"),
+        r("^tanisalim\\b"),
     )
 
     private val TR = Locale.forLanguageTag("tr")
