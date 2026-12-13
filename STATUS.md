@@ -527,3 +527,4 @@
 - Görülen sorunlar ve 1.9.2 düzeltmesi: (1) anlam listesi eşiksiz en yakın 100 parçayı getiriyordu → kitap 100 sonuçla şişiyor, kuyruk alakasız ("Esma-i ilahiye") → benzerlik ≥ 0,30 ve en iyi anlam sonucundan en çok 0,12 aşağı (ölçülüp ayarlanacak, K49); (2) eşit RRF puanında anlam-yalnız sayfa lafız sayfasının önüne geçebiliyordu → eşitlikte lafız önce; (3) eşleşme etiketi satır sonunda "…" ile kesiliyordu → sayfa numarasının hemen yanına. 2 yeni test.
 - Açık (Görev 3.x lafız davranışı, bu kartın dışı): Tüm kelimeler'de "mi" gibi iki harfli soru eki kelime içinde de eşleşip boyanıyor ("vermiş", "yirmi"). Kullanıcıya soruldu.
 
+- GitHub Actions 49064402883 (ac498e0) başarılı: derleme, testler, lint, 16 KiB, INTERNET yok, imzalı APK. Telefonda onay: bekliyor.
