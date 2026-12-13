@@ -28,6 +28,8 @@ object SabitCevap {
         val amac: String,
         val selamCumlesi: String,
         val nasilsin: String,
+        /** Bu asistana hitap sayılan adlar (düzlenmiş biçimde → kalıplardaki "asistan" yer tutucusu). Başka asistanın adı hitap değildir. */
+        val adlar: Map<String, String>,
     )
 
     val MIM = Kimlik(
@@ -42,6 +44,7 @@ object SabitCevap {
             "Ezber ve tekrar için yanımda Vird var.",
         selamCumlesi = "Ben Mim, Me'haz'ın araştırma yardımcısıyım. Ne sormak istersin?",
         nasilsin = "Elhamdülillah, buradayım. Sen nasılsın? Ne üzerine konuşalım?",
+        adlar = mapOf("mim" to "asistan", "mimi" to "asistani"),
     )
 
     val AYN = Kimlik(
@@ -53,6 +56,8 @@ object SabitCevap {
             "yanlış olabilir. Kaynaklı araştırma için **Mim**'i kullan.",
         selamCumlesi = "Ben Ayn, Me'haz'ın genel bilgi yardımcısıyım. Ne sormak istersin?",
         nasilsin = "İyiyim, buradayım. Sen nasılsın? Ne üzerine konuşalım?",
+        // "ayni" yok: düzlenmiş "aynı" ile karışır; "Ayn'ı" kesme işaretiyle "ayn i" olur.
+        adlar = mapOf("ayn" to "asistan"),
     )
 
     private const val GIZLILIK =
@@ -64,7 +69,7 @@ object SabitCevap {
             ". Cevap yazarken internete hiç çıkmam."
 
     /** Mesaj sabit cevaplı bir konuysa [k] asistanının cevabı, değilse null. */
-    fun bul(mesaj: String, modelAdi: String?, k: Kimlik = MIM): String? = when (konu(mesaj)) {
+    fun bul(mesaj: String, modelAdi: String?, k: Kimlik = MIM): String? = when (konu(mesaj, k)) {
         Konu.KIMLIK, Konu.GELISTIREN -> k.kimlik
         Konu.AMAC -> k.amac
         Konu.NE_OLDUGU -> neOldugu(k, modelAdi)
@@ -75,10 +80,12 @@ object SabitCevap {
         null -> null
     }
 
-    fun konu(mesaj: String): Konu? {
-        val d = duzle(mesaj)
-        if (d.isEmpty()) return null
-        val kelimeler = d.split(' ')
+    fun konu(mesaj: String, k: Kimlik = MIM): Konu? {
+        val duz = duzle(mesaj)
+        if (duz.isEmpty()) return null
+        // Asistanın kendi adı yer tutucuya çevrilir; öbür asistanın adı hitap sayılmaz (denetim 1.15.0).
+        val kelimeler = duz.split(' ').map { k.adlar[it] ?: it }
+        val d = kelimeler.joinToString(" ")
         if (kelimeler.size > EN_COK_KELIME) return null
         selam(kelimeler)?.let { return it }
         // Başkasına yönelik ya da Mim'e hitap etmeyen mesaj modele gider (denetim 1.14.2: "Allah bizi izliyor mu").
@@ -132,7 +139,7 @@ object SabitCevap {
     private val IKILI_SELAM = setOf("iyi aksamlar", "iyi gunler", "hayirli gunler", "hayirli aksamlar", "hayirli sabahlar", "tunaydin")
     private val TEK_NASIL = setOf("nasilsin", "nasilsiniz", "naber", "napiyorsun", "nbr", "iyimisin")
     private val IKILI_NASIL = setOf("ne haber", "iyi misin", "ne yapiyorsun", "nasil gidiyor")
-    private val HITAP = setOf("mim", "hocam", "hoca", "kardesim", "dostum", "abi", "efendim", "canim", "ve", "sana", "size", "sen")
+    private val HITAP = setOf("asistan", "hocam", "hoca", "kardesim", "dostum", "abi", "efendim", "canim", "ve", "sana", "size", "sen")
 
     /**
      * Bu sözcükler geçen mesaj Mim'e değil başkasına (Allah, melek, peygamber, kitap…) yöneliktir: sabit cevap verilmez.
@@ -146,7 +153,7 @@ object SabitCevap {
 
     /** Soru Mim'e yönelik mi: ikinci tekil/çoğul şahıs (sen, senin, -sin/-sun…) ya da "Mim", "bu uygulama". */
     private val SANA = Regex(
-        "\\b(sen|seni|senin|sana|sende|senden|siz|sizi|sizin|size|mim|mimi|ayn|uygulama|uygulaman|kendini|kendinizi|tanisalim|" +
+        "\\b(sen|seni|senin|sana|sende|senden|siz|sizi|sizin|size|asistan|asistani|uygulama|uygulaman|kendini|kendinizi|tanisalim|" +
             "politikan|verilerim|bilgilerim|sorularim|konusmalarim|mesajlarim|yazdiklarim|gizlilik)\\b|" +
             "\\w(sin|sun|siniz|sunuz|din|dun|dunuz|diniz|in|un|iniz|unuz)\\b",
     )
@@ -155,7 +162,7 @@ object SabitCevap {
 
     private const val GELISTIRME = "(yapti|gelistirdi|tasarladi|programladi|olusturdu|yazdi|kodladi|egitti|uretti|kurdu|hazirladi)"
     private val GELISTIREN = listOf(
-        r("\\b(seni|sizi|mimi|mim i|ayn i) (kim|kimler|hangi sirket|hangi firma)( \\w+)? $GELISTIRME\\b"),
+        r("\\b(seni|sizi|asistani|asistan i) (kim|kimler|hangi sirket|hangi firma)( \\w+)? $GELISTIRME\\b"),
         r("\\b(kim|kimler|hangi sirket|hangi firma) (seni|sizi) $GELISTIRME\\b"),
         r("\\b(yapimcin|sahibin|gelistiricin|gelistirenin|yaraticin|tasarimcin|programcin|kodlayanin) (kim|kimdir|kimler)\\b"),
         r("\\bkime aitsin\\b"),
@@ -175,7 +182,7 @@ object SabitCevap {
         r("^(verilerim|bilgilerim|sorularim|konusmalarim|mesajlarim|yazdiklarim) (nereye|kaydediliyor|saklaniyor|gidiyor|kimde|guvende)"),
         r("\\b(beni )?(dinliyor|izliyor|kaydediyor) musun\\b"),
         r("\\bguvenli (misin|misiniz)\\b"),
-        r("^(bu uygulama|uygulama|mim) guvenli mi\\b"),
+        r("^(bu uygulama|uygulama|asistan) guvenli mi\\b"),
         r("^gizlilik( politikan| politikasi)?$"),
     )
     private val AMAC_K = listOf(

@@ -299,7 +299,8 @@ object MimSohbet {
         is_ {
           try {
             val g = gecmisi(app)
-            val s = baslangic?.takeIf { g.sohbet(it.id) != null } ?: g.yeni(kip, soru)
+            // Başka asistanın sohbetine eklenmez: asistanlar birbirinin geçmişini görmez (denetim 1.15.0).
+            val s = baslangic?.takeIf { g.sohbet(it.id) != null && Asistan.kayittan(it.kip) == Asistan.kayittan(kip) } ?: g.yeni(kip, soru)
             if (kesSira != null && s.id == baslangic?.id) g.kes(s.id, kesSira)
             g.ekle(s.id, Rol.BEN, kip, soru)
             val kayitli = g.mesajlar(s.id)
@@ -398,7 +399,8 @@ object MimSohbet {
                 var tohum = -1
                 when (istek) {
                     is Istek.Soru -> {
-                        s = baslangic?.takeIf { g.sohbet(it.id) != null } ?: g.yeni(kip, istek.metin)
+                        // Başka asistanın sohbetindeyken soru yeni sohbet açar (geçmiş karışmaz; denetim 1.15.0).
+                        s = baslangic?.takeIf { g.sohbet(it.id) != null && Asistan.kayittan(it.kip) == asistan } ?: g.yeni(kip, istek.metin)
                         if (istek.kesSira != null && s.id == baslangic?.id) g.kes(s.id, istek.kesSira)
                         g.ekle(s.id, Rol.BEN, kip, istek.metin)
                         gidecek = g.mesajlar(s.id)

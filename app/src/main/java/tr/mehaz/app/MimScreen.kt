@@ -418,12 +418,22 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
             dismissButton = { TextButton(onClick = { duzenlemeOnayi = false }) { Text("Vazgeç") } },
         )
     }
+    // Açılan sohbet (çekmece, "Göster", yeni kayıt) ekranın asistanını ve kipini belirler; yazılan soru o asistana gider (denetim 1.15.0).
+    LaunchedEffect(MimSohbet.acikSohbet?.id) {
+        MimSohbet.acikSohbet?.let { o ->
+            val a = Asistan.kayittan(o.kip)
+            if (s.asistan != a || Asistan.kipin(s.kip) != a) {
+                s.asistan = a
+                s.kip = MimKip.kayittan(o.kip).takeIf { it.calisiyor } ?: a.varsayilanKip
+            }
+        }
+    }
     val gonder: () -> Unit = {
         if (!s.kip.calisiyor) {
             Toast.makeText(context, "${s.kip.menuAdi}: ${s.kip.surum.gelirMesaji} Şimdilik Mim › Sohbet ve Ayn çalışıyor.", Toast.LENGTH_LONG).show()
         } else if (s.girdi.isNotBlank() && MimSohbet.mesgul && !bekleniyor) {
             // Sekmeden çıkılmışken başlayan cevap arka planda sürüyor (1.14.1): sessiz kalmaz.
-            Toast.makeText(context, "Mim önceki cevabı arka planda yazıyor. Üstteki “Göster”le o sohbete dön ya da bitmesini bekle.", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, "${MimSohbet.gecmis.firstOrNull { it.id == MimSohbet.calisanSohbetId }?.let { Asistan.kayittan(it.kip).ad } ?: "Asistan"} önceki cevabı arka planda yazıyor. Üstteki “Göster”le o sohbete dön ya da bitmesini bekle.", Toast.LENGTH_LONG).show()
         } else if (s.girdi.isNotBlank() && !MimSohbet.mesgul) {
             val d = s.duzenlenen
             if (d != null && d.sohbetId == MimSohbet.acikSohbet?.id && mesajlar.any { it.sira > d.sira }) {
@@ -1196,7 +1206,7 @@ private fun Cekmece(state: MimState) {
                     val gorunen = MimSohbet.gecmis.filter { Asistan.kayittan(it.kip) == asistan }
                     if (gorunen.isEmpty()) {
                         Text(
-                            if (MimSohbet.arama.isNotBlank()) "Bulunamadı." else "Henüz sohbet yok.",
+                            if (MimSohbet.arama.isNotBlank()) "${asistan.ad} sohbetlerinde bulunamadı." else "Henüz sohbet yok.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -1445,7 +1455,7 @@ private fun ColumnScope.AynAyarSayfasi(state: MimState) {
                 "Ayn, Me'haz'ın genel bilgi yardımcısıdır. Kendi dil modelini kullanır; Mim ve Vird'in modelinden bağımsızdır.",
                 "Me'haz kütüphanesine bakmaz; her cevabı “Kütüphane kaynağı değil” etiketlidir ve kaynak sayılmaz.",
                 "Sansürsüz (serbest) modeller yanlış, eksik ya da uygunsuz cevap verebilir. Hangi modelin kullanılacağını sen seçersin.",
-                "Ayn ile Mim farklı model kullanıyorsa aralarında geçerken model yeniden yüklenir (10–30 sn).",
+                "Ayn ile Mim farklı model kullanıyorsa aralarında geçerken model yeniden yüklenir; bu biraz sürer.",
                 "Ayn de internete çıkmaz; sohbetleri yalnız bu telefonda durur.",
             ).forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }

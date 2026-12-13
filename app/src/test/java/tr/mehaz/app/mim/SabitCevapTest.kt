@@ -79,7 +79,16 @@ class SabitCevapTest {
         assertTrue(SabitCevap.bul("merhaba", null, a)!!.contains("Ben Ayn"))
         assertTrue(SabitCevap.bul("yapay zeka mısın", "X", a)!!.contains("Ayn'ım"))
         assertFalse(SabitCevap.bul("amacın ne", null, a)!!.contains("Tahkik"))
-        assertEquals(Konu.GELISTIREN, k("Ayn'ı kim yaptı"))
+        assertEquals(Konu.GELISTIREN, SabitCevap.konu("Ayn'ı kim yaptı", a))
+        assertTrue(SabitCevap.bul("selam ayn", null, a)!!.contains("Ben Ayn"))
+        assertTrue(SabitCevap.bul("ayn nasılsın", null, a)!!.startsWith("İyiyim"))
+        // Öbür asistanın adı hitap değildir: soru modele gider.
+        assertNull(k("Ayn'ı kim yaptı"))
+        assertNull(k("selam ayn"))
+        assertNull(SabitCevap.konu("Mim'i kim geliştirdi", a))
+        assertNull(SabitCevap.konu("selam mim", a))
+        assertEquals(Konu.SELAM, k("selam mim"))
+        assertNull(SabitCevap.konu("ayn harfi nedir", a))
         // "aynı" kelimesi Ayn'a hitap sayılmaz.
         assertNull(k("ikisi aynı şey mi"))
         assertTrue(SabitCevap.sabitMi(SabitCevap.AYN_ETIKETI) && SabitCevap.sabitMi(SabitCevap.ETIKET) && !SabitCevap.sabitMi("Kütüphane kaynağı değil"))
