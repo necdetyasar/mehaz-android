@@ -59,6 +59,20 @@ class LafizAramaTest {
 
     private fun sorgu(m: String, kip: AramaNormu.Kip = tam) = LafizSorgusu.olustur(m, kip)!!
 
+    @Test fun soruEkleriAtilir() {
+        val t = AramaNormu.Kip.TUM_KELIMELER
+        val f = AramaNormu.Kip.TAM_IFADE
+        assertEquals(listOf("hayizli", "kadin", "kuran", "okuyabilir"), LafizSorgusu.olustur("Hayızlı kadın Kur'an okuyabilir mi?", t)!!.terimler.map { AramaNormu.normallestir(it) })
+        assertEquals(listOf("caiz", "degil"), LafizSorgusu.olustur("Caiz midir değil mi", t)!!.terimler.map { AramaNormu.normallestir(it) })
+        // Tam ifadede yalnız sondan.
+        assertEquals(AramaNormu.normallestir("caiz mi degil"), LafizSorgusu.olustur("caiz mi değil mü", f)!!.ifade)
+        assertEquals(AramaNormu.normallestir("namaz kilinir"), LafizSorgusu.olustur("namaz kılınır mı", f)!!.ifade)
+        // Yalnız ekten oluşan sorgu aynen kalır; ekle başlayan başka kelimeler atılmaz.
+        assertEquals(AramaNormu.normallestir("mi"), LafizSorgusu.olustur("mi", t)!!.ifade)
+        assertEquals(AramaNormu.normallestir("misafir mizan"), LafizSorgusu.olustur("misafir mizan", t)!!.ifade)
+        assertTrue(AramaNormu.normallestir("müdür") in LafizSorgusu.SORU_EKLERI)
+    }
+
     @Test fun sorguNormalizeEdilirVeKisaSorguReddedilir() {
         assertNull(LafizSorgusu.olustur("a", tam))
         assertNull(LafizSorgusu.olustur(" ;; ' ", tam))

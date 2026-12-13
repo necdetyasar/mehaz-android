@@ -22,9 +22,25 @@ sealed interface AnlamDurumu {
     /** Etkin anlam modeli yok: Lafız çalışır, Hibrit seçilemez. */
     data object ModelYok : AnlamDurumu
     data object Bilinmiyor : AnlamDurumu
-    data class Hazirlaniyor(val hazirSayfa: Int, val toplamSayfa: Int) : AnlamDurumu
-    /** Durdu, sonra kendiliğinden sürer: [sebep] kullanıcıya yazılır. */
-    data class Bekliyor(val sebep: String, val hazirSayfa: Int, val toplamSayfa: Int) : AnlamDurumu
+    /** [dakikada]: son ölçümde dakikada dizinlenen sayfa (yeterli süre geçmeden null). */
+    data class Hazirlaniyor(val hazirSayfa: Int, val toplamSayfa: Int, val dakikada: Double? = null) : AnlamDurumu {
+        /** "dakikada 35 sayfa · ~4 sa 10 dk kaldı" */
+        fun hizMetni(): String? {
+            val h = dakikada?.takeIf { it > 0.01 } ?: return null
+            val kalanDk = ((toplamSayfa - hazirSayfa).coerceAtLeast(0) / h).toLong()
+            val kalan = when {
+                kalanDk < 1 -> "1 dk'dan az kaldı"
+                kalanDk < 60 -> "~$kalanDk dk kaldı"
+                else -> "~${kalanDk / 60} sa ${kalanDk % 60} dk kaldı"
+            }
+            return "dakikada ${"%.0f".format(h)} sayfa · $kalan"
+        }
+    }
+    /**
+     * Durdu: [sebep] kullanıcıya yazılır. [kalici] değilse (ısı, pil, dil modeli) kendiliğinden sürer; kalıcıysa
+     * (kullanıcı durdurdu, yer yok) kullanıcı bir şey yapana kadar bekler.
+     */
+    data class Bekliyor(val sebep: String, val hazirSayfa: Int, val toplamSayfa: Int, val kalici: Boolean = false) : AnlamDurumu
     data class Hazir(val toplamSayfa: Int) : AnlamDurumu
     data class Hata(val mesaj: String) : AnlamDurumu
 }
@@ -39,6 +55,9 @@ object AnlamDizinleyici {
     private const val ETIKET = "MehazAnlamDizini"
     private const val YENIDEN_DENE = 60_000L
     private const val EN_AZ_BOS_YER = 300L * 1024 * 1024
+    private const val EN_AZ_PIL = 20
+    /** Hız bu kadar süre ölçüldükten sonra gösterilir. */
+    private const val HIZ_SURESI = 60_000L
 
     var durum: AnlamDurumu by mutableStateOf(AnlamDurumu.Bilinmiyor)
         private set
@@ -54,6 +73,11 @@ object AnlamDizinleyici {
 
     fun baslat(context: Context) {
         val app = context.applicationContext
+        if (tr.mehaz.app.dizin.Dizinler.anlamDurduruldu(app)) {
+            durdur = true
+            isci.execute { durdurulduYayinla(app) }
+            return
+        }
         durdur = false
         tekrar.set(true)
         if (!calisiyor.compareAndSet(false, true)) return
@@ -72,12 +96,42 @@ object AnlamDizinleyici {
         durdur = true
     }
 
+    /** Öncelik değişti: sürmekte olan parti bitince yeni sırayla devam. */
+    fun yenidenBaslat(context: Context) {
+        val app = context.applicationContext
+        if (calisiyor.get()) {
+            durdur = true
+            yeniden = true
+        } else {
+            baslat(app)
+        }
+    }
+
+    @Volatile private var yeniden = false
+
+    private fun durdurulduYayinla(app: Context) {
+        val g = runCatching { AnlamMotoru.kimlik(app) }.getOrNull()
+        if (g == null) {
+            ana.post { durum = AnlamDurumu.ModelYok }
+            return
+        }
+        val d = runCatching { AnlamDizini(KutuphaneDeposu.vt(app)).durum(g.first, g.second) }.getOrNull() ?: return
+        ana.post {
+            durum = if (d.hazir) AnlamDurumu.Hazir(d.toplamSayfa)
+            else AnlamDurumu.Bekliyor("durduruldu; Mim › Modeller'den sürdürülür", d.hazirSayfa, d.toplamSayfa, kalici = true)
+        }
+    }
+
     /** Neden beklenmeli? null: çalışılabilir. */
     private fun beklemeSebebi(app: Context): String? {
         if (DilModeli.yukluDosya != null || ModelMerkezi.mesgul || ModelDenemesi.mesgul) return "dil modeli çalışırken bekler"
         val pm = app.getSystemService(PowerManager::class.java)
         if (pm.currentThermalStatus >= PowerManager.THERMAL_STATUS_SEVERE) return "telefon ısındı, soğuyunca sürer"
-        if (pm.isPowerSaveMode) return "pil tasarrufu açıkken bekler"
+        val pil = app.getSystemService(android.os.BatteryManager::class.java)
+        val sarjda = pil?.isCharging == true
+        if (pm.isPowerSaveMode && !sarjda) return "pil tasarrufu açık; şarja takınca sürer"
+        val yuzde = pil?.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY) ?: 100
+        if (!sarjda && yuzde in 0 until EN_AZ_PIL) return "pil %$EN_AZ_PIL'nin altında; şarja takınca sürer"
         return null
     }
 
@@ -97,12 +151,14 @@ object AnlamDizinleyici {
             val ilk = dizin.durum(g.modelOzeti, g.boyut)
             yayinla(ilk)
             if (ilk.hazir && dizin.kusak(g.modelOzeti, g.boyut)?.etkin == true) return
+            tr.mehaz.app.dizin.DizinHizmeti.baslat(app)
             var sebep: String? = beklemeSebebi(app)
             if (sebep != null) {
                 bekle(app, sebep, ilk)
                 return
             }
             val klasor = vt.dosya?.parentFile ?: app.filesDir
+            hizBas = android.os.SystemClock.elapsedRealtime() to ilk.hazirSayfa
             val sonuc = dizin.calis(
                 g,
                 iptalMi = {
@@ -111,12 +167,24 @@ object AnlamDizinleyici {
                 },
                 yerVar = { klasor.usableSpace >= EN_AZ_BOS_YER },
                 ilerleme = ::yayinla,
+                oncelik = tr.mehaz.app.dizin.Dizinler.oncelik(app),
             )
             val d = dizin.durum(g.modelOzeti, g.boyut)
             when (sonuc) {
                 AnlamDizini.Sonuc.HAZIR -> yayinla(d)
-                AnlamDizini.Sonuc.YER_YOK -> ana.post { durum = AnlamDurumu.Bekliyor("telefonda yer az (en az 300 MB gerekir)", d.hazirSayfa, d.toplamSayfa) }
-                AnlamDizini.Sonuc.IPTAL -> if (!durdur) bekle(app, sebep ?: "durdu", d) else yayinla(d)
+                AnlamDizini.Sonuc.YER_YOK -> ana.post { durum = AnlamDurumu.Bekliyor("telefonda yer az (en az 300 MB gerekir)", d.hazirSayfa, d.toplamSayfa, kalici = true) }
+                AnlamDizini.Sonuc.IPTAL -> when {
+                    yeniden -> {
+                        yeniden = false
+                        durdur = false
+                        tekrar.set(true)
+                    }
+                    durdur && tr.mehaz.app.dizin.Dizinler.anlamDurduruldu(app) -> durdurulduYayinla(app)
+                    // Bekleme sebebi yokken bitmedi: bu arada kitap eklendi; hemen yeni tur.
+                    !durdur && sebep == null -> tekrar.set(true)
+                    !durdur -> bekle(app, sebep!!, d)
+                    else -> yayinla(d)
+                }
             }
             // Dizin bitince model bellekte boşuna durmasın.
             if (sonuc == AnlamDizini.Sonuc.HAZIR) AnlamMotoru.bosalt()
@@ -142,8 +210,15 @@ object AnlamDizinleyici {
         }
     }
 
+    /** Bu çalışmanın başı (zaman, hazır sayfa): hız buna göre ölçülür. */
+    @Volatile private var hizBas: Pair<Long, Int>? = null
+
     private fun yayinla(d: AnlamDizini.Durum) {
-        val yeni = if (d.hazir) AnlamDurumu.Hazir(d.toplamSayfa) else AnlamDurumu.Hazirlaniyor(d.hazirSayfa, d.toplamSayfa)
+        val hiz = hizBas?.let { (t, n) ->
+            val gecen = android.os.SystemClock.elapsedRealtime() - t
+            if (gecen >= HIZ_SURESI && d.hazirSayfa > n) (d.hazirSayfa - n) / (gecen / 60_000.0) else null
+        }
+        val yeni = if (d.hazir) AnlamDurumu.Hazir(d.toplamSayfa) else AnlamDurumu.Hazirlaniyor(d.hazirSayfa, d.toplamSayfa, hiz)
         ana.post { durum = yeni }
     }
 }

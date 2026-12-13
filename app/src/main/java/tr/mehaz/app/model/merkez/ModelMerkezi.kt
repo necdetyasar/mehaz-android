@@ -507,7 +507,7 @@ object ModelMerkezi {
                 k.sil(modelId)
                 testler = testler - modelId
                 anlamTestleri = anlamTestleri - modelId
-                if (anlam != null) AnlamDizinleyici.baslat(app)
+                if (anlam != null) tr.mehaz.app.dizin.Dizinler.baslat(app)
                 Mesaj("Silindi: ${m?.manifest?.name ?: modelId}" + if (anlam != null) " · anlam dizini de silindi" else "", false)
             } catch (e: Exception) {
                 Log.e(ETIKET, "silme", e)
@@ -539,31 +539,67 @@ object ModelMerkezi {
      * Anlam testi: model açılır, iki yakın ve bir uzak cümle vektöre çevrilir. [yakin] > [uzak] olmalı (anlam modeli
      * çalışıyor demektir); sonuç kaynak değildir, yalnız modelin doğru dosyalarla çalıştığını gösterir.
      */
-    data class AnlamTesti(val boyut: Int, val yuklemeMs: Long, val gommeMs: Long, val yakin: Double, val uzak: Double) {
+    /** [hizlar]: çekirdek sayısı → saniyede gömülen örnek parça; [secilen]: dizinlemede kullanılacak çekirdek. */
+    data class AnlamTesti(
+        val boyut: Int,
+        val yuklemeMs: Long,
+        val gommeMs: Long,
+        val yakin: Double,
+        val uzak: Double,
+        val hizlar: Map<Int, Double> = emptyMap(),
+        val secilen: Int? = null,
+    ) {
         val gecti: Boolean get() = yakin > uzak
+    }
+
+    /** Hız ölçümünün örnek parçaları: dizindeki tipik uzunluk (~150–350 belirteç), uydurma metin. */
+    private val HIZ_ORNEKLERI: List<String> = (1..8).map { i ->
+        val cumle = "Bu, hız ölçümü için yazılmış uydurma bir cümledir ve hiçbir kitaptan alınmamıştır $i. "
+        cumle.repeat(if (i % 2 == 0) 6 else 14)
     }
 
     const val ANLAM_SORU = "Namaz nasıl kılınır?"
     const val ANLAM_YAKIN = "Namazın kılınışı: tekbir, kıyam, kıraat, rükû ve secde."
     const val ANLAM_UZAK = "Alışverişte satıcı ile alıcının karşılıklı rızası şarttır."
 
-    private fun anlamTestiYap(m: ModelKaydi.Kayitli): AnlamTesti {
+    private fun anlamTestiYap(app: Context, m: ModelKaydi.Kayitli): AnlamTesti {
         val tok = m.manifest.files.firstOrNull { it.purpose == AnlamDosyalari.AMAC_BELIRTECLEYICI }
             ?: throw AnlamModeliHatasi("Belirteçleyici kayıtta yok.")
-        return anlamTestiYap(m.dosya, File(m.klasor, tok.path), m.manifest.anaDosya.sha256)
+        return anlamTestiYap(app, m.dosya, File(m.klasor, tok.path), m.manifest.anaDosya.sha256)
     }
 
-    private fun anlamTestiYap(model: File, tok: File, ozet: String): AnlamTesti {
+    /**
+     * Doğruluk (yakın cümle uzaktan benzer mi) ve hız: örnek parçalar 4 ve (telefonda varsa) 6 çekirdekle gömülür;
+     * hızlı olan dizinleme için kaydedilir ([AnlamMotoru.cekirdek]). Telefonun büyük/küçük çekirdek düzeninde hangisinin
+     * hızlı olduğu ölçmeden bilinemez.
+     */
+    private fun anlamTestiYap(app: Context, model: File, tok: File, ozet: String): AnlamTesti {
         AnlamMotoru.bosalt()
-        val t0 = System.nanoTime()
-        OnnxGomucu.ac(model, tok, ozet, Runtime.getRuntime().availableProcessors().coerceIn(1, 4)).use { g ->
-            val t1 = System.nanoTime()
-            val q = g.sorgu(ANLAM_SORU)
-            val v = g.belgeler(listOf(null to ANLAM_YAKIN, null to ANLAM_UZAK))
-            val t2 = System.nanoTime()
-            fun kos(a: FloatArray, b: FloatArray) = a.indices.sumOf { a[it].toDouble() * b[it] }
-            return AnlamTesti(g.boyut, (t1 - t0) / 1_000_000, (t2 - t1) / 1_000_000, kos(q, v[0]), kos(q, v[1]))
+        val adaylar = listOf(4, 6).filter { it <= Runtime.getRuntime().availableProcessors() }.ifEmpty { listOf(Runtime.getRuntime().availableProcessors().coerceAtLeast(1)) }
+        val hizlar = LinkedHashMap<Int, Double>()
+        var temel: AnlamTesti? = null
+        for (c in adaylar) {
+            if (iptalIstendi) break
+            val t0 = System.nanoTime()
+            OnnxGomucu.ac(model, tok, ozet, c).use { g ->
+                val t1 = System.nanoTime()
+                if (temel == null) {
+                    val q = g.sorgu(ANLAM_SORU)
+                    val v = g.belgeler(listOf(null to ANLAM_YAKIN, null to ANLAM_UZAK))
+                    val t2 = System.nanoTime()
+                    fun kos(a: FloatArray, b: FloatArray) = a.indices.sumOf { a[it].toDouble() * b[it] }
+                    temel = AnlamTesti(g.boyut, (t1 - t0) / 1_000_000, (t2 - t1) / 1_000_000, kos(q, v[0]), kos(q, v[1]))
+                    if (!temel!!.gecti) return temel!!
+                }
+                g.belgeler(listOf(null to HIZ_ORNEKLERI.first())) // ısınma
+                val h0 = System.nanoTime()
+                g.belgeler(HIZ_ORNEKLERI.map { null to it })
+                hizlar[c] = HIZ_ORNEKLERI.size / ((System.nanoTime() - h0) / 1e9)
+            }
         }
+        val secilen = hizlar.maxByOrNull { it.value }?.key
+        if (secilen != null) AnlamMotoru.cekirdekKaydet(app, ozet, secilen)
+        return temel!!.copy(hizlar = hizlar, secilen = secilen)
     }
 
     /** Anlam modeli ekle: .onnx (+ varsa .onnx_data) ve tokenizer.model birlikte seçilir; hepsi kopyalanıp doğrulanır. */
@@ -626,7 +662,7 @@ object ModelMerkezi {
                 val modelDosyasi = kopyalar.first()
                 k.ayniOzet(modelDosyasi.sha256)?.let { throw ModelHatasi("Bu model zaten ekli: ${it.manifest.name}") }
                 calisan = Is.Yukleniyor(modelAdi, 0, 0)
-                val t = anlamTestiYap(File(g, modelDosyasi.path), File(g, plan.belirtecleyici.second), modelDosyasi.sha256)
+                val t = anlamTestiYap(app, File(g, modelDosyasi.path), File(g, plan.belirtecleyici.second), modelDosyasi.sha256)
                 val man = AnlamDosyalari.manifest(kopyalar, t.boyut)
                 k.kaydet(g, man)
                 anlamTestleri = anlamTestleri + (man.modelId to t)
@@ -659,7 +695,7 @@ object ModelMerkezi {
         guvenli(app) {
             val sonuc = try {
                 AnlamDizinleyici.durdur()
-                val t = anlamTestiYap(m)
+                val t = anlamTestiYap(app, m)
                 anlamTestleri = anlamTestleri + (modelId to t)
                 if (!t.gecti) {
                     Mesaj("Anlam testi geçmedi: yakın cümle uzak cümleden daha benzer çıkmadı. Doğru tokenizer.model seçildi mi?" + if (etkinlestir) " Etkin model değişmedi." else "", true)
@@ -680,7 +716,7 @@ object ModelMerkezi {
                 Mesaj("Test yapılamadı: ${e.javaClass.simpleName}", true)
             }
             bitir(app, sonuc)
-            AnlamDizinleyici.baslat(app)
+            tr.mehaz.app.dizin.Dizinler.baslat(app)
         }
     }
 
@@ -694,7 +730,7 @@ object ModelMerkezi {
             else Mesaj("Dönülecek önceki anlam modeli yok.", true)
             AnlamMotoru.bosalt()
             bitir(app, sonuc)
-            AnlamDizinleyici.baslat(app)
+            tr.mehaz.app.dizin.Dizinler.baslat(app)
         }
     }
 

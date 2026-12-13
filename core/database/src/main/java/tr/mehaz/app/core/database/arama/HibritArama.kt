@@ -35,6 +35,7 @@ class HibritArama(private val vt: Veritabani, private val anlam: AnlamDizini = A
         var lafiz: Int? = null
         var anlam: Int? = null
         var anlamBas: Int = 0
+        var benzerlik: Double? = null
         var puan = 0.0
     }
 
@@ -69,10 +70,13 @@ class HibritArama(private val vt: Veritabani, private val anlam: AnlamDizini = A
                 val a = adaylar.getOrPut(e.sayfaId) { Aday(e.sayfaId, e.kitap) }
                 a.anlam = i + 1
                 a.anlamBas = e.bas
+                a.benzerlik = 1.0 - e.uzaklik
             }
         }
+        // Tam ifade: kullanıcı ifadenin aynen geçmesini istedi; lafız listesi daha ağır sayılır.
+        val lafizAgirlik = if (s.kip == AramaNormu.Kip.TAM_IFADE) TAM_IFADE_AGIRLIGI else 1.0
         for (a in adaylar.values) {
-            a.puan = (a.lafiz?.let { 1.0 / (k + it) } ?: 0.0) + (a.anlam?.let { 1.0 / (k + it) } ?: 0.0)
+            a.puan = (a.lafiz?.let { lafizAgirlik / (k + it) } ?: 0.0) + (a.anlam?.let { 1.0 / (k + it) } ?: 0.0)
         }
         // Eşit puanda kelimesi geçen önce (lafız + anlam, sonra lafız, sonra anlam).
         val sirali = adaylar.values.sortedWith(
@@ -104,7 +108,7 @@ class HibritArama(private val vt: Veritabani, private val anlam: AnlamDizini = A
             else -> EslesmeTuru.ANLAM
         }
         val pasaj = if (a.lafiz != null) Pasaj.olustur(metin, s, ar) else Pasaj.kesit(metin, a.anlamBas, ar)
-        return LafizArama.Bulgu(a.kitap, h.sira, h.no, h.baslik ?: lafiz.bolum(a.kitap, h.no), pasaj, tur)
+        return LafizArama.Bulgu(a.kitap, h.sira, h.no, h.baslik ?: lafiz.bolum(a.kitap, h.no), pasaj, tur, a.benzerlik)
     }
 
     /** Lafız sırası: MATCH varsa bm25 (FTS5 `rank`), yalnız iki harfli terimlerde sayfa sırası. */
@@ -132,9 +136,11 @@ class HibritArama(private val vt: Veritabani, private val anlam: AnlamDizini = A
         /** Her listeden en çok bu kadar sayfa (ARAMA.md 7: yeniden sıralayıcı ileride ilk 30–100 adayda). */
         const val ADAY = 100
         /** Anlam eşleşmesi için en az kosinüs benzerliği. */
-        const val ESIK = 0.30
+        const val ESIK = 0.35
         /** Anlam eşleşmesi en iyi anlam sonucundan en çok bu kadar düşük benzerlikte olabilir. */
-        const val PENCERE = 0.12
+        const val PENCERE = 0.10
+        /** Tam ifade kipinde lafız sırasının RRF ağırlığı (anlam 1). */
+        const val TAM_IFADE_AGIRLIGI = 2.0
         /** RRF başlangıç değeri (ARAMA.md 7). */
         const val RRF_K = 60
     }

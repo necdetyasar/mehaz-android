@@ -23,9 +23,37 @@ class LafizSorgusu private constructor(val ham: String, val kip: AramaNormu.Kip,
         const val EN_COK_HARF = 200
         const val EN_COK_KELIME = 20
 
+        /**
+         * Türkçe soru eki ("mi, mı, mu, mü" ve çekimleri) ayrı kelime olarak yazılır ve aranacak bir şey taşımaz;
+         * kelime içinde de geçtiği için ("yirmi", "vermiş") alakasız sayfaları eşleştirir. Tüm kelimelerde her yerde,
+         * tam ifadede yalnız sondan atılır (ortadaki ek ifadenin parçasıdır). Sorgu yalnız eklerden oluşuyorsa aynen kalır.
+         */
+        val SORU_EKLERI: Set<String> = run {
+            val l = HashSet<String>()
+            for (u in listOf('i', 'ı', 'u', 'ü')) {
+                val a = if (u == 'i' || u == 'ü') 'e' else 'a'
+                listOf(
+                    "m$u", "m${u}d${u}r", "m${u}s${u}n", "m${u}y${u}m", "m${u}y${u}z", "m${u}s${u}n${u}z",
+                    "m${u}yd${u}", "m${u}ym${u}ş", "m${u}ys$a", "m${u}d${u}rl${a}r",
+                ).forEach { l += AramaNormu.normallestir(it) }
+            }
+            l
+        }
+
+        internal fun soruEkleriniAt(n: String, kip: AramaNormu.Kip): String {
+            val k = n.split(' ').filter { it.isNotEmpty() }
+            if (k.all { it in SORU_EKLERI }) return n
+            return if (kip == AramaNormu.Kip.TUM_KELIMELER) {
+                k.filter { it !in SORU_EKLERI }.joinToString(" ")
+            } else {
+                k.dropLastWhile { it in SORU_EKLERI }.joinToString(" ")
+            }
+        }
+
         /** Normalize sorgu en az 2 harf değilse null (referans: "En az 2 harf yazın"). Uzun sorgu kısaltılır. */
         fun olustur(metin: String, kip: AramaNormu.Kip): LafizSorgusu? {
             var n = AramaNormu.normallestir(metin.take(EN_COK_HARF * 2)).take(EN_COK_HARF).trimEnd()
+            n = soruEkleriniAt(n, kip)
             if (kip == AramaNormu.Kip.TUM_KELIMELER) n = n.split(' ').distinct().take(EN_COK_KELIME).joinToString(" ")
             if (n.length < EN_AZ_HARF) return null
             return LafizSorgusu(metin, kip, n)
@@ -56,7 +84,16 @@ class LafizArama(private val vt: Veritabani) {
      * Bir sonuç: kitabın [sira]. sayfası (0'dan), gerçek sayfa numarası [sayfaNo], bölüm başlığı ve pasaj.
      * [eslesme]: Hibrit aramada eşleşme türü (lafız / anlam / ikisi); Lafız aramasında null.
      */
-    data class Bulgu(val kitap: String, val sira: Int, val sayfaNo: Int, val bolum: String?, val pasaj: Pasaj, val eslesme: EslesmeTuru? = null)
+    data class Bulgu(
+        val kitap: String,
+        val sira: Int,
+        val sayfaNo: Int,
+        val bolum: String?,
+        val pasaj: Pasaj,
+        val eslesme: EslesmeTuru? = null,
+        /** Anlam eşleşmesinde kosinüs benzerliği (ayar için geçici olarak ekranda; K49). */
+        val benzerlik: Double? = null,
+    )
 
     /** [kitaplar] null ise bütün kitaplar (arşivdekiler hariç). */
     fun ozet(s: LafizSorgusu, kitaplar: Collection<String>?): Ozet {

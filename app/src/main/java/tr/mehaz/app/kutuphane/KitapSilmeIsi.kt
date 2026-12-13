@@ -83,8 +83,7 @@ object KitapSilmeIsi {
             Kitaplar.yenile(app)
             Defterim.yenile(app)
             IceAktarma.ozetiYenile(app)
-            AramaDizinleyici.baslat(app)
-            tr.mehaz.app.anlam.AnlamDizinleyici.baslat(app)
+            tr.mehaz.app.dizin.Dizinler.baslat(app)
         }
     }
 

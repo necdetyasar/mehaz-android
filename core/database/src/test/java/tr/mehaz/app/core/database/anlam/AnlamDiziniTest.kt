@@ -95,6 +95,21 @@ class AnlamDiziniTest {
         }
     }
 
+    @Test fun oncelikliKitapOnceDizinlenir() {
+        hazir().use { vt ->
+            val g = UydurmaGomucu()
+            val d = AnlamDizini(vt)
+            var hazir = 0
+            // "iki" eklenme sırasında ikinci; öncelik verilince ilk partiler onun.
+            d.calis(g, parti = 4, iptalMi = { hazir >= 4 }, ilerleme = { hazir = it.hazirSayfa }, oncelik = listOf("iki"))
+            val ikiYazilan = vt.tek("SELECT indexed_pages FROM sem_index WHERE book_id='iki'") { it.int(0) }
+            val birYazilan = vt.tek("SELECT indexed_pages FROM sem_index WHERE book_id='bir'") { it.int(0) }
+            assertTrue((ikiYazilan ?: 0) >= 4)
+            assertEquals(0, birYazilan)
+            assertEquals(AnlamDizini.Sonuc.HAZIR, d.calis(g, parti = 4, oncelik = listOf("yok", "iki")))
+        }
+    }
+
     @Test fun yerYoksaDurur() {
         hazir().use { vt ->
             assertEquals(AnlamDizini.Sonuc.YER_YOK, AnlamDizini(vt).calis(UydurmaGomucu(), yerVar = { false }))

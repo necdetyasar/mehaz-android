@@ -88,14 +88,17 @@ class AnlamDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
         iptalMi: () -> Boolean = { false },
         yerVar: () -> Boolean = { true },
         ilerleme: (Durum) -> Unit = {},
+        oncelik: List<String> = emptyList(),
     ): Sonuc {
         require(parti > 0)
         require(g.boyut in 1..4096)
         val k = kusakAc(g.modelOzeti, g.boyut)
         vt.islem { vt.calistir("DELETE FROM sem_index WHERE gen=? AND book_id NOT IN (SELECT id FROM book)", k.id) }
+        // Kullanıcının seçtiği kitaplar önce (seçim sırasıyla), sonra eklenme sırası.
+        val sira = oncelik.withIndex().associate { (i, k) -> k to i }
         val kitaplar = vt.sorgu("SELECT id, text_revision, title FROM book ORDER BY added_at, rowid") {
             Triple(it.metin(0)!!, it.int(1), it.metin(2) ?: "")
-        }
+        }.sortedBy { sira[it.first] ?: Int.MAX_VALUE }
         for ((kitap, surum, _) in kitaplar) kitabiHazirla(k.id, kitap, surum)
         var d = durum(g.modelOzeti, g.boyut)
         ilerleme(d)
@@ -209,7 +212,7 @@ class AnlamDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
 
     companion object {
         /** Bir partide sayfa: telefonda bir parti birkaç saniyelik gömme işidir (iptal hızlı tepki versin). */
-        const val PARTI = 8
+        const val PARTI = 12
 
         fun ozet(metin: String): String =
             MessageDigest.getInstance("SHA-256").digest(metin.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it.toInt() and 0xFF) }

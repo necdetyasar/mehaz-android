@@ -618,7 +618,8 @@ private fun SonucSatiri(
                     text = listOfNotNull(
                         "${k.birim ?: "s."} ${b.sayfaNo}",
                         // Hibrit: eşleşme türü görünür (ARAMA.md 7); başlık uzunsa kesilmesin diye öne.
-                        b.eslesme?.etiket,
+                        // Benzerlik puanı geçici: anlam eşiğini telefonda ayarlamak için (K49).
+                        b.eslesme?.let { e -> e.etiket + (b.benzerlik?.let { " " + String.format(java.util.Locale("tr"), "%.2f", it) } ?: "") },
                         b.bolum?.let { if (it.length > 40) it.take(39) + "…" else it },
                         if (kip == AramaNormu.Kip.TAM_IFADE && p.gecis > 1) "${p.gecis}${if (p.gecis >= tr.mehaz.app.core.database.arama.Pasaj.EN_COK_GECIS) "+" else ""} geçiş" else null,
                     ).joinToString(" · "),

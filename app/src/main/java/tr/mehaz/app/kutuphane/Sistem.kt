@@ -247,7 +247,7 @@ object Sistem {
             }
             ana.post {
                 islem = sonuc
-                AramaDizinleyici.baslat(app)
+                tr.mehaz.app.dizin.Dizinler.baslat(app)
                 yenile(app)
             }
         }

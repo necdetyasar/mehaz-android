@@ -29,6 +29,18 @@ object AnlamMotoru {
     private var sonKullanim = 0L
     private var zamanlayiciVar = false
 
+    /** "Test et"in ölçüp seçtiği çekirdek sayısı (model başına); ölçülmediyse 4 (ya da telefonda daha azsa o). */
+    fun cekirdek(context: Context, modelOzeti: String): Int =
+        ayar(context).getInt("cekirdek_$modelOzeti", 4).coerceIn(1, Runtime.getRuntime().availableProcessors().coerceAtLeast(1))
+
+    fun cekirdekKaydet(context: Context, modelOzeti: String, cekirdek: Int) {
+        ayar(context).edit().putInt("cekirdek_$modelOzeti", cekirdek).apply()
+        // Yüklü model eski ayarla açıldıysa sonraki kullanımda yenisiyle açılsın.
+        bosalt()
+    }
+
+    private fun ayar(context: Context) = context.applicationContext.getSharedPreferences("anlam", Context.MODE_PRIVATE)
+
     fun kayit(context: Context) = ModelKaydi(File(context.applicationContext.filesDir, "modeller"))
 
     /** Etkin anlam modeli (yoksa null). */
@@ -74,7 +86,7 @@ object AnlamMotoru {
         if (o.bosBellek - o.esik < gereken) {
             throw AnlamModeliHatasi("Anlam modeli için bellek yetmiyor (boş ${gb(o.bosBellek)}, gereken ~${gb(gereken + o.esik)}). Diğer uygulamaları kapatıp yeniden dene.")
         }
-        val cekirdek = Runtime.getRuntime().availableProcessors().coerceIn(1, 4)
+        val cekirdek = cekirdek(app, m.manifest.anaDosya.sha256)
         val g = OnnxGomucu.ac(model, belirtecleyici, m.manifest.anaDosya.sha256, cekirdek)
         if (m.manifest.embeddingDimension != null && g.boyut != m.manifest.embeddingDimension) {
             g.close()

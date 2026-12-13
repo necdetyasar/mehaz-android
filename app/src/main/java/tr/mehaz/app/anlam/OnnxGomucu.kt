@@ -41,12 +41,20 @@ class OnnxGomucu private constructor(
 
     override fun sorgu(metin: String): FloatArray = gom(listOf(GemmaIstemleri.sorgu(metin))).single()
 
-    /** Metinleri [PARTI]'şer gömer; her metin [EN_COK_BELIRTEC]'e kısaltılır. */
+    /**
+     * Metinleri [PARTI]'şer gömer; her metin [EN_COK_BELIRTEC]'e kısaltılır. Bir partideki metinler en uzununa
+     * dolgu ile uzatıldığı için metinler önce uzunluğa göre sıralanır (boşa hesap azalır), sonuç asıl sıraya döner.
+     */
     fun gom(metinler: List<String>): List<FloatArray> = synchronized(this) {
         check(!kapali) { "anlam modeli kapalı" }
-        val sonuc = ArrayList<FloatArray>(metinler.size)
-        for (grup in metinler.chunked(PARTI)) sonuc += calistir(grup.map { kimlikler(it) })
-        sonuc
+        val kimlik = metinler.map { kimlikler(it) }
+        val sira = kimlik.indices.sortedBy { kimlik[it].size }
+        val sonuc = arrayOfNulls<FloatArray>(metinler.size)
+        for (grup in sira.chunked(PARTI)) {
+            val v = calistir(grup.map { kimlik[it] })
+            grup.forEachIndexed { i, asil -> sonuc[asil] = v[i] }
+        }
+        sonuc.map { it!! }
     }
 
     private fun kimlikler(metin: String): IntArray {

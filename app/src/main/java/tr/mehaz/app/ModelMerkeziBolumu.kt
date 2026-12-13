@@ -342,6 +342,7 @@ private fun ColumnScope.AnlamModeliBolumu(acik: String?, onAc: (String) -> Unit)
                 style = MaterialTheme.typography.bodySmall,
                 modifier = bosluk,
             )
+            AnlamDizinAraclari()
         }
         Column(bosluk) {
             if (calisan != null) {
@@ -355,13 +356,142 @@ private fun ColumnScope.AnlamModeliBolumu(acik: String?, onAc: (String) -> Unit)
     }
 }
 
+/**
+ * Anlam dizini araçları (Görev 6.3 düzeltmesi): durdur/sürdür, önce dizinlenecek kitaplar, arka planda sürmesi için
+ * bildirim izni ve pil kısıtlaması. Dizinleme bildirimle arka planda sürer (uygulama kapalı, ekran kilitli).
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AnlamDizinAraclari() {
+    val context = LocalContext.current
+    val d = tr.mehaz.app.anlam.AnlamDizinleyici.durum
+    val durduruldu = tr.mehaz.app.dizin.Dizinler.anlamDurduruldu(context) &&
+        d is tr.mehaz.app.anlam.AnlamDurumu.Bekliyor
+    val bitmedi = d is tr.mehaz.app.anlam.AnlamDurumu.Hazirlaniyor || d is tr.mehaz.app.anlam.AnlamDurumu.Bekliyor
+    var yenile by remember { mutableStateOf(0) }
+    val bildirimIzni = remember(yenile) {
+        android.os.Build.VERSION.SDK_INT < 33 ||
+            context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
+    }
+    val pilSerbest = remember(yenile, d) {
+        context.getSystemService(android.os.PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName)
+    }
+    val izinIste = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { yenile++ }
+    var oncelikAcik by remember { mutableStateOf(false) }
+    val oncelikSayisi = remember(oncelikAcik) { tr.mehaz.app.dizin.Dizinler.oncelik(context).size }
+    FlowRow(Modifier.padding(horizontal = MehazTokens.Space.S.dp)) {
+        if (durduruldu) {
+            TextButton(onClick = { tr.mehaz.app.dizin.Dizinler.anlamiSurdur(context); yenile++ }) { Text("Dizinlemeyi sürdür") }
+        } else if (bitmedi) {
+            TextButton(onClick = { tr.mehaz.app.dizin.Dizinler.anlamiDurdur(context); yenile++ }) { Text("Dizinlemeyi durdur") }
+        }
+        if (bitmedi) {
+            TextButton(onClick = { oncelikAcik = true }) {
+                Text(if (oncelikSayisi == 0) "Önce dizinlenecek kitaplar" else "Önce dizinlenecek kitaplar ($oncelikSayisi)")
+            }
+        }
+    }
+    if (bitmedi && (!bildirimIzni || !pilSerbest)) {
+        Text(
+            "Dizinleme uygulama kapalıyken ve ekran kilitliyken de sürer; ilerleme bildirimde görünür." +
+                (if (!pilSerbest) " Telefonun pil yönetimi durdurmasın diye Me'haz'ın pil ayarını \"Kısıtlama yok\" yap (Xiaomi: Pil tasarrufu › Kısıtlama yok)." else ""),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = MehazTokens.Space.L.dp),
+        )
+        FlowRow(Modifier.padding(horizontal = MehazTokens.Space.S.dp)) {
+            if (!bildirimIzni) {
+                TextButton(onClick = { izinIste.launch(android.Manifest.permission.POST_NOTIFICATIONS) }) { Text("Bildirim izni ver") }
+            }
+            if (!pilSerbest) {
+                TextButton(onClick = {
+                    runCatching {
+                        context.startActivity(
+                            android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                                .setData(android.net.Uri.fromParts("package", context.packageName, null)),
+                        )
+                    }
+                }) { Text("Pil ayarını aç") }
+            }
+        }
+    }
+    if (oncelikAcik) OncelikPenceresi(onKapat = { oncelikAcik = false })
+}
+
+/** Önce dizinlenecek kitapları seçme penceresi; seçim sırası korunur. */
+@Composable
+private fun OncelikPenceresi(onKapat: () -> Unit) {
+    val context = LocalContext.current
+    val kitaplar = (tr.mehaz.app.kutuphane.Kitaplar.liste as? tr.mehaz.app.kutuphane.KitapListesi.Hazir)?.kitaplar.orEmpty()
+    var secili by remember { mutableStateOf(tr.mehaz.app.dizin.Dizinler.oncelik(context)) }
+    var suzgec by remember { mutableStateOf("") }
+    val gorunen = remember(suzgec, kitaplar) {
+        val n = tr.mehaz.app.core.database.arama.AramaNormu.normallestir(suzgec)
+        if (n.isBlank()) kitaplar
+        else kitaplar.filter { k ->
+            tr.mehaz.app.core.database.arama.AramaNormu.normallestir(k.baslik + " " + (k.muellif ?: "")).contains(n)
+        }
+    }
+    AlertDialog(
+        onDismissRequest = onKapat,
+        title = { Text("Önce dizinlenecek kitaplar") },
+        text = {
+            Column {
+                Text(
+                    "Seçtiğin kitaplar anlam dizininde önce işlenir; diğerleri sonra. Seçim sırası korunur.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                androidx.compose.material3.OutlinedTextField(
+                    value = suzgec,
+                    onValueChange = { suzgec = it },
+                    singleLine = true,
+                    label = { Text("Kitap ara") },
+                    modifier = Modifier.fillMaxWidth().padding(vertical = MehazTokens.Space.S.dp),
+                )
+                androidx.compose.foundation.lazy.LazyColumn(Modifier.heightIn(max = 360.dp)) {
+                    items(gorunen.size) { i ->
+                        val k = gorunen[i]
+                        val sec = k.id in secili
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .clickable(role = Role.Checkbox) { secili = if (sec) secili - k.id else secili + k.id }
+                                .padding(vertical = MehazTokens.Space.XS.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            androidx.compose.material3.Checkbox(checked = sec, onCheckedChange = null)
+                            Column(Modifier.padding(start = MehazTokens.Space.S.dp)) {
+                                Text(k.baslik, style = MaterialTheme.typography.bodyMedium)
+                                k.muellif?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                tr.mehaz.app.dizin.Dizinler.oncelikKaydet(context, secili)
+                onKapat()
+            }) { Text("Kaydet") }
+        },
+        dismissButton = {
+            Row {
+                if (secili.isNotEmpty()) TextButton(onClick = { secili = emptyList() }) { Text("Temizle") }
+                TextButton(onClick = onKapat) { Text("Vazgeç") }
+            }
+        },
+    )
+}
+
 /** Anlam dizininin durumu, ekranda tek satır. */
 fun anlamDurumMetni(d: tr.mehaz.app.anlam.AnlamDurumu): String {
     val nf = java.text.NumberFormat.getIntegerInstance(java.util.Locale.forLanguageTag("tr"))
     return when (d) {
         tr.mehaz.app.anlam.AnlamDurumu.ModelYok -> "Anlam araması için model gerekli (Mim › Modeller › Anlam modeli)."
         tr.mehaz.app.anlam.AnlamDurumu.Bilinmiyor -> "Anlam dizini denetleniyor…"
-        is tr.mehaz.app.anlam.AnlamDurumu.Hazirlaniyor -> "Anlam dizini hazırlanıyor: ${nf.format(d.hazirSayfa)} / ${nf.format(d.toplamSayfa)} sayfa."
+        is tr.mehaz.app.anlam.AnlamDurumu.Hazirlaniyor -> "Anlam dizini hazırlanıyor: ${nf.format(d.hazirSayfa)} / ${nf.format(d.toplamSayfa)} sayfa" +
+            (d.hizMetni()?.let { " · $it." } ?: ".")
         is tr.mehaz.app.anlam.AnlamDurumu.Bekliyor -> "Anlam dizini ${nf.format(d.hazirSayfa)} / ${nf.format(d.toplamSayfa)} sayfa · ${d.sebep}."
         is tr.mehaz.app.anlam.AnlamDurumu.Hazir -> "Anlam dizini hazır: ${nf.format(d.toplamSayfa)} sayfa."
         is tr.mehaz.app.anlam.AnlamDurumu.Hata -> d.mesaj
@@ -421,7 +551,9 @@ private fun AnlamModelSatiri(k: ModelKaydi.Kayitli, etkin: Boolean, acik: Boolea
                 Text(
                     "Son test: yükleme ${"%.1f".format(t.yuklemeMs / 1000.0)} sn · 3 cümle ${t.gommeMs} ms\n" +
                         "benzerlik: yakın cümle ${"%.2f".format(t.yakin)} · uzak cümle ${"%.2f".format(t.uzak)} → " +
-                        if (t.gecti) "geçti" else "geçmedi",
+                        (if (t.gecti) "geçti" else "geçmedi") +
+                        (if (t.hizlar.isEmpty()) "" else "\nhız: " + t.hizlar.entries.joinToString(" · ") { (c, h) -> "$c çekirdek ${"%.1f".format(h)} parça/sn" } +
+                            (t.secilen?.let { " → dizinlemede $it" } ?: "")),
                     style = kucuk,
                     color = if (t.gecti) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
                     modifier = Modifier.padding(top = MehazTokens.Space.XS.dp),
