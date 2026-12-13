@@ -580,3 +580,4 @@
 - Önemli gözlem: ONNX test hızı 1,3 parça/sn = dakikada ~78 parça, ama dizin dakikada ~6 sayfa. Sayfa başına 2–3 parça varsa model dışı bir yük (belirteç sayma/bölme ya da arka plan önceliği) baskın olabilir. 1.13.1'de Model Merkezi'ndeki dizin satırına ölçüm eklendi: sayfa başına parça, süre payı (model / bölme), dizinlemedeki model hızı.
 - GGUF: parçalar tek tek işlenir (paketlemede dikkat bütün partiye hesaplanıyordu; masaüstünde %5–10 kazanç; telefondaki farkı açıklamaya yetmez). Test sonucunda llama.cpp'nin işlemci özellikleri gösterilir (hangi çekirdek kodu yüklendi: DOTPROD/MATMUL_INT8/KLEIDIAI).
 - Test: core:database 216 geçti; masaüstü JNI denemesi geçti (toplu = tek tek, kosinüs 1,0).
+- CI: 49117667453 (1a03ec0) derlemede durdu (Kotlin lambda dönüş türü); düzeltildi. 49117962920 (771161f, 1.13.1) başarılı; release artifact 16678561314. Telefonda henüz denenmedi.
