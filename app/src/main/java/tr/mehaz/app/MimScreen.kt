@@ -19,6 +19,13 @@ import android.widget.Toast
 import androidx.compose.animation.animateContentSize
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.relocation.BringIntoViewResponder
+import androidx.compose.foundation.relocation.bringIntoViewResponder
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -249,7 +256,8 @@ fun YuvarlakDugme(@androidx.annotation.DrawableRes icon: Int, aciklama: String, 
 
 // ───────────────────────── Sohbet ekranı (MİM + Vird) ─────────────────────────
 
-@OptIn(ExperimentalLayoutApi::class)
+@Suppress("DEPRECATION")
+@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
 private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
     val context = LocalContext.current
@@ -296,7 +304,30 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
     val kaydirma = rememberScrollState()
     val mesajlar = MimSohbet.mesajlar
     val bekleniyor = MimSohbet.bekleniyor
-    LaunchedEffect(mesajlar.size, bekleniyor, MimSohbet.canli.length / 40, MimSohbet.uyari) { kaydirma.animateScrollTo(kaydirma.maxValue) }
+    // Claude gibi (1.14.2 öncesi düzeltme, kullanıcı): gönderilen soru ekranın en üstüne gelir, cevap aşağı doğru
+    // akar; eski mesajlar yukarıda kalır. Cevap yazılırken ekran kendiliğinden aşağı kaymaz.
+    var gorunumYuksekligi by remember { mutableIntStateOf(0) }
+    var sonTurY by remember { mutableIntStateOf(0) }
+    var sabitleIstendi by remember { mutableStateOf(false) }
+    val sonBen = mesajlar.indexOfLast { it.rol == SohbetGecmisi.Rol.BEN }
+    val sonBenId = mesajlar.getOrNull(sonBen)?.id
+    LaunchedEffect(sonBenId) {
+        if (!sabitleIstendi || sonBenId == null) return@LaunchedEffect
+        sabitleIstendi = false
+        withFrameNanos { }
+        withFrameNanos { }
+        kaydirma.animateScrollTo(sonTurY)
+        // Klavye kapanırken görünüm büyür; yer bir kez daha düzeltilir.
+        delay(350)
+        kaydirma.animateScrollTo(sonTurY)
+    }
+    // Geçmiş'ten açılan sohbet sonundan gösterilir.
+    LaunchedEffect(MimSohbet.acikSohbet?.id) {
+        if (sabitleIstendi) return@LaunchedEffect
+        withFrameNanos { }
+        withFrameNanos { }
+        kaydirma.scrollTo(kaydirma.maxValue)
+    }
     val bos = s.bos
     val gonder: () -> Unit = {
         if (!s.kip.calisiyor) {
@@ -306,12 +337,17 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
             Toast.makeText(context, "Mim önceki cevabı arka planda yazıyor. Üstteki “Göster”le o sohbete dön ya da bitmesini bekle.", Toast.LENGTH_LONG).show()
         } else if (s.girdi.isNotBlank() && !MimSohbet.mesgul) {
             // Kabul edilmezse (model yok, başka iş sürüyor) yazılan metin kutuda kalır.
-            if (MimSohbet.sor(context, s.girdi, s.kip.kayitAdi)) s.girdi = ""
+            if (MimSohbet.sor(context, s.girdi, s.kip.kayitAdi)) {
+                s.girdi = ""
+                sabitleIstendi = true
+            }
         }
     }
 
     // Kutu dışına dokununca / aşağı kaydırınca klavye gizlenir: MainActivity kökünde (KlavyeDokunma.kt).
-    Box(Modifier.fillMaxSize().onGloballyPositioned { kokKonumu = it.positionInRoot() }) {
+    // Kutuya basınca Android bütün pencereyi yukarı itmesin (logo kayboluyor, kutu ile klavye arasında boşluk
+    // kalıyordu): yazma kutusunun "beni göster" isteği burada durur; kutuyu klavyenin üstüne düzen taşır (1.14.1).
+    Box(Modifier.fillMaxSize().bringIntoViewResponder(PencereyiKaydirma).onGloballyPositioned { kokKonumu = it.positionInRoot() }) {
         val yon = LocalLayoutDirection.current
         Column(
             Modifier
@@ -375,23 +411,42 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
                     }
                 }
             } else {
+                val yogunluk = LocalDensity.current
                 Column(
-                    Modifier.weight(1f).fillMaxWidth().clipToBounds().verticalScroll(kaydirma).padding(vertical = MehazTokens.Space.L.dp),
+                    Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .clipToBounds()
+                        .onSizeChanged { gorunumYuksekligi = it.height }
+                        .verticalScroll(kaydirma)
+                        .padding(vertical = MehazTokens.Space.L.dp),
                     verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.XL.dp),
                 ) {
-                    mesajlar.forEach { m -> if (m.rol == SohbetGecmisi.Rol.BEN) BenimMesajim(m.metin) else CevapMesaji(m) }
-                    if (bekleniyor) BekleyenCevap(MimSohbet.calisan, MimSohbet.canli)
-                    MimSohbet.uyari?.let { UyariKarti(it, state) }
-                    MimSohbet.not?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                    if (!bekleniyor) {
-                        Text(
-                            "Mim bir yapay zekâdır ve hata yapabilir. Alıntıyı kaynağından doğrula.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                    mesajlar.forEachIndexed { i, m ->
+                        if (i < sonBen || sonBen < 0) { if (m.rol == SohbetGecmisi.Rol.BEN) BenimMesajim(m.metin) else CevapMesaji(m) }
                     }
-                    if (vird && state.dinliyor) {
-                        Text("Dinliyorum… (Türkçe dinleme v2.5'te gelir)", style = MaterialTheme.typography.bodyMedium, color = VIRD_YAZI)
+                    // Son soru ve cevabı: en az bir ekran boyu; böylece soru en üste kaydırılabilir.
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = with(yogunluk) { gorunumYuksekligi.toDp() })
+                            .onPlaced { sonTurY = it.positionInParent().y.toInt() },
+                        verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.XL.dp),
+                    ) {
+                        if (sonBen >= 0) mesajlar.drop(sonBen).forEach { m -> if (m.rol == SohbetGecmisi.Rol.BEN) BenimMesajim(m.metin) else CevapMesaji(m) }
+                        if (bekleniyor) BekleyenCevap(MimSohbet.calisan, MimSohbet.canli)
+                        MimSohbet.uyari?.let { UyariKarti(it, state) }
+                        MimSohbet.not?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        if (!bekleniyor) {
+                            Text(
+                                "Mim bir yapay zekâdır ve hata yapabilir. Alıntıyı kaynağından doğrula.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        if (vird && state.dinliyor) {
+                            Text("Dinliyorum… (Türkçe dinleme v2.5'te gelir)", style = MaterialTheme.typography.bodyMedium, color = VIRD_YAZI)
+                        }
                     }
                 }
             }
@@ -496,6 +551,14 @@ private fun KipMenusu(secili: MimKip, modifier: Modifier, onSec: (MimKip) -> Uni
                 }
             }
         }
+}
+
+/** Yazma kutusunun "beni göster" isteğini yutar: pencere kaydırılmaz, kutuyu klavyenin üstüne düzen taşır. */
+@Suppress("DEPRECATION")
+@OptIn(ExperimentalFoundationApi::class)
+private val PencereyiKaydirma = object : BringIntoViewResponder {
+    override fun calculateRectForParent(localRect: Rect): Rect = Rect.Zero
+    override suspend fun bringChildIntoView(localRect: () -> Rect?) {}
 }
 
 /** Yazma kutusundaki yuvarlak düğmelerin boyu (Claude gibi ince kutu, 1.14.1). */
@@ -867,7 +930,8 @@ private fun Cekmece(state: MimState) {
                     singleLine = true,
                     placeholder = { Text("Geçmişte ara") },
                     shape = RoundedCornerShape(50),
-                    modifier = Modifier.fillMaxWidth().padding(bottom = MehazTokens.Space.S.dp),
+                    // Kayıtlı yazı kutusu: içine dokununca klavye kapanmaz (önceden kapanıyordu, arama çalışmıyordu).
+                    modifier = Modifier.fillMaxWidth().padding(bottom = MehazTokens.Space.S.dp).klavyeAlani(),
                 )
                 val gorunen = MimSohbet.gecmis.filter {
                     when (state.gecmisSuzgec) {
