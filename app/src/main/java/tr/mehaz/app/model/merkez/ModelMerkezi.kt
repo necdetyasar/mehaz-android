@@ -734,7 +734,9 @@ object ModelMerkezi {
                 val man = AnlamDosyalari.ggufManifest(ad, sha, n, bilgi, t.boyut)
                 k.kaydet(g, man)
                 anlamTestleri = anlamTestleri + (man.modelId to t)
-                Mesaj("Eklendi: ${man.name} · özet doğrulandı · ${t.boyut} boyut. Hızı ONNX modeliyle karşılaştırıp hızlı olanı etkinleştir.", false)
+                val onnxVar = anlamModelleri.any { it.manifest.engine != AnlamDosyalari.MOTOR_LLAMA }
+                Mesaj("Eklendi: ${man.name} · özet doğrulandı · ${t.boyut} boyut. " +
+                    if (onnxVar) "Satırdaki hızı ONNX modelininkiyle karşılaştır, hızlı olanı etkinleştir." else "Kullanmak için Etkinleştir'e bas.", false)
             } catch (e: IptalHatasi) {
                 Mesaj("İçe aktarma durduruldu.", false)
             } catch (e: ModelHatasi) {
@@ -766,7 +768,8 @@ object ModelMerkezi {
                 val t = anlamTestiYap(app, m)
                 anlamTestleri = anlamTestleri + (modelId to t)
                 if (!t.gecti) {
-                    Mesaj("Anlam testi geçmedi: yakın cümle uzak cümleden daha benzer çıkmadı. Doğru tokenizer.model seçildi mi?" + if (etkinlestir) " Etkin model değişmedi." else "", true)
+                    Mesaj("Anlam testi geçmedi: yakın cümle uzak cümleden daha benzer çıkmadı. " +
+                        (if (m.manifest.engine == AnlamDosyalari.MOTOR_LLAMA) "Dosya EmbeddingGemma GGUF mu?" else "Doğru tokenizer.model seçildi mi?") + if (etkinlestir) " Etkin model değişmedi." else "", true)
                 } else if (etkinlestir) {
                     kayit(app).etkinlestir(AnlamDosyalari.ROL, modelId)
                     Mesaj("${m.manifest.name} artık anlam modeli. Anlam dizini arka planda kurulur; Araştır › + › Arama türü › Hibrit.", false)

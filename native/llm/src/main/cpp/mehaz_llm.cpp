@@ -167,6 +167,7 @@ struct Gomme {
     // Toplanan partiyi çalıştırır; her sıranın vektörünü [cikti]'ya (sıra numarasına göre) yazar. 0: tamam
     int calistir(int sira_sayisi, float *cikti) {
         if (batch.size() == 0) return 0;
+        llama_memory_clear(llama_get_memory(ctx), true);  // belleği olan model için (EmbeddingGemma'da yok)
         if (llama_process(ctx, LLAMA_PROCESS_TYPE_DECODE, batch.get()) != 0) return -2;
         for (int s = 0; s < sira_sayisi; s++) {
             const float *e = llama_get_embeddings_seq(ctx, s);
@@ -392,16 +393,23 @@ Java_tr_mehaz_app_llm_YerelMotor_bosalt(JNIEnv *, jobject) {
 
 // ───────────── Anlam modeli JNI ─────────────
 
-// Dönüş: tutamaç (> 0) · -1 model açılamadı · -2 bağlam kurulamadı · -3 gömme modeli değil (havuzlama yok) · -4 beklenmeyen hata
+// Dönüş: tutamaç (0 değilse) · 0: hata, kodu hata[0]'da: 1 model açılamadı · 2 bağlam kurulamadı ·
+// 3 gömme modeli değil (havuzlama yok) · 4 beklenmeyen hata.
+// Not: arm64 Android'de yığın işaretçilerinin üst baytı etiketlidir (0xB4…): tutamaç long olarak negatif olabilir;
+// bu yüzden hata kodu tutamaçla aynı kanaldan dönmez.
 JNIEXPORT jlong JNICALL
-Java_tr_mehaz_app_llm_YerelMotor_gommeAc(JNIEnv *env, jobject, jstring jyol, jint is_parcacigi) {
+Java_tr_mehaz_app_llm_YerelMotor_gommeAc(JNIEnv *env, jobject, jstring jyol, jint is_parcacigi, jintArray jhata) {
+    auto hata = [&](jint kod) -> jlong {
+        if (jhata && env->GetArrayLength(jhata) > 0) env->SetIntArrayRegion(jhata, 0, 1, &kod);
+        return 0;
+    };
     const std::string yol = jdize(env, jyol);
     auto *g = new (std::nothrow) Gomme();
-    if (!g) return -4;
+    if (!g) return hata(4);
     try {
         llama_model_params mp = llama_model_default_params();
         g->model = llama_model_load_from_file(yol.c_str(), mp);
-        if (!g->model) { LOGE("anlam modeli açılamadı"); delete g; return -1; }
+        if (!g->model) { LOGE("anlam modeli açılamadı"); delete g; return hata(1); }
         llama_context_params cp = llama_context_default_params();
         cp.n_ctx = GOMME_BATCH;
         cp.n_batch = GOMME_BATCH;
@@ -413,21 +421,21 @@ Java_tr_mehaz_app_llm_YerelMotor_gommeAc(JNIEnv *env, jobject, jstring jyol, jin
         cp.n_threads = is_parcacigi;
         cp.n_threads_batch = is_parcacigi;
         g->ctx = llama_init_from_model(g->model, cp);
-        if (!g->ctx) { LOGE("anlam bağlamı kurulamadı"); delete g; return -2; }
+        if (!g->ctx) { LOGE("anlam bağlamı kurulamadı"); delete g; return hata(2); }
         const auto havuz = llama_pooling_type(g->ctx);
         g->boyut = llama_model_n_embd_out(g->model);
         if (havuz == LLAMA_POOLING_TYPE_NONE || havuz == LLAMA_POOLING_TYPE_RANK || g->boyut <= 0 || g->boyut > 8192) {
             delete g;
-            return -3;
+            return hata(3);
         }
         g->batch = common_batch(g->ctx);
     } catch (const std::exception &e) {
         LOGE("anlam modeli: %s", e.what());
         delete g;
-        return -4;
+        return hata(4);
     } catch (...) {
         delete g;
-        return -4;
+        return hata(4);
     }
     return reinterpret_cast<jlong>(g);
 }

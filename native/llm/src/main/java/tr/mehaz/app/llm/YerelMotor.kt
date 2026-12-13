@@ -18,7 +18,8 @@ internal object YerelMotor {
     external fun kapat()
 
     // Anlam (gömme) modeli: tutamaçla, sohbet modelinden ayrı (1.13.0). Kodlar mehaz_llm.cpp'deki açıklamalarla aynı.
-    external fun gommeAc(yol: String, isParcacigi: Int): Long
+    /** 0: hata (kodu [hata] içinde). Tutamaç negatif olabilir (arm64 işaretçi etiketi). */
+    external fun gommeAc(yol: String, isParcacigi: Int, hata: IntArray): Long
     external fun gommeBoyutu(tutamac: Long): Int
     external fun gommeSay(tutamac: Long, metin: ByteArray): Int
     external fun gommeHesapla(tutamac: Long, metinler: Array<ByteArray>, enCok: Int): FloatArray?

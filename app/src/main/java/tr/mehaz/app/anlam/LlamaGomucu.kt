@@ -20,6 +20,12 @@ class LlamaGomucu private constructor(
 
     override fun belirtecSay(metin: String): Int = sar { model.say(metin) }
 
+    /**
+     * Model kilidi ([AnlamMotoru]) olmadan sayım: dizinleme sayfa başına onlarca kez sayar. Model bu arada kapanırsa
+     * [IllegalStateException] verir; [AnlamMotoru] o zaman modeli yeniden alır.
+     */
+    override val serbestSayac: (String) -> Int get() = { m -> model.say(m) }
+
     override fun belgeler(parcalar: List<Pair<String?, String>>): List<FloatArray> =
         gom(parcalar.map { (b, m) -> GemmaIstemleri.belge(b, m) })
 

@@ -350,7 +350,7 @@ private fun ColumnScope.AnlamModeliBolumu(acik: String?, onAc: (String) -> Unit)
                 if (m.anlamIsi) IsGostergesi(calisan)
             } else {
                 OutlinedButton(onClick = { secici.launch(arrayOf("*/*")) }, modifier = Modifier.fillMaxWidth()) {
-                    Text("Dosyalardan ekle (.onnx + tokenizer.model)")
+                    Text("Dosyalardan ekle (.gguf ya da .onnx + tokenizer.model)")
                 }
             }
         }

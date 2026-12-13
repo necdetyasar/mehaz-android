@@ -143,7 +143,13 @@ object AnlamMotoru {
             // llama.cpp: belirteçleyici modelin içindedir; sayım model kilidinde yapılır.
             @Volatile private var sayac: ((String) -> Int)? = null
             override fun belirtecSay(metin: String): Int {
-                sayac?.let { return it(metin) }
+                sayac?.let { s ->
+                    try {
+                        return s(metin)
+                    } catch (_: IllegalStateException) {
+                        sayac = null // model bellekten çıkmış; aşağıda yeniden alınır
+                    }
+                }
                 return k { g -> g.serbestSayac?.let { sayac = it }; g.belirtecSay(metin) }
             }
             override fun belgeler(parcalar: List<Pair<String?, String>>) = k { it.belgeler(parcalar) }

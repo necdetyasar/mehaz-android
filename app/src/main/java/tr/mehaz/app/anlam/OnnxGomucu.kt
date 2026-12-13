@@ -15,7 +15,10 @@ class AnlamModeliHatasi(mesaj: String) : Exception(mesaj)
 
 /** Bellekte açık bir anlam modeli (ONNX Runtime ya da llama.cpp); [AnlamMotoru] ikisini aynı biçimde kullanır. */
 interface YerelGomucu : Gomucu, AutoCloseable {
-    /** Model kilidi ve yüklü model gerektirmeyen belirteç sayacı (varsa); dizinleme sayfa başına onlarca kez sayar. */
+    /**
+     * Model kilidi gerektirmeyen belirteç sayacı (varsa); dizinleme sayfa başına onlarca kez sayar. Model kapandıysa
+     * [IllegalStateException] verebilir (çağıran modeli yeniden alır).
+     */
     val serbestSayac: ((String) -> Int)? get() = null
     override fun close()
 }
