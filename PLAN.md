@@ -189,7 +189,7 @@ Oku: `docs/08_KARARLAR.md` (K54)
 
 ### 6.5 MİM sekmesi: Tahkik · Mütalaa · Sohbet · Parçalı · Zor
 Oku: `docs/05_ARAMA_MIM/MIM.md`, `docs/01_URUN/EKRANLAR.md` (MİM)
-- a) Sohbet altyapısı, geçmiş (ara, sabitle, yeniden adlandır, sil), durdur. b) Kip ve kapsam seçimi sohbetin altında (K42; Araştır yalnız kelime araması). c) Kaynak kartları; Araştır sonuçlarında "MİM'e sor".
+- a) Sohbet altyapısı, geçmiş (ara, sabitle, yeniden adlandır, sil), durdur. b) Kip ve kapsam seçimi sohbetin altında (K42; Araştır yalnız kelime araması). c) Kaynak kartları; Araştır sonuçlarında "MİM'e sor". (a 1.14.0, b 1.16.0, c 1.17.0 — K57)
 
 ### 6.6 İddia doğrulama ve kaynak açma · Parçalı · Zor
 - Alıntı eşleşmesi, kaynak kartı, okuyucuda tam yerin açılması, Defterim'e kaydet.

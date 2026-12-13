@@ -50,6 +50,10 @@ Arayüzde bu adlar kullanılır. Kısa, anlaşılır; uygun yerde dinî/ilmî te
 | Tekrar türü | **Yeni Ders · Yakın Tekrar · Eski Tekrar** | Ezber defterinde; Sabak · Sabki · Manzil karşılığı |
 | Kalite etiketi | **OCR – kontrol edilmedi** | Taranmış ve okunup onaylanmamış metin |
 | Kaynak etiketi | **Kütüphane kaynağı değil** | Model bilgisi |
+| Kaynak etiketi (K57) | **Tahkik · N kaynaktan · Mütalaa · N kaynaktan · Kaynak bulunamadı** | Kütüphaneden kanıtlı cevap; kartlar veritabanından |
+| Kaynak kartı (K57) | **Kitapta aç · Künyeyle kopyala** | Kartın düğmeleri |
+| Araştır (K57) | **Mim'e sor** | Aranan ifadeyi Mim › Tahkik'e taşır |
+| Mim ayarı (K57) | **Açılış kipi · Katı mod** | Katı mod: model yazmaz, yalnız özgün pasajlar |
 | Kaynak etiketi | **Mim hakkında · Ayn hakkında** | Kimlik, amaç, gizlilik ve selam sorularına kodun verdiği sabit cevap; model yazmaz (1.14.2, K54) |
 | Menü | **Defterim · Görünüm · Yedek ve geri yükleme · Sistem · Hakkında** | K42 |
 | Kütüphane ⚙ | **Kitap Ekle · PDF veya TXT ekle · Taranmış PDF (OCR) · İşlem Merkezi · Arşiv · Depolama** | K42 |

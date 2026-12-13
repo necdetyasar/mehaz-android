@@ -14,8 +14,8 @@ enum class MimKip(val ad: String, val harf: String, val gorunenAd: String, val m
     AYN("Ayn", "A", "Ayn", "Ayn", "Genel bilgi · kütüphane kaynağı değil", "ayn"),
     ;
 
-    /** Bu sürümde çalışıyor mu (Mim Sohbet 6.5a, Ayn 1.15.0). Çalışmayan kip "Önizleme" etiketiyle görünür. */
-    val calisiyor: Boolean get() = this == SOHBET || this == AYN
+    /** Bu sürümde çalışıyor mu (Mim Sohbet 6.5a, Ayn 1.15.0, Tahkik ve Mütalaa 6.5c). Çalışmayan kip "Önizleme" etiketiyle görünür. */
+    val calisiyor: Boolean get() = this != VIRD
     /** Çalışmayan kipin geleceği sürüm. */
     val surum: Surum get() = if (this == VIRD) Surum.V2_5 else Surum.V2_0
 

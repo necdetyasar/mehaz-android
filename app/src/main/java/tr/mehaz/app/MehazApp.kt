@@ -176,6 +176,15 @@ fun MehazApp(
                                 panelAcik = panelOpen,
                                 // Sonuç okuyucuda o sayfada, eşleşmeler boyalı açılır; geri ile sonuçlara dönülür.
                                 onOpenBulgu = { kitap, sayfa, terimler -> OkuyucuActivity.ac(context, kitap, sayfa, terimler) },
+                                // Görev 6.5c: "Mim'e sor": yeni Tahkik sohbeti, aranan ifade yazma kutusunda.
+                                onMimeSor = { ifade ->
+                                    mim.sohbeteDon()
+                                    mim.sohbet.yeni()
+                                    mim.sohbet.asistan = Asistan.MIM
+                                    mim.sohbet.kip = MimKip.TAHKIK
+                                    mim.sohbet.girdi = ifade
+                                    current = MainDestination.MIM.route
+                                },
                             )
                             MainDestination.KUTUPHANE -> KutuphaneScreen(
                                 padding = contentPadding,

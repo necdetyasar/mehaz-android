@@ -9,11 +9,11 @@ import java.nio.file.Files
 class MimOrnekTest {
     @Test
     fun kipKayitAdlariVeCalisanKip() {
-        // Görev 6.5a: örnek sohbetler kalktı; yalnız Sohbet (ve 1.15.0'dan beri Ayn) çalışır, diğerleri Önizleme etiketlidir.
+        // Görev 6.5a: örnek sohbetler kalktı; Sohbet, Ayn (1.15.0), Tahkik ve Mütalaa (6.5c) çalışır; Vird Önizleme etiketlidir.
         assertEquals(listOf("tahkik", "mutalaa", "sohbet", "vird", "ayn"), MimKip.entries.map { it.kayitAdi })
         MimKip.entries.forEach { assertEquals(it, MimKip.kayittan(it.kayitAdi)) }
         assertEquals(MimKip.SOHBET, MimKip.kayittan("bilinmeyen"))
-        assertEquals(listOf(MimKip.SOHBET, MimKip.AYN), MimKip.entries.filter { it.calisiyor })
+        assertEquals(listOf(MimKip.TAHKIK, MimKip.MUTALAA, MimKip.SOHBET, MimKip.AYN), MimKip.entries.filter { it.calisiyor })
         assertEquals(Surum.V2_5, MimKip.VIRD.surum)
         assertEquals(Surum.V2_0, MimKip.TAHKIK.surum)
         // 1.15.0: eski kayıtlar Mim'e/Vird'e, "ayn" Ayn'a; Ayn kendi model yuvasında.

@@ -57,6 +57,8 @@ import tr.mehaz.app.mim.SabitCevap
 import androidx.compose.ui.text.AnnotatedString
 import tr.mehaz.app.core.database.sohbet.SohbetGecmisi
 import tr.mehaz.app.mim.MimSohbet
+import tr.mehaz.app.mim.Tahkik
+import tr.mehaz.app.okuyucu.OkuyucuActivity
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -140,7 +142,8 @@ import tr.mehaz.app.core.designsystem.MehazTokens
 /**
  * MİM sekmesi (K42, T.1 revizyonu): MİM ve Vird tek ekranı paylaşır. Kip yazma alanındaki + ile seçilir
  * (Tahkik · Mütalaa · Sohbet · Vird). Sol üstteki menü çekmeceyi açar: MİM · Vird · Modeller ve Geçmiş.
- * Görev 6.5a: Sohbet kipi yerel dil modeliyle gerçektir, geçmiş kayıtlıdır; diğer kipler "Önizleme" etiketlidir.
+ * Görev 6.5a: Sohbet kipi yerel dil modeliyle gerçektir, geçmiş kayıtlıdır. Görev 6.5c: Tahkik ve Mütalaa kütüphaneden
+ * kanıtla cevaplar (kaynak kartları). Vird kipi "Önizleme" etiketlidir.
  */
 enum class MimSayfa { AYARLAR, MIM_AYAR, VIRD, AYN_AYAR, MODELLER, AYN_MODEL, ANLAM_MODEL, MODEL_DENEMESI, DEFTER, HATIRLATMA, HAFIZA, KAPSAM }
 
@@ -226,7 +229,7 @@ class MimState {
         klavyeGeriAcilsin = false
         dinliyor = false
         sohbet.asistan = null
-        sohbet.kip = MimKip.SOHBET
+        sohbet.kip = MimSohbet.acilisKipi
         MimSohbet.ekrandanCik()
     }
 
@@ -335,7 +338,12 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
         odak.clearFocus()
     }
 
-    LaunchedEffect(Unit) { MimSohbet.yenile(context); MimSohbet.kapsamOku(context) }
+    LaunchedEffect(Unit) {
+        MimSohbet.yenile(context)
+        MimSohbet.kapsamOku(context)
+        // Açılış kipi (6.5c): boş Mim girişinde seçilir; açık sohbet ya da seçilmiş asistan varsa dokunulmaz.
+        if (s.asistan == null && MimSohbet.acikSohbet == null && s.girdi.isEmpty()) s.kip = MimSohbet.acilisKipi
+    }
     // Görev 6.5b: Tahkik ve Mütalaa'nın kapsamı (yazma kutusunun altındaki hap ve + menüsü).
     val rafKitaplari = (Kitaplar.liste as? KitapListesi.Hazir)?.kitaplar.orEmpty()
     val kapsamOzeti = if (s.kip == MimKip.MUTALAA && Kitaplar.liste !is KitapListesi.Hazir) {
@@ -456,7 +464,7 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
     }
     val gonder: () -> Unit = {
         if (!s.kip.calisiyor) {
-            Toast.makeText(context, "${s.kip.menuAdi}: ${s.kip.surum.gelirMesaji} Şimdilik Mim › Sohbet ve Ayn çalışıyor.", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, "${s.kip.menuAdi}: ${s.kip.surum.gelirMesaji} Şimdilik Mim (Tahkik · Mütalaa · Sohbet) ve Ayn çalışıyor.", Toast.LENGTH_LONG).show()
         } else if (s.girdi.isNotBlank() && MimSohbet.mesgul && !bekleniyor) {
             // Sekmeden çıkılmışken başlayan cevap arka planda sürüyor (1.14.1): sessiz kalmaz.
             Toast.makeText(context, "${MimSohbet.gecmis.firstOrNull { it.id == MimSohbet.calisanSohbetId }?.let { Asistan.kayittan(it.kip).ad } ?: "Asistan"} önceki cevabı arka planda yazıyor. Üstteki “Göster”le o sohbete dön ya da bitmesini bekle.", Toast.LENGTH_LONG).show()
@@ -791,6 +799,7 @@ private val MimKip.simge: Int
     get() = when (this) {
         MimKip.TAHKIK -> MehazIcons.research
         MimKip.MUTALAA -> MehazIcons.library
+        MimKip.SOHBET -> MehazIcons.mimHarf
         else -> MehazIcons.mim
     }
 
@@ -1008,6 +1017,9 @@ private fun CevapMesaji(m: SohbetGecmisi.Mesaj, son: Boolean, onDevam: () -> Uni
         )
         if (m.etiket.isNotEmpty()) EtiketCipi(m.etiket)
         SelectionContainer { MarkdownMetin(if (devamda) MimMarkdown.akanMetin(m.metin + MimSohbet.canli) else m.metin) }
+        // Görev 6.5c: kaynak kartları; hepsi veritabanından (model yazmaz).
+        val kaynaklar = remember(m.id, m.kaynaklar) { Tahkik.oku(m.kaynaklar) }
+        kaynaklar.forEach { KaynakKarti(it) }
         if (devamda && MimSohbet.canli.isEmpty()) {
             // 1.14.3: model yeniden yükleniyorsa söylenir (önceden yalnız "Devam ediyor…" yazıp donmuş görünüyordu).
             Text(asamaYazisi(MimSohbet.calisan) ?: "Devam ediyor…", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -1028,10 +1040,46 @@ private fun CevapMesaji(m: SohbetGecmisi.Mesaj, son: Boolean, onDevam: () -> Uni
     }
 }
 
+/**
+ * Kaynak kartı (Görev 6.5c): numara, eser — müellif, sayfa, bölüm, özgün alıntı, metin katmanı etiketi.
+ * "Kitapta aç" okuyucuyu o sayfada, aranan kelimeler boyalı açar; "Künyeyle kopyala" alıntıyı künyesiyle kopyalar.
+ */
+@Composable
+private fun KaynakKarti(k: Tahkik.Kaynak) {
+    val context = LocalContext.current
+    Surface(
+        shape = RoundedCornerShape(MehazTokens.Radius.SMALL.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(MehazTokens.Space.M.dp), verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
+            Text(
+                "[${k.no}] ${k.eser}" + (k.muellif?.takeIf { it.isNotBlank() }?.let { " — $it" } ?: ""),
+                style = MaterialTheme.typography.labelLarge,
+            )
+            Text(
+                "s. ${k.sayfaNo}" + (k.bolum?.takeIf { it.isNotBlank() }?.let { " · $it" } ?: ""),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            k.katman?.let { EtiketCipi(it) }
+            SelectionContainer { Text("“${k.alinti}”", style = MaterialTheme.typography.bodyMedium) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = { OkuyucuActivity.ac(context, k.kitap, k.sayfaNo, k.terimler) }) { Text("Kitapta aç") }
+                TextButton(onClick = {
+                    panoyaKopyala(context, "Me'haz", Tahkik.kunyeli(k))
+                    Toast.makeText(context, "Künyesiyle kopyalandı.", Toast.LENGTH_SHORT).show()
+                }) { Text("Künyeyle kopyala") }
+            }
+        }
+    }
+}
+
 /** Bekleme aşamasının yazısı; yazmaya başladıysa null. */
 private fun asamaYazisi(calisan: MimSohbet.Is?): String? = when (calisan) {
     is MimSohbet.Is.ModelHazirlaniyor -> "Model belleğe yükleniyor… (biraz sürer; sohbet geçmişi kayıtlı, yeniden okunuyor)"
     MimSohbet.Is.Okuyor -> "Okuyor…"
+    MimSohbet.Is.KaynakAraniyor -> "Kütüphanede kaynak aranıyor…"
     else -> null
 }
 
@@ -1555,11 +1603,34 @@ private fun ColumnScope.AyarlarSayfasi(state: MimState) {
 
 @Composable
 private fun ColumnScope.MimAyarSayfasi(state: MimState) {
-    // Satırların kendi önizleme etiketi var. Performans ve bellekte tutma 1.15.1'den beri burada (Vird ile ortak).
+    // 6.5c: Açılış kipi ve Katı mod gerçek. Performans ve bellekte tutma 1.15.1'den beri burada (Vird ile ortak).
     SubpageHeader("Mim", onBack = { state.geri() })
     CardColumn {
-        OnizlemeSatiri("Açılış kipi", "Tahkik", Surum.V2_0)
-        AnahtarSatiri("Katı mod", "Yalnız doğrulanmış alıntıyla cevap; desteksiz cümle yazılmaz", false, Surum.V2_0)
+        val context = LocalContext.current
+        var kipSecimi by remember { mutableStateOf(false) }
+        OnizlemeSatiri("Açılış kipi", MimSohbet.acilisKipi.menuAdi, null, onClick = { kipSecimi = true })
+        DropdownMenu(expanded = kipSecimi, onDismissRequest = { kipSecimi = false }) {
+            Asistan.MIM.kipler.forEach { k ->
+                DropdownMenuItem(
+                    text = { Text(k.menuAdi + if (k == MimSohbet.acilisKipi) "  ✓" else "") },
+                    onClick = { MimSohbet.acilisKipiSec(context, k); kipSecimi = false },
+                )
+            }
+        }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp),
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("Katı mod", style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    "Tahkik ve Mütalaa'da model hiç yazmaz; yalnız kütüphanedeki özgün pasajlar gösterilir",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(checked = MimSohbet.katiMod, onCheckedChange = { MimSohbet.katiModSec(context, it) })
+        }
         OnizlemeSatiri("Dil modeli", MimSohbet.modelAdi ?: "Yüklü değil", null, onClick = { state.git(MimSayfa.MODELLER) })
     }
     SectionTitle("Model")
@@ -1655,7 +1726,6 @@ private fun ColumnScope.KapsamSayfasi(state: MimState) {
         // Liste okunmadan seçim yazılmaz (kayıtlı kitaplar boş listeyle silinmesin; denetim 6.5b).
         AltSayfaBasligi(if (state.sohbet.kip == MimKip.MUTALAA) "Mütalaa kitapları" else "Tahkik kapsamı", onGeri = { state.geri() })
         BosListe(if (liste is KitapListesi.Hata) "Kitap listesi okunamadı: ${liste.mesaj}" else "Kitaplar yükleniyor…")
-        KapsamOnizlemeNotu()
         return
     }
     val k = MimSohbet.kapsam
@@ -1684,17 +1754,6 @@ private fun ColumnScope.KapsamSayfasi(state: MimState) {
                 state.geri()
             },
         )
-    }
-    KapsamOnizlemeNotu()
-}
-
-/** Kapsam şimdilik yalnız seçilir; Tahkik ve Mütalaa cevaplayınca (6.5c, v2.0) sorulara uygulanır (Görünürlük kuralı). */
-@Composable
-private fun KapsamOnizlemeNotu() {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = MehazTokens.Space.L.dp)) {
-        OnizlemeEtiketi(Surum.V2_0)
-        Spacer(Modifier.width(MehazTokens.Space.S.dp))
-        Text("Seçim saklanır; cevaplara v2.0'da uygulanır.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

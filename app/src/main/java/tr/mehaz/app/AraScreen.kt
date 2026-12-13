@@ -56,6 +56,7 @@ import tr.mehaz.app.kutuphane.DizinDurumu
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -86,6 +87,8 @@ fun AraScreen(
     onOpenOptions: () -> Unit,
     onOpenBulgu: (kitap: String, sayfaNo: Int, terimler: List<String>) -> Unit,
     panelAcik: Boolean = false,
+    /** Görev 6.5c: aranan ifadeyi Mim › Tahkik'e soru olarak taşır. */
+    onMimeSor: (String) -> Unit = {},
 ) {
     val focus = LocalFocusManager.current
     val context = LocalContext.current
@@ -128,7 +131,7 @@ fun AraScreen(
         if (!state.gonderildi) {
             AraBaslangic(padding, state, submit, secenekleriAc, alan)
         } else {
-            AraSonuclar(padding, state, submit, clear, secenekleriAc, onOpenBulgu, alan)
+            AraSonuclar(padding, state, submit, clear, secenekleriAc, onOpenBulgu, alan, onMimeSor)
         }
     }
 }
@@ -362,6 +365,7 @@ private fun AraSonuclar(
     onOpenOptions: () -> Unit,
     onOpenBulgu: (String, Int, List<String>) -> Unit,
     alan: Modifier,
+    onMimeSor: (String) -> Unit,
 ) {
     val dark = LocalMehazColors.current.isDark
     val context = LocalContext.current
@@ -412,6 +416,14 @@ private fun AraSonuclar(
                     )
                 }
                 SonucDurumu(sonuc, onYenidenAra = { state.ara(context) }, onSuzgeciKaldir = { state.suzgeciKaldir(context) })
+                if (sonuc is AramaSonucu.Hazir && sonuc.sorgu.ham.isNotBlank()) {
+                    // Görev 6.5c: aranan ifade Mim › Tahkik'e soru olarak gider (kutuya yazılır; gönderen kullanıcıdır).
+                    OutlinedButton(onClick = { onMimeSor(sonuc.sorgu.ham) }) {
+                        Icon(painterResource(MehazIcons.mimHarf), contentDescription = null, modifier = Modifier.size(width = 10.dp, height = 22.dp))
+                        Spacer(Modifier.width(MehazTokens.Space.S.dp))
+                        Text("Mim'e sor")
+                    }
+                }
                 Spacer(Modifier.height(MehazTokens.Space.XS.dp))
             }
         }

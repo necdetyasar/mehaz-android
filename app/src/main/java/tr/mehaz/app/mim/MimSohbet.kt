@@ -10,6 +10,9 @@ import androidx.compose.runtime.setValue
 import tr.mehaz.app.Asistan
 import tr.mehaz.app.MimKapsami
 import tr.mehaz.app.MimKip
+import tr.mehaz.app.SonucDuzeni
+import tr.mehaz.app.kutuphane.KitapListesi
+import tr.mehaz.app.kutuphane.Kitaplar
 import tr.mehaz.app.core.database.sohbet.SohbetGecmisi
 import tr.mehaz.app.core.database.sohbet.SohbetGecmisi.Durum
 import tr.mehaz.app.core.database.sohbet.SohbetGecmisi.Rol
@@ -40,6 +43,8 @@ object MimSohbet {
     private const val BELLEKTE_TUT = "bellekte_tut_dk"
     private const val VARSAYILAN_BELLEKTE_TUT = 10
     private const val KAPSAM_DALLAR = "kapsam_dallar"
+    private const val KATI_MOD = "kati_mod"
+    private const val ACILIS_KIPI = "acilis_kipi"
     private const val KAPSAM_KITAPLAR = "kapsam_kitaplar"
     /** Modele gönderilen en çok geçmiş mesaj (uzun sohbette şablon işi büyümesin). */
     private const val EN_COK_TUR = 40
@@ -52,6 +57,8 @@ object MimSohbet {
         data class ModelHazirlaniyor(val ad: String, val baglam: Int?) : Is
         /** Soru ve önceki turlar modelde işleniyor (ilk kelime gelmeden önce). */
         data object Okuyor : Is
+        /** Tahkik/Mütalaa: kütüphanede kanıt aranıyor (Görev 6.5c). */
+        data object KaynakAraniyor : Is
         data object Yaziyor : Is
     }
 
@@ -363,7 +370,35 @@ object MimSohbet {
         // Her asistan kendi model yuvasından yükler (Ayn'ın modeli Mim'inkinden bağımsız; 1.15.0).
         val asistan = Asistan.kayittan(kip)
         val yuva = asistan.modelYuvasi
-        if (ModelMerkezi.etkinDilModeli(app, yuva) == null) {
+        // Görev 6.5c: Tahkik ve Mütalaa kütüphaneden kanıtla cevaplar. Kapsam şimdi (ana iş parçacığında) çözülür.
+        val kaynakli = kip == MimKip.TAHKIK.kayitAdi || kip == MimKip.MUTALAA.kayitAdi
+        val raf = Kitaplar.liste as? KitapListesi.Hazir
+        var kitapKapsami: Collection<String>? = null
+        if (kaynakli) {
+            kapsamOku(app)
+            if (kip == MimKip.MUTALAA.kayitAdi) {
+                val secili = raf?.let { r -> kapsam.kitaplar intersect r.kitaplar.map { it.id }.toSet() } ?: kapsam.kitaplar
+                if (secili.isEmpty()) {
+                    uyari = Uyari("Mütalaa için önce kitap seç: + › Kapsam.")
+                    return false
+                }
+                kitapKapsami = secili
+            } else if (kapsam.dallar.isNotEmpty()) {
+                if (raf == null) {
+                    uyari = Uyari("Kitaplar okunuyor; biraz sonra yeniden sor.")
+                    return false
+                }
+                kitapKapsami = SonucDuzeni.kapsam(raf.kitaplar, emptySet(), kapsam.dallar)?.map { it.id }
+                if (kitapKapsami != null && kitapKapsami.isEmpty()) {
+                    uyari = Uyari("Seçili kapsamda kitap yok. + › Kapsam'dan değiştir.")
+                    return false
+                }
+            }
+        }
+        val eserler: Map<String, Pair<String, String?>> = raf?.let { r -> (r.kitaplar + r.arsiv).associate { it.id to (it.baslik to it.muellif) } }.orEmpty()
+        val kati = katiMod
+        // Kaynaklı kipte dil modeli yoksa da kütüphane pasajları gösterilir (model hiç yazmaz).
+        if (!kaynakli && ModelMerkezi.etkinDilModeli(app, yuva) == null) {
             modelAdiYaz(yuva, null)
             modelDenetlendi = true
             uyari = modelYokUyarisi(asistan)
@@ -391,7 +426,7 @@ object MimSohbet {
                 val etkin = ModelMerkezi.etkinDilModeli(app, yuva)
                 modelAdiYaz(yuva, etkin?.ad)
                 modelDenetlendi = true
-                if (etkin == null) {
+                if (etkin == null && !kaynakli) {
                     uyari = modelYokUyarisi(asistan)
                     return@execute
                 }
@@ -442,6 +477,45 @@ object MimSohbet {
                 }
                 gecmis = g.liste(arama)
 
+                // Görev 6.5c: kanıt (yeniden yazma ve devamda kayıtlı kaynaklar kullanılır; sayılar değişmesin).
+                var kaynaklar: List<Tahkik.Kaynak> = emptyList()
+                if (kaynakli) {
+                    val kayitliKaynak = when (istek) {
+                        is Istek.DevamEt -> Tahkik.oku(istek.mesaj.kaynaklar)
+                        is Istek.YenidenYaz -> if (istek.mesaj.rol == Rol.MODEL) Tahkik.oku(istek.mesaj.kaynaklar) else emptyList()
+                        is Istek.Soru -> emptyList()
+                    }
+                    kaynaklar = if (istek is Istek.DevamEt) kayitliKaynak else kayitliKaynak.ifEmpty {
+                        calisan = Is.KaynakAraniyor
+                        KaynakBulucu.bul(app, gidecek.last().metin, kitapKapsami) { id -> eserler[id] ?: ("Bilinmeyen eser" to null) }
+                    }
+                    if (iptalIstendi) return@execute
+                    if (kaynaklar.isEmpty() || kati || etkin == null) {
+                        // Model çalışmaz: kanıt yok, katı mod ya da dil modeli yok. Metin koddan, kaynaklar veritabanından.
+                        if (istek is Istek.DevamEt) {
+                            if (ekranda()) uyari = if (etkin == null) modelYokUyarisi(asistan) else Uyari("Bu cevaba devam edilemez.")
+                        } else {
+                            val metin = when {
+                                kaynaklar.isEmpty() -> Tahkik.KAYNAK_YOK + "\n\nKapsamı genişletmeyi (+ › Kapsam) ya da başka kelimelerle sormayı dene."
+                                kati -> Tahkik.KATI_METIN
+                                else -> "Dil modeli yüklü değil; cevap yazılmadı. Kütüphanede bulunan özgün pasajlar aşağıda."
+                            }
+                            val yeniden = istek as? Istek.YenidenYaz
+                            if (yeniden != null && yeniden.mesaj.rol == Rol.MODEL) g.kes(s.id, yeniden.mesaj.sira)
+                            g.ekle(
+                                s.id, Rol.MODEL, kip, metin,
+                                etiket = if (kaynaklar.isEmpty()) Tahkik.KAYNAK_YOK_ETIKETI else Tahkik.etiket(kip, kaynaklar.size),
+                                kaynaklar = Tahkik.yaz(kaynaklar),
+                            )
+                        }
+                        if (ekranda()) mesajlar = g.mesajlar(s.id)
+                        gecmis = g.liste(arama)
+                        return@execute
+                    }
+                    canliEtiket = Tahkik.etiket(kip, kaynaklar.size)
+                }
+                etkin ?: return@execute
+
                 if (DilModeli.yukluDosya?.absolutePath != etkin.dosya.absolutePath) calisan = Is.ModelHazirlaniyor(etkin.ad, null)
                 val sm = ModelMerkezi.sohbetIcinYukle(app, yuva) { ad, b -> calisan = Is.ModelHazirlaniyor(ad, b) }
                     ?: run {
@@ -454,7 +528,10 @@ object MimSohbet {
                 DilModeli.iptaliSifirla()
                 if (iptalIstendi) DilModeli.iptal()
                 // Modele en çok son [EN_COK_TUR] mesaj gider; sığmayan eskileri motor ayrıca atar.
-                val u = DilModeli.sohbet(asistan.sistemMetni, turlar(gidecek), EN_COK, onek = onek, tohum = tohum) { p ->
+                // Kaynaklı kipte son soru numaralı kaynaklarla gider (geçmişteki eski sorular kaynaksız).
+                val giden = if (kaynakli) gidecek.dropLast(1) + gidecek.last().let { it.copy(metin = Tahkik.istem(it.metin, kaynaklar)) } else gidecek
+                val sistem = if (kaynakli) Tahkik.sistem(kip) else asistan.sistemMetni
+                val u = DilModeli.sohbet(sistem, turlar(giden), EN_COK, onek = onek, tohum = tohum) { p ->
                     if (calisan != Is.Yaziyor) calisan = Is.Yaziyor
                     canli += p
                 }
@@ -472,7 +549,12 @@ object MimSohbet {
                             // Yeniden yazma durduruldu: eski tam cevap kalır, yarım yeni cevap atılır (denetim 1.14.2).
                         } else if (cevap.isNotEmpty()) {
                             if (yenidenYaz != null && yenidenYaz.mesaj.rol == Rol.MODEL) g.kes(s.id, yenidenYaz.mesaj.sira)
-                            g.ekle(s.id, Rol.MODEL, kip, cevap, durum = durum, etiket = KAYNAK_DEGIL, model = sm.ad)
+                            g.ekle(
+                                s.id, Rol.MODEL, kip, cevap, durum = durum,
+                                etiket = if (kaynakli) Tahkik.etiket(kip, kaynaklar.size) else KAYNAK_DEGIL,
+                                model = sm.ad,
+                                kaynaklar = if (kaynakli) Tahkik.yaz(kaynaklar) else "[]",
+                            )
                         } else if (!u.iptal && ekranda()) {
                             uyari = Uyari("Model cevap üretmedi. Yeniden sormayı dene.")
                         }
@@ -502,6 +584,7 @@ object MimSohbet {
                 }
                 canli = ""
                 calisan = null
+                canliEtiket = null
                 devamEdilenId = null
                 yenidenYazilanId = null
                 calisanSohbetId = null
@@ -538,6 +621,8 @@ object MimSohbet {
         bellekteTut = Asistan.entries.map { it.modelYuvasi }.distinct().associateWith { y ->
             p.getInt(bellekteTutAnahtari(y), VARSAYILAN_BELLEKTE_TUT).takeIf { it in BELLEKTE_TUT_SECENEKLERI } ?: VARSAYILAN_BELLEKTE_TUT
         }
+        katiMod = p.getBoolean(KATI_MOD, false)
+        acilisKipi = MimKip.kayittan(p.getString(ACILIS_KIPI, null) ?: "").takeIf { Asistan.kayittan(it.kayitAdi) == Asistan.MIM } ?: MimKip.SOHBET
         ayarOkundu = true
     }
 
@@ -546,6 +631,27 @@ object MimSohbet {
         ayarlariOku(context)
         bellekteTut = bellekteTut + (yuva to dk)
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(bellekteTutAnahtari(yuva), dk).apply()
+    }
+
+    /**
+     * Katı mod (MIM.md "Modlar", Görev 6.5c): açıkken Tahkik ve Mütalaa'da model hiç metin yazmaz; yalnız kanıt
+     * kapısından geçmiş özgün pasajlar gösterilir.
+     */
+    var katiMod: Boolean by mutableStateOf(false)
+        private set
+
+    fun katiModSec(context: Context, acik: Boolean) {
+        katiMod = acik
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KATI_MOD, acik).apply()
+    }
+
+    /** Açılış kipi (Görev 6.5c): Müzakere girişinde Mim'in seçili kipi (Tahkik · Mütalaa · Sohbet). */
+    var acilisKipi: MimKip by mutableStateOf(MimKip.SOHBET)
+        private set
+
+    fun acilisKipiSec(context: Context, k: MimKip) {
+        acilisKipi = k
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(ACILIS_KIPI, k.kayitAdi).apply()
     }
 
     /** Mim'in kapsamı (Görev 6.5b): Tahkik dalı ve Mütalaa kitapları; cihazda saklanır. */
