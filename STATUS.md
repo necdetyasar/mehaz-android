@@ -742,3 +742,11 @@
 - Açık kalan: hiçbiri telefonda denenmedi (yeni Ayarlar düzeni, tek Model ekle'nin tür tanıması, Başlat kapısı, alt çubuk/yazma kutusu görünümü, anlam dizini Durdur/Sürdür). LiteRT-LM telefonda denenmedi.
 - Sıradaki: kullanıcı 1.23.0'ı temiz kurar → Kurulum: model ekle → 3 deneme kitabı → Başlat → 20 soru.
 - Telefonda onay: bekliyor.
+
+### 15.12.2026 · 1.23.0 telefonda
+- Kullanıcı: kontrol listesinin 1–20. adımları tamam (ekran görüntüleriyle): 6 başlık, tek Model ekle türü doğru ayırdı (gemma-4-E4B-it LiteRT-LM · GPU · etkin; EmbeddingGemma 300m GGUF · 0,7 parça/sn · etkin), Başlat kapısı, kelime dizini hazır, anlam dizini 115/115 hazır (dakikada ~8 sayfa), Durdur/Sürdür, yazma kutusu.
+- Bekleyen revizeler (20 soruluk denemeden sonra diğerleriyle birlikte uygulanacak; APK şimdilik yok):
+  1. Ayarlardaki bütün italik yazılar normal (düz) yazı olacak (`Not`, `OnizlemeSatiri`/`SatirMetni` alt yazıları, Ayarlar kök alt yazıları, model ayrıntıları). Küçük ve soluk kalabilir; yalnız eğiklik kalkar. K64 (5) güncellenecek.
+  2. Alt çubuk hapı Claude referansıyla aynı biçim: ölçüm (referans görsel): hap en/boy ≈ 1,45 (bizde 76×48 = 1,58); daha kısa ve dolgun, tam yuvarlak uçlu; zemin nötr açık gri ton (yeşil değil, temaya göre); hapta gölge yok; seçili simge koyu ve dolu görünür. Hedef ≈ 64×44 dp.
+  3. Simgeye basınca hapın arkasında çıkan dörtgen gölge kalkacak: sebep, `selectable` dokunma dalgasının (ripple) sekmenin bütün dikdörtgen alanına yayılması. Dalga ya kaldırılır ya da hap şekline kırpılır.
+- Sıradaki: 20 soruluk deneme (sonuçlar kullanıcıdan) → revizeler birlikte → 1.23.1.
