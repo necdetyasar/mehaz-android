@@ -192,7 +192,11 @@ Oku: `docs/05_ARAMA_MIM/MIM.md`, `docs/01_URUN/EKRANLAR.md` (MİM)
 - a) Sohbet altyapısı, geçmiş (ara, sabitle, yeniden adlandır, sil), durdur. b) Kip ve kapsam seçimi sohbetin altında (K42; Araştır yalnız kelime araması). c) Kaynak kartları; Araştır sonuçlarında "MİM'e sor". (a 1.14.0, b 1.16.0, c 1.17.0 — K57)
 
 ### 6.6 İddia doğrulama ve kaynak açma · Parçalı · Zor
-- Alıntı eşleşmesi, kaynak kartı, okuyucuda tam yerin açılması, Defterim'e kaydet.
+Oku: `docs/05_ARAMA_MIM/MIM.md`, K57, K58.
+- a) **İsabet ve kart düzeni** (kullanıcı geri bildirimi 14.12.2026, 6.5c telefonda): yalnız sorulanı karşılayan pasajlar gelir (ör. "meshin vakti kaç saat" → yalnız süreyi söyleyen pasaj; yapılışı, farzı gelmez). Soru çözümü (aranacak kelimeler + soru türü ipuçları), birkaç denemeden aday toplama, isabet sıralaması, yalnız başlık taşıyan pasajın atılması; modele "yalnız sorulanı cevapla"; cevapta anılan kartlar önce, ötekiler "Diğer bulunan pasajlar" altında kapalı. Bekleyen cevabın kip yazısı, kesilen kapsam hapı.
+- b) **Alıntı eşleşmesi:** modelin cümleleri ve tırnaklı alıntıları atıf yaptığı pasajla karşılaştırılır; eşleşen "doğrulandı", eşleşmeyen "pasajda yok" işareti alır (model metni yine kaynak sayılmaz).
+- c) **Okuyucuda tam yer:** "Kitapta aç" alıntının kendisini (sayfa içinde başı–sonu) işaretli açar ve oraya kaydırır.
+- d) **Defterim'e kaydet:** kaynak kartı (künye + özgün alıntı) Defterim'e kaydedilir; model metni kaydedilmez ya da "Mim'in özeti" etiketiyle ayrı kaydedilir.
 
 ### 6.7 Metin araçları · Parçalı · Zor
 Oku: `docs/05_ARAMA_MIM/MIM.md`, `docs/03_OKUYUCU` (seçim çubuğu), `docs/01_URUN/EKRANLAR.md` (Mim). 6.3–6.6 bittikten sonra. Alıntı, ayet ve sayfa her zaman koddan gelir; model metni kaynak sayılmaz (K48).

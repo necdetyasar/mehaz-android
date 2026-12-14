@@ -5,6 +5,7 @@ import android.util.Log
 import tr.mehaz.app.anlam.AnlamMotoru
 import tr.mehaz.app.core.database.arama.AramaNormu
 import tr.mehaz.app.core.database.arama.LafizSorgusu
+import tr.mehaz.app.core.database.arama.Kanit
 import tr.mehaz.app.core.database.arama.NakilArama
 import tr.mehaz.app.kutuphane.AramaServisi
 import tr.mehaz.app.kutuphane.KutuphaneDeposu
@@ -32,7 +33,8 @@ object KaynakBulucu {
         iptal: () -> Boolean = { false },
     ): Bulgu {
         val app = context.applicationContext
-        val anahtar = Tahkik.anahtarlar(soru)
+        val cozum = Tahkik.cozumle(soru)
+        val anahtar = cozum.zorunlu
         if (anahtar.isEmpty()) return Bulgu(emptyList())
         var sonuc: List<Tahkik.Kaynak> = emptyList()
         var eksik = 0
@@ -49,28 +51,33 @@ object KaynakBulucu {
                         .getOrNull()
                 }
                 val nakil = NakilArama(KutuphaneDeposu.arama(app))
+                // 6.6a: adaylar birkaç denemeden toplanır (yeterince aday olunca durulur), sonra soruya isabetle
+                // sıralanır; ilk bulunanların hepsi değil, en isabetlileri kaynak olur.
+                val adaylar = ArrayList<Pair<Kanit, List<String>>>()
+                val gorulen = HashSet<String>()
                 for (d in Tahkik.denemeler(anahtar)) {
-                    if (iptal()) break
+                    if (iptal() || adaylar.size >= ADAY_HEDEFI) break
                     val s = LafizSorgusu.olustur(d.joinToString(" "), AramaNormu.Kip.TUM_KELIMELER) ?: continue
                     val r = nakil.ara(s, vektor, kimlik?.first?.takeIf { vektor != null }, kitaplar)
                     eksik = r.lafizEksik.size
-                    val secili = Tahkik.sec(r.kitaplar.map { it.kitap }, r.kanitlar)
-                    if (secili.isEmpty()) continue
-                    sonuc = secili.mapIndexed { i, k ->
-                        val (eser, muellif) = eserBilgisi(k.kitap)
-                        Tahkik.Kaynak(
-                            no = i + 1,
-                            kitap = k.kitap,
-                            sayfaNo = k.sayfaNo,
-                            eser = eser,
-                            muellif = muellif,
-                            bolum = k.bolum,
-                            alinti = k.alinti,
-                            katman = k.katman.etiket,
-                            terimler = s.terimler,
-                        )
+                    for (k in Tahkik.sec(r.kitaplar.map { it.kitap }, r.kanitlar, enCok = ADAY_HEDEFI)) {
+                        if (gorulen.add("${k.kitap}|${k.sayfaNo}|${k.alinti}")) adaylar += k to s.terimler
                     }
-                    break
+                }
+                val secili = Tahkik.enIsabetliler(adaylar, cozum, { it.first.alinti }, { it.first.bolum })
+                sonuc = secili.mapIndexed { i, (k, terimler) ->
+                    val (eser, muellif) = eserBilgisi(k.kitap)
+                    Tahkik.Kaynak(
+                        no = i + 1,
+                        kitap = k.kitap,
+                        sayfaNo = k.sayfaNo,
+                        eser = eser,
+                        muellif = muellif,
+                        bolum = k.bolum,
+                        alinti = k.alinti,
+                        katman = k.katman.etiket,
+                        terimler = terimler,
+                    )
                 }
             } catch (t: Throwable) {
                 hata = t
@@ -89,5 +96,7 @@ object KaynakBulucu {
     }
 
     private const val EN_COK_BEKLEME_SN = 120L
+    /** Bu kadar aday toplanınca yeni deneme yapılmaz (isabet sıralaması bunlar arasından). */
+    private const val ADAY_HEDEFI = 18
     private const val ETIKET = "KaynakBulucu"
 }

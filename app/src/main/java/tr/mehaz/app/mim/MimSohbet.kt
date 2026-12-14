@@ -83,6 +83,9 @@ object MimSohbet {
     var canli: String by mutableStateOf("")
     /** Akan cevabın etiketi: sabit cevapta "Mim hakkında", modelde null ("Kütüphane kaynağı değil"). */
     var canliEtiket: String? by mutableStateOf(null)
+    /** Yazılmakta olan cevabın kipi (bekleyen cevabın başlığı; sohbetin ilk kipi değil — 6.6a). */
+    var calisanKip: String? by mutableStateOf(null)
+        private set
         private set
     var uyari: Uyari? by mutableStateOf(null)
         private set
@@ -419,6 +422,7 @@ object MimSohbet {
             is Istek.Soru -> Unit
         }
         val baslangic = acikSohbet
+        calisanKip = kip
         isci.execute {
             var isaret: ModelMerkezi.SohbetModeli? = null
             // Ekrandaki oturum bu işe bağlı mı (sekmeye dönüp "Göster"le yeniden bağlanabilir).
@@ -604,6 +608,7 @@ object MimSohbet {
                 canli = ""
                 calisan = null
                 canliEtiket = null
+                calisanKip = null
                 devamEdilenId = null
                 yenidenYazilanId = null
                 calisanSohbetId = null

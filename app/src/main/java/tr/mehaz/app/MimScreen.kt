@@ -601,7 +601,7 @@ private fun SohbetEkrani(padding: PaddingValues, state: MimState) {
                     ) {
                         if (sonBen >= 0) mesajlar.drop(sonBen).forEach { m -> key(m.id) { mesajCiz(m) } }
                         // "Devam et"te yazılan, devam ettirilen cevabın içinde görünür.
-                        val acikKip = MimSohbet.acikSohbet?.kip?.let { MimKip.kayittan(it) } ?: s.kip
+                        val acikKip = (MimSohbet.calisanKip ?: MimSohbet.acikSohbet?.kip)?.let { MimKip.kayittan(it) } ?: s.kip
                         if (bekleniyor && MimSohbet.devamEdilenId == null) BekleyenCevap(acikKip, MimSohbet.calisan, MimSohbet.canli)
                         MimSohbet.uyari?.let { UyariKarti(it, state) }
                         MimSohbet.not?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -913,6 +913,8 @@ private fun YazmaAlani(s: SohbetDurumu, bekliyor: Boolean, odakIstegi: FocusRequ
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = MehazTokens.Space.S.dp)) {
                     arti()
                     Spacer(Modifier.width(MehazTokens.Space.S.dp))
+                    // 6.6a: haplar kendi satırında; kapsam hapı boş yerin tamamını kullanır ("K…" diye kesilmez).
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                     Surface(
                         shape = RoundedCornerShape(50),
                         color = colors.surfaceVariant,
@@ -938,7 +940,8 @@ private fun YazmaAlani(s: SohbetDurumu, bekliyor: Boolean, odakIstegi: FocusRequ
                             }
                         }
                     }
-                    Spacer(Modifier.weight(1f))
+                    }
+                    Spacer(Modifier.width(MehazTokens.Space.S.dp))
                     sag()
                 }
             }
@@ -1019,7 +1022,17 @@ private fun CevapMesaji(m: SohbetGecmisi.Mesaj, son: Boolean, onDevam: () -> Uni
         SelectionContainer { MarkdownMetin(if (devamda) MimMarkdown.akanMetin(m.metin + MimSohbet.canli) else m.metin) }
         // Görev 6.5c: kaynak kartları; hepsi veritabanından (model yazmaz).
         val kaynaklar = remember(m.id, m.kaynaklar) { Tahkik.oku(m.kaynaklar) }
-        kaynaklar.forEach { KaynakKarti(it) }
+        // 6.6a: model yazdıysa önce cevapta anılan kaynaklar; anılmayanlar "Diğer bulunan pasajlar" altında kapalı.
+        val anilan = remember(m.id, m.metin) { if (m.model.isNotEmpty()) Tahkik.atiflar(m.metin) else emptySet() }
+        val (ust, diger) = if (anilan.isEmpty()) kaynaklar to emptyList() else kaynaklar.partition { it.no in anilan }
+        ust.forEach { KaynakKarti(it) }
+        if (diger.isNotEmpty()) {
+            var acik by remember(m.id) { mutableStateOf(false) }
+            TextButton(onClick = { acik = !acik }) {
+                Text((if (acik) "Diğer bulunan pasajları gizle" else "Diğer bulunan pasajlar") + " (${diger.size})")
+            }
+            if (acik) diger.forEach { KaynakKarti(it) }
+        }
         if (devamda && MimSohbet.canli.isEmpty()) {
             // 1.14.3: model yeniden yükleniyorsa söylenir (önceden yalnız "Devam ediyor…" yazıp donmuş görünüyordu).
             Text(asamaYazisi(MimSohbet.calisan) ?: "Devam ediyor…", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

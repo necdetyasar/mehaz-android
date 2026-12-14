@@ -23,6 +23,35 @@ class TahkikTest {
             Tahkik.denemeler(listOf("a", "b", "c")),
         )
         assertTrue(Tahkik.denemeler(emptyList()).isEmpty())
+        // Dört kelimede iki eksikliler de denenir; en az iki kelime kalır.
+        val d4 = Tahkik.denemeler(listOf("a", "b", "c", "d"))
+        assertEquals(1 + 4 + 6, d4.size)
+        assertTrue(d4.all { it.size >= 2 })
+    }
+
+    @Test fun miktarSorusundaSureKelimeleriIpucuOlur() {
+        // Kullanıcının örneği (14.12.2026): yalnız süreyi söyleyen pasaj gelmeli.
+        val c = Tahkik.cozumle("mestler üzerine mesh etmenin vakit kaç saattir")
+        assertEquals(listOf("mest", "mesh"), c.zorunlu)
+        assertTrue("gun" in c.ipucu && "gece" in c.ipucu)
+        // "Namazın vakitleri" bir miktar sorusu değil: vakit aranır.
+        assertEquals(listOf("namaz", "vakit"), Tahkik.cozumle("Namazın vakitleri").zorunlu)
+    }
+
+    @Test fun enIsabetlilerIlgisizVeBaslikPasajlariniAtar() {
+        val c = Tahkik.cozumle("mestler üzerine mesh etmenin vakit kaç saattir")
+        val adaylar = listOf(
+            "Ayaklara giyilmesinden sonra bir hades halinden itibaren ab-destte, mukim olanın bir gün bir gece, misafir olanın üç gün üç gece mestler üzerine mesh etmesi caizdir." to "D. MESTLER ÜZERİNE MESH ETMEK",
+            "Meshin en iyi şekli şöyledir: Her iki eli ıslattıktan sonra parmakları açık tutarak sağ eli üstten koyup çekip mesh etmektir." to "MESHİ BOZAN ŞEYLER",
+            "Mestin üstünü ve altını parmaklarla çizgiler halinde çekip mesh etmek sünnettir." to "E. GUSUL VE AHKAMI",
+            "MEST ÜZERİNE MESH ETMEK" to "MEST ÜZERİNE MESH ETMEK",
+            "Bir kimse, ayağına bir deri sarar ve onu mest yerine kullanırsa bu mest sayılmadığından üzerine mesh etmek caiz değildir." to "MESHİN FARZI",
+        )
+        val s = Tahkik.enIsabetliler(adaylar, c, { it.first }, { it.second })
+        assertEquals(listOf(adaylar[0]), s)
+        // Başlık pasajı tek başına kalsa da kart olmaz.
+        assertTrue(Tahkik.yalnizBaslik("MEST ÜZERİNE MESH ETMEK", "MEST ÜZERİNE MESH ETMEK"))
+        assertTrue(Tahkik.atiflar("Bir gün [1], üç gün [1][3].") == setOf(1, 3))
     }
 
     @Test fun secEserleriDonusumluAlir() {
