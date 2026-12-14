@@ -375,7 +375,6 @@ object MimSohbet {
         val raf = Kitaplar.liste as? KitapListesi.Hazir
         var kitapKapsami: Collection<String>? = null
         if (kaynakli) {
-            kapsamOku(app)
             if (raf == null) {
                 // Künyeler (eser, müellif) kitap listesinden gelir; liste okunmadan kaynak kaydedilmez (denetim 6.5c).
                 uyari = Uyari("Kitaplar okunuyor; biraz sonra yeniden sor.")

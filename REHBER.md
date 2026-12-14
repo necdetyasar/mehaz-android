@@ -4,9 +4,9 @@ Uygulamanın bütün özellikleri, ekran ekran, sade dille. Bu belge senin okuma
 ## Kısaca Me'haz
 Telefonunda çalışan, internete hiç bağlanmayan bir İslami ilimler kütüphanesi. Üç parçadan oluşur:
 - **Kütüphane ve okuyucu:** Kitaplarını eklersin, eski HTML okuyucunun birebir aynısıyla okursun.
-- **Müzakere:** asistanlar. **Mim** kitaplarında araştırma yapar, cevabını sayfa ve kaynağıyla verir (Tahkik · Mütalaa · Sohbet); **Vird** ezber takibi ve sesli eşlik (v2.5); **Ayn** dinî olmayan genel bilgi yardımcısı (kütüphane kaynağı değil).
+- **Araştır (Mim):** Kitaplarında arama ve kaynaklı cevap tek ekranda. **+** menüsü: **Me'haz › Bul** (kelime ve anlam araması, model yazmaz) ve **Mim › Sor · Sohbet · Vird** (Sor: kütüphaneden alıntılı ve sayfalı cevap; Sohbet: genel konuşma, kaynak değil; Vird: sesli ezber eşlikçisi, v2.5).
 
-Alt çubukta dört sekme vardır: **Araştır · Müzakere · Kütüphane · Menü** (1.15.1, K55).
+Alt çubukta dört sekme vardır, yalnız simge: **Araştır · Kütüphane · Defterim · Ayarlar** (1.19.0, K60). Bütün ayarlar Ayarlar sekmesindedir; her ayar sayfasında sol üstteki yuvarlak ok ya da kenardan geri kaydırma bir önceki sayfaya döner. Araştır'da iki kez geri kaydırınca uygulamadan çıkılır.
 
 ## Sürümler (neyin ne zaman geleceği)
 | Sürüm | Gelenler |
@@ -21,31 +21,22 @@ Alt çubukta dört sekme vardır: **Araştır · Müzakere · Kütüphane · Men
 Henüz gelmemiş özellik ekranda görünmez; çalışmayan düğme olmaz.
 
 ---
-## 1. Araştır
-Uygulama bu ekranla açılır. Kitaplarda arama ve MİM'e soru aynı kutudandır; ne yapacağını **+** ile seçersin. Her açılışta Lafız seçili gelir. Ortada logo ve büyük "Me'haz" yazısı, altında sohbet kutusu gibi bir arama kutusu: solda **+** (arama türü, eşleşme, ilim dalı), yanında seçimini gösteren hap (ör. "Lafız · Tam ifade"), sağda **↑** (Ara).
+## 1. Araştır (1.19.0, K59)
+Uygulama bu ekranla açılır. Ortada Me'haz logosu, altta Claude'daki gibi bir yazma kutusu. Solda **+** ile ne yapacağını seçersin; kutunun altındaki haplar seçili kipi ve kapsamı gösterir.
 
-**Arama türleri**
-- **Lafız:** Yazdığını kitaplarda harfiyen arar. Türkçe ve Arapça; harekeden, ş/s gibi farklardan etkilenmez. Altında iki seçenek: *Tam ifade* (kelimeler yan yana) · *Tüm kelimeler* (aynı sayfada, sırası önemsiz). (v1.0)
-- **Hibrit:** Lafız + anlam araması. "Sabır" yazınca "tahammül" geçen sayfayı da bulabilir. (v2.0)
-- **Nakil:** Yorum yok; yalnız kontrolden geçen özgün pasajlar, eser başına en çok 3; "Künyeyle kopyala" ve "Kitapta aç". Otomatik kontrol, sahihlik veya fetva garantisi değildir. (1.11.0)
+**Bul (Me'haz):** Kitaplarda arama; model yazmaz, sohbet açmaz, geçmiş tutmaz.
+- **Lafız:** Yazdığını harfiyen arar (Türkçe ve Arapça; hareke ve ş/s farkından etkilenmez). *Tam ifade* · *Tüm kelimeler*.
+- **Hibrit:** Lafız + anlam araması ("sabır" yazınca "tahammül" geçen sayfa da gelir). Anlam modeli gerekir.
+- **Kapsam ve süzgeç:** ilim dalı, müellif, eser, dil. Okuyucudaki *Kitapta ara* Bul'u yalnız o kitapla açar.
+- Sonuçlar ilim dalına ve esere göre dizilir; pasaja dokununca kitap o sayfada, kelime boyalı açılır. Geri ile sonuçlara dönersin; yeni aramada ya da sekme değişince sonuçlar gider.
 
-- **Kapsam:** İlim dalı listesi (ana dal ve alt dallar, tik ile). Hiçbiri seçili değilse bütün kitaplarda aranır. Okuyucunun üstündeki büyüteç (*Kitapta ara*) Araştır'ı yalnız o kitapla açar; bu sınır Kapsam'da "Kaldır" ile kalkar.
-- **Geçmiş:** Son aramalar kutunun altında görünür; tek tek veya hepsi silinebilir, + panelinden kapatılabilir. Yalnız telefonda tutulur.
+**Sor (Mim):** Kütüphanende arar, cevabı kaynak kartlarıyla verir (eser, müellif, sayfa, özgün metin; "Kitapta aç", "Künyeyle kopyala"). Bul ile aynı Kapsam ve Süzgeç'i kullanır. Kaynak bulamazsa uydurmaz. *Katı mod* açıkken model hiç yazmaz, yalnız özgün pasajlar gelir. (İki dilli arama ve Türkçe cevap 6.6'da gelir.)
 
-**Sonuçlar:** Alt çubuk gizlenir. Sonuçlar ilim dalına göre dizilir: ana dal başlığı (ör. Fıkıh), altında her alt dal ayrı kart (ör. Hanefî, Şâfiî); kartın içinde eser eser: eserin adı, kaç sayfada geçtiği ve en fazla üç pasaj (eşleşen kelime boyalı, sayfa numarası yanında); eserin altında "Devamı (N)" 20'şer pasaj daha getirir. Dalı belirlenmemiş kitaplar en sonda. Arama dizini henüz hazır değilse "kısmî sonuç" uyarısı çıkar. Pasaja dokununca kitap tam o sayfada, kelime boyalı açılır (altta "1 / 3" ve oklar). Okuyucuda geri: başka sayfaya geçtiysen önce bulunan sayfaya, oradan sonuçlara döner; sonuçlar ve kaydırma yerinde durur.
+**Sohbet (Mim):** Genel konuşma; cevaplar "Kütüphane kaynağı değil" etiketlidir.
 
-## 2. MİM (Araştır içinde, v2.0)
-**+** panelinden MİM modunu seçince kitaplarına soru sorarsın. Kutunun altındaki hap hangi kipte olduğunu hep gösterir (ör. "MİM · Tahkik"); MİM cevabı kitap sonuç listesinden farklı görünür. Üç mod:
-- **Tahkik:** Bütün kütüphanende arar, cevabı kaynaklarıyla verir. Her alıntının altında eser, müellif, cilt, sayfa ve özgün metin bulunur; dokununca kitap o sayfada açılır.
-- **Mütalaa:** Tek kitapla ya da seçtiğin birkaç kitapla sohbet. "Bu bölümde ne anlatılıyor?" gibi.
-- **Sohbet:** Genel konuşma. Cevaplar "Kütüphane kaynağı değil" etiketiyle gelir.
+**Vird (Mim):** Sesli eşlikçi; v2.5'te gelir.
 
-Güvenceler:
-- MİM'in yazdığı alıntı, uygulama tarafından kitaptaki metinle tek tek karşılaştırılır. Tutmazsa cevap gösterilmez, yerine özgün pasaj gelir.
-- Kaynak bulamazsa "yeterli destek bulunamadı" der; uydurmaz.
-- Hadis hükmü veya fetva kesin hüküm diye sunulmaz.
-- Cevap yazılırken "taslak" görünür, kontrol bitince kesinleşir. İstediğin an durdurabilirsin.
-- Sohbetleri kaydedebilir, Defterim'e ekleyebilir, silebilirsin.
+Sol üstteki menü: Yeni sohbet, Son sohbetler, sohbetlerde arama. Sohbetler yalnız telefonda durur.
 
 ## 3. Hıfz
 Hafızlık bölümü. Yapay zekâ olmadan da tam çalışır. Üstte dört bölüm: **Bugün · Ezber · Gelişim · Hafızam.**
@@ -101,12 +92,13 @@ Eski `Kütüphane.html` okuyucunun birebir aynısı; aynı kod kullanılıyor.
 - İçindekiler, dipnotlar, ilgili yazılar, kitapta arama ("3 / 17" ile eşleşmeler arası gezinme).
 - Kapatıp açınca aynı sayfadan devam.
 
-## 7. Menü
-- **Defterim:** Menünün en üstünde büyük bir kart. Notlar, Vurgular, Yer İmleri, Pasajlar ve (v2.0) MİM araştırmaların tek yerde; kitaba göre gruplu. Ara, sırala; dokununca tam yerine gider (vurguya kayar, geri tuşu Defterim'e döner). Pasajları Araştır sonuçlarındaki kaydet simgesiyle eklersin. Metin veya Markdown dosyası olarak dışa aktarabilirsin. Kitap silinse bile notların kalır; kitabın metni değiştiyse kayıtta "konum belirsiz" yazar.
+## 7. Defterim ve Ayarlar
+- **Defterim (alt çubukta kendi sekmesi):** Notlar, Vurgular, Yer İmleri, Pasajlar tek yerde; kitaba göre gruplu. Ara, sırala; dokununca tam yerine gider. Metin veya Markdown olarak dışa aktarabilirsin. Kitap silinse bile notların kalır.
+- **Ayarlar:** Görünüm · Kütüphane (Kitap ekle, Arama dizini, Arşiv, Depolama) · Mim (Kipler ve cevap, Dil / Tercüme / Anlam modeli, Model denemesi, Vird, Gizlilik) · Yedek ve geri yükleme · Sistem · Hakkında.
 - **Görünüm:** Uygulama teması (açık, koyu, sepya, sistem), yazı büyüklüğü, cam efektini kapatma, hareketleri azaltma.
 - **Yönetim:**
   - *Kitap Ekle* — v1.0'da Kütüphane.html; v3.0'da PDF ve TXT. Her kitap eklenince yeşil tik, eklenemezse kırmızı çarpı ve sebebi. Kitap silmek için Kütüphane'de kapağa uzun bas › "Kitabı sil"; o kitaptaki notları da silmek istersen onayda işaretlersin, yoksa saklanır.
-  - *Model Merkezi* (Müzakere › menü › ⚙ Ayarlar › model sayfaları) — yapay zekâ modellerini eklersin, test edersin, etkinleştirirsin, önceki modele dönersin, silersin. Telefonun belleğini, pilini, ısısını gösterir; sığmayan modeli yüklemez, sebebini rakamlarla söyler. Dil modeli bölümü 1.8.0'dan beri çalışır; diğer modeller v2.0–v2.5.
+  - *Model Merkezi* (Ayarlar › Mim › model sayfaları) — yapay zekâ modellerini eklersin, test edersin, etkinleştirirsin, önceki modele dönersin, silersin. Telefonun belleğini, pilini, ısısını gösterir; sığmayan modeli yüklemez, sebebini rakamlarla söyler. Dil modeli bölümü 1.8.0'dan beri çalışır; diğer modeller v2.0–v2.5.
   - *İşlem Merkezi* — kitap işleme adımları ve ilerlemesi; duraklat, sürdür, iptal. (v3.0)
   - *Kaynak Kalitesi* — taranmış kitaplarda şüpheli sayfalar. (v3.0)
   - *Yedek* — Kişisel (notlar, işaretler, ayarlar; küçük) veya Tam (bütün kitaplar dahil) yedek al; yedekten geri yükle. *Depolama* — kitapların, arama dizininin, notların ve kopyaların ne kadar yer kapladığı; telefondaki boş yer. Geri yüklemeden önce ne olacağını gösterir, mevcut veriyi önce yedekler.
