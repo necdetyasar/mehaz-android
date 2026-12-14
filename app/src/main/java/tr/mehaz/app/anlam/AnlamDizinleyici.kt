@@ -145,7 +145,7 @@ object AnlamDizinleyici {
 
     /** Neden beklenmeli? null: çalışılabilir. */
     private fun beklemeSebebi(app: Context): String? {
-        if (DilModeli.yukluDosya != null || ModelMerkezi.mesgul || ModelDenemesi.mesgul || tr.mehaz.app.mim.MimSohbet.mesgul) return "dil modeli çalışırken bekler"
+        if (DilModeli.yukluDosya != null || ModelMerkezi.mesgul || ModelDenemesi.mesgul || tr.mehaz.app.mim.MimSohbet.motorMesgul) return "dil modeli çalışırken bekler"
         val pm = app.getSystemService(PowerManager::class.java)
         if (pm.currentThermalStatus >= PowerManager.THERMAL_STATUS_SEVERE) return "telefon ısındı, soğuyunca sürer"
         val pil = app.getSystemService(android.os.BatteryManager::class.java)

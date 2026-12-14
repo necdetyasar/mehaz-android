@@ -112,6 +112,8 @@ object MimSohbet {
         private set
 
     val mesgul: Boolean get() = calisan != null
+    /** Dil modeli motoru kullanımda mı: sohbet cevabı ya da Arapça kart aracı (denetim 1.21.0; Model Merkezi, deneme, geri yükleme bunu bekler). */
+    val motorMesgul: Boolean get() = calisan != null || aracAnahtari != null
 
     /**
      * Ekrandaki sohbetin sayacı: "Yeni sohbet" ve başka sohbet açmak artırır. Arka plandaki cevap yalnız başladığı
@@ -550,7 +552,7 @@ object MimSohbet {
                         } else {
                             notlar += "Dil modeli yok: yalnız Türkçe anahtar kelimelerle arandı, Arapça terim üretilmedi."
                         }
-                        if (etkin != null) sureler += "soru çözümü ${saniye(tBas)}"
+                        if (etkin != null) sureler += "model hazırlığı ve soru çözümü ${saniye(tBas)}"
                         val tArama = System.nanoTime()
                         val terimler = cozulen ?: SoruCozumu.yedek(soru)
                         aranan = terimler.yazi().ifEmpty { null }
@@ -574,6 +576,7 @@ object MimSohbet {
                         sirali
                     }
                     if (iptalIstendi) return@execute
+                    if (istek !is Istek.DevamEt) canliKaynaklar = kaynaklar.filterNot { it.elendi }
                     if (eksikDizin > 0) notlar += "$eksikDizin kitabın arama dizini henüz bitmedi; sonuç kısmî olabilir."
                     val gonderilen = kaynaklar.count { !it.elendi }
                     if (gonderilen == 0 || kati || etkin == null || modelYuklenemedi) {
@@ -763,6 +766,7 @@ object MimSohbet {
                     yaz(AracSonucu(arac, metin.toString(), false, sm.ad))
                 }
                 yaz(AracSonucu(arac, u.metin.trim(), true, sm.ad, if (u.iptal) "Durduruldu." else null))
+                modelAdiYaz(yuva, sm.ad)
             } catch (e: ModelHatasi) {
                 yaz(AracSonucu(arac, "", true, null, e.message ?: "Model çalışmadı."))
             } catch (e: OutOfMemoryError) {

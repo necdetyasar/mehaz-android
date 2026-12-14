@@ -77,7 +77,7 @@ object ModelDenemesi {
         get() = durum is Durum.Kopyalaniyor || durum is Durum.Yukleniyor || durum is Durum.Calisiyor
 
     /** Model Merkezi de aynı motoru kullanır: biri çalışırken öteki iş başlatmaz (aynı anda tek ağır model). */
-    private val merkezMesgul: Boolean get() = tr.mehaz.app.model.merkez.ModelMerkezi.mesgul || tr.mehaz.app.mim.MimSohbet.mesgul
+    private val merkezMesgul: Boolean get() = tr.mehaz.app.model.merkez.ModelMerkezi.mesgul || tr.mehaz.app.mim.MimSohbet.motorMesgul
 
     /**
      * Model Merkezi motora başka model yükledi ya da bu modeli boşalttı: buradaki "yüklü" bilgisi düşer.

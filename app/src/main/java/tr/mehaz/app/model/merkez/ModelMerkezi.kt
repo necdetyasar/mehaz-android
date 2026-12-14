@@ -213,11 +213,11 @@ object ModelMerkezi {
         yapilar[modelId]?.let { BellekPlanlayici.planla(it, planCihazi(o), profil(yuva), kapanmalar[modelId]) }
 
     private fun basla(is_: Is, anlam: Boolean = false): Boolean {
-        if (calisan != null || ModelDenemesi.mesgul || tr.mehaz.app.mim.MimSohbet.mesgul) {
+        if (calisan != null || ModelDenemesi.mesgul || tr.mehaz.app.mim.MimSohbet.motorMesgul) {
             mesaj = Mesaj(
                 when {
                     ModelDenemesi.mesgul -> "Model denemesi sürüyor; bitince yeniden dene."
-                    tr.mehaz.app.mim.MimSohbet.mesgul -> "Mim şu an cevap yazıyor; bitince (ya da Durdur'a basınca) yeniden dene."
+                    tr.mehaz.app.mim.MimSohbet.motorMesgul -> "Mim şu an çalışıyor (cevap ya da Arapça kart aracı); bitince (ya da Durdur'a basınca) yeniden dene."
                     else -> "Başka bir model işi sürüyor."
                 },
                 true,

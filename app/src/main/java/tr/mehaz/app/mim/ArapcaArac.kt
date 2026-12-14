@@ -6,7 +6,7 @@ package tr.mehaz.app.mim
  * Düz tercüme, varsa Tercüme modelinden (TranslateGemma); kırık mana, açıklama ve i'rab genel dil modelinden.
  */
 enum class ArapcaArac(val ad: String, val belirtec: Int, val tercumeModeli: Boolean, val uyari: String?) {
-    TERCUME("Tercüme", 400, true, null),
+    TERCUME("Tercüme (anlamca)", 400, true, null),
     KIRIK_MANA("Kırık mana", 500, false, "Kırık mana genel dil modelinden; kelime anlamlarında hata olabilir, lügatle karşılaştır."),
     ACIKLA("Açıkla", 350, false, null),
     IRAB("İ'rab", 500, false, "İ'rab genel dil modelinden; nahiv kitabıyla karşılaştır.");

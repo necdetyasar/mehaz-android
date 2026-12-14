@@ -153,6 +153,15 @@ object Tahkik {
     /** Süre ve miktar sorusunda Arapça pasajın ipucu kelimeleri (normalize; kelime başıyla). */
     private val ARAPCA_SURE_IPUCU = listOf("يوم", "ليل", "ايام", "ثلاث", "ساعه", "ساعات", "مده", "وقت", "شهر")
 
+    /** Arapça kelimenin gövdesi: baştaki و / ب / ف / ل bağlaç-harfleri ve "ال" takısı atılır (kalan en az 2 harf). */
+    internal fun arapGovde(k: String): String {
+        var s = k
+        if (s.length > 3 && s[0] in "وبفل" ) s = s.substring(1)
+        if (s.length > 3 && s.startsWith("ال")) s = s.substring(2)
+        else if (s.length > 3 && s.startsWith("ل") && k[0] in "وبف") s = s.substring(1)
+        return s
+    }
+
     /** Metin Arapça mı (harflerinin çoğu Arapça). */
     fun arapcaMi(t: String): Boolean {
         var a = 0
@@ -174,7 +183,10 @@ object Tahkik {
         val terimler = (if (arapca) arTerim.flatMap { it.split(' ') } else c.zorunlu + trTerim.flatMap { it.split(' ') })
             .filter { it.length >= 2 }.distinct()
         val ipucu = if (c.ipucu.isEmpty()) emptyList() else if (arapca) ARAPCA_SURE_IPUCU else c.ipucu
-        val ip = ipucu.count { i -> kelimeler.any { it.startsWith(i) || (arapca && it.contains(i)) } }.coerceAtMost(3)
+        // Kelime başıyla; kısa ipucu ("ay") yalnız tam kelime ("ayak", "ayet" değil). Arapçada önce و/ب/ف/ل ve "ال" atılır
+        // ("الليلة" → "ليله"; "دليل", "المشهور" eşleşmez; denetim 1.21.0).
+        val govdeler = if (arapca) kelimeler.map { arapGovde(it) } else kelimeler
+        val ip = ipucu.count { i -> govdeler.any { if (i.length <= 2) it == i else it.startsWith(i) } }.coerceAtMost(3)
         return 3 * terimler.count { n.contains(it) } + ip
     }
 

@@ -90,14 +90,14 @@ class ModelKaydiTest {
         assertEquals(ModelKaydi.RolDurumu(b, null), kayit.rol(ModelKaydi.YUVA_TERCUME))
         // Yeniden okununca da (dosyadan) iki yuva ayrı kalır.
         assertEquals(ModelKaydi.RolDurumu(b, null), ModelKaydi(kayit.kok).rol(ModelKaydi.YUVA_TERCUME))
-        // Ayn'ın modeli silinince yalnız Ayn yuvası boşalır.
+        // Tercüme modeli silinince yalnız tercüme yuvası boşalır.
         kayit.sil(b)
         assertEquals(ModelKaydi.RolDurumu(null, null), kayit.rol(ModelKaydi.YUVA_TERCUME))
         assertEquals(ModelKaydi.RolDurumu(a, null), kayit.rol("llm"))
     }
 
     @Test(expected = IllegalArgumentException::class)
-    fun aynYuvasinaAnlamModeliGirmez() {
+    fun tercumeYuvasinaAnlamModeliGirmez() {
         val e = ekle("e", rol = "embedding").manifest.modelId
         kayit.etkinlestir(ModelKaydi.YUVA_TERCUME, e)
     }

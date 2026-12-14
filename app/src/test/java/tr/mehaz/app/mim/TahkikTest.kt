@@ -67,6 +67,18 @@ class TahkikTest {
         assertTrue(s.filter { it.elendi }.all { it.no == 0 })
     }
 
+    @Test fun ipucuYanlisPozitifVermez() {
+        val c = Tahkik.cozumle("Mestler üzerine meshin süresi ne kadar?")
+        // "ayak" ve "ayet" süre ipucu değildir.
+        val ayak = Tahkik.isabet("Ayakları yıkayıp mest giyen kimse mesh eder, ayet de buna delildir.", c, emptyList(), emptyList())
+        val ayaksiz = Tahkik.isabet("Ayakları yıkayıp mest giyen kimse mesh eder, ayet de buna delildir.", c.copy(ipucu = emptyList()), emptyList(), emptyList())
+        assertEquals(ayaksiz, ayak)
+        // Arapçada "دليل" (ليل) ve "المشهور" (شهر) ipucu değil; "الليلة" ve "يوما" ipucu.
+        val ar = listOf("مسح خفين")
+        assertEquals(6, Tahkik.isabet("والمسح على الخفين دليله المشهور", c, emptyList(), ar))
+        assertEquals(8, Tahkik.isabet("المسح على الخفين يوما والليلة", c, emptyList(), ar))
+    }
+
     @Test fun arapcaMi() {
         assertTrue(Tahkik.arapcaMi("المسح على الخفين"))
         assertTrue(!Tahkik.arapcaMi("Mest (الخف) üzerine mesh"))

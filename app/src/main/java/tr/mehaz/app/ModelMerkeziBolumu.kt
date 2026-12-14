@@ -89,7 +89,7 @@ fun ColumnScope.ModelMerkeziBolumu(bolum: ModelBolumu = ModelBolumu.MIM_VIRD) {
                     append(" · ısı: ${isilAdi(c.isilDurum)}")
                     if (bolum != ModelBolumu.ANLAM) {
                         val ayn = bolum == ModelBolumu.TERCUME
-                        append("\nPerformans profili: ${m.profil(if (ayn) ModelKaydi.YUVA_TERCUME else ModelMerkezi.ROL).ad} (${if (ayn) "Tercüme modeli" else "Mim"} ayarlarından değişir)")
+                        append("\nPerformans profili: ${m.profil(if (ayn) ModelKaydi.YUVA_TERCUME else ModelMerkezi.ROL).ad} (${if (ayn) "tercüme modelinin ayrı profil ayarı yok" else "Mim ayarlarından değişir"})")
                     }
                 }
             },
@@ -319,7 +319,7 @@ private fun ModelSatiri(k: ModelKaydi.Kayitli, yuva: String, etkin: Boolean, aci
             text = {
                 Text(
                     "${mf.name} (${DenemeRaporu.gb(mf.toplamBayt)}) uygulamadan silinir; bellekteyse önce çıkarılır. " +
-                        (if (etkin) "Bu etkin model: varsa önceki model etkin olur, yoksa ${if (yuva == ModelKaydi.YUVA_TERCUME) "tercüme" else "Mim ve Vird"} dil modelsiz kalır. " else "") +
+                        (if (etkin) "Bu etkin model: varsa önceki model etkin olur, yoksa ${if (yuva == ModelKaydi.YUVA_TERCUME) "tercümeyi Mim'in dil modeli yapar" else "Mim ve Vird dil modelsiz kalır"}. " else "") +
                         // Öbür yuvada da etkinse onu da söyle (denetim 1.15.0).
                         (if (oburEtkin) "Bu model ${if (yuva == ModelKaydi.YUVA_TERCUME) "Mim ve Vird" else "tercüme"} için de etkin; orada da önceki modele dönülür ya da model kalmaz. " else "") +
                         "Model dosyası ortaktır; silinince her yerden gider. " +
