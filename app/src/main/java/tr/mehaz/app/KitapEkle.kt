@@ -49,12 +49,11 @@ fun KitapEkleBolumu() {
     }
     val bosluk = Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp)
 
-    SectionTitle("Kitap Ekle")
     CardColumn {
         Text(
             text = when {
                 ozet == null -> "Kütüphane okunuyor…"
-                ozet.kitapSayisi == 0 -> "Henüz kitap yok. Kütüphane.html dosyasını seç."
+                ozet.kitapSayisi == 0 -> "Henüz kitap yok."
                 else -> "${sayi(ozet.kitapSayisi)} kitap · ${sayi(ozet.sayfaSayisi)} sayfa"
             },
             style = MaterialTheme.typography.bodyMedium,
@@ -76,7 +75,7 @@ fun KitapEkleBolumu() {
                 else -> Button(
                     onClick = { secici.launch(arrayOf("text/html", "application/octet-stream", "*/*")) },
                     modifier = Modifier.fillMaxWidth(),
-                ) { Text("Dosya seç") }
+                ) { Text("Kitap ekle") }
             }
         }
         when (durum) {
@@ -85,7 +84,7 @@ fun KitapEkleBolumu() {
             IceAktarmaDurumu.IptalEdildiDurum -> SonucSatiri("İptal edildi; yarım kalan kitap eklenmedi.", basarili = false, modifier = bosluk)
             else -> Unit
         }
-        AramaDiziniDurumu()
+        // Dizin durumu burada değil, Kurulum › Dizinler'de (1.23.0, K64: tekrar yok).
     }
 }
 
@@ -113,24 +112,3 @@ private fun Rapor(rapor: IceAktarmaRaporu) {
     }
 }
 
-/** Arama dizini yalnız hazırlanırken veya sorun varsa görünür (kalıcı yeri Sistem, Görev 4.3). */
-@Composable
-private fun AramaDiziniDurumu() {
-    val bosluk = Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp)
-    when (val d = AramaDizinleyici.durum) {
-        is DizinDurumu.Hazirlaniyor -> Column(bosluk, verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.XS.dp)) {
-            Text(
-                "Arama dizini hazırlanıyor · ${sayi(d.hazirSayfa)} / ${sayi(d.toplamSayfa)} sayfa",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            LinearProgressIndicator(
-                progress = { if (d.toplamSayfa > 0) d.hazirSayfa.toFloat() / d.toplamSayfa else 0f },
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-        is DizinDurumu.YerYok -> SonucSatiri("Arama dizini durdu: telefonda yer az (en az 300 MB gerekir).", basarili = false, modifier = bosluk)
-        is DizinDurumu.Hata -> SonucSatiri(d.mesaj, basarili = false, modifier = bosluk)
-        else -> Unit
-    }
-}

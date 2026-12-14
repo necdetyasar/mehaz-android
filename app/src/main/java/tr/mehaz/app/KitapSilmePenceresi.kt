@@ -85,7 +85,7 @@ fun KitapSilmePenceresi() {
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
                     Text("“${d.baslik}” siliniyor ve yer açılıyor.")
-                    LinearProgressIndicator(Modifier.fillMaxWidth())
+                    DuzCubuk(null)
                 }
             },
             confirmButton = {},

@@ -186,7 +186,7 @@ object GeriYuklemeIsi {
                 Kitaplar.yenile(app)
                 Defterim.yenile(app)
                 IceAktarma.ozetiYenile(app)
-                tr.mehaz.app.dizin.Dizinler.baslat(app)
+                tr.mehaz.app.dizin.Dizinler.degisti(app)
             }
         }
     }

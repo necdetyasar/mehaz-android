@@ -270,6 +270,28 @@ object ModelMerkezi {
 
     // ───────────── a) İçe aktarma, özet doğrulama, manifest ─────────────
 
+    /**
+     * Kurulum › Modeller › "Model ekle" (1.23.0, K64): tek düğme; türü dosyadan anlaşılır. .onnx / tokenizer.model ya
+     * da birden çok dosya → anlam modeli; .gguf başlığında mimari "gemma-embedding" → anlam modeli; .litertlm ve diğer
+     * .gguf → dil modeli. Başlık okunamazsa dil modeli yolu kendi açık hatasını verir.
+     */
+    fun modelEkle(context: Context, uriler: List<Uri>) {
+        if (uriler.isEmpty()) return
+        val app = context.applicationContext
+        val adlar = uriler.map { adVeBoyut(app, it).first.lowercase() }
+        val anlamDosyasi = adlar.any { it.endsWith(".onnx") || it.endsWith(".onnx_data") || it.endsWith(".model") }
+        if (uriler.size > 1 || anlamDosyasi) return anlamIceAktar(app, uriler)
+        val uri = uriler.single()
+        if (!adlar.single().endsWith(".gguf")) return iceAktar(app, uri)
+        val ana = android.os.Handler(android.os.Looper.getMainLooper())
+        Thread({
+            val mimari = runCatching {
+                (app.contentResolver.openInputStream(uri) ?: throw IOException("açılamadı")).use { GgufOkuyucu.oku(it) }.mimari
+            }.getOrNull()
+            ana.post { if (mimari == AnlamDosyalari.GGUF_MIMARI) anlamIceAktar(app, uriler) else iceAktar(app, uri) }
+        }, "model-turu").start()
+    }
+
     fun iceAktar(context: Context, uri: Uri) {
         val app = context.applicationContext
         val (asilAd, boyut) = adVeBoyut(app, uri)
@@ -565,7 +587,7 @@ object ModelMerkezi {
             return SohbetModeli(m.manifest.name, m.manifest.modelId, m.dosya, ozet.baglam)
         }
         val yapi = yapilar[m.manifest.modelId] ?: runCatching { yapiOku(m) }
-            .getOrElse { throw ModelHatasi("Model dosyasının başlığı okunamadı; Ayarlar › Mim › Dil modeli'nde Özeti doğrula ile denetle.") }
+            .getOrElse { throw ModelHatasi("Model dosyasının başlığı okunamadı; Ayarlar › Kurulum › Modeller'nde Özeti doğrula ile denetle.") }
         try {
             val y = planlaVeYukle(app, m, yapi, k, profil) { b, _ -> durum(m.manifest.name, b) }
             return SohbetModeli(m.manifest.name, m.manifest.modelId, m.dosya, y.baglam)
@@ -892,6 +914,7 @@ object ModelMerkezi {
         val m = anlamModelleri.firstOrNull { it.manifest.modelId == modelId } ?: return
         if (!basla(Is.Yukleniyor(m.manifest.name, 0, 0), anlam = true)) return
         guvenli(app) {
+            var yeniEtkin = false
             val sonuc = try {
                 AnlamDizinleyici.durdur()
                 val t = anlamTestiYap(app, m)
@@ -901,7 +924,8 @@ object ModelMerkezi {
                         (if (m.manifest.engine == AnlamDosyalari.MOTOR_LLAMA) "Dosya EmbeddingGemma GGUF mu?" else "Doğru tokenizer.model seçildi mi?") + if (etkinlestir) " Etkin model değişmedi." else "", true)
                 } else if (etkinlestir) {
                     kayit(app).etkinlestir(AnlamDosyalari.ROL, modelId)
-                    Mesaj("${m.manifest.name} artık anlam modeli. Anlam dizini arka planda kurulur; Araştır › + › Arama türü › Hibrit.", false)
+                    yeniEtkin = true
+                    Mesaj("${m.manifest.name} artık anlam modeli. Anlam dizini Kurulum › Dizinler › Başlat ile hazırlanır.", false)
                 } else {
                     Mesaj("Anlam testi geçti.", false)
                 }
@@ -916,7 +940,8 @@ object ModelMerkezi {
                 Mesaj("Test yapılamadı: ${e.javaClass.simpleName}", true)
             }
             bitir(app, sonuc)
-            tr.mehaz.app.dizin.Dizinler.baslat(app)
+            // Yeni anlam modeli: dizin kendiliğinden kurulmaz, "Başlat" beklenir (K64). Yalnız test: süren iş sürer.
+            if (yeniEtkin) tr.mehaz.app.dizin.Dizinler.degisti(app) else tr.mehaz.app.dizin.Dizinler.baslat(app)
         }
     }
 

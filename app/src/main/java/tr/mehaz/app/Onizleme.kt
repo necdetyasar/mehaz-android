@@ -96,7 +96,7 @@ fun OnizlemeSatiri(
         Column(Modifier.weight(1f)) {
             Text(baslik, style = MaterialTheme.typography.bodyLarge)
             if (altYazi != null) {
-                Text(altYazi, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Not(altYazi, Modifier)
             }
         }
         if (surum != null) {

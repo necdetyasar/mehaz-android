@@ -12,7 +12,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontStyle
+import tr.mehaz.app.core.designsystem.MehazIcons
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -42,16 +52,13 @@ import tr.mehaz.app.model.merkez.ModelMerkezi
 import tr.mehaz.app.model.merkez.ModelMerkezi.Is
 import java.io.File
 
-/** Müzakere › Ayarlar'daki model sayfaları (1.15.0, K54): her biri yalnız kendi bölümünü gösterir. */
-enum class ModelBolumu { MIM_VIRD, ANLAM }
-
 /**
- * Müzakere › Ayarlar › model sayfaları: Model Merkezi (Görev 6.2). Çalışan özelliktir, önizleme değildir.
- * Telefonun canlı belleği, pili ve ısısı birkaç saniyede bir yenilenir; her modelin o anki bellek planı gösterilir.
- * Dil modeli dosyaları ortaktır; Mim ve Vird ile Tercüme'nin etkin modeli ayrı yuvadadır (biri ötekini değiştirmez).
+ * Kurulum › Modeller (1.23.0, K64): tek "Model ekle" düğmesi (türü dosyadan anlaşılır), altında dil ve anlam
+ * modelleri. Her modelin işlemleri "⋯" menüsünde. Çalışan özelliktir (Görev 6.2), önizleme değildir.
+ * Telefonun canlı ölçümü yalnız bellek planı için alınır; ekranda Sistem › Telefon'da görünür.
  */
 @Composable
-fun ColumnScope.ModelMerkeziBolumu(bolum: ModelBolumu = ModelBolumu.MIM_VIRD) {
+fun ColumnScope.ModellerBolumu() {
     val context = LocalContext.current
     val m = ModelMerkezi
     var cihaz by remember { mutableStateOf<CihazOlcumu?>(null) }
@@ -65,100 +72,65 @@ fun ColumnScope.ModelMerkeziBolumu(bolum: ModelBolumu = ModelBolumu.MIM_VIRD) {
             delay(3000)
         }
     }
-    val secici = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) m.iceAktar(context, uri)
+    val secici = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uriler ->
+        if (uriler.isNotEmpty()) m.modelEkle(context, uriler)
     }
     val bosluk = Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp)
+    val ac: (String) -> Unit = { id -> acik = if (acik == id) null else id }
 
     m.mesaj?.let { SonucSatiri(it.metin, basarili = !it.hata, modifier = Modifier.clickable { m.mesajiKapat() }) }
-
-    // ── Telefon ──
-    SectionTitle("Telefon")
-    CardColumn {
-        val c = cihaz
-        Text(
-            if (c == null) {
-                "Ölçülüyor…"
-            } else {
-                buildString {
-                    append("Boş bellek ${DenemeRaporu.gb(c.bosBellek)} / ${DenemeRaporu.gb(c.toplamBellek)}")
-                    if (c.dusukBellek) append(" · bellek sıkışık")
-                    append("\nPil ")
-                    append(c.pilYuzdesi?.let { "%$it" } ?: "?")
-                    c.pilSicakligi?.let { append(" · ${"%.1f".format(it)} °C") }
-                    append(" · ısı: ${isilAdi(c.isilDurum)}")
-                    if (bolum != ModelBolumu.ANLAM) {
-                        append("\nPerformans profili: ${m.profil(ModelMerkezi.ROL).ad} (Mim ayarlarından değişir)")
-                    }
-                }
-            },
-            style = MaterialTheme.typography.bodySmall,
-            modifier = bosluk,
-        )
-    }
-
-    if (bolum == ModelBolumu.ANLAM) {
-        AnlamModeliBolumu(acik = acik, onAc = { id -> acik = if (acik == id) null else id })
-        return
-    }
-    val yuva = ModelMerkezi.ROL
-    val yuvaDurumu = m.yuvaDurumu(yuva)
-    // ── Dil modeli ──
-    SectionTitle("Dil modeli · Mim ve Vird")
     CardColumn {
         val calisan = m.calisan
-        if (m.modeller.isEmpty()) {
-            Text(
-                "Henüz dil modeli yok. .gguf ya da .litertlm (GPU'da hızlı) dosyasını ekle: uygulamaya kopyalanır ve özeti doğrulanır; telefondaki asıl dosyana dokunulmaz.",
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = bosluk,
+        if (m.modeller.isEmpty() && m.anlamModelleri.isEmpty()) {
+            Not(
+                "Dil modeli (.gguf · .litertlm) Mim'in yazması, anlam modeli (EmbeddingGemma .gguf ya da .onnx + tokenizer.model) anlamca arama içindir.",
+                bosluk,
             )
         }
-        m.modeller.forEach { k ->
-            val id = k.manifest.modelId
-            ModelSatiri(
-                k = k,
-                yuva = yuva,
-                etkin = yuvaDurumu.etkin == id,
-                acik = acik == id,
-                cihaz = cihaz,
-                isVar = calisan != null,
-                onAc = { acik = if (acik == id) null else id },
-            )
+        if (m.modeller.isNotEmpty()) {
+            AltBaslik("Dil modeli · Mim ve Vird")
+            val yuva = ModelMerkezi.ROL
+            val yuvaDurumu = m.yuvaDurumu(yuva)
+            m.modeller.forEach { k ->
+                val id = k.manifest.modelId
+                ModelSatiri(k, yuva, yuvaDurumu.etkin == id, acik == id, cihaz, calisan != null) { ac(id) }
+            }
+            m.modeller.firstOrNull { it.manifest.modelId == yuvaDurumu.onceki }?.let { onceki ->
+                TextButton(onClick = { m.geriDon(context, yuva) }, enabled = calisan == null, modifier = Modifier.padding(start = MehazTokens.Space.S.dp)) {
+                    Text("Önceki modele dön · ${onceki.manifest.name}")
+                }
+            }
         }
-        val onceki = m.modeller.firstOrNull { it.manifest.modelId == yuvaDurumu.onceki }
-        if (onceki != null) {
-            TextButton(onClick = { m.geriDon(context, yuva) }, enabled = calisan == null, modifier = Modifier.padding(start = MehazTokens.Space.S.dp)) {
-                Text("Önceki modele dön · ${onceki.manifest.name}")
+        if (m.anlamModelleri.isNotEmpty()) {
+            AltBaslik("Anlam modeli · anlamca arama")
+            m.anlamModelleri.forEach { k ->
+                val id = k.manifest.modelId
+                AnlamModelSatiri(k, etkin = m.anlamRol.etkin == id, acik = acik == id, isVar = calisan != null) { ac(id) }
+            }
+            m.anlamModelleri.firstOrNull { it.manifest.modelId == m.anlamRol.onceki }?.let { onceki ->
+                TextButton(onClick = { m.anlamGeriDon(context) }, enabled = calisan == null, modifier = Modifier.padding(start = MehazTokens.Space.S.dp)) {
+                    Text("Önceki anlam modeline dön · ${onceki.manifest.name}")
+                }
             }
         }
         Column(bosluk) {
             if (calisan != null) {
-                if (!m.anlamIsi) IsGostergesi(calisan)
+                IsGostergesi(calisan)
             } else {
-                OutlinedButton(onClick = { secici.launch(arrayOf("application/octet-stream", "*/*")) }, modifier = Modifier.fillMaxWidth()) {
-                    Text("Dosyadan ekle (.gguf · .litertlm)")
-                }
+                Button(onClick = { secici.launch(arrayOf("*/*")) }, modifier = Modifier.fillMaxWidth()) { Text("Model ekle") }
+                Not("Dosya uygulamaya kopyalanır, özeti doğrulanır; türü kendiliğinden anlaşılır.", Modifier.padding(top = MehazTokens.Space.XS.dp))
             }
         }
     }
 
-    // ── Model denemesinden taşıma (yalnız Mim ve Vird sayfasında) ──
-    if (bolum == ModelBolumu.MIM_VIRD && m.denemeDosyalari.isNotEmpty()) {
+    if (m.denemeDosyalari.isNotEmpty()) {
         SectionTitle("Model denemesindeki dosyalar")
         CardColumn {
-            Text(
-                "Model denemesine kopyaladığın dosyayı yeniden kopyalamadan buraya taşıyabilirsin; denemeden çıkar.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = bosluk,
-            )
+            Not("Yeniden kopyalamadan modellere taşınır.", bosluk)
             m.denemeDosyalari.forEach { f -> DenemeSatiri(f, m.calisan == null) }
         }
     }
-
-    // ── Okunamayan kayıtlar ──
-    if (bolum == ModelBolumu.MIM_VIRD && m.bozuk.isNotEmpty()) {
+    if (m.bozuk.isNotEmpty()) {
         SectionTitle("Okunamayan kayıtlar")
         CardColumn {
             m.bozuk.forEach { f -> BozukSatiri(f, m.calisan == null) }
@@ -166,13 +138,56 @@ fun ColumnScope.ModelMerkeziBolumu(bolum: ModelBolumu = ModelBolumu.MIM_VIRD) {
     }
 }
 
-private fun isilAdi(d: Int?): String = when (d) {
-    null -> "?"
-    0 -> "yok"
-    1 -> "hafif"
-    2 -> "orta"
-    3 -> "ağır"
-    else -> "kritik"
+/** Kart içindeki küçük bölüm başlığı. */
+@Composable
+private fun AltBaslik(yazi: String) {
+    Text(
+        yazi,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(start = MehazTokens.Space.L.dp, end = MehazTokens.Space.L.dp, top = MehazTokens.Space.S.dp),
+    )
+}
+
+/** Model satırının başı: ad, kısa bilgi; dokununca ayrıntı açılır; sağda "⋯" işlem menüsü. */
+@Composable
+private fun ModelBasligi(
+    ad: String,
+    bilgi: String,
+    etkin: Boolean,
+    acik: Boolean,
+    isVar: Boolean,
+    onAc: () -> Unit,
+    islemler: List<Pair<String, () -> Unit>>,
+) {
+    var menu by remember { mutableStateOf(false) }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)
+            .clickable(role = Role.Button, onClickLabel = if (acik) "Ayrıntıyı gizle" else "Ayrıntıyı göster", onClick = onAc)
+            .padding(start = MehazTokens.Space.L.dp, end = MehazTokens.Space.XS.dp, top = MehazTokens.Space.S.dp, bottom = MehazTokens.Space.S.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(ad, style = MaterialTheme.typography.bodyLarge, fontWeight = if (etkin) FontWeight.SemiBold else FontWeight.Normal)
+            Text(
+                bilgi + if (etkin) " · etkin" else "",
+                style = MaterialTheme.typography.bodySmall,
+                color = if (etkin) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Box {
+            IconButton(onClick = { menu = true }, enabled = !isVar) {
+                Icon(painterResource(MehazIcons.more), contentDescription = "$ad işlemleri", modifier = Modifier.size(22.dp))
+            }
+            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                islemler.forEach { (yazi, is_) ->
+                    DropdownMenuItem(text = { Text(yazi) }, onClick = { menu = false; is_() })
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -211,28 +226,24 @@ private fun ModelSatiri(k: ModelKaydi.Kayitli, yuva: String, etkin: Boolean, aci
     val m = ModelMerkezi
     val mf = k.manifest
     var silinsinMi by remember { mutableStateOf(false) }
-    val kucuk = MaterialTheme.typography.bodySmall
+    val kucuk = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic)
     val soluk = MaterialTheme.colorScheme.onSurfaceVariant
     Column {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)
-                .clickable(role = Role.Button, onClickLabel = if (acik) "Ayrıntıyı gizle" else "Ayrıntıyı göster", onClick = onAc)
-                .padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp),
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(mf.name, style = MaterialTheme.typography.bodyLarge, fontWeight = if (etkin) FontWeight.SemiBold else FontWeight.Normal)
-                Text(
-                    listOfNotNull(DenemeRaporu.gb(mf.toplamBayt), mf.quantization, mf.architecture, if (mf.engine == "litert-lm") "LiteRT-LM · GPU/CPU" else null).joinToString(" · ") +
-                        if (etkin) " · etkin" else "",
-                    style = kucuk,
-                    color = if (etkin) MaterialTheme.colorScheme.primary else soluk,
-                )
-            }
-            Text(if (acik) " ▴" else " ▾", color = soluk)
-        }
+        ModelBasligi(
+            ad = mf.name,
+            bilgi = listOfNotNull(DenemeRaporu.gb(mf.toplamBayt), mf.quantization, if (mf.engine == "litert-lm") "LiteRT-LM · GPU" else "GGUF").joinToString(" · "),
+            etkin = etkin,
+            acik = acik,
+            isVar = isVar,
+            onAc = onAc,
+            islemler = listOfNotNull(
+                if (!etkin) "Etkinleştir" to { m.etkinlestir(context, mf.modelId, yuva) } else null,
+                "Test et" to { m.test(context, mf.modelId, yuva) },
+                "Özeti doğrula" to { m.dogrula(context, mf.modelId) },
+                (if (acik) "Ayrıntıyı gizle" else "Ayrıntı") to onAc,
+                "Sil" to { silinsinMi = true },
+            ),
+        )
         if (!acik) return@Column
         Column(Modifier.padding(start = MehazTokens.Space.L.dp, end = MehazTokens.Space.L.dp, bottom = MehazTokens.Space.S.dp)) {
             Text(
@@ -287,12 +298,6 @@ private fun ModelSatiri(k: ModelKaydi.Kayitli, yuva: String, etkin: Boolean, aci
                 Text("Test cevabı · Kütüphane kaynağı değil:", style = MaterialTheme.typography.labelSmall, color = soluk)
                 Text(u.metin.trim().ifBlank { "(boş)" }, style = kucuk.copy(textDirection = TextDirection.Content), maxLines = 4)
             }
-            FlowRow {
-                if (!etkin) TextButton(onClick = { m.etkinlestir(context, mf.modelId, yuva) }, enabled = !isVar) { Text("Etkinleştir") }
-                TextButton(onClick = { m.test(context, mf.modelId, yuva) }, enabled = !isVar) { Text("Test et") }
-                TextButton(onClick = { m.dogrula(context, mf.modelId) }, enabled = !isVar) { Text("Özeti doğrula") }
-                TextButton(onClick = { silinsinMi = true }, enabled = !isVar) { Text("Sil") }
-            }
         }
     }
     if (silinsinMi) {
@@ -314,82 +319,39 @@ private fun ModelSatiri(k: ModelKaydi.Kayitli, yuva: String, etkin: Boolean, aci
 }
 
 /**
- * Anlam modeli bölümü (Görev 6.3): EmbeddingGemma ONNX + tokenizer.model eklenir, test edilir, etkinleştirilir.
- * Etkin model anlam dizinini arka planda kurar; Araştır'da Hibrit seçilebilir.
- */
-@Composable
-private fun ColumnScope.AnlamModeliBolumu(acik: String?, onAc: (String) -> Unit) {
-    val context = LocalContext.current
-    val m = ModelMerkezi
-    val bosluk = Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp)
-    val secici = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uriler ->
-        if (uriler.isNotEmpty()) m.anlamIceAktar(context, uriler)
-    }
-    SectionTitle("Anlam modeli · Hibrit arama")
-    CardColumn {
-        val calisan = m.calisan
-        if (m.anlamModelleri.isEmpty()) {
-            Text(
-                "Henüz anlam modeli yok. İki yol var: EmbeddingGemma GGUF dosyası (.gguf, tek dosya; llama.cpp ile çalışır) ya da " +
-                    "EmbeddingGemma'nın ONNX dosyası (.onnx; .onnx dosyası küçükse ağırlığı aynı adlı .onnx_data dosyasındadır, onu da) ile aynı klasördeki tokenizer.model birlikte. " +
-                    "Dosyalar uygulamaya kopyalanır ve özetleri doğrulanır.",
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = bosluk,
-            )
-        }
-        m.anlamModelleri.forEach { k ->
-            AnlamModelSatiri(k, etkin = m.anlamRol.etkin == k.manifest.modelId, acik = acik == k.manifest.modelId, isVar = calisan != null, onAc = { onAc(k.manifest.modelId) })
-        }
-        val onceki = m.anlamModelleri.firstOrNull { it.manifest.modelId == m.anlamRol.onceki }
-        if (onceki != null) {
-            TextButton(onClick = { m.anlamGeriDon(context) }, enabled = calisan == null, modifier = Modifier.padding(start = MehazTokens.Space.S.dp)) {
-                Text("Önceki anlam modeline dön · ${onceki.manifest.name}")
-            }
-        }
-        if (m.anlamRol.etkin != null) {
-            Text(
-                anlamDurumMetni(tr.mehaz.app.anlam.AnlamDizinleyici.durum),
-                style = MaterialTheme.typography.bodySmall,
-                modifier = bosluk,
-            )
-            AnlamDizinAraclari()
-        }
-        Column(bosluk) {
-            if (calisan != null) {
-                if (m.anlamIsi) IsGostergesi(calisan)
-            } else {
-                OutlinedButton(onClick = { secici.launch(arrayOf("*/*")) }, modifier = Modifier.fillMaxWidth()) {
-                    Text("Dosyalardan ekle (.gguf ya da .onnx + tokenizer.model)")
-                }
-            }
-        }
-    }
-}
-
-/**
- * Anlam dizini araçları (Görev 6.3 düzeltmesi): durdur/sürdür, önce dizinlenecek kitaplar, arka planda sürmesi için
- * bildirim izni ve pil kısıtlaması. Dizinleme bildirimle arka planda sürer (uygulama kapalı, ekran kilitli).
+ * Kurulum › Dizinler (1.23.0, K64): kelime dizini (Lafız) ve anlam dizini (anlamca arama), her biri düz çubukla.
+ * Kitap ya da model eklenince iş kendiliğinden başlamaz: "Başlat"a basılınca kelime dizini ve anlam dizini
+ * hazırlanır (arka planda, bildirimle; uygulama kapalıyken de sürer). Durdur/Sürdür yalnız anlam dizini içindir
+ * (kelime dizini birkaç dakikada biter).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun AnlamDizinAraclari() {
+fun ColumnScope.DizinlerBolumu() {
     val context = LocalContext.current
-    val d = tr.mehaz.app.anlam.AnlamDizinleyici.durum
-    val durduruldu = tr.mehaz.app.dizin.Dizinler.anlamDurduruldu(context) &&
-        d is tr.mehaz.app.anlam.AnlamDurumu.Bekliyor
-    val bitmedi = d is tr.mehaz.app.anlam.AnlamDurumu.Hazirlaniyor || d is tr.mehaz.app.anlam.AnlamDurumu.Bekliyor
+    LaunchedEffect(Unit) { tr.mehaz.app.dizin.Dizinler.baslat(context) }
+    val arama = tr.mehaz.app.kutuphane.AramaDizinleyici.durum
+    val anlam = tr.mehaz.app.anlam.AnlamDizinleyici.durum
     var yenile by remember { mutableStateOf(0) }
+    val durduruldu = remember(yenile, anlam) { tr.mehaz.app.dizin.Dizinler.anlamDurduruldu(context) } &&
+        anlam is tr.mehaz.app.anlam.AnlamDurumu.Bekliyor
+    val aramaBekliyor = arama is tr.mehaz.app.kutuphane.DizinDurumu.BaslatBekliyor
+    val anlamBekliyor = anlam is tr.mehaz.app.anlam.AnlamDurumu.Bekliyor && anlam.sebep == tr.mehaz.app.anlam.AnlamDizinleyici.BASLAT_BEKLIYOR
+    val anlamSuruyor = anlam is tr.mehaz.app.anlam.AnlamDurumu.Hazirlaniyor ||
+        (anlam is tr.mehaz.app.anlam.AnlamDurumu.Bekliyor && !anlam.kalici)
+    val bitmedi = anlam is tr.mehaz.app.anlam.AnlamDurumu.Hazirlaniyor || anlam is tr.mehaz.app.anlam.AnlamDurumu.Bekliyor ||
+        arama is tr.mehaz.app.kutuphane.DizinDurumu.Hazirlaniyor || aramaBekliyor
+    val bosluk = Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp)
+
     val bildirimIzni = remember(yenile) {
         android.os.Build.VERSION.SDK_INT < 33 ||
             context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
     }
-    val pilSerbest = remember(yenile, d) {
+    val pilSerbest = remember(yenile, anlam) {
         context.getSystemService(android.os.PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName)
     }
     val izinIste = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { verildi ->
         yenile++
-        // İki retten sonra Android pencere açmaz (gerekçe de istenmez): düğme sessiz kalmasın, bildirim ayarı açılsın.
-        // İlk retten sonra gerekçe istenir; o zaman ayar açılmaz, düğme yeniden sorar.
+        // İki retten sonra Android pencere açmaz: düğme sessiz kalmasın, bildirim ayarı açılsın.
         val etkinlik = generateSequence(context) { (it as? android.content.ContextWrapper)?.baseContext }
             .filterIsInstance<android.app.Activity>().firstOrNull()
         if (!verildi && etkinlik?.shouldShowRequestPermissionRationale(android.Manifest.permission.POST_NOTIFICATIONS) != true) {
@@ -403,43 +365,115 @@ private fun AnlamDizinAraclari() {
     }
     var oncelikAcik by remember { mutableStateOf(false) }
     val oncelikSayisi = remember(oncelikAcik) { tr.mehaz.app.dizin.Dizinler.oncelik(context).size }
-    FlowRow(Modifier.padding(horizontal = MehazTokens.Space.S.dp)) {
-        if (durduruldu) {
-            TextButton(onClick = { tr.mehaz.app.dizin.Dizinler.anlamiSurdur(context); yenile++ }) { Text("Dizinlemeyi sürdür") }
-        } else if (bitmedi) {
-            TextButton(onClick = { tr.mehaz.app.dizin.Dizinler.anlamiDurdur(context); yenile++ }) { Text("Dizinlemeyi durdur") }
-        }
-        if (bitmedi) {
-            TextButton(onClick = { oncelikAcik = true }) {
-                Text(if (oncelikSayisi == 0) "Önce dizinlenecek kitaplar" else "Önce dizinlenecek kitaplar ($oncelikSayisi)")
-            }
-        }
-    }
-    if (bitmedi && (!bildirimIzni || !pilSerbest)) {
-        Text(
-            "Dizinleme uygulama kapalıyken ve ekran kilitliyken de sürer; ilerleme bildirimde görünür." +
-                (if (!pilSerbest) " Telefonun pil yönetimi durdurmasın diye Me'haz'ın pil ayarını \"Kısıtlama yok\" yap (Xiaomi: Pil tasarrufu › Kısıtlama yok)." else ""),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = MehazTokens.Space.L.dp),
-        )
-        FlowRow(Modifier.padding(horizontal = MehazTokens.Space.S.dp)) {
-            if (!bildirimIzni) {
-                TextButton(onClick = { izinIste.launch(android.Manifest.permission.POST_NOTIFICATIONS) }) { Text("Bildirim izni ver") }
-            }
-            if (!pilSerbest) {
-                TextButton(onClick = {
-                    runCatching {
-                        context.startActivity(
-                            android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-                                .setData(android.net.Uri.fromParts("package", context.packageName, null)),
-                        )
+
+    CardColumn {
+        DizinSatiri("Kelime dizini", "Bul › Lafız", aramaDurumu(arama))
+        DizinSatiri("Anlam dizini", "Bul › Hibrit ve Sor", anlamDizinDurumu(anlam))
+        Column(bosluk) {
+            when {
+                aramaBekliyor || anlamBekliyor ->
+                    Button(onClick = { tr.mehaz.app.dizin.Dizinler.kullaniciBaslatti(context); yenile++ }, modifier = Modifier.fillMaxWidth()) {
+                        Text("Başlat")
                     }
-                }) { Text("Pil ayarını aç") }
+                durduruldu ->
+                    Button(onClick = { tr.mehaz.app.dizin.Dizinler.anlamiSurdur(context); yenile++ }, modifier = Modifier.fillMaxWidth()) {
+                        Text("Sürdür")
+                    }
+                anlamSuruyor ->
+                    OutlinedButton(onClick = { tr.mehaz.app.dizin.Dizinler.anlamiDurdur(context); yenile++ }, modifier = Modifier.fillMaxWidth()) {
+                        Text("Durdur")
+                    }
+            }
+            if (bitmedi) {
+                TextButton(onClick = { oncelikAcik = true }) {
+                    Text(if (oncelikSayisi == 0) "Önce dizinlenecek kitaplar" else "Önce dizinlenecek kitaplar ($oncelikSayisi)")
+                }
+            }
+            if (aramaBekliyor || anlamBekliyor) {
+                Not("Kitap ya da model ekleyince dizin kendiliğinden başlamaz; hazır olunca Başlat'a basın.", Modifier)
+            }
+        }
+        if (bitmedi && (!bildirimIzni || !pilSerbest)) {
+            Not(
+                "Uygulama kapalıyken de sürmesi için" + (if (!bildirimIzni) " bildirim izni" else "") +
+                    (if (!bildirimIzni && !pilSerbest) " ve" else "") + (if (!pilSerbest) " pil ayarında \"Kısıtlama yok\"" else "") + " gerekir.",
+                bosluk,
+            )
+            FlowRow(Modifier.padding(horizontal = MehazTokens.Space.S.dp)) {
+                if (!bildirimIzni) {
+                    TextButton(onClick = { izinIste.launch(android.Manifest.permission.POST_NOTIFICATIONS) }) { Text("Bildirim izni ver") }
+                }
+                if (!pilSerbest) {
+                    TextButton(onClick = {
+                        runCatching {
+                            context.startActivity(
+                                android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                                    .setData(android.net.Uri.fromParts("package", context.packageName, null)),
+                            )
+                        }
+                    }) { Text("Pil ayarını aç") }
+                }
             }
         }
     }
     if (oncelikAcik) OncelikPenceresi(onKapat = { oncelikAcik = false })
+}
+
+/** Bir dizinin ekrandaki hali: yazı, oran (null: akan çubuk), çubuk görünsün mü. */
+private class DizinGorunumu(val yazi: String, val oran: Float?, val cubuk: Boolean, val hata: Boolean = false)
+
+@Composable
+private fun DizinSatiri(ad: String, ne: String, g: DizinGorunumu) {
+    Column(Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(ad, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            Not(ne, Modifier)
+        }
+        Text(
+            g.yazi,
+            style = MaterialTheme.typography.bodySmall,
+            color = if (g.hata) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 2.dp, bottom = MehazTokens.Space.XS.dp),
+        )
+        if (g.cubuk) DuzCubuk(g.oran)
+    }
+}
+
+private fun oranHesap(hazir: Int, toplam: Int): Float = if (toplam > 0) hazir.toFloat() / toplam else 0f
+
+private fun aramaDurumu(d: tr.mehaz.app.kutuphane.DizinDurumu): DizinGorunumu {
+    val nf = tr.mehaz.app.dizin.Dizinler::sayi
+    return when (d) {
+        tr.mehaz.app.kutuphane.DizinDurumu.Bilinmiyor -> DizinGorunumu("Denetleniyor…", null, false)
+        is tr.mehaz.app.kutuphane.DizinDurumu.Hazir ->
+            if (d.toplamSayfa == 0) DizinGorunumu("Kitap yok", null, false) else DizinGorunumu("Hazır · ${nf(d.toplamSayfa)} sayfa", 1f, true)
+        is tr.mehaz.app.kutuphane.DizinDurumu.Hazirlaniyor ->
+            DizinGorunumu("Hazırlanıyor · ${nf(d.hazirSayfa)} / ${nf(d.toplamSayfa)} sayfa", oranHesap(d.hazirSayfa, d.toplamSayfa), true)
+        is tr.mehaz.app.kutuphane.DizinDurumu.BaslatBekliyor ->
+            DizinGorunumu("Başlat bekliyor · ${nf(d.hazirSayfa)} / ${nf(d.toplamSayfa)} sayfa", oranHesap(d.hazirSayfa, d.toplamSayfa), true)
+        is tr.mehaz.app.kutuphane.DizinDurumu.YerYok ->
+            DizinGorunumu("Durdu: telefonda yer az (en az 300 MB gerekir)", oranHesap(d.hazirSayfa, d.toplamSayfa), true, hata = true)
+        is tr.mehaz.app.kutuphane.DizinDurumu.Hata -> DizinGorunumu(d.mesaj, null, false, hata = true)
+    }
+}
+
+private fun anlamDizinDurumu(d: tr.mehaz.app.anlam.AnlamDurumu): DizinGorunumu {
+    val nf = tr.mehaz.app.dizin.Dizinler::sayi
+    return when (d) {
+        tr.mehaz.app.anlam.AnlamDurumu.ModelYok -> DizinGorunumu("Anlam modeli gerekli (yukarıda Model ekle)", null, false)
+        tr.mehaz.app.anlam.AnlamDurumu.Bilinmiyor -> DizinGorunumu("Denetleniyor…", null, false)
+        is tr.mehaz.app.anlam.AnlamDurumu.Hazir ->
+            if (d.toplamSayfa == 0) DizinGorunumu("Kitap yok", null, false) else DizinGorunumu("Hazır · ${nf(d.toplamSayfa)} sayfa", 1f, true)
+        is tr.mehaz.app.anlam.AnlamDurumu.Hazirlaniyor -> DizinGorunumu(
+            "Hazırlanıyor · ${nf(d.hazirSayfa)} / ${nf(d.toplamSayfa)} sayfa" +
+                (d.sayfaIci?.let { " · $it" } ?: "") + (d.hizMetni()?.let { "\n$it" } ?: ""),
+            oranHesap(d.hazirSayfa, d.toplamSayfa),
+            true,
+        )
+        is tr.mehaz.app.anlam.AnlamDurumu.Bekliyor ->
+            DizinGorunumu("${nf(d.hazirSayfa)} / ${nf(d.toplamSayfa)} sayfa · ${d.sebep}", oranHesap(d.hazirSayfa, d.toplamSayfa), true)
+        is tr.mehaz.app.anlam.AnlamDurumu.Hata -> DizinGorunumu(d.mesaj, null, false, hata = true)
+    }
 }
 
 /** Önce dizinlenecek kitapları seçme penceresi; seçim sırası korunur. */
@@ -512,7 +546,7 @@ private fun OncelikPenceresi(onKapat: () -> Unit) {
 fun anlamDurumMetni(d: tr.mehaz.app.anlam.AnlamDurumu): String {
     val nf = java.text.NumberFormat.getIntegerInstance(java.util.Locale.forLanguageTag("tr"))
     return when (d) {
-        tr.mehaz.app.anlam.AnlamDurumu.ModelYok -> "Anlam araması için model gerekli (Ayarlar › Mim › Anlam modeli)."
+        tr.mehaz.app.anlam.AnlamDurumu.ModelYok -> "Anlam araması için model gerekli (Ayarlar › Kurulum › Modeller)."
         tr.mehaz.app.anlam.AnlamDurumu.Bilinmiyor -> "Anlam dizini denetleniyor…"
         is tr.mehaz.app.anlam.AnlamDurumu.Hazirlaniyor -> "Anlam dizini hazırlanıyor: ${nf.format(d.hazirSayfa)} / ${nf.format(d.toplamSayfa)} sayfa" +
             (d.sayfaIci?.let { " · $it" } ?: "") +
@@ -530,33 +564,29 @@ private fun AnlamModelSatiri(k: ModelKaydi.Kayitli, etkin: Boolean, acik: Boolea
     val m = ModelMerkezi
     val mf = k.manifest
     var silinsinMi by remember { mutableStateOf(false) }
-    val kucuk = MaterialTheme.typography.bodySmall
+    val kucuk = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic)
     val soluk = MaterialTheme.colorScheme.onSurfaceVariant
     Column {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)
-                .clickable(role = Role.Button, onClickLabel = if (acik) "Ayrıntıyı gizle" else "Ayrıntıyı göster", onClick = onAc)
-                .padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp),
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(mf.name, style = MaterialTheme.typography.bodyLarge, fontWeight = if (etkin) FontWeight.SemiBold else FontWeight.Normal)
-                val hiz = remember(mf.modelId, m.anlamTestleri) { tr.mehaz.app.anlam.AnlamMotoru.hiz(context, mf.anaDosya.sha256) }
-                Text(
-                    listOfNotNull(
-                        if (mf.engine == tr.mehaz.app.model.merkez.AnlamDosyalari.MOTOR_LLAMA) "GGUF · llama.cpp" else "ONNX",
-                        DenemeRaporu.gb(mf.toplamBayt), mf.quantization, mf.embeddingDimension?.let { "$it boyut" },
-                        hiz?.let { "hız ${"%.1f".format(it)} parça/sn" } ?: "hız ölçülmedi (▾ › Test et)",
-                    ).joinToString(" · ") +
-                        if (etkin) " · etkin" else "",
-                    style = kucuk,
-                    color = if (etkin) MaterialTheme.colorScheme.primary else soluk,
-                )
-            }
-            Text(if (acik) " ▴" else " ▾", color = soluk)
-        }
+        val hiz = remember(mf.modelId, m.anlamTestleri) { tr.mehaz.app.anlam.AnlamMotoru.hiz(context, mf.anaDosya.sha256) }
+        ModelBasligi(
+            ad = mf.name,
+            bilgi = listOfNotNull(
+                if (mf.engine == tr.mehaz.app.model.merkez.AnlamDosyalari.MOTOR_LLAMA) "GGUF" else "ONNX",
+                DenemeRaporu.gb(mf.toplamBayt), mf.quantization,
+                hiz?.let { "${"%.1f".format(it)} parça/sn" },
+            ).joinToString(" · "),
+            etkin = etkin,
+            acik = acik,
+            isVar = isVar,
+            onAc = onAc,
+            islemler = listOfNotNull(
+                if (!etkin) "Etkinleştir" to { m.anlamTest(context, mf.modelId, etkinlestir = true) } else null,
+                "Test et" to { m.anlamTest(context, mf.modelId, etkinlestir = false) },
+                "Özeti doğrula" to { m.dogrula(context, mf.modelId) },
+                (if (acik) "Ayrıntıyı gizle" else "Ayrıntı") to onAc,
+                "Sil" to { silinsinMi = true },
+            ),
+        )
         if (!acik) return@Column
         Column(Modifier.padding(start = MehazTokens.Space.L.dp, end = MehazTokens.Space.L.dp, bottom = MehazTokens.Space.S.dp)) {
             Text(
@@ -589,12 +619,6 @@ private fun AnlamModelSatiri(k: ModelKaydi.Kayitli, etkin: Boolean, acik: Boolea
                     color = if (t.gecti) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
                     modifier = Modifier.padding(top = MehazTokens.Space.XS.dp),
                 )
-            }
-            FlowRow {
-                if (!etkin) TextButton(onClick = { m.anlamTest(context, mf.modelId, etkinlestir = true) }, enabled = !isVar) { Text("Etkinleştir") }
-                TextButton(onClick = { m.anlamTest(context, mf.modelId, etkinlestir = false) }, enabled = !isVar) { Text("Test et") }
-                TextButton(onClick = { m.dogrula(context, mf.modelId) }, enabled = !isVar) { Text("Özeti doğrula") }
-                TextButton(onClick = { silinsinMi = true }, enabled = !isVar) { Text("Sil") }
             }
         }
     }

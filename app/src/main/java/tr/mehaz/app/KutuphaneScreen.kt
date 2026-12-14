@@ -283,7 +283,7 @@ private fun BosKutuphane(onKitapEkle: () -> Unit) {
         ) {
             Text("Henüz kitap yok", style = MaterialTheme.typography.titleMedium)
             Text(
-                "Kütüphane.html dosyanı Ayarlar › Kütüphane › Kitap ekle bölümünden ekleyebilirsin. Dosya telefonda kalır, hiçbir yere gönderilmez.",
+                "Kütüphane.html dosyanı Ayarlar › Kurulum › Kitaplar › Kitap ekle bölümünden ekleyebilirsin. Dosya telefonda kalır, hiçbir yere gönderilmez.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -349,7 +349,7 @@ private fun DevamKarti(k: KitapKaydi, onOku: (String) -> Unit) {
                 k.yuzde?.let { y ->
                     Spacer(Modifier.height(MehazTokens.Space.XS.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        LinearProgressIndicator(progress = { y / 100f }, modifier = Modifier.weight(1f))
+                        DuzCubuk(y / 100f, Modifier.weight(1f))
                         Spacer(Modifier.width(MehazTokens.Space.S.dp))
                         Text("%$y", style = MaterialTheme.typography.bodySmall)
                     }
@@ -412,7 +412,7 @@ private fun KapakOgesi(k: KitapKaydi, width: Dp, onOku: (String) -> Unit, onOpen
         KitapKapagi(k, Modifier.fillMaxWidth())
         val y = k.yuzde
         if (y != null) {
-            LinearProgressIndicator(progress = { y / 100f }, modifier = Modifier.fillMaxWidth())
+            DuzCubuk(y / 100f)
         }
         Text(
             if (y != null) "%$y · ${boyutYazisi(k)}" else boyutYazisi(k),

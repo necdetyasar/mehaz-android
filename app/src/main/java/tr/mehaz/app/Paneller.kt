@@ -189,11 +189,11 @@ private fun AraSecenekleri(ara: AraState, yalnizKapsam: Boolean = false) {
                             sayfa = null
                         } else {
                             // K42: düğme sessiz kalmaz.
-                            android.widget.Toast.makeText(context, "Önce Ayarlar › Mim › Anlam modeli ekle ve etkinleştir.", android.widget.Toast.LENGTH_LONG).show()
+                            android.widget.Toast.makeText(context, "Önce Ayarlar › Kurulum › Modeller'den anlam modeli ekle.", android.widget.Toast.LENGTH_LONG).show()
                         }
                     },
                     aciklama = if (hibritVar) "Kelime + anlam: aynı kelime geçmese de yakın anlamlı pasajlar · " + anlamDurumMetni(anlam)
-                    else "Anlam araması için model gerekli (Ayarlar › Mim › Anlam modeli)",
+                    else "Anlam araması için model gerekli (Ayarlar › Kurulum › Modeller)",
                 )
                 // K59: Nakil adı arayüzden kalktı; kanıt kapısı Mim › Sor'da her zaman açıktır.
             }

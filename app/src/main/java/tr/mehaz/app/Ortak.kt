@@ -30,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
@@ -162,3 +163,33 @@ fun MehazSearchField(
         }
     }
 }
+
+/**
+ * Açıklama ve not (1.23.0, K64): küçük, italik, soluk; ana yazıdan ayırt edilir. Kısa tutulur (bir iki cümle).
+ */
+@Composable
+fun Not(
+    metin: String,
+    modifier: Modifier = Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.XS.dp),
+    renk: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.onSurfaceVariant,
+) {
+    Text(
+        metin,
+        style = MaterialTheme.typography.bodySmall.copy(fontStyle = androidx.compose.ui.text.font.FontStyle.Italic),
+        color = renk,
+        modifier = modifier,
+    )
+}
+
+/**
+ * Yumuşak, geniş gölge (1.23.0, K64): yazma kutusu ve alt çubuktaki seçili hap için. Malzeme gölgesinden açık;
+ * kenarda hafif bir hale gibi görünür.
+ */
+fun Modifier.yumusakGolge(sekil: androidx.compose.ui.graphics.Shape, yukseklik: Dp = 10.dp, koyuluk: Float = 0.10f): Modifier =
+    this.shadow(
+        elevation = yukseklik,
+        shape = sekil,
+        clip = false,
+        ambientColor = androidx.compose.ui.graphics.Color.Black.copy(alpha = koyuluk),
+        spotColor = androidx.compose.ui.graphics.Color.Black.copy(alpha = koyuluk),
+    )

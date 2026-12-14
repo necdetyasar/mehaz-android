@@ -55,7 +55,7 @@ enum class Asistan(
     ;
 
     /** Ayarlar'da ve uyarılarda model yuvasının yeri. */
-    val modelYeri: String get() = "Ayarlar › Mim › Modeller › Dil modeli"
+    val modelYeri: String get() = "Ayarlar › Kurulum › Modeller"
 
     companion object {
         /** Kipin asistanı. */

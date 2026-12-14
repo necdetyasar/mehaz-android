@@ -2,6 +2,10 @@ package tr.mehaz.app
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -33,51 +37,43 @@ import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
 
 /**
- * Süren işin düğmesi (Görev 4.2c): düğmenin yerinde durur; içi ilerledikçe dolar, yazı üstündedir.
- * [oran] null ise süre bilinmiyor (altta akan çizgi). [onIptal] null ise iptal edilemez.
+ * Süren iş (1.23.0, K64): düğme gibi görünmez. Üstte tek satır yazı (ve varsa "İptal"), altta ince düz çubuk.
+ * [oran] null ise süre bilinmiyor (akan çubuk). [onIptal] null ise iptal edilemez.
  */
 @Composable
 fun IlerlemeDugmesi(yazi: String, oran: Float?, onIptal: (() -> Unit)?, modifier: Modifier = Modifier) {
-    Surface(
-        shape = ButtonDefaults.shape,
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        modifier = modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
-    ) {
-        Box(Modifier.fillMaxWidth().heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)) {
-            if (oran != null) {
-                Box(
-                    Modifier
-                        .matchParentSize()
-                        .padding(0.dp),
-                ) {
-                    Box(
-                        Modifier
-                            .fillMaxHeight()
-                            .fillMaxWidth(oran.coerceIn(0f, 1f))
-                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
-                    )
-                }
-            } else {
-                LinearProgressIndicator(
-                    modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(3.dp),
-                    trackColor = Color.Transparent,
-                )
-            }
-            Row(
-                Modifier.align(Alignment.CenterStart).padding(start = MehazTokens.Space.L.dp, end = MehazTokens.Space.XS.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    yazi + (oran?.let { " · %${(it.coerceIn(0f, 1f) * 100).toInt()}" } ?: ""),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f).padding(vertical = MehazTokens.Space.S.dp),
-                )
-                if (onIptal != null) TextButton(onClick = onIptal) { Text("İptal") }
-            }
+    Column(modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().heightIn(min = 32.dp)) {
+            Text(
+                yazi + (oran?.let { " · %${(it.coerceIn(0f, 1f) * 100).toInt()}" } ?: ""),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            if (onIptal != null) TextButton(onClick = onIptal) { Text("İptal") }
         }
+        DuzCubuk(oran, Modifier.padding(top = MehazTokens.Space.XS.dp))
+    }
+}
+
+/** İnce, düz, yuvarlak uçlu ilerleme çubuğu; [oran] null ise akar. Her ilerleme bununla gösterilir (K64). */
+@Composable
+fun DuzCubuk(oran: Float?, modifier: Modifier = Modifier) {
+    val m = modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50))
+    val iz = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+    if (oran == null) {
+        LinearProgressIndicator(modifier = m, trackColor = iz, strokeCap = StrokeCap.Round, gapSize = 0.dp)
+    } else {
+        LinearProgressIndicator(
+            progress = { oran.coerceIn(0f, 1f) },
+            modifier = m,
+            trackColor = iz,
+            strokeCap = StrokeCap.Round,
+            gapSize = 0.dp,
+            drawStopIndicator = {},
+        )
     }
 }
 

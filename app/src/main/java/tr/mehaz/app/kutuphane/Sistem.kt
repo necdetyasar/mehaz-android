@@ -247,7 +247,7 @@ object Sistem {
             }
             ana.post {
                 islem = sonuc
-                tr.mehaz.app.dizin.Dizinler.baslat(app)
+                tr.mehaz.app.dizin.Dizinler.kullaniciBaslatti(app)
                 yenile(app)
             }
         }

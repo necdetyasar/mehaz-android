@@ -19,6 +19,8 @@ sealed interface DizinDurumu {
     data class Hazir(val toplamSayfa: Int) : DizinDurumu
     data class Hata(val mesaj: String) : DizinDurumu
     data class YerYok(val hazirSayfa: Int, val toplamSayfa: Int) : DizinDurumu
+    /** Eksik var ama kullanıcı Kurulum'da "Başlat"a basmadı (1.23.0, K64). */
+    data class BaslatBekliyor(val hazirSayfa: Int, val toplamSayfa: Int) : DizinDurumu
 }
 
 /**
@@ -55,6 +57,20 @@ object AramaDizinleyici {
                 if (tekrar.get()) baslat(app)
             }
         }
+    }
+
+    /** İş yapmadan durumu hesaplar ("Başlat" beklenirken). Çalışan iş varsa ona dokunmaz. */
+    fun durumYenile(context: Context) {
+        val app = context.applicationContext
+        if (calisiyor.get()) return
+        Thread({
+            runCatching { AramaDizini(KutuphaneDeposu.vt(app)).durum() }.getOrNull()?.let { d ->
+                ana.post {
+                    if (calisiyor.get()) return@post
+                    durum = if (d.hazir) DizinDurumu.Hazir(d.toplamSayfa) else DizinDurumu.BaslatBekliyor(d.hazirSayfa, d.toplamSayfa)
+                }
+            }
+        }, "arama-durum").start()
     }
 
     private fun calistir(app: Context) {

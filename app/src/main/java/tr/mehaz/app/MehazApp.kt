@@ -200,7 +200,7 @@ fun MehazApp(
                                 // K60: boş Kütüphane'deki "Kitap ekle" Ayarlar › Kütüphane'yi açar.
                                 onKitapEkle = {
                                     mimAyar.yiginiBosalt()
-                                    menu.sifirla(); menu.git(MenuSayfa.KUTUPHANE)
+                                    menu.sifirla(); menu.git(MenuSayfa.KURULUM)
                                     current = MainDestination.AYARLAR.route
                                 },
                             )
@@ -307,7 +307,7 @@ fun MehazApp(
                             onIlkAcilisBitti()
                             mimAyar.yiginiBosalt()
                             menu.sifirla()
-                            menu.git(MenuSayfa.KUTUPHANE)
+                            menu.git(MenuSayfa.KURULUM)
                             current = MainDestination.AYARLAR.route
                         },
                     )

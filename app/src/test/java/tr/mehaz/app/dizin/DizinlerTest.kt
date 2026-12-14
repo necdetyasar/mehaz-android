@@ -26,6 +26,20 @@ class DizinlerTest {
         assertEquals("Anlam dizini bekliyor: telefon ısındı, soğuyunca sürer (3 / 10)", m)
     }
 
+    /** 1.23.0: uzun sayfada sayfa içi ilerleme bildirimde de görünür (donmuş sanılmasın). */
+    @Test fun sayfaIciIlerlemeGorunur() {
+        val (m, _, _) = Dizinler.ozet(DizinDurumu.Hazir(115), AnlamDurumu.Hazirlaniyor(103, 115, sayfaIci = "bu sayfa 14/40 parça"))
+        assertEquals("Anlam dizini: 103 / 115 sayfa · bu sayfa 14/40 parça", m)
+    }
+
+    /** 1.23.0 (K64): "Başlat" beklenirken kelime dizini çalışıyor sayılmaz; anlam tarafı sebebini gösterir. */
+    @Test fun baslatBeklenirkenSebepGorunur() {
+        val (m, h, t) = Dizinler.ozet(DizinDurumu.BaslatBekliyor(0, 50), AnlamDurumu.Bekliyor(tr.mehaz.app.anlam.AnlamDizinleyici.BASLAT_BEKLIYOR, 0, 50, kalici = true))
+        assertEquals("Anlam dizini bekliyor: Başlat'a basınca hazırlanır (0 / 50)", m)
+        assertEquals(0, h)
+        assertEquals(50, t)
+    }
+
     @Test fun hizMetni() {
         assertNull(AnlamDurumu.Hazirlaniyor(1, 10).hizMetni())
         assertEquals("dakikada 20 sayfa · ~30 dk kaldı", AnlamDurumu.Hazirlaniyor(400, 1000, 20.0).hizMetni())

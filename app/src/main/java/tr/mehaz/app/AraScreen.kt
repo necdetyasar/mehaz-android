@@ -229,6 +229,7 @@ private fun SonucDurumu(sonuc: AramaSonucu, onYenidenAra: () -> Unit, onSuzgeciK
                                 when (dizin) {
                                     is DizinDurumu.Hazirlaniyor -> append("Dizin hazırlanıyor: ${sayi(dizin.hazirSayfa)} / ${sayi(dizin.toplamSayfa)} sayfa. ")
                                     is DizinDurumu.YerYok -> append("Telefonda yer az olduğu için dizin durdu; biraz yer açın. ")
+                                    is DizinDurumu.BaslatBekliyor -> append("Dizin henüz başlatılmadı: Ayarlar › Kurulum › Dizinler › Başlat. ")
                                     is DizinDurumu.Hata -> append(dizin.mesaj).append(' ')
                                     else -> Unit
                                 }

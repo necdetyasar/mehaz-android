@@ -284,10 +284,8 @@ fun MimAyarlari(padding: PaddingValues, state: MimState) {
     when (state.sayfa) {
         null -> Unit
         MimSayfa.AYARLAR -> ScreenColumn(padding) { AyarlarSayfasi(state) }
-        MimSayfa.MIM_AYAR -> ScreenColumn(padding) { MimAyarSayfasi(state) }
-        MimSayfa.VIRD -> ScreenColumn(padding) { VirdSayfasi(state) }
-        MimSayfa.MODELLER -> ScreenColumn(padding) { ModelSayfasi(state, ModelBolumu.MIM_VIRD) }
-        MimSayfa.ANLAM_MODEL -> ScreenColumn(padding) { ModelSayfasi(state, ModelBolumu.ANLAM) }
+        MimSayfa.MIM_AYAR, MimSayfa.VIRD -> ScreenColumn(padding) { AyarlarSayfasi(state) }
+        MimSayfa.MODELLER, MimSayfa.ANLAM_MODEL -> ScreenColumn(padding) { ModelSayfasi(state) }
         MimSayfa.MODEL_DENEMESI -> ScreenColumn(padding) { ModelDenemeSayfasi(onBack = { state.geri() }) }
         MimSayfa.DEFTER -> ScreenColumn(padding) { DefterSayfasi(state) }
         MimSayfa.HATIRLATMA -> ScreenColumn(padding) { HatirlatmaSayfasi(state) }
@@ -938,11 +936,16 @@ private fun YazmaAlani(s: SohbetDurumu, bekliyor: Boolean, odakIstegi: FocusRequ
         }
     }
     // Tek düzen: metin alanı hep aynı yerde kalır (düzen değişince yeniden kurulup klavye kaybolmasın).
+    // 1.23.0 (K64): alt çubuğun hemen üstünde yüzen hap; çevresinde yumuşak gölge, ince açık çerçeve.
+    val kutuSekli = RoundedCornerShape(if (genis) 28.dp else 50.dp)
     Surface(
-        shape = RoundedCornerShape(if (genis) 24.dp else 50.dp),
+        shape = kutuSekli,
         color = colors.surface,
-        border = BorderStroke(1.dp, LocalMehazColors.current.border),
-        modifier = Modifier.fillMaxWidth().animateContentSize(),
+        border = BorderStroke(0.5.dp, LocalMehazColors.current.border.copy(alpha = 0.7f)),
+        modifier = Modifier
+            .fillMaxWidth()
+            .yumusakGolge(kutuSekli)
+            .animateContentSize(),
     ) {
         Column(Modifier.padding(if (genis) MehazTokens.Space.S.dp else 6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1764,27 +1767,50 @@ private fun CekmeceSatiri(ad: String, onClick: () -> Unit) {
 // ───────────────────────── MİM · Vird · Modeller sayfaları ─────────────────────────
 
 /**
- * Ayarlar › Mim (K60): Sor ve Sohbet ayarları, modeller (dil, tercüme, anlam), model denemesi.
+ * Ayarlar › Mim ve Vird (1.23.0, K64): yalnız davranış ayarları. Modeller Kurulum'da, model denemesi Sistem'de.
  * Geri ok ve geri hareketi bir önceki sayfaya (Ayarlar'ın köküne) döner.
  */
 @Composable
 private fun ColumnScope.AyarlarSayfasi(state: MimState) {
     val context = LocalContext.current
     LaunchedEffect(Unit) { ModelMerkezi.yenile(context); MimSohbet.yenile(context) }
-    SubpageHeader("Mim", onBack = { state.geri() })
+    SubpageHeader("Mim ve Vird", onBack = { state.geri() })
     SectionTitle("Mim")
     CardColumn {
-        OnizlemeSatiri("Kipler ve cevap", "Açılış kipi ${MimSohbet.acilisKipi.menuAdi} · Katı mod ${if (MimSohbet.katiMod) "açık" else "kapalı"} · performans", null, onClick = { state.git(MimSayfa.MIM_AYAR) })
+        var kipSecimi by remember { mutableStateOf(false) }
+        Box {
+            OnizlemeSatiri("Açılış kipi", MimSohbet.acilisKipi.menuAdi, null, onClick = { kipSecimi = true })
+            DropdownMenu(expanded = kipSecimi, onDismissRequest = { kipSecimi = false }) {
+                listOf(MimKip.BUL, MimKip.SOR, MimKip.SOHBET).forEach { k ->
+                    DropdownMenuItem(
+                        text = { Text(k.menuAdi + if (k == MimSohbet.acilisKipi) "  ✓" else "") },
+                        onClick = { MimSohbet.acilisKipiSec(context, k); kipSecimi = false },
+                    )
+                }
+            }
+        }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp),
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("Katı mod", style = MaterialTheme.typography.bodyLarge)
+                Not("Sor'da model yazmaz; yalnız özgün pasajlar gelir.", Modifier)
+            }
+            Switch(checked = MimSohbet.katiMod, onCheckedChange = { MimSohbet.katiModSec(context, it) })
+        }
+        OnizlemeSatiri("Dil modeli", MimSohbet.modelAdi ?: "Yüklü değil · Kurulum › Modeller", null, onClick = { state.git(MimSayfa.MODELLER) })
     }
-    SectionTitle("Modeller")
+    SectionTitle("Cevap ve bellek")
+    ModelAyarlari(ModelMerkezi.ROL, "Mim ve Vird için")
+    SectionTitle("Vird")
     CardColumn {
-        OnizlemeSatiri("Dil modeli", MimSohbet.modelAdi ?: "Yüklü değil", null, onClick = { state.git(MimSayfa.MODELLER) })
-        OnizlemeSatiri("Anlam modeli", "Bul'da anlamca arama (Hibrit) ve Sor", null, onClick = { state.git(MimSayfa.ANLAM_MODEL) })
-    }
-    Spacer(Modifier.height(MehazTokens.Space.L.dp))
-    CardColumn {
-        // Görev 6.1: çalışan ölçüm aracı (önizleme değil).
-        OnizlemeSatiri("Model denemesi", "Hız, bellek ve ısı ölçümü · .gguf dosyası", null, onClick = { state.git(MimSayfa.MODEL_DENEMESI) })
+        OnizlemeSatiri("Ezber defteri", "Bugünkü işler ve ezberler", null, onClick = { state.git(MimSayfa.DEFTER) })
+        OnizlemeSatiri("Hatırlatmalar", "Saatler ve kurallar", null, onClick = { state.git(MimSayfa.HATIRLATMA) })
+        OnizlemeSatiri("Hafızam", "Vird'in hatırladıkları", null, onClick = { state.git(MimSayfa.HAFIZA) })
+        AnahtarSatiri("Sesli cevap", "Vird cevaplarını okur", true, Surum.V2_5)
+        OnizlemeSatiri("Konuşma hızı", "Normal", Surum.V2_5)
+        OnizlemeSatiri("Ses modelleri", "Dinleme ve sesli okuma · Kurulum › Modeller'den eklenecek", Surum.V2_5)
     }
 }
 
@@ -1805,42 +1831,6 @@ fun GizlilikMetni() {
     }
 }
 
-@Composable
-private fun ColumnScope.MimAyarSayfasi(state: MimState) {
-    // 6.5c: Açılış kipi ve Katı mod gerçek. Performans ve bellekte tutma 1.15.1'den beri burada (Vird ile ortak).
-    SubpageHeader("Kipler ve cevap", onBack = { state.geri() })
-    CardColumn {
-        val context = LocalContext.current
-        var kipSecimi by remember { mutableStateOf(false) }
-        OnizlemeSatiri("Açılış kipi", MimSohbet.acilisKipi.menuAdi, null, onClick = { kipSecimi = true })
-        DropdownMenu(expanded = kipSecimi, onDismissRequest = { kipSecimi = false }) {
-            listOf(MimKip.BUL, MimKip.SOR, MimKip.SOHBET).forEach { k ->
-                DropdownMenuItem(
-                    text = { Text(k.menuAdi + if (k == MimSohbet.acilisKipi) "  ✓" else "") },
-                    onClick = { MimSohbet.acilisKipiSec(context, k); kipSecimi = false },
-                )
-            }
-        }
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp),
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text("Katı mod", style = MaterialTheme.typography.bodyLarge)
-                Text(
-                    "Sor'da model hiç yazmaz; yalnız kütüphanedeki özgün pasajlar gösterilir",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Switch(checked = MimSohbet.katiMod, onCheckedChange = { MimSohbet.katiModSec(context, it) })
-        }
-        OnizlemeSatiri("Dil modeli", MimSohbet.modelAdi ?: "Yüklü değil", null, onClick = { state.git(MimSayfa.MODELLER) })
-    }
-    SectionTitle("Model")
-    ModelAyarlari(ModelMerkezi.ROL, "Mim için")
-}
-
 /**
  * Bir model yuvasının performans profili ve bellekte tutma süresi (1.15.1, kullanıcı: her asistan kendi sayfasında;
  * Mim ve Vird aynı modeli kullandığı için ortak).
@@ -1853,7 +1843,7 @@ private fun ModelAyarlari(yuva: String, kimin: String) {
     CardColumn {
         Column(Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp)) {
             Text("Performans profili", style = MaterialTheme.typography.bodyLarge)
-            Text("$kimin · Otomatik: telefon ısınırsa Hafif'e iner", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Not("$kimin · Otomatik: telefon ısınırsa Hafif'e iner", Modifier)
             // Görev 6.2b: çalışır; bellek planlayıcısı her yüklemede bu profilin adaylarını dener (güvenlik sınırı içinde).
             val profiller = BellekPlanlayici.Profil.entries
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = MehazTokens.Space.S.dp)) {
@@ -1869,11 +1859,7 @@ private fun ModelAyarlari(yuva: String, kimin: String) {
         }
         Column(Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp)) {
             Text("Modeli bellekte tut", style = MaterialTheme.typography.bodyLarge)
-            Text(
-                "Son cevaptan sonra model bu kadar bellekte kalır; sonra telefon rahatlasın diye çıkar. Sohbetler hep kayıtlıdır.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Not("Son cevaptan sonra model bu kadar bellekte kalır, sonra çıkar.", Modifier)
             val sureler = MimSohbet.BELLEKTE_TUT_SECENEKLERI
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = MehazTokens.Space.S.dp)) {
                 sureler.forEachIndexed { i, dk ->
@@ -1888,70 +1874,11 @@ private fun ModelAyarlari(yuva: String, kimin: String) {
     }
 }
 
-/** Model sayfası: dil modeli ya da anlam modeli. */
+/** Mim'deki "Modeller ›" kısayolu: Kurulum'un Modeller bölümü (aynı bileşen; ayrı bir model sayfası yok, K64). */
 @Composable
-private fun ColumnScope.ModelSayfasi(state: MimState, bolum: ModelBolumu) {
-    SubpageHeader(
-        when (bolum) {
-            ModelBolumu.MIM_VIRD -> "Dil modeli"
-            ModelBolumu.ANLAM -> "Anlam modeli"
-        },
-        onBack = { state.geri() },
-    )
-    ModelMerkeziBolumu(bolum)
-}
-
-@Composable
-private fun ColumnScope.VirdSayfasi(state: MimState) {
-    val context = LocalContext.current
-    OnizlemeBasligi("Vird", Surum.V2_5, onBack = { state.geri() })
-    // Vird, Araştır'da + › Mim › Vird kipiyle açılır (K60).
-    CardColumn {
-        OnizlemeSatiri("Ezber defteri", "Bugünkü işler ve ezberlerin", null, onClick = { state.git(MimSayfa.DEFTER) })
-        OnizlemeSatiri("Hatırlatmalar", "Saatler ve kurallar", null, onClick = { state.git(MimSayfa.HATIRLATMA) })
-        OnizlemeSatiri("Hafızam", "Vird'in hatırladıkları", null, onClick = { state.git(MimSayfa.HAFIZA) })
-    }
-    SectionTitle("Ayarlar")
-    CardColumn {
-        AnahtarSatiri("Sesli cevap", "Vird cevaplarını okur", true, Surum.V2_5)
-        OnizlemeSatiri("Konuşma hızı", "Normal", Surum.V2_5)
-        OnizlemeSatiri("Sohbetleri sakla", "Saklanmaz (varsayılan)", Surum.V2_5)
-        OnizlemeSatiri("Dil modeli", "Mim ile ortak · ${MimSohbet.modelAdi ?: "yüklü değil"}", null, onClick = { state.git(MimSayfa.MODELLER) })
-        OnizlemeSatiri("Performans ve bellekte tutma", "Mim ile ortak · Kipler ve cevap", null, onClick = { state.git(MimSayfa.MIM_AYAR) })
-    }
-    SectionTitle("Diğer modeller")
-    CardColumn {
-        MimOrnek.digerModeller.forEachIndexed { i, m ->
-            val acik = state.acikModel == i
-            Column {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)
-                        .clickable(role = Role.Button) { state.acikModel = if (acik) -1 else i }
-                        .padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp),
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text(m.ad, style = MaterialTheme.typography.bodyLarge)
-                        Text("Yüklü değil", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    OnizlemeEtiketi(m.surum)
-                    Text(if (acik) " ▴" else " ▾", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                if (acik) {
-                    Column(Modifier.padding(start = MehazTokens.Space.L.dp, end = MehazTokens.Space.L.dp, bottom = MehazTokens.Space.S.dp)) {
-                        Text(m.aciklama, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Row {
-                            TextButton(onClick = { gelecekUyarisi(context, m.surum) }) { Text("Dosyadan ekle") }
-                            TextButton(onClick = { gelecekUyarisi(context, m.surum) }) { Text("Test et") }
-                            TextButton(onClick = { gelecekUyarisi(context, m.surum) }) { Text("Sil") }
-                        }
-                    }
-                }
-            }
-        }
-    }
+private fun ColumnScope.ModelSayfasi(state: MimState) {
+    SubpageHeader("Modeller", onBack = { state.geri() })
+    ModellerBolumu()
 }
 
 private val VIRD_ZEMIN = Color(0xFFF4EEDF)

@@ -565,8 +565,8 @@ object MimSohbet {
                         notlar += "Bulunan aday pasaj: Türkçe ${b.kaynaklar.size - arapca}, Arapça $arapca" +
                             (b.kaynaklar.mapNotNull { it.benzerlik }.maxOrNull()?.let { " · en yakın anlam %.2f".format(it) } ?: "") +
                             when {
-                                !b.anlamVar -> " (anlam modeli yok ya da açılmadı: yalnız Türkçe kelimelerle arandı; Arapça pasaj anlam aramasıyla gelir. Ayarlar › Mim › Anlam modeli)."
-                                arapca == 0 -> " (Arapça kitap kapsamda değil ya da anlam dizini bitmemiş olabilir: Ayarlar › Kütüphane › Arama dizini)."
+                                !b.anlamVar -> " (anlam modeli yok ya da açılmadı: yalnız Türkçe kelimelerle arandı; Arapça pasaj anlam aramasıyla gelir. Ayarlar › Kurulum › Modeller)."
+                                arapca == 0 -> " (Arapça kitap kapsamda değil ya da anlam dizini bitmemiş olabilir: Ayarlar › Kurulum › Dizinler)."
                                 else -> "."
                             }
                         sureler += "arama ${saniye(tArama)}"
@@ -761,7 +761,7 @@ object MimSohbet {
             fun yaz(s: AracSonucu) { aracSonuclari = aracSonuclari + (anahtar to s) }
             try {
                 if (ModelMerkezi.etkinDilModeli(app, yuva) == null) {
-                    yaz(AracSonucu(arac, "", true, null, "Dil modeli yok. Ayarlar › Mim › Modeller'den ekle."))
+                    yaz(AracSonucu(arac, "", true, null, "Dil modeli yok. Ayarlar › Kurulum › Modeller'den ekle."))
                     return@execute
                 }
                 val sm = ModelMerkezi.sohbetIcinYukle(app, yuva) ?: run {

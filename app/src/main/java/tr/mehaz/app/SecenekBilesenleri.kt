@@ -205,7 +205,7 @@ private fun SatirMetni(ad: String, aciklama: String?, modifier: Modifier) {
     Column(modifier) {
         Text(ad, style = MaterialTheme.typography.bodyLarge)
         if (aciklama != null) {
-            Text(aciklama, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Not(aciklama, Modifier)
         }
     }
 }

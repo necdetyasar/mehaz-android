@@ -73,7 +73,8 @@ class DizinHizmeti : Service() {
         if (!calisiyor) return
         val arama = AramaDizinleyici.durum
         val anlam = AnlamDizinleyici.durum
-        val aramaBitti = arama is DizinDurumu.Hazir || arama is DizinDurumu.Hata || arama is DizinDurumu.YerYok
+        val aramaBitti = arama is DizinDurumu.Hazir || arama is DizinDurumu.Hata || arama is DizinDurumu.YerYok ||
+            arama is DizinDurumu.BaslatBekliyor
         val anlamBitti = anlam is AnlamDurumu.Hazir || anlam is AnlamDurumu.ModelYok || anlam is AnlamDurumu.Hata ||
             (anlam is AnlamDurumu.Bekliyor && anlam.kalici)
         if (aramaBitti && anlamBitti) {

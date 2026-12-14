@@ -131,6 +131,27 @@ object AnlamDizinleyici {
         }
     }
 
+    /** "Başlat"a basılmadan: iş yapmadan durumu hesaplar (1.23.0, K64). Çalışan iş varsa ona dokunmaz. */
+    fun durumYenile(context: Context) {
+        val app = context.applicationContext
+        if (calisiyor.get()) return
+        Thread({
+            val g = runCatching { AnlamMotoru.kimlik(app) }.getOrNull()
+            val d = g?.let { runCatching { AnlamDizini(KutuphaneDeposu.vt(app)).durum(it.first, it.second) }.getOrNull() }
+            ana.post {
+                if (calisiyor.get()) return@post
+                durum = when {
+                    g == null -> AnlamDurumu.ModelYok
+                    d == null -> return@post
+                    d.hazir -> AnlamDurumu.Hazir(d.toplamSayfa)
+                    else -> AnlamDurumu.Bekliyor(BASLAT_BEKLIYOR, d.hazirSayfa, d.toplamSayfa, kalici = true)
+                }
+            }
+        }, "anlam-durum").start()
+    }
+
+    const val BASLAT_BEKLIYOR = "Başlat'a basınca hazırlanır"
+
     /** Sürmekte olan partiden sonra durur (ör. anlam modeli siliniyor). Sonraki [baslat] sürdürür. */
     fun durdur() {
         durdur = true
@@ -161,7 +182,7 @@ object AnlamDizinleyici {
             // "durduruldu" der, dizin hizmeti işi bitmiş sanıp kapanır, ekran kilitlenince iş de durur).
             if (!d.hazir && !tr.mehaz.app.dizin.Dizinler.anlamDurduruldu(app)) return@post
             durum = if (d.hazir) AnlamDurumu.Hazir(d.toplamSayfa)
-            else AnlamDurumu.Bekliyor("durduruldu; Ayarlar › Mim › Anlam modeli'nden sürdürülür", d.hazirSayfa, d.toplamSayfa, kalici = true)
+            else AnlamDurumu.Bekliyor("durduruldu; Ayarlar › Kurulum › Dizinler'den sürdürülür", d.hazirSayfa, d.toplamSayfa, kalici = true)
         }
     }
 

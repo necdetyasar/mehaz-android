@@ -1,6 +1,7 @@
 package tr.mehaz.app
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -34,10 +34,11 @@ import tr.mehaz.app.core.designsystem.MehazTokens
 import tr.mehaz.app.core.designsystem.mehazTween
 
 /** Düz alt çubuğun yüksekliği (gezinme çubuğu hariç). */
-val ALT_CUBUK: Dp = 64.dp
+val ALT_CUBUK: Dp = 72.dp
 
 /**
- * Düz alt çubuk (K60): ekran boyu, etiketsiz yalnız simgeler; seçili sekmenin simgesinin arkasında yumuşak hap.
+ * Düz alt çubuk (K60; 1.23.0, K64): ekran boyu, üst çizgisiz, etiketsiz yalnız simgeler. Seçili sekmenin arkasında
+ * dolgun hap; hafif gölgesi kenarında yumuşak bir hale bırakır.
  * Simgeler Me'haz'ın kendi çizimleridir. Sekme adı ekran okuyucuya söylenir.
  */
 @Composable
@@ -55,7 +56,6 @@ fun AltCubuk(
             .background(renkler.background)
             .windowInsetsPadding(WindowInsets.navigationBars),
     ) {
-        HorizontalDivider(color = ekstra.border.copy(alpha = 0.6f))
         Row(Modifier.fillMaxWidth().height(ALT_CUBUK).selectableGroup(), verticalAlignment = Alignment.CenterVertically) {
             sekmeler.forEach { d ->
                 val etkin = d == secili
@@ -63,6 +63,11 @@ fun AltCubuk(
                     if (etkin) ekstra.selected else Color.Transparent,
                     animationSpec = mehazTween(MehazTokens.MotionMs.INDICATOR),
                     label = "hap",
+                )
+                val golge by animateDpAsState(
+                    if (etkin) 6.dp else 0.dp,
+                    animationSpec = mehazTween(MehazTokens.MotionMs.INDICATOR),
+                    label = "hapGolgesi",
                 )
                 Box(
                     contentAlignment = Alignment.Center,
@@ -74,13 +79,17 @@ fun AltCubuk(
                 ) {
                     Box(
                         contentAlignment = Alignment.Center,
-                        modifier = Modifier.size(width = 60.dp, height = 36.dp).clip(RoundedCornerShape(50)).background(zemin),
+                        modifier = Modifier
+                            .size(width = 76.dp, height = 48.dp)
+                            .yumusakGolge(RoundedCornerShape(50), golge, koyuluk = 0.14f)
+                            .clip(RoundedCornerShape(50))
+                            .background(zemin),
                     ) {
                         Icon(
                             painterResource(d.icon),
                             contentDescription = null,
                             tint = if (etkin) renkler.onSurface else renkler.onSurfaceVariant,
-                            modifier = Modifier.size(24.dp),
+                            modifier = Modifier.size(if (etkin) 26.dp else 24.dp),
                         )
                     }
                 }

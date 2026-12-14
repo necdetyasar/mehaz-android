@@ -2,6 +2,7 @@ package tr.mehaz.app
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,26 +20,22 @@ import androidx.compose.ui.unit.dp
 import tr.mehaz.app.core.designsystem.MehazTokens
 
 /**
- * Ayarlar › Kütüphane (K42; K60: Kütüphane ⚙ buraya taşındı): kitapları ilgilendiren her şey. Kitap ekle ve depolama gerçek;
+ * Ayarlar › Kurulum (1.23.0, K64): yapılacak işler tek sayfada, sırayla. Önce Modeller (bir kere eklenir), sonra
+ * Kitaplar ve Dizinler (sık kullanılır). Kitap ya da model eklenince dizin kendiliğinden başlamaz; Dizinler › Başlat.
  * PDF/TXT (v3.0), OCR (v3.5) ve İşlem Merkezi (v3.0) önizlemedir.
  */
 @Composable
-fun KutuphaneAyarSayfasi(
+fun ColumnScope.KurulumSayfasi(
     arsivSayisi: Int,
     onBack: () -> Unit,
     onArsiv: () -> Unit,
     onIslemMerkezi: () -> Unit,
-    onKelimeDizini: () -> Unit,
-    onAnlamDizini: () -> Unit,
 ) {
-    SubpageHeader("Kütüphane", onBack)
+    SubpageHeader("Kurulum", onBack)
+    SectionTitle("1 · Modeller")
+    ModellerBolumu()
+    SectionTitle("2 · Kitaplar")
     KitapEkleBolumu()
-    CardColumn {
-        OnizlemeSatiri("PDF veya TXT ekle", "Metinli PDF ve düz metin kitaba dönüşür", Surum.V3_0)
-        OnizlemeSatiri("Taranmış PDF (OCR)", "Resim sayfalar metne çevrilir", Surum.V3_5)
-        OnizlemeSatiri("İşlem Merkezi", "Süren dönüştürme ve OCR işleri", Surum.V3_0, onClick = onIslemMerkezi)
-    }
-    SectionTitle("Kitaplar")
     CardColumn {
         OnizlemeSatiri(
             "Arşiv",
@@ -46,19 +43,11 @@ fun KutuphaneAyarSayfasi(
             null,
             onClick = onArsiv,
         )
-        OnizlemeSatiri("Kitap sil", "Kapağa uzun bas › Kitabı sil. Notların ve vurguların ayrıca sorulur.", null)
+        OnizlemeSatiri("PDF, TXT ve taranmış PDF", "Kitaba dönüştürme ve OCR", Surum.V3_0, onClick = onIslemMerkezi)
+        Not("Kitap silmek için: Kütüphane'de kapağa uzun bas › Kitabı sil.")
     }
-    SectionTitle("Arama dizini")
-    CardColumn {
-        OnizlemeSatiri("Kelime dizini", "Bul'un Lafız araması · denetim ve yeniden kurma Sistem'de", null, onClick = onKelimeDizini)
-        OnizlemeSatiri("Anlam dizini", "Hibrit ve Sor için · anlam modeliyle hazırlanır", null, onClick = onAnlamDizini)
-    }
-    DepolamaKarti()
-    Text(
-        "Yedek ve geri yükleme: Ayarlar › Yedek ve geri yükleme.",
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+    SectionTitle("3 · Dizinler")
+    DizinlerBolumu()
 }
 
 private data class OrnekIs(val ad: String, val durum: String, val oran: Float, val dugme: String)
@@ -96,7 +85,7 @@ fun IslemMerkeziOnizlemesi(onBack: () -> Unit) {
                     }
                     TextButton(onClick = { gelecekUyarisi(context, Surum.V3_0) }) { Text(i.dugme) }
                 }
-                LinearProgressIndicator(progress = { i.oran }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
+                DuzCubuk(i.oran, Modifier.padding(top = 4.dp))
             }
         }
     }

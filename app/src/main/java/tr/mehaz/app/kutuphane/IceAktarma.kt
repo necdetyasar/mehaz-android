@@ -131,7 +131,7 @@ object IceAktarma {
                 // Yeni kitaplar raflarda görünsün (Görev 2.3).
                 Kitaplar.yenile(app)
                 // Yeni kitaplar arama dizinine eklenir (Görev 3.1).
-                tr.mehaz.app.dizin.Dizinler.baslat(app)
+                tr.mehaz.app.dizin.Dizinler.degisti(app)
             }
         }
     }

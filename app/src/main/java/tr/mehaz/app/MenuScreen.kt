@@ -61,16 +61,15 @@ import tr.mehaz.app.core.designsystem.MehazTokens
 /** Menü satırları, URUN.md sırasıyla. */
 /** Ayarlar sekmesinin sayfaları (K60). [kokte]: kök listede satırı var mı (Arşiv ve İşlem Merkezi Kütüphane'nin altında). */
 enum class MenuSayfa(val title: String, val subtitle: String, val icon: Int, val kokte: Boolean = true) {
+    KURULUM("Kurulum", "Modeller, kitaplar, dizinler", MehazIcons.library),
+    MIM("Mim ve Vird", "Kipler, cevap, performans, Vird", MehazIcons.asistan),
     GORUNUM("Görünüm", "Tema, yazı ölçeği, cam, hareket", MehazIcons.palette),
-    KUTUPHANE("Kütüphane", "Kitap ekle, arama dizini, arşiv, depolama", MehazIcons.library),
-    MIM("Mim", "Kipler, modeller, model denemesi", MehazIcons.asistan),
-    VIRD("Vird", "Ezber defteri, hatırlatmalar, Hafızam", MehazIcons.mic),
-    YEDEK("Yedek ve geri yükleme", "Defterim, ayarlar ve kitap bilgileri", MehazIcons.sliders),
-    GIZLILIK("Gizlilik", "İnternet yok, klavye, kopyalama", MehazIcons.check),
-    SISTEM("Sistem", "Sağlık, kayıtlar, kelime dizini", MehazIcons.pulse),
+    YEDEK("Yedek ve gizlilik", "Yedek al, geri yükle, gizlilik", MehazIcons.sliders),
+    SISTEM("Sistem", "Telefon, sağlık, depolama, model denemesi", MehazIcons.pulse),
     HAKKINDA("Hakkında", "Sürüm ve lisanslar", MehazIcons.info),
     ARSIV("Arşiv", "", MehazIcons.library, kokte = false),
     ISLEM("İşlem Merkezi", "", MehazIcons.library, kokte = false),
+    DENEME("Model denemesi", "", MehazIcons.pulse, kokte = false),
 }
 
 @Stable
@@ -123,36 +122,38 @@ fun MenuScreen(
             val ac: (MenuSayfa) -> Unit = {
                 when (it) {
                     MenuSayfa.MIM -> mimAyar.dogrudan(MimSayfa.AYARLAR)
-                    MenuSayfa.VIRD -> mimAyar.dogrudan(MimSayfa.VIRD, kokle = false)
                     else -> state.git(it)
                 }
             }
-            MenuGrubu(listOf(MenuSayfa.GORUNUM), ac)
-            MenuGrubu(listOf(MenuSayfa.KUTUPHANE, MenuSayfa.MIM, MenuSayfa.VIRD), ac)
-            MenuGrubu(listOf(MenuSayfa.YEDEK, MenuSayfa.GIZLILIK, MenuSayfa.SISTEM), ac)
+            // 1.23.0 (K64): yapılacak işler tek yerde (Kurulum), tekrar yok.
+            MenuGrubu(listOf(MenuSayfa.KURULUM), ac)
+            MenuGrubu(listOf(MenuSayfa.MIM, MenuSayfa.GORUNUM), ac)
+            MenuGrubu(listOf(MenuSayfa.YEDEK, MenuSayfa.SISTEM), ac)
             MenuGrubu(listOf(MenuSayfa.HAKKINDA), ac)
             return@ScreenColumn
         }
         val liste = tr.mehaz.app.kutuphane.Kitaplar.liste as? tr.mehaz.app.kutuphane.KitapListesi.Hazir
         when (sayfa) {
-            MenuSayfa.KUTUPHANE -> KutuphaneAyarSayfasi(
+            MenuSayfa.KURULUM -> KurulumSayfasi(
                 arsivSayisi = liste?.arsiv?.size ?: 0,
                 onBack = { state.geri() },
                 onArsiv = { state.git(MenuSayfa.ARSIV) },
                 onIslemMerkezi = { state.git(MenuSayfa.ISLEM) },
-                onKelimeDizini = { state.git(MenuSayfa.SISTEM) },
-                onAnlamDizini = { mimAyar.dogrudan(MimSayfa.ANLAM_MODEL, kokle = false) },
             )
             MenuSayfa.ARSIV -> ArsivSayfasi(liste?.arsiv.orEmpty(), onBack = { state.geri() }, onOku = onOku)
             MenuSayfa.ISLEM -> IslemMerkeziOnizlemesi(onBack = { state.geri() })
-            MenuSayfa.MIM, MenuSayfa.VIRD -> Unit
+            MenuSayfa.DENEME -> ModelDenemeSayfasi(onBack = { state.geri() })
+            MenuSayfa.MIM -> Unit
             else -> {
                 SubpageHeader(sayfa.title, onBack = { state.geri() })
                 when (sayfa) {
                     MenuSayfa.GORUNUM -> Gorunum(theme, onThemeChange, glassUserEnabled, onGlassUserEnabledChange, glassExplanation)
-                    MenuSayfa.YEDEK -> YedekKarti()
-                    MenuSayfa.GIZLILIK -> GizlilikMetni()
-                    MenuSayfa.SISTEM -> SistemSayfasi()
+                    MenuSayfa.YEDEK -> {
+                        YedekKarti()
+                        SectionTitle("Gizlilik")
+                        GizlilikMetni()
+                    }
+                    MenuSayfa.SISTEM -> SistemSayfasi(onModelDenemesi = { state.git(MenuSayfa.DENEME) })
                     MenuSayfa.HAKKINDA -> Hakkinda(versionText, onOpenLicense)
                     else -> Unit
                 }
@@ -366,7 +367,7 @@ private fun MenuGrubu(sayfalar: List<MenuSayfa>, onOpen: (MenuSayfa) -> Unit) {
                         if (sorun > 0) {
                             Text("$sorun sorun", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                         } else {
-                            Text(s.subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Not(s.subtitle, Modifier)
                         }
                     }
                     Icon(

@@ -3,6 +3,9 @@ package tr.mehaz.app.dizin
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import tr.mehaz.app.anlam.AnlamDizinleyici
 import tr.mehaz.app.anlam.AnlamDurumu
 import tr.mehaz.app.kutuphane.AramaDizinleyici
@@ -15,12 +18,48 @@ import tr.mehaz.app.kutuphane.DizinDurumu
 object Dizinler {
     private fun ayar(context: Context) = context.applicationContext.getSharedPreferences("dizin", Context.MODE_PRIVATE)
 
-    /** Dizinleyicileri başlatır; iş varsa onlar [DizinHizmeti]'ni açar (iş yoksa bildirim hiç görünmez). */
+    /**
+     * Kendiliğinden çağrılır (uygulama açılınca, kitap/model değişince, hizmet yeniden başlayınca). Kullanıcı Kurulum'da
+     * "Başlat"a basmadıysa iş yapılmaz, yalnız durum hesaplanır (1.23.0, K64); bastıysa yarım iş kaldığı yerden sürer.
+     */
     fun baslat(context: Context) {
         val app = context.applicationContext
+        if (!baslatildi(app)) {
+            AramaDizinleyici.durumYenile(app)
+            AnlamDizinleyici.durumYenile(app)
+            return
+        }
         AramaDizinleyici.baslat(app)
         AnlamDizinleyici.baslat(app)
     }
+
+    /** Kurulum › Dizinler › "Başlat": kelime dizini, sonra anlam dizini hazırlanır (arka planda, bildirimle). */
+    fun kullaniciBaslatti(context: Context) {
+        val app = context.applicationContext
+        ayar(app).edit().putBoolean(BASLATILDI, true).putBoolean("anlam_durduruldu", false).apply()
+        baslatildiDurumu = true
+        baslat(app)
+    }
+
+    /**
+     * Kitap ya da model eklendi (ya da yedek geri yüklendi): yeni iş kendiliğinden başlamaz, "Başlat" yeniden görünür.
+     * O an süren dizinleme varsa sürer (zaten kitapların hepsini dolaşır).
+     */
+    fun degisti(context: Context) {
+        val app = context.applicationContext
+        ayar(app).edit().putBoolean(BASLATILDI, false).apply()
+        baslatildiDurumu = false
+        baslat(app)
+    }
+
+    /** Kullanıcı "Başlat"a bastı mı (ekran bunu izler). */
+    var baslatildiDurumu by mutableStateOf<Boolean?>(null)
+        private set
+
+    fun baslatildi(context: Context): Boolean =
+        ayar(context).getBoolean(BASLATILDI, false).also { baslatildiDurumu = it }
+
+    private const val BASLATILDI = "baslatildi"
 
     /** Telefon yeniden açılınca ya da uygulama güncellenince sürmesi gereken iş var mı. */
     fun bekliyorMu(context: Context): Boolean = ayar(context).getBoolean("bekliyor", false)
@@ -40,8 +79,7 @@ object Dizinler {
     }
 
     fun anlamiSurdur(context: Context) {
-        ayar(context).edit().putBoolean("anlam_durduruldu", false).apply()
-        baslat(context)
+        kullaniciBaslatti(context)
     }
 
     /** Önce dizinlenecek kitaplar (seçim sırasıyla). Şema değişmez; ayar dosyasında tutulur. */
