@@ -710,5 +710,6 @@
 - 6.7b (kart kısmı): Arapça kaynak kartında Tercüme · Kırık mana · Açıkla · İ'rab; sonuç kartın altında "Mim tercümesi · kaynak değil" etiketli, kaydedilmez; Tercüme varsa tercüme modelinden, ötekiler dil modelinden; Durdur ve Kapat. Okuyucuda Arapça seçimde aynı araçlar ve 6.7c sıradaki parça.
 - Denetçi (691f874): kritik yok. Düzeltilenler: araç çalışırken Model Merkezi/deneme/geri yükleme/dizinleme bekler (`motorMesgul`); ipucu yanlış pozitifleri ("ay" yalnız tam kelime, Arapçada önek atılıp kelime başı); Yeniden yazda erken kartlar; tercüme yuvası metinleri; Tercüme düğmesi "Tercüme (anlamca)"; TranslateGemma lisans notu (09_KAYNAKLAR, Licenses yorum); belgeler. K62'nin K59(5)/K61'deki model elemesini değiştirmesi kullanıcı onayına sunuldu.
 - Testler (yerel): TahkikTest + SoruCozumuTest + ArapcaAracTest 20/20.
+- CI: 49273341529 (383c8b2) başarılı: derleme, birim testler, lint, INTERNET kontrolü. Release APK artifact 16744824043. 691f874 çalışması kredi için iptal edildi.
 - Telefonda onay: bekliyor.
 
