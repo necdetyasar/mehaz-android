@@ -96,15 +96,15 @@ Eski `Kütüphane.html` okuyucunun birebir aynısı; aynı kod kullanılıyor.
 
 ## 7. Defterim ve Ayarlar
 - **Defterim (alt çubukta kendi sekmesi):** Notlar, Vurgular, Yer İmleri, Pasajlar tek yerde; kitaba göre gruplu. Ara, sırala; dokununca tam yerine gider. Metin veya Markdown olarak dışa aktarabilirsin. Kitap silinse bile notların kalır.
-- **Ayarlar:** Görünüm · Kütüphane (Kitap ekle, Arama dizini, Arşiv, Depolama) · Mim (Kipler ve cevap, Dil / Tercüme / Anlam modeli, Model denemesi) · Vird · Yedek ve geri yükleme · Gizlilik · Sistem · Hakkında.
+- **Ayarlar (1.23.0):** Kurulum · Mim ve Vird · Görünüm · Yedek ve gizlilik · Sistem · Hakkında. Her şey bir kez, tek yerde.
+- **Kurulum** — yapılacak işler tek sayfada, sırayla:
+  1. *Modeller* — tek "Model ekle" düğmesi; dosyanın dil modeli mi anlam modeli mi olduğunu uygulama kendisi anlar. Her modelin yanındaki "⋯": Etkinleştir · Test et · Özeti doğrula · Ayrıntı · Sil. Sığmayan modeli yüklemez, sebebini rakamlarla söyler.
+  2. *Kitaplar* — Kitap ekle (Kütüphane.html), Arşiv; PDF/TXT ve taranmış PDF önizleme (v3.0). Kitap silmek için Kütüphane'de kapağa uzun bas › "Kitabı sil".
+  3. *Dizinler* — kelime dizini (Lafız) ve anlam dizini (Hibrit, Sor) ince çubuklarla. Kitap ya da model ekleyince dizin kendiliğinden başlamaz; **Başlat**'a basınca arka planda (bildirimle) hazırlanır. Anlam dizinini Durdur/Sürdür; "önce dizinlenecek kitaplar".
+- **Mim ve Vird** — Açılış kipi, Katı mod, performans profili, modeli bellekte tutma; Vird'in ezber defteri, hatırlatmaları, Hafızam.
 - **Görünüm:** Uygulama teması (açık, koyu, sepya, sistem), yazı büyüklüğü, cam efektini kapatma, hareketleri azaltma.
-- **Yönetim:**
-  - *Kitap Ekle* — v1.0'da Kütüphane.html; v3.0'da PDF ve TXT. Her kitap eklenince yeşil tik, eklenemezse kırmızı çarpı ve sebebi. Kitap silmek için Kütüphane'de kapağa uzun bas › "Kitabı sil"; o kitaptaki notları da silmek istersen onayda işaretlersin, yoksa saklanır.
-  - *Model Merkezi* (Ayarlar › Mim › model sayfaları) — yapay zekâ modellerini eklersin, test edersin, etkinleştirirsin, önceki modele dönersin, silersin. Telefonun belleğini, pilini, ısısını gösterir; sığmayan modeli yüklemez, sebebini rakamlarla söyler. Dil modeli bölümü 1.8.0'dan beri çalışır; diğer modeller v2.0–v2.5.
-  - *İşlem Merkezi* — kitap işleme adımları ve ilerlemesi; duraklat, sürdür, iptal. (v3.0)
-  - *Kaynak Kalitesi* — taranmış kitaplarda şüpheli sayfalar. (v3.0)
-  - *Yedek* — Kişisel (notlar, işaretler, ayarlar; küçük) veya Tam (bütün kitaplar dahil) yedek al; yedekten geri yükle. *Depolama* — kitapların, arama dizininin, notların ve kopyaların ne kadar yer kapladığı; telefondaki boş yer. Geri yüklemeden önce ne olacağını gösterir, mevcut veriyi önce yedekler.
-- **Sistem:** Uygulamanın sağlık durumu (v1.0: Sağlık, Cihaz, Veritabanı denetimi, Temizlik, Kayıtlar; menüde gerçek sorun varsa "N sorun" yazar). Gerçek bir sorun varsa sebebini ve güvenli çözümünü gösterir (ör. "Arama dizini bozuk, yeniden kurayım mı?"); onaylamadan hiçbir şey yapmaz. Gereksiz geçici dosyaları temizler, kişisel verine dokunmaz.
+- **Yedek ve gizlilik:** Kişisel ya da Tam yedek al, yedekten geri yükle (önce ne olacağını gösterir, mevcut veriyi önce yedekler); internet yok, klavye ve kopyalama önlemleri.
+- **Sistem:** Sağlık (menüde gerçek sorun varsa "N sorun"), Telefon (bellek, depolama, pil), Veritabanı denetimi, Depolama, Temizlik, Kayıtlar, Araçlar › Model denemesi. Onaylamadan hiçbir şey yapmaz; kişisel verine dokunmaz.
 - **Hakkında:** Sürüm, kullanılan bütün açık kaynak bileşenlerin ve modellerin lisansları, Tanzil bildirimi, gizlilik.
 
 ## Yapay zekâ modelleri (v2.0 ve sonrası)
