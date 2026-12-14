@@ -26,4 +26,13 @@ class ArapcaAracTest {
         assertNull(ArapcaArac.satirKelimesi("Toplu mana: Çünkü ikisi de meshedilebilir."))
         assertNull(ArapcaArac.satirKelimesi(""))
     }
+
+    @Test fun tamManaAyrilir() {
+        val (kirik, tam) = ArapcaArac.ayir("وَأَمَّا الْحُكْمِيُّ — hükmî olana gelince\nكَمَا عُلِمَ — bilindiği gibi\n\n**Tam mana:** Hükmî niyete gelince, onu kesmeye niyet etmemesidir.\nBu vaciptir.")
+        assertEquals(2, kirik.size)
+        assertEquals("Hükmî niyete gelince, onu kesmeye niyet etmemesidir. Bu vaciptir.", tam)
+        assertEquals("Çünkü ikisi de meshedilebilir.", ArapcaArac.ayir("بِالْخُفَّيْنِ — iki çorapla\nToplu mana: Çünkü ikisi de meshedilebilir.").second)
+        assertNull(ArapcaArac.ayir("بِالْخُفَّيْنِ — iki çorapla").second)
+        assertTrue(ArapcaArac.MANA.istem("الحمد لله").contains(ArapcaArac.TAM_MANA_BASI))
+    }
 }

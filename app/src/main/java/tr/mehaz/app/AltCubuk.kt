@@ -1,10 +1,11 @@
 package tr.mehaz.app
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,6 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,11 +36,16 @@ import tr.mehaz.app.core.designsystem.MehazTokens
 import tr.mehaz.app.core.designsystem.mehazTween
 
 /** Düz alt çubuğun yüksekliği (gezinme çubuğu hariç). */
-val ALT_CUBUK: Dp = 72.dp
+val ALT_CUBUK: Dp = 64.dp
+
+/** Seçili sekmenin hapı (1.23.1: Claude ölçüsü, en/boy ≈ 1,45). */
+private val HAP_EN = 64.dp
+private val HAP_BOY = 44.dp
 
 /**
- * Düz alt çubuk (K60; 1.23.0, K64): ekran boyu, üst çizgisiz, etiketsiz yalnız simgeler. Seçili sekmenin arkasında
- * dolgun hap; hafif gölgesi kenarında yumuşak bir hale bırakır.
+ * Düz alt çubuk (K60; 1.23.1 K65): ekran boyu, üst çizgisiz, etiketsiz yalnız simgeler; yapı Claude'unki gibi, renkler
+ * Me'haz temasından. Dört simge ekranın 1/5, 2/5, 3/5, 4/5 noktalarında (kenarlarda yarım sekme boşluk). Seçili sekmenin
+ * arkasında gölgesiz dolgun hap ve dolu simge; diğerleri ince çizgi. Dokunma dalgası (dikdörtgen gölge) yok.
  * Simgeler Me'haz'ın kendi çizimleridir. Sekme adı ekran okuyucuya söylenir.
  */
 @Composable
@@ -57,6 +64,7 @@ fun AltCubuk(
             .windowInsetsPadding(WindowInsets.navigationBars),
     ) {
         Row(Modifier.fillMaxWidth().height(ALT_CUBUK).selectableGroup(), verticalAlignment = Alignment.CenterVertically) {
+            Spacer(Modifier.weight(0.5f))
             sekmeler.forEach { d ->
                 val etkin = d == secili
                 val zemin by animateColorAsState(
@@ -64,36 +72,32 @@ fun AltCubuk(
                     animationSpec = mehazTween(MehazTokens.MotionMs.INDICATOR),
                     label = "hap",
                 )
-                val golge by animateDpAsState(
-                    if (etkin) 6.dp else 0.dp,
-                    animationSpec = mehazTween(MehazTokens.MotionMs.INDICATOR),
-                    label = "hapGolgesi",
-                )
+                val dokunma = remember { MutableInteractionSource() }
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
-                        .selectable(selected = etkin, role = Role.Tab, onClick = { onSec(d) })
+                        .selectable(selected = etkin, interactionSource = dokunma, indication = null, role = Role.Tab, onClick = { onSec(d) })
                         .semantics { contentDescription = d.label },
                 ) {
                     Box(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
-                            .size(width = 76.dp, height = 48.dp)
-                            .yumusakGolge(RoundedCornerShape(50), golge, koyuluk = 0.14f)
+                            .size(width = HAP_EN, height = HAP_BOY)
                             .clip(RoundedCornerShape(50))
                             .background(zemin),
                     ) {
                         Icon(
-                            painterResource(d.icon),
+                            painterResource(if (etkin) d.doluIcon else d.icon),
                             contentDescription = null,
                             tint = if (etkin) renkler.onSurface else renkler.onSurfaceVariant,
-                            modifier = Modifier.size(if (etkin) 26.dp else 24.dp),
+                            modifier = Modifier.size(24.dp),
                         )
                     }
                 }
             }
+            Spacer(Modifier.weight(0.5f))
         }
     }
 }

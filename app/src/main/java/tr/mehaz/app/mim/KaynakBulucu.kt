@@ -3,6 +3,7 @@ package tr.mehaz.app.mim
 import android.content.Context
 import android.util.Log
 import tr.mehaz.app.anlam.AnlamMotoru
+import tr.mehaz.app.core.database.anlam.AnlamDizini
 import tr.mehaz.app.core.database.arama.AramaNormu
 import tr.mehaz.app.core.database.arama.EslesmeTuru
 import tr.mehaz.app.core.database.arama.Kanit
@@ -27,6 +28,9 @@ object KaynakBulucu {
     /**
      * [eksik]: lafız dizini bitmemiş kitap sayısı (sonuç kısmî); [zamanAsimi]: arama vaktinde bitmedi.
      * [anlamVar]: anlam vektörüyle arandı (anlam modeli etkin); [aranan]: Türkçe anahtar kelimeler ("Aranan:" satırı).
+     * [arapcaKitap]: kapsamdaki Arapça kitap sayısı; [enYakinArapca]: Arapça parçalarda en yakın anlam benzerliği
+     * (Arapça anlam dizini yoksa null; K65 eşik ayarı için ekranda). [ayirt]: sorunun kütüphanede seyrek geçen
+     * (ayırt edici) anahtarları; sıralamada konu kapısı ([Tahkik.sirala]).
      */
     data class Bulgu(
         val kaynaklar: List<Tahkik.Kaynak>,
@@ -34,6 +38,9 @@ object KaynakBulucu {
         val zamanAsimi: Boolean = false,
         val anlamVar: Boolean = false,
         val aranan: List<String> = emptyList(),
+        val arapcaKitap: Int = 0,
+        val enYakinArapca: Double? = null,
+        val ayirt: Set<String> = emptySet(),
     )
 
     /**
@@ -56,6 +63,9 @@ object KaynakBulucu {
         var sonuc: List<Tahkik.Kaynak> = emptyList()
         var eksik = 0
         var anlamVar = false
+        var arapcaKitap = 0
+        var enYakinArapca: Double? = null
+        var ayirt: Set<String> = emptySet()
         var hata: Throwable? = null
         val bitti = CountDownLatch(1)
         AramaServisi.sirada {
@@ -86,6 +96,33 @@ object KaynakBulucu {
                     // Kelimeli kanıt bulunduysa birer eksik denemelere gerek yok (anlam adayları ilk denemede geldi).
                     if (listeler.last().any { (k, _) -> k.eslesme != EslesmeTuru.ANLAM }) break
                 }
+                // K65: Arapça kitaplar ayrıca aranır. Türkçe soru ile Arapça parça arasındaki benzerlik diller arası
+                // olduğu için düşüktür; ortak listede Türkçe parçalar Arapça yeri doldurur. Arapça kendi en iyisine
+                // göre ([ARAPCA_PENCERE]) ve taban eşiğiyle ([ARAPCA_TABAN]) seçilir; kanıt kapısı aynıdır (metin,
+                // sayfa ve sürüm veritabanından).
+                val arapKitaplar = arapcaKitaplar(vt, kitaplar)
+                arapcaKitap = arapKitaplar.size
+                if (vektor != null && kimlik != null && arapKitaplar.isNotEmpty() && !iptal()) {
+                    val enIyi = AnlamDizini(vt).ara(vektor, kimlik.first, arapKitaplar, 1).firstOrNull()?.let { 1.0 - it.uzaklik }
+                    enYakinArapca = enIyi
+                    // Türkçe hiç kanıt yoksa Arapça tek başına daha yüksek tabanla gelir (kütüphanede olmayan konu
+                    // için uzak Arapça pasajlar "bulundu" sayılmasın).
+                    val turkceVar = listeler.any { it.isNotEmpty() }
+                    val taban = if (turkceVar) ARAPCA_TABAN else ARAPCA_YALNIZ_TABAN
+                    if (enIyi != null && enIyi >= taban) {
+                        val esik = maxOf(taban, enIyi - ARAPCA_PENCERE)
+                        val s0 = LafizSorgusu.olustur(anahtar.joinToString(" "), AramaNormu.Kip.TUM_KELIMELER)
+                        if (s0 != null) {
+                            val r = NakilArama(vt, anlamEsigi = esik).ara(s0, vektor, kimlik.first, arapKitaplar)
+                            val ar = Tahkik.sec(r.kitaplar.map { it.kitap }, r.kanitlar, enCok = ARAPCA_ADAY)
+                                .filterNot { Tahkik.yalnizBaslik(it.alinti, it.bolum) }
+                                .map { it to s0.terimler }
+                            // İkinci sıraya: sirayla() her listenin ilkini önce alır, Arapça aday kesilmez.
+                            if (ar.isNotEmpty()) listeler.add(minOf(1, listeler.size), ar)
+                        }
+                    }
+                }
+                ayirt = ayirtEdiciler(vt, anahtar, kitaplar)
                 val adaylar = Tahkik.sirayla(listeler, { "${it.first.kitap}|${it.first.sayfaNo}|${it.first.alintiBas}" }, EN_COK_ADAY)
                 val dil = HashMap<String, String?>()
                 sonuc = adaylar.mapIndexed { i, (k, t) -> kaynak(vt, k, t, i + 1, eserBilgisi, dil) }
@@ -102,7 +139,38 @@ object KaynakBulucu {
             if (System.nanoTime() > son) return Bulgu(emptyList(), zamanAsimi = true)
         }
         hata?.let { throw it }
-        return Bulgu(sonuc, eksik, anlamVar = anlamVar, aranan = anahtar)
+        return Bulgu(sonuc, eksik, anlamVar = anlamVar, aranan = anahtar, arapcaKitap = arapcaKitap, enYakinArapca = enYakinArapca, ayirt = ayirt)
+    }
+
+    /** Kapsamdaki (arşivde olmayan) Arapça kitaplar. */
+    private fun arapcaKitaplar(vt: tr.mehaz.app.core.database.Veritabani, kitaplar: Collection<String>?): List<String> =
+        vt.sorgu(
+            "SELECT id FROM book WHERE lang='ar' AND archived_at IS NULL" +
+                (if (kitaplar == null) "" else " AND id IN (${kitaplar.joinToString(",") { "?" }})"),
+            *(kitaplar?.toTypedArray() ?: emptyArray()),
+        ) { it.metin(0) ?: "" }.filter { it.isNotEmpty() }
+
+    /**
+     * Ayırt edici anahtarlar (K65): kapsamdaki aranabilir sayfaların en çok [SEYREK_ORAN] kadarında geçen (ama en az
+     * birinde geçen) kelimeler, ör. "misvak", "kulleteyn". Sık kelimeler ("hüküm", "vakit") ayırt etmez. Yalnız
+     * Türkçe anahtarlar; sayım kelime dizininden.
+     */
+    private fun ayirtEdiciler(vt: tr.mehaz.app.core.database.Veritabani, anahtar: List<String>, kitaplar: Collection<String>?): Set<String> {
+        if (anahtar.size < 2) return emptySet()
+        val (kapsam, kapsamDeger) = if (kitaplar == null) "" to emptyList<Any>()
+            else " AND p.book_id IN (${kitaplar.joinToString(",") { "?" }})" to kitaplar.toList()
+        val arsiv = " AND p.book_id IN (SELECT id FROM book WHERE archived_at IS NULL)"
+        val toplam = vt.tek("SELECT count(*) FROM page p WHERE p.searchable=1$arsiv$kapsam", *kapsamDeger.toTypedArray()) { it.int(0) } ?: 0
+        if (toplam == 0) return emptySet()
+        return anahtar.filter { it.length >= 4 }.distinct().filter { t ->
+            val n = runCatching {
+                vt.tek(
+                    "SELECT count(*) FROM page_fts f JOIN page p ON p.id=f.rowid WHERE page_fts MATCH ?$arsiv$kapsam",
+                    "\"" + t.replace("\"", "\"\"") + "\"", *kapsamDeger.toTypedArray(),
+                ) { it.int(0) } ?: 0
+            }.getOrDefault(0)
+            n in 1..maxOf(SEYREK_EN_AZ, (toplam * SEYREK_ORAN).toInt())
+        }.toSet()
     }
 
     /** Kanıttan kaynak kartı: metin, sayfa ve çevre veritabanından (model yok). */
@@ -166,6 +234,17 @@ object KaynakBulucu {
     private const val EN_COK_MADDE = 3
 
     private const val EN_COK_BEKLEME_SN = 120L
+    /** K65: Arapça parça için en az benzerlik (diller arası; telefonda "en yakın Arapça" sayılarıyla ayarlanır). */
+    const val ARAPCA_TABAN = 0.30
+    /** K65: Türkçe kanıt yokken Arapça parça için en az benzerlik. */
+    const val ARAPCA_YALNIZ_TABAN = 0.40
+    /** K65: Arapça parça, Arapçadaki en iyi sonuçtan en çok bu kadar düşük olabilir. */
+    const val ARAPCA_PENCERE = 0.08
+    /** K65: Arapça aramadan alınan en çok kanıt. */
+    private const val ARAPCA_ADAY = 4
+    /** Ayırt edici kelime: sayfaların en çok bu oranında geçer (küçük kütüphanede en az [SEYREK_EN_AZ] sayfa). */
+    private const val SEYREK_ORAN = 0.05
+    private const val SEYREK_EN_AZ = 3
     /** Bir sorgudan alınan en çok kanıt (eserler arasında sırayla). */
     private const val SORGU_BASINA = 9
     /** Sıralamaya giden en çok aday (K62: sıralama kodda, ucuz). */

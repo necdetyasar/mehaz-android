@@ -175,7 +175,7 @@ fun Not(
 ) {
     Text(
         metin,
-        style = MaterialTheme.typography.bodySmall.copy(fontStyle = androidx.compose.ui.text.font.FontStyle.Italic),
+        style = MaterialTheme.typography.bodySmall,
         color = renk,
         modifier = modifier,
     )

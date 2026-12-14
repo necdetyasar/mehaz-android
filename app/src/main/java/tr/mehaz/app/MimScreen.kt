@@ -819,10 +819,12 @@ private fun MenuSatiri(
     }
 }
 
-/** Yazma kutusundaki yuvarlak düğmelerin boyu (Claude gibi ince kutu, 1.14.1). */
-private const val DUGME = 40
-/** Gönder düğmesi: ötekilerden çok hafif büyük (kullanıcı isteği, 1.21.0). */
-private const val GONDER = 38
+/** Yazma kutusundaki yuvarlak düğmelerin boyu (1.23.1, K65: Claude ölçüsü; kutu 56 dp, düğme 36 dp, kenar 10 dp). */
+private const val DUGME = 36
+/** Gönder düğmesi: ötekilerle aynı boy (Claude yapısı, 1.23.1). */
+private const val GONDER = 36
+/** İnce kutunun iç boşluğu (düğme ile kutu kenarı arası). */
+private const val KUTU_IC = 10
 /** Kip ve kapsam haplarının yüksekliği (1.20.0: ince). */
 private const val HAP = 32
 
@@ -867,11 +869,11 @@ private fun DaireDugme(
         color = zemin,
         modifier = Modifier
             .size(boyut.dp)
-            .alpha(if (etkin) 1f else 0.4f)
             .clickable(role = Role.Button, onClickLabel = aciklama, onClick = onClick),
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(painterResource(icon), contentDescription = aciklama, tint = renk, modifier = Modifier.size(if (boyut < 48) 20.dp else 24.dp))
+            // 1.23.1: pasif düğmede zemin net kalır, yalnız simge soluk (Claude yapısı; kutu "sırıtmasın").
+            Icon(painterResource(icon), contentDescription = aciklama, tint = renk, modifier = Modifier.size(if (boyut < 48) 20.dp else 24.dp).alpha(if (etkin) 1f else 0.4f))
         }
     }
 }
@@ -921,7 +923,6 @@ private fun YazmaAlani(s: SohbetDurumu, bekliyor: Boolean, odakIstegi: FocusRequ
             color = colors.primary,
             modifier = Modifier
                 .size(GONDER.dp)
-                .alpha(if (bekliyor || s.girdi.isNotBlank()) 1f else 0.45f)
                 .semantics { contentDescription = if (bekliyor) "Durdur" else "Gönder" }
                 .clickable(role = Role.Button, onClick = { if (bekliyor) MimSohbet.durdur() else onGonder() }),
         ) {
@@ -929,7 +930,8 @@ private fun YazmaAlani(s: SohbetDurumu, bekliyor: Boolean, odakIstegi: FocusRequ
                 if (bekliyor) {
                     Surface(shape = RoundedCornerShape(2.dp), color = colors.onPrimary, modifier = Modifier.size(12.dp)) {}
                 } else {
-                    Icon(painterResource(MehazIcons.arrowUp), contentDescription = null, tint = colors.onPrimary, modifier = Modifier.size(20.dp))
+                    // Boşken düğme yine net (tema rengi), yalnız ok soluk (1.23.1).
+                    Icon(painterResource(MehazIcons.arrowUp), contentDescription = null, tint = colors.onPrimary, modifier = Modifier.size(20.dp).alpha(if (s.girdi.isNotBlank()) 1f else 0.6f))
                 }
             }
         }
@@ -944,10 +946,11 @@ private fun YazmaAlani(s: SohbetDurumu, bekliyor: Boolean, odakIstegi: FocusRequ
         border = BorderStroke(0.5.dp, LocalMehazColors.current.border.copy(alpha = 0.7f)),
         modifier = Modifier
             .fillMaxWidth()
-            .yumusakGolge(kutuSekli)
+            // 1.23.1: gölge küçük; kapsayan alanın kenarında kesilip dikdörtgen bant gibi görünmesin.
+            .yumusakGolge(kutuSekli, yukseklik = 6.dp, koyuluk = 0.12f)
             .animateContentSize(),
     ) {
-        Column(Modifier.padding(if (genis) MehazTokens.Space.S.dp else 6.dp)) {
+        Column(Modifier.padding(if (genis) MehazTokens.Space.S.dp else KUTU_IC.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (!genis) {
                     arti()
@@ -1244,20 +1247,27 @@ private fun ManaSonucu(k: Tahkik.Kaynak) {
                 }
             }
             EtiketCipi(ArapcaArac.ETIKET + (r.model?.let { " · $it" } ?: ""))
+            val (kirik, tam) = remember(r.metin) { ArapcaArac.ayir(r.metin) }
             when {
-                r.metin.isNotEmpty() -> r.metin.lines().filter { it.isNotBlank() }.forEach { satir ->
+                r.metin.isNotEmpty() -> kirik.forEach { satir ->
                     val kelime = ArapcaArac.satirKelimesi(satir)
                     if (kelime != null && r.bitti) {
                         Text(
-                            satir.trim(),
+                            satir,
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.fillMaxWidth().clickable { MimSohbet.lugatAra(context, anahtar, kelime) }.padding(vertical = 2.dp),
                         )
                     } else {
-                        Text(satir.trim(), style = MaterialTheme.typography.bodyMedium)
+                        Text(satir, style = MaterialTheme.typography.bodyMedium)
                     }
                 }
                 !r.bitti -> Text("Model hazırlanıyor ve okuyor…", style = MaterialTheme.typography.bodySmall, color = soluk)
+            }
+            // 1.23.1 (E): kırık mananın ardından aynı kartta düzgün Türkçe tercüme (aynı etiket: kaynak değil).
+            if (tam != null) {
+                HorizontalDivider(color = LocalMehazColors.current.border)
+                Text(ArapcaArac.TAM_MANA_BASI, style = MaterialTheme.typography.labelLarge)
+                Text(tam, style = MaterialTheme.typography.bodyMedium)
             }
             a.uyari?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = soluk) }
             // Durdurmak hata değildir: gri; gerçek hata kırmızı.

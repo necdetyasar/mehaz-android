@@ -39,6 +39,10 @@ object MimSohbet {
     /** Sor cevabının en çok belirteci (K62: telefonda ~5 belirteç/sn yazılır; kısa cevap istenir). */
     const val EN_COK_SOR = 400
 
+    /** "Süre: 12 sn (arama 1 sn, yazma 11 sn)"; tek aşamada ayraç yazılmaz (1.23.1: "Süre: 1 sn (arama 1 sn)" çift görünüyordu). */
+    private fun sureNotu(tToplam: Long, sureler: List<String>): String =
+        "Süre: ${saniye(tToplam)}" + (if (sureler.size < 2) "" else " (${sureler.joinToString(", ")})")
+
     private fun saniye(t0: Long): String = "${(System.nanoTime() - t0 + 500_000_000L) / 1_000_000_000L} sn"
 
     /** Sor: sıralanan kaynaklar, model yazarken ekranda (K62); iş bitince boşalır. */
@@ -560,15 +564,8 @@ object MimSohbet {
                         if (iptalIstendi) return@execute
                         eksikDizin = b.eksik
                         aranan = b.aranan.joinToString(" ").ifEmpty { null }?.let { if (b.anlamVar) "$it · anlam araması" else it }
-                        val sirali = Tahkik.sirala(b.kaynaklar, Tahkik.cozumle(soru))
-                        val arapca = b.kaynaklar.count { it.arapcaKaynak }
-                        notlar += "Bulunan aday pasaj: Türkçe ${b.kaynaklar.size - arapca}, Arapça $arapca" +
-                            (b.kaynaklar.mapNotNull { it.benzerlik }.maxOrNull()?.let { " · en yakın anlam %.2f".format(it) } ?: "") +
-                            when {
-                                !b.anlamVar -> " (anlam modeli yok ya da açılmadı: yalnız Türkçe kelimelerle arandı; Arapça pasaj anlam aramasıyla gelir. Ayarlar › Kurulum › Modeller)."
-                                arapca == 0 -> " (Arapça kitap kapsamda değil ya da anlam dizini bitmemiş olabilir: Ayarlar › Kurulum › Dizinler)."
-                                else -> "."
-                            }
+                        val sirali = Tahkik.sirala(b.kaynaklar, Tahkik.cozumle(soru), ayirt = b.ayirt)
+                        notlar += Tahkik.adayNotu(b.kaynaklar, b.anlamVar, b.arapcaKitap, b.enYakinArapca)
                         sureler += "arama ${saniye(tArama)}"
                         canliKaynaklar = sirali.filterNot { it.elendi }
                         sirali
@@ -604,7 +601,7 @@ object MimSohbet {
                                 kati -> Tahkik.KATI_METIN
                                 modelYuklenemedi -> "Dil modeli yüklenemedi; cevap yazılmadı. Kütüphanede bulunan özgün pasajlar aşağıda."
                                 else -> "Dil modeli yüklü değil; cevap yazılmadı. Kütüphanede bulunan özgün pasajlar aşağıda."
-                            } + (notlar + "Süre: ${saniye(tToplam)}" + (if (sureler.isEmpty()) "" else " (${sureler.joinToString(", ")})")).joinToString("") { "\n\n_${it}_" }
+                            } + (notlar + sureNotu(tToplam, sureler)).joinToString("") { "\n\n$it" }
                             val yeniden = istek as? Istek.YenidenYaz
                             if (yeniden != null && yeniden.mesaj.rol == Rol.MODEL) g.kes(s.id, yeniden.mesaj.sira)
                             g.ekle(
@@ -653,7 +650,10 @@ object MimSohbet {
                         if (ek.isNotEmpty() || !u.iptal) g.guncelle(istek.mesaj.id, tam, durum)
                     }
                     else -> {
-                        val cevap = u.metin.trim().let { if (kaynakli) Tahkik.atiflariDuzelt(it, n) else it }
+                        val ham = u.metin.trim().let { if (kaynakli) Tahkik.atiflariDuzelt(it, n) else it }
+                        // 1.23.1 (C): model "pasajlarda bilgi yok" dediyse kaynak sayısı yazılmaz, atıflar silinir.
+                        val cevapYok = kaynakli && !u.iptal && Tahkik.cevapYok(ham)
+                        val cevap = if (cevapYok) Tahkik.atiflariSil(ham) else ham
                         val yenidenYaz = istek as? Istek.YenidenYaz
                         if (yenidenYaz != null && u.iptal && yenidenYaz.mesaj.rol == Rol.MODEL) {
                             // Yeniden yazma durduruldu: eski tam cevap kalır, yarım yeni cevap atılır (denetim 1.14.2).
@@ -661,9 +661,10 @@ object MimSohbet {
                             if (yenidenYaz != null && yenidenYaz.mesaj.rol == Rol.MODEL) g.kes(s.id, yenidenYaz.mesaj.sira)
                             g.ekle(
                                 s.id, Rol.MODEL, kip, cevap, durum = durum,
-                                etiket = if (kaynakli) Tahkik.modelEtiketi(kip, n) else KAYNAK_DEGIL,
+                                etiket = if (!kaynakli) KAYNAK_DEGIL else if (cevapYok) Tahkik.CEVAP_YOK_ETIKETI else Tahkik.modelEtiketi(kip, n),
                                 model = sm.ad,
-                                kaynaklar = if (kaynakli) Tahkik.yaz(kaynaklar, aranan) else "[]",
+                                // 1.23.1 (B): kartta cevabın dayandığı cümle (paragraftan, veritabanı metni).
+                                kaynaklar = if (kaynakli) Tahkik.yaz(if (cevapYok) kaynaklar else Tahkik.alintiyiCevabaGore(kaynaklar, cevap), aranan) else "[]",
                             )
                         } else if (!u.iptal && ekranda()) {
                             uyari = Uyari("Model cevap üretmedi. Yeniden sormayı dene.")
@@ -674,7 +675,7 @@ object MimSohbet {
                 gecmis = g.liste(arama)
                 if (kaynakli) {
                     sureler += "yazma ${saniye(tYazma)}" + (DilModeli.arkaUc?.let { " · $it" } ?: "")
-                    notlar += "Süre: ${saniye(tToplam)}" + (if (sureler.isEmpty()) "" else " (${sureler.joinToString(", ")})")
+                    notlar += sureNotu(tToplam, sureler)
                 }
                 if (ekranda()) not = (notlar + listOfNotNull(
                     u.atilanMesaj.takeIf { it > 0 }?.let { "Sohbet uzadı: ilk $it mesaj modele verilemedi (bağlam dolu). Yeni sohbet açmak daha iyi sonuç verir." },

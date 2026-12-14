@@ -21,7 +21,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontStyle
 import tr.mehaz.app.core.designsystem.MehazIcons
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -226,7 +225,7 @@ private fun ModelSatiri(k: ModelKaydi.Kayitli, yuva: String, etkin: Boolean, aci
     val m = ModelMerkezi
     val mf = k.manifest
     var silinsinMi by remember { mutableStateOf(false) }
-    val kucuk = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic)
+    val kucuk = MaterialTheme.typography.bodySmall
     val soluk = MaterialTheme.colorScheme.onSurfaceVariant
     Column {
         ModelBasligi(
@@ -565,7 +564,7 @@ private fun AnlamModelSatiri(k: ModelKaydi.Kayitli, etkin: Boolean, acik: Boolea
     val m = ModelMerkezi
     val mf = k.manifest
     var silinsinMi by remember { mutableStateOf(false) }
-    val kucuk = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic)
+    val kucuk = MaterialTheme.typography.bodySmall
     val soluk = MaterialTheme.colorScheme.onSurfaceVariant
     Column {
         val hiz = remember(mf.modelId, m.anlamTestleri) { tr.mehaz.app.anlam.AnlamMotoru.hiz(context, mf.anaDosya.sha256) }

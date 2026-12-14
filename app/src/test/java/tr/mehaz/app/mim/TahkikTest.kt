@@ -164,4 +164,52 @@ class TahkikTest {
         assertEquals("Sor · kaynak aranıyor", Tahkik.aramaEtiketi("tahkik"))
         assertEquals("Bkz. [1], [2] ve [?]; [?].", Tahkik.atiflariDuzelt("Bkz. [1], [2] ve [5]; [0].", 2))
     }
+
+    @Test fun konuKapisiSeyrekKelimeyiTasimayanTurkceAdayiSecmez() {
+        // 1.23.1 deneme: misvak sorusunda anlamca yakın mest pasajları misvak pasajını geçti.
+        val c = Tahkik.cozumle("Misvak kullanmanın hükmü ve vakitleri nedir?")
+        fun k(a: String, benzerlik: Double? = null, dil: String? = null) = ornek.copy(alinti = a, benzerlik = benzerlik, kitapDili = dil)
+        val adaylar = listOf(
+            k("Ben diyorum ki, mestin kenarlarını mesh etmenin hükmü, mestin altını mesh etmenin hükmü gibidir.", 0.50),
+            k("Ayaklara giyilmesinden sonra mukim olanın bir gün bir gece mesh etmesi caizdir, vakit bundan ibarettir.", 0.49),
+            k("Namaz için ve ağız kokusu değiştiğinde misvak kullanmak çok sevaplıdır."),
+            k("والسواك سنة مؤكدة عند كل صلاة", 0.41, "ar"),
+        )
+        val secilen = Tahkik.sirala(adaylar, c, ayirt = setOf("misvak")).filterNot { it.elendi }
+        assertEquals(adaylar[2].alinti, secilen.first { !it.arapcaKaynak }.alinti)
+        assertTrue(secilen.none { it.alinti == adaylar[0].alinti || it.alinti == adaylar[1].alinti })
+        assertTrue(secilen.any { it.arapcaKaynak })
+        // Seyrek kelime hiçbir Türkçe adayda yoksa kapı uygulanmaz.
+        assertTrue(Tahkik.sirala(adaylar.take(2), c, ayirt = setOf("misvak")).any { !it.elendi })
+    }
+
+    @Test fun cevapYokYalnizKisaRetCevabinda() {
+        assertTrue(Tahkik.cevapYok("Verilen kaynak pasajlarında misvak kullanmanın hükmü ve vakitleri hakkında bilgi bulunmamaktadır. [1][2]"))
+        assertTrue(Tahkik.cevapYok("Pasajlarda bu konu yer almıyor."))
+        assertTrue(!Tahkik.cevapYok("Mukim bir gün bir gece, misafir üç gün üç gece mesh eder [1]. Sargının süresi ise pasajlarda yer almıyor [2]. Mest temiz olmalıdır [1]."))
+        assertTrue(!Tahkik.cevapYok("Abdestte niyet farzdır [1]."))
+        assertEquals("Bilgi bulunmamaktadır.", Tahkik.atiflariSil("Bilgi bulunmamaktadır [1][2]."))
+    }
+
+    @Test fun kartAlintisiCevabinDayandigiCumle() {
+        val baglam = "Necaset açısından domuzun hükmü köpeğin hükmü gibidir. Köpeğin dokunup necis ettiği nesne, bir defası " +
+            "toprakla olmak üzere yedi defa su ile yıkanmalıdır. Sütten başka bir şeyle beslenmeyen erkek çocuğun idrarı serpmekle temizlenir."
+        val k = ornek.copy(no = 1, alinti = "Necaset açısından domuzun hükmü köpeğin hükmü gibidir.", baglam = baglam)
+        val l = Tahkik.alintiyiCevabaGore(listOf(k), "Köpeğin dokunduğu kap, bir defası toprakla olmak üzere yedi defa yıkanır [1].")
+        assertEquals("Köpeğin dokunup necis ettiği nesne, bir defası toprakla olmak üzere yedi defa su ile yıkanmalıdır.", l[0].alinti)
+        assertTrue(baglam.contains(l[0].alinti))
+        // Atıf yoksa, elenmişse ya da Arapça kaynakta değişmez.
+        assertEquals(k.alinti, Tahkik.alintiyiCevabaGore(listOf(k), "Köpek yedi defa yıkanır [2].")[0].alinti)
+        assertEquals(k.alinti, Tahkik.alintiyiCevabaGore(listOf(k.copy(kitapDili = "ar")), "Köpek toprakla yedi defa yıkanır [1].")[0].alinti)
+    }
+
+    @Test fun adayNotuArapcaSebebiniDogruSoyler() {
+        val tr = ornek.copy(benzerlik = 0.52)
+        val ar = ornek.copy(alinti = "والسواك سنة", kitapDili = "ar", benzerlik = 0.41)
+        assertEquals("Bulunan aday pasaj: Türkçe 1, Arapça 1 · en yakın anlam 0,52 · en yakın Arapça 0,41.", Tahkik.adayNotu(listOf(tr, ar), true, 1, 0.41))
+        assertTrue(Tahkik.adayNotu(listOf(tr), true, 1, 0.22).endsWith("(Arapça pasajlar soruya yeterince yakın değil)."))
+        assertTrue(Tahkik.adayNotu(listOf(tr), true, 0, null).endsWith("(kapsamda Arapça kitap yok)."))
+        assertTrue(Tahkik.adayNotu(listOf(tr), true, 1, null).contains("anlam dizini hazır değil"))
+        assertTrue(Tahkik.adayNotu(listOf(tr), false, 1, null).contains("anlam modeli yok"))
+    }
 }

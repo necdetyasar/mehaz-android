@@ -5,6 +5,11 @@ import androidx.annotation.DrawableRes
 /** Çizgisel 24dp simge ailesi (TASARIM.md 4). */
 object MehazIcons {
     @DrawableRes val search = R.drawable.ic_mehaz_search
+    /** Seçili sekmenin dolu simgeleri (1.23.1). */
+    @DrawableRes val searchDolu = R.drawable.ic_mehaz_search_dolu
+    @DrawableRes val libraryDolu = R.drawable.ic_mehaz_library_dolu
+    @DrawableRes val notebookDolu = R.drawable.ic_mehaz_notebook_dolu
+    @DrawableRes val settingsDolu = R.drawable.ic_mehaz_settings_dolu
     @DrawableRes val research = R.drawable.ic_mehaz_research
     @DrawableRes val mim = R.drawable.ic_mehaz_mim
     @DrawableRes val asistan = R.drawable.ic_mehaz_asistan
