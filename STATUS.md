@@ -747,6 +747,14 @@
 - Kullanıcı: kontrol listesinin 1–20. adımları tamam (ekran görüntüleriyle): 6 başlık, tek Model ekle türü doğru ayırdı (gemma-4-E4B-it LiteRT-LM · GPU · etkin; EmbeddingGemma 300m GGUF · 0,7 parça/sn · etkin), Başlat kapısı, kelime dizini hazır, anlam dizini 115/115 hazır (dakikada ~8 sayfa), Durdur/Sürdür, yazma kutusu.
 - Bekleyen revizeler (20 soruluk denemeden sonra diğerleriyle birlikte uygulanacak; APK şimdilik yok):
   1. Ayarlardaki bütün italik yazılar normal (düz) yazı olacak (`Not`, `OnizlemeSatiri`/`SatirMetni` alt yazıları, Ayarlar kök alt yazıları, model ayrıntıları). Küçük ve soluk kalabilir; yalnız eğiklik kalkar. K64 (5) güncellenecek.
-  2. Alt çubuk hapı Claude referansıyla aynı biçim: ölçüm (referans görsel): hap en/boy ≈ 1,45 (bizde 76×48 = 1,58); daha kısa ve dolgun, tam yuvarlak uçlu; zemin nötr açık gri ton (yeşil değil, temaya göre); hapta gölge yok; seçili simge koyu ve dolu görünür. Hedef ≈ 64×44 dp.
+  2. Alt çubuk ve yazma kutusu Claude referansıyla **aynı biçim ve yapı; renkler Me'haz temasından** (kullanıcı düzeltmesi: hap gri olmayacak, tema renkleri kalır). Piksel ölçümü (iki görsel, aynı 1220 px genişlik):
+     - Hap: Claude 204×142 (en/boy 1,44), bizde 247×156 (1,58) → daha kısa, dolgun, tam yuvarlak; gölgesi yok (bizdeki gölge kalkar).
+     - Sekme yerleşimi: Claude'da 4 simge ekranın 1/5, 2/5, 3/5, 4/5 noktalarında (ortaya toplu, kenarlarda boşluk); bizde eşit genişlikli 4 sekme (1/8, 3/8…) → hap sol kenara yapışık görünüyor. Claude yerleşimi alınır.
+     - Seçili simge dolu (filled), diğerleri ince çizgili; simgelerin dolu karşılıkları (Ara, Kütüphane, Notlar, Ayarlar) çizilir.
+     - Yazma kutusu: Claude yüksekliği 183 px, bizde 170 (≈%7 ince); iç düğmeler Claude 116 px, bizde 128 → kenar boşluğu Claude 33, bizde 20 px. Bu yüzden bizimki sıkışık, "sırıtıyor". Kutu yükseltilir, düğmeler küçültülür, boşluk Claude oranına getirilir.
+     - Kutu–hap arası: Claude 59 px, bizde 65 → biraz yaklaştırılır.
+     - Mikrofon düğmesi Claude'da belirgin dolu zeminli; bizde çok soluk. Gönder düğmesi pasifken de net görünür (tema rengiyle).
+     - Kutunun arkasındaki açık renkli dikdörtgen bant (gölge alanı) zeminle aynı yapılır.
+     - Yazı boyutu ve sol hizası benzer; son ölçümde eşitlenir.
   3. Simgeye basınca hapın arkasında çıkan dörtgen gölge kalkacak: sebep, `selectable` dokunma dalgasının (ripple) sekmenin bütün dikdörtgen alanına yayılması. Dalga ya kaldırılır ya da hap şekline kırpılır.
-- Sıradaki: 20 soruluk deneme (sonuçlar kullanıcıdan) → revizeler birlikte → 1.23.1.
+- Sıradaki: 20 soruluk deneme (sonuçlar kullanıcıdan) + kullanıcının ek revizeleri → hepsi birlikte → 1.23.1.
