@@ -50,6 +50,7 @@ Arayüzde bu adlar kullanılır. Kısa, anlaşılır; uygun yerde dinî/ilmî te
 | Kalite etiketi | **OCR – kontrol edilmedi** | Taranmış ve okunup onaylanmamış metin |
 | Kaynak etiketi | **Kütüphane kaynağı değil** | Model bilgisi |
 | Kaynak etiketi (K57, K59) | **Sor · N kaynaktan · Kaynak bulunamadı** | Kütüphaneden kanıtlı cevap; kartlar veritabanından. Model yazdıysa sonuna "· Mim'in özeti, doğrulanmadı" eklenir |
+| Kaynakta cevap yok (K65) | **Sor · Mim kaynaklarda doğrudan cevap bulamadı** | Model bulunan pasajlarda cevap olmadığını söyledi (söz modelin); atıf yok, pasajlar kapalı "Diğer bulunan pasajlar"da |
 | Kaynak kartı (K57, K63) | **Kitapta aç · Künyeyle kopyala · Mana** | Kartın şeffaf hap düğmeleri; Mana yalnız Arapça alıntıda ("Mim tercümesi · kaynak değil"); Mana satırındaki kelimeye dokununca **Lügat** |
 | Mim ayarı (K57, K64) | **Açılış kipi · Katı mod** | Ayarlar › Mim ve Vird. Katı mod: Sor'da model yazmaz, yalnız özgün pasajlar |
 | Kaynak etiketi | **Mim hakkında** | Kimlik, amaç, gizlilik ve selam sorularına kodun verdiği sabit cevap; model yazmaz |

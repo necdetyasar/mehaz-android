@@ -565,7 +565,7 @@ object MimSohbet {
                         eksikDizin = b.eksik
                         aranan = b.aranan.joinToString(" ").ifEmpty { null }?.let { if (b.anlamVar) "$it · anlam araması" else it }
                         val sirali = Tahkik.sirala(b.kaynaklar, Tahkik.cozumle(soru), ayirt = b.ayirt)
-                        notlar += Tahkik.adayNotu(b.kaynaklar, b.anlamVar, b.arapcaKitap, b.enYakinArapca)
+                        notlar += Tahkik.adayNotu(b.kaynaklar, b.anlamVar, b.arapcaKitap, b.enYakinArapca, KaynakBulucu.ARAPCA_TABAN)
                         sureler += "arama ${saniye(tArama)}"
                         canliKaynaklar = sirali.filterNot { it.elendi }
                         sirali
@@ -664,7 +664,7 @@ object MimSohbet {
                                 etiket = if (!kaynakli) KAYNAK_DEGIL else if (cevapYok) Tahkik.CEVAP_YOK_ETIKETI else Tahkik.modelEtiketi(kip, n),
                                 model = sm.ad,
                                 // 1.23.1 (B): kartta cevabın dayandığı cümle (paragraftan, veritabanı metni).
-                                kaynaklar = if (kaynakli) Tahkik.yaz(if (cevapYok) kaynaklar else Tahkik.alintiyiCevabaGore(kaynaklar, cevap), aranan) else "[]",
+                                kaynaklar = if (kaynakli) Tahkik.yaz(if (cevapYok) kaynaklar.map { it.copy(elendi = true) } else Tahkik.alintiyiCevabaGore(kaynaklar, cevap), aranan) else "[]",
                             )
                         } else if (!u.iptal && ekranda()) {
                             uyari = Uyari("Model cevap üretmedi. Yeniden sormayı dene.")

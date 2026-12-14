@@ -959,7 +959,7 @@ private fun YazmaAlani(s: SohbetDurumu, bekliyor: Boolean, odakIstegi: FocusRequ
                 metin(
                     Modifier
                         .weight(1f)
-                        .padding(horizontal = if (genis) MehazTokens.Space.S.dp else 0.dp, vertical = if (genis) MehazTokens.Space.M.dp else MehazTokens.Space.S.dp)
+                        .padding(horizontal = if (genis) MehazTokens.Space.S.dp else 0.dp, vertical = if (genis) MehazTokens.Space.M.dp else 6.dp) // ince: 24 + 12 = 36 dp, kutu 56 dp
                         .focusRequester(odakIstegi)
                         .onFocusChanged { onOdak(it.isFocused) },
                 )

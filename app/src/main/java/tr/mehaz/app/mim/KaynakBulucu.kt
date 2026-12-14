@@ -103,26 +103,32 @@ object KaynakBulucu {
                 val arapKitaplar = arapcaKitaplar(vt, kitaplar)
                 arapcaKitap = arapKitaplar.size
                 if (vektor != null && kimlik != null && arapKitaplar.isNotEmpty() && !iptal()) {
-                    val enIyi = AnlamDizini(vt).ara(vektor, kimlik.first, arapKitaplar, 1).firstOrNull()?.let { 1.0 - it.uzaklik }
-                    enYakinArapca = enIyi
                     // Türkçe hiç kanıt yoksa Arapça tek başına daha yüksek tabanla gelir (kütüphanede olmayan konu
                     // için uzak Arapça pasajlar "bulundu" sayılmasın).
-                    val turkceVar = listeler.any { it.isNotEmpty() }
+                    val arapSet = arapKitaplar.toHashSet()
+                    val turkceVar = listeler.any { l -> l.any { (k, _) -> k.kitap !in arapSet } }
                     val taban = if (turkceVar) ARAPCA_TABAN else ARAPCA_YALNIZ_TABAN
-                    if (enIyi != null && enIyi >= taban) {
-                        val esik = maxOf(taban, enIyi - ARAPCA_PENCERE)
-                        val s0 = LafizSorgusu.olustur(anahtar.joinToString(" "), AramaNormu.Kip.TUM_KELIMELER)
-                        if (s0 != null) {
-                            val r = NakilArama(vt, anlamEsigi = esik).ara(s0, vektor, kimlik.first, arapKitaplar)
-                            val ar = Tahkik.sec(r.kitaplar.map { it.kitap }, r.kanitlar, enCok = ARAPCA_ADAY)
-                                .filterNot { Tahkik.yalnizBaslik(it.alinti, it.bolum) }
-                                .map { it to s0.terimler }
-                            // İkinci sıraya: sirayla() her listenin ilkini önce alır, Arapça aday kesilmez.
-                            if (ar.isNotEmpty()) listeler.add(minOf(1, listeler.size), ar)
-                        }
+                    val s0 = LafizSorgusu.olustur(anahtar.joinToString(" "), AramaNormu.Kip.TUM_KELIMELER)
+                    // Tek tarama: taban eşiğiyle kanıtlar; pencere (en iyiden en çok [ARAPCA_PENCERE] düşük) kodda.
+                    val r = s0?.let { NakilArama(vt, anlamEsigi = taban).ara(it, vektor, kimlik.first, arapKitaplar) }
+                    val kanitlar = r?.kanitlar?.values?.flatten().orEmpty()
+                    val enIyi = kanitlar.mapNotNull { it.benzerlik }.maxOrNull()
+                    // Eşiği geçen yoksa en yakın değer yalnız ekrandaki not için ayrıca okunur.
+                    enYakinArapca = enIyi ?: AnlamDizini(vt).ara(vektor, kimlik.first, arapKitaplar, 1).firstOrNull()?.let { 1.0 - it.uzaklik }
+                    if (r != null && s0 != null && enIyi != null) {
+                        val alt = enIyi - ARAPCA_PENCERE
+                        val gorulen = listeler.flatten().map { (k, _) -> "${k.kitap}|${k.sayfaNo}" }.toHashSet()
+                        val suzulmus = r.kanitlar.mapValues { (_, l) -> l.filter { (it.benzerlik ?: 0.0) >= alt } }
+                        val ar = Tahkik.sec(r.kitaplar.map { it.kitap }, suzulmus, enCok = ARAPCA_ADAY)
+                            .filterNot { Tahkik.yalnizBaslik(it.alinti, it.bolum) }
+                            // Ana listede aynı sayfa varsa ikinci kart olmaz (denetim 1.23.1).
+                            .filter { gorulen.add("${it.kitap}|${it.sayfaNo}") }
+                            .map { it to s0.terimler }
+                        // İkinci sıraya: sirayla() her listenin ilkini önce alır, Arapça aday kesilmez.
+                        if (ar.isNotEmpty()) listeler.add(minOf(1, listeler.size), ar)
                     }
                 }
-                ayirt = ayirtEdiciler(vt, anahtar, kitaplar)
+                if (!iptal()) ayirt = ayirtEdiciler(vt, anahtar, kitaplar)
                 val adaylar = Tahkik.sirayla(listeler, { "${it.first.kitap}|${it.first.sayfaNo}|${it.first.alintiBas}" }, EN_COK_ADAY)
                 val dil = HashMap<String, String?>()
                 sonuc = adaylar.mapIndexed { i, (k, t) -> kaynak(vt, k, t, i + 1, eserBilgisi, dil) }
@@ -159,17 +165,20 @@ object KaynakBulucu {
         if (anahtar.size < 2) return emptySet()
         val (kapsam, kapsamDeger) = if (kitaplar == null) "" to emptyList<Any>()
             else " AND p.book_id IN (${kitaplar.joinToString(",") { "?" }})" to kitaplar.toList()
-        val arsiv = " AND p.book_id IN (SELECT id FROM book WHERE archived_at IS NULL)"
+        // Yalnız Türkçe kitaplar sayılır: Türkçe kelime Arapça sayfada geçmez, oran şişmesin (denetim 1.23.1).
+        val arsiv = " AND p.book_id IN (SELECT id FROM book WHERE archived_at IS NULL AND lang='tr')"
         val toplam = vt.tek("SELECT count(*) FROM page p WHERE p.searchable=1$arsiv$kapsam", *kapsamDeger.toTypedArray()) { it.int(0) } ?: 0
         if (toplam == 0) return emptySet()
+        val sinir = maxOf(SEYREK_EN_AZ, (toplam * SEYREK_ORAN).toInt())
         return anahtar.filter { it.length >= 4 }.distinct().filter { t ->
+            // Sayım sınırda kesilir (sınırın bir fazlası yeter; bütün kütüphane sayılmaz).
             val n = runCatching {
                 vt.tek(
-                    "SELECT count(*) FROM page_fts f JOIN page p ON p.id=f.rowid WHERE page_fts MATCH ?$arsiv$kapsam",
-                    "\"" + t.replace("\"", "\"\"") + "\"", *kapsamDeger.toTypedArray(),
+                    "SELECT count(*) FROM (SELECT 1 FROM page_fts f JOIN page p ON p.id=f.rowid WHERE page_fts MATCH ?$arsiv$kapsam LIMIT ?)",
+                    "\"" + t.replace("\"", "\"\"") + "\"", *kapsamDeger.toTypedArray(), sinir + 1,
                 ) { it.int(0) } ?: 0
             }.getOrDefault(0)
-            n in 1..maxOf(SEYREK_EN_AZ, (toplam * SEYREK_ORAN).toInt())
+            n in 1..sinir
         }.toSet()
     }
 

@@ -188,6 +188,9 @@ class TahkikTest {
         assertTrue(Tahkik.cevapYok("Pasajlarda bu konu yer almıyor."))
         assertTrue(!Tahkik.cevapYok("Mukim bir gün bir gece, misafir üç gün üç gece mesh eder [1]. Sargının süresi ise pasajlarda yer almıyor [2]. Mest temiz olmalıdır [1]."))
         assertTrue(!Tahkik.cevapYok("Abdestte niyet farzdır [1]."))
+        // Denetim 1.23.1: içerikli cümlesi olan ya da pasajdan söz etmeyen cevap "cevap yok" sayılmaz.
+        assertTrue(!Tahkik.cevapYok("Misvak kullanmak sünnettir [1]. Vakitleri hakkında pasajlarda bilgi yok."))
+        assertTrue(!Tahkik.cevapYok("Niyet farz değildir; bu konuda başka şart açıkça belirtilmemiştir [1]."))
         assertEquals("Bilgi bulunmamaktadır.", Tahkik.atiflariSil("Bilgi bulunmamaktadır [1][2]."))
     }
 
@@ -198,6 +201,9 @@ class TahkikTest {
         val l = Tahkik.alintiyiCevabaGore(listOf(k), "Köpeğin dokunduğu kap, bir defası toprakla olmak üzere yedi defa yıkanır [1].")
         assertEquals("Köpeğin dokunup necis ettiği nesne, bir defası toprakla olmak üzere yedi defa su ile yıkanmalıdır.", l[0].alinti)
         assertTrue(baglam.contains(l[0].alinti))
+        // Kırpılmış paragrafın "…" ile kesik baş parçası alıntı olmaz (denetim 1.23.1: "Şafiilere göre" düşmesin).
+        val kesik = ornek.copy(no = 1, alinti = "Başka bir şey.", baglam = "… ise niyet farzdır ve abdestin başında kalple yapılır. Başka bir hüküm daha vardır ki uzundur…")
+        assertEquals(kesik.alinti, Tahkik.alintiyiCevabaGore(listOf(kesik), "Niyet farzdır ve abdestin başında kalple yapılır [1].")[0].alinti)
         // Atıf yoksa, elenmişse ya da Arapça kaynakta değişmez.
         assertEquals(k.alinti, Tahkik.alintiyiCevabaGore(listOf(k), "Köpek yedi defa yıkanır [2].")[0].alinti)
         assertEquals(k.alinti, Tahkik.alintiyiCevabaGore(listOf(k.copy(kitapDili = "ar")), "Köpek toprakla yedi defa yıkanır [1].")[0].alinti)
@@ -208,6 +214,7 @@ class TahkikTest {
         val ar = ornek.copy(alinti = "والسواك سنة", kitapDili = "ar", benzerlik = 0.41)
         assertEquals("Bulunan aday pasaj: Türkçe 1, Arapça 1 · en yakın anlam 0,52 · en yakın Arapça 0,41.", Tahkik.adayNotu(listOf(tr, ar), true, 1, 0.41))
         assertTrue(Tahkik.adayNotu(listOf(tr), true, 1, 0.22).endsWith("(Arapça pasajlar soruya yeterince yakın değil)."))
+        assertTrue(Tahkik.adayNotu(listOf(tr), true, 1, 0.35).contains("kanıt olarak alınmadı"))
         assertTrue(Tahkik.adayNotu(listOf(tr), true, 0, null).endsWith("(kapsamda Arapça kitap yok)."))
         assertTrue(Tahkik.adayNotu(listOf(tr), true, 1, null).contains("anlam dizini hazır değil"))
         assertTrue(Tahkik.adayNotu(listOf(tr), false, 1, null).contains("anlam modeli yok"))

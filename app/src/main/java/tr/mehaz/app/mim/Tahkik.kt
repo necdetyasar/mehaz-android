@@ -75,28 +75,36 @@ object Tahkik {
         if (m.groupValues[1].toInt() in 1..n) m.value else "[?]"
     }
 
-    /** Model kaynaklarda cevap bulamadığını söylediğinde etiket (1.23.1; [n] gösterilmez, pasajlar "Diğer"de). */
-    const val CEVAP_YOK_ETIKETI = "Sor · Kaynaklarda doğrudan cevap yok"
+    /**
+     * Model kaynaklarda cevap bulamadığını söylediğinde etiket (1.23.1). Söz modelindir (kod doğrulamadı); [n]
+     * gösterilmez, pasajlar kapalı "Diğer bulunan pasajlar"da.
+     */
+    const val CEVAP_YOK_ETIKETI = "Sor · Mim kaynaklarda doğrudan cevap bulamadı"
 
     /** "Kaynaklarda bilgi yok" kalıpları (normalize). */
     private val CEVAP_YOK_KALIBI = listOf(
         "bilgi bulunmamaktadir", "bilgi bulunmuyor", "bilgi yoktur", "bilgi yok", "bilgi verilmemektedir",
         "bilgi yer almamaktadir", "yer almamaktadir", "yer almiyor", "bahsedilmemektedir", "bahsedilmiyor",
         "soz edilmemektedir", "karsilamamaktadir", "karsilamiyor", "cevap bulunmamaktadir", "cevap vermemektedir",
-        "acikca belirtilmemistir", "belirtilmemektedir",
     )
+
+    /** "Bilgi yok" cümlesinin pasajlardan söz ettiğini gösteren kelimeler (normalize). */
+    private val PASAJ_SOZU = listOf("pasaj", "kaynak", "metin", "verilen")
 
     /**
      * Modelin cevabı yalnız "verilen pasajlarda bu konuda bilgi yok" diyor mu (1.23.1, misvak sorusu): kısa (en çok
-     * iki cümle) ve kalıplardan birini taşıyor. Uzun ve içerikli cevap bir yerde "yer almıyor" dese de sayılmaz.
+     * iki cümle) ve her cümlesi hem bir "bilgi yok" kalıbı hem de pasajlardan söz eden bir kelime taşıyor. İçerikli bir
+     * cümlesi olan cevap ("Misvak sünnettir [1]. Vakitleri pasajlarda yok.") sayılmaz (denetim 1.23.1).
      */
     fun cevapYok(metin: String): Boolean {
         val duz = ATIF.replace(metin, "").trim()
-        if (duz.isEmpty()) return false
-        val cumle = CUMLE_SONU.split(duz).count { it.isNotBlank() }
-        if (cumle > 2 || duz.length > 320) return false
-        val n = AramaNormu.normallestir(duz)
-        return CEVAP_YOK_KALIBI.any { n.contains(it) }
+        if (duz.isEmpty() || duz.length > 320) return false
+        val cumleler = CUMLE_SONU.split(duz).filter { it.isNotBlank() }
+        if (cumleler.size > 2) return false
+        return cumleler.all { c ->
+            val n = AramaNormu.normallestir(c)
+            CEVAP_YOK_KALIBI.any { n.contains(it) } && PASAJ_SOZU.any { n.contains(it) }
+        }
     }
 
     /** Atıfları siler ("… vardır [1]." → "… vardır."). */
@@ -120,8 +128,12 @@ object Tahkik {
             val kokler = kokleri(iddia.joinToString(" "))
             if (kokler.isEmpty()) return@map k
             fun puan(t: String) = kokleri(t).count { it in kokler }
-            val adaylar = CUMLE_SONU.split(baglam).map { it.trim().trim('…').trim() }
-                .filter { it.length >= EN_KISA_CUMLE && !arapcaMi(it) }
+            // Kırpılmış paragrafın "…" ile kesik baş ve son parçası aday olmaz: yarım cümle tam alıntı gibi görünüp
+            // anlamı bozmasın ("Şafiilere göre" düşmesin; denetim 1.23.1).
+            val parcalar = CUMLE_SONU.split(baglam.trim()).map { it.trim() }
+            val adaylar = parcalar.filterIndexed { i, c ->
+                !(i == 0 && c.startsWith("…")) && !(i == parcalar.lastIndex && c.endsWith("…"))
+            }.filter { it.length >= EN_KISA_CUMLE && !it.contains('…') && !arapcaMi(it) }
             val en = adaylar.maxByOrNull { puan(it) } ?: return@map k
             val p = puan(en)
             if (p >= EN_AZ_ORTAK && p > puan(k.alinti) && baglam.contains(en)) k.copy(alinti = en) else k
@@ -309,7 +321,7 @@ object Tahkik {
      * uyarısı yalnız gerçek sebebi söyler: kapsamda Arapça kitap yok, Arapça anlam dizini yok ya da en yakın Arapça
      * parça eşiğin altında.
      */
-    fun adayNotu(kaynaklar: List<Kaynak>, anlamVar: Boolean, arapcaKitap: Int, enYakinArapca: Double?): String {
+    fun adayNotu(kaynaklar: List<Kaynak>, anlamVar: Boolean, arapcaKitap: Int, enYakinArapca: Double?, arapcaTaban: Double = 0.30): String {
         val arapca = kaynaklar.count { it.arapcaKaynak }
         val enYakin = kaynaklar.filterNot { it.arapcaKaynak }.mapNotNull { it.benzerlik }.maxOrNull()
         return "Bulunan aday pasaj: Türkçe ${kaynaklar.size - arapca}, Arapça $arapca" +
@@ -319,6 +331,7 @@ object Tahkik {
                 !anlamVar -> " (anlam modeli yok ya da açılmadı: yalnız Türkçe kelimelerle arandı; Arapça pasaj anlam aramasıyla gelir. Ayarlar › Kurulum › Modeller)."
                 arapcaKitap == 0 -> " (kapsamda Arapça kitap yok)."
                 enYakinArapca == null -> " (Arapça kitapların anlam dizini hazır değil: Ayarlar › Kurulum › Dizinler)."
+                arapca == 0 && enYakinArapca >= arapcaTaban -> " (yakın Arapça parça var ama kanıt olarak alınmadı: başlık ya da kapıdan geçmedi)."
                 arapca == 0 -> " (Arapça pasajlar soruya yeterince yakın değil)."
                 else -> "."
             }
