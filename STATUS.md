@@ -662,4 +662,5 @@
 ### 14.12.2026 · 1.18.0 · Görev 6.6a isabet ve kart düzeni (K58)
 - Kullanıcı 1.17.1'i telefonda denedi (ekran görüntüleri): Tahkik kartları, Kitapta aç, Katı mod, Mütalaa uyarısı ve "Kaynak bulunamadı" çalışıyor — 6.5c onaylandı. İstek: "yalnız en anlamlısını getirsin" (meshin vakti sorusuna yapılışı ve farzı da gelmişti). Ekranlarda ayrıca: bekleyen cevapta "Mim · Sohbet" yazıyordu; Mütalaa kapsam hapı "K…" diye kesiliyordu; [4] yalnız başlıktı. Kullanıcı düzeltmelerin 6.6 ile plana alınmasını istedi: PLAN 6.6 a–d parçalarına bölündü.
 - Yapılan: Tahkik.cozumle/ipucuIsabeti/isabet/enIsabetliler/yalnizBaslik/atiflar, denemelerde iki eksikli alt kümeler (en çok 16); KaynakBulucu adayları toplayıp isabetle seçer; sistem talimatına "yalnız sorulanı"; kartlar anılan önce, ötekiler kapalı; MimSohbet.calisanKip; kapsam hapı satırı. TahkikTest 7/7 (yerel; kullanıcının örneği testte: 5 pasajdan yalnız süreyi söyleyen kalır).
+- CI: f27bea9 derleme hatası (MimSohbet: çift "private set"), b44b6f4 ile düzeltildi; derleme, testler ve lint başarılı (run 49211697580). Telefonda denenmedi.
 - Bırakılan: kart 6.6 bitince denetçi (Zor). 6.6b–d sırada.
