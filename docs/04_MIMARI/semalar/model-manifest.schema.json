@@ -9,7 +9,7 @@
     "schemaVersion": { "const": 1 },
     "modelId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$" },
     "role": { "enum": ["llm", "embedding", "reranker", "stt", "tts", "vad", "quran_asr", "ocr"] },
-    "engine": { "enum": ["llama.cpp", "onnxruntime", "sherpa-onnx", "tesseract"] },
+    "engine": { "enum": ["llama.cpp", "litert-lm", "onnxruntime", "sherpa-onnx", "tesseract"] },
     "engineVersion": { "type": "string", "minLength": 1 },
     "name": { "type": "string", "minLength": 1, "maxLength": 256 },
     "format": { "enum": ["GGUF", "ONNX", "traineddata", "other"] },

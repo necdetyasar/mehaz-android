@@ -77,6 +77,21 @@ class AnlamDiziniTest {
         }
     }
 
+    /** Parçalama sürümü değişince yeni kuşak bitene dek eski etkin kuşakla aranır (1.22.0 denetimi). */
+    @Test fun yeniKusakKurulurkenEskisiyleAranir() {
+        hazir().use { vt ->
+            val g = UydurmaGomucu()
+            val d = AnlamDizini(vt)
+            assertEquals(AnlamDizini.Sonuc.HAZIR, d.calis(g))
+            // Eski sürümün kuşağı gibi göster: yeni sürüm için kuşak yok.
+            vt.calistir("UPDATE sem_gen SET chunk_version=chunk_version-1")
+            assertNull(d.kusak(g.modelOzeti, g.boyut))
+            assertTrue(d.aramaKusagi(g.modelOzeti, g.boyut)!!.etkin)
+            assertEquals(7, vt.tek("SELECT no FROM page WHERE id=?", d.ara(g.sorgu("namaz"), g.modelOzeti, null, 1).first().sayfaId) { it.int(0) })
+            assertFalse(d.durum(g.modelOzeti, g.boyut).hazir)
+        }
+    }
+
     /** Kesilirse kaldığı yerden sürer; yazılmış parti yeniden gömülmez. */
     @Test fun kaldigiYerdenSurer() {
         hazir().use { vt ->

@@ -222,9 +222,12 @@ object MimSohbet {
      * Sekmeye dönünce yeniden açılacak sohbet (1.22.0, kullanıcı: "sohbet siliniyor" sanılıyordu). Yazılan cevap
      * varsa o, yoksa en son ekranda olan sohbet. Uygulama kapanıp açılsa da hatırlansın diye ayarlara da yazılır.
      */
-    fun donulecekSohbet(context: Context): String? =
-        calisanSohbetId.takeIf { mesgul }
-            ?: context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(SON_SOHBET, null)
+    fun donulecekSohbet(context: Context): String? {
+        // Cevap yazılırken: o sohbet. Kaydı henüz açılmadıysa (yeni sohbetin ilk sorusu) eskisi açılmaz; kayıt
+        // açılınca üstte "Arka planda yazıyor · Göster" çıkar.
+        if (mesgul) return calisanSohbetId
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(SON_SOHBET, null)
+    }
 
     private fun sonSohbetiYaz(context: Context, id: String?) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
@@ -825,7 +828,7 @@ object MimSohbet {
                 if (l.isEmpty()) LugatSonucu(kelime, false, mesaj = "Lügatlerde bulunamadı (${lugatlar.size} lügat arandı).") else LugatSonucu(kelime, false, l)
             } catch (t: Throwable) {
                 Log.e(ETIKET, "lügat", t)
-                LugatSonucu(kelime, false, mesaj = "Lügat araması yapılamadı: ${t.javaClass.simpleName}")
+                LugatSonucu(kelime, false, mesaj = if (t is java.util.concurrent.TimeoutException) "Lügat araması vaktinde bitmedi (dizin hazırlanıyor olabilir); biraz sonra yeniden dokun." else "Lügat araması yapılamadı: ${t.javaClass.simpleName}")
             }
             // Bu arada başka kelimeye dokunulduysa eski sonuç yazılmaz.
             if (lugatSonuclari[anahtar]?.kelime == kelime) lugatSonuclari = lugatSonuclari + (anahtar to sonuc)

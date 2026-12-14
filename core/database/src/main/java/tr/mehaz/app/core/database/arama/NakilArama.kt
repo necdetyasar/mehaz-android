@@ -398,7 +398,7 @@ class NakilArama(
         if (kitaplar != null && kitaplar.isEmpty()) return Sonuc(emptyList(), emptyMap(), emptyMap(), emptyList(), null)
         // Anlam adayları Nakil'in kendi (daha yüksek) eşiğiyle kapıda süzülür; Hibrit'in göreli penceresi uygulanmaz.
         val l = hibrit.adaylar(s, sorguVektoru, modelOzeti, kitaplar, esik = anlamEsigi, pencere = 2.0)
-        val kusak = if (sorguVektoru != null && modelOzeti != null) AnlamDizini(vt).kusak(modelOzeti, sorguVektoru.size)?.id else null
+        val kusak = if (sorguVektoru != null && modelOzeti != null) AnlamDizini(vt).aramaKusagi(modelOzeti, sorguVektoru.size)?.id else null
         val kanitlar = LinkedHashMap<String, MutableList<Kanit>>()
         val ret = HashMap<RetSebebi, Int>()
         for (a in l.sirali) {

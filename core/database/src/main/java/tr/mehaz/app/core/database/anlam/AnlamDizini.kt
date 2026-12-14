@@ -34,6 +34,20 @@ class AnlamDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
         modelOzeti, boyut, AramaNormu.SURUM, Parcalayici.SURUM,
     ) { Kusak(it.long(0), modelOzeti, boyut, it.metin(1) == "active") }
 
+    /**
+     * Aramada kullanılacak kuşak (1.22.0, denetim): bu sürümün kuşağı etkinse o; değilse (yeni kuşak kurulurken,
+     * ör. Parcalayici.SURUM değişince) aynı modelin son etkin kuşağı — bitene dek anlam araması kesilmez; o da yoksa
+     * kurulmakta olan kuşak (yarım sonuç).
+     */
+    fun aramaKusagi(modelOzeti: String, boyut: Int): Kusak? {
+        val k = kusak(modelOzeti, boyut)
+        if (k?.etkin == true) return k
+        return vt.tek(
+            "SELECT id FROM sem_gen WHERE model_sha256=? AND dim=? AND norm_version=? AND state='active' ORDER BY id DESC LIMIT 1",
+            modelOzeti, boyut, AramaNormu.SURUM,
+        ) { Kusak(it.long(0), modelOzeti, boyut, true) } ?: k
+    }
+
     private fun kusakAc(modelOzeti: String, boyut: Int): Kusak = vt.islem {
         kusak(modelOzeti, boyut) ?: run {
             vt.calistir(
@@ -201,7 +215,7 @@ class AnlamDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
     fun ara(sorgu: FloatArray, modelOzeti: String, kitaplar: Collection<String>?, adet: Int): List<Eslesme> {
         require(adet > 0)
         if (kitaplar != null && kitaplar.isEmpty()) return emptyList()
-        val k = kusak(modelOzeti, sorgu.size) ?: return emptyList()
+        val k = aramaKusagi(modelOzeti, sorgu.size) ?: return emptyList()
         val kapsam = if (kitaplar == null) "" else " AND p.book_id IN (${kitaplar.joinToString(",") { "?" }})"
         // Önce parça düzeyinde en yakınlar (sayfa başına birden çok parça olabilir), sonra sayfa başına en iyisi.
         val ham = vt.sorgu(

@@ -29,7 +29,12 @@ internal object LiteRtMotoru {
     private const val EN_UZUN_DK = 15L
 
     private var motor: Engine? = null
-    @Volatile private var konusma: Conversation? = null
+    /** [konusma]ya iptal ve kapatma bu kilitle sırayla erişir (kapatılmış yerel nesne iptal edilmesin). */
+    private val kKilit = Any()
+    private var konusma: Conversation? = null
+    private var yukluDosya: File? = null
+    private var isParcacigi = 4
+    private var onbellekKlasoru: File? = null
     @Volatile private var iptalIstendi = false
     /** "GPU" ya da "CPU": hangi işlemcide açıldı (Model Merkezi ve ölçüm notu için). */
     @Volatile var arkaUc: String? = null
@@ -43,17 +48,30 @@ internal object LiteRtMotoru {
         dosya.inputStream().use { val b = ByteArray(8); it.read(b) == 8 && String(b, Charsets.US_ASCII) == "LITERTLM" }
     }.getOrDefault(false)
 
-    fun yukle(dosya: File, baglamIstek: Int, isParcacigi: Int, onbellek: File?): ModelOzeti {
+    /** GPU denemesi sürerken yazılan işaret: süreç GPU'da çökerse bir dahaki sefer doğrudan CPU denenir. */
+    private fun gpuIsareti(onbellek: File?, dosya: File) = onbellek?.let { File(it, "gpu-deneniyor-" + dosya.name) }
+
+    fun yukle(dosya: File, baglamIstek: Int, isParcacigi: Int, onbellek: File?, yalnizCpu: Boolean = false): ModelOzeti {
         bosalt()
         if (!dosyaMi(dosya)) throw ModelHatasi("Model açılamadı: dosya .litertlm biçiminde değil.")
+        this.isParcacigi = isParcacigi
+        onbellekKlasoru = onbellek
         var son: Throwable? = null
+        val isaret = gpuIsareti(onbellek, dosya)
+        // Önceki GPU denemesi uygulamayı kapattıysa (işaret kaldı) GPU atlanır.
+        val gpuDene = !yalnizCpu && isaret?.exists() != true
         // Önce GPU; açılamazsa CPU. Sıra her telefonda aynı, sonuç telefona göre değişir.
-        for (b in listOf<Backend>(Backend.GPU(), Backend.CPU(threadCount = isParcacigi))) {
+        val arkalar = if (gpuDene) listOf<Backend>(Backend.GPU(), Backend.CPU(threadCount = isParcacigi)) else listOf<Backend>(Backend.CPU(threadCount = isParcacigi))
+        for (b in arkalar) {
             var e: Engine? = null
+            val gpu = b is Backend.GPU
+            if (gpu) runCatching { isaret?.writeText("1") }
             try {
                 e = Engine(EngineConfig(modelPath = dosya.absolutePath, backend = b, maxNumTokens = baglamIstek, cacheDir = onbellek?.absolutePath))
                 e.initialize()
+                if (gpu) runCatching { isaret?.delete() }
                 motor = e
+                yukluDosya = dosya
                 arkaUc = b.name
                 baglam = baglamIstek
                 Log.i(ETIKET, "açıldı: ${b.name}")
@@ -62,6 +80,8 @@ internal object LiteRtMotoru {
                 Log.w(ETIKET, "${b.name} açılamadı", t)
                 son = t
                 runCatching { e?.close() }
+                // Java tarafında hata verdi (çökmedi): işaret kalkar, sonraki sefer yine GPU denenir.
+                if (gpu) runCatching { isaret?.delete() }
             }
         }
         if (motor == null) {
@@ -90,23 +110,48 @@ internal object LiteRtMotoru {
 
     fun iptal() {
         iptalIstendi = true
-        runCatching { konusma?.cancelProcess() }
+        synchronized(kKilit) { runCatching { konusma?.cancelProcess() } }
     }
 
     fun bosalt() {
-        runCatching { konusma?.close() }
-        konusma = null
+        val k = synchronized(kKilit) { konusma.also { konusma = null } }
+        runCatching { k?.close() }
         runCatching { motor?.close() }
         motor = null
         arkaUc = null
+        yukluDosya = null
     }
+
+    /**
+     * GPU'da açılan model ilk cevapta hata verirse (sürücü sorunu) aynı dosya CPU'da yeniden açılır ve bir kez
+     * daha denenir. Başarısızsa ilk hata kalır.
+     */
+    fun sohbet(sistem: String, turlar: List<DilModeli.Tur>, enCok: Int, onek: String, tohum: Int, parca: (String) -> Unit): UretimOlcumu {
+        try {
+            return sohbetBir(sistem, turlar, enCok, onek, tohum, parca)
+        } catch (h: UretimHatasi) {
+            val d = yukluDosya
+            if (arkaUc != "GPU" || d == null || iptalIstendi) throw ModelHatasi("Cevap üretilirken model hata verdi.")
+            Log.w(ETIKET, "GPU'da üretim hatası; CPU'da yeniden deneniyor", h.cause)
+            val b = baglam
+            yukle(d, b, isParcacigi, onbellekKlasoru, yalnizCpu = true)
+            return try {
+                sohbetBir(sistem, turlar, enCok, onek, tohum, parca)
+            } catch (h2: UretimHatasi) {
+                throw ModelHatasi("Cevap üretilirken model hata verdi.")
+            }
+        }
+    }
+
+    /** Hiç metin üretmeden biten hata (CPU'da yeniden denenebilir). */
+    private class UretimHatasi(neden: Throwable?) : Exception(neden)
 
     /**
      * Bir tur: [turlar] eskiden yeniye, sonuncusu kullanıcının. Önceki turlar sohbetin başlangıç mesajları olur.
      * Bağlama sığmayacak en eski turlar atılır (kaba ölçü: ~3 harf = 1 belirteç). [onek] verilirse ("Devam et")
      * modelin yarım cevabı son model turu olarak verilir ve devamı istenir.
      */
-    fun sohbet(sistem: String, turlar: List<DilModeli.Tur>, enCok: Int, onek: String, tohum: Int, parca: (String) -> Unit): UretimOlcumu {
+    private fun sohbetBir(sistem: String, turlar: List<DilModeli.Tur>, enCok: Int, onek: String, tohum: Int, parca: (String) -> Unit): UretimOlcumu {
         val e = motor ?: throw ModelHatasi("Model yüklü değil.")
         val t0 = SystemClock.elapsedRealtime()
         var gecmis = turlar.dropLast(1)
@@ -136,7 +181,7 @@ internal object LiteRtMotoru {
                 thinkingConfig = ThinkingConfig(enableThinking = false),
             ),
         )
-        konusma = k
+        synchronized(kKilit) { konusma = k }
         val metin = StringBuilder()
         var parcaSayisi = 0
         var ilk: Long? = null
@@ -167,18 +212,24 @@ internal object LiteRtMotoru {
                 },
                 maxOutputToken = enCok,
             )
+            // Gönderimle aynı anda basılan Durdur kaybolmasın.
+            if (iptalIstendi) synchronized(kKilit) { runCatching { k.cancelProcess() } }
             if (!bitti.await(EN_UZUN_DK, TimeUnit.MINUTES)) {
-                runCatching { k.cancelProcess() }
+                synchronized(kKilit) { runCatching { k.cancelProcess() } }
+                // Yerel iş parçacığı geri çağrıyı bitirsin; sonra kapatılır.
+                bitti.await(5, TimeUnit.SECONDS)
                 throw ModelHatasi("Cevap çok uzun sürdü; durduruldu.")
             }
         } finally {
-            konusma = null
+            synchronized(kKilit) { if (konusma === k) konusma = null }
             runCatching { k.close() }
         }
         hata?.let {
             Log.e(ETIKET, "üretim", it)
-            if (metin.isEmpty()) throw ModelHatasi("Cevap üretilirken model hata verdi.")
+            if (metin.isEmpty()) throw UretimHatasi(it)
         }
+        // Hata yarıda kestiyse cevap tam sayılmaz: sınırda kesilmiş gibi işaretlenir ("Devam et" çıkar).
+        val yarida = hata != null
         val iptalEdildi = iptalOldu || iptalIstendi
         val soruBelirteci = (boy() / 3).coerceAtLeast(1)
         val ilkMs = ilk
@@ -191,7 +242,7 @@ internal object LiteRtMotoru {
             iptal = iptalEdildi,
             uretimMs = if (ilkMs != null) tSon - (t0 + ilkMs) else 0,
             soruIslemeMs = ilkMs ?: (tSon - t0),
-            sinirdaKesildi = !iptalEdildi && parcaSayisi >= enCok,
+            sinirdaKesildi = !iptalEdildi && (yarida || parcaSayisi >= enCok),
             atilanMesaj = atilan,
         )
     }

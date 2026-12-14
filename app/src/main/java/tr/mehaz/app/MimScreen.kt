@@ -1150,7 +1150,7 @@ private fun CevapMesaji(m: SohbetGecmisi.Mesaj, son: Boolean, onDevam: () -> Uni
  * "Kitapta aç" okuyucuyu o sayfada, aranan kelimeler boyalı açar; "Künyeyle kopyala" alıntıyı künyesiyle kopyalar.
  */
 @Composable
-private fun KaynakKarti(k: Tahkik.Kaynak) {
+private fun KaynakKarti(k: Tahkik.Kaynak, manaVar: Boolean = true) {
     val context = LocalContext.current
     Surface(
         shape = RoundedCornerShape(MehazTokens.Radius.SMALL.dp),
@@ -1170,7 +1170,8 @@ private fun KaynakKarti(k: Tahkik.Kaynak) {
             k.katman?.let { EtiketCipi(it) }
             SelectionContainer { Text("“${k.alinti}”", style = MaterialTheme.typography.bodyMedium) }
             // 1.22.0: Kitapta aç · Künyeyle kopyala · Mana (Mana yalnız Arapça alıntıda); şeffaf, ince çerçeveli düğmeler.
-            val arapca = Tahkik.arapcaMi(k.alinti)
+            // Lügat maddesinin içinde yeniden Mana yok (kart içinde kart olmasın; denetim 1.22.0).
+            val arapca = manaVar && Tahkik.arapcaMi(k.alinti)
             val manaAnahtari = MimSohbet.aracAnahtari(k, ArapcaArac.MANA)
             val manaCalisiyor = MimSohbet.aracAnahtari == manaAnahtari
             Row(
@@ -1274,7 +1275,7 @@ private fun LugatSonucu(anahtar: String) {
     when {
         l.araniyor -> Text("Kütüphanedeki lügatlerde aranıyor…", style = MaterialTheme.typography.bodySmall, color = soluk)
         l.mesaj != null -> Text(l.mesaj, style = MaterialTheme.typography.bodySmall, color = soluk)
-        else -> l.maddeler.forEach { KaynakKarti(it) }
+        else -> l.maddeler.forEach { KaynakKarti(it, manaVar = false) }
     }
 }
 

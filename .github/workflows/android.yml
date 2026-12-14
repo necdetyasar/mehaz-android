@@ -29,6 +29,9 @@ jobs:
       - name: Derle, birim testler, lint
         run: ./gradlew --no-daemon assembleDebug testDebugUnitTest lintDebug
 
+      - name: Bağımlılık sürümleri (lisans kaydı için)
+        run: ./gradlew --no-daemon -q :app:dependencies --configuration releaseRuntimeClasspath | grep -E "litertlm|gson|kotlinx-coroutines|onnxruntime" | sort -u | tee -a "$GITHUB_STEP_SUMMARY" || true
+
       - name: Yerel kütüphaneler 16 KiB hizalı mı (Görev 6.1)
         run: |
           set -euo pipefail

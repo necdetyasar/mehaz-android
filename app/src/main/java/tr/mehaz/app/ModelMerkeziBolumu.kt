@@ -230,11 +230,6 @@ private fun ModelSatiri(k: ModelKaydi.Kayitli, yuva: String, etkin: Boolean, aci
                     style = kucuk,
                     color = if (etkin) MaterialTheme.colorScheme.primary else soluk,
                 )
-                // Öbür yuvada etkinse bilgi olarak (1.15.0): silmenin iki tarafı da etkilediği görünsün.
-                val obur = if (yuva == ModelKaydi.YUVA_TERCUME) m.rol else m.tercumeRol
-                if (obur.etkin == mf.modelId) {
-                    Text(if (yuva == ModelKaydi.YUVA_TERCUME) "Mim ve Vird'in modeli" else "Tercüme modeli olarak etkin", style = kucuk, color = soluk)
-                }
             }
             Text(if (acik) " ▴" else " ▾", color = soluk)
         }
@@ -301,16 +296,13 @@ private fun ModelSatiri(k: ModelKaydi.Kayitli, yuva: String, etkin: Boolean, aci
         }
     }
     if (silinsinMi) {
-        val oburEtkin = m.yuvaDurumu(if (yuva == ModelKaydi.YUVA_TERCUME) ModelMerkezi.ROL else ModelKaydi.YUVA_TERCUME).etkin == mf.modelId
         AlertDialog(
             onDismissRequest = { silinsinMi = false },
             title = { Text("Model silinsin mi?") },
             text = {
                 Text(
                     "${mf.name} (${DenemeRaporu.gb(mf.toplamBayt)}) uygulamadan silinir; bellekteyse önce çıkarılır. " +
-                        (if (etkin) "Bu etkin model: varsa önceki model etkin olur, yoksa ${if (yuva == ModelKaydi.YUVA_TERCUME) "tercümeyi Mim'in dil modeli yapar" else "Mim ve Vird dil modelsiz kalır"}. " else "") +
-                        // Öbür yuvada da etkinse onu da söyle (denetim 1.15.0).
-                        (if (oburEtkin) "Bu model ${if (yuva == ModelKaydi.YUVA_TERCUME) "Mim ve Vird" else "tercüme"} için de etkin; orada da önceki modele dönülür ya da model kalmaz. " else "") +
+                        (if (etkin) "Bu etkin model: varsa önceki model etkin olur, yoksa Mim ve Vird dil modelsiz kalır. " else "") +
                         "Model dosyası ortaktır; silinince her yerden gider. " +
                         "Bu modelden türetilmiş dizin yok. Telefondaki asıl dosyana dokunulmaz.",
                 )

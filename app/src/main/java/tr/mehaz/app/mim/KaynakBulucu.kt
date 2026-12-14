@@ -158,7 +158,8 @@ object KaynakBulucu {
                 bitti.countDown()
             }
         }
-        if (!bitti.await(EN_COK_BEKLEME_SN, TimeUnit.SECONDS)) return emptyList()
+        // Vaktinde bitmezse "bulunamadı" denmez (denetim 1.22.0).
+        if (!bitti.await(EN_COK_BEKLEME_SN, TimeUnit.SECONDS)) throw java.util.concurrent.TimeoutException("lügat araması")
         hata?.let { throw it }
         return sonuc
     }
