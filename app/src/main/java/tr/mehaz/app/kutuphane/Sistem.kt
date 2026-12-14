@@ -247,7 +247,8 @@ object Sistem {
             }
             ana.post {
                 islem = sonuc
-                tr.mehaz.app.dizin.Dizinler.kullaniciBaslatti(app)
+                // Kullanıcı istedi: yalnız kelime dizini, yalnız başarıda (anlam dizinine ve kapıya dokunmaz).
+                if ((sonuc as? Islem.Bitti)?.basarili == true) AramaDizinleyici.baslat(app)
                 yenile(app)
             }
         }

@@ -1805,9 +1805,9 @@ private fun ColumnScope.AyarlarSayfasi(state: MimState) {
     ModelAyarlari(ModelMerkezi.ROL, "Mim ve Vird için")
     SectionTitle("Vird")
     CardColumn {
-        OnizlemeSatiri("Ezber defteri", "Bugünkü işler ve ezberler", null, onClick = { state.git(MimSayfa.DEFTER) })
-        OnizlemeSatiri("Hatırlatmalar", "Saatler ve kurallar", null, onClick = { state.git(MimSayfa.HATIRLATMA) })
-        OnizlemeSatiri("Hafızam", "Vird'in hatırladıkları", null, onClick = { state.git(MimSayfa.HAFIZA) })
+        OnizlemeSatiri("Ezber defteri", "Bugünkü işler ve ezberler", Surum.V2_5, onClick = { state.git(MimSayfa.DEFTER) })
+        OnizlemeSatiri("Hatırlatmalar", "Saatler ve kurallar", Surum.V2_5, onClick = { state.git(MimSayfa.HATIRLATMA) })
+        OnizlemeSatiri("Hafızam", "Vird'in hatırladıkları", Surum.V2_5, onClick = { state.git(MimSayfa.HAFIZA) })
         AnahtarSatiri("Sesli cevap", "Vird cevaplarını okur", true, Surum.V2_5)
         OnizlemeSatiri("Konuşma hızı", "Normal", Surum.V2_5)
         OnizlemeSatiri("Ses modelleri", "Dinleme ve sesli okuma · Kurulum › Modeller'den eklenecek", Surum.V2_5)

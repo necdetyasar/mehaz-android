@@ -139,7 +139,10 @@ class DizinHizmeti : Service() {
 
     private fun bekleyeniSurdur() {
         val a = AnlamDizinleyici.durum
-        if (a is AnlamDurumu.Bekliyor && !a.kalici) AnlamDizinleyici.baslat(this)
+        if (a is AnlamDurumu.Bekliyor && !a.kalici) {
+            // Kapı kapalıysa iş kendiliğinden başlamaz (K64).
+            if (Dizinler.baslatildi(this)) AnlamDizinleyici.baslat(this) else AnlamDizinleyici.durumYenile(this)
+        }
     }
 
     private fun uyanikTut() {

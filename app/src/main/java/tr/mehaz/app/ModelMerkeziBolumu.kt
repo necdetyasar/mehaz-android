@@ -370,19 +370,20 @@ fun ColumnScope.DizinlerBolumu() {
         DizinSatiri("Kelime dizini", "Bul › Lafız", aramaDurumu(arama))
         DizinSatiri("Anlam dizini", "Bul › Hibrit ve Sor", anlamDizinDurumu(anlam))
         Column(bosluk) {
-            when {
-                aramaBekliyor || anlamBekliyor ->
-                    Button(onClick = { tr.mehaz.app.dizin.Dizinler.kullaniciBaslatti(context); yenile++ }, modifier = Modifier.fillMaxWidth()) {
-                        Text("Başlat")
-                    }
-                durduruldu ->
-                    Button(onClick = { tr.mehaz.app.dizin.Dizinler.anlamiSurdur(context); yenile++ }, modifier = Modifier.fillMaxWidth()) {
-                        Text("Sürdür")
-                    }
-                anlamSuruyor ->
-                    OutlinedButton(onClick = { tr.mehaz.app.dizin.Dizinler.anlamiDurdur(context); yenile++ }, modifier = Modifier.fillMaxWidth()) {
-                        Text("Durdur")
-                    }
+            if (aramaBekliyor || anlamBekliyor) {
+                Button(onClick = { tr.mehaz.app.dizin.Dizinler.kullaniciBaslatti(context); yenile++ }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Başlat")
+                }
+            } else if (durduruldu) {
+                Button(onClick = { tr.mehaz.app.dizin.Dizinler.anlamiSurdur(context); yenile++ }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Sürdür")
+                }
+            }
+            // Anlam işi sürerken Durdur her zaman görünür (kapı bu arada kapansa da; denetim 1.23.0).
+            if (anlamSuruyor) {
+                OutlinedButton(onClick = { tr.mehaz.app.dizin.Dizinler.anlamiDurdur(context); yenile++ }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Durdur")
+                }
             }
             if (bitmedi) {
                 TextButton(onClick = { oncelikAcik = true }) {

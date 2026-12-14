@@ -81,6 +81,7 @@ object AnlamDizinleyici {
     private val ana = Handler(Looper.getMainLooper())
     private val calisiyor = AtomicBoolean(false)
     private val tekrar = AtomicBoolean(false)
+    private val durumIstendi = AtomicBoolean(false)
     @Volatile private var durdur = false
     private var bekleyenVar = false
 
@@ -127,6 +128,8 @@ object AnlamDizinleyici {
             } finally {
                 calisiyor.set(false)
                 if (tekrar.get()) baslat(app)
+                // İş sürerken durum istendiyse (kapı kapalı, test sonrası): şimdi hesaplansın (denetim 1.23.0).
+                else if (durumIstendi.getAndSet(false)) durumYenile(app)
             }
         }
     }
@@ -134,7 +137,10 @@ object AnlamDizinleyici {
     /** "Başlat"a basılmadan: iş yapmadan durumu hesaplar (1.23.0, K64). Çalışan iş varsa ona dokunmaz. */
     fun durumYenile(context: Context) {
         val app = context.applicationContext
-        if (calisiyor.get()) return
+        if (calisiyor.get()) {
+            durumIstendi.set(true)
+            return
+        }
         Thread({
             val g = runCatching { AnlamMotoru.kimlik(app) }.getOrNull()
             val d = g?.let { runCatching { AnlamDizini(KutuphaneDeposu.vt(app)).durum(it.first, it.second) }.getOrNull() }
@@ -234,10 +240,11 @@ object AnlamDizinleyici {
                 ilerleme = ::yayinla,
                 oncelik = tr.mehaz.app.dizin.Dizinler.oncelik(app),
                 parcaIlerleme = { biten, toplam ->
-                    if (!durdur) {
+                    // Yalnız uzun sayfada; sayfa bitince satır kalkar (denetim 1.23.0).
+                    if (!durdur && toplam > AnlamDizini.GOMME_GRUBU) {
                         ana.post {
                             val s = durum
-                            if (s is AnlamDurumu.Hazirlaniyor) durum = s.copy(sayfaIci = "bu sayfa $biten/$toplam parça")
+                            if (s is AnlamDurumu.Hazirlaniyor) durum = s.copy(sayfaIci = if (biten < toplam) "bu sayfa $biten/$toplam parça" else null)
                         }
                     }
                 },
@@ -250,8 +257,10 @@ object AnlamDizinleyici {
                     // Kullanıcının durdurması öncelik değişikliğinden önce gelir.
                     tr.mehaz.app.dizin.Dizinler.anlamDurduruldu(app) -> {
                         yeniden = false
-                        durdur = true
                         durdurulduYayinla(app)
+                        // Bu arada Sürdür'e basıldıysa bayrak yeniden okunur; yoksa sonraki tur hemen iptal olurdu.
+                        durdur = tr.mehaz.app.dizin.Dizinler.anlamDurduruldu(app)
+                        if (!durdur) tekrar.set(true)
                     }
                     yeniden -> {
                         yeniden = false
@@ -287,7 +296,10 @@ object AnlamDizinleyici {
                 bekleyenVar = true
                 ana.postDelayed({
                     bekleyenVar = false
-                    if (!durdur) baslat(app)
+                    // Kapı kapalıysa (kitap/model sonra eklendi) iş kendiliğinden başlamaz; durum yazılır (K64).
+                    if (!durdur) {
+                        if (tr.mehaz.app.dizin.Dizinler.baslatildi(app)) baslat(app) else durumYenile(app)
+                    }
                 }, YENIDEN_DENE)
             }
         }

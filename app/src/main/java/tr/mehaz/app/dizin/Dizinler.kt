@@ -57,7 +57,9 @@ object Dizinler {
         private set
 
     fun baslatildi(context: Context): Boolean =
-        ayar(context).getBoolean(BASLATILDI, false).also { baslatildiDurumu = it }
+        // Anahtar hiç yazılmadıysa (1.22'den güncelleme) yarım iş varsa sürer; temiz kurulumda Başlat beklenir.
+        ayar(context).let { a -> if (a.contains(BASLATILDI)) a.getBoolean(BASLATILDI, false) else a.getBoolean("bekliyor", false) }
+            .also { baslatildiDurumu = it }
 
     private const val BASLATILDI = "baslatildi"
 

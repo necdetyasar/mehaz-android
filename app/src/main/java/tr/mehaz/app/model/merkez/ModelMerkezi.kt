@@ -587,7 +587,7 @@ object ModelMerkezi {
             return SohbetModeli(m.manifest.name, m.manifest.modelId, m.dosya, ozet.baglam)
         }
         val yapi = yapilar[m.manifest.modelId] ?: runCatching { yapiOku(m) }
-            .getOrElse { throw ModelHatasi("Model dosyasının başlığı okunamadı; Ayarlar › Kurulum › Modeller'nde Özeti doğrula ile denetle.") }
+            .getOrElse { throw ModelHatasi("Model dosyasının başlığı okunamadı; Ayarlar › Kurulum › Modeller'de Özeti doğrula ile denetle.") }
         try {
             val y = planlaVeYukle(app, m, yapi, k, profil) { b, _ -> durum(m.manifest.name, b) }
             return SohbetModeli(m.manifest.name, m.manifest.modelId, m.dosya, y.baglam)
@@ -955,7 +955,7 @@ object ModelMerkezi {
             else Mesaj("Dönülecek önceki anlam modeli yok.", true)
             AnlamMotoru.bosalt()
             bitir(app, sonuc)
-            tr.mehaz.app.dizin.Dizinler.baslat(app)
+            tr.mehaz.app.dizin.Dizinler.degisti(app)
         }
     }
 

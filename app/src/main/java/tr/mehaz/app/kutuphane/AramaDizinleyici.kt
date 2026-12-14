@@ -38,6 +38,7 @@ object AramaDizinleyici {
     private val ana = Handler(Looper.getMainLooper())
     private val calisiyor = AtomicBoolean(false)
     private val tekrar = AtomicBoolean(false)
+    private val durumIstendi = AtomicBoolean(false)
     /**
      * Dizinleme bu kadar boş yer kalınca durur: telefon dolarsa not, vurgu ve konum da yazılamaz.
      * Dizin kaynak metnin yaklaşık 2–3 katı yer kaplar; bir parti (200 sayfa) birkaç MB'tır.
@@ -55,6 +56,8 @@ object AramaDizinleyici {
                 calisiyor.set(false)
                 // Bu arada yeni istek geldiyse kaçmasın.
                 if (tekrar.get()) baslat(app)
+                // İş sürerken durum istendiyse (kapı kapalı, yeni kitap): şimdi hesaplansın (denetim 1.23.0).
+                else if (durumIstendi.getAndSet(false)) durumYenile(app)
             }
         }
     }
@@ -62,7 +65,10 @@ object AramaDizinleyici {
     /** İş yapmadan durumu hesaplar ("Başlat" beklenirken). Çalışan iş varsa ona dokunmaz. */
     fun durumYenile(context: Context) {
         val app = context.applicationContext
-        if (calisiyor.get()) return
+        if (calisiyor.get()) {
+            durumIstendi.set(true)
+            return
+        }
         Thread({
             runCatching { AramaDizini(KutuphaneDeposu.vt(app)).durum() }.getOrNull()?.let { d ->
                 ana.post {
@@ -86,6 +92,9 @@ object AramaDizinleyici {
             val d = dizin.durum()
             if (sonuc == AramaDizini.Sonuc.YER_YOK) {
                 ana.post { durum = DizinDurumu.YerYok(d.hazirSayfa, d.toplamSayfa) }
+            } else if (!d.hazir && !tr.mehaz.app.dizin.Dizinler.baslatildi(app)) {
+                // Kapı bu arada kapandı (yeni kitap): kalan iş "Başlat" bekler, "hazırlanıyor"da takılı kalmaz.
+                ana.post { durum = DizinDurumu.BaslatBekliyor(d.hazirSayfa, d.toplamSayfa) }
             } else {
                 yayinla(d)
             }
