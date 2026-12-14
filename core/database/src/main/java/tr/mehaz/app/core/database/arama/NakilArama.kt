@@ -459,3 +459,38 @@ object NakilKarti {
         k.katman.etiket?.let { append(" [").append(it).append(']') }
     }
 }
+
+/**
+ * Kanıtın paragrafı (Görev 6.6b; MIM.md Akış "bağlam komşuları"): alıntının bulunduğu blok(lar), veritabanındaki sayfa
+ * metninden birebir. Model bu paragrafı okur; kart yine yalnız alıntıyı gösterir. Sayfa okunamazsa, kitabın sürümü
+ * değişmişse ya da paragraf alıntıyı birebir içermiyorsa null (çağıran alıntıyla yetinir).
+ */
+object KanitBaglami {
+    fun paragraf(vt: Veritabani, k: Kanit): String? {
+        val bloklar = vt.tek(
+            "SELECT p.blocks FROM page p JOIN book b ON b.id=p.book_id WHERE p.id=? AND p.book_id=? AND b.text_revision=?",
+            k.sayfaId, k.kitap, k.metinSurumu,
+        ) { it.metin(0) } ?: return null
+        return paragrafBul(SayfaMetni.bolumler(bloklar), k.alintiBas, k.alintiSon, k.alinti)
+    }
+
+    /**
+     * [bolumler] temiz metinde (bloklar tek boşlukla birleşik) [bas]–[son] aralığının değdiği blokların metni; başlık
+     * blokları atlanır (başlık ayrıca gider). Sonuç [alinti]'yı birebir içermiyorsa null.
+     */
+    internal fun paragrafBul(bolumler: List<SayfaMetni.Bolum>, bas: Int, son: Int, alinti: String): String? {
+        var konum = 0
+        val parca = ArrayList<String>()
+        for (b in bolumler) {
+            val m = KanitKapisi.temizle(b.metin)
+            val bB = konum
+            val bZ = konum + m.length
+            konum = bZ + 1
+            if (bZ <= bas || bB >= son || m.isBlank()) continue
+            if (b.baslik && parca.isEmpty() && bZ < son) continue
+            parca += m.trim()
+        }
+        val p = parca.joinToString(" ").trim()
+        return p.takeIf { it.isNotEmpty() && it.contains(alinti) }
+    }
+}

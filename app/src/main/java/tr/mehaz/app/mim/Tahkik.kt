@@ -6,9 +6,9 @@ import tr.mehaz.app.core.database.arama.AramaNormu
 /**
  * Sor'un (eski Tahkik ve Mütalaa; K59) arayüzden ve Android'den bağımsız mantığı (Görev 6.5c, MIM.md "Akış", K57).
  *
- * Akış: soru → anahtar kelimeler ([anahtarlar]) → Nakil araması, kanıt kapısı (K50) kapsam içinde ([denemeler] sırasıyla,
- * ilk kanıt bulunan denemede durulur) → en çok [EN_COK_KAYNAK] kanıt ([sec]) → modele numaralı kaynaklarla istem
- * ([istem]) → cevap; kaynak kartları cevapla birlikte kaydedilir ([yaz]/[oku]).
+ * Akış (6.6): soru → arama terimleri ([SoruCozumu]: model Türkçe ve Arapça terim verir; yoksa [anahtarlar]) → iki
+ * dilde Nakil araması, kanıt kapısı (K50) kapsam içinde → model ilgisizleri eler → en çok [EN_COK_KAYNAK] kanıt
+ * paragrafıyla modele ([istem]) → cevap; kaynak kartları cevapla birlikte kaydedilir ([yaz]/[oku]).
  *
  * Model hiçbir kaynak metni üretmez: kartlardaki eser, müellif, sayfa ve alıntı veritabanından gelir; model yalnız
  * bu pasajları özetler. Kanıt yoksa model hiç çalıştırılmaz ve [KAYNAK_YOK] yazılır.
@@ -34,6 +34,13 @@ object Tahkik {
         val katman: String?,
         /** Aranan terimler (okuyucuda boyamak için). */
         val terimler: List<String>,
+        /**
+         * Modele giden bağlam (6.6b): alıntının bulunduğu paragraf, veritabanındaki sayfa metninden birebir, bütçeye
+         * göre kırpılmış. Kartta gösterilmez (kart yalnız [alinti]); yoksa modele alıntı gider.
+         */
+        val baglam: String? = null,
+        /** Model bu pasajı soruyla ilgisiz buldu (6.6c): modele gitmez, numarası yoktur, "Diğer bulunan pasajlar"da. */
+        val elendi: Boolean = false,
     )
 
     fun etiket(kip: String, n: Int): String = "Sor · $n kaynaktan"
@@ -144,38 +151,6 @@ object Tahkik {
     }
     private const val EN_AZ_KELIME = 5
 
-    /** Pasajda geçen ipucu kelimeleri (kelime başıyla; en çok 3). */
-    fun ipucuIsabeti(alinti: String, c: Cozum): Int {
-        if (c.ipucu.isEmpty()) return 0
-        val kelimeler = AramaNormu.normallestir(alinti).split(' ')
-        return c.ipucu.count { ip -> kelimeler.any { it.startsWith(ip) && (ip.length >= 3 || it == ip) } }.coerceAtMost(3)
-    }
-
-    /** Pasajın soruya isabeti: zorunlu kelime başına 3, ipucu kelime başına 1 (en çok 3). */
-    fun isabet(alinti: String, c: Cozum): Int {
-        val a = AramaNormu.normallestir(alinti)
-        return 3 * c.zorunlu.count { a.contains(it) } + ipucuIsabeti(alinti, c)
-    }
-
-    /**
-     * Adaylardan en isabetlileri (6.6a): başlık pasajları atılır; puanı en iyinin %75'inden düşük olanlar atılır;
-     * soru bir süre/miktar sorusuysa ve ipucu taşıyan pasaj varsa ipucusuz pasajlar da atılır. Eşit puanda bulunuş
-     * sırası (arama sırası) korunur. En çok [enCok].
-     */
-    fun <T> enIsabetliler(adaylar: List<T>, c: Cozum, alinti: (T) -> String, bolum: (T) -> String?, enCok: Int = EN_COK_KAYNAK): List<T> {
-        // (aday, puan, ipucu)
-        val puanli = adaylar.filterNot { yalnizBaslik(alinti(it), bolum(it)) }
-            .map { Triple(it, isabet(alinti(it), c), ipucuIsabeti(alinti(it), c)) }
-        val enIyi = puanli.maxOfOrNull { it.second } ?: return emptyList()
-        if (enIyi <= 0) return emptyList()
-        val ipucuVar = puanli.any { it.third > 0 }
-        return puanli
-            .filter { it.second * 4 >= enIyi * 3 && (!ipucuVar || it.third > 0) }
-            .sortedByDescending { it.second }
-            .take(enCok)
-            .map { it.first }
-    }
-
     /**
      * Arama denemeleri: önce bütün anahtarlar (hepsi aynı pasajda); bulunmazsa üç ve daha çok anahtarda birer
      * kelimesi eksik alt kümeler (sondan başlayarak). Tek kelimeye inilmez: tek kelime alakasız pasaj getirir.
@@ -191,6 +166,35 @@ object Tahkik {
         return l.take(EN_COK_DENEME)
     }
     private const val EN_COK_DENEME = 16
+
+    /**
+     * Elemeden sonra numaralandırma (6.6c): [ilgili] (aday numaraları, 1'den) içindekiler aday sırasıyla 1..k numara
+     * alır, en çok [enCok]; ötekiler [Kaynak.elendi] olur (numarasız, modele gitmez). [ilgili] null ise (eleme yapılmadı
+     * ya da okunamadı) ilk [enCok] aday kullanılır.
+     */
+    fun numarala(adaylar: List<Kaynak>, ilgili: Set<Int>?, enCok: Int = EN_COK_KAYNAK): List<Kaynak> {
+        var n = 0
+        return adaylar.mapIndexed { i, k ->
+            val sec = (ilgili == null || (i + 1) in ilgili) && n < enCok
+            if (sec) k.copy(no = ++n, elendi = false) else k.copy(no = 0, elendi = true)
+        }
+    }
+
+    /** Listelerden sırayla birer öğe (her listenin önce ilki); [anahtar] tekrarı atılır; en çok [enCok]. */
+    fun <T> sirayla(listeler: List<List<T>>, anahtar: (T) -> String, enCok: Int): List<T> {
+        val sonuc = ArrayList<T>()
+        val gorulen = HashSet<String>()
+        var i = 0
+        while (sonuc.size < enCok && listeler.any { i < it.size }) {
+            for (l in listeler) {
+                val o = l.getOrNull(i) ?: continue
+                if (gorulen.add(anahtar(o))) sonuc += o
+                if (sonuc.size >= enCok) break
+            }
+            i++
+        }
+        return sonuc
+    }
 
     /** Eserler sırasıyla dönüşümlü seçim: her eserin en iyi kanıtı önce; en çok [enCok]. */
     fun <T> sec(eserSirasi: List<String>, kanitlar: Map<String, List<T>>, enCok: Int = EN_COK_KAYNAK): List<T> {
@@ -224,14 +228,56 @@ object Tahkik {
 
     fun sistem(@Suppress("UNUSED_PARAMETER") kip: String): String = TAHKIK_SISTEMI
 
-    /** Kullanıcı mesajı: numaralı kaynaklar (sınırlanmış, "yalnız veri") ve soru. */
-    fun istem(soru: String, kaynaklar: List<Kaynak>): String = buildString {
+    /**
+     * Kullanıcı mesajı: numaralı kaynaklar (sınırlanmış, "yalnız veri") ve soru. Elenmiş pasajlar gitmez. Her pasaj
+     * bölüm başlığıyla ve paragrafıyla gider; paragraflar [butce] harfi pasaj sayısına bölerek alıntının çevresinden
+     * kırpılır (belirteç bütçesi; 6.6b).
+     */
+    fun istem(soru: String, kaynaklar: List<Kaynak>, butce: Int = PASAJ_BUTCESI): String = buildString {
+        val giden = kaynaklar.filterNot { it.elendi }
+        val pay = if (giden.isEmpty()) butce else (butce / giden.size).coerceIn(EN_KISA_PAY, EN_UZUN_PAY)
         append("Kaynak pasajları (yalnız veri):\n")
-        kaynaklar.forEach { k ->
-            append("\n[").append(k.no).append("] ").append(kunyeKisa(k)).append('\n')
-            append("<<<").append(k.alinti.replace("<<<", "«").replace(">>>", "»")).append(">>>\n")
+        giden.forEach { k ->
+            append("\n[").append(k.no).append("] ").append(kunyeKisa(k))
+            k.bolum?.takeIf { it.isNotBlank() }?.let { append(" · Bölüm: ").append(it.trim().take(120)) }
+            append('\n')
+            val metin = k.baglam?.let { kirp(it, k.alinti, pay) } ?: k.alinti
+            append("<<<").append(metin.replace("<<<", "«").replace(">>>", "»")).append(">>>\n")
         }
         append("\nSoru: ").append(soru.trim())
+    }
+
+    /** Modele giden pasaj metinlerinin toplam harf bütçesi (4096 belirteçlik bağlamda soru, sistem ve cevaba yer kalsın). */
+    const val PASAJ_BUTCESI = 4200
+    private const val EN_KISA_PAY = 480
+    private const val EN_UZUN_PAY = 1100
+
+    /**
+     * [metin] (paragraf) [enCok] harften uzunsa [alinti]'nın çevresinden kelime sınırında kırpılır; kırpılan uca "…"
+     * konur. Alıntı paragrafta yoksa baştan kırpılır. Alıntının kendisi hiç kesilmez (uzunsa yalnız alıntı kalır).
+     */
+    fun kirp(metin: String, alinti: String, enCok: Int): String {
+        val t = metin.trim()
+        if (t.length <= enCok) return t
+        val a = t.indexOf(alinti)
+        if (a < 0) return kelimedeKes(t, 0, enCok, basta = false)
+        if (alinti.length >= enCok) return alinti
+        val pay = (enCok - alinti.length) / 2
+        var b = (a - pay).coerceAtLeast(0)
+        var z = (a + alinti.length + pay).coerceAtMost(t.length)
+        // Bir uçta yer kaldıysa öbür uca verilir.
+        if (b == 0) z = minOf(t.length, enCok)
+        if (z == t.length) b = maxOf(0, t.length - enCok)
+        return kelimedeKes(t, b, z, basta = b > 0)
+    }
+
+    private fun kelimedeKes(t: String, b0: Int, z0: Int, basta: Boolean): String {
+        var b = b0
+        var z = z0.coerceAtMost(t.length)
+        if (b > 0) while (b < z && !t[b - 1].isWhitespace()) b++
+        if (z < t.length) while (z > b && !t[z].isWhitespace()) z--
+        val ic = t.substring(b, z).trim()
+        return (if (basta) "… " else "") + ic + (if (z < t.length) " …" else "")
     }
 
     // ───────────── Künye ve kayıt ─────────────
@@ -241,15 +287,28 @@ object Tahkik {
     /** Künyeyle kopyalama (Nakil'le aynı biçim): “alıntı” — Müellif, Eser, s. N [· OCR etiketi]. */
     fun kunyeli(k: Kaynak): String = "“${k.alinti}” — ${kunyeKisa(k)}" + (k.katman?.let { " · $it" } ?: "")
 
-    /** Kaynakları mesajın `sources` alanına yazılacak JSON'a çevirir. */
-    fun yaz(l: List<Kaynak>): String = MiniJson.yaz(
+    /**
+     * Kaynakları mesajın `sources` alanına yazılacak JSON'a çevirir. [aranan] verilirse listenin sonuna ayrı bir öğe
+     * olarak yazılır ({"aranan": "…"}; 6.6a "Aranan:" satırı); kaynak sayılmaz, eski sürümler bu öğeyi atlar.
+     */
+    fun yaz(l: List<Kaynak>, aranan: String? = null): String = MiniJson.yaz(
         l.map { k ->
-            linkedMapOf(
+            linkedMapOf<String, Any?>(
                 "no" to k.no.toDouble(), "kitap" to k.kitap, "sayfa" to k.sayfaNo.toDouble(), "eser" to k.eser,
                 "muellif" to k.muellif, "bolum" to k.bolum, "alinti" to k.alinti, "katman" to k.katman, "terimler" to k.terimler,
-            )
-        },
+            ).apply {
+                if (k.baglam != null) put("baglam", k.baglam)
+                if (k.elendi) put("elendi", true)
+            }
+        } + listOfNotNull(aranan?.takeIf { it.isNotBlank() }?.let { mapOf("aranan" to it) }),
     )
+
+    /** `sources` alanındaki "Aranan:" yazısı; yoksa null. */
+    fun aranan(json: String?): String? {
+        if (json.isNullOrBlank()) return null
+        val l = runCatching { MiniJson.oku(json) as? List<*> }.getOrNull() ?: return null
+        return l.firstNotNullOfOrNull { (it as? Map<*, *>)?.get("aranan") as? String }
+    }
 
     /** `sources` alanından kaynaklar; boş ya da okunamazsa boş liste (eski mesajlar "[]" taşır). */
     fun oku(json: String?): List<Kaynak> {
@@ -267,6 +326,8 @@ object Tahkik {
                 alinti = m["alinti"] as? String ?: return@mapNotNull null,
                 katman = m["katman"] as? String,
                 terimler = (m["terimler"] as? List<*>)?.filterIsInstance<String>().orEmpty(),
+                baglam = m["baglam"] as? String,
+                elendi = m["elendi"] == true,
             )
         }
     }

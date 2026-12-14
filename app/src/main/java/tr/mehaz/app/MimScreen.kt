@@ -559,15 +559,25 @@ private fun SohbetEkrani(
                     contentAlignment = Alignment.Center,
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        // K59, K60: giriş yalnız Me'haz logosu ve adı. Ayrı asistan logosu yok.
-                        Image(
-                            painter = painterResource(if (LocalMehazColors.current.isDark) MehazIcons.markDark else MehazIcons.markLight),
-                            contentDescription = null,
-                            modifier = Modifier.size(width = 52.dp, height = 58.dp),
-                        )
+                        // K59, K60: Bul'da Me'haz logosu ve adı; Mim kiplerinde (Sor, Sohbet, Vird) mim logosu ve
+                        // kipin çağrısı (kullanıcı isteği, 1.20.0).
+                        if (s.kip == MimKip.BUL) {
+                            Image(
+                                painter = painterResource(if (LocalMehazColors.current.isDark) MehazIcons.markDark else MehazIcons.markLight),
+                                contentDescription = null,
+                                modifier = Modifier.size(width = 52.dp, height = 58.dp),
+                            )
+                        } else {
+                            Icon(
+                                painterResource(MehazIcons.mimHarf),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(width = 19.dp, height = 60.dp),
+                            )
+                        }
                         Spacer(Modifier.height(MehazTokens.Space.L.dp))
                         Text(
-                            "Me'haz",
+                            s.kip.girisYazisi,
                             style = MaterialTheme.typography.headlineMedium,
                             color = MaterialTheme.colorScheme.onBackground,
                         )
@@ -806,6 +816,19 @@ private fun MenuSatiri(
 
 /** Yazma kutusundaki yuvarlak düğmelerin boyu (Claude gibi ince kutu, 1.14.1). */
 private const val DUGME = 40
+/** Gönder düğmesi: dolu koyu daire aynı boyda daha büyük görünür; göze eşit görünsün diye biraz küçük (1.20.0). */
+private const val GONDER = 36
+/** Kip ve kapsam haplarının yüksekliği (1.20.0: ince). */
+private const val HAP = 32
+
+/** Boş sohbette logonun altındaki yazı. */
+private val MimKip.girisYazisi: String
+    get() = when (this) {
+        MimKip.BUL -> "Me'haz"
+        MimKip.SOR -> "Mim'e sor"
+        MimKip.SOHBET -> "Mim'e yaz"
+        MimKip.VIRD -> "Vird ile konuş"
+    }
 
 /** Yazma kutusunun ipucu. */
 private val MimKip.kutuIpucu: String
@@ -887,11 +910,12 @@ private fun YazmaAlani(s: SohbetDurumu, bekliyor: Boolean, odakIstegi: FocusRequ
             onClick = onMikrofon,
         )
         Spacer(Modifier.width(MehazTokens.Space.S.dp))
+        Box(Modifier.size(DUGME.dp), contentAlignment = Alignment.Center) {
         Surface(
             shape = CircleShape,
             color = colors.primary,
             modifier = Modifier
-                .size(DUGME.dp)
+                .size(GONDER.dp)
                 .alpha(if (bekliyor || s.girdi.isNotBlank()) 1f else 0.45f)
                 .semantics { contentDescription = if (bekliyor) "Durdur" else "Gönder" }
                 .clickable(role = Role.Button, onClick = { if (bekliyor) MimSohbet.durdur() else onGonder() }),
@@ -900,9 +924,10 @@ private fun YazmaAlani(s: SohbetDurumu, bekliyor: Boolean, odakIstegi: FocusRequ
                 if (bekliyor) {
                     Surface(shape = RoundedCornerShape(2.dp), color = colors.onPrimary, modifier = Modifier.size(12.dp)) {}
                 } else {
-                    Icon(painterResource(MehazIcons.arrowUp), contentDescription = null, tint = colors.onPrimary, modifier = Modifier.size(20.dp))
+                    Icon(painterResource(MehazIcons.arrowUp), contentDescription = null, tint = colors.onPrimary, modifier = Modifier.size(18.dp))
                 }
             }
+        }
         }
     }
     // Tek düzen: metin alanı hep aynı yerde kalır (düzen değişince yeniden kurulup klavye kaybolmasın).
@@ -925,6 +950,26 @@ private fun YazmaAlani(s: SohbetDurumu, bekliyor: Boolean, odakIstegi: FocusRequ
                         .focusRequester(odakIstegi)
                         .onFocusChanged { onOdak(it.isFocused) },
                 )
+                if (genis && s.girdi.isNotEmpty()) {
+                    // 1.20.0: yazılanı tek dokunuşla siler (yeni arama için; kullanıcı isteği).
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .size(DUGME.dp)
+                            .clip(CircleShape)
+                            .clickable(role = Role.Button, onClickLabel = "Yazılanı sil") {
+                                s.girdi = ""
+                                odakIstegi.requestFocus()
+                            }
+                            .semantics { contentDescription = "Yazılanı sil" },
+                    ) {
+                        Surface(shape = CircleShape, color = colors.surfaceVariant, modifier = Modifier.size(24.dp)) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(painterResource(MehazIcons.close), contentDescription = null, tint = colors.onSurfaceVariant, modifier = Modifier.size(14.dp))
+                            }
+                        }
+                    }
+                }
                 if (!genis) {
                     Spacer(Modifier.width(MehazTokens.Space.S.dp))
                     sag()
@@ -936,13 +981,15 @@ private fun YazmaAlani(s: SohbetDurumu, bekliyor: Boolean, odakIstegi: FocusRequ
                     Spacer(Modifier.width(MehazTokens.Space.S.dp))
                     // 6.6a: haplar kendi satırında; kapsam hapı boş yerin tamamını kullanır ("K…" diye kesilmez).
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                    // 1.20.0: haplar ince ve hafif (kullanıcı isteği): alçak, ince çerçeveli, normal kalınlıkta yazı.
                     Surface(
                         shape = RoundedCornerShape(50),
-                        color = colors.surfaceVariant,
-                        modifier = Modifier.heightIn(min = DUGME.dp).clickable(role = Role.Button, onClickLabel = "Sohbet türünü değiştir", onClick = onArti),
+                        color = Color.Transparent,
+                        border = BorderStroke(1.dp, LocalMehazColors.current.border),
+                        modifier = Modifier.clickable(role = Role.Button, onClickLabel = "Sohbet türünü değiştir", onClick = onArti),
                     ) {
-                        Box(contentAlignment = Alignment.Center, modifier = Modifier.heightIn(min = DUGME.dp).padding(horizontal = MehazTokens.Space.L.dp)) {
-                            Text(s.kip.menuAdi, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                        Box(contentAlignment = Alignment.Center, modifier = Modifier.height(HAP.dp).padding(horizontal = MehazTokens.Space.M.dp)) {
+                            Text(s.kip.menuAdi, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, maxLines = 1)
                         }
                     }
                     // Görev 6.5b: kapsam hapı (Tahkik: dal, Mütalaa: kitaplar); dokununca kapsam sayfası.
@@ -950,14 +997,14 @@ private fun YazmaAlani(s: SohbetDurumu, bekliyor: Boolean, odakIstegi: FocusRequ
                         Spacer(Modifier.width(MehazTokens.Space.S.dp))
                         Surface(
                             shape = RoundedCornerShape(50),
-                            color = colors.surfaceVariant,
+                            color = Color.Transparent,
+                            border = BorderStroke(1.dp, LocalMehazColors.current.border),
                             modifier = Modifier
                                 .weight(1f, fill = false)
-                                .heightIn(min = DUGME.dp)
                                 .clickable(role = Role.Button, onClickLabel = "Kapsamı değiştir", onClick = onKapsam),
                         ) {
-                            Box(contentAlignment = Alignment.Center, modifier = Modifier.heightIn(min = DUGME.dp).padding(horizontal = MehazTokens.Space.L.dp)) {
-                                Text(kapsamOzeti, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Box(contentAlignment = Alignment.Center, modifier = Modifier.height(HAP.dp).padding(horizontal = MehazTokens.Space.M.dp)) {
+                                Text(kapsamOzeti, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
                     }
@@ -1043,9 +1090,15 @@ private fun CevapMesaji(m: SohbetGecmisi.Mesaj, son: Boolean, onDevam: () -> Uni
         SelectionContainer { MarkdownMetin(if (devamda) MimMarkdown.akanMetin(m.metin + MimSohbet.canli) else m.metin) }
         // Görev 6.5c: kaynak kartları; hepsi veritabanından (model yazmaz).
         val kaynaklar = remember(m.id, m.kaynaklar) { Tahkik.oku(m.kaynaklar) }
-        // 6.6a: model yazdıysa önce cevapta anılan kaynaklar; anılmayanlar "Diğer bulunan pasajlar" altında kapalı.
+        // 6.6c: kart yalnız kullanılan pasajlar (model yazdıysa cevapta anılanlar); anılmayanlar ve modelin elediği
+        // pasajlar "Diğer bulunan pasajlar" altında kapalı.
         val anilan = remember(m.id, m.metin) { if (m.model.isNotEmpty()) Tahkik.atiflar(m.metin) else emptySet() }
-        val (ust, diger) = if (anilan.isEmpty()) kaynaklar to emptyList() else kaynaklar.partition { it.no in anilan }
+        val (ust, diger) = kaynaklar.partition { !it.elendi && (anilan.isEmpty() || it.no in anilan) }
+        // 6.6a: aranan terimler (modelin ürettiği sorgu; kaynak değil).
+        val aranan = remember(m.id, m.kaynaklar) { Tahkik.aranan(m.kaynaklar) }
+        if (aranan != null) {
+            Text("Aranan: $aranan", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         ust.forEach { KaynakKarti(it) }
         if (diger.isNotEmpty()) {
             var acik by remember(m.id) { mutableStateOf(false) }
@@ -1088,7 +1141,7 @@ private fun KaynakKarti(k: Tahkik.Kaynak) {
     ) {
         Column(Modifier.padding(MehazTokens.Space.M.dp), verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
             Text(
-                "[${k.no}] ${k.eser}" + (k.muellif?.takeIf { it.isNotBlank() }?.let { " — $it" } ?: ""),
+                (if (k.elendi) "" else "[${k.no}] ") + k.eser + (k.muellif?.takeIf { it.isNotBlank() }?.let { " — $it" } ?: ""),
                 style = MaterialTheme.typography.labelLarge,
             )
             Text(
@@ -1113,7 +1166,9 @@ private fun KaynakKarti(k: Tahkik.Kaynak) {
 private fun asamaYazisi(calisan: MimSohbet.Is?): String? = when (calisan) {
     is MimSohbet.Is.ModelHazirlaniyor -> "Model belleğe yükleniyor… (biraz sürer; sohbet geçmişi kayıtlı, yeniden okunuyor)"
     MimSohbet.Is.Okuyor -> "Okuyor…"
-    MimSohbet.Is.KaynakAraniyor -> "Kütüphanede kaynak aranıyor…"
+    MimSohbet.Is.SoruCozuluyor -> "Soru çözülüyor…"
+    MimSohbet.Is.KaynakAraniyor -> "Kütüphanede aranıyor…"
+    MimSohbet.Is.PasajlarOkunuyor -> "Pasajlar okunuyor…"
     else -> null
 }
 
