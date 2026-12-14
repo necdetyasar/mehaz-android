@@ -44,39 +44,45 @@ class TahkikTest {
         assertTrue(Tahkik.atiflar("Bir gün [1], üç gün [1][3].") == setOf(1, 3))
     }
 
-    @Test fun siralaDogruPasajiOneAlirDillereKotaVerir() {
-        // Kullanıcının 1.20.0 denemesi: model elemesi sargı pasajını seçmişti; doğru pasaj süreyi söyleyendir.
+    @Test fun siralaKelimeVeAnlamiBirlestirirDillereKotaVerir() {
+        // Kullanıcının 1.20.0 denemesi: doğru pasaj süreyi söyleyendir. K63: Arapça pasaj anlamla gelir (sözlük yok).
         val c = Tahkik.cozumle("Mestler üzerine meshin süresi ne kadar?")
-        fun k(a: String, b: String = "Bölüm") = ornek.copy(alinti = a, bolum = b)
+        fun k(a: String, b: String = "Bölüm", benzerlik: Double? = null, dil: String? = null) =
+            ornek.copy(alinti = a, bolum = b, benzerlik = benzerlik, kitapDili = dil)
         val adaylar = listOf(
             k("Sargının abdestsiz veya cünüp iken sarılmış olması meshe engel olmadığı gibi, belirli bir süresi de yoktur; yara iyileşinceye kadar devam eder."),
-            k("Ayaklara giyilmesinden sonra mukim olanın bir gün bir gece, misafir olanın üç gün üç gece mestler üzerine mesh etmesi caizdir."),
-            k("Mestin üstünü parmaklarla çizgiler halinde çekip mesh etmek sünnettir."),
+            k("Ayaklara giyilmesinden sonra mukim olanın bir gün bir gece, misafir olanın üç gün üç gece mestler üzerine mesh etmesi caizdir.", benzerlik = 0.61),
+            k("Mestin üstünü parmaklarla çizgiler halinde çekip mesh etmek sünnettir.", benzerlik = 0.52),
             k("MEST ÜZERİNE MESH ETMEK", "MEST ÜZERİNE MESH ETMEK"),
-            k("ويمسح المقيم يوما وليلة والمسافر ثلاثة أيام بلياليها على الخفين"),
-            k("والمسح على الخفين جائز بالسنة"),
+            k("ويمسح المقيم يوما وليلة والمسافر ثلاثة أيام بلياليها على الخفين", benzerlik = 0.55, dil = "ar"),
+            k("والمسح على الخفين جائز بالسنة عند عامة الفقهاء", benzerlik = 0.50, dil = "ar"),
         )
-        val s = Tahkik.sirala(adaylar, c, listOf("mest mesh"), listOf("مسح خفين"))
+        val s = Tahkik.sirala(adaylar, c)
         val secilen = s.filterNot { it.elendi }
-        assertEquals(adaylar[1].alinti, secilen.first { !Tahkik.arapcaMi(it.alinti) }.alinti)
-        // Arapça süre pasajı gelir; ipucusuz pasajlar ve başlık elenir.
+        assertEquals(Tahkik.EN_COK_KAYNAK, secilen.size)
+        assertEquals(adaylar[1].alinti, secilen.first().alinti)
+        // Arapça süre pasajı gelir (anlam + ipucu); başlık ve sargı pasajı gelmez.
         assertTrue(secilen.any { it.alinti == adaylar[4].alinti })
-        assertTrue(secilen.none { it.alinti == adaylar[0].alinti || it.alinti == adaylar[3].alinti || it.alinti == adaylar[5].alinti })
+        assertTrue(secilen.none { it.alinti == adaylar[0].alinti || it.alinti == adaylar[3].alinti })
         assertEquals((1..secilen.size).toList(), secilen.map { it.no })
         assertEquals(adaylar.size, s.size)
         assertTrue(s.filter { it.elendi }.all { it.no == 0 })
     }
 
+    @Test fun turkceKitaptakiArapcaAlintiTurkceSayilir() {
+        val k = ornek.copy(alinti = "قرأ جماعة وأرجلكم بالنصب فدل على أن الأرجل مغسولة", kitapDili = "tr")
+        assertTrue(!k.arapcaKaynak)
+        assertTrue(ornek.copy(alinti = "قرأ جماعة وأرجلكم بالنصب").arapcaKaynak)
+    }
+
     @Test fun ipucuYanlisPozitifVermez() {
         val c = Tahkik.cozumle("Mestler üzerine meshin süresi ne kadar?")
         // "ayak" ve "ayet" süre ipucu değildir.
-        val ayak = Tahkik.isabet("Ayakları yıkayıp mest giyen kimse mesh eder, ayet de buna delildir.", c, emptyList(), emptyList())
-        val ayaksiz = Tahkik.isabet("Ayakları yıkayıp mest giyen kimse mesh eder, ayet de buna delildir.", c.copy(ipucu = emptyList()), emptyList(), emptyList())
-        assertEquals(ayaksiz, ayak)
-        // Arapçada "دليل" (ليل) ve "المشهور" (شهر) ipucu değil; "الليلة" ve "يوما" ipucu.
-        val ar = listOf("مسح خفين")
-        assertEquals(6, Tahkik.isabet("والمسح على الخفين دليله المشهور", c, emptyList(), ar))
-        assertEquals(8, Tahkik.isabet("المسح على الخفين يوما والليلة", c, emptyList(), ar))
+        val m = "Ayakları yıkayıp mest giyen kimse mesh eder, ayet de buna delildir."
+        assertEquals(Tahkik.isabet(m, c.copy(ipucu = emptyList())), Tahkik.isabet(m, c))
+        // Arapçada "دليل" (ليل) ve "المشهور" (شهر) ipucu değil; "الليلة" ve "يوما" ipucu. Arapçada kelime puanı yok (K63).
+        assertEquals(0, Tahkik.isabet("والمسح على الخفين دليله المشهور", c))
+        assertEquals(2, Tahkik.isabet("المسح على الخفين يوما والليلة", c))
     }
 
     @Test fun arapcaMi() {

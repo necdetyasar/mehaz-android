@@ -13,8 +13,11 @@ import tr.mehaz.app.core.database.arama.SayfaMetni
  * - Dipnotlar sayfa metninde olduğu gibi kalır (SayfaMetni zengin bloktaki dipnot numarasını atar, metni değil).
  */
 object Parcalayici {
-    /** Parçalama kuralları değişirse artar; anlam dizini yeni kuşakla yeniden kurulur. */
-    const val SURUM = 1
+    /**
+     * Parçalama kuralları değişirse artar; anlam dizini yeni kuşakla yeniden kurulur.
+     * 2 (1.22.0, K63): modele giden Arapça metinden hareke ve tatvil silinir (harekeli metin anlam aramasını bozuyor).
+     */
+    const val SURUM = 2
     const val EN_COK = 400
     const val ORTUSME = 48
     /** Bundan kısa parça tek başına anlam taşımaz; sayfada başka parça varsa öncekine katılır. */
@@ -83,8 +86,26 @@ object Parcalayici {
         return araliklar.mapIndexed { i, a -> Parca(i, a[0], a[1], metin.substring(a[0], a[1])) }
     }
 
-    /** Modele giden metin: kalın yazı işaretleri (\u0001/\u0002) çıkarılır; ofsetler değişmez (yalnız kopya). */
-    fun modelMetni(metin: String): String = metin.replace("\u0001", "").replace("\u0002", "")
+    /**
+     * Modele giden metin: kalın yazı işaretleri (\u0001/\u0002) çıkarılır; Arapça hareke, Kur'an işaretleri ve tatvil
+     * silinir (K63). Ofsetler değişmez: bu yalnız modele giden kopyadır, gösterilen metin ve aralık kitabın metnidir.
+     */
+    fun modelMetni(metin: String): String = harekesiz(metin.replace("\u0001", "").replace("\u0002", ""))
+
+    /**
+     * Arapça hareke (U+064B–U+065F), üstün elif (U+0670), Kur'an işaretleri (U+06D6–U+06ED) ve tatvil (U+0640) silinir;
+     * harfler ve öbür diller olduğu gibi kalır. Sorgu metnine de uygulanır (dizinle aynı biçim).
+     */
+    fun harekesiz(metin: String): String {
+        if (metin.none { harekeMi(it) }) return metin
+        val sb = StringBuilder(metin.length)
+        for (c in metin) if (!harekeMi(c)) sb.append(c)
+        return sb.toString()
+    }
+
+    private fun harekeMi(c: Char): Boolean =
+        c in '\u064B'..'\u065F' || c == '\u0670' || c in '\u06D6'..'\u06ED' || c == '\u0640'
+
 
     /** Bir bloğu birimlere böler: sığarsa tek birim; değilse cümleler; cümle de sığmazsa kelime kelime. */
     private fun bol(metin: String, bas: Int, son: Int, baslik: Boolean, say: (String) -> Int, enCok: Int, l: MutableList<Birim>) {
@@ -180,7 +201,7 @@ interface Gomucu {
 
 /** EmbeddingGemma'nın kendi istem biçimleri (model kartı: arama sorgusu ve belge). */
 object GemmaIstemleri {
-    fun sorgu(metin: String) = "task: search result | query: $metin"
+    fun sorgu(metin: String) = "task: search result | query: ${Parcalayici.harekesiz(metin)}"
     fun belge(baslik: String?, metin: String) = "title: ${baslik?.takeIf { it.isNotBlank() } ?: "none"} | text: $metin"
 }
 

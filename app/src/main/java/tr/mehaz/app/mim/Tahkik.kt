@@ -6,9 +6,9 @@ import tr.mehaz.app.core.database.arama.AramaNormu
 /**
  * Sor'un (eski Tahkik ve Mütalaa; K59) arayüzden ve Android'den bağımsız mantığı (Görev 6.5c, MIM.md "Akış", K57).
  *
- * Akış (6.6): soru → arama terimleri ([SoruCozumu]: model Türkçe ve Arapça terim verir; yoksa [anahtarlar]) → iki
- * dilde Nakil araması, kanıt kapısı (K50) kapsam içinde → kodda sıralama ([sirala], K62) → en çok [EN_COK_KAYNAK] kanıt
- * paragrafıyla modele ([istem]) → cevap; kaynak kartları cevapla birlikte kaydedilir ([yaz]/[oku]).
+ * Akış (K63): soru → Türkçe anahtar kelimeler ([cozumle]) ve sorunun anlam vektörü → iki dilde Nakil araması (Hibrit),
+ * kanıt kapısı (K50) kapsam içinde → kodda sıralama ([sirala]: kelime + anlam, RRF) → en çok [EN_COK_KAYNAK] kanıt
+ * çevresiyle modele ([istem]) → cevap; kaynak kartları cevapla birlikte kaydedilir ([yaz]/[oku]). Model arama yapmaz.
  *
  * Model hiçbir kaynak metni üretmez: kartlardaki eser, müellif, sayfa ve alıntı veritabanından gelir; model yalnız
  * bu pasajları özetler. Kanıt yoksa model hiç çalıştırılmaz ve [KAYNAK_YOK] yazılır.
@@ -18,7 +18,7 @@ object Tahkik {
      * Modele giden en çok kaynak (K62: hız; telefonda model istemi ~27 belirteç/sn okur, her pasaj ~10 sn ekler).
      * Türkçe en çok [EN_COK_TURKCE], Arapça en çok [EN_COK_ARAPCA].
      */
-    const val EN_COK_KAYNAK = 4
+    const val EN_COK_KAYNAK = 3
 
     const val KAYNAK_YOK = "Kütüphanedeki hazır kaynaklarda yeterli destek bulunamadı."
     const val KAYNAK_YOK_ETIKETI = "Kaynak bulunamadı"
@@ -42,9 +42,16 @@ object Tahkik {
          * göre kırpılmış. Kartta gösterilmez (kart yalnız [alinti]); yoksa modele alıntı gider.
          */
         val baglam: String? = null,
-        /** Model bu pasajı soruyla ilgisiz buldu (6.6c): modele gitmez, numarası yoktur, "Diğer bulunan pasajlar"da. */
+        /** Sıralamada seçilmedi (K62): modele gitmez, numarası yoktur, "Diğer bulunan pasajlar"da. */
         val elendi: Boolean = false,
-    )
+        /** Anlam benzerliği (kosinüs; K63 sıralamasında). Anlamla bulunmadıysa null. Kaydedilmez. */
+        val benzerlik: Double? = null,
+        /** Kitabın dili ("tr"/"ar"); sıralamada dil kotası buna göre (Türkçe kitaptaki Arapça alıntı Türkçe sayılır). Kaydedilmez. */
+        val kitapDili: String? = null,
+    ) {
+        /** Arapça kaynak mı: kitabın dili biliniyorsa ona göre, yoksa alıntının harflerine göre. */
+        val arapcaKaynak: Boolean get() = kitapDili?.let { it == "ar" } ?: arapcaMi(alinti)
+    }
 
     fun etiket(kip: String, n: Int): String = "Sor · $n kaynaktan"
 
@@ -147,7 +154,8 @@ object Tahkik {
 
     // ───────────── Sıralama (K62: modelle eleme yerine kodda; saniyeler değil milisaniyeler) ─────────────
 
-    const val EN_COK_TURKCE = 3
+    /** Dil başına en çok kaynak (toplam [EN_COK_KAYNAK]; iki dil varsa ikisi de görünür). */
+    const val EN_COK_TURKCE = 2
     const val EN_COK_ARAPCA = 2
 
     /** Süre ve miktar sorusunda Arapça pasajın ipucu kelimeleri (normalize; kelime başıyla). */
@@ -173,15 +181,15 @@ object Tahkik {
     }
 
     /**
-     * Pasajın soruya isabeti: Türkçe pasajda [Cozum.zorunlu] ve [trTerim] kelimeleri, Arapça pasajda [arTerim] kelimeleri
-     * kelime başına 3; ipucu kelimeleri (süre sorusunda gün, gece; يوم، ليلة…) kelime başına 1, en çok 3.
+     * Kelime isabeti: Türkçe metinde sorunun [Cozum.zorunlu] kelimeleri kelime başına 3; ipucu kelimeleri (süre sorusunda
+     * gün, gece; Arapçada يوم، ليلة…) kelime başına 1, en çok 3. Arapça metinde sözlük yok (K63): Arapça pasaj anlam
+     * benzerliğiyle gelir, burada yalnız ipucu sayılır.
      */
-    fun isabet(alinti: String, c: Cozum, trTerim: List<String>, arTerim: List<String>): Int {
-        val n = AramaNormu.normallestir(alinti)
+    fun isabet(metin: String, c: Cozum): Int {
+        val n = AramaNormu.normallestir(metin)
         val kelimeler = n.split(' ')
-        val arapca = arapcaMi(alinti)
-        val terimler = (if (arapca) arTerim.flatMap { it.split(' ') } else c.zorunlu + trTerim.flatMap { it.split(' ') })
-            .filter { it.length >= 2 }.distinct()
+        val arapca = arapcaMi(metin)
+        val terimler = if (arapca) emptyList() else c.zorunlu.filter { it.length >= 2 }.distinct()
         val ipucu = if (c.ipucu.isEmpty()) emptyList() else if (arapca) ARAPCA_SURE_IPUCU else c.ipucu
         // Kelime başıyla; kısa ipucu ("ay") yalnız tam kelime ("ayak", "ayet" değil). Arapçada önce و/ب/ف/ل ve "ال" atılır
         // ("الليلة" → "ليله"; "دليل", "المشهور" eşleşmez; denetim 1.21.0).
@@ -191,33 +199,47 @@ object Tahkik {
     }
 
     /**
-     * Adayları sıralar ve seçer (K62): başlık pasajları atılır; her dilde puanı o dilin en iyisinin %75'inden düşük olanlar
-     * ve (süre sorusunda ipucu taşıyan pasaj varsa) ipucusuzlar elenir. Türkçeden en çok [EN_COK_TURKCE], Arapçadan en çok
-     * [EN_COK_ARAPCA], toplam [enCok]; puan sırasıyla 1..k numaralanır, ötekiler [Kaynak.elendi] (kapalı "Diğer").
+     * Adayları sıralar ve seçer (K62, K63). Kod sıralar, model değil: iki sıra birleşir (RRF, k = [RRF_K]): kelime isabeti
+     * ve anlam benzerliği; süre sorusunda ipucu taşıyan pasaj (alıntı ya da çevresi) bir sıra daha kazanır. Başlık
+     * pasajları atılır. Dil başına en çok [EN_COK_TURKCE] / [EN_COK_ARAPCA], toplam [enCok]; 1..k numaralanır,
+     * ötekiler [Kaynak.elendi] (kapalı "Diğer").
      */
-    fun sirala(adaylar: List<Kaynak>, c: Cozum, trTerim: List<String>, arTerim: List<String>, enCok: Int = EN_COK_KAYNAK): List<Kaynak> {
-        data class P(val k: Kaynak, val puan: Int, val ipucu: Boolean, val ar: Boolean, val sira: Int)
+    fun sirala(adaylar: List<Kaynak>, c: Cozum, enCok: Int = EN_COK_KAYNAK): List<Kaynak> {
+        data class P(val k: Kaynak, val lafiz: Int, val ipucu: Boolean, val ar: Boolean, val sira: Int, var puan: Double = 0.0)
         val puanli = adaylar.mapIndexed { i, k ->
-            val ar = arapcaMi(k.alinti)
-            val ipSiz = isabet(k.alinti, c.copy(ipucu = emptyList()), trTerim, arTerim)
-            val p = isabet(k.alinti, c, trTerim, arTerim)
-            P(k, p, p > ipSiz, ar, i)
+            val metin = k.baglam ?: k.alinti
+            val ar = k.arapcaKaynak
+            val ipucu = c.ipucu.isNotEmpty() && isabet(metin, c) > isabet(metin, c.copy(ipucu = emptyList()))
+            val lafiz = isabet(k.alinti, c.copy(ipucu = emptyList()))
+            // İpucu yalnız konuya değen pasajda sayılır: kelimelerin hepsi geçer ya da anlamca yakın. ("Sargının belirli
+            // bir süresi yoktur" mest sorusunda süre ipucu taşır ama "mest" geçmez; öne çıkmamalı.)
+            val konuda = k.benzerlik != null || (!ar && c.zorunlu.isNotEmpty() && lafiz >= 3 * c.zorunlu.distinct().size)
+            P(k, lafiz, ipucu && konuda, ar, i)
+        }.filterNot { yalnizBaslik(it.k.alinti, it.k.bolum) }
+        val lafizSirasi = puanli.filter { it.lafiz > 0 }.sortedWith(compareByDescending<P> { it.lafiz }.thenBy { it.sira })
+            .withIndex().associate { (i, p) -> p.sira to i + 1 }
+        val anlamSirasi = puanli.filter { it.k.benzerlik != null }.sortedWith(compareByDescending<P> { it.k.benzerlik }.thenBy { it.sira })
+            .withIndex().associate { (i, p) -> p.sira to i + 1 }
+        for (p in puanli) {
+            p.puan = (lafizSirasi[p.sira]?.let { 1.0 / (RRF_K + it) } ?: 0.0) +
+                (anlamSirasi[p.sira]?.let { 1.0 / (RRF_K + it) } ?: 0.0) +
+                (if (p.ipucu) 1.0 / (RRF_K + 1) else 0.0)
         }
+        val adaylarSirali = puanli.filter { it.puan > 0 }.sortedWith(compareByDescending<P> { it.puan }.thenBy { it.sira })
         val secilen = ArrayList<P>()
-        for (ar in listOf(false, true)) {
-            val dil = puanli.filter { it.ar == ar && !yalnizBaslik(it.k.alinti, it.k.bolum) }
-            val enIyi = dil.maxOfOrNull { it.puan } ?: continue
-            if (enIyi <= 0) continue
-            val ipucuVar = c.ipucu.isNotEmpty() && dil.any { it.ipucu }
-            secilen += dil.filter { it.puan * 4 >= enIyi * 3 && (!ipucuVar || it.ipucu) }
-                .sortedWith(compareByDescending<P> { it.puan }.thenBy { it.sira })
-                .take(if (ar) EN_COK_ARAPCA else EN_COK_TURKCE)
+        for (p in adaylarSirali) {
+            if (secilen.size >= enCok) break
+            val ayniDil = secilen.count { it.ar == p.ar }
+            if (ayniDil >= (if (p.ar) EN_COK_ARAPCA else EN_COK_TURKCE)) continue
+            secilen += p
         }
-        val sirali = secilen.sortedWith(compareByDescending<P> { it.puan }.thenBy { it.sira }).take(enCok)
-        val no = sirali.withIndex().associate { (i, p) -> p.sira to i + 1 }
-        return sirali.map { it.k.copy(no = no.getValue(it.sira), elendi = false) } +
-            puanli.filter { it.sira !in no }.map { it.k.copy(no = 0, elendi = true) }
+        val no = secilen.withIndex().associate { (i, p) -> p.sira to i + 1 }
+        return adaylar.mapIndexedNotNull { i, k -> no[i]?.let { k.copy(no = it, elendi = false) } }.sortedBy { it.no } +
+            adaylar.filterIndexed { i, _ -> i !in no }.map { it.copy(no = 0, elendi = true) }
     }
+
+    /** RRF sabiti (HibritArama ile aynı mertebe; küçük listelerde sıra farkı belirgin kalsın). */
+    private const val RRF_K = 10
 
     /** Yalnız başlık taşıyan ya da çok kısa pasaj kaynak kartı olmaz (6.6a: "MEST ÜZERİNE MESH ETMEK"). */
     fun yalnizBaslik(alinti: String, bolum: String?): Boolean {

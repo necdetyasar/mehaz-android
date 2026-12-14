@@ -475,6 +475,24 @@ object KanitBaglami {
     }
 
     /**
+     * Kanıtın çevresi (1.22.0, K63): sayfanın bütün metni (başlıklar dahil), veritabanından birebir. Cevabı taşıyan cümle
+     * aynı sayfada başka paragrafta olabilir ("mestler üzerine mesh" başlığı altında "bir gün bir gece"); çağıran bunu
+     * alıntının çevresinden kırpar. Sayfa okunamazsa, sürüm değiştiyse ya da alıntı metinde yoksa null.
+     */
+    fun cevre(vt: Veritabani, k: Kanit): String? {
+        val bloklar = vt.tek(
+            "SELECT p.blocks FROM page p JOIN book b ON b.id=p.book_id WHERE p.id=? AND p.book_id=? AND b.text_revision=?",
+            k.sayfaId, k.kitap, k.metinSurumu,
+        ) { it.metin(0) } ?: return null
+        return cevreBul(SayfaMetni.bolumler(bloklar), k.alinti)
+    }
+
+    internal fun cevreBul(bolumler: List<SayfaMetni.Bolum>, alinti: String): String? {
+        val m = bolumler.map { KanitKapisi.temizle(it.metin).trim() }.filter { it.isNotEmpty() }.joinToString(" ")
+        return m.takeIf { it.isNotEmpty() && it.contains(alinti) }
+    }
+
+    /**
      * [bolumler] temiz metinde (bloklar tek boşlukla birleşik) [bas]–[son] aralığının değdiği blokların metni; başlık
      * blokları atlanır (başlık ayrıca gider). Sonuç [alinti]'yı birebir içermiyorsa null.
      */

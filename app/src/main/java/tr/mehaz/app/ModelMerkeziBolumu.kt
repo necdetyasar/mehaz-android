@@ -43,7 +43,7 @@ import tr.mehaz.app.model.merkez.ModelMerkezi.Is
 import java.io.File
 
 /** Müzakere › Ayarlar'daki model sayfaları (1.15.0, K54): her biri yalnız kendi bölümünü gösterir. */
-enum class ModelBolumu { MIM_VIRD, TERCUME, ANLAM }
+enum class ModelBolumu { MIM_VIRD, ANLAM }
 
 /**
  * Müzakere › Ayarlar › model sayfaları: Model Merkezi (Görev 6.2). Çalışan özelliktir, önizleme değildir.
@@ -88,8 +88,7 @@ fun ColumnScope.ModelMerkeziBolumu(bolum: ModelBolumu = ModelBolumu.MIM_VIRD) {
                     c.pilSicakligi?.let { append(" · ${"%.1f".format(it)} °C") }
                     append(" · ısı: ${isilAdi(c.isilDurum)}")
                     if (bolum != ModelBolumu.ANLAM) {
-                        val ayn = bolum == ModelBolumu.TERCUME
-                        append("\nPerformans profili: ${m.profil(if (ayn) ModelKaydi.YUVA_TERCUME else ModelMerkezi.ROL).ad} (${if (ayn) "tercüme modelinin ayrı profil ayarı yok" else "Mim ayarlarından değişir"})")
+                        append("\nPerformans profili: ${m.profil(ModelMerkezi.ROL).ad} (Mim ayarlarından değişir)")
                     }
                 }
             },
@@ -102,20 +101,10 @@ fun ColumnScope.ModelMerkeziBolumu(bolum: ModelBolumu = ModelBolumu.MIM_VIRD) {
         AnlamModeliBolumu(acik = acik, onAc = { id -> acik = if (acik == id) null else id })
         return
     }
-    val yuva = if (bolum == ModelBolumu.TERCUME) ModelKaydi.YUVA_TERCUME else ModelMerkezi.ROL
+    val yuva = ModelMerkezi.ROL
     val yuvaDurumu = m.yuvaDurumu(yuva)
     // ── Dil modeli ──
-    SectionTitle(if (bolum == ModelBolumu.TERCUME) "Tercüme modeli · Arapça → Türkçe" else "Dil modeli · Mim ve Vird")
-    if (bolum == ModelBolumu.TERCUME) {
-        Text(
-            "Model dosyaları ortaktır: eklediğin her dil modeli burada ve Dil modeli sayfasında görünür. Tercüme için " +
-                "etkinleştirdiğin model Mim'i değiştirmez. Önerilen: TranslateGemma 4B (.gguf; dosyadan eklenir, indirme yok). " +
-                "Tercüme modeli yoksa düz tercüme de dil modeliyle yapılır. Bir modeli silmek onu her yerden siler.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(bottom = MehazTokens.Space.S.dp),
-        )
-    }
+    SectionTitle("Dil modeli · Mim ve Vird")
     CardColumn {
         val calisan = m.calisan
         if (m.modeller.isEmpty()) {

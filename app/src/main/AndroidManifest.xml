@@ -50,6 +50,15 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Telefondaki kitaplardan yerel arama dizini hazırlama (ağ kullanılmaz)" />
         </service>
+        <!-- Mim cevap yazarken uygulama arka planda kapanmasın (1.22.0). Ağ kullanmaz. -->
+        <service
+            android:name=".mim.MimHizmeti"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Telefondaki yerel dil modeliyle cevap yazma (ağ kullanılmaz)" />
+        </service>
         <receiver
             android:name=".dizin.DizinAlicisi"
             android:exported="false">

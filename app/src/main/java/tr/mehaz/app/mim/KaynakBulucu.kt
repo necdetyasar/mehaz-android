@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import tr.mehaz.app.anlam.AnlamMotoru
 import tr.mehaz.app.core.database.arama.AramaNormu
+import tr.mehaz.app.core.database.arama.EslesmeTuru
 import tr.mehaz.app.core.database.arama.Kanit
 import tr.mehaz.app.core.database.arama.KanitBaglami
 import tr.mehaz.app.core.database.arama.LafizSorgusu
@@ -14,20 +15,26 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
 /**
- * Sor için kütüphaneden aday pasaj bulur (Görev 6.6b; K59). Nakil'in kanıt kapısını (K50) kullanır: her aday sayfası,
+ * Sor için kütüphaneden aday pasaj bulur (Görev 6.6b; K59, K63). Nakil'in kanıt kapısını (K50) kullanır: her aday sayfası,
  * kitabı, sürümü ve alıntısı veritabanında denetlenmiştir; kapı gevşetilmez.
  *
- * İki dilde arar: her Türkçe ve Arapça terim ayrı bir Tüm kelimeler sorgusudur (kelimeler kapıda 480 harflik pencerede
- * birlikte geçmeli: yakınlık penceresi). Anlam modeli etkinse ilk Türkçe sorguya sorunun, ilk Arapça sorguya Arapça
- * terimlerin anlam vektörü eklenir. Adaylar sorgular ve eserler arasında sırayla toplanır (6.6a'nın kelime puanlı
- * sıralaması yok; ilgisizleri model eler). Arama bağlantısı yalnız [AramaServisi]'nin iş parçacığında kullanılır.
+ * K63: ana yol anlam aramasıdır. Sorunun anlam vektörü (EmbeddingGemma, çok dilli) bütün Türkçe ve Arapça parçalarla
+ * karşılaştırılır; Türkçe anahtar kelime araması yanında yürür (Hibrit, RRF). Sözlük ve modelle terim çıkarma yok:
+ * Türkçe soru Arapça pasajı anlamıyla bulur. Kelimeler bulunmazsa birer eksik denemeler yapılır. Arama bağlantısı yalnız
+ * [AramaServisi]'nin iş parçacığında kullanılır.
  */
 object KaynakBulucu {
-    /** [eksik]: lafız dizini bitmemiş kitap sayısı (sonuç kısmî); [zamanAsimi]: arama vaktinde bitmedi. */
-    data class Bulgu(val kaynaklar: List<Tahkik.Kaynak>, val eksik: Int = 0, val zamanAsimi: Boolean = false)
-
-    /** Bir sorgu: normalize terim, dili, anlam vektörü için metin (yoksa null). */
-    private data class Sorgu(val metin: String, val vektorMetni: String?)
+    /**
+     * [eksik]: lafız dizini bitmemiş kitap sayısı (sonuç kısmî); [zamanAsimi]: arama vaktinde bitmedi.
+     * [anlamVar]: anlam vektörüyle arandı (anlam modeli etkin); [aranan]: Türkçe anahtar kelimeler ("Aranan:" satırı).
+     */
+    data class Bulgu(
+        val kaynaklar: List<Tahkik.Kaynak>,
+        val eksik: Int = 0,
+        val zamanAsimi: Boolean = false,
+        val anlamVar: Boolean = false,
+        val aranan: List<String> = emptyList(),
+    )
 
     /**
      * Engelleyici; çağıranın arka plan iş parçacığında. [kitaplar] null ise tüm kütüphane (arşiv kapıda elenir).
@@ -37,16 +44,18 @@ object KaynakBulucu {
     fun bul(
         context: Context,
         soru: String,
-        terimler: SoruCozumu.Terimler,
         kitaplar: Collection<String>?,
         eserBilgisi: (String) -> Pair<String, String?>,
         iptal: () -> Boolean = { false },
+        sorguBasina: Int = SORGU_BASINA,
     ): Bulgu {
         val app = context.applicationContext
-        if (terimler.bos) return Bulgu(emptyList())
-        val sorgular = sorguListesi(soru, terimler)
+        val anahtar = Tahkik.cozumle(soru).zorunlu
+        if (anahtar.isEmpty()) return Bulgu(emptyList())
+        val denemeler = Tahkik.denemeler(anahtar)
         var sonuc: List<Tahkik.Kaynak> = emptyList()
         var eksik = 0
+        var anlamVar = false
         var hata: Throwable? = null
         val bitti = CountDownLatch(1)
         AramaServisi.sirada {
@@ -55,50 +64,31 @@ object KaynakBulucu {
                 val kimlik = AnlamMotoru.kimlik(app)
                 val vt = KutuphaneDeposu.arama(app)
                 val nakil = NakilArama(vt)
-                // Her sorgunun kanıtları (eserler arasında sırayla); sonra sorgular arasında sırayla birleşir.
+                // Sorunun anlam vektörü bir kez (yalnız ilk denemeye; öbürleri kelime denemesi).
+                val vektor = if (kimlik != null) {
+                    runCatching { AnlamMotoru.kullan(app) { m -> m.sorgu(soru.trim()) } }
+                        .onFailure { e -> Log.e(ETIKET, "Anlam vektörü yok, yalnız Lafız", e) }
+                        .getOrNull()
+                } else {
+                    null
+                }
+                anlamVar = vektor != null
                 val listeler = ArrayList<List<Pair<Kanit, List<String>>>>()
-                // Model terimleri hiçbir şey bulamazsa Türkçe anahtar kelime denemeleri de yapılır (denetim 6.6).
-                val yedekSorgular = if (terimler.modelden) sorguListesi(soru, SoruCozumu.yedek(soru)) else emptyList()
-                var yedekte = !terimler.modelden
-                for (q in sorgular + yedekSorgular) {
+                for ((i, d) in denemeler.withIndex()) {
                     if (iptal()) break
-                    if (!yedekte && q === yedekSorgular.firstOrNull()) {
-                        if (listeler.any { it.isNotEmpty() }) break
-                        yedekte = true
-                    }
-                    val s = LafizSorgusu.olustur(q.metin, AramaNormu.Kip.TUM_KELIMELER) ?: continue
-                    val vektor = if (kimlik != null && q.vektorMetni != null) {
-                        runCatching { AnlamMotoru.kullan(app) { m -> m.sorgu(q.vektorMetni) } }
-                            .onFailure { e -> Log.e(ETIKET, "Anlam vektörü yok, yalnız Lafız", e) }
-                            .getOrNull()
-                    } else {
-                        null
-                    }
-                    val r = nakil.ara(s, vektor, kimlik?.first?.takeIf { vektor != null }, kitaplar)
+                    val s = LafizSorgusu.olustur(d.joinToString(" "), AramaNormu.Kip.TUM_KELIMELER) ?: continue
+                    val v = vektor.takeIf { i == 0 }
+                    val r = nakil.ara(s, v, kimlik?.first?.takeIf { v != null }, kitaplar)
                     eksik = maxOf(eksik, r.lafizEksik.size)
-                    listeler += Tahkik.sec(r.kitaplar.map { it.kitap }, r.kanitlar, enCok = SORGU_BASINA)
+                    listeler += Tahkik.sec(r.kitaplar.map { it.kitap }, r.kanitlar, enCok = sorguBasina)
                         .filterNot { Tahkik.yalnizBaslik(it.alinti, it.bolum) }
                         .map { it to s.terimler }
-                    // Model terimi yoksa (yedek): ilk kanıt bulunan denemede durulur.
-                    if (yedekte && listeler.last().isNotEmpty()) break
+                    // Kelimeli kanıt bulunduysa birer eksik denemelere gerek yok (anlam adayları ilk denemede geldi).
+                    if (listeler.last().any { (k, _) -> k.eslesme != EslesmeTuru.ANLAM }) break
                 }
-                val adaylar = Tahkik.sirayla(listeler, { "${it.first.kitap}|${it.first.sayfaNo}" }, EN_COK_ADAY)
-                sonuc = adaylar.mapIndexed { i, (k, t) ->
-                    val (eser, muellif) = eserBilgisi(k.kitap)
-                    val paragraf = runCatching { KanitBaglami.paragraf(vt, k) }.getOrNull()
-                    Tahkik.Kaynak(
-                        no = i + 1,
-                        kitap = k.kitap,
-                        sayfaNo = k.sayfaNo,
-                        eser = eser,
-                        muellif = muellif,
-                        bolum = k.bolum,
-                        alinti = k.alinti,
-                        katman = k.katman.etiket,
-                        terimler = t,
-                        baglam = paragraf?.let { Tahkik.kirp(it, k.alinti, PARAGRAF_EN_COK) }?.takeIf { it != k.alinti },
-                    )
-                }
+                val adaylar = Tahkik.sirayla(listeler, { "${it.first.kitap}|${it.first.sayfaNo}|${it.first.alintiBas}" }, EN_COK_ADAY)
+                val dil = HashMap<String, String?>()
+                sonuc = adaylar.mapIndexed { i, (k, t) -> kaynak(vt, k, t, i + 1, eserBilgisi, dil) }
             } catch (t: Throwable) {
                 hata = t
             } finally {
@@ -112,29 +102,74 @@ object KaynakBulucu {
             if (System.nanoTime() > son) return Bulgu(emptyList(), zamanAsimi = true)
         }
         hata?.let { throw it }
-        return Bulgu(sonuc, eksik)
+        return Bulgu(sonuc, eksik, anlamVar = anlamVar, aranan = anahtar)
+    }
+
+    /** Kanıttan kaynak kartı: metin, sayfa ve çevre veritabanından (model yok). */
+    private fun kaynak(
+        vt: tr.mehaz.app.core.database.Veritabani,
+        k: Kanit,
+        t: List<String>,
+        no: Int,
+        eserBilgisi: (String) -> Pair<String, String?>,
+        dil: HashMap<String, String?>,
+    ): Tahkik.Kaynak {
+        val (eser, muellif) = eserBilgisi(k.kitap)
+        val cevre = runCatching { KanitBaglami.cevre(vt, k) ?: KanitBaglami.paragraf(vt, k) }.getOrNull()
+        return Tahkik.Kaynak(
+            no = no,
+            kitap = k.kitap,
+            sayfaNo = k.sayfaNo,
+            eser = eser,
+            muellif = muellif,
+            bolum = k.bolum,
+            alinti = k.alinti,
+            katman = k.katman.etiket,
+            terimler = t,
+            baglam = cevre?.let { Tahkik.kirp(it, k.alinti, PARAGRAF_EN_COK) }?.takeIf { it != k.alinti },
+            benzerlik = k.benzerlik,
+            kitapDili = dil.getOrPut(k.kitap) { runCatching { vt.tek("SELECT lang FROM book WHERE id=?", k.kitap) { it.metin(0) } }.getOrNull() },
+        )
     }
 
     /**
-     * Sorgular: modelin terimleri varsa önce Türkçe ve Arapça terimler dönüşümlü (ilk Türkçeye sorunun, ilk Arapçaya
-     * Arapça terimlerin anlam vektörü); yoksa Türkçe anahtar kelimelerin denemeleri (hepsi, sonra birer eksik; 6.5c).
+     * Lügat araması (Görev 6.7c): [kelime] yalnız [lugatlar] (ilim dalı Sözlük) kitaplarında, kelimeyle (anlam yok);
+     * kanıt kapısından geçen en çok [EN_COK_MADDE] madde. Kelimenin başındaki و/ب/ف/ل ve "ال" atılır (lügat maddesi
+     * yalın biçimdedir). Engelleyici; arka plan iş parçacığında.
      */
-    private fun sorguListesi(soru: String, t: SoruCozumu.Terimler): List<Sorgu> {
-        if (!t.modelden) {
-            val anahtar = t.tr.firstOrNull()?.split(' ').orEmpty()
-            return Tahkik.denemeler(anahtar).mapIndexed { i, d -> Sorgu(d.joinToString(" "), soru.trim().takeIf { i == 0 }) }
+    fun lugat(context: Context, kelime: String, lugatlar: Collection<String>, eserBilgisi: (String) -> Pair<String, String?>): List<Tahkik.Kaynak> {
+        if (lugatlar.isEmpty()) return emptyList()
+        val app = context.applicationContext
+        val govde = Tahkik.arapGovde(AramaNormu.normallestir(kelime).trim().substringBefore(' '))
+        val s = LafizSorgusu.olustur(govde, AramaNormu.Kip.TUM_KELIMELER) ?: return emptyList()
+        var sonuc: List<Tahkik.Kaynak> = emptyList()
+        var hata: Throwable? = null
+        val bitti = CountDownLatch(1)
+        AramaServisi.sirada {
+            try {
+                val vt = KutuphaneDeposu.arama(app)
+                val r = NakilArama(vt).ara(s, null, null, lugatlar)
+                val dil = HashMap<String, String?>()
+                sonuc = Tahkik.sec(r.kitaplar.map { it.kitap }, r.kanitlar, enCok = EN_COK_MADDE)
+                    .mapIndexed { i, k -> kaynak(vt, k, s.terimler, i + 1, eserBilgisi, dil).copy(elendi = true) }
+            } catch (t: Throwable) {
+                hata = t
+            } finally {
+                bitti.countDown()
+            }
         }
-        val tr = t.tr.mapIndexed { i, q -> Sorgu(q, soru.trim().takeIf { i == 0 }) }
-        val ar = t.ar.mapIndexed { i, q -> Sorgu(q, t.ar.joinToString(" ").takeIf { i == 0 }) }
-        return Tahkik.sirayla(listOf(tr, ar), { it.metin }, Int.MAX_VALUE)
+        if (!bitti.await(EN_COK_BEKLEME_SN, TimeUnit.SECONDS)) return emptyList()
+        hata?.let { throw it }
+        return sonuc
     }
+    private const val EN_COK_MADDE = 3
 
     private const val EN_COK_BEKLEME_SN = 120L
     /** Bir sorgudan alınan en çok kanıt (eserler arasında sırayla). */
-    private const val SORGU_BASINA = 6
+    private const val SORGU_BASINA = 9
     /** Sıralamaya giden en çok aday (K62: sıralama kodda, ucuz). */
     const val EN_COK_ADAY = 18
-    /** Paragraf en çok bu kadar harf saklanır (modele giderken pasaj sayısına göre yeniden kırpılır). */
+    /** Çevre en çok bu kadar harf saklanır (modele giderken pasaj sayısına göre yeniden kırpılır). */
     private const val PARAGRAF_EN_COK = 1100
     private const val ETIKET = "KaynakBulucu"
 }

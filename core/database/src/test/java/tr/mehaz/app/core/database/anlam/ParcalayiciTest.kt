@@ -80,6 +80,14 @@ class ParcalayiciTest {
         }
     }
 
+    @Test fun modelMetniHarekeVeTatviliSiler() {
+        assertEquals("بسم الله الرحمن", Parcalayici.modelMetni("بِسْمِ اللَّهِ الرَّحْمَٰنِ"))
+        assertEquals("مسح على الخفين", Parcalayici.modelMetni("مَسْـحٌ عَلَى الْخُفَّيْنِ"))
+        // Türkçe ve Latin harfler değişmez.
+        assertEquals("Mestler üzerine mesh", Parcalayici.harekesiz("Mestler üzerine mesh"))
+        assertEquals("task: search result | query: يوم وليلة", GemmaIstemleri.sorgu("يَوْمٌ وَلَيْلَةٌ"))
+    }
+
     @Test fun modelMetniKalinImleriniSiler() {
         assertEquals("abc def", Parcalayici.modelMetni("a\u0001bc\u0002 def"))
     }

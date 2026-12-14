@@ -30,4 +30,10 @@ class KanitBaglamiTest {
         assertEquals(bolumler[1].metin, KanitBaglami.paragrafBul(bolumler, 0, b + a.length, a))
         assertNull(KanitBaglami.paragrafBul(bolumler, b, b + a.length, "metinde olmayan"))
     }
+
+    @Test fun cevreSayfaninButunMetnidir() {
+        val a = "İkinci paragraf başka konu."
+        assertEquals(metin, KanitBaglami.cevreBul(bolumler, a))
+        assertNull(KanitBaglami.cevreBul(bolumler, "sayfada olmayan cümle"))
+    }
 }
