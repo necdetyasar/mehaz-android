@@ -6,21 +6,28 @@ package tr.mehaz.app
  * Görev 6.5a: örnek sohbetler ve örnek Geçmiş kaldırıldı; sohbet gerçektir (mim/MimSohbet).
  */
 enum class MimKip(val ad: String, val harf: String, val gorunenAd: String, val menuAdi: String, val aciklama: String, val kayitAdi: String) {
-    TAHKIK("Tahkik", "T", "Mim · Tahkik", "Tahkik", "Bütün kütüphane, alıntılı ve sayfalı cevap", "tahkik"),
-    MUTALAA("Mütalaa", "M", "Mim · Mütalaa", "Mütalaa", "Seçtiğin kitap veya pasaj", "mutalaa"),
+    /** Bul (K59): Me'haz'ın kelime ve anlam araması; model yazmaz, sohbet açmaz, geçmiş tutmaz. */
+    BUL("Bul", "B", "Bul", "Bul", "Kitaplarda kelime ve anlam araması", "bul"),
+    /** Sor (K59): kütüphaneden kanıtla, alıntılı ve sayfalı cevap (eski Tahkik ve Mütalaa birleşti). */
+    SOR("Sor", "S", "Mim · Sor", "Sor", "Kütüphaneden kaynaklı cevap", "sor"),
     SOHBET("Sohbet", "S", "Mim · Sohbet", "Sohbet", "Model bilgisi · kütüphane kaynağı değil", "sohbet"),
-    VIRD("Vird", "V", "Vird", "Vird", "Sesli sohbet, motivasyon, ezber takibi", "vird"),
-    /** Ayn (1.15.0, K54): genel bilgi asistanı; kendi modeliyle çalışır, kütüphaneye bakmaz. */
-    AYN("Ayn", "A", "Ayn", "Ayn", "Genel bilgi · kütüphane kaynağı değil", "ayn"),
+    VIRD("Vird", "V", "Mim · Vird", "Vird", "Sesli sohbet, motivasyon, ezber takibi", "vird"),
     ;
 
-    /** Bu sürümde çalışıyor mu (Mim Sohbet 6.5a, Ayn 1.15.0, Tahkik ve Mütalaa 6.5c). Çalışmayan kip "Önizleme" etiketiyle görünür. */
+    /** Bu sürümde çalışıyor mu. Çalışmayan kip "Önizleme" etiketiyle görünür. */
     val calisiyor: Boolean get() = this != VIRD
     /** Çalışmayan kipin geleceği sürüm. */
     val surum: Surum get() = if (this == VIRD) Surum.V2_5 else Surum.V2_0
+    /** Mim'in kipi mi (Bul Me'haz'ındır; K60). */
+    val mimin: Boolean get() = this != BUL
 
     companion object {
-        fun kayittan(ad: String): MimKip = entries.firstOrNull { it.kayitAdi == ad } ?: SOHBET
+        /** Eski kayıt adları (K59, K60): Tahkik ve Mütalaa Sor'a, Ayn Sohbet'e döner. */
+        fun kayittan(ad: String): MimKip = when (ad) {
+            "tahkik", "mutalaa" -> SOR
+            "ayn" -> SOHBET
+            else -> entries.firstOrNull { it.kayitAdi == ad && it != BUL } ?: SOHBET
+        }
     }
 }
 

@@ -7,10 +7,9 @@ import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import tr.mehaz.app.AraState
 import tr.mehaz.app.Asistan
-import tr.mehaz.app.MimKapsami
 import tr.mehaz.app.MimKip
-import tr.mehaz.app.SonucDuzeni
 import tr.mehaz.app.kutuphane.KitapListesi
 import tr.mehaz.app.kutuphane.Kitaplar
 import tr.mehaz.app.core.database.sohbet.SohbetGecmisi
@@ -42,10 +41,8 @@ object MimSohbet {
     private const val PREFS = "mim_sohbet"
     private const val BELLEKTE_TUT = "bellekte_tut_dk"
     private const val VARSAYILAN_BELLEKTE_TUT = 10
-    private const val KAPSAM_DALLAR = "kapsam_dallar"
     private const val KATI_MOD = "kati_mod"
     private const val ACILIS_KIPI = "acilis_kipi"
-    private const val KAPSAM_KITAPLAR = "kapsam_kitaplar"
     /** Modele gönderilen en çok geçmiş mesaj (uzun sohbette şablon işi büyümesin). */
     private const val EN_COK_TUR = 40
 
@@ -57,7 +54,7 @@ object MimSohbet {
         data class ModelHazirlaniyor(val ad: String, val baglam: Int?) : Is
         /** Soru ve önceki turlar modelde işleniyor (ilk kelime gelmeden önce). */
         data object Okuyor : Is
-        /** Tahkik/Mütalaa: kütüphanede kanıt aranıyor (Görev 6.5c). */
+        /** Sor: kütüphanede kanıt aranıyor (Görev 6.5c). */
         data object KaynakAraniyor : Is
         data object Yaziyor : Is
     }
@@ -279,9 +276,9 @@ object MimSohbet {
     fun sor(context: Context, metin: String, kip: String = "sohbet", kesSira: Int? = null): Boolean {
         val soru = metin.trim()
         if (soru.isEmpty() || mesgul) return false
-        // Sabit cevap yalnız çalışan sohbet kiplerinde (Mim Sohbet, Ayn); her asistan kendi kimliğiyle (1.15.0).
+        // Sabit cevap yalnız Sohbet kipinde (Mim'in kimliğiyle).
         val asistan = Asistan.kayittan(kip)
-        val kimlik = asistan.kimlik.takeIf { kip == MimKip.SOHBET.kayitAdi || kip == MimKip.AYN.kayitAdi }
+        val kimlik = asistan.kimlik.takeIf { kip == MimKip.SOHBET.kayitAdi || kip == "ayn" }
         val sabit = kimlik?.let { SabitCevap.bul(soru, modelAdi(asistan.modelYuvasi), it) }
         if (sabit != null && kimlik != null) return sabitCevapla(context, soru, kip, sabit, kesSira, kimlik.etiket)
         return baslat(context, kip, Istek.Soru(soru, kesSira))
@@ -370,11 +367,11 @@ object MimSohbet {
             return false
         }
         val app = context.applicationContext
-        // Her asistan kendi model yuvasından yükler (Ayn'ın modeli Mim'inkinden bağımsız; 1.15.0).
+        // Model yuvası: Mim ve Vird ortak.
         val asistan = Asistan.kayittan(kip)
         val yuva = asistan.modelYuvasi
-        // Görev 6.5c: Tahkik ve Mütalaa kütüphaneden kanıtla cevaplar. Kapsam şimdi (ana iş parçacığında) çözülür.
-        val kaynakli = kip == MimKip.TAHKIK.kayitAdi || kip == MimKip.MUTALAA.kayitAdi
+        // Sor (K59; eski Tahkik ve Mütalaa) kütüphaneden kanıtla cevaplar. Kapsam şimdi (ana iş parçacığında) çözülür.
+        val kaynakli = MimKip.kayittan(kip) == MimKip.SOR
         val raf = Kitaplar.liste as? KitapListesi.Hazir
         var kitapKapsami: Collection<String>? = null
         if (kaynakli) {
@@ -384,19 +381,11 @@ object MimSohbet {
                 uyari = Uyari("Kitaplar okunuyor; biraz sonra yeniden sor.")
                 return false
             }
-            if (kip == MimKip.MUTALAA.kayitAdi) {
-                val secili = kapsam.kitaplar intersect raf.kitaplar.map { it.id }.toSet()
-                if (secili.isEmpty()) {
-                    uyari = Uyari("Mütalaa için önce kitap seç: + › Kapsam.")
-                    return false
-                }
-                kitapKapsami = secili
-            } else if (kapsam.dallar.isNotEmpty()) {
-                kitapKapsami = SonucDuzeni.kapsam(raf.kitaplar, emptySet(), kapsam.dallar)?.map { it.id }
-                if (kitapKapsami != null && kitapKapsami.isEmpty()) {
-                    uyari = Uyari("Seçili kapsamda kitap yok. + › Kapsam'dan değiştir.")
-                    return false
-                }
+            // K59: Bul ile aynı Kapsam ve Süzgeç (Araştır › + › Kapsam ve süzgeç).
+            kitapKapsami = AraState.SUREC.sorKapsami(raf.kitaplar)
+            if (kitapKapsami != null && kitapKapsami.isEmpty()) {
+                uyari = Uyari("Seçili kapsamda kitap yok. + › Kapsam ve süzgeç'ten değiştir.")
+                return false
             }
         }
         val eserler: Map<String, Pair<String, String?>> = raf?.let { r -> (r.kitaplar + r.arsiv).associate { it.id to (it.baslik to it.muellif) } }.orEmpty()
@@ -517,7 +506,7 @@ object MimSohbet {
                             val metin = when {
                                 kaynaklar.isEmpty() -> Tahkik.KAYNAK_YOK +
                                     (if (eksikDizin > 0) "\n\n$eksikDizin kitabın arama dizini henüz bitmedi; sonuç kısmî olabilir." else "") +
-                                    "\n\nKapsamı genişletmeyi (+ › Kapsam) ya da başka kelimelerle sormayı dene."
+                                    "\n\nKapsamı genişletmeyi (+ › Kapsam ve süzgeç) ya da başka kelimelerle sormayı dene."
                                 kati -> Tahkik.KATI_METIN
                                 else -> "Dil modeli yüklü değil; cevap yazılmadı. Kütüphanede bulunan özgün pasajlar aşağıda."
                             }
@@ -646,7 +635,7 @@ object MimSohbet {
             p.getInt(bellekteTutAnahtari(y), VARSAYILAN_BELLEKTE_TUT).takeIf { it in BELLEKTE_TUT_SECENEKLERI } ?: VARSAYILAN_BELLEKTE_TUT
         }
         katiMod = p.getBoolean(KATI_MOD, false)
-        acilisKipi = MimKip.kayittan(p.getString(ACILIS_KIPI, null) ?: "").takeIf { Asistan.kayittan(it.kayitAdi) == Asistan.MIM } ?: MimKip.SOHBET
+        acilisKipi = p.getString(ACILIS_KIPI, null).let { if (it == MimKip.BUL.kayitAdi) MimKip.BUL else MimKip.kayittan(it ?: "") }.takeIf { it != MimKip.VIRD } ?: MimKip.SOHBET
         ayarOkundu = true
     }
 
@@ -658,7 +647,7 @@ object MimSohbet {
     }
 
     /**
-     * Katı mod (MIM.md "Modlar", Görev 6.5c): açıkken Tahkik ve Mütalaa'da model hiç metin yazmaz; yalnız kanıt
+     * Katı mod (MIM.md "Modlar", Görev 6.5c): açıkken Sor'da model hiç metin yazmaz; yalnız kanıt
      * kapısından geçmiş özgün pasajlar gösterilir.
      */
     var katiMod: Boolean by mutableStateOf(false)
@@ -669,7 +658,7 @@ object MimSohbet {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KATI_MOD, acik).apply()
     }
 
-    /** Açılış kipi (Görev 6.5c): Müzakere girişinde Mim'in seçili kipi (Tahkik · Mütalaa · Sohbet). */
+    /** Açılış kipi (Görev 6.5c; K60): Araştır girişinde seçili kip (Bul · Sor · Sohbet). */
     var acilisKipi: MimKip by mutableStateOf(MimKip.SOHBET)
         private set
 
@@ -678,28 +667,21 @@ object MimSohbet {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(ACILIS_KIPI, k.kayitAdi).apply()
     }
 
-    /** Mim'in kapsamı (Görev 6.5b): Tahkik dalı ve Mütalaa kitapları; cihazda saklanır. */
-    var kapsam: MimKapsami by mutableStateOf(MimKapsami())
-        private set
-    @Volatile private var kapsamOkundu = false
-
-    fun kapsamOku(context: Context) {
-        if (kapsamOkundu) return
-        val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        kapsam = MimKapsami(
-            dallar = p.getStringSet(KAPSAM_DALLAR, null)?.toSet().orEmpty(),
-            kitaplar = p.getStringSet(KAPSAM_KITAPLAR, null)?.toSet().orEmpty(),
-        )
-        kapsamOkundu = true
-    }
-
-    fun kapsamSec(context: Context, k: MimKapsami) {
-        kapsam = k
-        kapsamOkundu = true
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putStringSet(KAPSAM_DALLAR, k.dallar.toSet())
-            .putStringSet(KAPSAM_KITAPLAR, k.kitaplar.toSet())
-            .apply()
+    /**
+     * K60 yeni düzen temizliği (kullanıcı onayıyla, bir kez): bütün sohbetler silinir. Yazılan cevap varsa önce durur.
+     * Kitaplar, Defterim, okuma yerleri ve ayarlar dokunulmaz. [bitti] ana iş parçacığında, silinen sayıyla çağrılır.
+     */
+    fun hepsiniSil(context: Context, bitti: (Int) -> Unit) {
+        val app = context.applicationContext
+        durdur()
+        yeni()
+        isci.execute {
+            val n = runCatching { gecmisi(app).hepsiniSil() }.onFailure { Log.e(ETIKET, "sohbet temizliği", it) }.getOrNull()
+            ana.post {
+                gecmis = emptyList()
+                bitti(n ?: -1)
+            }
+        }
     }
 
     /** Bir süre soru gelmezse model bellekten çıkar (başka iş onu kullanmıyorsa). */

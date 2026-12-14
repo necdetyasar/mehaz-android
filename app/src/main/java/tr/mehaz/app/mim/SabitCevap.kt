@@ -37,11 +37,11 @@ object SabitCevap {
         etiket = ETIKET,
         kimlik = "Ben Mim. Me'haz'ın araştırma yardımcısıyım; Necdet Yaşar tarafından geliştirildim. Telefonunda, internetsiz " +
             "çalışırım; sorduğun hiçbir şey dışarı çıkmaz.",
-        amac = "Üç şekilde yardım ederim:\n\n" +
-            "- **Tahkik:** Kütüphanendeki kitaplardan alıntılı ve sayfalı cevap.\n" +
-            "- **Mütalaa:** Seçtiğin kitap ya da pasaj üzerinde okuma ve açıklama.\n" +
-            "- **Sohbet:** Genel bilgiyle konuşma; bunlar kaynak sayılmaz.\n\n" +
-            "Ezber ve tekrar için yanımda Vird var.",
+        amac = "Araştır'da + menüsünden seçersin:\n\n" +
+            "- **Bul:** Kitaplarda kelime ve anlam araması; ben yazmam, yalnız kitap konuşur.\n" +
+            "- **Sor:** Kütüphanendeki kitaplardan alıntılı ve sayfalı cevap.\n" +
+            "- **Sohbet:** Genel bilgiyle konuşma; bunlar kaynak sayılmaz.\n" +
+            "- **Vird:** Ezber ve tekrar için sesli eşlikçi (yakında).",
         selamCumlesi = "Ben Mim, Me'haz'ın araştırma yardımcısıyım. Ne sormak istersin?",
         nasilsin = "Elhamdülillah, buradayım. Sen nasılsın? Ne üzerine konuşalım?",
         adlar = mapOf("mim" to "asistan", "mimi" to "asistani"),

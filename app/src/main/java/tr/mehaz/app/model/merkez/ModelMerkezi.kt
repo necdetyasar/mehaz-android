@@ -544,7 +544,7 @@ object ModelMerkezi {
             return SohbetModeli(m.manifest.name, m.manifest.modelId, m.dosya, ozet.baglam)
         }
         val yapi = yapilar[m.manifest.modelId] ?: runCatching { BellekPlanlayici.Yapi.gguf(GgufOkuyucu.oku(m.dosya), m.manifest.anaDosya.bytes) }
-            .getOrElse { throw ModelHatasi("Model dosyasının başlığı okunamadı; Müzakere › Ayarlar'da Özeti doğrula ile denetle.") }
+            .getOrElse { throw ModelHatasi("Model dosyasının başlığı okunamadı; Ayarlar › Mim › Dil modeli'nde Özeti doğrula ile denetle.") }
         try {
             val y = planlaVeYukle(app, m, yapi, k, profil) { b, _ -> durum(m.manifest.name, b) }
             return SohbetModeli(m.manifest.name, m.manifest.modelId, m.dosya, y.baglam)

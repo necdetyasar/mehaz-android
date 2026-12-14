@@ -105,7 +105,7 @@ fun ColumnScope.ModelMerkeziBolumu(bolum: ModelBolumu = ModelBolumu.MIM_VIRD) {
     val yuva = if (bolum == ModelBolumu.AYN) ModelKaydi.YUVA_AYN else ModelMerkezi.ROL
     val yuvaDurumu = m.yuvaDurumu(yuva)
     // ── Dil modeli ──
-    SectionTitle(if (bolum == ModelBolumu.AYN) "Dil modeli · Ayn" else "Dil modeli · Mim ve Vird")
+    SectionTitle("Dil modeli · Mim ve Vird")
     if (bolum == ModelBolumu.AYN) {
         Text(
             "Model dosyaları ortaktır: eklediğin her dil modeli burada ve Mim ve Vird modeli sayfasında görünür. Ayn için " +
@@ -243,7 +243,7 @@ private fun ModelSatiri(k: ModelKaydi.Kayitli, yuva: String, etkin: Boolean, aci
                 // Öbür yuvada etkinse bilgi olarak (1.15.0): silmenin iki tarafı da etkilediği görünsün.
                 val obur = if (yuva == ModelKaydi.YUVA_AYN) m.rol else m.aynRol
                 if (obur.etkin == mf.modelId) {
-                    Text(if (yuva == ModelKaydi.YUVA_AYN) "Mim ve Vird'in modeli" else "Ayn'ın modeli", style = kucuk, color = soluk)
+                    Text(if (yuva == ModelKaydi.YUVA_AYN) "Mim ve Vird'in modeli" else "Eski Ayn yuvasında etkin", style = kucuk, color = soluk)
                 }
             }
             Text(if (acik) " ▴" else " ▾", color = soluk)
@@ -321,7 +321,7 @@ private fun ModelSatiri(k: ModelKaydi.Kayitli, yuva: String, etkin: Boolean, aci
                         (if (etkin) "Bu etkin model: varsa önceki model etkin olur, yoksa ${if (yuva == ModelKaydi.YUVA_AYN) "Ayn" else "Mim ve Vird"} dil modelsiz kalır. " else "") +
                         // Öbür yuvada da etkinse onu da söyle (denetim 1.15.0).
                         (if (oburEtkin) "Bu model ${if (yuva == ModelKaydi.YUVA_AYN) "Mim ve Vird" else "Ayn"} için de etkin; orada da önceki modele dönülür ya da model kalmaz. " else "") +
-                        "Model dosyası ortaktır; silinince Mim, Vird ve Ayn'dan birlikte gider. " +
+                        "Model dosyası ortaktır; silinince her yerden gider. " +
                         "Bu modelden türetilmiş dizin yok. Telefondaki asıl dosyana dokunulmaz.",
                 )
             },
@@ -530,7 +530,7 @@ private fun OncelikPenceresi(onKapat: () -> Unit) {
 fun anlamDurumMetni(d: tr.mehaz.app.anlam.AnlamDurumu): String {
     val nf = java.text.NumberFormat.getIntegerInstance(java.util.Locale.forLanguageTag("tr"))
     return when (d) {
-        tr.mehaz.app.anlam.AnlamDurumu.ModelYok -> "Anlam araması için model gerekli (Müzakere › Ayarlar › Anlam modeli)."
+        tr.mehaz.app.anlam.AnlamDurumu.ModelYok -> "Anlam araması için model gerekli (Ayarlar › Mim › Anlam modeli)."
         tr.mehaz.app.anlam.AnlamDurumu.Bilinmiyor -> "Anlam dizini denetleniyor…"
         is tr.mehaz.app.anlam.AnlamDurumu.Hazirlaniyor -> "Anlam dizini hazırlanıyor: ${nf.format(d.hazirSayfa)} / ${nf.format(d.toplamSayfa)} sayfa" +
             (d.hizMetni()?.let { " · $it." } ?: ".") + (d.ayrinti?.let { "\nÖlçüm: $it." } ?: "")

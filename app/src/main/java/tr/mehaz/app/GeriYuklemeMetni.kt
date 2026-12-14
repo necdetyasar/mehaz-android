@@ -45,7 +45,7 @@ object GeriYuklemeMetni {
         degisim("Pasajlar", p.pasaj)?.let { l += it }
         degisim("Mim sohbetleri", p.sohbet)?.let { l += it }
         degisim("Okuma ayarları", p.ayar)?.let { l += it }
-        if (ayarDegisecek) l += "Görünüm ve arama geçmişi yedektekiyle değişecek."
+        if (ayarDegisecek) l += "Görünüm ayarları yedektekiyle değişecek."
         if (p.degisiklikYok && !ayarDegisecek) {
             l.clear()
             l += "Bu yedek şimdiki verinle aynı; geri yüklemek bir şey değiştirmez."

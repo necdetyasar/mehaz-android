@@ -85,7 +85,7 @@ fun IlkAcilisEkrani(
                     }
                 }
                 Text(
-                    "Sonra Menü › Görünüm'den değiştirebilirsin.",
+                    "Sonra Ayarlar › Görünüm'den değiştirebilirsin.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.fillMaxWidth(),

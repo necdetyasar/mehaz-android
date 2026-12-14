@@ -32,8 +32,6 @@ class MainActivity : ComponentActivity() {
         // Son uygulamalar ekranında içerik görünmez (1.14.2, gizlilik); ekran görüntüsü engellenmez.
         setRecentsScreenshotEnabled(false)
         val preferences = AppearancePreferences(applicationContext)
-        // Arama geçmişi (Görev 3.2) küçük bir ayar dosyasıdır; ekran kurulmadan bir kez okunur.
-        AramaGecmisi.yukle(applicationContext)
         ArayuzAyari.yukle(applicationContext)
         // İlk açılış (Görev 4.5): yalnız boş kurulumda; eski kurulum güncellenince işaret sessizce konur.
         val ilkPrefs = getSharedPreferences("ilk_acilis", MODE_PRIVATE)

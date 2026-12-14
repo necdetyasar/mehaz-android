@@ -149,7 +149,7 @@ object YedekIsi {
 }
 
 /**
- * Veritabanı dışındaki uygulama ayarları (görünüm, arama geçmişi), yedekte `veri/ayarlar.json`. Okuyucu
+ * Veritabanı dışındaki uygulama ayarları (görünüm), yedekte `veri/ayarlar.json`. Okuyucu
  * ayarları veritabanındadır (`pref`), ayrıca yazılmaz.
  */
 object AyarYedegi {
@@ -165,7 +165,7 @@ object AyarYedegi {
     private fun normalize(yedekJson: String): String {
         val m = MiniJson.oku(yedekJson) as? Map<*, *> ?: return "{}"
         val g = m["gorunum"] as? Map<*, *>
-        val a = m["arama_gecmisi"] as? Map<*, *>
+        // K60 (1.19.0): arama geçmişi kalktı; eski yedekteki "arama_gecmisi" alanı yok sayılır.
         return MiniJson.yaz(
             linkedMapOf<String, Any?>(
                 "gorunum" to linkedMapOf<String, Any?>(
@@ -175,10 +175,6 @@ object AyarYedegi {
                     "olcek" to tr.mehaz.app.YaziOlcegi.gecerli((g?.get("olcek") as? Number)?.toInt()),
                     "hareket" to tr.mehaz.app.HareketAyari.anahtardan(g?.get("hareket") as? String).anahtar,
                 ),
-                "arama_gecmisi" to linkedMapOf<String, Any?>(
-                    "acik" to (a?.get("acik") as? Boolean ?: true),
-                    "liste" to ((a?.get("liste") as? List<*>)?.filterIsInstance<String>()?.map { it.take(200) }?.take(tr.mehaz.app.AramaGecmisi.EN_COK) ?: emptyList()),
-                ),
             ),
         )
     }
@@ -187,30 +183,19 @@ object AyarYedegi {
     fun uygula(context: Context, yedekJson: String) {
         val m = MiniJson.oku(normalize(yedekJson)) as Map<*, *>
         val g = m["gorunum"] as Map<*, *>
-        val a = m["arama_gecmisi"] as Map<*, *>
         context.getSharedPreferences("gorunum", Context.MODE_PRIVATE).edit()
             .apply { (g["tema"] as? String)?.let { putString("tema", it) } ?: remove("tema") }
             .putBoolean("cam", g["cam"] as Boolean)
             .putInt(tr.mehaz.app.ArayuzAyari.OLCEK, (g["olcek"] as Number).toInt())
             .putString(tr.mehaz.app.ArayuzAyari.HAREKET, g["hareket"] as String)
             .commit()
-        context.getSharedPreferences("arama", Context.MODE_PRIVATE).edit()
-            .putBoolean("gecmis_acik", a["acik"] as Boolean)
-            .putString("gecmis", org.json.JSONArray(a["liste"] as List<*>).toString())
-            .commit()
         Handler(Looper.getMainLooper()).post {
-            tr.mehaz.app.AramaGecmisi.yenidenYukle(context)
             surum++
         }
     }
 
     fun json(context: Context): String {
         val g = context.getSharedPreferences("gorunum", Context.MODE_PRIVATE)
-        val a = context.getSharedPreferences("arama", Context.MODE_PRIVATE)
-        val liste = runCatching {
-            val j = org.json.JSONArray(a.getString("gecmis", "[]"))
-            (0 until j.length()).map { j.getString(it) }
-        }.getOrDefault(emptyList())
         return MiniJson.yaz(
             linkedMapOf(
                 "gorunum" to linkedMapOf(
@@ -219,7 +204,6 @@ object AyarYedegi {
                     "olcek" to tr.mehaz.app.YaziOlcegi.gecerli(g.getInt(tr.mehaz.app.ArayuzAyari.OLCEK, tr.mehaz.app.YaziOlcegi.VARSAYILAN)),
                     "hareket" to tr.mehaz.app.HareketAyari.anahtardan(g.getString(tr.mehaz.app.ArayuzAyari.HAREKET, null)).anahtar,
                 ),
-                "arama_gecmisi" to linkedMapOf("acik" to a.getBoolean("gecmis_acik", true), "liste" to liste),
             ),
         )
     }

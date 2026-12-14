@@ -119,6 +119,31 @@ class SohbetGecmisiTest {
         }
     }
 
+    /** K60: yeni düzen temizliği yalnız sohbetleri siler; kitap, okuma yeri, işaret, vurgu ve ayar kalır. */
+    @Test fun hepsiniSilYalnizSohbetleri() {
+        vt().use { v ->
+            v.calistir("INSERT INTO book(id,title,lang,source_sha256,added_at) VALUES('k1','Kitap','tr','00',1)")
+            v.calistir("INSERT INTO saved_passage(id,book_id,page_no,quote,terms,text_revision,created_at) VALUES('p1','k1',3,'alıntı','',1,1)")
+            v.calistir("INSERT INTO position(book_id,page_no,updated_at) VALUES('k1',3,1)")
+            v.calistir("INSERT INTO bookmark(id,book_id,page_no,created_at) VALUES('b1','k1',3,1)")
+            v.calistir("INSERT INTO pref(key,value) VALUES('tema','sepya')")
+            val g = SohbetGecmisi(v)
+            repeat(3) { i ->
+                val s = g.yeni(listOf("tahkik", "ayn", "sohbet")[i], "soru $i")
+                g.ekle(s.id, Rol.BEN, "sohbet", "soru $i")
+            }
+            assertEquals(3, g.hepsiniSil())
+            assertTrue(g.liste().isEmpty())
+            assertEquals(0, v.tek("SELECT count(*) FROM chat_message") { it.int(0) })
+            assertEquals(1, v.tek("SELECT count(*) FROM book") { it.int(0) })
+            assertEquals(1, v.tek("SELECT count(*) FROM position") { it.int(0) })
+            assertEquals(1, v.tek("SELECT count(*) FROM bookmark") { it.int(0) })
+            assertEquals(1, v.tek("SELECT count(*) FROM pref") { it.int(0) })
+            assertEquals(1, v.tek("SELECT count(*) FROM saved_passage") { it.int(0) })
+            assertEquals(0, g.hepsiniSil())
+        }
+    }
+
     @Test fun bosSorudanBaslik() {
         assertEquals("Yeni sohbet", SohbetGecmisi.baslikYap("  \n "))
     }

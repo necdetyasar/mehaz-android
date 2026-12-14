@@ -52,6 +52,8 @@ sealed interface Panel {
     }
 
     data object AraSecenekleri : Panel { override val title = "Arama seçenekleri" }
+    /** Sor'un kapsamı (K59): Bul ile aynı Kapsam ve Süzgeç; arama türü ve eşleşme yok. */
+    data object SorKapsami : Panel { override val title = "Kapsam ve süzgeç" }
     data object KutuphaneFiltre : Panel { override val title = "Filtre" }
     data object KutuphaneSira : Panel { override val title = "Sırala" }
     /** Kütüphanedeki gerçek kitap (Görev 2.3). */
@@ -76,6 +78,13 @@ fun ColumnScope.PanelIcerigi(
                 .verticalScroll(rememberScrollState()),
         ) {
             AraSecenekleri(ara)
+        }
+        Panel.SorKapsami -> Column(
+            Modifier
+                .weight(1f, fill = false)
+                .verticalScroll(rememberScrollState()),
+        ) {
+            AraSecenekleri(ara, yalnizKapsam = true)
         }
         Panel.KutuphaneFiltre -> Column(
             Modifier
@@ -152,7 +161,7 @@ private enum class AraSayfasi { TUR, ESLESME, KAPSAM, MUELLIF, ESER, DIL, KALITE
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun AraSecenekleri(ara: AraState) {
+private fun AraSecenekleri(ara: AraState, yalnizKapsam: Boolean = false) {
     val context = LocalContext.current
     val kitaplar = (Kitaplar.liste as? KitapListesi.Hazir)?.kitaplar.orEmpty()
     var sayfa by rememberSaveable { mutableStateOf<AraSayfasi?>(null) }
@@ -180,23 +189,13 @@ private fun AraSecenekleri(ara: AraState) {
                             sayfa = null
                         } else {
                             // K42: düğme sessiz kalmaz.
-                            android.widget.Toast.makeText(context, "Önce Müzakere › Ayarlar › Anlam modeli ekle ve etkinleştir.", android.widget.Toast.LENGTH_LONG).show()
+                            android.widget.Toast.makeText(context, "Önce Ayarlar › Mim › Anlam modeli ekle ve etkinleştir.", android.widget.Toast.LENGTH_LONG).show()
                         }
                     },
                     aciklama = if (hibritVar) "Kelime + anlam: aynı kelime geçmese de yakın anlamlı pasajlar · " + anlamDurumMetni(anlam)
-                    else "Anlam araması için model gerekli (Müzakere › Ayarlar › Anlam modeli)",
+                    else "Anlam araması için model gerekli (Ayarlar › Mim › Anlam modeli)",
                 )
-                // Görev 6.4: Nakil modelsiz de çalışır (adaylar Lafız'dan); model etkinse anlam adayları da kapıya girer.
-                TekSecimSatiri(
-                    "Nakil",
-                    secili = ara.tur == AramaTuru.NAKIL,
-                    onClick = {
-                        ara.tur = AramaTuru.NAKIL
-                        sayfa = null
-                    },
-                    aciklama = "Yalnız kitaptan, kontrolden geçen özgün pasajlar; eser başına en çok 3, yorum yok" +
-                        if (hibritVar) " · kelime + anlam" else " · kelime eşleşmesiyle (anlam modeli yok)",
-                )
+                // K59: Nakil adı arayüzden kalktı; kanıt kapısı Mim › Sor'da her zaman açıktır.
             }
             return
         }
@@ -303,11 +302,13 @@ private fun AraSecenekleri(ara: AraState) {
     }
 
     val s = ara.suzgec
-    SecenekGrubu("Arama")
-    SecenekSatiri("Arama türü", ara.tur.label, onClick = { sayfa = AraSayfasi.TUR })
-    SecenekAyraci()
-    SecenekSatiri("Eşleşme", ara.kip.label, onClick = { sayfa = AraSayfasi.ESLESME })
-    SecenekAyraci()
+    SecenekGrubu(if (yalnizKapsam) "Kapsam" else "Arama")
+    if (!yalnizKapsam) {
+        SecenekSatiri("Arama türü", ara.tur.label, onClick = { sayfa = AraSayfasi.TUR })
+        SecenekAyraci()
+        SecenekSatiri("Eşleşme", ara.kip.label, onClick = { sayfa = AraSayfasi.ESLESME })
+        SecenekAyraci()
+    }
     val tek = kitaplar.filter { it.id in ara.kitaplar }
     SecenekSatiri(
         "Kapsam",
@@ -344,34 +345,14 @@ private fun AraSecenekleri(ara: AraState) {
     SecenekAyraci()
     SecenekSatiri("Kaynak kalitesi", "Tümü", onClick = { sayfa = AraSayfasi.KALITE }, etiket = GelecekSecenekler.V3)
 
-    SecenekGrubu("Daha sonra")
-    SecenekSatiri(
-        "İlmî araçlar",
-        GelecekSecenekler.ilmiAraclar.joinToString(" · ") { it.ad },
-        onClick = { sayfa = AraSayfasi.ARACLAR },
-        etiket = GelecekSecenekler.SONRA,
-    )
-
-    SecenekGrubu("Geçmiş")
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)
-            .toggleable(value = AramaGecmisi.acik, role = Role.Switch, onValueChange = { AramaGecmisi.acikYap(context, it) }),
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text("Son aramaları hatırla", style = MaterialTheme.typography.bodyLarge)
-            Text(
-                "Yalnız bu telefonda tutulur. Kapatınca liste silinir.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Switch(checked = AramaGecmisi.acik, onCheckedChange = null)
-    }
-    if (AramaGecmisi.liste.isNotEmpty()) {
-        TextButton(onClick = { AramaGecmisi.temizle(context) }) { Text("Geçmişi sil (${AramaGecmisi.liste.size})") }
+    if (!yalnizKapsam) {
+        SecenekGrubu("Daha sonra")
+        SecenekSatiri(
+            "İlmî araçlar",
+            GelecekSecenekler.ilmiAraclar.joinToString(" · ") { it.ad },
+            onClick = { sayfa = AraSayfasi.ARACLAR },
+            etiket = GelecekSecenekler.SONRA,
+        )
     }
 
     val varsayilan = ara.kip == LafizKipi.TAM && ara.dallar.isEmpty() && ara.kitaplar.isEmpty() && s.bos

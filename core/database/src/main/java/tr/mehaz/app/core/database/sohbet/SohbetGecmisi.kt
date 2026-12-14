@@ -18,7 +18,7 @@ class SohbetGecmisi(private val vt: Veritabani) {
     data class Sohbet(
         val id: String,
         val baslik: String,
-        /** Açıldığı kip: tahkik, mutalaa, sohbet, vird, ayn. */
+        /** Açıldığı kip: sor, sohbet, vird (eski kayıtlarda tahkik, mutalaa, ayn). */
         val kip: String,
         val sabit: Boolean,
         val olusturma: Long,
@@ -143,6 +143,15 @@ class SohbetGecmisi(private val vt: Veritabani) {
 
     /** Sohbeti mesajlarıyla birlikte siler. */
     fun sil(id: String): Boolean = vt.calistir("DELETE FROM chat_thread WHERE id=?", id) > 0
+
+    /**
+     * Bütün sohbetleri mesajlarıyla siler (K60 yeni düzen temizliği, kullanıcı onayıyla). Yalnız `chat_thread` ve
+     * `chat_message`; kitaplar, Defterim, okuma yerleri ve ayarlar dokunulmaz. Silinen sohbet sayısı döner.
+     */
+    fun hepsiniSil(): Int = vt.islem {
+        vt.calistir("DELETE FROM chat_message")
+        vt.calistir("DELETE FROM chat_thread")
+    }
 
     companion object {
         const val BASLIK_UZUNLUGU = 60

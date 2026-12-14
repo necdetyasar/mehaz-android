@@ -9,18 +9,22 @@ import java.nio.file.Files
 class MimOrnekTest {
     @Test
     fun kipKayitAdlariVeCalisanKip() {
-        // Görev 6.5a: örnek sohbetler kalktı; Sohbet, Ayn (1.15.0), Tahkik ve Mütalaa (6.5c) çalışır; Vird Önizleme etiketlidir.
-        assertEquals(listOf("tahkik", "mutalaa", "sohbet", "vird", "ayn"), MimKip.entries.map { it.kayitAdi })
-        MimKip.entries.forEach { assertEquals(it, MimKip.kayittan(it.kayitAdi)) }
-        assertEquals(MimKip.SOHBET, MimKip.kayittan("bilinmeyen"))
-        assertEquals(listOf(MimKip.TAHKIK, MimKip.MUTALAA, MimKip.SOHBET, MimKip.AYN), MimKip.entries.filter { it.calisiyor })
+        // K59, K60 (1.19.0): Me'haz › Bul; Mim › Sor · Sohbet · Vird. Vird Önizleme etiketlidir.
+        assertEquals(listOf("bul", "sor", "sohbet", "vird"), MimKip.entries.map { it.kayitAdi })
+        assertEquals(listOf(MimKip.BUL, MimKip.SOR, MimKip.SOHBET), MimKip.entries.filter { it.calisiyor })
+        assertEquals(listOf(MimKip.SOR, MimKip.SOHBET, MimKip.VIRD), MimKip.entries.filter { it.mimin })
         assertEquals(Surum.V2_5, MimKip.VIRD.surum)
-        assertEquals(Surum.V2_0, MimKip.TAHKIK.surum)
-        // 1.15.0: eski kayıtlar Mim'e/Vird'e, "ayn" Ayn'a; Ayn kendi model yuvasında.
-        listOf("tahkik", "mutalaa", "sohbet", "bilinmeyen").forEach { assertEquals(Asistan.MIM, Asistan.kayittan(it)) }
+        // Sohbet kaydı açan kipler kendi adıyla döner; Bul sohbet açmaz (kaydı yok, Sohbet'e düşer).
+        listOf(MimKip.SOR, MimKip.SOHBET, MimKip.VIRD).forEach { assertEquals(it, MimKip.kayittan(it.kayitAdi)) }
+        assertEquals(MimKip.SOHBET, MimKip.kayittan("bul"))
+        assertEquals(MimKip.SOHBET, MimKip.kayittan("bilinmeyen"))
+        // Eski kayıtlar: Tahkik ve Mütalaa Sor'a, Ayn Sohbet'e.
+        assertEquals(MimKip.SOR, MimKip.kayittan("tahkik"))
+        assertEquals(MimKip.SOR, MimKip.kayittan("mutalaa"))
+        assertEquals(MimKip.SOHBET, MimKip.kayittan("ayn"))
+        listOf("sor", "sohbet", "tahkik", "ayn", "bilinmeyen").forEach { assertEquals(Asistan.MIM, Asistan.kayittan(it)) }
         assertEquals(Asistan.VIRD, Asistan.kayittan("vird"))
-        assertEquals(Asistan.AYN, Asistan.kayittan("ayn"))
-        assertTrue(Asistan.AYN.modelYuvasi != Asistan.MIM.modelYuvasi)
+        assertEquals(listOf(Asistan.MIM, Asistan.VIRD), Asistan.entries.toList())
         assertEquals(Asistan.MIM.modelYuvasi, Asistan.VIRD.modelYuvasi)
     }
 

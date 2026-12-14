@@ -1,14 +1,11 @@
 package tr.mehaz.app
 
 import tr.mehaz.app.mim.SabitCevap
-import tr.mehaz.app.model.merkez.ModelKaydi
 import tr.mehaz.app.model.merkez.ModelMerkezi
 
 /**
- * Asistan sekmesinin asistanları (1.15.0, K54). Her asistan kendi tanımını taşır: adı, kipleri, model yuvası,
- * sistem metni, sabit cevap kimliği ve kuralları. Sohbet ekranı, geçmiş ve motor ortaktır; yeni bir asistan
- * eklemek = buraya bir satır + logo (+ gerekirse kendi model yuvası). Asistanlar birbirinin modelini, geçmişini
- * ve kuralını görmez: Ayn kütüphaneye bakmaz, Mim'in din kuralları Ayn'a uygulanmaz.
+ * Mim'in iç tanımları (1.15.0 K54; 1.19.0 K60: Ayn kalktı, Vird Mim'in kipi oldu). Her tanım model yuvasını,
+ * sistem metnini, sabit cevap kimliğini ve uyarısını taşır. Arayüzde ayrı asistan yoktur; yalnız Mim ve kipleri.
  */
 enum class Asistan(
     val ad: String,
@@ -31,7 +28,7 @@ enum class Asistan(
         ad = "Mim",
         cagri = "Mim'e sor",
         kutuIpucu = "Mim'e sor",
-        kipler = listOf(MimKip.TAHKIK, MimKip.MUTALAA, MimKip.SOHBET),
+        kipler = listOf(MimKip.SOR, MimKip.SOHBET),
         varsayilanKip = MimKip.SOHBET,
         modelYuvasi = ModelMerkezi.ROL,
         kimlik = SabitCevap.MIM,
@@ -40,7 +37,7 @@ enum class Asistan(
             "kimliğin sorulursa Mim olduğunu söyle. Kullanıcıyla Türkçe, kısa ve açık konuş. Bu Sohbet kipinde " +
             "kütüphaneye bakmıyorsun; yalnız genel bilginle konuşuyorsun. Ayet, hadis, kitap alıntısı, eser adı ya da " +
             "sayfa numarası uydurma; emin olmadığın yerde bunu açıkça söyle. Dinî bir hüküm sorulursa kaynaklı cevap için " +
-            "Tahkik kipini öner. Biçim: önemli kavramları **kalın** yaz, sıralanabilen bilgiyi madde listesiyle ver; " +
+            "Sor kipini öner. Biçim: önemli kavramları **kalın** yaz, sıralanabilen bilgiyi madde listesiyle ver; " +
             "başlığı az kullan, tablo kullanma.",
         uyari = "Mim bir yapay zekâdır ve hata yapabilir. Alıntıyı kaynağından doğrula.",
     ),
@@ -55,31 +52,15 @@ enum class Asistan(
         sistemMetni = "",
         uyari = "Vird bir yapay zekâdır ve hata yapabilir.",
     ),
-    AYN(
-        ad = "Ayn",
-        cagri = "Ayn'a sor",
-        kutuIpucu = "Ayn'a sor",
-        kipler = listOf(MimKip.AYN),
-        varsayilanKip = MimKip.AYN,
-        modelYuvasi = ModelKaydi.YUVA_AYN,
-        kimlik = SabitCevap.AYN,
-        sistemMetni = "Sen Ayn'sın: Me'haz uygulamasının genel bilgi yardımcısı. Necdet Yaşar tarafından geliştirildin; " +
-            "telefonda, internetsiz çalışıyorsun. Google, OpenAI ya da başka bir şirket tarafından geliştirildiğini asla " +
-            "söyleme; kimliğin sorulursa Ayn olduğunu söyle. Kullanıcının dilinde, açık ve doğrudan konuş. Me'haz " +
-            "kütüphanesine erişimin yok; kaynak, alıntı, eser adı ya da sayfa numarası uydurma; bilmediğin yerde bunu " +
-            "açıkça söyle. Biçim: önemli kavramları **kalın** yaz, sıralanabilen bilgiyi madde listesiyle ver; tablo kullanma.",
-        uyari = "Ayn bir yapay zekâdır; cevapları kaynak sayılmaz ve yanlış olabilir.",
-    ),
     ;
 
     /** Ayarlar'da ve uyarılarda model yuvasının yeri. */
-    val modelYeri: String get() = if (modelYuvasi == ModelKaydi.YUVA_AYN) "Müzakere › Ayarlar › Ayn modeli" else "Müzakere › Ayarlar › Mim ve Vird modeli"
+    val modelYeri: String get() = "Ayarlar › Mim › Modeller › Dil modeli"
 
     companion object {
         /** Kipin asistanı. */
         fun kipin(k: MimKip): Asistan = when (k) {
             MimKip.VIRD -> VIRD
-            MimKip.AYN -> AYN
             else -> MIM
         }
 

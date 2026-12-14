@@ -74,7 +74,7 @@ object AramaServisi {
             if (no != nesil.get()) return@execute
             val r = runCatching {
                 val (ozet, _) = AnlamMotoru.kimlik(app)
-                    ?: throw AnlamModeliHatasi("Anlam araması için model gerekli: Müzakere › Ayarlar › Anlam modeli. Şimdilik Lafız ile arayın.")
+                    ?: throw AnlamModeliHatasi("Anlam araması için model gerekli: Ayarlar › Mim › Anlam modeli. Şimdilik Lafız ile arayın.")
                 val vektor = AnlamMotoru.kullan(app) { it.sorgu(s.ham.trim()) }
                     ?: throw AnlamModeliHatasi("Anlam modeli bulunamadı.")
                 HibritArama(KutuphaneDeposu.arama(app)).ara(s, vektor, ozet, kapsam)

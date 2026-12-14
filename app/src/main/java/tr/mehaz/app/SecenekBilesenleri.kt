@@ -115,9 +115,9 @@ fun SecenekGrubu(text: String) {
 @Composable
 fun AltSayfaBasligi(baslik: String, onGeri: () -> Unit, eylem: String? = null, eylemAcik: Boolean = true, onEylem: () -> Unit = {}) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        IconButton(onClick = onGeri) {
-            Icon(painterResource(MehazIcons.chevronRight), contentDescription = "Geri", modifier = Modifier.size(20.dp).rotate(180f))
-        }
+        // K60: her alt sayfada aynı geri biçimi (yuvarlak içinde ok).
+        YuvarlakDugme(MehazIcons.arrowLeft, "Geri", onGeri)
+        Spacer(Modifier.width(MehazTokens.Space.M.dp))
         Text(baslik, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
         if (eylem != null) TextButton(onClick = onEylem, enabled = eylemAcik) { Text(eylem) }
     }

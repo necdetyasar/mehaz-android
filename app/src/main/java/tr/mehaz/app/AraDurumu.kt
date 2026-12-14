@@ -7,7 +7,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import org.json.JSONArray
 import tr.mehaz.app.core.database.arama.AramaNormu
 import tr.mehaz.app.core.database.arama.LafizArama
 import tr.mehaz.app.core.database.arama.LafizSorgusu
@@ -99,6 +98,26 @@ class AraState {
             suzgec.ozet((Kitaplar.liste as? KitapListesi.Hazir)?.kitaplar.orEmpty())?.let { append(" · ").append(it) }
         }
 
+    /** Sor'un kapsam hapı (K59): kitap, dal ve süzgeç; hiçbiri yoksa "Tüm kütüphane". */
+    val kapsamYazisi: String
+        get() = listOfNotNull(
+            kapsamOzeti(),
+            dallar.takeIf { it.isNotEmpty() }?.let { KapsamSecimi.ozet(it) },
+            suzgec.ozet((Kitaplar.liste as? KitapListesi.Hazir)?.kitaplar.orEmpty()),
+        ).joinToString(" · ").ifEmpty { "Tüm kütüphane" }
+
+    /**
+     * Sor'un kitap kapsamı (K59): Bul ile aynı Kapsam ve Süzgeç. null: tüm kütüphane; boş liste: kapsamda kitap yok.
+     * Kütüphanede kalmayan seçimler düşer.
+     */
+    fun sorKapsami(hepsi: List<KitapKaydi>): List<String>? {
+        val secili = kitaplar.filter { id -> hepsi.any { it.id == id } }.toSet()
+        val dalKapsami = SonucDuzeni.kapsam(hepsi, secili, dallar)
+        val s = suzgec.temizle(hepsi)
+        if (s.bos) return dalKapsami?.map { it.id }
+        return s.uygula(dalKapsami ?: hepsi).map { it.id }
+    }
+
     private fun kapsamOzeti(): String? {
         if (kitaplar.isEmpty()) return null
         val hepsi = (Kitaplar.liste as? KitapListesi.Hazir)?.kitaplar.orEmpty()
@@ -123,7 +142,6 @@ class AraState {
             sonuc = AramaSonucu.Uyari("En az ${LafizSorgusu.EN_AZ_HARF} harf veya rakam yazın.")
             return
         }
-        AramaGecmisi.ekle(context, sorgu.trim())
         val hepsi = when (val l = Kitaplar.liste) {
             is KitapListesi.Hazir -> l.kitaplar
             is KitapListesi.Hata -> {
@@ -139,7 +157,7 @@ class AraState {
         }
         if (hepsi.isEmpty()) {
             AramaServisi.birak()
-            sonuc = AramaSonucu.Uyari("Kütüphanede kitap yok. Kütüphane › ⚙ › Kitap Ekle'den Kütüphane.html dosyanızı ekleyin.")
+            sonuc = AramaSonucu.Uyari("Kütüphanede kitap yok. Ayarlar › Kütüphane › Kitap ekle'den Kütüphane.html dosyanızı ekleyin.")
             return
         }
         // Arşivdeki kitapta aranmaz (Görev 4.5): okuyucudaki "Kitapta ara" arşivdeki kitaptan geldiyse sebebi yazılır.
@@ -315,73 +333,13 @@ class AraState {
 }
 
 /**
- * Arama geçmişi (EKRANLAR "Geçmiş ve öneriler yereldir, kapatılabilir, silinebilir"). Yalnız telefonda,
- * uygulamanın kendi ayar dosyasında tutulur; en çok [EN_COK] arama. Kapatılınca kayıt durur ve liste silinir.
+ * Arama geçmişi K60 (1.19.0) ile kalktı: Bul geçmiş tutmaz. Eski sürümün kayıtları ilk açılıştaki temizlikte silinir.
  */
 object AramaGecmisi {
-    const val EN_COK = 20
     private const val DOSYA = "arama"
-    private const val ACIK = "gecmis_acik"
-    private const val LISTE = "gecmis"
 
-    var acik by mutableStateOf(true)
-        private set
-    var liste by mutableStateOf(emptyList<String>())
-        private set
-    private var yuklendi = false
-
-    /** Yedekten geri yüklemeden sonra (Görev 4.2b): ayar dosyası yeniden okunur. */
-    fun yenidenYukle(context: Context) {
-        yuklendi = false
-        yukle(context)
-    }
-
-    fun yukle(context: Context) {
-        if (yuklendi) return
-        yuklendi = true
-        val p = context.getSharedPreferences(DOSYA, Context.MODE_PRIVATE)
-        acik = p.getBoolean(ACIK, true)
-        liste = runCatching {
-            val a = JSONArray(p.getString(LISTE, "[]"))
-            (0 until a.length()).map { a.getString(it) }
-        }.getOrDefault(emptyList()).take(EN_COK)
-    }
-
-    /** En yeni başta; aynı sorgu (büyük/küçük harf farkı gözetmeden) bir kez. */
-    fun eklenmis(liste: List<String>, sorgu: String): List<String> {
-        val s = sorgu.trim().take(200)
-        if (s.isEmpty()) return liste
-        val tr = java.util.Locale.forLanguageTag("tr")
-        return (listOf(s) + liste.filter { it.lowercase(tr) != s.lowercase(tr) }).take(EN_COK)
-    }
-
-    fun ekle(context: Context, sorgu: String) {
-        yukle(context)
-        if (!acik) return
-        liste = eklenmis(liste, sorgu)
-        yaz(context)
-    }
-
-    fun sil(context: Context, sorgu: String) {
-        liste = liste - sorgu
-        yaz(context)
-    }
-
-    fun temizle(context: Context) {
-        liste = emptyList()
-        yaz(context)
-    }
-
-    fun acikYap(context: Context, deger: Boolean) {
-        acik = deger
-        if (!deger) liste = emptyList()
-        yaz(context)
-    }
-
-    private fun yaz(context: Context) {
-        context.getSharedPreferences(DOSYA, Context.MODE_PRIVATE).edit()
-            .putBoolean(ACIK, acik)
-            .putString(LISTE, JSONArray(liste).toString())
-            .apply()
+    /** Eski arama geçmişi dosyasını siler. */
+    fun sil(context: Context) {
+        context.deleteSharedPreferences(DOSYA)
     }
 }

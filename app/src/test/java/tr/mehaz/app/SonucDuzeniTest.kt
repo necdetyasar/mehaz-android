@@ -83,17 +83,4 @@ class SonucDuzeniTest {
         assertEquals(listOf("safii1", "safii2"), SonucDuzeni.kapsam(kitaplar, emptySet(), setOf("cat-04-02"))!!.map { it.id })
         assertEquals(emptyList<String>(), SonucDuzeni.kapsam(kitaplar, setOf("meal"), setOf("cat-04-02"))!!.map { it.id })
     }
-
-    @Test
-    fun gecmisEnYeniBastaTekrarsizSinirli() {
-        var l = emptyList<String>()
-        l = AramaGecmisi.eklenmis(l, "namaz")
-        l = AramaGecmisi.eklenmis(l, "oruç")
-        l = AramaGecmisi.eklenmis(l, " NAMAZ ")
-        assertEquals(listOf("NAMAZ", "oruç"), l)
-        assertEquals(l, AramaGecmisi.eklenmis(l, "   "))
-        repeat(30) { l = AramaGecmisi.eklenmis(l, "s$it") }
-        assertEquals(AramaGecmisi.EN_COK, l.size)
-        assertEquals("s29", l.first())
-    }
 }

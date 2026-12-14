@@ -4,7 +4,7 @@ import tr.mehaz.app.core.database.MiniJson
 import tr.mehaz.app.core.database.arama.AramaNormu
 
 /**
- * Tahkik ve Mütalaa'nın arayüzden ve Android'den bağımsız mantığı (Görev 6.5c, MIM.md "Akış", K57).
+ * Sor'un (eski Tahkik ve Mütalaa; K59) arayüzden ve Android'den bağımsız mantığı (Görev 6.5c, MIM.md "Akış", K57).
  *
  * Akış: soru → anahtar kelimeler ([anahtarlar]) → Nakil araması, kanıt kapısı (K50) kapsam içinde ([denemeler] sırasıyla,
  * ilk kanıt bulunan denemede durulur) → en çok [EN_COK_KAYNAK] kanıt ([sec]) → modele numaralı kaynaklarla istem
@@ -36,7 +36,7 @@ object Tahkik {
         val terimler: List<String>,
     )
 
-    fun etiket(kip: String, n: Int): String = "${if (kip == "mutalaa") "Mütalaa" else "Tahkik"} · $n kaynaktan"
+    fun etiket(kip: String, n: Int): String = "Sor · $n kaynaktan"
 
     /**
      * Modelin yazdığı kaynaklı cevabın etiketi (denetim 6.5c): kartlar kaynaktır, modelin cümleleri değil.
@@ -46,7 +46,7 @@ object Tahkik {
     const val MODEL_NOTU = "Mim'in özeti, doğrulanmadı"
 
     /** Kaynak araması sürerken bekleyen cevabın etiketi. */
-    fun aramaEtiketi(kip: String): String = "${if (kip == "mutalaa") "Mütalaa" else "Tahkik"} · kaynak aranıyor"
+    fun aramaEtiketi(kip: String): String = "Sor · kaynak aranıyor"
 
     private val ATIF = Regex("""\[(\d{1,3})]""")
 
@@ -214,7 +214,7 @@ object Tahkik {
 
     /** Tahkik'in sistem metni: yalnız verilen pasajlara dayanır, her iddiaya kaynak numarası. */
     const val TAHKIK_SISTEMI =
-        "Sen Mim'sin: Me'haz kütüphanesinin araştırma yardımcısısın. Tahkik kipindesin. Kullanıcının sorusunu YALNIZ " +
+        "Sen Mim'sin: Me'haz kütüphanesinin araştırma yardımcısısın. Sor kipindesin. Kullanıcının sorusunu YALNIZ " +
             "verilen numaralı kaynak pasajlarına dayanarak Türkçe cevapla. Her bilginin sonuna dayandığı kaynağın numarasını " +
             "köşeli parantezle yaz, ör. [1] ya da [2][3]. Pasajlarda olmayan bilgiyi ekleme, tahmin etme, kendi bilginden " +
             "hüküm verme. Ayet, hadis, sayfa ya da eser adı uydurma; alıntı gerekiyorsa pasajdaki sözü olduğu gibi kullan. " +

@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import tr.mehaz.app.core.designsystem.MehazTokens
 
 /**
- * Kütüphane ⚙ (K42, Görev T.1): kitapları ilgilendiren her şey. Kitap ekle ve depolama gerçek;
+ * Ayarlar › Kütüphane (K42; K60: Kütüphane ⚙ buraya taşındı): kitapları ilgilendiren her şey. Kitap ekle ve depolama gerçek;
  * PDF/TXT (v3.0), OCR (v3.5) ve İşlem Merkezi (v3.0) önizlemedir.
  */
 @Composable
@@ -28,8 +28,10 @@ fun KutuphaneAyarSayfasi(
     onBack: () -> Unit,
     onArsiv: () -> Unit,
     onIslemMerkezi: () -> Unit,
+    onKelimeDizini: () -> Unit,
+    onAnlamDizini: () -> Unit,
 ) {
-    SubpageHeader("Kütüphane ayarları", onBack)
+    SubpageHeader("Kütüphane", onBack)
     KitapEkleBolumu()
     CardColumn {
         OnizlemeSatiri("PDF veya TXT ekle", "Metinli PDF ve düz metin kitaba dönüşür", Surum.V3_0)
@@ -46,9 +48,14 @@ fun KutuphaneAyarSayfasi(
         )
         OnizlemeSatiri("Kitap sil", "Kapağa uzun bas › Kitabı sil. Notların ve vurguların ayrıca sorulur.", null)
     }
+    SectionTitle("Arama dizini")
+    CardColumn {
+        OnizlemeSatiri("Kelime dizini", "Bul'un Lafız araması · denetim ve yeniden kurma Sistem'de", null, onClick = onKelimeDizini)
+        OnizlemeSatiri("Anlam dizini", "Hibrit ve Sor için · anlam modeliyle hazırlanır", null, onClick = onAnlamDizini)
+    }
     DepolamaKarti()
     Text(
-        "Yedek ve geri yükleme Menü'dedir.",
+        "Yedek ve geri yükleme: Ayarlar › Yedek ve geri yükleme.",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )

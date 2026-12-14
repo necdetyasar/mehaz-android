@@ -97,7 +97,7 @@ fun SistemSayfasi() {
                         GuvenliIslem.VERITABANINI_DENETLE ->
                             OutlinedButton(onClick = { Sistem.denetle(context) }, enabled = islem !is Sistem.Islem.Suruyor) { Text("Yeniden denetle") }
                         GuvenliIslem.TEMIZLIK -> Kucuk("Yer açmak için aşağıdaki Temizlik bölümünü kullan.", Modifier)
-                        GuvenliIslem.YEDEK_AL -> Kucuk("Yedek: Menü › Yedek ve geri yükleme.", Modifier)
+                        GuvenliIslem.YEDEK_AL -> Kucuk("Yedek: Ayarlar › Yedek ve geri yükleme.", Modifier)
                     }
                 }
             }
@@ -278,6 +278,6 @@ fun DepolamaKarti() {
         if (o.guvenlikKopyalari > 0) DegerSatiri("Güvenlik kopyaları", mb(o.guvenlikKopyalari))
         if (o.gecici > 0) DegerSatiri("Geçici dosyalar", mb(o.gecici))
         DegerSatiri("Telefonda boş yer", mb(o.bosYer))
-        Kucuk("Yer açmak için: Menü › Sistem › Temizlik.")
+        Kucuk("Yer açmak için: Ayarlar › Sistem › Temizlik.")
     }
 }

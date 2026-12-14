@@ -93,12 +93,15 @@ fun MehazIconButton(@DrawableRes icon: Int, description: String, onClick: () -> 
     }
 }
 
-/** Alt sayfa başlığı: geri + başlık. */
+/**
+ * Alt sayfa başlığı (K60): sol üstte yuvarlak içinde geri oku, yanında başlık. Ok ve geri hareketi bir önceki
+ * sayfaya döner.
+ */
 @Composable
 fun SubpageHeader(title: String, onBack: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        MehazIconButton(MehazIcons.back, "Geri", onBack)
-        Spacer(Modifier.width(MehazTokens.Space.XS.dp))
+        YuvarlakDugme(MehazIcons.arrowLeft, "Geri", onBack)
+        Spacer(Modifier.width(MehazTokens.Space.M.dp))
         ScreenTitle(title)
     }
 }

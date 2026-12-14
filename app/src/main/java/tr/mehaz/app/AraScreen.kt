@@ -79,256 +79,47 @@ import tr.mehaz.app.core.designsystem.LocalMehazColors
 import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
 
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-fun AraScreen(
-    padding: PaddingValues,
-    state: AraState,
-    onOpenOptions: () -> Unit,
-    onOpenBulgu: (kitap: String, sayfaNo: Int, terimler: List<String>) -> Unit,
-    panelAcik: Boolean = false,
-    /** Görev 6.5c: aranan ifadeyi Mim › Tahkik'e soru olarak taşır. */
-    onMimeSor: (String) -> Unit = {},
-) {
-    val focus = LocalFocusManager.current
-    val context = LocalContext.current
-    val submit = {
-        if (state.sorgu.isNotBlank()) {
-            state.ara(context)
-            focus.clearFocus()
-        }
-    }
-    val clear = {
-        state.sorgu = ""
-        state.kapat()
-    }
-    // + / seçenek hapı: arama seçenekleri açılırken klavye kapanır. Panel kapanınca, klavye önceden
-    // açıktıysa arama kutusuna basmadan kendiliğinden yeniden açılır.
-    val klavye = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
-    val odakIstegi = remember { FocusRequester() }
-    var odakli by remember { mutableStateOf(false) }
-    var klavyeAcikti by remember { mutableStateOf(false) }
-    val imeAcik = WindowInsets.isImeVisible
-    val secenekleriAc = {
-        klavyeAcikti = odakli && imeAcik
-        klavye?.hide()
-        focus.clearFocus()
-        onOpenOptions()
-    }
-    LaunchedEffect(panelAcik) {
-        if (!panelAcik && klavyeAcikti) {
-            klavyeAcikti = false
-            withFrameNanos { }
-            runCatching { odakIstegi.requestFocus() }
-            klavye?.show()
-        }
-    }
-    // Kutu dışına dokununca / aşağı kaydırınca klavye gizlenir: MainActivity kökünde (KlavyeDokunma.kt).
-    val alan = Modifier
-        .focusRequester(odakIstegi)
-        .onFocusChanged { odakli = it.isFocused }
-    Box(Modifier.fillMaxSize()) {
-        if (!state.gonderildi) {
-            AraBaslangic(padding, state, submit, secenekleriAc, alan)
-        } else {
-            AraSonuclar(padding, state, submit, clear, secenekleriAc, onOpenBulgu, alan, onMimeSor)
-        }
-    }
-}
-
-@Composable
-private fun AraBaslangic(
-    padding: PaddingValues,
-    state: AraState,
-    submit: () -> Unit,
-    onOpenOptions: () -> Unit,
-    alan: Modifier,
-) {
-    val dark = LocalMehazColors.current.isDark
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(padding)
-            .imePadding(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Spacer(Modifier.weight(0.7f))
-        Image(
-            painter = painterResource(if (dark) MehazIcons.markDark else MehazIcons.markLight),
-            contentDescription = null,
-            modifier = Modifier.size(width = 58.dp, height = 64.dp),
-        )
-        Spacer(Modifier.height(MehazTokens.Space.M.dp))
-        Text(
-            text = AppInfo.NAME,
-            style = MaterialTheme.typography.displaySmall,
-            color = MaterialTheme.colorScheme.onBackground,
-        )
-        Spacer(Modifier.height(MehazTokens.Space.XXL.dp))
-        AramaKutusu(
-            value = state.sorgu,
-            onValueChange = { state.sorgu = it },
-            ozet = state.ozet,
-            onOpenOptions = onOpenOptions,
-            onSearch = submit,
-            modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth(),
-            alanModifier = alan,
-        )
-        val context = LocalContext.current
-        val gecmis = AramaGecmisi.liste
-        if (AramaGecmisi.acik && gecmis.isNotEmpty() && state.sorgu.isEmpty()) {
-            Spacer(Modifier.height(MehazTokens.Space.L.dp))
-            Column(Modifier.widthIn(max = 560.dp).fillMaxWidth()) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        "Son aramalar",
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.weight(1f).padding(start = MehazTokens.Space.S.dp),
-                    )
-                    TextButton(onClick = { AramaGecmisi.temizle(context) }) { Text("Geçmişi sil") }
-                }
-                gecmis.take(5).forEach { q ->
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)
-                            .clickable(role = Role.Button) {
-                                state.sorgu = q
-                                submit()
-                            },
-                    ) {
-                        Text(
-                            q,
-                            style = MaterialTheme.typography.bodyLarge,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f).padding(start = MehazTokens.Space.S.dp),
-                        )
-                        IconButton(onClick = { AramaGecmisi.sil(context, q) }) {
-                            Icon(painterResource(MehazIcons.close), contentDescription = "“$q” aramasını geçmişten sil", modifier = Modifier.size(18.dp))
-                        }
-                    }
-                }
-            }
-        }
-        Spacer(Modifier.weight(1f))
-    }
-}
-
 /**
- * Sohbet kutusu biçimli arama alanı: üstte yazı, altta + (arama seçenekleri), seçim hapı ve ↑ (ara).
- * + ve hap aynı paneli açar: arama türü, eşleşme, ilim dalı.
+ * Bul'un sonuçları (K59, 1.19.0): Araştır › Bul'da yazma kutusunun üstünde, kendi kaydırmasıyla. Arama kutusu
+ * yazma kutusudur; seçenekler + menüsündedir. Sonuç okuyucuda o sayfada açılır; geri ile buraya dönülür.
  */
 @Composable
-private fun AramaKutusu(
-    value: String,
-    onValueChange: (String) -> Unit,
-    ozet: String,
-    onOpenOptions: () -> Unit,
-    onSearch: () -> Unit,
-    modifier: Modifier = Modifier,
-    alanModifier: Modifier = Modifier,
+fun BulSonuclari(
+    state: AraState,
+    modifier: Modifier,
+    onOpenBulgu: (kitap: String, sayfaNo: Int, terimler: List<String>) -> Unit,
 ) {
-    val colors = MaterialTheme.colorScheme
-    val extra = LocalMehazColors.current
-    Surface(
-        modifier = modifier.klavyeAlani(),
-        shape = RoundedCornerShape(28.dp),
-        color = colors.surface,
-        border = BorderStroke(1.dp, extra.border),
+    val context = LocalContext.current
+    val sonuc = state.sonuc
+    val satirlar = (sonuc as? AramaSonucu.Hazir)?.let {
+        SonucDuzeni.satirlar(it.gruplar, state.bulgular, state.yukleniyor.keys, it.ozet.eksikKitaplar)
+    }.orEmpty()
+    LazyColumn(
+        state = state.liste,
+        modifier = modifier,
+        contentPadding = PaddingValues(top = MehazTokens.Space.M.dp, bottom = MehazTokens.Space.XL.dp),
     ) {
-        Column(Modifier.padding(MehazTokens.Space.M.dp)) {
-            BasicTextField(
-                value = value,
-                onValueChange = onValueChange,
-                maxLines = 4,
-                textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.onSurface),
-                cursorBrush = SolidColor(colors.primary),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { onSearch() }),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 40.dp)
-                    .padding(horizontal = MehazTokens.Space.S.dp, vertical = MehazTokens.Space.S.dp)
-                    .then(alanModifier),
-                decorationBox = { inner ->
-                    Box(contentAlignment = Alignment.CenterStart) {
-                        if (value.isEmpty()) {
-                            Text("Kelime veya ifade", style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant)
-                        }
-                        inner()
-                    }
-                },
-            )
-            Spacer(Modifier.height(MehazTokens.Space.S.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                YuvarlakDugme(
-                    icon = MehazIcons.plus,
-                    description = "Arama seçenekleri",
-                    onClick = onOpenOptions,
-                    filled = false,
+        item(key = "kutu") {
+            Column(verticalArrangement = Arrangement.spacedBy(MehazTokens.Layout.CARD_GAP.dp)) {
+                Text(
+                    "“${state.sorgu}”",
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
-                Spacer(Modifier.width(MehazTokens.Space.S.dp))
-                Box(Modifier.weight(1f)) {
-                    Surface(
-                        onClick = onOpenOptions,
-                        shape = RoundedCornerShape(percent = 50),
-                        color = extra.selected,
-                        modifier = Modifier.heightIn(min = 40.dp),
-                    ) {
-                        Box(contentAlignment = Alignment.Center, modifier = Modifier.heightIn(min = 40.dp)) {
-                            Text(
-                                ozet,
-                                style = MaterialTheme.typography.labelLarge,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.padding(horizontal = MehazTokens.Space.L.dp),
-                            )
-                        }
-                    }
-                }
-                Spacer(Modifier.width(MehazTokens.Space.S.dp))
-                YuvarlakDugme(
-                    icon = MehazIcons.arrowUp,
-                    description = "Ara",
-                    onClick = onSearch,
-                    filled = true,
-                    enabled = value.isNotBlank(),
-                )
+                SonucDurumu(sonuc, onYenidenAra = { state.ara(context) }, onSuzgeciKaldir = { state.suzgeciKaldir(context) })
+                Spacer(Modifier.height(MehazTokens.Space.XS.dp))
             }
         }
-    }
-}
-
-@Composable
-private fun YuvarlakDugme(
-    @DrawableRes icon: Int,
-    description: String,
-    onClick: () -> Unit,
-    filled: Boolean,
-    enabled: Boolean = true,
-) {
-    val colors = MaterialTheme.colorScheme
-    val extra = LocalMehazColors.current
-    Surface(
-        onClick = onClick,
-        enabled = enabled,
-        shape = CircleShape,
-        color = when {
-            !filled -> extra.selected
-            enabled -> colors.onSurface
-            else -> extra.selected
-        },
-        contentColor = if (filled && enabled) colors.surface else colors.onSurface,
-        modifier = Modifier.size(MehazTokens.Layout.TOUCH_MIN.dp).semantics { contentDescription = description },
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(
-                painterResource(icon),
-                contentDescription = null,
-                modifier = Modifier.size(22.dp).alpha(if (enabled) 1f else 0.45f),
+        items(satirlar, key = { it.anahtar }, contentType = { it::class }) { satir ->
+            val h = sonuc as AramaSonucu.Hazir
+            SonucSatiri(
+                satir,
+                terimler = h.sorgu.terimler,
+                kip = h.sorgu.kip,
+                nakil = h.nakil,
+                onAc = { b -> onOpenBulgu(b.kitap, b.sayfaNo, h.sorgu.terimler) },
+                onDevam = { state.devam(context, it) },
             )
         }
     }
@@ -351,91 +142,6 @@ fun KucukSecim(label: String, selected: Boolean, onClick: () -> Unit, modifier: 
                 style = MaterialTheme.typography.bodyMedium,
                 maxLines = 1,
                 modifier = Modifier.padding(horizontal = MehazTokens.Space.M.dp, vertical = MehazTokens.Space.S.dp),
-            )
-        }
-    }
-}
-
-@Composable
-private fun AraSonuclar(
-    padding: PaddingValues,
-    state: AraState,
-    submit: () -> Unit,
-    clear: () -> Unit,
-    onOpenOptions: () -> Unit,
-    onOpenBulgu: (String, Int, List<String>) -> Unit,
-    alan: Modifier,
-    onMimeSor: (String) -> Unit,
-) {
-    val dark = LocalMehazColors.current.isDark
-    val context = LocalContext.current
-    val sonuc = state.sonuc
-    val satirlar = (sonuc as? AramaSonucu.Hazir)?.let {
-        SonucDuzeni.satirlar(it.gruplar, state.bulgular, state.yukleniyor.keys, it.ozet.eksikKitaplar)
-    }.orEmpty()
-    val layoutDirection = LocalLayoutDirection.current
-    LazyColumn(
-        state = state.liste,
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(
-            start = padding.calculateStartPadding(layoutDirection),
-            end = padding.calculateEndPadding(layoutDirection),
-            top = padding.calculateTopPadding(),
-            bottom = padding.calculateBottomPadding() + MehazTokens.Space.XL.dp,
-        ),
-    ) {
-        item(key = "kutu") {
-            Column(verticalArrangement = Arrangement.spacedBy(MehazTokens.Layout.CARD_GAP.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Image(
-                        painter = painterResource(if (dark) MehazIcons.markDark else MehazIcons.markLight),
-                        contentDescription = null,
-                        modifier = Modifier.size(width = 26.dp, height = 29.dp),
-                    )
-                    Spacer(Modifier.width(MehazTokens.Space.M.dp))
-                    MehazSearchField(
-                        value = state.sorgu,
-                        onValueChange = { state.sorgu = it },
-                        placeholder = "Kelime veya ifade",
-                        onSearch = submit,
-                        onClear = clear,
-                        height = 48.dp,
-                        alanModifier = alan,
-                    )
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    YuvarlakDugme(MehazIcons.plus, "Arama seçenekleri", onOpenOptions, filled = false)
-                    Spacer(Modifier.width(MehazTokens.Space.S.dp))
-                    Text(
-                        text = state.ozet,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f).clickable(role = Role.Button, onClick = onOpenOptions),
-                    )
-                }
-                SonucDurumu(sonuc, onYenidenAra = { state.ara(context) }, onSuzgeciKaldir = { state.suzgeciKaldir(context) })
-                if (sonuc is AramaSonucu.Hazir && sonuc.sorgu.ham.isNotBlank()) {
-                    // Görev 6.5c: aranan ifade Mim › Tahkik'e soru olarak gider (kutuya yazılır; gönderen kullanıcıdır).
-                    OutlinedButton(onClick = { onMimeSor(sonuc.sorgu.ham) }) {
-                        Icon(painterResource(MehazIcons.mimHarf), contentDescription = null, modifier = Modifier.size(width = 10.dp, height = 22.dp))
-                        Spacer(Modifier.width(MehazTokens.Space.S.dp))
-                        Text("Mim'e sor")
-                    }
-                }
-                Spacer(Modifier.height(MehazTokens.Space.XS.dp))
-            }
-        }
-        items(satirlar, key = { it.anahtar }, contentType = { it::class }) { satir ->
-            val h = sonuc as AramaSonucu.Hazir
-            SonucSatiri(
-                satir,
-                terimler = h.sorgu.terimler,
-                kip = h.sorgu.kip,
-                nakil = h.nakil,
-                onAc = { b -> onOpenBulgu(b.kitap, b.sayfaNo, h.sorgu.terimler) },
-                onDevam = { state.devam(context, it) },
             )
         }
     }

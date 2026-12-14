@@ -4,14 +4,14 @@ import tr.mehaz.app.core.designsystem.DockItem
 import tr.mehaz.app.core.designsystem.MehazIcons
 
 /**
- * Alt çubuk sekmeleri, URUN.md "Gezinme" sırasıyla (K42; 1.15.0 K54: MİM sekmesinin adı "Asistan"; 1.15.1 "Müzakere"): Araştır · Müzakere · Kütüphane · Menü.
- * Araştır yalnız kelime aramasıdır; Asistan sekmesinde Mim, Vird ve Ayn vardır. Hıfz sekmesi K42 ile kalktı.
+ * Alt çubuk sekmeleri (K60, 1.19.0): Araştır · Kütüphane · Defterim · Ayarlar. Yalnız simge, etiketsiz.
+ * Araştır, Mim'in sohbet ekranıdır (Bul · Sor · Sohbet · Vird; K59). Eski Müzakere ve Menü yolları yeni sekmelere düşer.
  */
 enum class MainDestination(val route: String, val label: String, val icon: Int) {
     ARASTIR("arastir", "Araştır", MehazIcons.search),
-    MIM("mim", "Müzakere", MehazIcons.asistan),
     KUTUPHANE("kutuphane", "Kütüphane", MehazIcons.library),
-    MENU("menu", "Menü", MehazIcons.menu);
+    DEFTERIM("defterim", "Defterim", MehazIcons.notebook),
+    AYARLAR("ayarlar", "Ayarlar", MehazIcons.settings);
 
     fun toDockItem() = DockItem(key = route, label = label, icon = icon)
 
@@ -21,7 +21,11 @@ enum class MainDestination(val route: String, val label: String, val icon: Int) 
 
         val visible: List<MainDestination> get() = entries
 
-        /** Bilinmeyen veya eski yol (ör. kaldırılan "hifz") Araştır'a düşer. */
-        fun fromRoute(route: String?): MainDestination = entries.firstOrNull { it.route == route } ?: START
+        /** Eski yollar: "mim" (Müzakere) Araştır'a, "menu" Ayarlar'a; bilinmeyen yol Araştır'a düşer. */
+        fun fromRoute(route: String?): MainDestination = when (route) {
+            "mim" -> ARASTIR
+            "menu" -> AYARLAR
+            else -> entries.firstOrNull { it.route == route } ?: START
+        }
     }
 }

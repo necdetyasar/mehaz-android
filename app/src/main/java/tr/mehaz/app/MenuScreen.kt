@@ -32,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -58,17 +59,27 @@ import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
 
 /** Menü satırları, URUN.md sırasıyla. */
-enum class MenuSayfa(val title: String, val subtitle: String, val icon: Int) {
-    DEFTERIM("Defterim", "Notlar, vurgular, yer imleri, pasajlar", MehazIcons.notebook),
+/** Ayarlar sekmesinin sayfaları (K60). [kokte]: kök listede satırı var mı (Arşiv ve İşlem Merkezi Kütüphane'nin altında). */
+enum class MenuSayfa(val title: String, val subtitle: String, val icon: Int, val kokte: Boolean = true) {
     GORUNUM("Görünüm", "Tema, yazı ölçeği, cam, hareket", MehazIcons.palette),
+    KUTUPHANE("Kütüphane", "Kitap ekle, arama dizini, arşiv, depolama", MehazIcons.library),
+    MIM("Mim", "Kipler, modeller, Vird, gizlilik", MehazIcons.asistan),
     YEDEK("Yedek ve geri yükleme", "Defterim, ayarlar ve kitap bilgileri", MehazIcons.sliders),
-    SISTEM("Sistem", "Sağlık ve kayıtlar", MehazIcons.pulse),
+    SISTEM("Sistem", "Sağlık, kayıtlar, kelime dizini", MehazIcons.pulse),
     HAKKINDA("Hakkında", "Sürüm ve lisanslar", MehazIcons.info),
+    ARSIV("Arşiv", "", MehazIcons.library, kokte = false),
+    ISLEM("İşlem Merkezi", "", MehazIcons.library, kokte = false),
 }
 
 @Stable
 class MenuState {
-    var sayfa by mutableStateOf<MenuSayfa?>(null)
+    /** Açık sayfaların yığını (K60: geri ok ve geri hareketi bir önceki sayfaya döner). */
+    private val yigin = mutableStateListOf<MenuSayfa>()
+    val sayfa: MenuSayfa? get() = yigin.lastOrNull()
+    fun git(s: MenuSayfa) { if (sayfa != s) yigin.add(s) }
+    fun geri() { if (yigin.isNotEmpty()) yigin.removeAt(yigin.lastIndex) }
+    fun sifirla() = yigin.clear()
+
     var defterBolumu by mutableStateOf(DefterBolumu.NOTLAR)
     var defterSorgu by mutableStateOf("")
     var defterSira by mutableStateOf(DefterSirasi.ESERE_GORE)
@@ -78,11 +89,15 @@ class MenuState {
     var defterSuzgecAcik by mutableStateOf(false)
 }
 
-
+/**
+ * Ayarlar sekmesi (K60): bütün ayarlar tek yerde. Görünüm · Kütüphane · Mim · Yedek · Sistem · Hakkında.
+ * Mim'in sayfaları ayrı bir yığında ([mimAyar], [MimAyarlari]); her alt sayfada sol üstte yuvarlak geri oku.
+ */
 @Composable
 fun MenuScreen(
     padding: PaddingValues,
     state: MenuState,
+    mimAyar: MimState,
     theme: AppTheme,
     onThemeChange: (AppTheme) -> Unit,
     glassUserEnabled: Boolean,
@@ -90,32 +105,59 @@ fun MenuScreen(
     glassExplanation: String?,
     versionText: String,
     onOpenLicense: (Int) -> Unit,
-    onOpenDefterKaydi: (Defter.Kayit) -> Unit,
+    onOku: (String) -> Unit,
 ) {
+    if (mimAyar.sayfa != null) {
+        MimAyarlari(padding, mimAyar)
+        return
+    }
     ScreenColumn(padding) {
         val sayfa = state.sayfa
         if (sayfa == null) {
             // Sistem satırındaki sorun sayısı gerçek ölçümden (Görev 4.3).
             val baglam = LocalContext.current
             LaunchedEffect(Unit) { tr.mehaz.app.kutuphane.Sistem.yenile(baglam) }
-            ScreenTitle("Menü")
-            DefterimKarti(onOpen = { bolum ->
-                state.defterBolumu = bolum
-                state.sayfa = MenuSayfa.DEFTERIM
-            })
-            MenuGrubu(listOf(MenuSayfa.GORUNUM, MenuSayfa.YEDEK, MenuSayfa.SISTEM)) { state.sayfa = it }
-            MenuGrubu(listOf(MenuSayfa.HAKKINDA)) { state.sayfa = it }
+            ScreenTitle("Ayarlar")
+            val ac: (MenuSayfa) -> Unit = { if (it == MenuSayfa.MIM) mimAyar.dogrudan(MimSayfa.AYARLAR) else state.git(it) }
+            MenuGrubu(listOf(MenuSayfa.GORUNUM), ac)
+            MenuGrubu(listOf(MenuSayfa.KUTUPHANE, MenuSayfa.MIM), ac)
+            MenuGrubu(listOf(MenuSayfa.YEDEK, MenuSayfa.SISTEM), ac)
+            MenuGrubu(listOf(MenuSayfa.HAKKINDA), ac)
             return@ScreenColumn
         }
-
-        SubpageHeader(sayfa.title, onBack = { state.sayfa = null })
+        val liste = tr.mehaz.app.kutuphane.Kitaplar.liste as? tr.mehaz.app.kutuphane.KitapListesi.Hazir
         when (sayfa) {
-            MenuSayfa.DEFTERIM -> DefterimSayfasi(state, onOpenDefterKaydi)
-            MenuSayfa.GORUNUM -> Gorunum(theme, onThemeChange, glassUserEnabled, onGlassUserEnabledChange, glassExplanation)
-            MenuSayfa.YEDEK -> YedekKarti()
-            MenuSayfa.SISTEM -> SistemSayfasi()
-            MenuSayfa.HAKKINDA -> Hakkinda(versionText, onOpenLicense)
+            MenuSayfa.KUTUPHANE -> KutuphaneAyarSayfasi(
+                arsivSayisi = liste?.arsiv?.size ?: 0,
+                onBack = { state.geri() },
+                onArsiv = { state.git(MenuSayfa.ARSIV) },
+                onIslemMerkezi = { state.git(MenuSayfa.ISLEM) },
+                onKelimeDizini = { state.git(MenuSayfa.SISTEM) },
+                onAnlamDizini = { mimAyar.dogrudan(MimSayfa.ANLAM_MODEL, kokle = false) },
+            )
+            MenuSayfa.ARSIV -> ArsivSayfasi(liste?.arsiv.orEmpty(), onBack = { state.geri() }, onOku = onOku)
+            MenuSayfa.ISLEM -> IslemMerkeziOnizlemesi(onBack = { state.geri() })
+            MenuSayfa.MIM -> Unit
+            else -> {
+                SubpageHeader(sayfa.title, onBack = { state.geri() })
+                when (sayfa) {
+                    MenuSayfa.GORUNUM -> Gorunum(theme, onThemeChange, glassUserEnabled, onGlassUserEnabledChange, glassExplanation)
+                    MenuSayfa.YEDEK -> YedekKarti()
+                    MenuSayfa.SISTEM -> SistemSayfasi()
+                    MenuSayfa.HAKKINDA -> Hakkinda(versionText, onOpenLicense)
+                    else -> Unit
+                }
+            }
         }
+    }
+}
+
+/** Defterim sekmesi (K60): okurken biriktirilen notlar, vurgular, yer imleri ve pasajlar. */
+@Composable
+fun DefterimScreen(padding: PaddingValues, state: MenuState, onOpenDefterKaydi: (Defter.Kayit) -> Unit) {
+    ScreenColumn(padding) {
+        ScreenTitle("Defterim")
+        DefterimSayfasi(state, onOpenDefterKaydi)
     }
 }
 
@@ -197,7 +239,7 @@ private fun Gorunum(
             }
         }
         Text(
-            "Menüler, düğmeler ve listeler büyür. Kitap yazısı okuyucunun kendi ayarından değişir.",
+            "Ayarlar, düğmeler ve listeler büyür. Kitap yazısı okuyucunun kendi ayarından değişir.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp),
@@ -284,57 +326,6 @@ private fun DefterBolumu.sayi(d: DefterDurumu.Hazir?): Int? = when (this) {
     DefterBolumu.VURGULAR -> d?.vurgular?.size
     DefterBolumu.YER_IMLERI -> d?.yerImleri?.size
     DefterBolumu.PASAJLAR -> d?.pasajlar?.size
-}
-
-/** Menünün başında Defterim: kendi alanı gibi büyük kart, dört bölüme doğrudan geçiş. */
-@Composable
-private fun DefterimKarti(onOpen: (DefterBolumu) -> Unit) {
-    val extra = LocalMehazColors.current
-    val hazir = Defterim.durum as? DefterDurumu.Hazir
-    Surface(
-        shape = RoundedCornerShape(MehazTokens.Radius.CARD.dp),
-        color = MaterialTheme.colorScheme.surface,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(Modifier.padding(MehazTokens.Space.L.dp), verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.M.dp)) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)
-                    .clickable(role = Role.Button) { onOpen(DefterBolumu.NOTLAR) },
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(painterResource(MehazIcons.notebook), contentDescription = null, modifier = Modifier.size(28.dp))
-                Spacer(Modifier.width(MehazTokens.Space.M.dp))
-                Column(Modifier.weight(1f)) {
-                    Text("Defterim", style = MaterialTheme.typography.titleLarge)
-                    Text(
-                        "Okurken biriktirdikleriniz",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-            DefterBolumu.entries.chunked(2).forEach { satir ->
-                Row(horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
-                    satir.forEach { bolum ->
-                        Surface(
-                            onClick = { onOpen(bolum) },
-                            shape = RoundedCornerShape(MehazTokens.Radius.FIELD.dp),
-                            color = extra.selected,
-                            modifier = Modifier.weight(1f).heightIn(min = 64.dp),
-                        ) {
-                            Column(Modifier.padding(horizontal = MehazTokens.Space.M.dp, vertical = MehazTokens.Space.S.dp)) {
-                                // Sayı okunana dek boş kalır (uydurma sayı gösterilmez).
-                                Text(bolum.sayi(hazir)?.toString() ?: "–", style = MaterialTheme.typography.titleLarge)
-                                Text(bolum.label, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
 }
 
 /** Ayrı kutulu grup: kutular arası ince boşluk, grubun dış köşeleri yuvarlak (Android 16 ayar düzeni). */

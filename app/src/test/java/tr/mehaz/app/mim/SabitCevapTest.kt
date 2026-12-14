@@ -69,7 +69,7 @@ class SabitCevapTest {
         assertFalse(SabitCevap.bul("yapay zeka mısın", null)!!.contains("şu an"))
         assertTrue(SabitCevap.bul("sa", null)!!.startsWith("Aleyküm selam"))
         assertTrue(SabitCevap.bul("merhaba", null)!!.startsWith("Merhaba! Ben Mim"))
-        assertTrue(SabitCevap.bul("amacın ne", null)!!.contains("**Tahkik:**"))
+        assertTrue(SabitCevap.bul("amacın ne", null)!!.contains("**Sor:**"))
         assertFalse(SabitCevap.bul("seni kim geliştirdi", null)!!.contains("Google"))
     }
 
@@ -78,7 +78,7 @@ class SabitCevapTest {
         assertTrue(SabitCevap.bul("sen kimsin", null, a)!!.startsWith("Ben Ayn"))
         assertTrue(SabitCevap.bul("merhaba", null, a)!!.contains("Ben Ayn"))
         assertTrue(SabitCevap.bul("yapay zeka mısın", "X", a)!!.contains("Ayn'ım"))
-        assertFalse(SabitCevap.bul("amacın ne", null, a)!!.contains("Tahkik"))
+        assertFalse(SabitCevap.bul("amacın ne", null, a)!!.contains("**Sor:**"))
         assertEquals(Konu.GELISTIREN, SabitCevap.konu("Ayn'ı kim yaptı", a))
         assertTrue(SabitCevap.bul("selam ayn", null, a)!!.contains("Ben Ayn"))
         assertTrue(SabitCevap.bul("ayn nasılsın", null, a)!!.startsWith("İyiyim"))
