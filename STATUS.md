@@ -692,6 +692,7 @@
 - 6.6d Kalite seti: telefonda ölçülecek (aşağıda).
 - Denetçi (546c9d1): kritik yok. Düzeltilenler: model bağlamına göre pasaj ve eleme bütçesi, çözüm/eleme model hatası cevabı düşürmez; Yeniden yaz hepsi elenmiş cevapta baştan arar; model yüklenemezse not ve modelsiz pasajlar; Durdur'da boşta bırakma; `kirp` alıntıyı her durumda korur; model terimleri boş dönerse Türkçe anahtar kelimelerle de aranır; hap dokunma alanı 40 dp; URUN ad notu.
 - Testler (yerel): TahkikTest + SoruCozumuTest 19/19; core:database 229/229 (yeni KanitBaglamiTest 3). Uygulama derlemesi ve app testleri CI'da.
+- CI: 49255082483 (6de2a44) başarılı: derleme, birim testler, lint, INTERNET kontrolü. Release APK artifact 16737300293. Önceki iki çalışma (546c9d1, 5c4651f) kredi için iptal edildi.
 - Telefonda onay: bekliyor.
 
 #### 6.6d kalite seti (telefonda; kapı gevşetilmez)
