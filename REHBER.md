@@ -30,7 +30,7 @@ Uygulama bu ekranla açılır. Ortada Me'haz logosu, altta Claude'daki gibi bir 
 - **Kapsam ve süzgeç:** ilim dalı, müellif, eser, dil. Okuyucudaki *Kitapta ara* Bul'u yalnız o kitapla açar.
 - Sonuçlar ilim dalına ve esere göre dizilir; pasaja dokununca kitap o sayfada, kelime boyalı açılır. Geri ile sonuçlara dönersin; yeni aramada ya da sekme değişince sonuçlar gider.
 
-**Sor (Mim):** Kütüphanende arar, cevabı kaynak kartlarıyla verir (eser, müellif, sayfa, özgün metin; "Kitapta aç", "Künyeyle kopyala"). Bul ile aynı Kapsam ve Süzgeç'i kullanır. Kaynak bulamazsa uydurmaz. *Katı mod* açıkken model hiç yazmaz, yalnız özgün pasajlar gelir. (İki dilli arama ve Türkçe cevap 6.6'da gelir.)
+**Sor (Mim):** Kütüphanende arar, cevabı kaynak kartlarıyla verir (eser, müellif, sayfa, özgün metin; "Kitapta aç", "Künyeyle kopyala"). Bul ile aynı Kapsam ve Süzgeç'i kullanır. Kaynak bulamazsa uydurmaz. 1.20.0'dan beri iki dilli: dil modeli sorudan Türkçe ve Arapça arama terimleri çıkarır ("Aranan: …" satırında görünür, kaynak değildir), kütüphane iki dilde aranır, model ilgisiz pasajları eler, cevap Türkçe ve [n] atıflı yazılır. Kart yalnız kullanılan pasajlar; ötekiler kapalı "Diğer bulunan pasajlar"da. Aşamalar ekranda: Soru çözülüyor · Kütüphanede aranıyor · Pasajlar okunuyor · Yazıyor; Durdur her an çalışır. Dil modeli yoksa yalnız Türkçe kelimelerle aranır ve bu söylenir. *Katı mod* açıkken model cevap yazmaz, yalnız elenmiş özgün pasajlar gelir.
 
 **Sohbet (Mim):** Genel konuşma; cevaplar "Kütüphane kaynağı değil" etiketlidir.
 

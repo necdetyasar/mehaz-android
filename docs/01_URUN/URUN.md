@@ -59,7 +59,7 @@ Arayüzde bu adlar kullanılır. Kısa, anlaşılır; uygun yerde dinî/ilmî te
 
 Kalkan adlar (K59, K60): Müzakere, Menü, Tahkik, Mütalaa, Nakil (arayüzde), Ayn, Mim'e sor, arama geçmişi.
 
-Araştır'ın boş ekranında yalnız Me'haz logosu ve "Me'haz" yazar (K59, K60).
+Araştır'ın boş ekranında Bul kipinde Me'haz logosu ve "Me'haz"; Sor, Sohbet ve Vird kiplerinde mim logosu ve sırasıyla "Mim'e sor", "Mim'e yaz", "Vird ile konuş" yazar (K59, K60, K61). Yazma kutusunda yazı varken sağda ✕ yazılanı siler.
 
 ## Görünürlük
 **K42 (geçerli kural):** Bütün ekranlar nihai tasarımıyla görünür. Henüz çalışmayan bölüm **"Önizleme · vX"** etiketi taşır; düğmesine basınca "Bu özellik vX'te gelir" der, hiçbir düğme sessiz kalmaz. Örnek sohbet ve örnek veri **"Örnek"** etiketlidir, kaydedilmez, yedeğe girmez. Sahte istatistik gerçekmiş gibi gösterilmez; uydurma kaynak hiç gösterilmez (yer tutucu). İstisna (K53): Mim cevabının altındaki "Defterim'e kaydet" ve "Sesli oku" düğmeleri çalışana kadar gizlidir. Aşağıdaki sürüm listesi K42'den önceki durumdur, sürüm etiketleri için geçerlidir.
