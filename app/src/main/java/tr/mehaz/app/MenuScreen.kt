@@ -63,8 +63,10 @@ import tr.mehaz.app.core.designsystem.MehazTokens
 enum class MenuSayfa(val title: String, val subtitle: String, val icon: Int, val kokte: Boolean = true) {
     GORUNUM("Görünüm", "Tema, yazı ölçeği, cam, hareket", MehazIcons.palette),
     KUTUPHANE("Kütüphane", "Kitap ekle, arama dizini, arşiv, depolama", MehazIcons.library),
-    MIM("Mim", "Kipler, modeller, Vird, gizlilik", MehazIcons.asistan),
+    MIM("Mim", "Kipler, modeller, model denemesi", MehazIcons.asistan),
+    VIRD("Vird", "Ezber defteri, hatırlatmalar, Hafızam", MehazIcons.mic),
     YEDEK("Yedek ve geri yükleme", "Defterim, ayarlar ve kitap bilgileri", MehazIcons.sliders),
+    GIZLILIK("Gizlilik", "İnternet yok, klavye, kopyalama", MehazIcons.check),
     SISTEM("Sistem", "Sağlık, kayıtlar, kelime dizini", MehazIcons.pulse),
     HAKKINDA("Hakkında", "Sürüm ve lisanslar", MehazIcons.info),
     ARSIV("Arşiv", "", MehazIcons.library, kokte = false),
@@ -118,10 +120,16 @@ fun MenuScreen(
             val baglam = LocalContext.current
             LaunchedEffect(Unit) { tr.mehaz.app.kutuphane.Sistem.yenile(baglam) }
             ScreenTitle("Ayarlar")
-            val ac: (MenuSayfa) -> Unit = { if (it == MenuSayfa.MIM) mimAyar.dogrudan(MimSayfa.AYARLAR) else state.git(it) }
+            val ac: (MenuSayfa) -> Unit = {
+                when (it) {
+                    MenuSayfa.MIM -> mimAyar.dogrudan(MimSayfa.AYARLAR)
+                    MenuSayfa.VIRD -> mimAyar.dogrudan(MimSayfa.VIRD, kokle = false)
+                    else -> state.git(it)
+                }
+            }
             MenuGrubu(listOf(MenuSayfa.GORUNUM), ac)
-            MenuGrubu(listOf(MenuSayfa.KUTUPHANE, MenuSayfa.MIM), ac)
-            MenuGrubu(listOf(MenuSayfa.YEDEK, MenuSayfa.SISTEM), ac)
+            MenuGrubu(listOf(MenuSayfa.KUTUPHANE, MenuSayfa.MIM, MenuSayfa.VIRD), ac)
+            MenuGrubu(listOf(MenuSayfa.YEDEK, MenuSayfa.GIZLILIK, MenuSayfa.SISTEM), ac)
             MenuGrubu(listOf(MenuSayfa.HAKKINDA), ac)
             return@ScreenColumn
         }
@@ -137,12 +145,13 @@ fun MenuScreen(
             )
             MenuSayfa.ARSIV -> ArsivSayfasi(liste?.arsiv.orEmpty(), onBack = { state.geri() }, onOku = onOku)
             MenuSayfa.ISLEM -> IslemMerkeziOnizlemesi(onBack = { state.geri() })
-            MenuSayfa.MIM -> Unit
+            MenuSayfa.MIM, MenuSayfa.VIRD -> Unit
             else -> {
                 SubpageHeader(sayfa.title, onBack = { state.geri() })
                 when (sayfa) {
                     MenuSayfa.GORUNUM -> Gorunum(theme, onThemeChange, glassUserEnabled, onGlassUserEnabledChange, glassExplanation)
                     MenuSayfa.YEDEK -> YedekKarti()
+                    MenuSayfa.GIZLILIK -> GizlilikMetni()
                     MenuSayfa.SISTEM -> SistemSayfasi()
                     MenuSayfa.HAKKINDA -> Hakkinda(versionText, onOpenLicense)
                     else -> Unit

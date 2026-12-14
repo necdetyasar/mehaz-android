@@ -318,9 +318,9 @@ private fun ModelSatiri(k: ModelKaydi.Kayitli, yuva: String, etkin: Boolean, aci
             text = {
                 Text(
                     "${mf.name} (${DenemeRaporu.gb(mf.toplamBayt)}) uygulamadan silinir; bellekteyse önce çıkarılır. " +
-                        (if (etkin) "Bu etkin model: varsa önceki model etkin olur, yoksa ${if (yuva == ModelKaydi.YUVA_AYN) "Ayn" else "Mim ve Vird"} dil modelsiz kalır. " else "") +
+                        (if (etkin) "Bu etkin model: varsa önceki model etkin olur, yoksa ${if (yuva == ModelKaydi.YUVA_AYN) "eski yuva" else "Mim ve Vird"} dil modelsiz kalır. " else "") +
                         // Öbür yuvada da etkinse onu da söyle (denetim 1.15.0).
-                        (if (oburEtkin) "Bu model ${if (yuva == ModelKaydi.YUVA_AYN) "Mim ve Vird" else "Ayn"} için de etkin; orada da önceki modele dönülür ya da model kalmaz. " else "") +
+                        (if (oburEtkin) "Bu model ${if (yuva == ModelKaydi.YUVA_AYN) "Mim ve Vird" else "eski yuva"} için de etkin; orada da önceki modele dönülür ya da model kalmaz. " else "") +
                         "Model dosyası ortaktır; silinince her yerden gider. " +
                         "Bu modelden türetilmiş dizin yok. Telefondaki asıl dosyana dokunulmaz.",
                 )

@@ -74,6 +74,7 @@ fun MehazApp(
     // Ayarlar › Mim sayfaları ayrı bir yığında (K60); Araştır'daki "Modeller ›" buraya getirir.
     val mimAyar = remember { MimState() }
     val ayaraGit: (MimSayfa) -> Unit = { s ->
+        menu.sifirla()
         mimAyar.dogrudan(s)
         current = MainDestination.AYARLAR.route
     }
@@ -96,7 +97,8 @@ fun MehazApp(
     var temizlikSayisi by remember { mutableStateOf<Int?>(null) }
     LaunchedEffect(ilkAcilis) {
         if (YeniDuzen.bitti(context)) return@LaunchedEffect
-        val n = YeniDuzen.sohbetSayisi(context)
+        // Veritabanı okunamadıysa (null) işaret konmaz; bir sonraki açılışta yeniden bakılır.
+        val n = YeniDuzen.sohbetSayisi(context) ?: return@LaunchedEffect
         if (n == 0 && !YeniDuzen.aramaGecmisiVar(context)) YeniDuzen.bitir(context) else if (!ilkAcilis) temizlikSayisi = n
     }
 
@@ -130,7 +132,8 @@ fun MehazApp(
     BackHandler(enabled = panelOpen) { panelOpen = false }
     BackHandler(enabled = !panelOpen && subpageBack != null) { subpageBack?.invoke() }
     BackHandler(enabled = !panelOpen && subpageBack == null) {
-        if (destination != MainDestination.START) {
+        // K60: Ayarlar'ın kökünde geri sekme değiştirmez; Araştır kökündeki gibi iki kez kaydırınca çıkılır.
+        if (destination != MainDestination.START && destination != MainDestination.AYARLAR) {
             current = MainDestination.START.route
         } else {
             // K60: Araştır kökünde iki kez geri kaydırınca uygulamadan çıkılır.
@@ -284,6 +287,7 @@ fun MehazApp(
                         },
                         onYedek = {
                             temizlikSayisi = null
+                            mimAyar.yiginiBosalt()
                             menu.sifirla()
                             menu.git(MenuSayfa.YEDEK)
                             current = MainDestination.AYARLAR.route
@@ -301,6 +305,7 @@ fun MehazApp(
                         onAtla = onIlkAcilisBitti,
                         onKitapEkle = {
                             onIlkAcilisBitti()
+                            mimAyar.yiginiBosalt()
                             menu.sifirla()
                             menu.git(MenuSayfa.KUTUPHANE)
                             current = MainDestination.AYARLAR.route

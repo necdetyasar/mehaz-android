@@ -67,7 +67,7 @@ Hıfz yolculuğunda yanındaki ses. (v2.5) Hıfz ekranının sağ üstündeki d�
 - **Motivasyon:** "Planladığımız vakit geldi, iki dakikayla başlayalım mı?" gibi kısa, suçlamayan sözler. Seni ve hedeflerini hatırlar.
 - **Tekrar yardımı:** Hangi bölümün zayıf olduğunu, bugün neye öncelik vermen gerektiğini söyler.
 - **Sohbet:** Canın sıkıldığında konuşabilirsin. Bir dostun ya da hocanın yerini tutmaz; bunu bilir ve gerektiğinde söyler.
-- **Dinî soru:** Vird cevap uydurmaz. Soruyu MİM'in Tahkik moduna gönderir, kaynaklı cevabı gösterir ve sesli okur.
+- **Dinî soru:** Vird cevap uydurmaz. Soruyu Mim › Sor'a gönderir, kaynaklı cevabı gösterir ve sesli okur.
 - **Ayetler:** Ayetler yapay sesle okunmaz; senin eklediğin kârinin sesiyle çalınır.
 - **Haftalık muhasebe:** Haftada bir, istediğin zaman, son haftanı özetler ve tek küçük öneri yapar (ör. "Akşam oturumların daha verimli, saati değiştirelim mi?"). Kabul etmezsen bir şey değişmez.
 - **Hafıza:** Varsayılan kapalıdır. Açarsan Vird tercihlerini ve verdiğin sözleri hatırlar ("yarın Mülk'ü bitireceğim"). Konuşmadan bir şey öğrenmek isterse önce "Hatırlayayım mı?" diye sorar. Sağlık, ibadet veya duygu hakkında kendiliğinden bir şey kaydetmez.
@@ -94,7 +94,7 @@ Eski `Kütüphane.html` okuyucunun birebir aynısı; aynı kod kullanılıyor.
 
 ## 7. Defterim ve Ayarlar
 - **Defterim (alt çubukta kendi sekmesi):** Notlar, Vurgular, Yer İmleri, Pasajlar tek yerde; kitaba göre gruplu. Ara, sırala; dokununca tam yerine gider. Metin veya Markdown olarak dışa aktarabilirsin. Kitap silinse bile notların kalır.
-- **Ayarlar:** Görünüm · Kütüphane (Kitap ekle, Arama dizini, Arşiv, Depolama) · Mim (Kipler ve cevap, Dil / Tercüme / Anlam modeli, Model denemesi, Vird, Gizlilik) · Yedek ve geri yükleme · Sistem · Hakkında.
+- **Ayarlar:** Görünüm · Kütüphane (Kitap ekle, Arama dizini, Arşiv, Depolama) · Mim (Kipler ve cevap, Dil / Tercüme / Anlam modeli, Model denemesi) · Vird · Yedek ve geri yükleme · Gizlilik · Sistem · Hakkında.
 - **Görünüm:** Uygulama teması (açık, koyu, sepya, sistem), yazı büyüklüğü, cam efektini kapatma, hareketleri azaltma.
 - **Yönetim:**
   - *Kitap Ekle* — v1.0'da Kütüphane.html; v3.0'da PDF ve TXT. Her kitap eklenince yeşil tik, eklenemezse kırmızı çarpı ve sebebi. Kitap silmek için Kütüphane'de kapağa uzun bas › "Kitabı sil"; o kitaptaki notları da silmek istersen onayda işaretlersin, yoksa saklanır.

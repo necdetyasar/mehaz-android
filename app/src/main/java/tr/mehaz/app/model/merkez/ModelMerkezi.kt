@@ -421,7 +421,7 @@ object ModelMerkezi {
                 testler = testler + (modelId to t)
                 if (etkinlestir) {
                     kayit(app).etkinlestir(yuva, modelId)
-                    val kimin = if (yuva == ModelKaydi.YUVA_AYN) "Ayn'ın" else "Mim ve Vird'in"
+                    val kimin = if (yuva == ModelKaydi.YUVA_AYN) "Eski yuvanın" else "Mim ve Vird'in"
                     Mesaj("${m.manifest.name} artık $kimin dil modeli. Test geçti.", false)
                 } else {
                     Mesaj("Test geçti.", false)

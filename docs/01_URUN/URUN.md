@@ -19,13 +19,13 @@ Aynı altyapıyı (model yükleyici, arama, kanıt kapısı) paylaşırlar; gör
 | Ton | Ölçülü, kaynak odaklı | Sıcak, kısa, cesaretlendirici, suçlamayan |
 | Kişisel hafıza | Yok (yalnız araştırma geçmişi) | Var (OpenAmika yaklaşımı, kullanıcı denetiminde) |
 | Ses | Yok | Bas-konuş dinleme, sesli cevap |
-| Dinî soru | Kendisi cevaplar (kaynaklı) | Soruyu Mim Tahkik'e gönderir, kaynak kartıyla sesli okur |
+| Dinî soru | Kendisi cevaplar (kaynaklı) | Soruyu Mim › Sor'a gönderir, kaynak kartıyla sesli okur |
 
 ## Gezinme
 Alt çubuk, sırasıyla: **Araştır · Kütüphane · Defterim · Ayarlar** (K60, 1.19.0). Ana Sayfa yoktur; uygulama Araştır ile açılır.
 - K59: Araştır, Mim'in sohbet ekranıdır. + menüsü iki bölümdür: **Me'haz** › Bul; **Mim** › Sor · Sohbet · Vird. Eski Müzakere sekmesi Araştır oldu; eski kelime araması Bul kipine taşındı.
 - K60: alt çubuk düz, etiketsiz, yalnız simge; seçili sekmenin simgesinin arkasında yumuşak hap. Simgeler Me'haz'ındır. Klavye açıkken gizlenir. Okuyucu tam ekrandır.
-- K60: bütün ayarlar Ayarlar sekmesindedir (Görünüm · Kütüphane · Mim · Yedek ve geri yükleme · Sistem · Hakkında). Araştır çekmecesindeki ⚙ ve Kütüphane ⚙ kalktı.
+- K60: bütün ayarlar Ayarlar sekmesindedir (Görünüm · Kütüphane · Mim · Vird · Yedek ve geri yükleme · Gizlilik · Sistem · Hakkında). Araştır çekmecesindeki ⚙ ve Kütüphane ⚙ kalktı. Ayarlar'ın kökünde geri sekme değiştirmez; iki kez kaydırınca çıkılır.
 - K60 geri kuralı: her ayar sayfası ve alt sayfasında sol üstte yuvarlak içinde ok; ok ve kenardan geri kaydırma bir önceki sayfaya döner. Araştır kökünde iki kez geri kaydırınca uygulamadan çıkılır ("Çıkmak için bir kez daha kaydır").
 - K60: Bul geçmiş tutmaz, sohbet açmaz; sonuçlar ekranda kalır (okuyucudan dönünce de), yeni aramada ya da sekme değişince gider.
 - Derin bağlantılar kimlik bazlıdır; silinmiş veya bozuk hedefte açıklayıcı hata gösterilir, yanlış sayfaya gidilmez.
@@ -53,13 +53,13 @@ Arayüzde bu adlar kullanılır. Kısa, anlaşılır; uygun yerde dinî/ilmî te
 | Kaynak kartı (K57) | **Kitapta aç · Künyeyle kopyala** | Kartın düğmeleri |
 | Mim ayarı (K57) | **Açılış kipi · Katı mod** | Ayarlar › Mim › Kipler ve cevap. Katı mod: Sor'da model yazmaz, yalnız özgün pasajlar |
 | Kaynak etiketi | **Mim hakkında** | Kimlik, amaç, gizlilik ve selam sorularına kodun verdiği sabit cevap; model yazmaz |
-| Ayarlar (K60) | **Görünüm · Kütüphane · Mim · Yedek ve geri yükleme · Sistem · Hakkında** | Tek yer |
+| Ayarlar (K60) | **Görünüm · Kütüphane · Mim · Vird · Yedek ve geri yükleme · Gizlilik · Sistem · Hakkında** | Tek yer |
 | Ayarlar › Kütüphane | **Kitap ekle · PDF veya TXT ekle · Taranmış PDF (OCR) · İşlem Merkezi · Arşiv · Arama dizini · Depolama** | K42, K60 |
-| Ayarlar › Mim | **Kipler ve cevap · Dil modeli · Tercüme modeli · Anlam modeli · Model denemesi · Vird · Gizlilik** | K59, K60; Tercüme modeli v2.0 (6.7a) |
+| Ayarlar › Mim | **Kipler ve cevap · Dil modeli · Tercüme modeli · Anlam modeli · Model denemesi** | K59, K60; Tercüme modeli v2.0 (6.7a) |
 
 Kalkan adlar (K59, K60): Müzakere, Menü, Tahkik, Mütalaa, Nakil (arayüzde), Ayn, Mim'e sor, arama geçmişi.
 
-Araştır'ın boş ekranında Me'haz logosu, "Me'haz" ve altında seçili kipin kısa açıklaması yazar (K60).
+Araştır'ın boş ekranında yalnız Me'haz logosu ve "Me'haz" yazar (K59, K60).
 
 ## Görünürlük
 **K42 (geçerli kural):** Bütün ekranlar nihai tasarımıyla görünür. Henüz çalışmayan bölüm **"Önizleme · vX"** etiketi taşır; düğmesine basınca "Bu özellik vX'te gelir" der, hiçbir düğme sessiz kalmaz. Örnek sohbet ve örnek veri **"Örnek"** etiketlidir, kaydedilmez, yedeğe girmez. Sahte istatistik gerçekmiş gibi gösterilmez; uydurma kaynak hiç gösterilmez (yer tutucu). İstisna (K53): Mim cevabının altındaki "Defterim'e kaydet" ve "Sesli oku" düğmeleri çalışana kadar gizlidir. Aşağıdaki sürüm listesi K42'den önceki durumdur, sürüm etiketleri için geçerlidir.
@@ -72,10 +72,10 @@ Araştır'ın boş ekranında Me'haz logosu, "Me'haz" ve altında seçili kipin 
 ## Akışlar
 - **İlk açılış:** kısa ve atlanabilir: tema seçimi, Kütüphane.html içe aktarma. Hesap yok, izin istenmez (bildirim izni ancak Vird hatırlatması açılırken ya da Mim › Modeller'de anlam dizini hazırlanırken, düğmeyle istenir; K49).
 - **Araştır → kaynak:** sorgu → arama türü → eser başına üç pasaj → pasaja dokun → okuyucu doğru sayfada, eşleşme boyalı → geri dönünce sonuçlar ve kaydırma yerinde.
-- **Kitap ekle → oku:** Kütüphane › ⚙ › Kitap Ekle → dosya → önizleme ve bilgi düzeltme → içe aktarma → rafta kapak → dokun → son konum; kayıtlı konum yoksa kitap kapağı (K28).
-- **Mim:** Mim sekmesi → kip (Tahkik · Mütalaa · Sohbet) → kapsam → soru → gerçek ilerleme, durdurulabilir → kaynak kartlı cevap → sayfaya git veya Defterim'e kaydet. Model yoksa kaynak pasajları ve Mim ⚙ › Modeller kısayolu.
+- **Kitap ekle → oku:** Ayarlar › Kütüphane › Kitap ekle → dosya → önizleme ve bilgi düzeltme → içe aktarma → rafta kapak → dokun → son konum; kayıtlı konum yoksa kitap kapağı (K28).
+- **Mim:** Araştır › + › Sor → Kapsam ve süzgeç → soru → gerçek ilerleme, durdurulabilir → kaynak kartlı cevap → sayfaya git veya Defterim'e kaydet. Model yoksa kaynak pasajları ve "Modeller ›" kısayolu (Ayarlar › Mim).
 - **Ezber günü (v2.5):** Vird hatırlatır → kullanıcı Mushaf'tan çalışır → Ezber defterinde "Yaptım" → Vird kısa bir söz söyler.
-- **Okuma ve Defterim:** metne uzun bas → vurgu, not, kopyala (kaynaklı), Mim'e sor (v2.0) → Defterim'de nota dokun → tam yere dön.
+- **Okuma ve Defterim:** metne uzun bas → vurgu, not, kopyala (kaynaklı), Mim'e soru (v2.0) → Defterim'de nota dokun → tam yere dön.
 - **Silme, yedek, sistem:** her yıkıcı işlemde önce etkisi gösterilir, ayrı onay alınır. Yedekten geri yüklemede önce deneme gösterimi.
 
 ## Kapsam dışı

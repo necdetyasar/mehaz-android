@@ -78,10 +78,10 @@ class TahkikTest {
         assertTrue(Tahkik.oku("bozuk").isEmpty())
         assertEquals("“Abdestin farzı dörttür.” — İbrâhim el-Halebî, Mülteka, s. 12", Tahkik.kunyeli(ornek))
         // K59: Tahkik ve Mütalaa Sor'da birleşti; eski kayıtlar da Sor etiketiyle görünür.
-        assertEquals("Sor · 3 kaynaktan", Tahkik.etiket("sor", 3))
+        assertEquals("Sor · 3 kaynaktan", Tahkik.etiket("tahkik", 3))
         assertEquals("Sor · 1 kaynaktan", Tahkik.etiket("mutalaa", 1))
-        assertEquals("Sor · 2 kaynaktan · Mim'in özeti, doğrulanmadı", Tahkik.modelEtiketi("sor", 2))
-        assertEquals("Sor · kaynak aranıyor", Tahkik.aramaEtiketi("sor"))
+        assertEquals("Sor · 2 kaynaktan · Mim'in özeti, doğrulanmadı", Tahkik.modelEtiketi("tahkik", 2))
+        assertEquals("Sor · kaynak aranıyor", Tahkik.aramaEtiketi("tahkik"))
         assertEquals("Bkz. [1], [2] ve [?]; [?].", Tahkik.atiflariDuzelt("Bkz. [1], [2] ve [5]; [0].", 2))
     }
 }

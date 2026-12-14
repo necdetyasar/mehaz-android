@@ -110,7 +110,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.Image
-import androidx.compose.ui.text.style.TextAlign
 import tr.mehaz.app.model.merkez.BellekPlanlayici
 import tr.mehaz.app.model.merkez.ModelMerkezi
 import androidx.compose.runtime.Stable
@@ -560,7 +559,7 @@ private fun SohbetEkrani(
                     contentAlignment = Alignment.Center,
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        // K60: giriş Me'haz logosu ve adı; altında seçili kipin işi. Ayrı asistan logosu yok.
+                        // K59, K60: giriş yalnız Me'haz logosu ve adı. Ayrı asistan logosu yok.
                         Image(
                             painter = painterResource(if (LocalMehazColors.current.isDark) MehazIcons.markDark else MehazIcons.markLight),
                             contentDescription = null,
@@ -571,13 +570,6 @@ private fun SohbetEkrani(
                             "Me'haz",
                             style = MaterialTheme.typography.headlineMedium,
                             color = MaterialTheme.colorScheme.onBackground,
-                        )
-                        Text(
-                            s.kip.aciklama,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.padding(horizontal = MehazTokens.Space.XL.dp),
                         )
                         val yuva = s.etkinAsistan.modelYuvasi
                         if (MimSohbet.modelDenetlendi && MimSohbet.modelAdi(yuva) == null && !vird && s.kip != MimKip.BUL) {
@@ -1585,7 +1577,7 @@ private fun CekmeceSatiri(ad: String, onClick: () -> Unit) {
 // ───────────────────────── MİM · Vird · Modeller sayfaları ─────────────────────────
 
 /**
- * Ayarlar › Mim (K60): Sor ve Sohbet ayarları, modeller (dil, tercüme, anlam), model denemesi, Vird ve gizlilik.
+ * Ayarlar › Mim (K60): Sor ve Sohbet ayarları, modeller (dil, tercüme, anlam), model denemesi.
  * Geri ok ve geri hareketi bir önceki sayfaya (Ayarlar'ın köküne) döner.
  */
 @Composable
@@ -1609,11 +1601,11 @@ private fun ColumnScope.AyarlarSayfasi(state: MimState) {
         // Görev 6.1: çalışan ölçüm aracı (önizleme değil).
         OnizlemeSatiri("Model denemesi", "Hız, bellek ve ısı ölçümü · .gguf dosyası", null, onClick = { state.git(MimSayfa.MODEL_DENEMESI) })
     }
-    SectionTitle("Vird")
-    CardColumn {
-        OnizlemeSatiri("Vird", "Ezber defteri, hatırlatmalar, hafıza, ses", null, onClick = { state.git(MimSayfa.VIRD) })
-    }
-    SectionTitle("Gizlilik")
+}
+
+/** Ayarlar › Gizlilik (K60): kullanıcıya açık bilgi; ayar değil. */
+@Composable
+fun GizlilikMetni() {
     CardColumn {
         Column(Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.M.dp), verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
             // 1.14.2: kullanıcıya açık bilgi; ayar değil.

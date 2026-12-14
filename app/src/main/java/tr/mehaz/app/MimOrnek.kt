@@ -8,8 +8,11 @@ package tr.mehaz.app
 enum class MimKip(val ad: String, val harf: String, val gorunenAd: String, val menuAdi: String, val aciklama: String, val kayitAdi: String) {
     /** Bul (K59): Me'haz'ın kelime ve anlam araması; model yazmaz, sohbet açmaz, geçmiş tutmaz. */
     BUL("Bul", "B", "Bul", "Bul", "Kitaplarda kelime ve anlam araması", "bul"),
-    /** Sor (K59): kütüphaneden kanıtla, alıntılı ve sayfalı cevap (eski Tahkik ve Mütalaa birleşti). */
-    SOR("Sor", "S", "Mim · Sor", "Sor", "Kütüphaneden kaynaklı cevap", "sor"),
+    /**
+     * Sor (K59): kütüphaneden kanıtla, alıntılı ve sayfalı cevap (eski Tahkik ve Mütalaa birleşti). Kayıt adı
+     * "tahkik" kalır: şema v8 `chat_thread.kip` ve `chat_message.kip` yalnız eski adları kabul eder (geçiş gerekmesin).
+     */
+    SOR("Sor", "S", "Mim · Sor", "Sor", "Kütüphaneden kaynaklı cevap", "tahkik"),
     SOHBET("Sohbet", "S", "Mim · Sohbet", "Sohbet", "Model bilgisi · kütüphane kaynağı değil", "sohbet"),
     VIRD("Vird", "V", "Mim · Vird", "Vird", "Sesli sohbet, motivasyon, ezber takibi", "vird"),
     ;
@@ -24,7 +27,7 @@ enum class MimKip(val ad: String, val harf: String, val gorunenAd: String, val m
     companion object {
         /** Eski kayıt adları (K59, K60): Tahkik ve Mütalaa Sor'a, Ayn Sohbet'e döner. */
         fun kayittan(ad: String): MimKip = when (ad) {
-            "tahkik", "mutalaa" -> SOR
+            "tahkik", "mutalaa", "sor" -> SOR
             "ayn" -> SOHBET
             else -> entries.firstOrNull { it.kayitAdi == ad && it != BUL } ?: SOHBET
         }

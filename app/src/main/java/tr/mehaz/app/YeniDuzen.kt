@@ -3,6 +3,7 @@ package tr.mehaz.app
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -29,9 +30,9 @@ object YeniDuzen {
         context.getSharedPreferences(DOSYA, Context.MODE_PRIVATE).edit().putBoolean(K60, true).apply()
     }
 
-    /** Silinecek sohbet sayısı (arka planda okunur); eski arama geçmişi yoksa ve sohbet yoksa 0. */
-    suspend fun sohbetSayisi(context: Context): Int = withContext(Dispatchers.IO) {
-        runCatching { SohbetGecmisi(KutuphaneDeposu.vt(context.applicationContext)).liste().size }.getOrDefault(0)
+    /** Silinecek sohbet sayısı (arka planda okunur); okunamazsa null (işaret konmaz, sonra yine sorulur). */
+    suspend fun sohbetSayisi(context: Context): Int? = withContext(Dispatchers.IO) {
+        runCatching { SohbetGecmisi(KutuphaneDeposu.vt(context.applicationContext)).liste().size }.getOrNull()
     }
 
     /** Eski sürümün arama geçmişi dosyası duruyor mu. */
@@ -57,13 +58,18 @@ fun YeniDuzenPenceresi(sohbetSayisi: Int, onSil: () -> Unit, onYedek: () -> Unit
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
-                    "“Önce yedek al” seçersen yedekten sonra uygulama yeniden açılınca bu soru yine gelir.",
+                    "“Önce yedek al” ya da “Sonra” seçersen uygulama yeniden açılınca bu soru yine gelir.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         },
         confirmButton = { TextButton(onClick = onSil) { Text("Sil", color = MaterialTheme.colorScheme.error) } },
-        dismissButton = { TextButton(onClick = onYedek) { Text("Önce yedek al") } },
+        dismissButton = {
+            Row {
+                TextButton(onClick = onSonra) { Text("Sonra") }
+                TextButton(onClick = onYedek) { Text("Önce yedek al") }
+            }
+        },
     )
 }

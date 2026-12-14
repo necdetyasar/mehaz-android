@@ -10,7 +10,10 @@ class MimOrnekTest {
     @Test
     fun kipKayitAdlariVeCalisanKip() {
         // K59, K60 (1.19.0): Me'haz › Bul; Mim › Sor · Sohbet · Vird. Vird Önizleme etiketlidir.
-        assertEquals(listOf("bul", "sor", "sohbet", "vird"), MimKip.entries.map { it.kayitAdi })
+        assertEquals(listOf("bul", "tahkik", "sohbet", "vird"), MimKip.entries.map { it.kayitAdi })
+        // Denetim T.3: sohbet kaydı açan kiplerin adı şema v8'in CHECK listesinde olmalı (yoksa her soru hata verir).
+        val semadakiKipler = setOf("tahkik", "mutalaa", "sohbet", "vird", "ayn")
+        MimKip.entries.filter { it != MimKip.BUL }.forEach { assertTrue(it.kayitAdi in semadakiKipler) }
         assertEquals(listOf(MimKip.BUL, MimKip.SOR, MimKip.SOHBET), MimKip.entries.filter { it.calisiyor })
         assertEquals(listOf(MimKip.SOR, MimKip.SOHBET, MimKip.VIRD), MimKip.entries.filter { it.mimin })
         assertEquals(Surum.V2_5, MimKip.VIRD.surum)
@@ -22,7 +25,7 @@ class MimOrnekTest {
         assertEquals(MimKip.SOR, MimKip.kayittan("tahkik"))
         assertEquals(MimKip.SOR, MimKip.kayittan("mutalaa"))
         assertEquals(MimKip.SOHBET, MimKip.kayittan("ayn"))
-        listOf("sor", "sohbet", "tahkik", "ayn", "bilinmeyen").forEach { assertEquals(Asistan.MIM, Asistan.kayittan(it)) }
+        listOf("sohbet", "tahkik", "mutalaa", "ayn", "bilinmeyen").forEach { assertEquals(Asistan.MIM, Asistan.kayittan(it)) }
         assertEquals(Asistan.VIRD, Asistan.kayittan("vird"))
         assertEquals(listOf(Asistan.MIM, Asistan.VIRD), Asistan.entries.toList())
         assertEquals(Asistan.MIM.modelYuvasi, Asistan.VIRD.modelYuvasi)
