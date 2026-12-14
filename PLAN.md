@@ -10,7 +10,7 @@ Aşama sırası ve kapsamın **tek yetkili belgesi** budur. Kullanım: Claude Co
 |---|---|---|
 | v1.0 | 0–4 | Kitaplar içe aktarılır, birebir okuyucu, Lafız araması, Defterim, yedek. Günlük kullanıma hazır. |
 | v1.5 | T | Nihai tasarım: bütün ekranların son hâli (K42). Henüz çalışmayan bölümler "Önizleme · vX" etiketiyle görünür. Hıfz ve tilavet kalktı. |
-| v2.0 | 6 | MİM sekmesi: yerel model, Model Merkezi, Hibrit ve Nakil arama, Tahkik · Mütalaa · Sohbet, sohbet geçmişi. |
+| v2.0 | 6 | Tek Araştır sekmesi (K59): Bul · Sor · Sohbet; yerel model, Model Merkezi, iki dilli kaynaklı cevap (Türkçe soru → Türkçe ve Arapça kaynak), tercüme ve kırık mana, sohbet geçmişi. |
 | v2.5 | 7 | Vird (MİM sekmesinin içinde): ezber defteri, hatırlatmalar, yazılı ve sesli sohbet, hafıza, haftalık değerlendirme. |
 | v3.0 | 8 | Yeni kitap ekleme: TXT, PDF, İşlem Merkezi. |
 | v3.5 | 9 | OCR: taranmış PDF'yi metne çevirme. |
@@ -191,18 +191,39 @@ Oku: `docs/08_KARARLAR.md` (K54)
 Oku: `docs/05_ARAMA_MIM/MIM.md`, `docs/01_URUN/EKRANLAR.md` (MİM)
 - a) Sohbet altyapısı, geçmiş (ara, sabitle, yeniden adlandır, sil), durdur. b) Kip ve kapsam seçimi sohbetin altında (K42; Araştır yalnız kelime araması). c) Kaynak kartları; Araştır sonuçlarında "MİM'e sor". (a 1.14.0, b 1.16.0, c 1.17.0 — K57)
 
-### 6.6 İddia doğrulama ve kaynak açma · Parçalı · Zor
-Oku: `docs/05_ARAMA_MIM/MIM.md`, K57, K58.
-- a) **İsabet ve kart düzeni** (kullanıcı geri bildirimi 14.12.2026, 6.5c telefonda): yalnız sorulanı karşılayan pasajlar gelir (ör. "meshin vakti kaç saat" → yalnız süreyi söyleyen pasaj; yapılışı, farzı gelmez). Soru çözümü (aranacak kelimeler + soru türü ipuçları), birkaç denemeden aday toplama, isabet sıralaması, yalnız başlık taşıyan pasajın atılması; modele "yalnız sorulanı cevapla"; cevapta anılan kartlar önce, ötekiler "Diğer bulunan pasajlar" altında kapalı. Bekleyen cevabın kip yazısı, kesilen kapsam hapı.
-- b) **Alıntı eşleşmesi:** modelin cümleleri ve tırnaklı alıntıları atıf yaptığı pasajla karşılaştırılır; eşleşen "doğrulandı", eşleşmeyen "pasajda yok" işareti alır (model metni yine kaynak sayılmaz).
-- c) **Okuyucuda tam yer:** "Kitapta aç" alıntının kendisini (sayfa içinde başı–sonu) işaretli açar ve oraya kaydırır.
-- d) **Defterim'e kaydet:** kaynak kartı (künye + özgün alıntı) Defterim'e kaydedilir; model metni kaydedilmez ya da "Mim'in özeti" etiketiyle ayrı kaydedilir.
+> **K59 (14.12.2026):** 6.5c ve 6.6a telefonda denendi; Mim kelime aramasına dayandığı için Arapça kaynağa ulaşamadı. Aşağıdaki T.3 ve 6.6–6.9 eski 6.6 (a–d) ve 6.7'nin (a–c) yerine geçer. 6.6a (1.18.0) yapıldı ama sıralaması 6.6'da kaldırılır.
 
-### 6.7 Metin araçları · Parçalı · Zor
-Oku: `docs/05_ARAMA_MIM/MIM.md`, `docs/03_OKUYUCU` (seçim çubuğu), `docs/01_URUN/EKRANLAR.md` (Mim). 6.3–6.6 bittikten sonra. Alıntı, ayet ve sayfa her zaman koddan gelir; model metni kaynak sayılmaz (K48).
-- a) **Okuyucu seçim çubuğu (Arapça seçimde):** Kırık mana · Tercüme (birebir / anlamca) · Açıkla · Kök/lügat · İ'rab. Dokununca Mim, seçili pasajla Mütalaa kipinde açılır; Arapça aslı üstte, Türkçesi altta; model metni "Mim tercümesi · Kütüphane kaynağı değil" etiketli. Kök/lügat önce kütüphanedeki lügatlerden (kaynaklı). Meal kütüphanede varsa oradan. Ayet sentetik sesle okunmaz.
-- b) **Tahkik içinde istek türleri** (ayrı menü yok, yazarak): tahric (ayet/hadis hangi kitaplarda; yalnız bulunan yerler, sayfasıyla) · görüş karşılaştırma (mezhep/müellif; her görüş kaynaklı, yoksa "bulunamadı") · konu taraması (bütün kitaplarda, kitap kitap kaynaklı özet) · ıstılah (önce tarif pasajları). Türkçe soru Arapça anahtar kelimelere de çevrilir: kelime ve anlam araması birlikte.
-- c) **Kaynak kartı ve şerh:** Künye kopyala (eser, müellif, baskı, cilt, sayfa veritabanından); kitap bilgisine "şerh ettiği kitap" alanı (geçiş + test); Şerhiyle aç: okuyucuda metin ve şerh geniş ekranda yan yana, telefonda üst üste.
+### T.3 Araştır birleşimi · Parçalı · Zor
+Oku: `docs/08_KARARLAR.md` K59, `docs/01_URUN/URUN.md` (Gezinme, Adlandırma), `docs/01_URUN/EKRANLAR.md` (Araştır, Müzakere).
+- a) **Sekmeler ve giriş:** alt çubuk Araştır · Kütüphane · Menü; Müzakere ekranı Araştır adını alır; girişte Me'haz logosu ve "Me'haz"; + menüsü Bul · Sor · Sohbet · Ayn · Vird (Vird Önizleme). Uygulama Araştır ile açılır. Açılış kipi ayarı Bul · Sor · Sohbet.
+- b) **Bul kipi:** eski Araştır araması aynı algoritmayla (Lafız: Tam ifade · Tüm kelimeler; anlamca = Hibrit). Sonuç sohbette "N sonuç · K kitap" kartı; dokununca bugünkü sonuç listesi (dal grupları, Devamı, okuyucuda eşleşme boyalı açılış, geri dönüşte yer korunur). Arama geçmişi ve okuyucudaki "Kitapta ara" bağlantısı çalışmaya devam eder. Bul model yüklemez.
+- c) **Tek Kapsam ve Süzgeç:** Kapsam (Tüm kütüphane · dal · seçili kitaplar) ve Süzgeç (Müellif · Eser · Dil) + menüsünde tek yerde; Bul ve Sor ortak. Tahkik ve Mütalaa adları kalkar (eski sohbetler "Sor" görünür, veri değişmez). Katı mod Sor'un ayarıdır; Nakil adı arayüzden kalkar.
+- d) **Temizlik ve belgeler:** eski Araştır ekranı, Müzakere adı, "Mim'e sor" düğmesi kalkar; URUN (Gezinme, Adlandırma), EKRANLAR, REHBER güncellenir. Kullanıcı verisi (Araştır geçmişi, sohbetler, Defterim, ayarlar) korunur; testle.
+Telefonda: üç sekme; Araştır'da Bul ile eskisi gibi arama ve sonuç listesi; Sor ve Sohbet aynı ekrandan; eski sohbetler ve arama geçmişi yerinde.
+
+### 6.6 Sor: iki dilli kaynaklı cevap · Parçalı · Zor
+Oku: `docs/05_ARAMA_MIM/MIM.md` (Akış, Kanıt kapısı), K50, K59.
+- a) **Soru çözümü:** dil modeli sorudan yalnız arama terimleri üretir (kısa JSON: Arapça ve Türkçe terim listeleri; izin listesi dışı çıktı atılır; kod doğrular: harf kümesi, uzunluk, sayı). Model yoksa ya da çıktı bozuksa Türkçe anahtar kelimelerle devam edilir ve bu ekranda söylenir. Terimler kaynak sayılmaz; istenirse "Aranan: …" satırında görünür.
+- b) **Getirme:** iki dilde Lafız (Tüm kelimeler, yakınlık penceresi) + anlam (Arapça ve Türkçe sorgu) → kanıt kapısı → pasaj, bulunduğu paragraf ve bölüm başlığıyla (belirteç bütçesine göre kırpılır). Kapsam ve Süzgeç uygulanır; dizini bitmemiş kitap "kısmî" diye söylenir. 6.6a'nın kelime puanlı sıralaması kalkar.
+- c) **Eleme ve cevap:** model adayları soruya göre eler (ilgili / ilgisiz); yalnız ilgililer numaralanır ve modele gider; cevap Türkçe, [n] atıflı; kartlar yalnız kullanılan pasajlar (ötekiler kapalı "Diğer bulunan pasajlar"). Katı modda model yazmaz, elenmiş pasajlar gösterilir. Aşamalar ekranda: "Soru çözülüyor · Kütüphanede aranıyor · Pasajlar okunuyor · Yazıyor"; Durdur her aşamada.
+- d) **Kalite seti:** kullanıcının gerçek soruları (ör. mestler üzerine meshin süresi, teyemmümün yapılışı, abdestin farzları) beklenen kitap ve sayfalarıyla telefonda ölçülür: doğru pasaj ilk 5'te mi, Arapça kaynak geldi mi, süre. Sonuç STATUS'a; kapı gevşetilmez.
+Telefonda: mesh süresi sorusunda "bir gün bir gece / üç gün üç gece" pasajı gelir; Arapça kitapta karşılığı varsa o da gelir; ilgisiz pasaj kart olmaz.
+
+### 6.7 Tercüme ve kırık mana · Parçalı · Zor
+Oku: `docs/05_ARAMA_MIM/MODELLER.md`, `docs/03_OKUYUCU` (seçim çubuğu), K59. Ayet sentetik sesle okunmaz.
+- a) **Tercüme modeli yuvası ve deneme:** Model Merkezi'nde "Tercüme modeli" (yuva `llm.tercume`); TranslateGemma 4B GGUF kullanıcı tarafından dosyadan eklenir (indirme yok). 10 Arapça pasajla Gemma 4 E4B ile karşılaştırma: hız, bellek, kullanıcı değerlendirmesi. Lisans `docs/09_KAYNAKLAR.md` ve lisans ekranına. Sonuç KARARLAR'a.
+- b) **Kartta ve okuyucuda:** Arapça kaynak kartında ve okuyucuda Arapça seçimde: Tercüme (anlamca) · Kırık mana · Açıkla · İ'rab. Arapça asıl üstte, Türkçesi altta; "Mim tercümesi · kaynak değil" etiketli. Tercüme yuvası boşsa dil modeli kullanılır. Kırık mana kelime/kelime grubu sırasıyla, genel dil modelinden; uyarı notu.
+- c) **Kök ve lügat:** önce kütüphanedeki lügatlerden (kaynaklı, Bul ile); meal kütüphanede varsa oradan.
+
+### 6.8 Doğrulama, kaynak açma ve kayıt · Parçalı · Zor
+Oku: `docs/05_ARAMA_MIM/MIM.md` (Doğrulama, Yayın), K57.
+- a) **Alıntı eşleşmesi:** modelin cümleleri ve tırnaklı alıntıları atıf yaptığı pasajla karşılaştırılır; eşleşen "pasajda var", eşleşmeyen "pasajda yok" işareti alır (model metni yine kaynak sayılmaz). Etiket buna göre: "Mim'in özeti, doğrulanmadı" yalnız doğrulanamayan cümlelerde.
+- b) **Okuyucuda tam yer:** "Kitapta aç" alıntının kendisini (sayfa içinde başı–sonu) işaretli açar ve oraya kaydırır.
+- c) **Defterim'e kaydet:** kaynak kartı (künye + özgün alıntı, varsa tercümesi etiketiyle) Defterim › Pasajlar'a; model metni ayrı ve "Mim'in özeti" etiketli.
+- d) **Künye ve şerh:** künye kopyala (eser, müellif, baskı, cilt, sayfa veritabanından); kitap bilgisine "şerh ettiği kitap" alanı (geçiş + test); Şerhiyle aç (telefonda üst üste).
+
+### 6.9 Sor içinde istek türleri · Tek seferde · Zor
+6.6–6.8 bittikten sonra; ayrı menü yok, yazarak: tahric (ayet/hadis hangi kitaplarda; yalnız bulunan yerler, sayfasıyla) · görüş karşılaştırma (mezhep/müellif; her görüş kaynaklı, yoksa "bulunamadı") · konu taraması (kitap kitap kaynaklı özet) · ıstılah (önce tarif pasajları).
 
 **v2.0**
 
@@ -220,7 +241,7 @@ Oku: `docs/06_HIFZ_VIRD/HATIRLATMA.md`, `docs/06_HIFZ_VIRD/politika.json`
 - c) Bildirim, ertele, bugün durdur; izin reddinde uygulama içi kutu.
 
 ### 7.3 Vird yazılı sohbet · Tek seferde · Zor
-- Vird kişiliği, ezber defteri bağlamı, dinî soruyu MİM Tahkik'e yönlendirme ve kaynak kartıyla gösterme; öneriler onay kartıyla.
+- Vird kişiliği, ezber defteri bağlamı, dinî soruyu Mim › Sor'a yönlendirme (K59) ve kaynak kartıyla gösterme; öneriler onay kartıyla.
 - Giriş noktaları: MİM ana sayfasındaki Vird kartı, sohbetteki Vird kipi, simgeye uzun basınca "Vird ile konuş".
 
 ### 7.4 Hafıza (OpenAmika uyarlaması) · Parçalı · Zor

@@ -1,7 +1,10 @@
 # MİM (ميم) — kaynaklı araştırma asistanı
 
+## Amaç (K59, 14.12.2026)
+Türkçe soruyla Türkçe **ve Arapça** kaynaklarda bulmak, Türkçe cevaplamak, Arapça metni anlamayı sağlamak (tercüme, kırık mana). Kelime bulmak Bul kipinin işidir, model gerekmez. Tahkik ve Mütalaa **Sor** kipinde birleşti; aralarındaki fark yalnız Kapsam'dır (tüm kütüphane / dal ↔ seçili kitaplar). Aşağıdaki "Modlar" bu birleşimle okunur. Sor'da model sorudan Arapça ve Türkçe arama terimleri üretir; bu terimler yalnız sorgudur, kaynak sayılmaz.
+
 ## Modlar
-Üç mod aynı sohbet altyapısını kullanır, politikaları ayrıdır.
+Üç mod aynı sohbet altyapısını kullanır, politikaları ayrıdır. (K59: Tahkik + Mütalaa = Sor.)
 - **Tahkik:** tüm kütüphane (veya filtre). Esaslı her iddia doğrulamadan geçer; modele dayalı dinî hüküm yok. Derin araştırmada alt sorgularla birden çok kaynak karşılaştırılır, kapsam açıkça yazılır. "Katı" seçeneği açıkken model hiç metin üretmez, yalnız pasajlar gösterilir.
 - **Mütalaa:** seçili kitap, birkaç kitap veya seçili pasaj. Anlam açıklama ve karşılaştırma bu kapsamda. Başka kaynak ancak kullanıcı kapsamı genişletirse ve etiketli. Model açıklaması alıntıdan ayrıdır; belirsizlik açık yazılır.
 - **Sohbet:** model bilgisi serbest, cevap **"Kütüphane kaynağı değil"** etiketli. Uygunsa kütüphane araması ayrı bölümde. Uydurma kaynak ve "internetten baktım" iddiası yok. Dinî hüküm sorularında Tahkik önerilir.
