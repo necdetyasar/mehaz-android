@@ -38,6 +38,23 @@ object Tahkik {
 
     fun etiket(kip: String, n: Int): String = "${if (kip == "mutalaa") "Mütalaa" else "Tahkik"} · $n kaynaktan"
 
+    /**
+     * Modelin yazdığı kaynaklı cevabın etiketi (denetim 6.5c): kartlar kaynaktır, modelin cümleleri değil.
+     * Alıntı eşleşmesi (6.6) gelene kadar cümleler doğrulanmış sayılmaz.
+     */
+    fun modelEtiketi(kip: String, n: Int): String = etiket(kip, n) + " · $MODEL_NOTU"
+    const val MODEL_NOTU = "Mim'in özeti, doğrulanmadı"
+
+    /** Kaynak araması sürerken bekleyen cevabın etiketi. */
+    fun aramaEtiketi(kip: String): String = "${if (kip == "mutalaa") "Mütalaa" else "Tahkik"} · kaynak aranıyor"
+
+    private val ATIF = Regex("""\[(\d{1,3})]""")
+
+    /** Modelin cevabındaki 1..[n] dışındaki [k] atıfları "[?]" olur (olmayan kaynağa atıf görünmesin). */
+    fun atiflariDuzelt(metin: String, n: Int): String = ATIF.replace(metin) { m ->
+        if (m.groupValues[1].toInt() in 1..n) m.value else "[?]"
+    }
+
     // ───────────── Soru çözümleme ─────────────
 
     /** Aranacak bir şey taşımayan soru ve istek kelimeleri (normalize biçimleriyle karşılaştırılır). */
@@ -49,7 +66,7 @@ object Tahkik {
         "ve", "veya", "yahut", "ile", "ya", "da", "de", "ki", "bir", "bu", "su", "o", "icin", "gibi", "gore", "hakkinda",
         "hakkindaki", "ilgili", "olan", "olarak", "var", "yok", "en", "cok", "daha", "ise", "ama", "fakat", "her", "tum",
         "butun", "sey", "seyler", "bana", "sana", "bize", "beni", "benim", "lutfen", "olur", "olursa", "oluyor", "olmak",
-        "nelerdir", "acaba", "yani", "hem", "mesela", "ornegin",
+        "acaba", "yani", "hem", "mesela", "ornegin",
         // istek kelimeleri
         "acikla", "aciklar", "aciklayin", "anlat", "anlatir", "anlatin", "soyle", "soyler", "yaz", "yazar", "yazin", "ver",
         "verir", "bilgi", "bilgiler", "madde", "maddeler", "maddeli", "halinde", "uzun", "uzunca", "kisaca", "kisa",
@@ -59,7 +76,7 @@ object Tahkik {
         "ما", "ماذا", "هل", "كيف", "لماذا", "متي", "اين", "من", "في", "علي", "عن", "الي", "و", "او", "ثم", "هو", "هي",
     ).map { AramaNormu.normallestir(it) }.toSet()
 
-    /** Türkçe çekim ekleri (normalize biçim, uzundan kısaya). Kök en az [EN_KISA_KOK] harf kalır. */
+    /** Türkçe çekim ekleri (normalize biçim; ilk uyan atılır). Kök en az [EN_KISA_KOK] harf kalır; arama alt dizeyle eşleştiği için kısa kök yeter. */
     private val EKLER = listOf(
         "larinin", "lerinin", "larini", "lerini", "larina", "lerine", "larinda", "lerinde", "larindan", "lerinden",
         "lari", "leri", "lar", "ler", "nin", "nun", "sinin", "sunun", "sini", "sunu", "dir", "dur", "tir", "tur",

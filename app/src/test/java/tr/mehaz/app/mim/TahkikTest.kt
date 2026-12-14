@@ -50,5 +50,7 @@ class TahkikTest {
         assertEquals("“Abdestin farzı dörttür.” — İbrâhim el-Halebî, Mülteka, s. 12", Tahkik.kunyeli(ornek))
         assertEquals("Tahkik · 3 kaynaktan", Tahkik.etiket("tahkik", 3))
         assertEquals("Mütalaa · 1 kaynaktan", Tahkik.etiket("mutalaa", 1))
+        assertEquals("Tahkik · 2 kaynaktan · Mim'in özeti, doğrulanmadı", Tahkik.modelEtiketi("tahkik", 2))
+        assertEquals("Bkz. [1], [2] ve [?]; [?].", Tahkik.atiflariDuzelt("Bkz. [1], [2] ve [5]; [0].", 2))
     }
 }
