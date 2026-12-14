@@ -757,4 +757,13 @@
      - Kutunun arkasındaki açık renkli dikdörtgen bant (gölge alanı) zeminle aynı yapılır.
      - Yazı boyutu ve sol hizası benzer; son ölçümde eşitlenir.
   3. Simgeye basınca hapın arkasında çıkan dörtgen gölge kalkacak: sebep, `selectable` dokunma dalgasının (ripple) sekmenin bütün dikdörtgen alanına yayılması. Dalga ya kaldırılır ya da hap şekline kırpılır.
-- Sıradaki: 20 soruluk deneme (sonuçlar kullanıcıdan) + kullanıcının ek revizeleri → hepsi birlikte → 1.23.1.
+- 20 soruluk deneme (kısmi; ekran görüntüleriyle): doğru 2, 3, 6 (cevap), 10, 16, 19, 20; zayıf 1 (s.12 yerine s.13, cevap süreyi vermedi), 4 (misvak s.11 bulunamadı, model "bilgi yok" deyip [1][2] gösterdi), 7 ve 17 (doğru sayfa, kartta ilgisiz cümle). Arapça aday 0: 1, 6, 7, 17 (dizin 115/115 hazırken "dizin bitmemiş olabilir" uyarısı yanlış). Süre 11–25 sn; kaynak kartları ~5 sn'de gelir, sonra cevap yazılır.
+- Tanı (kod): Türkçe soru–Arapça parça benzerliği diller arası olduğu için düşük; tek eşik (0,45) ve ortak ilk 100 parça listesi Türkçe parçalarla doluyor, Arapça eleniyor. Kelime araması Türkçe anahtarlarla yalnız Türkçe kitapta eşleşir, RRF'de Türkçe sayfa iki kat puan alır. İlk deneme yalnız anlam getirince birer eksik kelime denemeleri sıralamada arkada kalıyor (misvak). Anlam kanıtında kart cümlesi Türkçe köklerle seçiliyor, cevabın dayandığı cümle olmayabiliyor.
+- 1.23.1 planı (onay bekliyor):
+  A. Arapça bulma: anlam araması Arapça kitaplarda ayrıca (kendi ilk parçaları, kendi göreli eşiği); modele giden adaylarda Arapça payı (varsa 2–3); kelime denemeleri anlamla birlikte sıralanır. Sonuç satırına "en yakın Arapça 0,xx" eklenir; eşik sonraki denemede bu sayıyla ayarlanır. Sözlük ve modelle terim çıkarma yok (K63).
+  B. Kart alıntısı: Türkçe kaynakta kartta cevabın [n] ile dayandığı cümle gösterilir (cevap bitince, kodla kelime ortaklığından; metin yine veritabanından).
+  C. Cevap: model "kaynaklarda yok" derse etiket "Kaynaklarda doğrudan cevap yok", kaynak sayısı yazılmaz; talimat: önce soruyu doğrudan cevaplayan cümle.
+  D. Biçim: "Kaynak bulunamadı" ekranında "_ (arama 1 sn)_" ham işaret ve çift süre düzelir, italik kalkar; Arapça uyarısı yalnız dizin gerçekten bitmemiş ya da Arapça kitap kapsam dışıysa.
+  E. Mana: aynı kartın sonunda "Tam mana" — düzgün Türkçe tercüme (aynı "Mim tercümesi · kaynak değil" etiketi); kırık mana talimatında meçhul fiil vb. düzeltme.
+  F. Arayüz: italik yok, hap/sekme yerleşimi/yazma kutusu Claude yapısında (renkler tema), dörtgen dalga yok (yukarıdaki ölçüler).
+- Sıradaki: kullanıcı onayı → 1.23.1.
