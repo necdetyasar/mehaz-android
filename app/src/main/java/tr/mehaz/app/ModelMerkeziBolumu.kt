@@ -109,7 +109,7 @@ fun ColumnScope.ModelMerkeziBolumu(bolum: ModelBolumu = ModelBolumu.MIM_VIRD) {
         val calisan = m.calisan
         if (m.modeller.isEmpty()) {
             Text(
-                "Henüz dil modeli yok. .gguf dosyasını ekle: uygulamaya kopyalanır ve özeti doğrulanır; telefondaki asıl dosyana dokunulmaz.",
+                "Henüz dil modeli yok. .gguf ya da .litertlm (GPU'da hızlı) dosyasını ekle: uygulamaya kopyalanır ve özeti doğrulanır; telefondaki asıl dosyana dokunulmaz.",
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = bosluk,
             )
@@ -137,7 +137,7 @@ fun ColumnScope.ModelMerkeziBolumu(bolum: ModelBolumu = ModelBolumu.MIM_VIRD) {
                 if (!m.anlamIsi) IsGostergesi(calisan)
             } else {
                 OutlinedButton(onClick = { secici.launch(arrayOf("application/octet-stream", "*/*")) }, modifier = Modifier.fillMaxWidth()) {
-                    Text("Dosyadan ekle (.gguf)")
+                    Text("Dosyadan ekle (.gguf · .litertlm)")
                 }
             }
         }
@@ -225,7 +225,7 @@ private fun ModelSatiri(k: ModelKaydi.Kayitli, yuva: String, etkin: Boolean, aci
             Column(Modifier.weight(1f)) {
                 Text(mf.name, style = MaterialTheme.typography.bodyLarge, fontWeight = if (etkin) FontWeight.SemiBold else FontWeight.Normal)
                 Text(
-                    listOfNotNull(DenemeRaporu.gb(mf.toplamBayt), mf.quantization, mf.architecture).joinToString(" · ") +
+                    listOfNotNull(DenemeRaporu.gb(mf.toplamBayt), mf.quantization, mf.architecture, if (mf.engine == "litert-lm") "LiteRT-LM · GPU/CPU" else null).joinToString(" · ") +
                         if (etkin) " · etkin" else "",
                     style = kucuk,
                     color = if (etkin) MaterialTheme.colorScheme.primary else soluk,
@@ -245,7 +245,7 @@ private fun ModelSatiri(k: ModelKaydi.Kayitli, yuva: String, etkin: Boolean, aci
                     "Bağlam kapasitesi: ${mf.contextCapacity?.toString() ?: "bilinmiyor"} belirteç\n" +
                     "Lisans: ${mf.license ?: "bilinmiyor"}\n" +
                     "Dosya: ${mf.anaDosya.path}\n" +
-                    "Eklendi: ${mf.importedAt?.take(10) ?: "?"} · motor llama.cpp ${mf.engineVersion.take(7)}",
+                    "Eklendi: ${mf.importedAt?.take(10) ?: "?"} · motor " + (if (mf.engine == "litert-lm") "LiteRT-LM ${mf.engineVersion} (önce GPU, olmazsa CPU)" else "llama.cpp ${mf.engineVersion.take(7)}"),
                 style = kucuk,
                 color = soluk,
             )

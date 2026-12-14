@@ -32,6 +32,8 @@ Uygulama bu ekranla açılır. Ortada Me'haz logosu, altta Claude'daki gibi bir 
 
 **Sor (Mim):** Kütüphanende arar, cevabı kaynak kartlarıyla verir (eser, müellif, sayfa, özgün metin; "Kitapta aç", "Künyeyle kopyala"). Bul ile aynı Kapsam ve Süzgeç'i kullanır. Kaynak bulamazsa uydurmaz. 1.20.0'dan beri iki dilli: dil modeli sorudan Türkçe ve Arapça arama terimleri çıkarır ("Aranan: …" satırında görünür, kaynak değildir), kütüphane iki dilde aranır, model ilgisiz pasajları eler, cevap Türkçe ve [n] atıflı yazılır. Kart yalnız kullanılan pasajlar; ötekiler kapalı "Diğer bulunan pasajlar"da. Aşamalar ekranda: Soru çözülüyor · Kütüphanede aranıyor · Pasajlar okunuyor · Yazıyor; Durdur her an çalışır. Dil modeli yoksa yalnız Türkçe kelimelerle aranır ve bu söylenir. *Katı mod* açıkken model cevap yazmaz, yalnız elenmiş özgün pasajlar gelir.
 
+**1.22.0'dan beri Sor:** Model artık soruyu çözmeye uğraşmaz; kitaplarda kelime ve anlam araması birlikte yapılır, en uygun 3 pasaj seçilir, model yalnız cevabı yazar. Arapça kitaplar harekesiz dizinlenir (yeni kurulumda anlam dizini bir kez yeniden hazırlanır). Kartlarda üç düğme: **Kitapta aç · Künyeyle kopyala · Mana** (Mana: Arapça alıntının kelime kelime anlamı, "Mim tercümesi · kaynak değil"). Mana satırındaki Arapça kelimeye dokununca **Lügat**: ilim dalı *Sözlük* olan kitaplarında o kelime aranır. Beklerken saniye sayacı görünür; cevap yazılırken bildirim çıkar, uygulamadan çıksan da iş sürer; geri dönünce sohbet açık gelir. Dil modeli olarak `.litertlm` dosyası eklersen model telefonun grafik işlemcisinde (GPU) çalışır, çok daha hızlıdır; olmazsa işlemcide çalışır.
+
 **Sohbet (Mim):** Genel konuşma; cevaplar "Kütüphane kaynağı değil" etiketlidir.
 
 **Vird (Mim):** Sesli eşlikçi; v2.5'te gelir.

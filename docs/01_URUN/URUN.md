@@ -50,14 +50,14 @@ Arayüzde bu adlar kullanılır. Kısa, anlaşılır; uygun yerde dinî/ilmî te
 | Kalite etiketi | **OCR – kontrol edilmedi** | Taranmış ve okunup onaylanmamış metin |
 | Kaynak etiketi | **Kütüphane kaynağı değil** | Model bilgisi |
 | Kaynak etiketi (K57, K59) | **Sor · N kaynaktan · Kaynak bulunamadı** | Kütüphaneden kanıtlı cevap; kartlar veritabanından. Model yazdıysa sonuna "· Mim'in özeti, doğrulanmadı" eklenir |
-| Kaynak kartı (K57) | **Kitapta aç · Künyeyle kopyala** | Kartın düğmeleri |
+| Kaynak kartı (K57, K63) | **Kitapta aç · Künyeyle kopyala · Mana** | Kartın şeffaf hap düğmeleri; Mana yalnız Arapça alıntıda ("Mim tercümesi · kaynak değil"); Mana satırındaki kelimeye dokununca **Lügat** |
 | Mim ayarı (K57) | **Açılış kipi · Katı mod** | Ayarlar › Mim › Kipler ve cevap. Katı mod: Sor'da model yazmaz, yalnız özgün pasajlar |
 | Kaynak etiketi | **Mim hakkında** | Kimlik, amaç, gizlilik ve selam sorularına kodun verdiği sabit cevap; model yazmaz |
 | Ayarlar (K60) | **Görünüm · Kütüphane · Mim · Vird · Yedek ve geri yükleme · Gizlilik · Sistem · Hakkında** | Tek yer |
 | Ayarlar › Kütüphane | **Kitap ekle · PDF veya TXT ekle · Taranmış PDF (OCR) · İşlem Merkezi · Arşiv · Arama dizini · Depolama** | K42, K60 |
-| Ayarlar › Mim | **Kipler ve cevap · Dil modeli · Tercüme modeli · Anlam modeli · Model denemesi** | K59, K60; Tercüme modeli v2.0 (6.7a) |
+| Ayarlar › Mim | **Kipler ve cevap · Dil modeli · Anlam modeli · Model denemesi** | K59, K60; Tercüme modeli K63 ile kalktı |
 
-Kalkan adlar (K59, K60): Müzakere, Menü, Tahkik, Mütalaa, Nakil (arayüzde), Ayn, "Mim'e sor" düğmesi (eski Araştır sonuçlarında; boş ekran yazısı olarak duruyor), arama geçmişi.
+Kalkan adlar (K59, K60, K63): Tercüme, Kırık mana (adı Mana oldu), Açıkla, İ'rab, Tercüme modeli, Müzakere, Menü, Tahkik, Mütalaa, Nakil (arayüzde), Ayn, "Mim'e sor" düğmesi (eski Araştır sonuçlarında; boş ekran yazısı olarak duruyor), arama geçmişi.
 
 Araştır'ın boş ekranında Bul kipinde Me'haz logosu ve "Me'haz"; Sor, Sohbet ve Vird kiplerinde mim logosu ve sırasıyla "Mim'e sor", "Mim'e yaz", "Vird ile konuş" yazar (K59, K60, K61). Yazma kutusunda yazı varken sağda ✕ yazılanı siler.
 

@@ -170,8 +170,8 @@ object ModelMerkezi {
         val y = yapilar.filterKeys { id -> l.modeller.any { it.manifest.modelId == id } }.toMutableMap()
         for (m in l.modeller) {
             if (m.manifest.modelId in y) continue
-            runCatching { GgufOkuyucu.oku(m.dosya) }
-                .onSuccess { y[m.manifest.modelId] = BellekPlanlayici.Yapi.gguf(it, m.manifest.anaDosya.bytes) }
+            runCatching { yapiOku(m) }
+                .onSuccess { y[m.manifest.modelId] = it }
                 .onFailure { Log.w(ETIKET, "başlık okunamadı: ${m.manifest.modelId}") }
         }
         yapilar = y
@@ -197,6 +197,20 @@ object ModelMerkezi {
             mesaj = Mesaj("Önceki sefer $ad bağlam $b ile yüklüyken uygulama kapandı (büyük ihtimalle bellek). Bundan sonra daha küçük bağlamla denenir.", true)
         }
     }
+
+    /**
+     * Bellek planı için model yapısı: GGUF başlığından; .litertlm'de başlık okunmaz, kaba hesap ve en çok
+     * [IceAktarmaDenetimi.LITERT_BAGLAM] bağlam (1.22.0).
+     */
+    private fun yapiOku(m: ModelKaydi.Kayitli): BellekPlanlayici.Yapi =
+        if (m.manifest.engine == IceAktarmaDenetimi.LITERT_MOTOR) {
+            BellekPlanlayici.Yapi(
+                m.manifest.anaDosya.bytes, null, null, null, null, null, null, null, null, null, null, null,
+                IceAktarmaDenetimi.LITERT_BAGLAM,
+            )
+        } else {
+            BellekPlanlayici.Yapi.gguf(GgufOkuyucu.oku(m.dosya), m.manifest.anaDosya.bytes)
+        }
 
     /** O anki cihaz durumundan planlayıcı girdisi. Bellekteki model yeniden yüklenirken önce boşaltılacağı için payı geri sayılır. */
     fun planCihazi(o: CihazOlcumu): BellekPlanlayici.Cihaz = BellekPlanlayici.Cihaz(
@@ -259,15 +273,21 @@ object ModelMerkezi {
     fun iceAktar(context: Context, uri: Uri) {
         val app = context.applicationContext
         val (asilAd, boyut) = adVeBoyut(app, uri)
-        val ad = IceAktarmaDenetimi.guvenliAd(asilAd)
+        // 1.22.0 (K63): .litertlm (LiteRT-LM, GPU) dosyası da dil modeli olarak eklenir; baş imzasıyla tanınır.
+        val liteRt = runCatching {
+            (app.contentResolver.openInputStream(uri) ?: throw IOException("açılamadı")).use { IceAktarmaDenetimi.liteRtImzasi(it) }
+        }.getOrDefault(false)
+        val ad = if (liteRt) IceAktarmaDenetimi.guvenliAd(asilAd, IceAktarmaDenetimi.LITERT_UZANTI) else IceAktarmaDenetimi.guvenliAd(asilAd)
         if (!basla(Is.Kopyalaniyor(ad, 0, boyut))) return
         guvenli(app) {
             val k = kayit(app)
             var gecici: File? = null
             val sonuc = try {
                 // Önce yalnız başlık: desteklenmeyen model 5 GB kopyalanmadan reddedilir.
-                val onBilgi = (app.contentResolver.openInputStream(uri) ?: throw IOException("açılamadı")).use { GgufOkuyucu.oku(it) }
-                IceAktarmaDenetimi.redSebebi(onBilgi)?.let { throw ModelHatasi(it) }
+                if (!liteRt) {
+                    val onBilgi = (app.contentResolver.openInputStream(uri) ?: throw IOException("açılamadı")).use { GgufOkuyucu.oku(it) }
+                    IceAktarmaDenetimi.redSebebi(onBilgi)?.let { throw ModelHatasi(it) }
+                }
                 k.kok.mkdirs()
                 val bos = StatFs(k.kok.path).availableBytes
                 if (boyut != null && boyut + YER_PAYI > bos) {
@@ -306,13 +326,14 @@ object ModelMerkezi {
      * bakar ve manifestle atomik olarak kaydeder.
      */
     private fun kaydetDogrulayarak(k: ModelKaydi, g: File, dosya: File, bayt: Long, sha: String): Mesaj {
-        val bilgi = GgufOkuyucu.oku(dosya)
-        IceAktarmaDenetimi.redSebebi(bilgi)?.let { throw ModelHatasi(it) }
+        val liteRt = dosya.inputStream().use { IceAktarmaDenetimi.liteRtImzasi(it) }
+        val bilgi = if (liteRt) null else GgufOkuyucu.oku(dosya)
+        bilgi?.let { b -> IceAktarmaDenetimi.redSebebi(b)?.let { throw ModelHatasi(it) } }
         calisan = Is.Dogrulaniyor(dosya.name, 0, bayt)
         val yeniden = ModelKaydi.ozet(dosya, { calisan = Is.Dogrulaniyor(dosya.name, it, bayt) }, { !iptalIstendi })
         if (yeniden != sha) throw ModelHatasi("Kopya doğrulanamadı (yazılan dosya okunanla aynı değil). Kayıt yapılmadı; yeniden dene.")
         k.ayniOzet(sha)?.let { throw ModelHatasi("Bu model zaten ekli: ${it.manifest.name}") }
-        val m = IceAktarmaDenetimi.manifest(dosya.name, bayt, sha, bilgi)
+        val m = if (bilgi == null) IceAktarmaDenetimi.liteRtManifest(dosya.name, bayt, sha) else IceAktarmaDenetimi.manifest(dosya.name, bayt, sha, bilgi)
         k.kaydet(g, m)
         return Mesaj("Eklendi: ${m.name} · özet doğrulandı. Kullanmak için Etkinleştir'e bas.", false)
     }
@@ -543,7 +564,7 @@ object ModelMerkezi {
         if (ozet != null && DilModeli.yukluDosya?.absolutePath == m.dosya.absolutePath && yukluProfil == profil) {
             return SohbetModeli(m.manifest.name, m.manifest.modelId, m.dosya, ozet.baglam)
         }
-        val yapi = yapilar[m.manifest.modelId] ?: runCatching { BellekPlanlayici.Yapi.gguf(GgufOkuyucu.oku(m.dosya), m.manifest.anaDosya.bytes) }
+        val yapi = yapilar[m.manifest.modelId] ?: runCatching { yapiOku(m) }
             .getOrElse { throw ModelHatasi("Model dosyasının başlığı okunamadı; Ayarlar › Mim › Dil modeli'nde Özeti doğrula ile denetle.") }
         try {
             val y = planlaVeYukle(app, m, yapi, k, profil) { b, _ -> durum(m.manifest.name, b) }

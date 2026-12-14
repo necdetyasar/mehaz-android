@@ -1,5 +1,6 @@
 package tr.mehaz.app.model.merkez
 
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -70,5 +71,25 @@ class IceAktarmaDenetimiTest {
     fun gecersizKatmanReddedilir() {
         val b = bilgi(GgufYazici().metin("general.architecture", "llama").metin("tokenizer.chat_template", "t").u32("llama.block_count", 0x7FFFFFFF))
         assertTrue(IceAktarmaDenetimi.redSebebi(b)!!.contains("katman"))
+    }
+
+    @Test
+    fun liteRtImzasiTaninir() {
+        assertTrue(IceAktarmaDenetimi.liteRtImzasi(ByteArrayInputStream("LITERTLM\u0001\u0000rest".toByteArray())))
+        assertFalse(IceAktarmaDenetimi.liteRtImzasi(ByteArrayInputStream(GgufYazici.gemmaBenzeri().bayt())))
+        assertFalse(IceAktarmaDenetimi.liteRtImzasi(ByteArrayInputStream("LITE".toByteArray())))
+    }
+
+    @Test
+    fun liteRtAdVeManifest() {
+        assertEquals("gemma-4-E4B-it.litertlm", IceAktarmaDenetimi.guvenliAd("gemma-4-E4B-it.litertlm", IceAktarmaDenetimi.LITERT_UZANTI))
+        val m = IceAktarmaDenetimi.liteRtManifest("gemma-4-E4B-it.litertlm", 1000L, "a".repeat(64))
+        assertEquals("litert-lm", m.engine)
+        assertEquals("other", m.format)
+        assertEquals("llm", m.role)
+        assertEquals("gemma-4-E4B-it", m.name)
+        // Uydurma bilgi yok: lisans ve mimari dosyadan okunmadı.
+        assertNull(m.license)
+        assertNull(m.architecture)
     }
 }

@@ -12,8 +12,8 @@ android {
         applicationId = "tr.mehaz.app"
         minSdk = 35
         targetSdk = 36
-        versionCode = 79
-        versionName = "1.21.0"
+        versionCode = 80
+        versionName = "1.22.0"
 
         ndk {
             // Telefon: arm64-v8a. Emülatör testi: x86_64.
@@ -69,6 +69,8 @@ android {
             // Görev 6.1: llama.cpp işlemciye uygun CPU kütüphanesini klasörden seçer (GGML_BACKEND_DL);
             // bunun için yerel kütüphaneler kurulumda açılır (resmî Android bağlamasındaki extractNativeLibs gibi).
             useLegacyPackaging = true
+            // llama.cpp ve LiteRT-LM aynı C++ çalışma kütüphanesini taşıyabilir (1.22.0).
+            pickFirsts += "**/libc++_shared.so"
         }
     }
 

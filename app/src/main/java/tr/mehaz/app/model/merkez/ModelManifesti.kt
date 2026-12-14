@@ -74,7 +74,7 @@ data class ModelManifesti(
 
     companion object {
         val ROLLER = setOf("llm", "embedding", "reranker", "stt", "tts", "vad", "quran_asr", "ocr")
-        val MOTORLAR = setOf("llama.cpp", "onnxruntime", "sherpa-onnx", "tesseract")
+        val MOTORLAR = setOf("llama.cpp", "litert-lm", "onnxruntime", "sherpa-onnx", "tesseract")
         val BICIMLER = setOf("GGUF", "ONNX", "traineddata", "other")
         val KIMLIK = Regex("^[a-z0-9][a-z0-9._-]{0,127}$")
         val OZET = Regex("^[a-f0-9]{64}$")

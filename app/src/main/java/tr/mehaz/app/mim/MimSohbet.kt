@@ -670,7 +670,7 @@ object MimSohbet {
                 if (ekranda()) mesajlar = g.mesajlar(s.id)
                 gecmis = g.liste(arama)
                 if (kaynakli) {
-                    sureler += "yazma ${saniye(tYazma)}"
+                    sureler += "yazma ${saniye(tYazma)}" + (DilModeli.arkaUc?.let { " · $it" } ?: "")
                     notlar += "Süre: ${saniye(tToplam)}" + (if (sureler.isEmpty()) "" else " (${sureler.joinToString(", ")})")
                 }
                 if (ekranda()) not = (notlar + listOfNotNull(

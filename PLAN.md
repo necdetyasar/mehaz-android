@@ -216,6 +216,7 @@ Oku: `docs/05_ARAMA_MIM/MODELLER.md`, `docs/03_OKUYUCU` (seçim çubuğu), K59. 
 - a) **Tercüme modeli yuvası ve deneme:** Model Merkezi'nde "Tercüme modeli" (yuva `llm.tercume`); TranslateGemma 4B GGUF kullanıcı tarafından dosyadan eklenir (indirme yok). 10 Arapça pasajla Gemma 4 E4B ile karşılaştırma: hız, bellek, kullanıcı değerlendirmesi. Lisans `docs/09_KAYNAKLAR.md` ve lisans ekranına. Sonuç KARARLAR'a.
 - b) **Kartta ve okuyucuda:** Arapça kaynak kartında ve okuyucuda Arapça seçimde: Tercüme (anlamca) · Kırık mana · Açıkla · İ'rab. Arapça asıl üstte, Türkçesi altta; "Mim tercümesi · kaynak değil" etiketli. Tercüme yuvası boşsa dil modeli kullanılır. Kırık mana kelime/kelime grubu sırasıyla, genel dil modelinden; uyarı notu.
 - c) **Kök ve lügat:** önce kütüphanedeki lügatlerden (kaynaklı, Bul ile); meal kütüphanede varsa oradan.
+- **K63 (1.22.0, kullanıcı kararı):** kartta yalnız **Kitapta aç · Künyeyle kopyala · Mana** kalır (Tercüme, Açıkla, İ'rab ve Tercüme modeli yuvası arayüzden kalktı; a–b'nin bu kısımları iptal). c) Lügat: Mana satırındaki kelimeye dokununca ilim dalı Sözlük olan kitaplarda aranır (model yok). Okuyucudaki Arapça seçim araçları ve meal sonraki iş. Aynı sürümde Sor sözlüksüz ve anlam ağırlıklı oldu, `.litertlm` modelleri GPU'da çalışır (K63).
 
 ### 6.8 Doğrulama, kaynak açma ve kayıt · Parçalı · Zor
 Oku: `docs/05_ARAMA_MIM/MIM.md` (Doğrulama, Yayın), K57.

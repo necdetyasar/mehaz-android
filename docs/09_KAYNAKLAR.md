@@ -46,6 +46,8 @@ Sürümler `gradle/libs.versions.toml` ve `gradle/wrapper/gradle-wrapper.propert
 | SQLite (resmî amalgamation, `core/database/src/main/cpp/sqlite`, değiştirilmemiş; kaynağı ve özetleri `KAYNAK.md`) | 3.54.1 | 2.2 | Kamu malı (public domain) |
 | sqlite-vec (amalgamation, değiştirilmemiş; `core/database/src/main/cpp/sqlite-vec/KAYNAK.md`) | v0.1.9 | 6.3 | MIT veya Apache-2.0 (MIT metni APK'da) |
 | ONNX Runtime Android (com.microsoft.onnxruntime:onnxruntime-android) | 1.28.0 (16 KiB hizalı; izin eklemez) | 6.3 | MIT; üçüncü taraf bildirimleri `assets/lisanslar/onnxruntime-MIT.txt` içinde |
+| Google LiteRT-LM Android (com.google.ai.edge.litertlm:litertlm-android) | 0.16.1 (1.22.0, K63; Gemma 4 destekli; Kotlin 2.2 ile derlenir — 0.17+ Kotlin 2.3 ister; bu sürümde indirme/ModelSync kodu yok; INTERNET izni CI'da denetlenir) | 1.22.0 | Apache-2.0 (içindeki LiteRT çalışma zamanı da Apache-2.0) |
+| Gson (LiteRT-LM geçişli bağımlılığı) | bağımlılıkla gelen sürüm | 1.22.0 | Apache-2.0 |
 | Android NDK / CMake (yalnız derleme) | 27.3.13750724 / 3.22.1 | 2.2 | Apache-2.0 ve diğerleri (derleme aracı; APK'ya NDK'dan yalnız sistem kütüphanelerine bağlantı girer) |
 | JUnit (yalnız test) | 4.13.2 | 0.1 | EPL-1.0 |
 | Haze (dev.chrisbanes.haze:haze) | 1.7.1 (Compose ui/foundation'ı 1.9.3'e çeker; Gradle bunu sabit çözer) | 1.2 | Apache-2.0 |

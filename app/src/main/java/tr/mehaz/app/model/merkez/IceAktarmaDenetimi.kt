@@ -66,10 +66,50 @@ object IceAktarmaDenetimi {
         )
     }
 
-    /** Uygulama içinde saklanan dosya adı: harf, rakam, nokta, tire, alt çizgi; uzantı .gguf. */
-    fun guvenliAd(ad: String): String {
-        val kok = ad.substringAfterLast('/').replace(Regex("(?i)\\.gguf$"), "")
+    /** Uygulama içinde saklanan dosya adı: harf, rakam, nokta, tire, alt çizgi; uzantı [uzanti] (.gguf ya da .litertlm). */
+    fun guvenliAd(ad: String, uzanti: String = ".gguf"): String {
+        val kok = ad.substringAfterLast('/').replace(Regex("(?i)\\.(gguf|litertlm)$"), "")
             .replace(Regex("[^A-Za-z0-9._-]"), "_").trim('.', '_').take(120)
-        return (kok.ifBlank { "model" }) + ".gguf"
+        return (kok.ifBlank { "model" }) + uzanti
     }
+
+    // ───────────── LiteRT-LM (.litertlm, 1.22.0, K63) ─────────────
+
+    const val LITERT_MOTOR = "litert-lm"
+    const val LITERT_UZANTI = ".litertlm"
+    /** LiteRT-LM sürümü (gradle/libs.versions.toml ile aynı). */
+    const val LITERT_SURUM = "0.16.1"
+    /** .litertlm modellerinde bağlam üst sınırı: GPU belleği ve soru işleme süresi için yeterli, güvenli tavan. */
+    const val LITERT_BAGLAM = 4096
+
+    /** Dosyanın ilk 8 baytı "LITERTLM" mi. Akış okunur ama kapatılmaz. */
+    fun liteRtImzasi(girdi: java.io.InputStream): Boolean {
+        val b = ByteArray(8)
+        var n = 0
+        while (n < 8) {
+            val r = girdi.read(b, n, 8 - n)
+            if (r < 0) break
+            n += r
+        }
+        return n == 8 && String(b, Charsets.US_ASCII) == "LITERTLM"
+    }
+
+    /** .litertlm dil modeli manifesti. İçindeki ad ve lisans okunmaz; ad dosya adından gelir. */
+    fun liteRtManifest(dosyaAdi: String, bayt: Long, sha256: String, simdi: Instant = Instant.now()): ModelManifesti =
+        ModelManifesti(
+            modelId = ModelManifesti.kimlikUret(dosyaAdi, sha256),
+            role = "llm",
+            engine = LITERT_MOTOR,
+            engineVersion = LITERT_SURUM,
+            name = dosyaAdi.substringBeforeLast('.').take(256).ifBlank { "Model" },
+            format = "other",
+            architecture = null,
+            quantization = null,
+            contextCapacity = null,
+            files = listOf(ModelManifesti.Dosya(dosyaAdi, sha256, bayt, "weights")),
+            license = null,
+            licenseNotes = null,
+            origin = null,
+            importedAt = simdi.truncatedTo(ChronoUnit.SECONDS).toString(),
+        )
 }

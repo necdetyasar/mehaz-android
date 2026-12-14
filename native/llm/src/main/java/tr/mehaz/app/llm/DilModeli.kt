@@ -22,10 +22,20 @@ object DilModeli {
     /** Yüklü modelin dosyası (Model Merkezi ve Model denemesi aynı motoru paylaşır; kim yüklediğini buradan anlar). */
     @Volatile var yukluDosya: File? = null
         private set
+    /** Yüklü model LiteRT-LM motorunda mı (`.litertlm`, 1.22.0); değilse llama.cpp. */
+    @Volatile private var liteRt = false
+    private var onbellek: File? = null
+
+    /** LiteRT-LM motorunun açıldığı işlemci ("GPU" ya da "CPU"); llama.cpp için null. */
+    val arkaUc: String? get() = if (liteRt) LiteRtMotoru.arkaUc else null
+
+    /** Dosya LiteRT-LM biçiminde mi (uzantı ya da baş imzası). */
+    fun liteRtDosyasi(dosya: File): Boolean = dosya.name.endsWith(".litertlm", ignoreCase = true) || LiteRtMotoru.dosyaMi(dosya)
 
     /** Yerel kütüphaneler yüklenemezse (desteklenmeyen işlemci, eksik dosya) açıklamalı hata. */
     fun baslat(context: Context) = synchronized(kilit) {
         if (baslatildi) return@synchronized
+        onbellek = File(context.cacheDir, "litertlm").apply { mkdirs() }
         try {
             System.loadLibrary("mehaz_llm")
         } catch (e: UnsatisfiedLinkError) {
@@ -49,6 +59,17 @@ object DilModeli {
         yukluModel = null
         yukluDosya = null
         val t0 = SystemClock.elapsedRealtime()
+        if (liteRtDosyasi(dosya)) {
+            // İki motor aynı anda bellekte durmaz.
+            YerelMotor.bosalt()
+            val ozet = LiteRtMotoru.yukle(dosya, baglam, isParcacigi, onbellek)
+            liteRt = true
+            yukluModel = ozet
+            yukluDosya = dosya
+            return@synchronized ozet to (SystemClock.elapsedRealtime() - t0)
+        }
+        LiteRtMotoru.bosalt()
+        liteRt = false
         when (YerelMotor.yukle(dosya.absolutePath, baglam, isParcacigi)) {
             0 -> Unit
             1 -> throw ModelHatasi("Model açılamadı: dosya bozuk ya da bu model mimarisi desteklenmiyor.")
@@ -69,6 +90,7 @@ object DilModeli {
     fun iptaliSifirla() {
         if (!baslatildi) return
         iptalIstendi = false
+        LiteRtMotoru.iptaliSifirla()
         YerelMotor.iptaliSifirla()
     }
 
@@ -78,6 +100,7 @@ object DilModeli {
      */
     fun cevapla(sistem: String, soru: String, enCok: Int, parca: (String) -> Unit = {}): UretimOlcumu = synchronized(kilit) {
         check(yukluModel != null) { "model yüklü değil" }
+        if (liteRt) return@synchronized LiteRtMotoru.sohbet(sistem, listOf(Tur(true, soru)), enCok, "", -1, parca)
         val t0 = SystemClock.elapsedRealtime()
         val n = YerelMotor.hazirla(sistem.toByteArray(Charsets.UTF_8), soru.toByteArray(Charsets.UTF_8), enCok)
         uret(n, t0, parca)
@@ -105,6 +128,7 @@ object DilModeli {
         check(yukluModel != null) { "model yüklü değil" }
         val duz = sirala(turlar)
         require(duz.isNotEmpty() && duz.last().kullanici) { "son tur kullanıcının olmalı" }
+        if (liteRt) return@synchronized LiteRtMotoru.sohbet(sistem, duz, enCok, onek, tohum, parca)
         val t0 = SystemClock.elapsedRealtime()
         val n = YerelMotor.hazirlaSohbet(
             sistem.toByteArray(Charsets.UTF_8),
@@ -180,12 +204,15 @@ object DilModeli {
     fun iptal() {
         if (!baslatildi) return
         iptalIstendi = true
+        LiteRtMotoru.iptal()
         YerelMotor.iptal()
     }
 
     /** Yalnız [dosya] yüklüyse boşaltır (denetim ve boşaltma aynı kilit içinde). */
     fun bosaltEger(dosya: File) = synchronized(kilit) {
         if (!baslatildi || yukluDosya?.absolutePath != dosya.absolutePath) return@synchronized
+        LiteRtMotoru.bosalt()
+        liteRt = false
         YerelMotor.bosalt()
         yukluModel = null
         yukluDosya = null
@@ -193,6 +220,8 @@ object DilModeli {
 
     fun bosalt() = synchronized(kilit) {
         if (!baslatildi) return@synchronized
+        LiteRtMotoru.bosalt()
+        liteRt = false
         YerelMotor.bosalt()
         yukluModel = null
         yukluDosya = null

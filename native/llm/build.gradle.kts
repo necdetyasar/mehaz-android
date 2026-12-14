@@ -58,6 +58,8 @@ kotlin {
 }
 
 dependencies {
+    // .litertlm modelleri GPU'da (yoksa CPU'da) çalıştıran ikinci motor (1.22.0, K63).
+    implementation(libs.litertlm.android)
     testImplementation(libs.junit)
 }
 

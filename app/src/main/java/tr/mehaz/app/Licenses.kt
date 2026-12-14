@@ -15,6 +15,8 @@ object Licenses {
         LicenseEntry("SQLite", "3.54.1 (FTS5; uygulamayla derlenir)", "Kamu malı", "lisanslar/sqlite-kamu-mali.txt"),
         // Görev 6.3: anlam araması. Model dosyası (EmbeddingGemma) APK'da yoktur; kullanıcı ekler (Gemma kullanım şartları).
         LicenseEntry("sqlite-vec", "v0.1.9 (SQLite ile birlikte derlenir)", "MIT veya Apache-2.0", "lisanslar/sqlite-vec-MIT.txt"),
+        LicenseEntry("Google LiteRT-LM (Android)", "0.16.1 · .litertlm dil modelleri, GPU/CPU; içindeki LiteRT çalışma zamanıyla", "Apache-2.0", APACHE),
+        LicenseEntry("Gson (LiteRT-LM ile gelir)", "bağımlılıkla gelen sürüm", "Apache-2.0", APACHE),
         LicenseEntry("ONNX Runtime (Android)", "1.28.0 · içindeki üçüncü taraf bileşenler aynı metinde", "MIT", "lisanslar/onnxruntime-MIT.txt"),
         LicenseEntry(
             "Diğer AndroidX ve Kotlin bileşenleri",
