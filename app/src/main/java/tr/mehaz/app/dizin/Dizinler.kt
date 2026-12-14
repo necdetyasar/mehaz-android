@@ -67,6 +67,7 @@ object Dizinler {
         return when (anlam) {
             is AnlamDurumu.Hazirlaniyor -> Triple(
                 "Anlam dizini: ${sayi(anlam.hazirSayfa)} / ${sayi(anlam.toplamSayfa)} sayfa" +
+                    (anlam.sayfaIci?.let { " · $it" } ?: "") +
                     (anlam.hizMetni()?.let { " · $it" } ?: ""),
                 anlam.hazirSayfa, anlam.toplamSayfa,
             )

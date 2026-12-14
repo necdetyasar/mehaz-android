@@ -515,6 +515,7 @@ fun anlamDurumMetni(d: tr.mehaz.app.anlam.AnlamDurumu): String {
         tr.mehaz.app.anlam.AnlamDurumu.ModelYok -> "Anlam araması için model gerekli (Ayarlar › Mim › Anlam modeli)."
         tr.mehaz.app.anlam.AnlamDurumu.Bilinmiyor -> "Anlam dizini denetleniyor…"
         is tr.mehaz.app.anlam.AnlamDurumu.Hazirlaniyor -> "Anlam dizini hazırlanıyor: ${nf.format(d.hazirSayfa)} / ${nf.format(d.toplamSayfa)} sayfa" +
+            (d.sayfaIci?.let { " · $it" } ?: "") +
             (d.hizMetni()?.let { " · $it." } ?: ".") + (d.ayrinti?.let { "\nÖlçüm: $it." } ?: "")
         is tr.mehaz.app.anlam.AnlamDurumu.Bekliyor -> "Anlam dizini ${nf.format(d.hazirSayfa)} / ${nf.format(d.toplamSayfa)} sayfa · ${d.sebep}."
         is tr.mehaz.app.anlam.AnlamDurumu.Hazir -> "Anlam dizini hazır: ${nf.format(d.toplamSayfa)} sayfa."

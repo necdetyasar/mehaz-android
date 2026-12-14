@@ -24,7 +24,14 @@ sealed interface AnlamDurumu {
     data object Bilinmiyor : AnlamDurumu
     /** [dakikada]: son ölçümde dakikada dizinlenen sayfa (yeterli süre geçmeden null). */
     /** [ayrinti]: süre dağılımı (tanı, yalnız Model Merkezi'nde): "sayfa başına 2,4 parça · model %70 · bölme %20". */
-    data class Hazirlaniyor(val hazirSayfa: Int, val toplamSayfa: Int, val dakikada: Double? = null, val ayrinti: String? = null) : AnlamDurumu {
+    /** [sayfaIci]: uzun sayfada o an gömülen sayfanın ilerlemesi ("14/40 parça"); sayfa bitince düşer. */
+    data class Hazirlaniyor(
+        val hazirSayfa: Int,
+        val toplamSayfa: Int,
+        val dakikada: Double? = null,
+        val ayrinti: String? = null,
+        val sayfaIci: String? = null,
+    ) : AnlamDurumu {
         /** "dakikada 35 sayfa · ~4 sa 10 dk kaldı" */
         fun hizMetni(): String? {
             val h = dakikada?.takeIf { it > 0.01 } ?: return null
@@ -94,6 +101,18 @@ object AnlamDizinleyici {
         }
         durdur = false
         tekrar.set(true)
+        if (calisiyor.get()) {
+            // Sürdür, işçi daha durmadan geldi: işçi aynı partiye devam eder. Ekrandaki kalıcı "durduruluyor…"
+            // kalkar (yoksa dizin hizmeti işi bitti sanıp kapanır) ve hizmet açık tutulur.
+            val duzelt: () -> Unit = {
+                val d = durum
+                if (d is AnlamDurumu.Bekliyor && d.kalici && d.sebep.startsWith("durdurul") && !tr.mehaz.app.dizin.Dizinler.anlamDurduruldu(app)) {
+                    durum = AnlamDurumu.Hazirlaniyor(d.hazirSayfa, d.toplamSayfa)
+                }
+            }
+            if (Looper.myLooper() == Looper.getMainLooper()) duzelt() else ana.post(duzelt)
+            tr.mehaz.app.dizin.DizinHizmeti.baslat(app)
+        }
         if (!calisiyor.compareAndSet(false, true)) return
         isci.execute {
             try {
@@ -138,6 +157,9 @@ object AnlamDizinleyici {
         }
         val d = runCatching { AnlamDizini(KutuphaneDeposu.vt(app)).durum(g.first, g.second) }.getOrNull() ?: return
         ana.post {
+            // Bu arada "Sürdür"e basıldıysa eski "durduruldu" çalışan işin üstüne yazılmasın (1.22.1 hatası: ekran
+            // "durduruldu" der, dizin hizmeti işi bitmiş sanıp kapanır, ekran kilitlenince iş de durur).
+            if (!d.hazir && !tr.mehaz.app.dizin.Dizinler.anlamDurduruldu(app)) return@post
             durum = if (d.hazir) AnlamDurumu.Hazir(d.toplamSayfa)
             else AnlamDurumu.Bekliyor("durduruldu; Ayarlar › Mim › Anlam modeli'nden sürdürülür", d.hazirSayfa, d.toplamSayfa, kalici = true)
         }
@@ -190,6 +212,14 @@ object AnlamDizinleyici {
                 yerVar = { klasor.usableSpace >= EN_AZ_BOS_YER },
                 ilerleme = ::yayinla,
                 oncelik = tr.mehaz.app.dizin.Dizinler.oncelik(app),
+                parcaIlerleme = { biten, toplam ->
+                    if (!durdur) {
+                        ana.post {
+                            val s = durum
+                            if (s is AnlamDurumu.Hazirlaniyor) durum = s.copy(sayfaIci = "bu sayfa $biten/$toplam parça")
+                        }
+                    }
+                },
             )
             val d = dizin.durum(g.modelOzeti, g.boyut)
             when (sonuc) {
@@ -207,6 +237,8 @@ object AnlamDizinleyici {
                         durdur = false
                         tekrar.set(true)
                     }
+                    // Durdur'a basılıp hemen Sürdür'e basıldı: beklemeden yeni tur.
+                    !durdur && sebep == "durduruldu" -> tekrar.set(true)
                     // Bekleme sebebi yokken bitmedi: bu arada kitap eklendi; kısa aradan sonra yeni tur.
                     !durdur && sebep == null -> {
                         Thread.sleep(BOS_TUR_ARASI)

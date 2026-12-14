@@ -110,6 +110,26 @@ class AnlamDiziniTest {
         }
     }
 
+    /** Parti ortasında Durdur: bitmiş sayfalar yazılır, yarım sayfa atılır; sürdürünce kalandan devam. */
+    @Test fun partiOrtasindaDurdurBitmisSayfalariKorur() {
+        hazir().use { vt ->
+            val g = UydurmaGomucu()
+            val d = AnlamDizini(vt)
+            var parcaBildirimi = 0
+            assertEquals(
+                AnlamDizini.Sonuc.IPTAL,
+                d.calis(g, parti = 12, iptalMi = { g.belgeSayisi >= 5 }, parcaIlerleme = { _, _ -> parcaBildirimi++ }),
+            )
+            val ara = d.durum(g.modelOzeti, g.boyut)
+            assertTrue(ara.hazirSayfa in 1..12)
+            assertTrue(parcaBildirimi > 0)
+            assertEquals(ara.hazirSayfa, parca(vt))
+            assertEquals(AnlamDizini.Sonuc.HAZIR, d.calis(g, parti = 12))
+            assertTrue(d.durum(g.modelOzeti, g.boyut).hazir)
+            assertEquals(25, parca(vt))
+        }
+    }
+
     @Test fun oncelikliKitapOnceDizinlenir() {
         hazir().use { vt ->
             val g = UydurmaGomucu()

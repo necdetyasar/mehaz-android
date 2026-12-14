@@ -94,7 +94,9 @@ class AnlamDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
 
     /**
      * Eksik dizini [g] ile tamamlar. [iptalMi] ve [yerVar] her partiden önce sorulur; iptalde iş yarıda bırakılır
-     * (sonra kaldığı yerden sürer). [ilerleme] her partiden sonra. Kuşak bitince etkin olur, eski kuşaklar silinir.
+     * (sonra kaldığı yerden sürer; partinin bitmiş sayfaları yazılır). [ilerleme] her partiden sonra; [parcaIlerleme]
+     * uzun sayfada her gömme grubundan sonra (bu sayfada biten / toplam parça). Bir parti en çok [PARCA_BUTCESI] parça
+     * kadar sayfa alır: çok uzun sayfalı kitapta ilerleme dakikalarca donmasın. Kuşak bitince etkin olur, eski kuşaklar silinir.
      */
     fun calis(
         g: Gomucu,
@@ -103,6 +105,7 @@ class AnlamDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
         yerVar: () -> Boolean = { true },
         ilerleme: (Durum) -> Unit = {},
         oncelik: List<String> = emptyList(),
+        parcaIlerleme: ((bitenParca: Int, sayfaParcasi: Int) -> Unit)? = null,
     ): Sonuc {
         require(parti > 0)
         require(g.boyut in 1..4096)
@@ -121,7 +124,7 @@ class AnlamDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
             while (true) {
                 if (iptalMi()) return Sonuc.IPTAL
                 if (!yerVar()) return Sonuc.YER_YOK
-                val (yazilan, bitti) = partiYaz(k.id, kitap, baslik, g, parti, iptalMi)
+                val (yazilan, bitti) = partiYaz(k.id, kitap, baslik, g, parti, iptalMi, parcaIlerleme)
                 d = d.copy(hazirSayfa = d.hazirSayfa + yazilan, hazirKitap = d.hazirKitap + if (bitti) 1 else 0)
                 ilerleme(d)
                 if (bitti) break
@@ -158,25 +161,44 @@ class AnlamDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
     private class Yazilacak(val sayfa: Long, val parca: Parcalayici.Parca, val vektor: FloatArray)
 
     /** Bir parti: (yazılan sayfa, kitap bitti mi). Gömme işlem dışında; yazma tek işlemde. */
-    private fun partiYaz(gen: Long, kitap: String, baslik: String, g: Gomucu, parti: Int, iptalMi: () -> Boolean): Pair<Int, Boolean> {
+    private fun partiYaz(
+        gen: Long, kitap: String, baslik: String, g: Gomucu, parti: Int, iptalMi: () -> Boolean,
+        parcaIlerleme: ((Int, Int) -> Unit)?,
+    ): Pair<Int, Boolean> {
         val bas = vt.tek("SELECT next_idx FROM sem_index WHERE gen=? AND book_id=?", gen, kitap) { it.int(0) } ?: return 0 to true
         data class Ham(val id: Long, val sira: Int, val bolum: String?, val bloklar: String)
         val hamlar = vt.sorgu(
             "SELECT id, idx, title, blocks FROM page WHERE book_id=? AND idx>=? AND searchable=1 ORDER BY idx LIMIT ?",
             kitap, bas, parti,
         ) { Ham(it.long(0), it.int(1), it.metin(2), it.metin(3) ?: "[]") }
-        val bitti = hamlar.size < parti
         val yazilacak = ArrayList<Yazilacak>()
-        for (h in hamlar) {
-            if (iptalMi()) return 0 to false
+        // Bitmiş sayfalar: iptal ya da parça bütçesi dolunca yalnız bunlar yazılır (yarım sayfa atılır, tam sayfa kaybolmaz).
+        val islenen = ArrayList<Ham>()
+        var kesildi = false
+        sayfalar@ for (h in hamlar) {
+            if (islenen.isNotEmpty() && yazilacak.size >= PARCA_BUTCESI) {
+                kesildi = true
+                break
+            }
+            if (iptalMi()) {
+                kesildi = true
+                break
+            }
             val parcalar = Parcalayici.parcala(h.bloklar, g::belirtecSay)
-            if (parcalar.isEmpty()) continue
+            if (parcalar.isEmpty()) {
+                islenen += h
+                continue
+            }
             val ad = listOfNotNull(baslik.takeIf { it.isNotBlank() }, h.bolum?.takeIf { it.isNotBlank() }).joinToString(" — ").ifEmpty { null }
             // Uzun sayfada Durdur beklemesin: parçalar küçük gruplarla gömülür, aralarda iptal denetlenir.
             val vektorler = ArrayList<FloatArray>(parcalar.size)
             for (grup in parcalar.chunked(GOMME_GRUBU)) {
-                if (iptalMi()) return 0 to false
+                if (iptalMi()) {
+                    kesildi = true
+                    break@sayfalar
+                }
                 vektorler += g.belgeler(grup.map { ad to Parcalayici.modelMetni(it.metin) })
+                parcaIlerleme?.invoke(vektorler.size, parcalar.size)
             }
             check(vektorler.size == parcalar.size) { "gömücü eksik vektör döndürdü" }
             parcalar.forEachIndexed { i, p ->
@@ -184,25 +206,28 @@ class AnlamDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
                 check(v.size == g.boyut) { "vektör boyutu ${v.size}, beklenen ${g.boyut}" }
                 yazilacak += Yazilacak(h.id, p, v)
             }
+            islenen += h
         }
+        if (kesildi && islenen.isEmpty()) return 0 to false
+        val bitti = !kesildi && hamlar.size < parti
         val yazildi = vt.islem {
             // Başka bir çalışma bu partiyi yazdıysa tekrar yazılmaz.
             val simdi = vt.tek("SELECT next_idx FROM sem_index WHERE gen=? AND book_id=?", gen, kitap) { it.int(0) }
             if (simdi != bas) return@islem false
-            for (h in hamlar) vt.calistir("DELETE FROM sem_chunk WHERE gen=? AND page_id=?", gen, h.id)
+            for (h in islenen) vt.calistir("DELETE FROM sem_chunk WHERE gen=? AND page_id=?", gen, h.id)
             vt.hazirla("INSERT INTO sem_chunk(gen,page_id,ord,start,\"end\",text_sha256,embedding) VALUES(?,?,?,?,?,?,?)").use { ekle ->
                 for (y in yazilacak) {
                     ekle.calistir(gen, y.sayfa, y.parca.sira, y.parca.bas, y.parca.son, ozet(y.parca.metin), Vektor.blob(y.vektor))
                 }
             }
-            val sonraki = hamlar.lastOrNull()?.let { it.sira + 1 } ?: bas
+            val sonraki = islenen.lastOrNull()?.let { it.sira + 1 } ?: bas
             vt.calistir(
                 "UPDATE sem_index SET next_idx=?, indexed_pages=indexed_pages+?, done=?, updated_at=? WHERE gen=? AND book_id=?",
-                sonraki, hamlar.size, if (bitti) 1 else 0, saat(), gen, kitap,
+                sonraki, islenen.size, if (bitti) 1 else 0, saat(), gen, kitap,
             )
             true
         }
-        return if (yazildi) hamlar.size to bitti else 0 to false
+        return if (yazildi) islenen.size to bitti else 0 to false
     }
 
     /** Anlam eşleşmesi: sayfa ve o sayfadaki en yakın parça. [uzaklik] kosinüs uzaklığı (0 = aynı yön). */
@@ -234,6 +259,8 @@ class AnlamDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
         const val PARTI = 12
         /** Bir gömme çağrısında en çok parça; aralarda iptal denetlenir (Durdur birkaç saniyede tutsun). */
         const val GOMME_GRUBU = 4
+        /** Bir partide (yaklaşık) en çok parça; aşılınca parti o sayfada kapanır (en az bir sayfa yazılır). */
+        const val PARCA_BUTCESI = 48
 
         fun ozet(metin: String): String =
             MessageDigest.getInstance("SHA-256").digest(metin.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it.toInt() and 0xFF) }
