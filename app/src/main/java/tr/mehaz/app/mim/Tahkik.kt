@@ -247,6 +247,13 @@ object Tahkik {
         append("\nSoru: ").append(soru.trim())
     }
 
+    /**
+     * Modelin bağlamına göre pasaj bütçesi (denetim 6.6): kabaca 2 harf ≈ 1 belirteç; cevap için [cevap] belirteç ve
+     * sistem ile soru için 500 belirteç ayrılır. Bağlam bilinmiyorsa [PASAJ_BUTCESI].
+     */
+    fun butce(baglam: Int?, cevap: Int): Int =
+        if (baglam == null) PASAJ_BUTCESI else ((baglam - cevap - 500) * 2).coerceIn(EN_KISA_PAY, PASAJ_BUTCESI)
+
     /** Modele giden pasaj metinlerinin toplam harf bütçesi (4096 belirteçlik bağlamda soru, sistem ve cevaba yer kalsın). */
     const val PASAJ_BUTCESI = 4200
     private const val EN_KISA_PAY = 480
@@ -268,14 +275,17 @@ object Tahkik {
         // Bir uçta yer kaldıysa öbür uca verilir.
         if (b == 0) z = minOf(t.length, enCok)
         if (z == t.length) b = maxOf(0, t.length - enCok)
-        return kelimedeKes(t, b, z, basta = b > 0)
+        return kelimedeKes(t, b, z, basta = b > 0, korunan = a until a + alinti.length)
     }
 
-    private fun kelimedeKes(t: String, b0: Int, z0: Int, basta: Boolean): String {
+    /** [korunan] aralık kesilmez (denetim 6.6: alıntının yanında boşluksuz işaret varken içinden kesiliyordu). */
+    private fun kelimedeKes(t: String, b0: Int, z0: Int, basta: Boolean, korunan: IntRange? = null): String {
         var b = b0
         var z = z0.coerceAtMost(t.length)
-        if (b > 0) while (b < z && !t[b - 1].isWhitespace()) b++
-        if (z < t.length) while (z > b && !t[z].isWhitespace()) z--
+        val enGecBas = korunan?.first ?: Int.MAX_VALUE
+        val enErkenSon = korunan?.let { it.last + 1 } ?: 0
+        if (b > 0) while (b < z && b < enGecBas && !t[b - 1].isWhitespace()) b++
+        if (z < t.length) while (z > b && z > enErkenSon && !t[z].isWhitespace()) z--
         val ic = t.substring(b, z).trim()
         return (if (basta) "… " else "") + ic + (if (z < t.length) " …" else "")
     }

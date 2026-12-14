@@ -57,7 +57,7 @@ Arayüzde bu adlar kullanılır. Kısa, anlaşılır; uygun yerde dinî/ilmî te
 | Ayarlar › Kütüphane | **Kitap ekle · PDF veya TXT ekle · Taranmış PDF (OCR) · İşlem Merkezi · Arşiv · Arama dizini · Depolama** | K42, K60 |
 | Ayarlar › Mim | **Kipler ve cevap · Dil modeli · Tercüme modeli · Anlam modeli · Model denemesi** | K59, K60; Tercüme modeli v2.0 (6.7a) |
 
-Kalkan adlar (K59, K60): Müzakere, Menü, Tahkik, Mütalaa, Nakil (arayüzde), Ayn, Mim'e sor, arama geçmişi.
+Kalkan adlar (K59, K60): Müzakere, Menü, Tahkik, Mütalaa, Nakil (arayüzde), Ayn, "Mim'e sor" düğmesi (eski Araştır sonuçlarında; boş ekran yazısı olarak duruyor), arama geçmişi.
 
 Araştır'ın boş ekranında Bul kipinde Me'haz logosu ve "Me'haz"; Sor, Sohbet ve Vird kiplerinde mim logosu ve sırasıyla "Mim'e sor", "Mim'e yaz", "Vird ile konuş" yazar (K59, K60, K61). Yazma kutusunda yazı varken sağda ✕ yazılanı siler.
 

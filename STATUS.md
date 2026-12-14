@@ -690,7 +690,8 @@
 - 6.6b Getirme: `KaynakBulucu` her terimi ayrı Tüm kelimeler sorgusu, TR/AR dönüşümlü, anlam vektörü ilk TR (soru) ve ilk AR sorgusunda; kapı aynı; en çok 12 aday; `KanitBaglami.paragraf` (core) sayfa metninden birebir paragraf, sürüm denetimli; `Tahkik.kirp` bütçeye göre. 6.6a isabet sıralaması (`enIsabetliler`) kaldırıldı.
 - 6.6c Eleme ve cevap: model `{"ilgili":[…]}`; `Tahkik.numarala` ilgilileri 1..k (en çok 6), ötekiler `elendi`; istem paragraf + bölüm ile; kart yalnız anılan; aşamalar ve Durdur. Katı modda cevap yazılmaz.
 - 6.6d Kalite seti: telefonda ölçülecek (aşağıda).
-- Testler (yerel): TahkikTest + SoruCozumuTest 18/18; core:database 229/229 (yeni KanitBaglamiTest 3). Uygulama derlemesi ve app testleri CI'da.
+- Denetçi (546c9d1): kritik yok. Düzeltilenler: model bağlamına göre pasaj ve eleme bütçesi, çözüm/eleme model hatası cevabı düşürmez; Yeniden yaz hepsi elenmiş cevapta baştan arar; model yüklenemezse not ve modelsiz pasajlar; Durdur'da boşta bırakma; `kirp` alıntıyı her durumda korur; model terimleri boş dönerse Türkçe anahtar kelimelerle de aranır; hap dokunma alanı 40 dp; URUN ad notu.
+- Testler (yerel): TahkikTest + SoruCozumuTest 19/19; core:database 229/229 (yeni KanitBaglamiTest 3). Uygulama derlemesi ve app testleri CI'da.
 - Telefonda onay: bekliyor.
 
 #### 6.6d kalite seti (telefonda; kapı gevşetilmez)

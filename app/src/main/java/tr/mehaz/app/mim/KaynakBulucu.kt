@@ -44,7 +44,7 @@ object KaynakBulucu {
     ): Bulgu {
         val app = context.applicationContext
         if (terimler.bos) return Bulgu(emptyList())
-        val sorgular = sorgular(soru, terimler)
+        val sorgular = sorguListesi(soru, terimler)
         var sonuc: List<Tahkik.Kaynak> = emptyList()
         var eksik = 0
         var hata: Throwable? = null
@@ -57,8 +57,15 @@ object KaynakBulucu {
                 val nakil = NakilArama(vt)
                 // Her sorgunun kanıtları (eserler arasında sırayla); sonra sorgular arasında sırayla birleşir.
                 val listeler = ArrayList<List<Pair<Kanit, List<String>>>>()
-                for (q in sorgular) {
+                // Model terimleri hiçbir şey bulamazsa Türkçe anahtar kelime denemeleri de yapılır (denetim 6.6).
+                val yedekSorgular = if (terimler.modelden) sorguListesi(soru, SoruCozumu.yedek(soru)) else emptyList()
+                var yedekte = !terimler.modelden
+                for (q in sorgular + yedekSorgular) {
                     if (iptal()) break
+                    if (!yedekte && q === yedekSorgular.firstOrNull()) {
+                        if (listeler.any { it.isNotEmpty() }) break
+                        yedekte = true
+                    }
                     val s = LafizSorgusu.olustur(q.metin, AramaNormu.Kip.TUM_KELIMELER) ?: continue
                     val vektor = if (kimlik != null && q.vektorMetni != null) {
                         runCatching { AnlamMotoru.kullan(app) { m -> m.sorgu(q.vektorMetni) } }
@@ -73,7 +80,7 @@ object KaynakBulucu {
                         .filterNot { Tahkik.yalnizBaslik(it.alinti, it.bolum) }
                         .map { it to s.terimler }
                     // Model terimi yoksa (yedek): ilk kanıt bulunan denemede durulur.
-                    if (!terimler.modelden && listeler.last().isNotEmpty()) break
+                    if (yedekte && listeler.last().isNotEmpty()) break
                 }
                 val adaylar = Tahkik.sirayla(listeler, { "${it.first.kitap}|${it.first.sayfaNo}" }, EN_COK_ADAY)
                 sonuc = adaylar.mapIndexed { i, (k, t) ->
@@ -112,7 +119,7 @@ object KaynakBulucu {
      * Sorgular: modelin terimleri varsa önce Türkçe ve Arapça terimler dönüşümlü (ilk Türkçeye sorunun, ilk Arapçaya
      * Arapça terimlerin anlam vektörü); yoksa Türkçe anahtar kelimelerin denemeleri (hepsi, sonra birer eksik; 6.5c).
      */
-    private fun sorgular(soru: String, t: SoruCozumu.Terimler): List<Sorgu> {
+    private fun sorguListesi(soru: String, t: SoruCozumu.Terimler): List<Sorgu> {
         if (!t.modelden) {
             val anahtar = t.tr.firstOrNull()?.split(' ').orEmpty()
             return Tahkik.denemeler(anahtar).mapIndexed { i, d -> Sorgu(d.joinToString(" "), soru.trim().takeIf { i == 0 }) }

@@ -69,4 +69,11 @@ class SoruCozumuTest {
         assertTrue(i.contains("[1] <<<bir » iki>>>"))
         assertTrue(i.contains("[2] <<<" + "x".repeat(SoruCozumu.ELEME_PASAJ) + ">>>"))
     }
+
+    @Test fun elemePayiBaglamaGore() {
+        assertEquals(SoruCozumu.ELEME_PASAJ, SoruCozumu.elemePayi(null, 12))
+        assertEquals(SoruCozumu.ELEME_PASAJ, SoruCozumu.elemePayi(8192, 12))
+        assertEquals(264, SoruCozumu.elemePayi(2048, 12))
+        assertEquals(120, SoruCozumu.elemePayi(512, 12))
+    }
 }

@@ -982,30 +982,41 @@ private fun YazmaAlani(s: SohbetDurumu, bekliyor: Boolean, odakIstegi: FocusRequ
                     // 6.6a: haplar kendi satırında; kapsam hapı boş yerin tamamını kullanır ("K…" diye kesilmez).
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                     // 1.20.0: haplar ince ve hafif (kullanıcı isteği): alçak, ince çerçeveli, normal kalınlıkta yazı.
+                    // Dokunma alanı düğmelerle aynı boyda (40 dp); görünen hap 32 dp (denetim 6.6).
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier.height(DUGME.dp).clip(RoundedCornerShape(50)).clickable(role = Role.Button, onClickLabel = "Sohbet türünü değiştir", onClick = onArti),
+                    ) {
                     Surface(
                         shape = RoundedCornerShape(50),
                         color = Color.Transparent,
                         border = BorderStroke(1.dp, LocalMehazColors.current.border),
-                        modifier = Modifier.clickable(role = Role.Button, onClickLabel = "Sohbet türünü değiştir", onClick = onArti),
                     ) {
                         Box(contentAlignment = Alignment.Center, modifier = Modifier.height(HAP.dp).padding(horizontal = MehazTokens.Space.M.dp)) {
                             Text(s.kip.menuAdi, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, maxLines = 1)
                         }
                     }
+                    }
                     // Görev 6.5b: kapsam hapı (Tahkik: dal, Mütalaa: kitaplar); dokununca kapsam sayfası.
                     if (kapsamOzeti != null) {
                         Spacer(Modifier.width(MehazTokens.Space.S.dp))
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .weight(1f, fill = false)
+                                .height(DUGME.dp)
+                                .clip(RoundedCornerShape(50))
+                                .clickable(role = Role.Button, onClickLabel = "Kapsamı değiştir", onClick = onKapsam),
+                        ) {
                         Surface(
                             shape = RoundedCornerShape(50),
                             color = Color.Transparent,
                             border = BorderStroke(1.dp, LocalMehazColors.current.border),
-                            modifier = Modifier
-                                .weight(1f, fill = false)
-                                .clickable(role = Role.Button, onClickLabel = "Kapsamı değiştir", onClick = onKapsam),
                         ) {
                             Box(contentAlignment = Alignment.Center, modifier = Modifier.height(HAP.dp).padding(horizontal = MehazTokens.Space.M.dp)) {
                                 Text(kapsamOzeti, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
+                        }
                         }
                     }
                     }

@@ -85,7 +85,7 @@ object SoruCozumu {
         val uygun = t.all { it == ' ' || if (arapca) arapHarfi(it) else turkHarfi(it) }
         if (!uygun) return null
         val kelimeler = AramaNormu.normallestir(t).split(' ').filter { it.isNotEmpty() }
-        if (kelimeler.isEmpty() || kelimeler.size > EN_COK_KELIME + 2) return null
+        if (kelimeler.isEmpty() || kelimeler.size > EN_COK_KELIME + 2) return null // edatlar atılınca en çok 3 kalır
         val anlamli = kelimeler
             .filter { it !in DURAK && it.length >= 2 }
             .map { if (arapca) arapKok(it) else Tahkik.kok(it) }
@@ -142,6 +142,16 @@ object SoruCozumu {
         }
     }
     const val ELEME_PASAJ = 360
+
+    /**
+     * Eleme isteğinde pasaj başına harf: modelin bağlamına göre (denetim 6.6; "Dengeli" profilde bağlam 2048, daha da
+     * inebilir). Kabaca 2 harf ≈ 1 belirteç; sistem ve soru için 400, cevap için [ELEME_BELIRTECI] ayrılır.
+     */
+    fun elemePayi(baglam: Int?, n: Int): Int {
+        if (baglam == null || n <= 0) return ELEME_PASAJ
+        return ((baglam - ELEME_BELIRTECI - 400) * 2 / n).coerceIn(EN_KISA_ELEME, ELEME_PASAJ)
+    }
+    private const val EN_KISA_ELEME = 120
 
     /**
      * Eleme cevabından ilgili numaralar (1..[n], sırası ve tekrarı atılmış). Cevap okunamazsa null (çağıran hepsini

@@ -71,6 +71,15 @@ class TahkikTest {
         // Kısa paragraf olduğu gibi; alıntı yoksa baştan.
         assertEquals("kısa metin", Tahkik.kirp(" kısa metin ", "x", 40))
         assertTrue(Tahkik.kirp(p, "yok", 20).startsWith("bir iki"))
+        // Alıntının yanında boşluksuz işaret olsa da alıntı kesilmez (denetim 6.6).
+        val q = "Önce gelen uzunca bir cümle burada duruyor eder.“bir gün bir gece mesh eder” denildi ve sonra devam ediyor uzun uzun."
+        val al = "bir gün bir gece mesh eder"
+        assertTrue(Tahkik.kirp(q, al, al.length + 4).contains(al))
+        assertTrue(Tahkik.kirp(q, al, al.length + 12).contains(al))
+        // Bütçe bağlama göre.
+        assertEquals(Tahkik.PASAJ_BUTCESI, Tahkik.butce(null, 768))
+        assertEquals(1560, Tahkik.butce(2048, 768))
+        assertEquals(480, Tahkik.butce(1024, 768))
         // Alıntı bütçeden uzunsa yalnız alıntı.
         assertEquals("ALINTI BURADA", Tahkik.kirp(p, "ALINTI BURADA", 10))
     }

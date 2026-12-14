@@ -480,6 +480,8 @@ object MimSohbet {
                 // 6.6: ekranda söylenecek notlar (terim modelden alınamadı, eleme yapılamadı, kısmî dizin) ve aranan terimler.
                 val notlar = ArrayList<String>()
                 var aranan: String? = null
+                // Model etkin görünüp yüklenemediyse (denetim 6.6): pasajlar modelsiz gösterilir.
+                var modelYuklenemedi = false
                 if (kaynakli) {
                     val kayitliKaynak = when (istek) {
                         is Istek.DevamEt -> Tahkik.oku(istek.mesaj.kaynaklar)
@@ -497,7 +499,9 @@ object MimSohbet {
                         is Istek.YenidenYaz -> Tahkik.aranan(istek.mesaj.kaynaklar)
                         is Istek.Soru -> null
                     }
-                    kaynaklar = if (istek is Istek.DevamEt) kayitliKaynak else kayitliKaynak.ifEmpty {
+                    // Yeniden yaz: önceki cevapta hiçbir pasaj kullanılmadıysa (hepsi elendi) baştan aranır (denetim 6.6).
+                    val yeniden = if (istek is Istek.DevamEt) kayitliKaynak else kayitliKaynak.takeIf { l -> l.any { !it.elendi } }.orEmpty()
+                    kaynaklar = if (istek is Istek.DevamEt) kayitliKaynak else yeniden.ifEmpty {
                         // Görev 6.6: soru çözümü (model) → iki dilde arama (kapı) → eleme (model). Durdur her aşamada.
                         val soru = gidecek.last().metin
                         canliEtiket = Tahkik.aramaEtiketi(kip)
@@ -508,14 +512,23 @@ object MimSohbet {
                             if (DilModeli.yukluDosya?.absolutePath != etkin.dosya.absolutePath) calisan = Is.ModelHazirlaniyor(etkin.ad, null)
                             val sm0 = ModelMerkezi.sohbetIcinYukle(app, yuva) { ad, b -> calisan = Is.ModelHazirlaniyor(ad, b) }
                             if (sm0 != null) {
-                                if (iptalIstendi) return@execute
                                 isaret = sm0
+                                if (iptalIstendi) return@execute
                                 ModelMerkezi.sohbetIsareti(app, sm0.modelId, sm0.baglam, acik = true)
                                 calisan = Is.SoruCozuluyor
-                                val u = DilModeli.cevapla(SoruCozumu.COZUM_SISTEMI, SoruCozumu.cozumIstemi(soru), SoruCozumu.COZUM_BELIRTECI)
-                                if (iptalIstendi || u.iptal) return@execute
-                                cozulen = SoruCozumu.coz(u.metin)
+                                // Model hatası (ör. bağlama sığmadı) cevabı düşürmez: Türkçe anahtar kelimelerle sürer.
+                                val u = try {
+                                    DilModeli.cevapla(SoruCozumu.COZUM_SISTEMI, SoruCozumu.cozumIstemi(soru), SoruCozumu.COZUM_BELIRTECI)
+                                } catch (e: ModelHatasi) {
+                                    Log.w(ETIKET, "soru çözümü", e)
+                                    null
+                                }
+                                if (iptalIstendi || u?.iptal == true) return@execute
+                                cozulen = u?.let { SoruCozumu.coz(it.metin) }
                                 if (cozulen == null) notlar += "Arama terimleri modelden alınamadı; yalnız Türkçe anahtar kelimelerle arandı."
+                            } else {
+                                modelYuklenemedi = true
+                                notlar += "Dil modeli yüklenemedi: yalnız Türkçe anahtar kelimelerle arandı, cevap yazılmadı."
                             }
                         } else {
                             notlar += "Dil modeli yok: yalnız Türkçe anahtar kelimelerle arandı, Arapça terim üretilmedi."
@@ -533,13 +546,18 @@ object MimSohbet {
                         var ilgili: Set<Int>? = null
                         if (etkin != null && isaret != null && b.kaynaklar.isNotEmpty()) {
                             calisan = Is.PasajlarOkunuyor
-                            val u = DilModeli.cevapla(
-                                SoruCozumu.ELEME_SISTEMI,
-                                SoruCozumu.elemeIstemi(soru, b.kaynaklar.map { it.alinti }),
-                                SoruCozumu.ELEME_BELIRTECI,
-                            )
-                            if (iptalIstendi || u.iptal) return@execute
-                            ilgili = SoruCozumu.elemeyiCoz(u.metin, b.kaynaklar.size)
+                            val u = try {
+                                DilModeli.cevapla(
+                                    SoruCozumu.ELEME_SISTEMI,
+                                    SoruCozumu.elemeIstemi(soru, b.kaynaklar.map { it.alinti }, SoruCozumu.elemePayi(isaret?.baglam, b.kaynaklar.size)),
+                                    SoruCozumu.ELEME_BELIRTECI,
+                                )
+                            } catch (e: ModelHatasi) {
+                                Log.w(ETIKET, "eleme", e)
+                                null
+                            }
+                            if (iptalIstendi || u?.iptal == true) return@execute
+                            ilgili = u?.let { SoruCozumu.elemeyiCoz(it.metin, b.kaynaklar.size) }
                             if (ilgili == null) notlar += "Pasajlar elenemedi (model biçime uymadı); ilk bulunanlar kullanıldı."
                         }
                         Tahkik.numarala(b.kaynaklar, ilgili)
@@ -547,7 +565,7 @@ object MimSohbet {
                     if (iptalIstendi) return@execute
                     if (eksikDizin > 0) notlar += "$eksikDizin kitabın arama dizini henüz bitmedi; sonuç kısmî olabilir."
                     val gonderilen = kaynaklar.count { !it.elendi }
-                    if (gonderilen == 0 || kati || etkin == null) {
+                    if (gonderilen == 0 || kati || etkin == null || modelYuklenemedi) {
                         // Model çalışmaz: kanıt yok, katı mod ya da dil modeli yok. Metin koddan, kaynaklar veritabanından.
                         if (istek is Istek.DevamEt) {
                             if (ekranda()) uyari = if (etkin == null) modelYokUyarisi(asistan) else Uyari("Bu cevaba devam edilemez.")
@@ -591,7 +609,7 @@ object MimSohbet {
                 // Modele en çok son [EN_COK_TUR] mesaj gider; sığmayan eskileri motor ayrıca atar.
                 // Kaynaklı kipte son soru numaralı kaynaklarla gider (geçmişteki eski sorular kaynaksız).
                 // Önceki turlar gitmez: eski [n] numaraları ve Sohbet kipindeki model bilgisi karışmasın (denetim 6.5c).
-                val giden = if (kaynakli) listOf(gidecek.last().let { it.copy(metin = Tahkik.istem(it.metin, kaynaklar)) }) else gidecek
+                val giden = if (kaynakli) listOf(gidecek.last().let { it.copy(metin = Tahkik.istem(it.metin, kaynaklar, Tahkik.butce(sm.baglam, EN_COK))) }) else gidecek
                 val sistem = if (kaynakli) Tahkik.sistem(kip) else asistan.sistemMetni
                 val u = DilModeli.sohbet(sistem, turlar(giden), EN_COK, onek = onek, tohum = tohum) { p ->
                     if (calisan != Is.Yaziyor) calisan = Is.Yaziyor
