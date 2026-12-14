@@ -10,7 +10,7 @@ Aşama sırası ve kapsamın **tek yetkili belgesi** budur. Kullanım: Claude Co
 |---|---|---|
 | v1.0 | 0–4 | Kitaplar içe aktarılır, birebir okuyucu, Lafız araması, Defterim, yedek. Günlük kullanıma hazır. |
 | v1.5 | T | Nihai tasarım: bütün ekranların son hâli (K42). Henüz çalışmayan bölümler "Önizleme · vX" etiketiyle görünür. Hıfz ve tilavet kalktı. |
-| v2.0 | 6 | Tek Araştır sekmesi (K59): Bul · Sor · Sohbet; yerel model, Model Merkezi, iki dilli kaynaklı cevap (Türkçe soru → Türkçe ve Arapça kaynak), tercüme ve kırık mana, sohbet geçmişi. |
+| v2.0 | 6 | Yeni düzen (K59, K60): Araştır · Kütüphane · Defterim · Ayarlar; Me'haz › Bul, Mim › Sor · Sohbet · Vird; yerel model, Model Merkezi, iki dilli kaynaklı cevap (Türkçe soru → Türkçe ve Arapça kaynak), tercüme ve kırık mana, sohbet geçmişi. |
 | v2.5 | 7 | Vird (MİM sekmesinin içinde): ezber defteri, hatırlatmalar, yazılı ve sesli sohbet, hafıza, haftalık değerlendirme. |
 | v3.0 | 8 | Yeni kitap ekleme: TXT, PDF, İşlem Merkezi. |
 | v3.5 | 9 | OCR: taranmış PDF'yi metne çevirme. |
@@ -193,13 +193,15 @@ Oku: `docs/05_ARAMA_MIM/MIM.md`, `docs/01_URUN/EKRANLAR.md` (MİM)
 
 > **K59 (14.12.2026):** 6.5c ve 6.6a telefonda denendi; Mim kelime aramasına dayandığı için Arapça kaynağa ulaşamadı. Aşağıdaki T.3 ve 6.6–6.9 eski 6.6 (a–d) ve 6.7'nin (a–c) yerine geçer. 6.6a (1.18.0) yapıldı ama sıralaması 6.6'da kaldırılır.
 
-### T.3 Araştır birleşimi · Parçalı · Zor
-Oku: `docs/08_KARARLAR.md` K59, `docs/01_URUN/URUN.md` (Gezinme, Adlandırma), `docs/01_URUN/EKRANLAR.md` (Araştır, Müzakere).
-- a) **Sekmeler ve giriş:** alt çubuk Araştır · Kütüphane · Menü; Müzakere ekranı Araştır adını alır; girişte Me'haz logosu ve "Me'haz"; + menüsü Bul · Sor · Sohbet · Ayn · Vird (Vird Önizleme). Uygulama Araştır ile açılır. Açılış kipi ayarı Bul · Sor · Sohbet.
-- b) **Bul kipi:** eski Araştır araması aynı algoritmayla (Lafız: Tam ifade · Tüm kelimeler; anlamca = Hibrit). Sonuç sohbette "N sonuç · K kitap" kartı; dokununca bugünkü sonuç listesi (dal grupları, Devamı, okuyucuda eşleşme boyalı açılış, geri dönüşte yer korunur). Arama geçmişi ve okuyucudaki "Kitapta ara" bağlantısı çalışmaya devam eder. Bul model yüklemez.
-- c) **Tek Kapsam ve Süzgeç:** Kapsam (Tüm kütüphane · dal · seçili kitaplar) ve Süzgeç (Müellif · Eser · Dil) + menüsünde tek yerde; Bul ve Sor ortak. Tahkik ve Mütalaa adları kalkar (eski sohbetler "Sor" görünür, veri değişmez). Katı mod Sor'un ayarıdır; Nakil adı arayüzden kalkar.
-- d) **Temizlik ve belgeler:** eski Araştır ekranı, Müzakere adı, "Mim'e sor" düğmesi kalkar; URUN (Gezinme, Adlandırma), EKRANLAR, REHBER güncellenir. Kullanıcı verisi (Araştır geçmişi, sohbetler, Defterim, ayarlar) korunur; testle.
-Telefonda: üç sekme; Araştır'da Bul ile eskisi gibi arama ve sonuç listesi; Sor ve Sohbet aynı ekrandan; eski sohbetler ve arama geçmişi yerinde.
+### T.3 Yeni düzen: Araştır birleşimi, alt çubuk, Ayarlar, Mim çatısı · Parçalı · Zor
+Oku: `docs/08_KARARLAR.md` K59, K60, `docs/01_URUN/URUN.md` (Gezinme, Adlandırma), `docs/01_URUN/EKRANLAR.md`. Her parçadan sonra APK ve telefonda kontrol.
+- a) **Alt çubuk ve sekmeler:** Claude tarzı düz, yazısız çubuk; Araştır · Kütüphane · Defterim · Ayarlar. Araştır = bugünkü Müzakere ekranı, girişte Me'haz logosu ve "Me'haz"; eski Araştır sekmesi geçici olarak + menüsünden açılır (b'ye kadar). Defterim sekmeye çıkar. Uygulama Araştır ile açılır; kök ekranda geri hareketi uygulamadan çıkar (iki kez).
+- b) **Ayarlar sekmesi ve geri dönüş:** bütün ayarlar tek yerde (K60 madde 2); Araştır çekmecesi ⚙ ve Kütüphane ⚙ kalkar; kısayollar (boş Kütüphane'de Kitap ekle, model uyarısında Modeller ›). Her ayar sayfasında sol üstte yuvarlak geri oku ve kenardan kaydırma aynı işi yapar (K60 madde 3); ortak bileşen, bütün alt sayfalarda.
+- c) **Bul kipi:** eski Araştır araması aynı algoritmayla (+ menüsünde Me'haz › Bul; Kapsam, Süzgeç, Tam ifade · Tüm kelimeler, anlamca). Sonuç ekranda "N sonuç · K kitap" ve bugünkü sonuç listesi (dal grupları, Devamı, okuyucuda boyalı açılış, dönüşte yer korunur). Geçmiş tutmaz; sohbet açmaz. Okuyucu ve kitap panelindeki "Kitapta ara / bu kitapta ara" bağlantıları Bul'a kapsamıyla gelir. Eski arama geçmişi ve Geçmiş anahtarı kalkar.
+- d) **Mim çatısı ve temizlik:** + menüsü Me'haz (Bul) · Mim (Sor · Sohbet · Vird); Ayn ve `llm.ayn` yuvası kalkar; Vird V logosu kalkar; çekmece sadeleşir. Tek seferlik onaylı silme: bütün sohbetler ve arama geçmişi (K60 madde 6; "Önce yedek al"; test: kitap, Defterim, ayar verisi korunur).
+- e) **Sor'a geçiş:** Tahkik ve Mütalaa → Sor; tek Kapsam (Tüm kütüphane · dal · seçili kitaplar) ve Süzgeç Bul ile ortak; Katı mod Sor ayarı; Nakil adı ve "Mim'e sor" düğmesi kalkar. (Sor'un yeni iki dilli akışı 6.6'da.)
+- f) **Belgeler ve son temizlik:** eski Araştır ve Menü ekranlarının artıkları, URUN (Gezinme, Adlandırma), EKRANLAR, REHBER, ilk açılış ekranının metinleri, lisans ekranı yeri, testler (sekme adları, kipler).
+Telefonda: dört simgeli düz çubuk; Bul eskisi gibi arar; ayarlar tek yerde ve her sayfada geri oku ile kaydırma çalışır; sohbetler ve arama geçmişi onayla silindi, kitaplar ve Defterim yerinde.
 
 ### 6.6 Sor: iki dilli kaynaklı cevap · Parçalı · Zor
 Oku: `docs/05_ARAMA_MIM/MIM.md` (Akış, Kanıt kapısı), K50, K59.
