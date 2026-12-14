@@ -85,21 +85,21 @@ class ModelKaydiTest {
         val a = ekle("a").manifest.modelId
         val b = ekle("b").manifest.modelId
         kayit.etkinlestir("llm", a)
-        kayit.etkinlestir(ModelKaydi.YUVA_AYN, b)
+        kayit.etkinlestir(ModelKaydi.YUVA_TERCUME, b)
         assertEquals(ModelKaydi.RolDurumu(a, null), kayit.rol("llm"))
-        assertEquals(ModelKaydi.RolDurumu(b, null), kayit.rol(ModelKaydi.YUVA_AYN))
+        assertEquals(ModelKaydi.RolDurumu(b, null), kayit.rol(ModelKaydi.YUVA_TERCUME))
         // Yeniden okununca da (dosyadan) iki yuva ayrı kalır.
-        assertEquals(ModelKaydi.RolDurumu(b, null), ModelKaydi(kayit.kok).rol(ModelKaydi.YUVA_AYN))
+        assertEquals(ModelKaydi.RolDurumu(b, null), ModelKaydi(kayit.kok).rol(ModelKaydi.YUVA_TERCUME))
         // Ayn'ın modeli silinince yalnız Ayn yuvası boşalır.
         kayit.sil(b)
-        assertEquals(ModelKaydi.RolDurumu(null, null), kayit.rol(ModelKaydi.YUVA_AYN))
+        assertEquals(ModelKaydi.RolDurumu(null, null), kayit.rol(ModelKaydi.YUVA_TERCUME))
         assertEquals(ModelKaydi.RolDurumu(a, null), kayit.rol("llm"))
     }
 
     @Test(expected = IllegalArgumentException::class)
     fun aynYuvasinaAnlamModeliGirmez() {
         val e = ekle("e", rol = "embedding").manifest.modelId
-        kayit.etkinlestir(ModelKaydi.YUVA_AYN, e)
+        kayit.etkinlestir(ModelKaydi.YUVA_TERCUME, e)
     }
 
     @Test

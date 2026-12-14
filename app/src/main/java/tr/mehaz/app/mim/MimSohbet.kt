@@ -19,6 +19,7 @@ import tr.mehaz.app.kutuphane.KutuphaneDeposu
 import tr.mehaz.app.llm.DilModeli
 import tr.mehaz.app.llm.ModelHatasi
 import tr.mehaz.app.model.ModelDenemesi
+import tr.mehaz.app.model.merkez.ModelKaydi
 import tr.mehaz.app.model.merkez.ModelMerkezi
 import java.util.concurrent.Executors
 import kotlin.random.Random
@@ -36,6 +37,14 @@ object MimSohbet {
     const val KAYNAK_DEGIL = "Kütüphane kaynağı değil"
     /** Bir cevapta en çok belirteç (telefonda ~2 belirteç/sn: birkaç dakika). */
     const val EN_COK = 768
+    /** Sor cevabının en çok belirteci (K62: telefonda ~5 belirteç/sn yazılır; kısa cevap istenir). */
+    const val EN_COK_SOR = 400
+
+    private fun saniye(t0: Long): String = "${(System.nanoTime() - t0 + 500_000_000L) / 1_000_000_000L} sn"
+
+    /** Sor: sıralanan kaynaklar, model yazarken ekranda (K62); iş bitince boşalır. */
+    var canliKaynaklar: List<Tahkik.Kaynak> by mutableStateOf(emptyList())
+        private set
     /** "Modeli bellekte tut" seçenekleri (dakika). Son cevaptan bu kadar sonra model bellekten çıkar (1.14.3). */
     val BELLEKTE_TUT_SECENEKLERI = listOf(3, 10, 30)
     private const val PREFS = "mim_sohbet"
@@ -147,7 +156,7 @@ object MimSohbet {
         val app = context.applicationContext
         ayarlariOku(app)
         is_ {
-            modelAdlari = Asistan.entries.map { it.modelYuvasi }.distinct().associateWith { ModelMerkezi.etkinDilModeli(app, it)?.ad }
+            modelAdlari = (Asistan.entries.map { it.modelYuvasi } + ModelKaydi.YUVA_TERCUME).distinct().associateWith { ModelMerkezi.etkinDilModeli(app, it)?.ad }
             modelDenetlendi = true
             gecmis = gecmisi(app).liste(arama)
             // Açık sohbet başka yerden silindiyse (ör. geri yükleme) kapanır.
@@ -366,6 +375,10 @@ object MimSohbet {
 
     private fun baslat(context: Context, kip: String, istek: Istek): Boolean {
         if (mesgul) return false
+        if (aracAnahtari != null) {
+            uyari = Uyari("Arapça kart aracı çalışıyor; bitince ya da durdurunca yeniden sor.")
+            return false
+        }
         if (ModelMerkezi.mesgul || ModelDenemesi.mesgul) {
             uyari = Uyari("Modeller sayfasında bir iş sürüyor; bitince yeniden sor.")
             return false
@@ -480,6 +493,9 @@ object MimSohbet {
                 // 6.6: ekranda söylenecek notlar (terim modelden alınamadı, eleme yapılamadı, kısmî dizin) ve aranan terimler.
                 val notlar = ArrayList<String>()
                 var aranan: String? = null
+                // K62: aşama süreleri (telefonda ölçüm, 6.6d) ve toplam süre.
+                val sureler = ArrayList<String>()
+                val tToplam = System.nanoTime()
                 // Model etkin görünüp yüklenemediyse (denetim 6.6): pasajlar modelsiz gösterilir.
                 var modelYuklenemedi = false
                 if (kaynakli) {
@@ -502,8 +518,9 @@ object MimSohbet {
                     // Yeniden yaz: önceki cevapta hiçbir pasaj kullanılmadıysa (hepsi elendi) baştan aranır (denetim 6.6).
                     val yeniden = if (istek is Istek.DevamEt) kayitliKaynak else kayitliKaynak.takeIf { l -> l.any { !it.elendi } }.orEmpty()
                     kaynaklar = if (istek is Istek.DevamEt) kayitliKaynak else yeniden.ifEmpty {
-                        // Görev 6.6: soru çözümü (model) → iki dilde arama (kapı) → eleme (model). Durdur her aşamada.
+                        // Görev 6.6, K62: soru çözümü (model) → iki dilde arama (kapı) → sıralama (kod). Durdur her aşamada.
                         val soru = gidecek.last().metin
+                        val tBas = System.nanoTime()
                         canliEtiket = Tahkik.aramaEtiketi(kip)
                         DilModeli.iptaliSifirla()
                         if (iptalIstendi) DilModeli.iptal()
@@ -533,6 +550,8 @@ object MimSohbet {
                         } else {
                             notlar += "Dil modeli yok: yalnız Türkçe anahtar kelimelerle arandı, Arapça terim üretilmedi."
                         }
+                        if (etkin != null) sureler += "soru çözümü ${saniye(tBas)}"
+                        val tArama = System.nanoTime()
                         val terimler = cozulen ?: SoruCozumu.yedek(soru)
                         aranan = terimler.yazi().ifEmpty { null }
                         calisan = Is.KaynakAraniyor
@@ -543,24 +562,16 @@ object MimSohbet {
                         }
                         if (iptalIstendi) return@execute
                         eksikDizin = b.eksik
-                        var ilgili: Set<Int>? = null
-                        if (etkin != null && isaret != null && b.kaynaklar.isNotEmpty()) {
-                            calisan = Is.PasajlarOkunuyor
-                            val u = try {
-                                DilModeli.cevapla(
-                                    SoruCozumu.ELEME_SISTEMI,
-                                    SoruCozumu.elemeIstemi(soru, b.kaynaklar.map { it.alinti }, SoruCozumu.elemePayi(isaret?.baglam, b.kaynaklar.size)),
-                                    SoruCozumu.ELEME_BELIRTECI,
-                                )
-                            } catch (e: ModelHatasi) {
-                                Log.w(ETIKET, "eleme", e)
-                                null
-                            }
-                            if (iptalIstendi || u?.iptal == true) return@execute
-                            ilgili = u?.let { SoruCozumu.elemeyiCoz(it.metin, b.kaynaklar.size) }
-                            if (ilgili == null) notlar += "Pasajlar elenemedi (model biçime uymadı); ilk bulunanlar kullanıldı."
-                        }
-                        Tahkik.numarala(b.kaynaklar, ilgili)
+                        // K62: sıralama kodda (modelle eleme ~1 dk sürüyordu). Kartlar model yazmadan önce ekranda.
+                        calisan = Is.PasajlarOkunuyor
+                        val sirali = Tahkik.sirala(b.kaynaklar, Tahkik.cozumle(soru), terimler.tr, terimler.ar)
+                        val arapca = b.kaynaklar.count { Tahkik.arapcaMi(it.alinti) }
+                        val arTerimVar = terimler.ar.isNotEmpty()
+                        notlar += "Bulunan aday pasaj: Türkçe ${b.kaynaklar.size - arapca}, Arapça $arapca" +
+                            (if (arTerimVar && arapca == 0) " (Arapça kitap kapsamda değil ya da arama dizini bitmemiş olabilir: Ayarlar › Kütüphane › Arama dizini)." else ".")
+                        sureler += "arama ${saniye(tArama)}"
+                        canliKaynaklar = sirali.filterNot { it.elendi }
+                        sirali
                     }
                     if (iptalIstendi) return@execute
                     if (eksikDizin > 0) notlar += "$eksikDizin kitabın arama dizini henüz bitmedi; sonuç kısmî olabilir."
@@ -576,7 +587,7 @@ object MimSohbet {
                                     "\n\nKapsamı genişletmeyi (+ › Kapsam ve süzgeç) ya da başka kelimelerle sormayı dene."
                                 kati -> Tahkik.KATI_METIN
                                 else -> "Dil modeli yüklü değil; cevap yazılmadı. Kütüphanede bulunan özgün pasajlar aşağıda."
-                            } + notlar.joinToString("") { "\n\n_${it}_" }
+                            } + (notlar + "Süre: ${saniye(tToplam)}" + (if (sureler.isEmpty()) "" else " (${sureler.joinToString(", ")})")).joinToString("") { "\n\n_${it}_" }
                             val yeniden = istek as? Istek.YenidenYaz
                             if (yeniden != null && yeniden.mesaj.rol == Rol.MODEL) g.kes(s.id, yeniden.mesaj.sira)
                             g.ekle(
@@ -609,9 +620,10 @@ object MimSohbet {
                 // Modele en çok son [EN_COK_TUR] mesaj gider; sığmayan eskileri motor ayrıca atar.
                 // Kaynaklı kipte son soru numaralı kaynaklarla gider (geçmişteki eski sorular kaynaksız).
                 // Önceki turlar gitmez: eski [n] numaraları ve Sohbet kipindeki model bilgisi karışmasın (denetim 6.5c).
-                val giden = if (kaynakli) listOf(gidecek.last().let { it.copy(metin = Tahkik.istem(it.metin, kaynaklar, Tahkik.butce(sm.baglam, EN_COK))) }) else gidecek
+                val giden = if (kaynakli) listOf(gidecek.last().let { it.copy(metin = Tahkik.istem(it.metin, kaynaklar, Tahkik.butce(sm.baglam, EN_COK_SOR))) }) else gidecek
                 val sistem = if (kaynakli) Tahkik.sistem(kip) else asistan.sistemMetni
-                val u = DilModeli.sohbet(sistem, turlar(giden), EN_COK, onek = onek, tohum = tohum) { p ->
+                val tYazma = System.nanoTime()
+                val u = DilModeli.sohbet(sistem, turlar(giden), if (kaynakli) EN_COK_SOR else EN_COK, onek = onek, tohum = tohum) { p ->
                     if (calisan != Is.Yaziyor) calisan = Is.Yaziyor
                     canli += p
                 }
@@ -643,6 +655,10 @@ object MimSohbet {
                 }
                 if (ekranda()) mesajlar = g.mesajlar(s.id)
                 gecmis = g.liste(arama)
+                if (kaynakli) {
+                    sureler += "yazma ${saniye(tYazma)}"
+                    notlar += "Süre: ${saniye(tToplam)}" + (if (sureler.isEmpty()) "" else " (${sureler.joinToString(", ")})")
+                }
                 if (ekranda()) not = (notlar + listOfNotNull(
                     u.atilanMesaj.takeIf { it > 0 }?.let { "Sohbet uzadı: ilk $it mesaj modele verilemedi (bağlam dolu). Yeni sohbet açmak daha iyi sonuç verir." },
                     "Cevap uzunluk sınırına geldi; devamı için “Devam et”e bas.".takeIf { u.sinirdaKesildi },
@@ -666,6 +682,7 @@ object MimSohbet {
                 canli = ""
                 calisan = null
                 canliEtiket = null
+                canliKaynaklar = emptyList()
                 calisanKip = null
                 devamEdilenId = null
                 yenidenYazilanId = null
@@ -673,6 +690,93 @@ object MimSohbet {
                 calisanSohbet = null
                 calisanMesajlari = emptyList()
                 iptalIstendi = false
+                bostaBosaltmayiKur(isaret, yuva)
+            }
+        }
+        return true
+    }
+
+    // ───────────── Arapça kart araçları (Görev 6.7b) ─────────────
+
+    /** Bir kartın araç sonucu; kaydedilmez. [anahtar]: kart + araç. */
+    data class AracSonucu(val arac: ArapcaArac, val metin: String, val bitti: Boolean, val model: String?, val hata: String? = null)
+
+    var aracSonuclari: Map<String, AracSonucu> by mutableStateOf(emptyMap())
+        private set
+    /** Çalışan aracın anahtarı; yoksa null. */
+    var aracAnahtari: String? by mutableStateOf(null)
+        private set
+    @Volatile private var aracIptal = false
+
+    fun aracAnahtari(k: Tahkik.Kaynak, a: ArapcaArac) = "${k.kitap}|${k.sayfaNo}|${k.alinti.hashCode()}|${a.name}"
+
+    fun aracDurdur() {
+        if (aracAnahtari == null) return
+        aracIptal = true
+        DilModeli.iptal()
+    }
+
+    fun aracKapat(anahtar: String) {
+        aracSonuclari = aracSonuclari - anahtar
+    }
+
+    /**
+     * Kartın Arapça alıntısında aracı çalıştırır (yalnız alıntı gider; model metni kaynak değildir). Tercüme, varsa
+     * Tercüme modeli yuvasından; yoksa ve öteki araçlar dil modelinden. Sohbet cevabı sürerken çalışmaz.
+     */
+    fun aracCalistir(context: Context, k: Tahkik.Kaynak, arac: ArapcaArac): Boolean {
+        if (mesgul || aracAnahtari != null) {
+            uyari = Uyari("Mim şu an başka bir iş yapıyor; bitince yeniden dene.")
+            return false
+        }
+        if (ModelMerkezi.mesgul || ModelDenemesi.mesgul) {
+            uyari = Uyari("Modeller sayfasında bir iş sürüyor; bitince yeniden dene.")
+            return false
+        }
+        val app = context.applicationContext
+        val anahtar = aracAnahtari(k, arac)
+        aracAnahtari = anahtar
+        aracIptal = false
+        aracSonuclari = aracSonuclari + (anahtar to AracSonucu(arac, "", false, null))
+        bostaIsi?.let { ana.removeCallbacks(it) }
+        isci.execute {
+            var yuva = ModelMerkezi.ROL
+            var isaret: ModelMerkezi.SohbetModeli? = null
+            fun yaz(s: AracSonucu) { aracSonuclari = aracSonuclari + (anahtar to s) }
+            try {
+                if (arac.tercumeModeli && ModelMerkezi.etkinDilModeli(app, ModelKaydi.YUVA_TERCUME) != null) yuva = ModelKaydi.YUVA_TERCUME
+                if (ModelMerkezi.etkinDilModeli(app, yuva) == null) {
+                    yaz(AracSonucu(arac, "", true, null, "Dil modeli yok. Ayarlar › Mim › Modeller'den ekle."))
+                    return@execute
+                }
+                val sm = ModelMerkezi.sohbetIcinYukle(app, yuva) ?: run {
+                    yaz(AracSonucu(arac, "", true, null, "Model yüklenemedi."))
+                    return@execute
+                }
+                isaret = sm
+                ModelMerkezi.sohbetIsareti(app, sm.modelId, sm.baglam, acik = true)
+                DilModeli.iptaliSifirla()
+                if (aracIptal) return@execute
+                val metin = StringBuilder()
+                val u = DilModeli.cevapla(arac.sistem, arac.istem(k.alinti), arac.belirtec) { p ->
+                    metin.append(p)
+                    yaz(AracSonucu(arac, metin.toString(), false, sm.ad))
+                }
+                yaz(AracSonucu(arac, u.metin.trim(), true, sm.ad, if (u.iptal) "Durduruldu." else null))
+            } catch (e: ModelHatasi) {
+                yaz(AracSonucu(arac, "", true, null, e.message ?: "Model çalışmadı."))
+            } catch (e: OutOfMemoryError) {
+                runCatching { DilModeli.bosalt() }
+                yaz(AracSonucu(arac, "", true, null, "Bellek yetmedi; model bellekten çıkarıldı."))
+            } catch (t: Throwable) {
+                Log.e(ETIKET, "arac", t)
+                runCatching { DilModeli.bosalt() }
+                yaz(AracSonucu(arac, "", true, null, "Çalışmadı: ${t.javaClass.simpleName}"))
+            } finally {
+                isaret?.let { ModelMerkezi.sohbetIsareti(app, it.modelId, it.baglam, acik = false) }
+                if (aracIptal) aracSonuclari[anahtar]?.let { if (!it.bitti) yaz(it.copy(bitti = true, hata = "Durduruldu.")) }
+                aracAnahtari = null
+                aracIptal = false
                 bostaBosaltmayiKur(isaret, yuva)
             }
         }

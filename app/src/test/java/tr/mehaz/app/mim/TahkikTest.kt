@@ -44,16 +44,32 @@ class TahkikTest {
         assertTrue(Tahkik.atiflar("Bir gün [1], üç gün [1][3].") == setOf(1, 3))
     }
 
-    @Test fun numaralaIlgilileriSirayla1denNumaralar() {
-        val a = (1..5).map { ornek.copy(no = it, alinti = "p$it") }
-        val n = Tahkik.numarala(a, setOf(4, 2))
-        assertEquals(listOf(0, 1, 0, 2, 0), n.map { it.no })
-        assertEquals(listOf(true, false, true, false, true), n.map { it.elendi })
-        // Eleme yoksa ilk enCok kullanılır.
-        val m = Tahkik.numarala(a, null, enCok = 3)
-        assertEquals(listOf(1, 2, 3, 0, 0), m.map { it.no })
-        // Hiçbiri ilgili değilse hepsi elenir.
-        assertTrue(Tahkik.numarala(a, emptySet()).all { it.elendi && it.no == 0 })
+    @Test fun siralaDogruPasajiOneAlirDillereKotaVerir() {
+        // Kullanıcının 1.20.0 denemesi: model elemesi sargı pasajını seçmişti; doğru pasaj süreyi söyleyendir.
+        val c = Tahkik.cozumle("Mestler üzerine meshin süresi ne kadar?")
+        fun k(a: String, b: String = "Bölüm") = ornek.copy(alinti = a, bolum = b)
+        val adaylar = listOf(
+            k("Sargının abdestsiz veya cünüp iken sarılmış olması meshe engel olmadığı gibi, belirli bir süresi de yoktur; yara iyileşinceye kadar devam eder."),
+            k("Ayaklara giyilmesinden sonra mukim olanın bir gün bir gece, misafir olanın üç gün üç gece mestler üzerine mesh etmesi caizdir."),
+            k("Mestin üstünü parmaklarla çizgiler halinde çekip mesh etmek sünnettir."),
+            k("MEST ÜZERİNE MESH ETMEK", "MEST ÜZERİNE MESH ETMEK"),
+            k("ويمسح المقيم يوما وليلة والمسافر ثلاثة أيام بلياليها على الخفين"),
+            k("والمسح على الخفين جائز بالسنة"),
+        )
+        val s = Tahkik.sirala(adaylar, c, listOf("mest mesh"), listOf("مسح خفين"))
+        val secilen = s.filterNot { it.elendi }
+        assertEquals(adaylar[1].alinti, secilen.first { !Tahkik.arapcaMi(it.alinti) }.alinti)
+        // Arapça süre pasajı gelir; ipucusuz pasajlar ve başlık elenir.
+        assertTrue(secilen.any { it.alinti == adaylar[4].alinti })
+        assertTrue(secilen.none { it.alinti == adaylar[0].alinti || it.alinti == adaylar[3].alinti || it.alinti == adaylar[5].alinti })
+        assertEquals((1..secilen.size).toList(), secilen.map { it.no })
+        assertEquals(adaylar.size, s.size)
+        assertTrue(s.filter { it.elendi }.all { it.no == 0 })
+    }
+
+    @Test fun arapcaMi() {
+        assertTrue(Tahkik.arapcaMi("المسح على الخفين"))
+        assertTrue(!Tahkik.arapcaMi("Mest (الخف) üzerine mesh"))
     }
 
     @Test fun siraylaDillerArasindaDonusumluVeTekrarsiz() {
@@ -86,7 +102,7 @@ class TahkikTest {
 
     @Test fun secEserleriDonusumluAlir() {
         val k = mapOf("A" to listOf("a1", "a2", "a3"), "B" to listOf("b1"), "C" to listOf("c1", "c2"))
-        assertEquals(listOf("a1", "b1", "c1", "a2", "c2", "a3"), Tahkik.sec(listOf("A", "B", "C"), k))
+        assertEquals(listOf("a1", "b1", "c1", "a2", "c2", "a3"), Tahkik.sec(listOf("A", "B", "C"), k, enCok = 6))
         assertEquals(listOf("a1", "b1"), Tahkik.sec(listOf("A", "B", "C"), k, enCok = 2))
         assertTrue(Tahkik.sec(listOf("X"), k).isEmpty())
     }

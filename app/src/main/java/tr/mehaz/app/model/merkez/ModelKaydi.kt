@@ -203,10 +203,12 @@ class ModelKaydi(val kok: File) {
     }
 
     companion object {
-        /** Ayn'ın dil modeli yuvası: Mim ve Vird'den ("llm") bağımsız etkin seçim (1.15.0, K54). */
+        /** Eski Ayn yuvası (1.15.0, K54; K60'ta kalktı). Kayıtta durabilir; kodda kullanılmaz. */
         const val YUVA_AYN = "llm.ayn"
+        /** Tercüme modeli yuvası (Görev 6.7a, K59): Arapça → Türkçe düz tercüme; Mim ve Vird'den ("llm") bağımsız seçim. */
+        const val YUVA_TERCUME = "llm.tercume"
         /** Yuva → modelin manifest rolü. */
-        val YUVALAR = mapOf(YUVA_AYN to "llm")
+        val YUVALAR = mapOf(YUVA_AYN to "llm", YUVA_TERCUME to "llm")
         const val MANIFEST = "manifest.json"
         const val ETKIN = "etkin.json"
         const val DENEME = "deneme"

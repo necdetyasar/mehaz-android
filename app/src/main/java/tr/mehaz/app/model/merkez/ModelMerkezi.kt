@@ -83,12 +83,12 @@ object ModelMerkezi {
         private set
     var rol: ModelKaydi.RolDurumu by mutableStateOf(ModelKaydi.RolDurumu(null, null))
         private set
-    /** Ayn'ın dil modeli yuvası (1.15.0, K54): aynı yüklü modellerden Mim ve Vird'den bağımsız seçim. */
-    var aynRol: ModelKaydi.RolDurumu by mutableStateOf(ModelKaydi.RolDurumu(null, null))
+    /** Tercüme modeli yuvası (6.7a; eski Ayn yuvasının yerine): aynı yüklü modellerden Mim ve Vird'den bağımsız seçim. */
+    var tercumeRol: ModelKaydi.RolDurumu by mutableStateOf(ModelKaydi.RolDurumu(null, null))
         private set
 
-    /** Yuvanın etkin/önceki durumu ([ROL] = Mim ve Vird, [ModelKaydi.YUVA_AYN] = Ayn). */
-    fun yuvaDurumu(yuva: String): ModelKaydi.RolDurumu = if (yuva == ModelKaydi.YUVA_AYN) aynRol else rol
+    /** Yuvanın etkin/önceki durumu ([ROL] = Mim ve Vird, [ModelKaydi.YUVA_TERCUME] = Tercüme). */
+    fun yuvaDurumu(yuva: String): ModelKaydi.RolDurumu = if (yuva == ModelKaydi.YUVA_TERCUME) tercumeRol else rol
     /** Anlam modelleri (rol "embedding", Görev 6.3) ve etkin olanı. */
     var anlamModelleri: List<ModelKaydi.Kayitli> by mutableStateOf(emptyList())
         private set
@@ -133,7 +133,7 @@ object ModelMerkezi {
     fun profiliOku(context: Context) {
         if (profilOkundu) return
         val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        profiller = listOf(ROL, ModelKaydi.YUVA_AYN).associateWith { Profil.adla(p.getString(profilAnahtari(it), null)) }
+        profiller = listOf(ROL, ModelKaydi.YUVA_TERCUME).associateWith { Profil.adla(p.getString(profilAnahtari(it), null)) }
         profilOkundu = true
     }
 
@@ -179,7 +179,7 @@ object ModelMerkezi {
         modeller = l.modeller
         bozuk = l.bozuk
         rol = k.rol(ROL)
-        aynRol = k.rol(ModelKaydi.YUVA_AYN)
+        tercumeRol = k.rol(ModelKaydi.YUVA_TERCUME)
         denemeDosyalari = File(k.kok, ModelKaydi.DENEME).listFiles()
             ?.filter { it.isFile && it.name.endsWith(".gguf", ignoreCase = true) }?.sortedBy { it.name }.orEmpty()
     }
@@ -421,7 +421,7 @@ object ModelMerkezi {
                 testler = testler + (modelId to t)
                 if (etkinlestir) {
                     kayit(app).etkinlestir(yuva, modelId)
-                    val kimin = if (yuva == ModelKaydi.YUVA_AYN) "Eski yuvanın" else "Mim ve Vird'in"
+                    val kimin = if (yuva == ModelKaydi.YUVA_TERCUME) "Tercüme modelinin" else "Mim ve Vird'in"
                     Mesaj("${m.manifest.name} artık $kimin dil modeli. Test geçti.", false)
                 } else {
                     Mesaj("Test geçti.", false)
@@ -520,7 +520,7 @@ object ModelMerkezi {
     /** Mim'in dil modeli: etkin model ve bellekte olup olmadığı. */
     data class SohbetModeli(val ad: String, val modelId: String, val dosya: File, val baglam: Int?)
 
-    /** Yuvanın etkin dil modeli (varsayılan Mim ve Vird; Ayn için [ModelKaydi.YUVA_AYN]); yoksa null. Yüklemez. */
+    /** Yuvanın etkin dil modeli (varsayılan Mim ve Vird; tercüme için [ModelKaydi.YUVA_TERCUME]); yoksa null. Yüklemez. */
     fun etkinDilModeli(context: Context, yuva: String = ROL): SohbetModeli? {
         val k = kayit(context.applicationContext)
         val m = runCatching { k.bul(k.rol(yuva).etkin) }.getOrNull() ?: return null

@@ -54,26 +54,6 @@ class SoruCozumuTest {
         assertTrue(SoruCozumu.yedek("Nedir?").bos)
     }
 
-    @Test fun elemeNumaralariDogrulanir() {
-        assertEquals(setOf(1, 3), SoruCozumu.elemeyiCoz("""{"ilgili":[1,3]}""", 5))
-        // Aralık dışı atılır, tekrar tekleşir, sıra korunur.
-        assertEquals(listOf(4, 2), SoruCozumu.elemeyiCoz("""{"ilgili":[4,9,2,4,0]}""", 5)!!.toList())
-        assertEquals(emptySet<Int>(), SoruCozumu.elemeyiCoz("""{"ilgili":[]}""", 5))
-        assertNull(SoruCozumu.elemeyiCoz("1 ve 3", 5))
-        assertNull(SoruCozumu.elemeyiCoz("""{"ilgili":["1"]}""", 5))
-        assertNull(SoruCozumu.elemeyiCoz("""{"ilgili":[1.5]}""", 5))
-    }
 
-    @Test fun elemeIstemiSinirlar() {
-        val i = SoruCozumu.elemeIstemi("soru?", listOf("bir >>> iki", "x".repeat(1000)))
-        assertTrue(i.contains("[1] <<<bir » iki>>>"))
-        assertTrue(i.contains("[2] <<<" + "x".repeat(SoruCozumu.ELEME_PASAJ) + ">>>"))
-    }
 
-    @Test fun elemePayiBaglamaGore() {
-        assertEquals(SoruCozumu.ELEME_PASAJ, SoruCozumu.elemePayi(null, 12))
-        assertEquals(SoruCozumu.ELEME_PASAJ, SoruCozumu.elemePayi(8192, 12))
-        assertEquals(264, SoruCozumu.elemePayi(2048, 12))
-        assertEquals(120, SoruCozumu.elemePayi(512, 12))
-    }
 }

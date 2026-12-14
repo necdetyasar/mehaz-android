@@ -43,12 +43,12 @@ import tr.mehaz.app.model.merkez.ModelMerkezi.Is
 import java.io.File
 
 /** Müzakere › Ayarlar'daki model sayfaları (1.15.0, K54): her biri yalnız kendi bölümünü gösterir. */
-enum class ModelBolumu { MIM_VIRD, AYN, ANLAM }
+enum class ModelBolumu { MIM_VIRD, TERCUME, ANLAM }
 
 /**
  * Müzakere › Ayarlar › model sayfaları: Model Merkezi (Görev 6.2). Çalışan özelliktir, önizleme değildir.
  * Telefonun canlı belleği, pili ve ısısı birkaç saniyede bir yenilenir; her modelin o anki bellek planı gösterilir.
- * Dil modeli dosyaları ortaktır; Mim ve Vird ile Ayn'ın etkin modeli ayrı yuvadadır (biri ötekini değiştirmez).
+ * Dil modeli dosyaları ortaktır; Mim ve Vird ile Tercüme'nin etkin modeli ayrı yuvadadır (biri ötekini değiştirmez).
  */
 @Composable
 fun ColumnScope.ModelMerkeziBolumu(bolum: ModelBolumu = ModelBolumu.MIM_VIRD) {
@@ -88,8 +88,8 @@ fun ColumnScope.ModelMerkeziBolumu(bolum: ModelBolumu = ModelBolumu.MIM_VIRD) {
                     c.pilSicakligi?.let { append(" · ${"%.1f".format(it)} °C") }
                     append(" · ısı: ${isilAdi(c.isilDurum)}")
                     if (bolum != ModelBolumu.ANLAM) {
-                        val ayn = bolum == ModelBolumu.AYN
-                        append("\nPerformans profili: ${m.profil(if (ayn) ModelKaydi.YUVA_AYN else ModelMerkezi.ROL).ad} (${if (ayn) "Ayn" else "Mim"} ayarlarından değişir)")
+                        val ayn = bolum == ModelBolumu.TERCUME
+                        append("\nPerformans profili: ${m.profil(if (ayn) ModelKaydi.YUVA_TERCUME else ModelMerkezi.ROL).ad} (${if (ayn) "Tercüme modeli" else "Mim"} ayarlarından değişir)")
                     }
                 }
             },
@@ -102,14 +102,15 @@ fun ColumnScope.ModelMerkeziBolumu(bolum: ModelBolumu = ModelBolumu.MIM_VIRD) {
         AnlamModeliBolumu(acik = acik, onAc = { id -> acik = if (acik == id) null else id })
         return
     }
-    val yuva = if (bolum == ModelBolumu.AYN) ModelKaydi.YUVA_AYN else ModelMerkezi.ROL
+    val yuva = if (bolum == ModelBolumu.TERCUME) ModelKaydi.YUVA_TERCUME else ModelMerkezi.ROL
     val yuvaDurumu = m.yuvaDurumu(yuva)
     // ── Dil modeli ──
-    SectionTitle("Dil modeli · Mim ve Vird")
-    if (bolum == ModelBolumu.AYN) {
+    SectionTitle(if (bolum == ModelBolumu.TERCUME) "Tercüme modeli · Arapça → Türkçe" else "Dil modeli · Mim ve Vird")
+    if (bolum == ModelBolumu.TERCUME) {
         Text(
-            "Model dosyaları ortaktır: eklediğin her dil modeli burada ve Mim ve Vird modeli sayfasında görünür. Ayn için " +
-                "etkinleştirdiğin model Mim'i değiştirmez. Bir modeli silmek onu her yerden siler.",
+            "Model dosyaları ortaktır: eklediğin her dil modeli burada ve Dil modeli sayfasında görünür. Tercüme için " +
+                "etkinleştirdiğin model Mim'i değiştirmez. Önerilen: TranslateGemma 4B (.gguf; dosyadan eklenir, indirme yok). " +
+                "Tercüme modeli yoksa düz tercüme de dil modeliyle yapılır. Bir modeli silmek onu her yerden siler.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(bottom = MehazTokens.Space.S.dp),
@@ -241,9 +242,9 @@ private fun ModelSatiri(k: ModelKaydi.Kayitli, yuva: String, etkin: Boolean, aci
                     color = if (etkin) MaterialTheme.colorScheme.primary else soluk,
                 )
                 // Öbür yuvada etkinse bilgi olarak (1.15.0): silmenin iki tarafı da etkilediği görünsün.
-                val obur = if (yuva == ModelKaydi.YUVA_AYN) m.rol else m.aynRol
+                val obur = if (yuva == ModelKaydi.YUVA_TERCUME) m.rol else m.tercumeRol
                 if (obur.etkin == mf.modelId) {
-                    Text(if (yuva == ModelKaydi.YUVA_AYN) "Mim ve Vird'in modeli" else "Eski Ayn yuvasında etkin", style = kucuk, color = soluk)
+                    Text(if (yuva == ModelKaydi.YUVA_TERCUME) "Mim ve Vird'in modeli" else "Tercüme modeli olarak etkin", style = kucuk, color = soluk)
                 }
             }
             Text(if (acik) " ▴" else " ▾", color = soluk)
@@ -311,16 +312,16 @@ private fun ModelSatiri(k: ModelKaydi.Kayitli, yuva: String, etkin: Boolean, aci
         }
     }
     if (silinsinMi) {
-        val oburEtkin = m.yuvaDurumu(if (yuva == ModelKaydi.YUVA_AYN) ModelMerkezi.ROL else ModelKaydi.YUVA_AYN).etkin == mf.modelId
+        val oburEtkin = m.yuvaDurumu(if (yuva == ModelKaydi.YUVA_TERCUME) ModelMerkezi.ROL else ModelKaydi.YUVA_TERCUME).etkin == mf.modelId
         AlertDialog(
             onDismissRequest = { silinsinMi = false },
             title = { Text("Model silinsin mi?") },
             text = {
                 Text(
                     "${mf.name} (${DenemeRaporu.gb(mf.toplamBayt)}) uygulamadan silinir; bellekteyse önce çıkarılır. " +
-                        (if (etkin) "Bu etkin model: varsa önceki model etkin olur, yoksa ${if (yuva == ModelKaydi.YUVA_AYN) "eski yuva" else "Mim ve Vird"} dil modelsiz kalır. " else "") +
+                        (if (etkin) "Bu etkin model: varsa önceki model etkin olur, yoksa ${if (yuva == ModelKaydi.YUVA_TERCUME) "tercüme" else "Mim ve Vird"} dil modelsiz kalır. " else "") +
                         // Öbür yuvada da etkinse onu da söyle (denetim 1.15.0).
-                        (if (oburEtkin) "Bu model ${if (yuva == ModelKaydi.YUVA_AYN) "Mim ve Vird" else "eski yuva"} için de etkin; orada da önceki modele dönülür ya da model kalmaz. " else "") +
+                        (if (oburEtkin) "Bu model ${if (yuva == ModelKaydi.YUVA_TERCUME) "Mim ve Vird" else "tercüme"} için de etkin; orada da önceki modele dönülür ya da model kalmaz. " else "") +
                         "Model dosyası ortaktır; silinince her yerden gider. " +
                         "Bu modelden türetilmiş dizin yok. Telefondaki asıl dosyana dokunulmaz.",
                 )

@@ -31,7 +31,7 @@ object KaynakBulucu {
 
     /**
      * Engelleyici; çağıranın arka plan iş parçacığında. [kitaplar] null ise tüm kütüphane (arşiv kapıda elenir).
-     * Kanıt yoksa boş liste. Dönen kaynakların [Tahkik.Kaynak.no] değeri aday sırasıdır (numaralandırma elemeden sonra).
+     * Kanıt yoksa boş liste. Dönen kaynakların [Tahkik.Kaynak.no] değeri aday sırasıdır (numaralandırma sıralamada, [Tahkik.sirala]).
      * [eserBilgisi]: kitap kimliğinden (eser adı, müellif).
      */
     fun bul(
@@ -132,8 +132,8 @@ object KaynakBulucu {
     private const val EN_COK_BEKLEME_SN = 120L
     /** Bir sorgudan alınan en çok kanıt (eserler arasında sırayla). */
     private const val SORGU_BASINA = 6
-    /** Elemeye giden en çok aday (eleme isteği bağlama sığsın: 12 × 360 harf). */
-    const val EN_COK_ADAY = 12
+    /** Sıralamaya giden en çok aday (K62: sıralama kodda, ucuz). */
+    const val EN_COK_ADAY = 18
     /** Paragraf en çok bu kadar harf saklanır (modele giderken pasaj sayısına göre yeniden kırpılır). */
     private const val PARAGRAF_EN_COK = 1100
     private const val ETIKET = "KaynakBulucu"
