@@ -800,4 +800,5 @@
 - Karar: kitap karşılaştırma (Türkçe pasajla Arapça arama, Minhâc↔Muğni otomatik eşleştirme) yapılmayacak (kullanıcı).
 - Testler (bu ortamda): core:database 236/236 (yeni: v8→v9 geçişi, baskı/şerh, eski yedek birleştirme), app saf testleri 43/43 (IstekTuru, Mana istemi, köprü `mana`, açma terimleri, künye, kitap kitap). ModelKaydiTest (yuva boşaltma) ve Android derlemesi CI'da.
 - Denetçi bulguları düzeltildi: okuyucu değişikliği betiğe taşındı, Sor'da eski model cevabı korunuyor, istek türünde kelime sınırı ve büyük İ, eski yedekte baskı/şerh korunuyor, okuyucu panelinde açma düğmeleri ve çift Kapat yok, Bul künyesinde baskı, yeni Mana isteği sürerken bekletme.
+- CI 49494831425 (ad1a73a) başarılı (derleme, testler, lint, INTERNET denetimi); release APK artifact 16858875955.
 - Telefonda henüz denenmedi. Açık: Mana modeli (TranslateGemma) telefonda denenecek; Vird (Aşama 7) sonra.
