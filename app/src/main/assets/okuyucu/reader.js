@@ -158,7 +158,7 @@ async function bulAra(dev){if(dev&&(BUL.busy||!BUL.hits.length))return;
   else{BUL.terms=Array.isArray(m.terms)?m.terms.filter(x=>typeof x==='string'):[];BUL.total=+m.total||0;BUL.partial=m.partial===true;BUL.more=m.more===true;BUL.hits=BUL.hits.concat(Array.isArray(m.hits)?m.hits.filter(x=>isObj(x)&&Number.isFinite(x.n)&&Number.isFinite(x.si)):[])}}
  catch(e){if(no===BUL.no)BUL.msg='Arama şimdi yapılamadı.'}
  finally{if(no===BUL.no){BUL.busy=false;bulCiz()}}}
-function bulAc(h){if(!h)return;closeSheet();leaveHome();cur.jumped=false;cur.bulTan=true;cur.pi=pidx(cur.b,+h.n);CTX={rx:BUL.terms&&BUL.terms.length?mkRx(BUL.terms):null};renderPage()}
+function bulAc(h){if(!h)return;try{document.activeElement.blur()}catch(e){}closeSheet();leaveHome();cur.jumped=false;cur.bulTan=true;cur.pi=pidx(cur.b,+h.n);CTX={rx:BUL.terms&&BUL.terms.length?mkRx(BUL.terms):null};renderPage()}
 function bulSheet(){const b=cur.b;
  openSheet(`<div class="sh"><h3>Kitapta ara</h3><button class="ib" data-close>${ic('x')}</button></div><div class="tfw"><form id="bf"><input class="fi" id="bq" type="search" enterkeyhint="search" autocomplete="off" maxlength="200" placeholder="Bu kitapta ara" value="${esc(BUL.q)}" ${b.rtl?'dir="auto"':''}></form><div class="seg" style="margin-top:10px"><button data-k="tam" class="${BUL.kip==='tam'?'on':''}">Tam ifade</button><button data-k="tum" class="${BUL.kip==='tum'?'on':''}">Tüm kelimeler</button></div></div><div class="sb" style="padding-top:4px"><div id="bl"></div></div>`,{full:true},()=>{
   $('#bf').onsubmit=e=>{e.preventDefault();$('#bq').blur();bulAra(false)};

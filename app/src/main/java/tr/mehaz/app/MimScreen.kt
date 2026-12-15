@@ -1095,8 +1095,8 @@ private fun EtiketCipi(yazi: String) {
 
 /**
  * Kayıtlı cevap: kip, etiket ("Kütüphane kaynağı değil" ya da "Mim hakkında"), Markdown'lı metin, yarıda kaldıysa notu.
- * Son cevabın altında: Yeniden yaz ve (yarıda kaldıysa) Devam et (1.14.2). Henüz çalışmayan Defterim'e kaydet ve
- * Sesli oku düğmeleri gizli (gelecek sürümlerde çalışınca görünür).
+ * Son cevabın altında: Yeniden yaz ve (yarıda kaldıysa) Devam et (1.14.2); Sor'da "Yeniden ara" (K66). Henüz çalışmayan
+ * Sesli oku düğmesi gizli (gelecek sürümlerde çalışınca görünür).
  */
 @Composable
 private fun CevapMesaji(m: SohbetGecmisi.Mesaj, son: Boolean, onDevam: () -> Unit, onYenidenYaz: () -> Unit) {
@@ -1144,8 +1144,10 @@ private fun CevapMesaji(m: SohbetGecmisi.Mesaj, son: Boolean, onDevam: () -> Uni
                 panoyaKopyala(context, "Me'haz", MimMarkdown.duzMetin(m.metin) + if (m.etiket.isNotEmpty()) "\n\n— ${kip.gorunenAd} · ${m.etiket}" else "")
                 Toast.makeText(context, "Kopyalandı.", Toast.LENGTH_SHORT).show()
             }
-            if (son && !sabit && bosta) SimgeDugmesi(MehazIcons.refresh, "Yeniden yaz", onYenidenYaz)
-            if (son && bosta && m.durum == SohbetGecmisi.Durum.DURDURULDU && !sabit) {
+            // K66: Sor'da Yeniden yaz baştan arar; eski sürümde modelin yazdığı Sor cevabı yeniden yazılmaz, Devam et yok.
+            val sor = kip == MimKip.SOR
+            if (son && !sabit && bosta && !(sor && m.model.isNotEmpty())) SimgeDugmesi(MehazIcons.refresh, if (sor) "Yeniden ara" else "Yeniden yaz", onYenidenYaz)
+            if (son && bosta && m.durum == SohbetGecmisi.Durum.DURDURULDU && !sabit && !sor) {
                 TextButton(onClick = onDevam) { Text("Devam et") }
             }
         }
@@ -1157,7 +1159,7 @@ private fun CevapMesaji(m: SohbetGecmisi.Mesaj, son: Boolean, onDevam: () -> Uni
  * "Aç" okuyucuyu o sayfada alıntı boyalı açar; "Kaynakla kopyala" alıntıyı künyesiyle kopyalar; "Defterim'e kaydet".
  */
 @Composable
-private fun KaynakKarti(k: Tahkik.Kaynak, manaVar: Boolean = true) {
+private fun KaynakKarti(k: Tahkik.Kaynak, manaVar: Boolean = true, acmaVar: Boolean = true) {
     val context = LocalContext.current
     Surface(
         shape = RoundedCornerShape(MehazTokens.Radius.SMALL.dp),
@@ -1187,7 +1189,8 @@ private fun KaynakKarti(k: Tahkik.Kaynak, manaVar: Boolean = true) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 // 1.24.0 (K66): "Aç" okuyucuyu alıntının kendisi boyalı ve ona kaydırılmış açar.
-                KartDugmesi("Aç") { OkuyucuActivity.ac(context, k.kitap, k.sayfaNo, Tahkik.acmaTerimleri(k)) }
+                // Okuyucunun Mana panelinde (lügat maddesi) açma düğmeleri yok: okuyucu zaten açık (denetim 1.24.0).
+                if (acmaVar) KartDugmesi("Aç") { OkuyucuActivity.ac(context, k.kitap, k.sayfaNo, Tahkik.acmaTerimleri(k)) }
                 // 1.24.0 (K66): künyede cilt ve baskı; elle girilmiş şerh bağı varsa "Metni aç" / "Şerhini aç".
                 val raf = tr.mehaz.app.kutuphane.Kitaplar.liste as? tr.mehaz.app.kutuphane.KitapListesi.Hazir
                 val kitap = raf?.let { r -> (r.kitaplar + r.arsiv).firstOrNull { it.id == k.kitap } }
@@ -1204,9 +1207,10 @@ private fun KaynakKarti(k: Tahkik.Kaynak, manaVar: Boolean = true) {
                         Toast.makeText(context, hata ?: "Defterim'e kaydedildi.", Toast.LENGTH_SHORT).show()
                     }
                 }
-                val metni = kitap?.serhEttigi?.let { id -> raf?.kitaplar?.firstOrNull { it.id == id } }
-                if (metni != null) KartDugmesi("Metni aç") { OkuyucuActivity.ac(context, metni.id) }
-                raf?.kitaplar.orEmpty().filter { it.serhEttigi == k.kitap && it.id != k.kitap }.forEach { serh ->
+                val hepsi = raf?.let { it.kitaplar + it.arsiv }.orEmpty()
+                val metni = kitap?.serhEttigi?.let { id -> hepsi.firstOrNull { it.id == id } }
+                if (acmaVar && metni != null) KartDugmesi("Metni aç") { OkuyucuActivity.ac(context, metni.id) }
+                if (acmaVar) hepsi.filter { it.serhEttigi == k.kitap && it.id != k.kitap }.forEach { serh ->
                     KartDugmesi("Şerhini aç · " + serh.baslik.take(24)) { OkuyucuActivity.ac(context, serh.id) }
                 }
                 if (arapca) {
@@ -1248,7 +1252,7 @@ private fun ManaSonucu(k: Tahkik.Kaynak) = ManaKutusu(MimSohbet.aracAnahtari(k, 
 
 /** Mana kutusu; kaynak kartında ve okuyucudaki seçimde (1.24.0) aynı. [anahtar] sonucu tutar. */
 @Composable
-fun ManaKutusu(anahtar: String) {
+fun ManaKutusu(anahtar: String, okuyucuda: Boolean = false) {
     val context = LocalContext.current
     val a = ArapcaArac.MANA
     val r = MimSohbet.aracSonuclari[anahtar] ?: return
@@ -1265,7 +1269,8 @@ fun ManaKutusu(anahtar: String) {
                 if (!r.bitti) {
                     TextButton(onClick = { MimSohbet.aracDurdur() }) { Text("Durdur") }
                 } else {
-                    TextButton(onClick = { MimSohbet.aracKapat(anahtar) }) { Text("Kapat") }
+                    // Okuyucu panelinin kendi Kapat düğmesi var; ikinci Kapat gösterilmez.
+                    if (!okuyucuda) TextButton(onClick = { MimSohbet.aracKapat(anahtar) }) { Text("Kapat") }
                 }
             }
             EtiketCipi(ArapcaArac.ETIKET + (r.model?.let { " · $it" } ?: ""))
@@ -1289,14 +1294,14 @@ fun ManaKutusu(anahtar: String) {
             // Durdurmak hata değildir: gri; gerçek hata kırmızı.
             r.durduruldu.takeIf { it }?.let { Text("Durduruldu.", style = MaterialTheme.typography.bodySmall, color = soluk) }
             r.hata?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
-            LugatSonucu(anahtar)
+            LugatSonucu(anahtar, acmaVar = !okuyucuda)
         }
     }
 }
 
 /** 6.7c: dokunulan kelimenin lügat maddeleri (kütüphanedeki Sözlük dalı kitaplarından; model yok). */
 @Composable
-private fun LugatSonucu(anahtar: String) {
+private fun LugatSonucu(anahtar: String, acmaVar: Boolean = true) {
     val l = MimSohbet.lugatSonuclari[anahtar] ?: return
     val soluk = MaterialTheme.colorScheme.onSurfaceVariant
     HorizontalDivider(color = LocalMehazColors.current.border)
@@ -1304,7 +1309,7 @@ private fun LugatSonucu(anahtar: String) {
     when {
         l.araniyor -> Text("Kütüphanedeki lügatlerde aranıyor…", style = MaterialTheme.typography.bodySmall, color = soluk)
         l.mesaj != null -> Text(l.mesaj, style = MaterialTheme.typography.bodySmall, color = soluk)
-        else -> l.maddeler.forEach { KaynakKarti(it, manaVar = false) }
+        else -> l.maddeler.forEach { KaynakKarti(it, manaVar = false, acmaVar = acmaVar) }
     }
 }
 

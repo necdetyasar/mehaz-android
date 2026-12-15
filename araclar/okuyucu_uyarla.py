@@ -307,4 +307,12 @@ $('#rsearch').onclick=()=>bulSheet();""")
 rep(""" /* Görev 3.2 (K31): Araştır sonucundan açıldıysa""",""" if(cur.bulTan&&!cur.home){cur.bulTan=false;bulSheet();return}
  /* Görev 3.2 (K31): Araştır sonucundan açıldıysa""")
 
+# M17 (1.24.0, K66): Arapça seçimde seçim çubuğunda "Mana"; seçim (en çok 600 harf) uygulamaya {t:'mana',bk,n,text} ile gider.
+rep("""<button data-a="copy" aria-label="Kopyala">${ic('copy')}</button>`;selbar.classList.add('on');""",
+"""<button data-a="copy" aria-label="Kopyala">${ic('copy')}</button>`+(/[\\u0621-\\u064A\\u0671-\\u06D3]/.test(i.text)?'<button data-a="mana" class="tx" aria-label="Mana">Mana</button>':'');selbar.classList.add('on');""")
+rep(""" if(a==='copy'){copyText(i.text);return}""",
+""" if(a==='copy'){copyText(i.text);return}
+ /* 1.24.0: seçilen Arapça metnin Manası uygulamada (Mim tercümesi · kaynak değil); seçim 600 harfle sınırlı. */
+ if(a==='mana'){const t=i.text.trim();if(t.length>600){toast('Mana için en çok 600 harf seç.',2400);return}send({t:'mana',bk:cur.b.id,n:cur.n,text:t});getSelection().removeAllRanges();selbar.classList.remove('on');return}""")
+
 open(sys.argv[2],'w').write(out)

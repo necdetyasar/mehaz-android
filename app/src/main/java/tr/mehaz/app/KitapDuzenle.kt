@@ -121,7 +121,7 @@ fun KitapDuzenleme(k: KitapKaydi, onBitti: () -> Unit) {
         ?.let { it.kitaplar + it.arsiv }.orEmpty().filter { it.id != k.id }
     var serhSecimi by remember { mutableStateOf(false) }
     Box {
-        OutlinedButton(onClick = { serhSecimi = true }, enabled = digerleri.isNotEmpty(), modifier = Modifier.fillMaxWidth()) {
+        OutlinedButton(onClick = { serhSecimi = true }, enabled = digerleri.isNotEmpty() || serhEttigi != null, modifier = Modifier.fillMaxWidth()) {
             Text(
                 serhEttigi?.let { id -> digerleri.firstOrNull { it.id == id }?.baslik ?: "Kütüphanede yok" } ?: "Yok (bu kitap bir şerh değil)",
                 maxLines = 1,

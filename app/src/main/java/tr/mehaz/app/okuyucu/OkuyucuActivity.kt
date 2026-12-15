@@ -141,7 +141,7 @@ class OkuyucuActivity : ComponentActivity() {
         val kap = android.widget.FrameLayout(this)
         kap.addView(webView, android.widget.FrameLayout.LayoutParams(-1, -1))
         // 1.24.0: seçilen Arapçanın Mana paneli. Yalnız açıkken görünür; kapalıyken (GONE) dokunmalar WebView'e gider.
-        manaGorunumu = androidx.compose.ui.platform.ComposeView(this).apply {
+        val manaPaneli = androidx.compose.ui.platform.ComposeView(this).apply {
             visibility = android.view.View.GONE
             setContent {
                 val tercih = remember { tr.mehaz.app.AppearancePreferences(applicationContext).loadTheme() }
@@ -157,7 +157,8 @@ class OkuyucuActivity : ComponentActivity() {
                 }
             }
         }
-        kap.addView(manaGorunumu, android.widget.FrameLayout.LayoutParams(-1, -1))
+        manaGorunumu = manaPaneli
+        kap.addView(manaPaneli, android.widget.FrameLayout.LayoutParams(-1, -1))
         setContentView(kap)
 
         // Üst/alt boşluk uygulamadan verilir (madde 10): sistem çubukları + çentik. CSS pikseli = dp.
@@ -330,7 +331,13 @@ class OkuyucuActivity : ComponentActivity() {
      * kaynak sayılmaz, kaydedilmez. Mim başka iş yapıyorsa söylenir.
      */
     private fun manaAc(istek: KopruIstegi.Mana) {
-        if (manaAcik != null) manaKapat()
+        // Önceki Mana sürüyorsa yenisi başlamaz (model aynı anda tek iş yapar); kullanıcıya söylenir (denetim 1.24.0).
+        val acik = manaAcik
+        if (acik != null && tr.mehaz.app.mim.MimSohbet.aracAnahtari == acik.first) {
+            android.widget.Toast.makeText(this, "Önceki Mana sürüyor; bitmesini bekle ya da panelde Kapat'a bas.", android.widget.Toast.LENGTH_LONG).show()
+            return
+        }
+        if (acik != null) manaKapat()
         val app = applicationContext
         arkaPlan.execute {
             val bolum = runCatching {
@@ -346,7 +353,10 @@ class OkuyucuActivity : ComponentActivity() {
                     manaAcik = anahtar to istek.metin
                     manaGorunumu?.visibility = android.view.View.VISIBLE
                 } else {
-                    android.widget.Toast.makeText(this, "Mim şu an başka bir iş yapıyor; bitince yeniden dene.", android.widget.Toast.LENGTH_LONG).show()
+                    // Sebep (Mim cevap yazıyor ya da Modeller sayfasında iş var) MimSohbet'in uyarısındadır; Araştır'da eski uyarı kalmasın.
+                    val sebep = tr.mehaz.app.mim.MimSohbet.uyari?.metin ?: "Mim şu an başka bir iş yapıyor; bitince yeniden dene."
+                    tr.mehaz.app.mim.MimSohbet.uyariyiKapat()
+                    android.widget.Toast.makeText(this, sebep, android.widget.Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -416,8 +426,9 @@ class OkuyucuActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        // Okuyucu kapanınca seçimin Manası durur ve bellekten silinir (kaydedilmez).
-        if (isFinishing) manaKapat()
+        // Okuyucu kapanınca ya da yeniden kurulunca (ör. tema değişimi) seçimin Manası durur ve bellekten silinir
+        // (kaydedilmez; panel yeniden kurulan ekranda olmayacağı için sahipsiz iş kalmasın).
+        manaKapat()
         ana.removeCallbacksAndMessages(null)
         arkaPlan.shutdown()
         if (::webView.isInitialized) {

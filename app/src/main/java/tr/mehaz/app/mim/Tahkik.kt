@@ -67,13 +67,13 @@ object Tahkik {
      * İstek türü notu (6.9): kullanıcı türün anlaşıldığını görsün; görüş karşılaştırmada tek eser bulunduysa ve
      * tahricte hiç yer yoksa açıkça söylenir ("bulunamadı"; model metni yok).
      */
-    fun istekNotu(tur: IstekTuru, sorgu: String, l: List<Kaynak>): String {
+    fun istekNotu(tur: IstekTuru, sorgu: String, l: List<Kaynak>, eserBasina: Int = 3): String {
         val secilen = l.filterNot { it.elendi }
         val eser = secilen.map { it.kitap }.distinct().size
         return when (tur) {
             IstekTuru.SORU -> ""
             IstekTuru.TAHRIC -> if (secilen.isEmpty()) "Tahric: “$sorgu” kapsamdaki kitaplarda tam olarak geçmiyor."
-                else "Tahric: “$sorgu” $eser eserde ${secilen.size} yerde geçiyor (tam ifade; eser başına en çok 3)."
+                else "Tahric: “$sorgu” $eser eserde ${secilen.size} yerde geçiyor (tam ifade; eser başına en çok $eserBasina)."
             IstekTuru.GORUS -> "Görüş karşılaştırma: eser başına bir pasaj." +
                 (if (eser == 1) " Başka eserde bu konuda pasaj bulunamadı." else "")
             IstekTuru.TARAMA -> "Konu taraması: $eser eser, eser başına en çok iki pasaj."

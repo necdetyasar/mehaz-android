@@ -5,6 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Test
 import java.io.ByteArrayInputStream
 import java.io.File
@@ -78,6 +79,25 @@ class ModelKaydiTest {
         k.dosya.delete()
         assertTrue(kayit.listele().modeller.isEmpty())
         assertEquals(1, kayit.listele().bozuk.size)
+    }
+
+    /** 1.24.0 (K66): Mana modeli kaldırılınca yuva boşalır, Mim'in modeli değişmez, model silinmez; rol boşaltılamaz. */
+    @Test
+    fun manaYuvasiBosaltilir() {
+        val a = ekle("a").manifest.modelId
+        val b = ekle("b").manifest.modelId
+        kayit.etkinlestir("llm", a)
+        kayit.etkinlestir(ModelKaydi.YUVA_TERCUME, b)
+        kayit.yuvayiBosalt(ModelKaydi.YUVA_TERCUME)
+        assertEquals(ModelKaydi.RolDurumu(null, b), kayit.rol(ModelKaydi.YUVA_TERCUME))
+        assertEquals(ModelKaydi.RolDurumu(a, null), kayit.rol("llm"))
+        assertTrue(kayit.bul(b) != null)
+        try {
+            kayit.yuvayiBosalt("llm")
+            fail("rol boşaltılmamalı")
+        } catch (e: IllegalArgumentException) {
+            assertEquals(ModelKaydi.RolDurumu(a, null), kayit.rol("llm"))
+        }
     }
 
     @Test

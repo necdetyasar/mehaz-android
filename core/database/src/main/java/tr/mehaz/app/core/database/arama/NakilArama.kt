@@ -447,14 +447,14 @@ object NakilKarti {
      * "Künyeyle kopyala": “alıntı” — Müellif, Eser, cilt, s. N. Kontrol edilmemiş OCR metninde etiket eklenir.
      * [birim]: kitabın sayfa yerine kullandığı birim adı (yoksa "s.").
      */
-    fun kunye(k: Kanit, eser: String, muellif: String?, cilt: String?, birim: String?): String = buildString {
+    fun kunye(k: Kanit, eser: String, muellif: String?, cilt: String?, birim: String?, baski: String? = null): String = buildString {
         append('“')
         if (k.basKesik) append("… ")
         append(k.alinti)
         if (k.sonKesik) append(" …")
         append("” — ")
         val c = cilt?.trim()?.takeIf { it.isNotEmpty() }?.let { if (it.all(Char::isDigit)) "c. $it" else it }
-        append(listOfNotNull(muellif?.takeIf { it.isNotBlank() }, eser, c, "${birim ?: "s."} ${k.sayfaNo}").joinToString(", "))
+        append(listOfNotNull(muellif?.takeIf { it.isNotBlank() }, eser, c, baski?.trim()?.takeIf { it.isNotEmpty() }, "${birim ?: "s."} ${k.sayfaNo}").joinToString(", "))
         append('.')
         k.katman.etiket?.let { append(" [").append(it).append(']') }
     }

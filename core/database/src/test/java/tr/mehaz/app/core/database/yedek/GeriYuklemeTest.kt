@@ -232,6 +232,39 @@ class GeriYuklemeTest {
         }
     }
 
+    /** Denetim 1.24.0: v8 kişisel yedek, cihazda sonradan girilen baskı ve şerh bağını silmez; v9 yedekteki değer uygulanır. */
+    @Test fun eskiYedekBaskiVeSerhBaginiSilmez() {
+        val eski = File(klasor.root, "v8/library.db")
+        Veritabani.ac(eski).use { v ->
+            GecisYoneticisi.uygula(v, KutuphaneSemasi.GECISLER.take(8))
+            v.calistir("INSERT INTO book(id,title,lang,source_sha256,added_at,volume) VALUES('k1','Kitap k1','tr','00',1,'2. cilt')")
+        }
+        val acik = yedekle(eski, YedekKapsami.KISISEL, "v8")
+        assertEquals(8, acik.manifest.sema)
+        val (cf, c) = yeniVt("c9")
+        c.use {
+            kitaplar(c, "k1", "k2")
+            c.calistir("UPDATE book SET edition='Beyrut 1994', commentary_of='k2' WHERE id='k1'")
+            val g = GeriYukleme(c)
+            g.hazirla(acik.vt)
+            g.uygula(acik.vt, YedekKapsami.KISISEL, File(klasor.root, "onceki/v8.db"))
+            assertEquals("2. cilt", c.tek("SELECT volume FROM book WHERE id='k1'") { it.metin(0) })
+            assertEquals("Beyrut 1994", c.tek("SELECT edition FROM book WHERE id='k1'") { it.metin(0) })
+            assertEquals("k2", c.tek("SELECT commentary_of FROM book WHERE id='k1'") { it.metin(0) })
+        }
+        // v9 yedek: yedekteki (boş) değer uygulanır.
+        val acik9 = yedekle(cf.also { Veritabani.ac(it).use { v -> v.calistir("UPDATE book SET edition='İstanbul 1985' WHERE id='k1'") } }, YedekKapsami.KISISEL, "v9")
+        val (_, d) = yeniVt("d9")
+        d.use {
+            kitaplar(d, "k1", "k2")
+            val g = GeriYukleme(d)
+            g.hazirla(acik9.vt)
+            g.uygula(acik9.vt, YedekKapsami.KISISEL, File(klasor.root, "onceki/v9.db"))
+            assertEquals("İstanbul 1985", d.tek("SELECT edition FROM book WHERE id='k1'") { it.metin(0) })
+            assertEquals("k2", d.tek("SELECT commentary_of FROM book WHERE id='k1'") { it.metin(0) })
+        }
+    }
+
     @Test fun kopyaAlinamazsaHicbirSeyDegismez() {
         val (dosya, v) = yeniVt("cihaz")
         v.use {

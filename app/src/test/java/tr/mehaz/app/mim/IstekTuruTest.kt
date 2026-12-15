@@ -33,6 +33,18 @@ class IstekTuruTest {
         assertEquals(IstekTuru.SORU, t("tahric:").tur)
     }
 
+    /** Denetim 1.24.0: tetikleyici kelimenin parçası olan sözler tür sayılmaz; büyük İ/I tanınır. */
+    @Test fun kelimeSiniri() {
+        assertEquals(IstekTuru.Cozum(IstekTuru.SORU, "Tarifi nedir namazın?"), t("Tarifi nedir namazın?"))
+        assertEquals(IstekTuru.SORU, t("Tahricin usulü nedir hocam bize anlat?").tur)
+        assertEquals(IstekTuru.SORU, t("Karşılaştırmalı fıkıh dersinde ne okunur?").tur)
+        assertEquals(IstekTuru.SORU, t("Istılahlar hakkında bilgi ver bana lütfen").tur)
+        assertEquals(IstekTuru.Cozum(IstekTuru.ISTILAH, "istihaza"), t("İstılah: istihaza"))
+        assertEquals(IstekTuru.Cozum(IstekTuru.ISTILAH, "istihaza"), t("ISTILAH istihaza"))
+        assertEquals(IstekTuru.Cozum(IstekTuru.TAHRIC, "بسم الله"), t("TAHRİC بسم الله"))
+        assertEquals(IstekTuru.SORU, t("Mest meshinin karşılaştırılması hakkında").tur)
+    }
+
     @Test fun tarifPasaji() {
         assertTrue(IstekTuru.tarifMi("Teyemmüm lügatte kasıt demektir."))
         assertTrue(IstekTuru.tarifMi("Istılahta temiz toprağa yönelmeye denir."))

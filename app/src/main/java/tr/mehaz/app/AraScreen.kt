@@ -423,7 +423,7 @@ private fun SonucSatiri(
                     }
                     Row {
                         TextButton(onClick = {
-                            val kunye = tr.mehaz.app.core.database.arama.NakilKarti.kunye(kanit, k.baslik, k.muellif, k.cilt, k.birim)
+                            val kunye = tr.mehaz.app.core.database.arama.NakilKarti.kunye(kanit, k.baslik, k.muellif, k.cilt, k.birim, k.baski)
                             panoyaKopyala(context, "Künye", kunye)
                             android.widget.Toast.makeText(context, "Kaynağıyla kopyalandı.", android.widget.Toast.LENGTH_SHORT).show()
                         }) { Text("Kaynakla kopyala") }

@@ -219,4 +219,39 @@ class TahkikTest {
         assertTrue(Tahkik.adayNotu(listOf(tr), true, 1, null).contains("anlam dizini hazır değil"))
         assertTrue(Tahkik.adayNotu(listOf(tr), false, 1, null).contains("anlam modeli yok"))
     }
+
+    /** 1.24.0 (K66): "Aç" alıntıyı köprünün kabul ettiği normalize ifade olarak gönderir (tam + ilk 6 kelime). */
+    @Test fun acmaTerimleriAlintiyiTasir() {
+        val k = ornek.copy(alinti = "… Abdestin farzı dörttür: yüzü yıkamak, kolları dirseklerle yıkamak … başı mesh etmek")
+        val t = Tahkik.acmaTerimleri(k)
+        assertEquals(2, t.size)
+        assertTrue(t.all { tr.mehaz.app.okuyucu.Kopru.aramaTerimleri(listOf(it)) == listOf(it) })
+        assertTrue(t[0].startsWith(t[1]))
+        assertTrue(!t[0].contains("mesh"))
+        val uzun = ornek.copy(alinti = (1..120).joinToString(" ") { "kelime$it" })
+        assertTrue(Tahkik.acmaTerimleri(uzun)[0].length <= 200)
+        // Tek kelimelik alıntıda aranan terimler kalır.
+        assertEquals(listOf("abdest"), Tahkik.acmaTerimleri(ornek.copy(alinti = "Abdest")))
+    }
+
+    @Test fun kunyeCiltVeBaskiyla() {
+        assertEquals("“Abdestin farzı dörttür.” — İbrâhim el-Halebî, Mülteka, 1. cilt, Beyrut 1994, s. 12", Tahkik.kunyeli(ornek, "1. cilt", "Beyrut 1994"))
+        assertEquals("“Abdestin farzı dörttür.” — İbrâhim el-Halebî, Mülteka, s. 12", Tahkik.kunyeli(ornek, " ", null))
+    }
+
+    @Test fun kitapKitapVeIstekNotu() {
+        val l = listOf(
+            ornek.copy(no = 1, kitap = "a"), ornek.copy(no = 2, kitap = "b"), ornek.copy(no = 3, kitap = "a"),
+            ornek.copy(no = 0, kitap = "c", elendi = true),
+        )
+        val k = Tahkik.kitapKitap(l)
+        assertEquals(listOf("a", "a", "b", "c"), k.map { it.kitap })
+        assertEquals(listOf(1, 2, 3, 0), k.map { it.no })
+        assertEquals("Sor · Tahric · 3 kaynaktan", Tahkik.etiket("tahkik", 3, IstekTuru.TAHRIC))
+        assertEquals("Sor · 3 kaynaktan", Tahkik.etiket("tahkik", 3))
+        assertTrue(Tahkik.istekNotu(IstekTuru.TAHRIC, "bismillah", emptyList()).contains("geçmiyor"))
+        assertTrue(Tahkik.istekNotu(IstekTuru.TAHRIC, "bismillah", k).contains("2 eserde 3 yerde"))
+        assertTrue(Tahkik.istekNotu(IstekTuru.GORUS, "x", listOf(ornek)).contains("bulunamadı"))
+        assertEquals("", Tahkik.istekNotu(IstekTuru.SORU, "x", k))
+    }
 }

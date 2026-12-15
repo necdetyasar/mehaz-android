@@ -787,3 +787,17 @@
   6. İstek türleri (6.9), modelsiz: tahric, görüş karşılaştırma, konu taraması, ıstılah.
   7. Çekmece başlığı "Me'haz" (üstteki kalem kalkar).
 - Sonra: Vird (Aşama 7) ayrı.
+
+### 15.12.2026 · 1.24.0 (K66) · Sor yalnız kaynak, Aç, Mana modeli, okuyucuda Mana, Defterim, künye ve şerh, istek türleri
+- Yapılan:
+  - **Sor** model yazdırmaz; yalnız özgün pasaj kartları (en iyiden; Türkçe ve Arapça), kısa arama notu. Katı mod ayarı kalktı. Sor'da düğme "Yeniden ara" (baştan arar); eski sürümde modelin yazdığı Sor cevabı silinmez, yeniden yazılmaz; Devam et yok.
+  - **Kart düğmeleri:** Aç (okuyucu alıntıyı boyar, ilk eşleşmeye kayar), Kaynakla kopyala (cilt ve baskıyla), Defterim'e kaydet (Pasajlar), Mana. Bağ varsa Metni aç / Şerhini aç. Bul'da da Aç · Kaynakla kopyala (baskıyla).
+  - **Mana:** Tam mana kalktı. Kırık mana kelime grubu kelime grubu; bölüm başlığı bağlam; kullanıcının örneği istemde. Model Merkezi'nde "Mana modeli" (yuva `llm.tercume`): modelin ⋯ menüsünde "Mana için kullan", "Mana modelini kaldır".
+  - **Okuyucuda Mana:** Arapça seçimde seçim çubuğunda "Mana" (M17, `araclar/okuyucu_uyarla.py`; reader.js betikten yeniden üretildi — 1.7.0'dan beri betikte olan "kitapta ara sonucunu açınca klavyeyi kapat" satırı da böylece reader.js'e geçti). Köprü mesajı `mana` doğrulanır; sonuç alttan açılan panelde, geri tuşu kapatır.
+  - **Şema v9:** `book.edition` (Baskı), `book.commentary_of` (Şerh ettiği kitap); yedek + geçiş + test. Eski (v8) kişisel yedek geri yüklenince cihazdaki baskı ve şerh bağı korunur. Kitap › Düzenle'de iki yeni alan.
+  - **6.9 istek türleri** (modelsiz): Tahric (tam ifade, yalnız bulunan yerler), Görüş karşılaştırma (eser başına bir pasaj), Konu taraması (kitap kitap, eser başına iki), Istılah (tarif pasajı önce). Tür etikette görünür.
+  - Çekmece başlığı "Me'haz"; üstteki "Yeni sohbet" satırı kalktı.
+- Karar: kitap karşılaştırma (Türkçe pasajla Arapça arama, Minhâc↔Muğni otomatik eşleştirme) yapılmayacak (kullanıcı).
+- Testler (bu ortamda): core:database 236/236 (yeni: v8→v9 geçişi, baskı/şerh, eski yedek birleştirme), app saf testleri 43/43 (IstekTuru, Mana istemi, köprü `mana`, açma terimleri, künye, kitap kitap). ModelKaydiTest (yuva boşaltma) ve Android derlemesi CI'da.
+- Denetçi bulguları düzeltildi: okuyucu değişikliği betiğe taşındı, Sor'da eski model cevabı korunuyor, istek türünde kelime sınırı ve büyük İ, eski yedekte baskı/şerh korunuyor, okuyucu panelinde açma düğmeleri ve çift Kapat yok, Bul künyesinde baskı, yeni Mana isteği sürerken bekletme.
+- Telefonda henüz denenmedi. Açık: Mana modeli (TranslateGemma) telefonda denenecek; Vird (Aşama 7) sonra.

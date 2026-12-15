@@ -535,6 +535,12 @@ object MimSohbet {
                 // Model etkin görünüp yüklenemediyse (denetim 6.6): pasajlar modelsiz gösterilir.
                 var modelYuklenemedi = false
                 if (kaynakli) {
+                    // K66: modelin eski sürümde yazdığı Sor cevabı silinmez (kullanıcı verisi); yeniden sormak gerekir.
+                    val eskiModel = (istek as? Istek.YenidenYaz)?.mesaj?.takeIf { it.rol == Rol.MODEL && it.model.isNotEmpty() }
+                    if (eskiModel != null || istek is Istek.DevamEt) {
+                        if (ekranda()) uyari = Uyari("Bu cevap yeniden yazılamaz; soruyu yeniden sor.")
+                        return@execute
+                    }
                     val kayitliKaynak = when (istek) {
                         is Istek.DevamEt -> Tahkik.oku(istek.mesaj.kaynaklar)
                         is Istek.YenidenYaz -> if (istek.mesaj.rol == Rol.MODEL) Tahkik.oku(istek.mesaj.kaynaklar) else emptyList()
@@ -546,7 +552,8 @@ object MimSohbet {
                         is Istek.Soru -> null
                     }
                     // Yeniden yaz: önceki cevapta hiçbir pasaj kullanılmadıysa (hepsi elendi) baştan aranır (denetim 6.6).
-                    val yeniden = if (istek is Istek.DevamEt) kayitliKaynak else kayitliKaynak.takeIf { l -> l.any { !it.elendi } }.orEmpty()
+                    // K66: Sor'da Yeniden yaz baştan arar (dizinler o arada tamamlanmış olabilir; istek türü korunur).
+                    val yeniden = if (istek is Istek.DevamEt) kayitliKaynak else emptyList()
                     kaynaklar = if (istek is Istek.DevamEt) kayitliKaynak else yeniden.ifEmpty {
                         // K63: anlam araması (soru vektörü, iki dil) + Türkçe kelime araması → kod sıralar. Model arama
                         // yapmaz; yalnız en sonda özet yazar. Kartlar model yüklenmeden önce ekranda. Durdur her aşamada.
@@ -581,7 +588,7 @@ object MimSohbet {
                             IstekTuru.ISTILAH -> Tahkik.sirala(b.kaynaklar, c, ayirt = b.ayirt, oncelik = { IstekTuru.tarifMi(it.baglam ?: it.alinti) })
                             IstekTuru.SORU -> Tahkik.sirala(b.kaynaklar, c, ayirt = b.ayirt)
                         }
-                        notlar += Tahkik.istekNotu(tur, istekTuru.sorgu, sirali)
+                        notlar += Tahkik.istekNotu(tur, istekTuru.sorgu, sirali, tr.mehaz.app.core.database.arama.NakilArama.ESER_BASINA)
                         if (tur != IstekTuru.TAHRIC) {
                             notlar += Tahkik.adayNotu(b.kaynaklar, b.anlamVar, b.arapcaKitap, b.enYakinArapca, KaynakBulucu.ARAPCA_TABAN)
                         }

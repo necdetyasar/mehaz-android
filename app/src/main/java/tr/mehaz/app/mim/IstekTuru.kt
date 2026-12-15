@@ -22,14 +22,19 @@ enum class IstekTuru(val ad: String) {
     data class Cozum(val tur: IstekTuru, val sorgu: String)
 
     companion object {
+        /** Tetikleyici tam kelime olmalı: ardından iki nokta (ya da tire) veya boşluk gelir ("Tahricin", "Tarifi" tetiklemez). */
+        private fun onek(sozler: String, ikiNoktaSart: Boolean = false) =
+            Regex("^\\s*(?:$sozler)" + (if (ikiNoktaSart) "\\s*[:：-]\\s*" else "(?:\\s*[:：-]\\s*|\\s+)"), RegexOption.IGNORE_CASE)
         private val ONEK = listOf(
-            TAHRIC to Regex("^\\s*(tahr[iî][cç]|tahric et|kaynaklarını bul)\\s*[:：-]?\\s*", RegexOption.IGNORE_CASE),
-            TARAMA to Regex("^\\s*(konu taraması|konu tarama|taraması|tara)\\s*[:：-]\\s*|^\\s*konu taraması\\s+", RegexOption.IGNORE_CASE),
-            ISTILAH to Regex("^\\s*([ıi]st[ıi]lah|tar[iî]f)\\s*[:：-]?\\s*", RegexOption.IGNORE_CASE),
-            GORUS to Regex("^\\s*(görüş karşılaştırma|görüşleri karşılaştır|karşılaştır)\\s*[:：-]?\\s*", RegexOption.IGNORE_CASE),
+            TAHRIC to onek("tahr[iıİI][cç]|kaynaklarını bul"),
+            TARAMA to onek("konu taraması|konu tarama"),
+            TARAMA to onek("tara|taraması", ikiNoktaSart = true),
+            ISTILAH to onek("[ıiİI]st[ıiİI]lah|tar[iîıİI]f", ikiNoktaSart = true),
+            ISTILAH to onek("[ıiİI]st[ıiİI]lah"),
+            GORUS to onek("görüş karşılaştırma|görüşleri karşılaştır|karşılaştır"),
         )
         private val TAHRIC_SON = Regex("\\s*(hangi kitaplarda (geçiyor|var)|nerelerde geçiyor|nerede geçiyor)\\s*\\??\\s*$", RegexOption.IGNORE_CASE)
-        private val GORUS_SOZ = Regex("\\b(görüşleri|görüşler|görüşü|görüşlerini|karşılaştır\\w*|ihtilaf\\w*|mezheplerin|mezhepler|mezheplere göre)\\b", RegexOption.IGNORE_CASE)
+        private val GORUS_SOZ = Regex("(?<!\\p{L})(görüşleri|görüşler|görüşü|görüşlerini|karşılaştır(?:ın|ma|ması)?|ihtilaf(?:ı|ları)?|mezheplerin|mezhepler|mezheplere göre)(?!\\p{L})", RegexOption.IGNORE_CASE)
         private val ISTILAH_SON = Regex("\\s*(ne demek(tir)?|nedir|neye denir|tarifi( nedir)?|tanımı( nedir)?|ıstılahta ne(dir)?)\\s*\\??\\s*$", RegexOption.IGNORE_CASE)
         private val TIRNAK = Regex("[\"“«]([^\"”»]{2,})[\"”»]")
 

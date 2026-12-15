@@ -63,7 +63,7 @@ fun OkuyucuManaPaneli(anahtar: String, secilen: String, onKapat: () -> Unit) {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                     Text(secilen, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Start, modifier = Modifier.fillMaxWidth())
                 }
-                ManaKutusu(anahtar)
+                ManaKutusu(anahtar, okuyucuda = true)
             }
         }
     }

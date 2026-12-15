@@ -53,10 +53,20 @@ class GeriYukleme(private val vt: Veritabani) {
 
     /** Yedek kopyasını güncel şemaya yükseltir (kopyada; özgün yedek dosyasına dokunulmaz). */
     fun hazirla(yedekVt: File) {
-        Veritabani.ac(yedekVt).use { y ->
-            GecisYoneticisi.uygula(y, KutuphaneSemasi.GECISLER, File(yedekVt.parentFile, "gecis"))
+        val onceki = Veritabani.ac(yedekVt).use { y ->
+            GecisYoneticisi.uygula(y, KutuphaneSemasi.GECISLER, File(yedekVt.parentFile, "gecis")).onceki
         }
         File(yedekVt.parentFile, "gecis").deleteRecursively()
+        // 1.24.0 (K66): v9'dan eski yedekte baskı ve şerh bağı yoktur (NULL). Geri yüklemede cihazdaki değerler
+        // silinmesin diye kopyaya cihazdakiler yazılır (yalnız kopya; özgün yedek dosyasına dokunulmaz).
+        if (onceki in 1 until BASKI_SURUMU) {
+            ekli(yedekVt) {
+                vt.calistir(
+                    """UPDATE y.book SET edition=(SELECT m.edition FROM main.book m WHERE m.id=book.id),
+                       commentary_of=(SELECT m.commentary_of FROM main.book m WHERE m.id=book.id)""",
+                )
+            }
+        }
     }
 
     fun plan(yedekVt: File, kapsam: YedekKapsami): Plan = ekli(yedekVt) {
@@ -221,6 +231,8 @@ class GeriYukleme(private val vt: Veritabani) {
     }
 
     private companion object {
+        /** Baskı ve şerh bağının geldiği şema (v9). */
+        const val BASKI_SURUMU = 9
         const val KITAP_FARK_KOSULU =
             "main.book.title IS NOT s.title OR main.book.title_ar IS NOT s.title_ar OR main.book.author IS NOT s.author OR main.book.category IS NOT s.category OR main.book.volume IS NOT s.volume OR main.book.edition IS NOT s.edition OR main.book.commentary_of IS NOT s.commentary_of OR main.book.archived_at IS NOT s.archived_at"
         const val KITAP_FARKLI =
