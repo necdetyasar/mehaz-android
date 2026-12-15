@@ -148,6 +148,53 @@ object KaynakBulucu {
         return Bulgu(sonuc, eksik, anlamVar = anlamVar, aranan = anahtar, arapcaKitap = arapcaKitap, enYakinArapca = enYakinArapca, ayirt = ayirt)
     }
 
+    /**
+     * Tahric (6.9, K66): [ifade] kapsamdaki kitaplarda **tam ifade** olarak (harekesiz, normalize) aranır; anlam yok.
+     * Yalnız bulunan yerler, kanıt kapısından geçmiş, eser başına en çok [NakilArama.ESER_BASINA], toplam en çok
+     * [TAHRIC_EN_COK]; kitap kitap sırayla. Engelleyici; arka plan iş parçacığında.
+     */
+    fun tahric(
+        context: Context,
+        ifade: String,
+        kitaplar: Collection<String>?,
+        eserBilgisi: (String) -> Pair<String, String?>,
+        iptal: () -> Boolean = { false },
+    ): Bulgu {
+        val app = context.applicationContext
+        val s = LafizSorgusu.olustur(ifade, AramaNormu.Kip.TAM_IFADE) ?: return Bulgu(emptyList())
+        var sonuc: List<Tahkik.Kaynak> = emptyList()
+        var eksik = 0
+        var hata: Throwable? = null
+        val bitti = CountDownLatch(1)
+        AramaServisi.sirada {
+            try {
+                if (iptal()) return@sirada
+                val vt = KutuphaneDeposu.arama(app)
+                val r = NakilArama(vt).ara(s, null, null, kitaplar)
+                eksik = r.lafizEksik.size
+                val dil = HashMap<String, String?>()
+                // Kitap kitap: her eserin bulunan yerleri sayfa sırasıyla, eserler arama sırasıyla.
+                val kanitlar = r.kitaplar.map { it.kitap }.flatMap { id -> r.kanitlar[id].orEmpty().sortedBy { it.sayfaNo } }
+                    .filterNot { Tahkik.yalnizBaslik(it.alinti, it.bolum) }
+                    .take(TAHRIC_EN_COK)
+                sonuc = kanitlar.mapIndexed { i, k -> kaynak(vt, k, s.terimler, i + 1, eserBilgisi, dil) }
+            } catch (t: Throwable) {
+                hata = t
+            } finally {
+                bitti.countDown()
+            }
+        }
+        val son = System.nanoTime() + TimeUnit.SECONDS.toNanos(EN_COK_BEKLEME_SN)
+        while (!bitti.await(250, TimeUnit.MILLISECONDS)) {
+            if (iptal()) return Bulgu(emptyList())
+            if (System.nanoTime() > son) return Bulgu(emptyList(), zamanAsimi = true)
+        }
+        hata?.let { throw it }
+        return Bulgu(sonuc, eksik, aranan = listOf(s.terimler.joinToString(" ")))
+    }
+    /** Tahricte en çok kart. */
+    const val TAHRIC_EN_COK = 24
+
     /** Kapsamdaki (arşivde olmayan) Arapça kitaplar. */
     private fun arapcaKitaplar(vt: tr.mehaz.app.core.database.Veritabani, kitaplar: Collection<String>?): List<String> =
         vt.sorgu(

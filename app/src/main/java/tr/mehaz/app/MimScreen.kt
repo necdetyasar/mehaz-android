@@ -129,6 +129,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -1153,7 +1154,7 @@ private fun CevapMesaji(m: SohbetGecmisi.Mesaj, son: Boolean, onDevam: () -> Uni
 
 /**
  * Kaynak kartı (Görev 6.5c): numara, eser — müellif, sayfa, bölüm, özgün alıntı, metin katmanı etiketi.
- * "Kitapta aç" okuyucuyu o sayfada, aranan kelimeler boyalı açar; "Künyeyle kopyala" alıntıyı künyesiyle kopyalar.
+ * "Aç" okuyucuyu o sayfada alıntı boyalı açar; "Kaynakla kopyala" alıntıyı künyesiyle kopyalar; "Defterim'e kaydet".
  */
 @Composable
 private fun KaynakKarti(k: Tahkik.Kaynak, manaVar: Boolean = true) {
@@ -1175,7 +1176,7 @@ private fun KaynakKarti(k: Tahkik.Kaynak, manaVar: Boolean = true) {
             )
             k.katman?.let { EtiketCipi(it) }
             SelectionContainer { Text("“${k.alinti}”", style = MaterialTheme.typography.bodyMedium) }
-            // 1.22.0: Kitapta aç · Künyeyle kopyala · Mana (Mana yalnız Arapça alıntıda); şeffaf, ince çerçeveli düğmeler.
+            // 1.24.0: Aç · Kaynakla kopyala · Defterim'e kaydet · Mana (Mana yalnız Arapça alıntıda); şeffaf, ince çerçeveli düğmeler.
             // Lügat maddesinin içinde yeniden Mana yok (kart içinde kart olmasın; denetim 1.22.0).
             val arapca = manaVar && Tahkik.arapcaMi(k.alinti)
             val manaAnahtari = MimSohbet.aracAnahtari(k, ArapcaArac.MANA)
@@ -1185,10 +1186,28 @@ private fun KaynakKarti(k: Tahkik.Kaynak, manaVar: Boolean = true) {
                 horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                KartDugmesi("Kitapta aç") { OkuyucuActivity.ac(context, k.kitap, k.sayfaNo, k.terimler) }
-                KartDugmesi("Künyeyle kopyala") {
-                    panoyaKopyala(context, "Me'haz", Tahkik.kunyeli(k))
-                    Toast.makeText(context, "Künyesiyle kopyalandı.", Toast.LENGTH_SHORT).show()
+                // 1.24.0 (K66): "Aç" okuyucuyu alıntının kendisi boyalı ve ona kaydırılmış açar.
+                KartDugmesi("Aç") { OkuyucuActivity.ac(context, k.kitap, k.sayfaNo, Tahkik.acmaTerimleri(k)) }
+                // 1.24.0 (K66): künyede cilt ve baskı; elle girilmiş şerh bağı varsa "Metni aç" / "Şerhini aç".
+                val raf = tr.mehaz.app.kutuphane.Kitaplar.liste as? tr.mehaz.app.kutuphane.KitapListesi.Hazir
+                val kitap = raf?.let { r -> (r.kitaplar + r.arsiv).firstOrNull { it.id == k.kitap } }
+                KartDugmesi("Kaynakla kopyala") {
+                    panoyaKopyala(context, "Me'haz", Tahkik.kunyeli(k, kitap?.cilt, kitap?.baski))
+                    Toast.makeText(context, "Kaynağıyla kopyalandı.", Toast.LENGTH_SHORT).show()
+                }
+                // 1.24.0: Defterim › Pasajlar'a (alıntı veritabanından; aynı pasaj iki kez kaydedilmez).
+                var kaydedildi by remember(k.kitap, k.sayfaNo, k.alinti) { mutableStateOf(false) }
+                KartDugmesi(if (kaydedildi) "Kaydedildi" else "Defterim'e kaydet", etkin = !kaydedildi) {
+                    val terimler = (k.terimler + Tahkik.acmaTerimleri(k)).distinct()
+                    tr.mehaz.app.kutuphane.Defterim.pasajKaydet(context, k.kitap, k.sayfaNo, k.alinti, emptyList(), terimler) { hata ->
+                        if (hata == null) kaydedildi = true
+                        Toast.makeText(context, hata ?: "Defterim'e kaydedildi.", Toast.LENGTH_SHORT).show()
+                    }
+                }
+                val metni = kitap?.serhEttigi?.let { id -> raf?.kitaplar?.firstOrNull { it.id == id } }
+                if (metni != null) KartDugmesi("Metni aç") { OkuyucuActivity.ac(context, metni.id) }
+                raf?.kitaplar.orEmpty().filter { it.serhEttigi == k.kitap && it.id != k.kitap }.forEach { serh ->
+                    KartDugmesi("Şerhini aç · " + serh.baslik.take(24)) { OkuyucuActivity.ac(context, serh.id) }
                 }
                 if (arapca) {
                     // Model başka işteyken basılamaz (aynı anda tek iş); çalışırken düğme Durdur olur.
@@ -1225,10 +1244,13 @@ private fun KartDugmesi(metin: String, etkin: Boolean = true, onClick: () -> Uni
  * (ilim dalı Sözlük) aranır (6.7c); bulunan maddeler veritabanından gelir.
  */
 @Composable
-private fun ManaSonucu(k: Tahkik.Kaynak) {
+private fun ManaSonucu(k: Tahkik.Kaynak) = ManaKutusu(MimSohbet.aracAnahtari(k, ArapcaArac.MANA))
+
+/** Mana kutusu; kaynak kartında ve okuyucudaki seçimde (1.24.0) aynı. [anahtar] sonucu tutar. */
+@Composable
+fun ManaKutusu(anahtar: String) {
     val context = LocalContext.current
     val a = ArapcaArac.MANA
-    val anahtar = MimSohbet.aracAnahtari(k, a)
     val r = MimSohbet.aracSonuclari[anahtar] ?: return
     val soluk = MaterialTheme.colorScheme.onSurfaceVariant
     Surface(
@@ -1247,7 +1269,7 @@ private fun ManaSonucu(k: Tahkik.Kaynak) {
                 }
             }
             EtiketCipi(ArapcaArac.ETIKET + (r.model?.let { " · $it" } ?: ""))
-            val (kirik, tam) = remember(r.metin) { ArapcaArac.ayir(r.metin) }
+            val kirik = remember(r.metin) { ArapcaArac.satirlar(r.metin) }
             when {
                 r.metin.isNotEmpty() -> kirik.forEach { satir ->
                     val kelime = ArapcaArac.satirKelimesi(satir)
@@ -1262,12 +1284,6 @@ private fun ManaSonucu(k: Tahkik.Kaynak) {
                     }
                 }
                 !r.bitti -> Text("Model hazırlanıyor ve okuyor…", style = MaterialTheme.typography.bodySmall, color = soluk)
-            }
-            // 1.23.1 (E): kırık mananın ardından aynı kartta düzgün Türkçe tercüme (aynı etiket: kaynak değil).
-            if (tam != null) {
-                HorizontalDivider(color = LocalMehazColors.current.border)
-                Text(ArapcaArac.TAM_MANA_BASI, style = MaterialTheme.typography.labelLarge)
-                Text(tam, style = MaterialTheme.typography.bodyMedium)
             }
             a.uyari?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = soluk) }
             // Durdurmak hata değildir: gri; gerçek hata kırmızı.
@@ -1532,20 +1548,13 @@ private fun Cekmece(state: MimState) {
                         .verticalScroll(rememberScrollState())
                         .padding(horizontal = MehazTokens.Space.XXL.dp, vertical = MehazTokens.Space.XXL.dp),
                 ) {
-                    // K60: çekmecede yalnız Yeni sohbet, Son sohbetler ve Ara; asistan satırı ve çıkış oku yok.
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 56.dp)
-                            .clickable(role = Role.Button, onClickLabel = "Yeni sohbet") { yeniSohbet() },
-                    ) {
-                        Box(Modifier.width(36.dp), contentAlignment = Alignment.Center) {
-                            Icon(painterResource(MehazIcons.edit), contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(22.dp))
-                        }
-                        Spacer(Modifier.width(MehazTokens.Space.M.dp))
-                        Text("Yeni sohbet", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Normal)
-                    }
+                    // 1.24.0: çekmecenin başında "Me'haz" (yeni sohbet yalnız sağ alttaki yuvarlak düğmede; iki yerde olmasın).
+                    Text(
+                        "Me'haz",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Normal,
+                        modifier = Modifier.heightIn(min = 56.dp).wrapContentHeight(Alignment.CenterVertically).semantics { heading() },
+                    )
                     Spacer(Modifier.height(MehazTokens.Space.XL.dp))
                     Text(
                         if (aramada) "Arama" else "Son sohbetler",
@@ -1798,16 +1807,6 @@ private fun ColumnScope.AyarlarSayfasi(state: MimState) {
                     )
                 }
             }
-        }
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp),
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text("Katı mod", style = MaterialTheme.typography.bodyLarge)
-                Not("Sor'da model yazmaz; yalnız özgün pasajlar gelir.", Modifier)
-            }
-            Switch(checked = MimSohbet.katiMod, onCheckedChange = { MimSohbet.katiModSec(context, it) })
         }
         OnizlemeSatiri("Dil modeli", MimSohbet.modelAdi ?: "Yüklü değil · Kurulum › Modeller", null, onClick = { state.git(MimSayfa.MODELLER) })
     }

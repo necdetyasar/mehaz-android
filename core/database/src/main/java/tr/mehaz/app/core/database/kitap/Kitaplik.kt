@@ -28,22 +28,35 @@ data class KitapKaydi(
     val konumZamani: Long?,
     /** Arşive kaldırıldığı an (epoch ms); rafta ise null (Görev 4.5). */
     val arsivlenme: Long? = null,
+    /** Baskı bilgisi (1.24.0, K66); künyede cilt ile birlikte. */
+    val baski: String? = null,
+    /** Şerh ettiği kitabın kimliği (1.24.0, K66; elle girilir). */
+    val serhEttigi: String? = null,
 ) {
     /** Okunan kısım yüzdesi (son okunan sayfa dahil); hiç açılmadıysa null. */
     val yuzde: Int?
         get() = konumSirasi?.let { if (sayfaSayisi <= 0) null else ((it + 1) * 100 / sayfaSayisi).coerceIn(0, 100) }
 }
 
-/** Kullanıcının düzenleyebildiği kitap bilgisi (Görev 2.3: ad, müellif, ilim dalı, cilt). */
-data class KitapBilgisi(val baslik: String, val muellif: String?, val dal: String?, val cilt: String?) {
+/** Kullanıcının düzenleyebildiği kitap bilgisi (Görev 2.3: ad, müellif, ilim dalı, cilt; 1.24.0: baskı, şerh ettiği kitap). */
+data class KitapBilgisi(
+    val baslik: String,
+    val muellif: String?,
+    val dal: String?,
+    val cilt: String?,
+    val baski: String? = null,
+    val serhEttigi: String? = null,
+) {
     /** Geçersizse sade Türkçe sebep; geçerliyse null. */
     fun hata(): String? = when {
         baslik.isBlank() -> "Eser adı boş olamaz."
         baslik.trim().length > EN_UZUN_AD -> "Eser adı en çok $EN_UZUN_AD harf olabilir."
         (muellif?.trim()?.length ?: 0) > EN_UZUN_MUELLIF -> "Müellif en çok $EN_UZUN_MUELLIF harf olabilir."
         (cilt?.trim()?.length ?: 0) > EN_UZUN_CILT -> "Cilt bilgisi en çok $EN_UZUN_CILT harf olabilir."
+        (baski?.trim()?.length ?: 0) > EN_UZUN_BASKI -> "Baskı bilgisi en çok $EN_UZUN_BASKI harf olabilir."
+        serhEttigi != null && !KIMLIK.matches(serhEttigi) -> "Şerh ettiği kitap geçersiz."
         dal != null && !DAL.matches(dal) -> "İlim dalı geçersiz."
-        listOfNotNull(baslik, muellif, cilt).any { s -> s.any { it.isISOControl() } } -> "Satır sonu ve görünmez karakter kullanılamaz."
+        listOfNotNull(baslik, muellif, cilt, baski).any { s -> s.any { it.isISOControl() } } -> "Satır sonu ve görünmez karakter kullanılamaz."
         else -> null
     }
 
@@ -53,12 +66,17 @@ data class KitapBilgisi(val baslik: String, val muellif: String?, val dal: Strin
         muellif = muellif?.trim()?.takeIf { it.isNotEmpty() },
         dal = dal,
         cilt = cilt?.trim()?.takeIf { it.isNotEmpty() },
+        baski = baski?.trim()?.takeIf { it.isNotEmpty() },
+        serhEttigi = serhEttigi,
     )
 
     companion object {
         const val EN_UZUN_AD = 300
         const val EN_UZUN_MUELLIF = 200
         const val EN_UZUN_CILT = 40
+        const val EN_UZUN_BASKI = 120
+        /** Kitap kimliği biçimi (okuyucu köprüsüyle aynı). */
+        val KIMLIK = Regex("[A-Za-z0-9_-]{1,64}")
         val DAL = Regex("cat-[0-9]{2}(-[0-9]{2})?")
     }
 }
@@ -77,7 +95,7 @@ class Kitaplik(private val vt: Veritabani, private val saat: () -> Long = System
                (SELECT max(no) FROM page p WHERE p.book_id=b.id),
                b.added_at, pos.page_no,
                (SELECT idx FROM page p WHERE p.book_id=b.id AND p.no=pos.page_no),
-               pos.updated_at, b.archived_at
+               pos.updated_at, b.archived_at, b.edition, b.commentary_of
         FROM book b LEFT JOIN position pos ON pos.book_id=b.id
     """.trimIndent()
 
@@ -99,6 +117,8 @@ class Kitaplik(private val vt: Veritabani, private val saat: () -> Long = System
         konumSirasi = s.intVeyaBos(13),
         konumZamani = s.longVeyaBos(14),
         arsivlenme = s.longVeyaBos(15),
+        baski = s.metin(16),
+        serhEttigi = s.metin(17),
     )
 
     /** Bütün kitaplar, eklenme sırasıyla. */
@@ -116,11 +136,22 @@ class Kitaplik(private val vt: Veritabani, private val saat: () -> Long = System
     /** Kitap bilgisini değiştirir. Geçersiz bilgide [IllegalArgumentException]; kitap yoksa false. */
     fun bilgiGuncelle(id: String, bilgi: KitapBilgisi): Boolean {
         bilgi.hata()?.let { throw IllegalArgumentException(it) }
+        require(bilgi.serhEttigi != id) { "Kitap kendisinin şerhi olamaz." }
         val b = bilgi.duzenlenmis()
         return vt.calistir(
-            "UPDATE book SET title=?, author=?, category=?, volume=? WHERE id=?",
-            b.baslik, b.muellif, b.dal, b.cilt, id,
+            "UPDATE book SET title=?, author=?, category=?, volume=?, edition=?, commentary_of=? WHERE id=?",
+            b.baslik, b.muellif, b.dal, b.cilt, b.baski, b.serhEttigi, id,
         ) == 1
+    }
+
+    /**
+     * Şerh bağlantısı (1.24.0, K66): [id]'nin şerh ettiği kitap (metin) ve [id]'yi şerh eden kitaplar (şerhler).
+     * Yalnız kütüphanede (arşiv dahil) bulunan kitaplar döner; otomatik eşleştirme yoktur, bağ elle girilir.
+     */
+    fun serhBaglari(id: String): Pair<KitapKaydi?, List<KitapKaydi>> {
+        val metin = vt.tek("SELECT commentary_of FROM book WHERE id=?", id) { it.metin(0) }?.takeIf { it != id }?.let { kitap(it) }
+        val serhler = vt.sorgu("$listeSql WHERE b.commentary_of=? AND b.id<>? ORDER BY b.added_at, b.rowid", id, id) { kayit(it) }
+        return metin to serhler
     }
 
     /**

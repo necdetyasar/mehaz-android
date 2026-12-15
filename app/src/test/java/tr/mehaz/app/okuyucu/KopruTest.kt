@@ -171,4 +171,15 @@ class KopruTest {
         val bos = MiniJson.oku(Kopru.baslatYaniti(1, "[]", null, "ornektr", null, 0, 0, true)) as Map<*, *>
         assertNull((bos["cover"] as Map<*, *>)["bg"])
     }
+
+    @Test
+    fun manaSecimiDenetlenir() {
+        assertEquals(KopruIstegi.Mana("ornekar", 12, "وَمَنْ نَزَعَ"), Kopru.cozumle("""{"t":"mana","bk":"ornekar","n":12,"text":" وَمَنْ نَزَعَ "}"""))
+        // Arapça harf yok, boş, çok uzun ya da kimlik bozuk: yok sayılır.
+        assertNull(Kopru.cozumle("""{"t":"mana","bk":"ornekar","n":12,"text":"Türkçe metin"}"""))
+        assertNull(Kopru.cozumle("""{"t":"mana","bk":"ornekar","n":12,"text":""}"""))
+        assertNull(Kopru.cozumle("""{"t":"mana","bk":"ornekar","n":12,"text":"${"ب".repeat(Kopru.EN_UZUN_MANA + 1)}"}"""))
+        assertNull(Kopru.cozumle("""{"t":"mana","bk":"../x","n":12,"text":"بسم"}"""))
+        assertNull(Kopru.cozumle("""{"t":"mana","bk":"ornekar","n":1.5,"text":"بسم"}"""))
+    }
 }

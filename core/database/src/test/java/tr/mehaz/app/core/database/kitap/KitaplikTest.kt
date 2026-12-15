@@ -171,6 +171,29 @@ class KitaplikTest {
         }
     }
 
+    /** 1.24.0 (K66): baskı ve elle girilen şerh bağı; iki yönlü okunur, kitap metni değişmez, bağ kaldırılabilir. */
+    @Test fun baskiVeSerhBagi() {
+        val (vt, k) = hazir()
+        vt.use {
+            val ids = k.liste().map { it.id }
+            val metin = ids[0]
+            val serh = ids[1]
+            assertTrue(k.bilgiGuncelle(serh, KitapBilgisi("Şerh", null, null, "1. cilt", baski = " Beyrut 1994 ", serhEttigi = metin)))
+            val s = k.kitap(serh)!!
+            assertEquals("Beyrut 1994", s.baski)
+            assertEquals(metin, s.serhEttigi)
+            assertEquals(metin, k.serhBaglari(serh).first?.id)
+            assertEquals(listOf(serh), k.serhBaglari(metin).second.map { it.id })
+            assertNull(k.serhBaglari(metin).first)
+            // Kütüphanede olmayan kimlik görmezden gelinir.
+            vt.calistir("UPDATE book SET commentary_of='yokkitap' WHERE id=?", serh)
+            assertNull(k.serhBaglari(serh).first)
+            assertTrue(k.bilgiGuncelle(serh, KitapBilgisi("Şerh", null, null, null)))
+            assertNull(k.kitap(serh)!!.serhEttigi)
+            assertNull(k.kitap(serh)!!.baski)
+        }
+    }
+
     @Test fun gecersizBilgiReddedilir() {
         val (vt, k) = hazir()
         vt.use {
@@ -181,6 +204,9 @@ class KitaplikTest {
                 KitapBilgisi("Ad", null, "cat-04-02'; DROP TABLE book; --", null),
                 KitapBilgisi("Ad", null, null, "x".repeat(41)),
                 KitapBilgisi("Ad\nİkinci satır", null, null, null),
+                KitapBilgisi("Ad", null, null, null, baski = "x".repeat(121)),
+                KitapBilgisi("Ad", null, null, null, serhEttigi = "../iki"),
+                KitapBilgisi("Ad", null, null, null, serhEttigi = "bir"),
             )
             for (b in gecersiz) {
                 try {

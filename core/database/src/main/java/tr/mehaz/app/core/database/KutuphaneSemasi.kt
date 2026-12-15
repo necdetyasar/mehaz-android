@@ -3,7 +3,7 @@ package tr.mehaz.app.core.database
 import java.io.File
 
 /**
- * `library.db` şeması (docs/04_MIMARI/semalar/v1-reader.sql + v2-kitap-bilgisi.sql + v3-arama-dizini.sql + v4-pasaj.sql + v5-arsiv.sql + v6-anlam-dizini.sql + v7-sohbet.sql + v8-sohbet-ayn.sql). Metinler belgelerle
+ * `library.db` şeması (docs/04_MIMARI/semalar/v1-reader.sql + v2-kitap-bilgisi.sql + v3-arama-dizini.sql + v4-pasaj.sql + v5-arsiv.sql + v6-anlam-dizini.sql + v7-sohbet.sql + v8-sohbet-ayn.sql + v9-kunye-serh.sql). Metinler belgelerle
  * birebir aynıdır; birim testi karşılaştırır. Yayımlanmış bir geçiş değiştirilmez; yenisi eklenir.
  */
 object KutuphaneSemasi {
@@ -95,6 +95,15 @@ DROP TABLE chat_message_v7;
 DROP TABLE chat_thread_v7;
 """
 
+    /** v9 künye ve şerh bağlantısı — `semalar/v9-kunye-serh.sql` ile aynı (1.24.0, K66). */
+    const val V9 = """-- v9: künye ve şerh bağlantısı (1.24.0, K66). Kullanıcının elle girdiği kitap bilgisi; kitap metnine dokunulmaz.
+-- edition: baskı bilgisi (serbest kısa metin, ör. "Dârü'l-Kütübi'l-İlmiyye, Beyrut 1994"); NULL = yok. Künyede cilt ile birlikte yazılır.
+-- commentary_of: bu kitabın şerh ettiği (ya da haşiyesi olduğu) kitabın kimliği; NULL = yok. Otomatik eşleştirme yapılmaz.
+-- Bağlı kitap silinse de kayıt kalır (yabancı anahtar yok); uygulama kütüphanede bulunmayan kimliği görmezden gelir.
+ALTER TABLE book ADD COLUMN edition TEXT CHECK(edition IS NULL OR length(edition) BETWEEN 1 AND 120);
+ALTER TABLE book ADD COLUMN commentary_of TEXT CHECK(commentary_of IS NULL OR length(commentary_of) BETWEEN 1 AND 64);
+"""
+
     val GECISLER: List<Gecis> = listOf(
         Gecis(1, "v1 okuyucu şeması") { it.betik(V1) },
         Gecis(2, "kitap bilgisi: ilim dalı ve cilt") { it.betik(V2) },
@@ -104,6 +113,7 @@ DROP TABLE chat_thread_v7;
         Gecis(6, "anlam dizini") { it.betik(V6) },
         Gecis(7, "Mim sohbet geçmişi") { it.betik(V7) },
         Gecis(8, "Ayn sohbetleri (sohbet kipine 'ayn')") { it.betik(V8) },
+        Gecis(9, "künye ve şerh bağlantısı") { it.betik(V9) },
     )
 
     /**

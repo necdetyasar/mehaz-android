@@ -775,12 +775,15 @@
 - CI: 49403518989 (34245ed) ilk denemede Maven Central 429, yeniden çalıştırınca başarılı: derleme, birim testler, lint, INTERNET kontrolü, imzalı release (`mehaz-release-apk` 16816720444). Telefonda henüz denenmedi.
 - Açık: Arapça taban eşiği telefondaki "en yakın Arapça" sayılarıyla ayarlanacak; Arapça bulma burada ölçülemedi (anlam modeli bu ortamda yok).
 
-### 15.12.2026 · 1.23.1 telefonda + 1.24.0 planı (onay bekliyor)
-- Kullanıcı (ekran görüntüleri): pasajlar ~5 sn'de geliyor; misvak artık doğru (s.11, konu kapısı çalıştı); niyet doğru, Muğni s.64/67 geldi. Arapça hâlâ zayıf: misvak sorusunda Arapça kart Muğni s.91 (mest) geldi. Tam mana çalıştı ama istenmiyor; kırık mana kelime kelime ve zayıf.
-- 1.24.0 planı:
-  1. Sor yalnız kaynak gösterir: model cevap yazmaz (Katı mod ayarı kalkar; Sor hep böyle). Kartlar en iyiden: Türkçe ve Arapça birlikte, sonra "Diğer". Kart cümlesi koddan, soruya göre.
-  2. Kart düğmeleri: "Aç" (okuyucuda ilgili yer renkli işaretli açılır, oraya kayar; 6.8b öne alındı) · "Kaynakla kopyala" · Mana. URUN Adlandırma güncellenir.
-  3. Arapça: Türkçe kanıtla Arapça arama (bulunan Türkçe pasajın metni anlam sorgusu olur; pasaj→pasaj benzerliği soru→pasajdan güçlü; sözlük ve model metni yok). Arapça kartta cümle, sorunun ve Türkçe pasajın anlamına göre.
-  4. Mana: Tam mana kalkar; kırık mana kelime grubu kelime grubu (harf-i cer + isim, fiil + fail birlikte), bağlama göre (bölüm başlığı modele gider), kullanıcının örneği tek örnek olarak istemde. Ayrıca isteğe bağlı "Mana modeli" yuvası ve Mana denemesi (10 pasaj, telefonda karşılaştırma): adaylar TranslateGemma 4B (GGUF / LiteRT), Qwen3 8B (Q4); kullanıcı dosyadan ekler.
-  5. Çekmece başlığı "Yeni sohbet" yerine "Me'haz" (üstteki kalem kalkar; sağ alttaki yeni sohbet düğmesi kalır).
-- Aşama 6'da sonra kalan: 6.6d 20 sorunun tamamı, okuyucuda Mana, 6.8a/c/d (alıntı eşleşmesi Sor'da model yazmadığı için kalkar), 6.9 istek türleri. Vird (Aşama 7) ayrı yapılacak.
+### 15.12.2026 · 1.23.1 telefonda + 1.24.0 planı (onaylandı)
+- Kullanıcı (ekran görüntüleri): pasajlar ~5 sn'de geliyor; misvak artık doğru (s.11, konu kapısı çalıştı); niyet doğru, Muğni s.64/67 geldi. Arapça hâlâ zayıf (misvak sorusunda Muğni s.91). Tam mana istenmiyor; kırık mana zayıf.
+- Kullanıcı kararı (K66): kitap karşılaştırma (Türkçe pasajla Arapça arama, Minhâc↔Muğni otomatik eşleştirme, Arapça kartta özel cümle) **yapılmayacak** — ileride fıkıh dışı kategoriler gelecek, bu karmaşık ve gereksiz. Önemli olan Arapçayı gördüğü yerde çeviren bir model.
+- 1.24.0 (tek APK):
+  1. Sor yalnız kaynak gösterir: model cevap yazmaz, ek metin yok; Katı mod ayarı kalkar. Kartlar en iyiden (Türkçe+Arapça), sonra "Diğer".
+  2. Kart düğmeleri: "Aç" (okuyucuda alıntı renkli işaretli, oraya kayar) · "Kaynakla kopyala" · Mana · "Defterim'e kaydet".
+  3. Mana: Tam mana kalkar; kırık mana kelime grubu kelime grubu, bölüm başlığı bağlam olarak, kullanıcının örneği istemde. Model Merkezi'nde isteğe bağlı "Mana modeli" yuvası (dosyadan; ör. TranslateGemma 4B); varsa Mana onu kullanır.
+  4. Okuyucuda Arapça metin seçince "Mana".
+  5. Künye (baskı, cilt) ve şerh bağlantısı: kitaba elle "şerh ettiği kitap" alanı + "Şerhiyle aç"/"Metni aç". Otomatik karşılaştırma yok. Şema değişir (yedek + geçiş + test).
+  6. İstek türleri (6.9), modelsiz: tahric, görüş karşılaştırma, konu taraması, ıstılah.
+  7. Çekmece başlığı "Me'haz" (üstteki kalem kalkar).
+- Sonra: Vird (Aşama 7) ayrı.

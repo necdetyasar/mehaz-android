@@ -40,7 +40,8 @@ Arayüzde bu adlar kullanılır. Kısa, anlaşılır; uygun yerde dinî/ilmî te
 | Alt çubuk (K60) | **Araştır · Kütüphane · Defterim · Ayarlar** | Yalnız simge |
 | + menüsü (K60) | **Me'haz: Bul · Mim: Sor · Sohbet · Vird** | Mim bölümünde tek mim logosu; ayrı asistan logosu yok |
 | Bul (K59) | **Lafız** (*Tam ifade* · *Tüm kelimeler*) · **Hibrit** | Model yazmaz. Hibrit = Lafız + anlam; anlam modeli gerekir |
-| Mim kipi (K59) | **Sor** | Kütüphaneden kanıtla, alıntılı ve sayfalı cevap (eski Tahkik ve Mütalaa). Kanıt kapısı hep açık |
+| Mim kipi (K59, K66) | **Sor** | Kütüphaneden kanıtla, yalnız özgün pasaj kartları (eski Tahkik ve Mütalaa); model yazmaz. Kanıt kapısı hep açık |
+| Sor istek türü (K66, 6.9) | **Tahric · Görüş karşılaştırma · Konu taraması · Istılah** | Yazarak (ör. "Tahric: …", "… görüşleri", "Konu taraması: …", "… nedir"); model yok. Etikette görünür: "Sor · Tahric · N kaynaktan" |
 | Mim kipi | **Sohbet** | Model bilgisi; "Kütüphane kaynağı değil" etiketli |
 | Mim kipi (K60) | **Vird** | Sesli eşlikçi (v2.5) |
 | Bul ve Sor (K59) | **Kapsam ve süzgeç** | Tek seçim: tüm kütüphane, bir ana dal veya bir alt dal; Müellif · Eser · Dil süzgeci. Bul ve Sor ortak kullanır |
@@ -49,17 +50,20 @@ Arayüzde bu adlar kullanılır. Kısa, anlaşılır; uygun yerde dinî/ilmî te
 | Tekrar türü | **Yeni Ders · Yakın Tekrar · Eski Tekrar** | Ezber defterinde; Sabak · Sabki · Manzil karşılığı |
 | Kalite etiketi | **OCR – kontrol edilmedi** | Taranmış ve okunup onaylanmamış metin |
 | Kaynak etiketi | **Kütüphane kaynağı değil** | Model bilgisi |
-| Kaynak etiketi (K57, K59) | **Sor · N kaynaktan · Kaynak bulunamadı** | Kütüphaneden kanıtlı cevap; kartlar veritabanından. Model yazdıysa sonuna "· Mim'in özeti, doğrulanmadı" eklenir |
-| Kaynakta cevap yok (K65) | **Sor · Mim kaynaklarda doğrudan cevap bulamadı** | Model bulunan pasajlarda cevap olmadığını söyledi (söz modelin); atıf yok, pasajlar kapalı "Diğer bulunan pasajlar"da |
-| Kaynak kartı (K57, K63) | **Kitapta aç · Künyeyle kopyala · Mana** | Kartın şeffaf hap düğmeleri; Mana yalnız Arapça alıntıda ("Mim tercümesi · kaynak değil"); Mana satırındaki kelimeye dokununca **Lügat** |
-| Mim ayarı (K57, K64) | **Açılış kipi · Katı mod** | Ayarlar › Mim ve Vird. Katı mod: Sor'da model yazmaz, yalnız özgün pasajlar |
+| Kaynak etiketi (K57, K59, K66) | **Sor · N kaynaktan · Kaynak bulunamadı** | Kütüphaneden kanıtlı kartlar; hepsi veritabanından |
+| Kaynak kartı (K57, K63, K66) | **Aç · Kaynakla kopyala · Defterim'e kaydet · Mana** (bağ varsa **Metni aç · Şerhini aç**) | Kartın şeffaf hap düğmeleri. Aç: okuyucuda alıntı boyalı, oraya kayar. Mana yalnız Arapça alıntıda ("Mim tercümesi · kaynak değil"); Mana satırındaki kelimeye dokununca **Lügat**. Bul sonuçlarında da Aç · Kaynakla kopyala |
+| Okuyucu seçim çubuğu (K66) | **Mana** | Yalnız Arapça seçimde (en çok 600 harf); sonuç alttan açılan panelde |
+| Kitap bilgisi (K66) | **Baskı · Şerh ettiği kitap** | Kütüphane › kitap › Düzenle; elle girilir, otomatik eşleştirme yok |
+| Model Merkezi (K66) | **Mana modeli · Mana için kullan · Mana modelini kaldır** | İsteğe bağlı; seçilmezse Mana dil modelini kullanır |
+| Çekmece başlığı (K66) | **Me'haz** | Yeni sohbet yalnız sağ alttaki yuvarlak düğmede |
+| Mim ayarı (K57, K64, K66) | **Açılış kipi** | Ayarlar › Mim ve Vird |
 | Kaynak etiketi | **Mim hakkında** | Kimlik, amaç, gizlilik ve selam sorularına kodun verdiği sabit cevap; model yazmaz |
 | Ayarlar (K64) | **Kurulum · Mim ve Vird · Görünüm · Yedek ve gizlilik · Sistem · Hakkında** | Tek yer; her şey bir kez |
 | Ayarlar › Kurulum (K64) | **1 · Modeller** (Model ekle; dil modeli, anlam modeli; ⋯: Etkinleştir · Test et · Özeti doğrula · Ayrıntı · Sil) · **2 · Kitaplar** (Kitap ekle · Arşiv · PDF, TXT ve taranmış PDF) · **3 · Dizinler** (Kelime dizini · Anlam dizini · Başlat · Durdur · Sürdür · Önce dizinlenecek kitaplar) | Dizin kendiliğinden başlamaz |
-| Ayarlar › Mim ve Vird (K64) | **Mim** (Açılış kipi · Katı mod · Dil modeli) · **Cevap ve bellek** (Performans profili · Modeli bellekte tut) · **Vird** (Ezber defteri · Hatırlatmalar · Hafızam · ses önizlemeleri) | Model yok |
+| Ayarlar › Mim ve Vird (K64) | **Mim** (Açılış kipi · Dil modeli) · **Cevap ve bellek** (Performans profili · Modeli bellekte tut) · **Vird** (Ezber defteri · Hatırlatmalar · Hafızam · ses önizlemeleri) | Model yok |
 | Ayarlar › Sistem (K64) | **Sağlık · Telefon · Veritabanı · Depolama · Temizlik · Kayıtlar · Araçlar › Model denemesi** | Telefon bilgisi yalnız burada |
 
-Kalkan adlar (K59, K60, K63, K64): Ayarlar › Kütüphane, Ayarlar › Mim, Ayarlar › Vird, Gizlilik (Yedek ve gizlilik'e girdi), Kipler ve cevap, Diğer modeller, "Dosyadan ekle" (yerine Model ekle), Tercüme, Kırık mana (adı Mana oldu), Açıkla, İ'rab, Tercüme modeli, Müzakere, Menü, Tahkik, Mütalaa, Nakil (arayüzde), Ayn, "Mim'e sor" düğmesi (eski Araştır sonuçlarında; boş ekran yazısı olarak duruyor), arama geçmişi.
+Kalkan adlar (K59, K60, K63, K64, K66): Katı mod (Sor hep modelsiz), Kitapta aç (yerine Aç), Künyeyle kopyala (yerine Kaynakla kopyala), Tam mana, "Sor · Mim kaynaklarda doğrudan cevap bulamadı", çekmecedeki "Yeni sohbet" satırı, Ayarlar › Kütüphane, Ayarlar › Mim, Ayarlar › Vird, Gizlilik (Yedek ve gizlilik'e girdi), Kipler ve cevap, Diğer modeller, "Dosyadan ekle" (yerine Model ekle), Tercüme, Kırık mana (adı Mana oldu), Açıkla, İ'rab, Tercüme modeli, Müzakere, Menü, Tahkik, Mütalaa, Nakil (arayüzde), Ayn, "Mim'e sor" düğmesi (eski Araştır sonuçlarında; boş ekran yazısı olarak duruyor), arama geçmişi.
 
 Araştır'ın boş ekranında Bul kipinde Me'haz logosu ve "Me'haz"; Sor, Sohbet ve Vird kiplerinde mim logosu ve sırasıyla "Mim'e sor", "Mim'e yaz", "Vird ile konuş" yazar (K59, K60, K61). Yazma kutusunda yazı varken sağda ✕ yazılanı siler.
 

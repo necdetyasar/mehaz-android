@@ -464,8 +464,7 @@ object ModelMerkezi {
                 testler = testler + (modelId to t)
                 if (etkinlestir) {
                     kayit(app).etkinlestir(yuva, modelId)
-                    val kimin = if (yuva == ModelKaydi.YUVA_TERCUME) "Tercüme modelinin" else "Mim ve Vird'in"
-                    Mesaj("${m.manifest.name} artık $kimin dil modeli. Test geçti.", false)
+                    Mesaj(if (yuva == ModelKaydi.YUVA_TERCUME) "${m.manifest.name} artık Mana modeli. Test geçti." else "${m.manifest.name} artık Mim ve Vird'in dil modeli. Test geçti.", false)
                 } else {
                     Mesaj("Test geçti.", false)
                 }
@@ -630,6 +629,16 @@ object ModelMerkezi {
                 Mesaj("Dönülecek önceki model yok.", true)
             }
             bitir(app, sonuc)
+        }
+    }
+
+    /** Mana modelini kaldır (1.24.0): Mana yeniden Mim'in dil modelini kullanır. Model dosyası silinmez. */
+    fun manaModeliniKaldir(context: Context) {
+        val app = context.applicationContext
+        if (!basla(Is.Kaydediliyor("Mana modeli"))) return
+        guvenli(app) {
+            runCatching { kayit(app).yuvayiBosalt(ModelKaydi.YUVA_TERCUME) }
+            bitir(app, Mesaj("Mana modeli kaldırıldı; Mana, Mim'in dil modelini kullanır.", false))
         }
     }
 

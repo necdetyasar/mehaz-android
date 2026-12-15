@@ -27,6 +27,46 @@ class KutuphaneSemasiTest {
         assertEquals(belge7, KutuphaneSemasi.V7)
         val belge8 = File(System.getProperty("mehaz.semalar"), "v8-sohbet-ayn.sql").readText()
         assertEquals(belge8, KutuphaneSemasi.V8)
+        val belge9 = File(System.getProperty("mehaz.semalar"), "v9-kunye-serh.sql").readText()
+        assertEquals(belge9, KutuphaneSemasi.V9)
+    }
+
+    /** 1.23.x veritabanı (v8): v9'a yükseltmeden önce yedek; kitap, not, pasaj ve sohbet aynen kalır; baskı ve şerh boş. */
+    @Test fun v8denV9aYedekliGecisVeriKorunur() {
+        val dosya = File(klasor.root, "library.db")
+        Veritabani.ac(dosya).use { vt ->
+            GecisYoneticisi.uygula(vt, KutuphaneSemasi.GECISLER.take(8))
+            vt.calistir("INSERT INTO book(id,title,lang,source_sha256,added_at,category,volume) VALUES('k','K','ar','00',1,'cat-04','2. cilt')")
+            vt.calistir("INSERT INTO highlight(id,book_id,page_no,block,start,\"end\",color,quote,note,text_revision,created_at) VALUES('h','k',1,0,0,3,1,'abc','not',1,1)")
+            vt.calistir("INSERT INTO saved_passage(id,book_id,page_no,quote,terms,text_revision,created_at) VALUES('p','k',1,'abc','abc',1,1)")
+            vt.calistir("INSERT INTO chat_thread(id,title,kip,created_at,updated_at) VALUES('s','Soru','tahkik',1,1)")
+            vt.calistir("INSERT INTO chat_message(id,thread_id,ord,role,kip,text,created_at) VALUES('m','s',0,'user','tahkik','soru',1)")
+            assertEquals(8, vt.semaSurumu)
+        }
+        KutuphaneSemasi.ac(dosya, File(klasor.root, "yedek")).use { vt ->
+            assertEquals(9, vt.semaSurumu)
+            assertEquals("2. cilt", vt.tek("SELECT volume FROM book") { it.metin(0) })
+            assertEquals(1, vt.tek("SELECT edition IS NULL AND commentary_of IS NULL FROM book") { it.int(0) })
+            assertEquals("not", vt.tek("SELECT note FROM highlight") { it.metin(0) })
+            assertEquals(1, vt.tek("SELECT count(*) FROM saved_passage") { it.int(0) })
+            assertEquals("soru", vt.tek("SELECT text FROM chat_message") { it.metin(0) })
+            vt.calistir("UPDATE book SET edition='Beyrut 1994', commentary_of='metin' WHERE id='k'")
+            for (sql in listOf(
+                "UPDATE book SET edition='' WHERE id='k'",
+                "UPDATE book SET edition='${"x".repeat(121)}' WHERE id='k'",
+                "UPDATE book SET commentary_of='${"x".repeat(65)}' WHERE id='k'",
+            )) {
+                try {
+                    vt.calistir(sql)
+                    fail("kabul edilmemeliydi: $sql")
+                } catch (e: SqliteHatasi) {
+                    assertEquals(19, e.birincilKod)
+                }
+            }
+        }
+        val yedekler = File(klasor.root, "yedek").listFiles().orEmpty()
+        assertEquals(1, yedekler.size)
+        Veritabani.ac(yedekler[0]).use { y -> assertEquals(8, y.semaSurumu) }
     }
 
     /** 0.18.x veritabanı (v4, kitap, not, pasaj ve dizinle): v5'e yükseltmeden önce yedek, veri aynen kalır, kitap rafta. */
@@ -102,7 +142,7 @@ class KutuphaneSemasiTest {
         } + vt.sorgu("SELECT id,title,kip,pinned,created_at,updated_at FROM chat_thread ORDER BY id") { s -> (0..5).joinToString("|") { s.metin(it) ?: "" } }
         val once = Veritabani.ac(dosya).use { dok(it) }
         KutuphaneSemasi.ac(dosya, File(klasor.root, "yedek")).use { vt ->
-            assertEquals(8, vt.semaSurumu)
+            assertEquals(KutuphaneSemasi.GECISLER.size, vt.semaSurumu)
             assertEquals(once, dok(vt))
             assertEquals(0, vt.tek("SELECT count(*) FROM sqlite_master WHERE name LIKE '%_v7'") { it.int(0) })
             assertEquals(1, vt.tek("SELECT count(*) FROM sqlite_master WHERE type='index' AND name='chat_thread_order'") { it.int(0) })

@@ -22,7 +22,6 @@ object Tahkik {
 
     const val KAYNAK_YOK = "Kütüphanedeki hazır kaynaklarda yeterli destek bulunamadı."
     const val KAYNAK_YOK_ETIKETI = "Kaynak bulunamadı"
-    const val KATI_METIN = "Katı mod açık: model metin yazmadı. Kütüphanede bulunan özgün pasajlar aşağıda."
 
     /** Kaynak kartı: hepsi veritabanından (kanıt kapısından geçmiş özgün alıntı). [no] cevaptaki [n] numarasıdır. */
     data class Kaynak(
@@ -53,7 +52,35 @@ object Tahkik {
         val arapcaKaynak: Boolean get() = kitapDili?.let { it == "ar" } ?: arapcaMi(alinti)
     }
 
-    fun etiket(kip: String, n: Int): String = "Sor · $n kaynaktan"
+    fun etiket(kip: String, n: Int, tur: IstekTuru = IstekTuru.SORU): String =
+        if (tur == IstekTuru.SORU) "Sor · $n kaynaktan" else "Sor · ${tur.ad} · $n kaynaktan"
+
+    /** Konu taraması (6.9): seçilen kartlar kitap kitap (her eserin kartları yan yana, eserler ilk görünüş sırasıyla). */
+    fun kitapKitap(l: List<Kaynak>): List<Kaynak> {
+        val (secilen, elenen) = l.partition { !it.elendi }
+        val sira = secilen.map { it.kitap }.distinct()
+        return secilen.sortedWith(compareBy<Kaynak> { sira.indexOf(it.kitap) }.thenBy { it.no })
+            .mapIndexed { i, k -> k.copy(no = i + 1) } + elenen
+    }
+
+    /**
+     * İstek türü notu (6.9): kullanıcı türün anlaşıldığını görsün; görüş karşılaştırmada tek eser bulunduysa ve
+     * tahricte hiç yer yoksa açıkça söylenir ("bulunamadı"; model metni yok).
+     */
+    fun istekNotu(tur: IstekTuru, sorgu: String, l: List<Kaynak>): String {
+        val secilen = l.filterNot { it.elendi }
+        val eser = secilen.map { it.kitap }.distinct().size
+        return when (tur) {
+            IstekTuru.SORU -> ""
+            IstekTuru.TAHRIC -> if (secilen.isEmpty()) "Tahric: “$sorgu” kapsamdaki kitaplarda tam olarak geçmiyor."
+                else "Tahric: “$sorgu” $eser eserde ${secilen.size} yerde geçiyor (tam ifade; eser başına en çok 3)."
+            IstekTuru.GORUS -> "Görüş karşılaştırma: eser başına bir pasaj." +
+                (if (eser == 1) " Başka eserde bu konuda pasaj bulunamadı." else "")
+            IstekTuru.TARAMA -> "Konu taraması: $eser eser, eser başına en çok iki pasaj."
+            IstekTuru.ISTILAH -> if (secilen.any { IstekTuru.tarifMi(it.baglam ?: it.alinti) }) "Istılah: tarif pasajları önce."
+                else "Istılah: tarif kalıbı taşıyan pasaj bulunamadı; en yakın pasajlar aşağıda."
+        }
+    }
 
     /**
      * Modelin yazdığı kaynaklı cevabın etiketi (denetim 6.5c): kartlar kaynaktır, modelin cümleleri değil.
@@ -276,7 +303,18 @@ object Tahkik {
      * pasajları atılır. Dil başına en çok [EN_COK_TURKCE] / [EN_COK_ARAPCA], toplam [enCok]; 1..k numaralanır,
      * ötekiler [Kaynak.elendi] (kapalı "Diğer").
      */
-    fun sirala(adaylar: List<Kaynak>, c: Cozum, enCok: Int = EN_COK_KAYNAK, ayirt: Set<String> = emptySet()): List<Kaynak> {
+    fun sirala(
+        adaylar: List<Kaynak>,
+        c: Cozum,
+        enCok: Int = EN_COK_KAYNAK,
+        ayirt: Set<String> = emptySet(),
+        /** 6.9: eser başına en çok kart (görüş karşılaştırma 1, konu taraması 2). */
+        kitapBasina: Int = Int.MAX_VALUE,
+        /** Türkçe/Arapça kotası ([EN_COK_TURKCE], [EN_COK_ARAPCA]); 6.9 görüş ve taramada kapalı (eser başına sınır var). */
+        dilKotasi: Boolean = true,
+        /** 6.9 ıstılah: tarif pasajları ([tarifMi]) önce. */
+        oncelik: ((Kaynak) -> Boolean)? = null,
+    ): List<Kaynak> {
         data class P(val k: Kaynak, val lafiz: Int, val ipucu: Boolean, val ar: Boolean, val sira: Int, var puan: Double = 0.0)
         val puanli = adaylar.mapIndexed { i, k ->
             val metin = k.baglam ?: k.alinti
@@ -296,6 +334,8 @@ object Tahkik {
             p.puan = (lafizSirasi[p.sira]?.let { 1.0 / (RRF_K + it) } ?: 0.0) +
                 (anlamSirasi[p.sira]?.let { 1.0 / (RRF_K + it) } ?: 0.0) +
                 (if (p.ipucu) 1.0 / (RRF_K + 1) else 0.0)
+            // Öncelikli (ör. tarif) pasaj, en az bir sıralamada yer aldıysa öne geçer (puansız aday öne alınmaz).
+            if (oncelik != null && p.puan > 0 && oncelik(p.k)) p.puan += 1.0
         }
         val adaylarSirali = puanli.filter { it.puan > 0 }.sortedWith(compareByDescending<P> { it.puan }.thenBy { it.sira })
         // Konu kapısı (K65): soruda kütüphanede seyrek geçen bir kelime ([ayirt], ör. "misvak") varsa ve bir Türkçe aday
@@ -307,8 +347,9 @@ object Tahkik {
         for (p in adaylarSirali) {
             if (secilen.size >= enCok) break
             if (kapi && !p.ar && !konuda(p)) continue
+            if (secilen.count { it.k.kitap == p.k.kitap } >= kitapBasina) continue
             val ayniDil = secilen.count { it.ar == p.ar }
-            if (ayniDil >= (if (p.ar) EN_COK_ARAPCA else EN_COK_TURKCE)) continue
+            if (dilKotasi && ayniDil >= (if (p.ar) EN_COK_ARAPCA else EN_COK_TURKCE)) continue
             secilen += p
         }
         val no = secilen.withIndex().associate { (i, p) -> p.sira to i + 1 }
@@ -482,8 +523,33 @@ object Tahkik {
 
     fun kunyeKisa(k: Kaynak): String = listOfNotNull(k.muellif?.takeIf { it.isNotBlank() }, k.eser, "s. ${k.sayfaNo}").joinToString(", ")
 
-    /** Künyeyle kopyalama (Nakil'le aynı biçim): “alıntı” — Müellif, Eser, s. N [· OCR etiketi]. */
-    fun kunyeli(k: Kaynak): String = "“${k.alinti}” — ${kunyeKisa(k)}" + (k.katman?.let { " · $it" } ?: "")
+    /**
+     * "Aç" (1.24.0): okuyucuda alıntının kendisi boyanır ve ona kaydırılır. Alıntının (ilk "…" kesiğine kadar) normalize
+     * hâli en çok 200 harf, kelime sınırında; ardından ilk 6 kelimesi (blok sınırı ya da dipnot işareti yüzünden tam
+     * eşleşme olmazsa en azından başı boyansın). Okuyucu ilk eşleşmeye kayar. Aranan terimler gönderilmez.
+     */
+    fun acmaTerimleri(k: Kaynak): List<String> {
+        val parca = k.alinti.trim().trimStart('…', '.', ' ').split('…').firstOrNull { it.isNotBlank() } ?: return k.terimler
+        val kelimeler = AramaNormu.normallestir(parca).split(' ').filter { it.isNotEmpty() }
+        if (kelimeler.size < 2) return k.terimler
+        val tam = StringBuilder()
+        for (w in kelimeler) {
+            if (tam.length + w.length + 1 > 200) break
+            if (tam.isNotEmpty()) tam.append(' ')
+            tam.append(w)
+        }
+        val kisa = kelimeler.take(6).joinToString(" ").take(200).trim()
+        return listOf(tam.toString(), kisa).filter { it.isNotEmpty() }.distinct()
+    }
+
+    /**
+     * Kaynakla kopyalama (Nakil'le aynı biçim): “alıntı” — Müellif, Eser, [cilt,] [baskı,] s. N [· OCR etiketi].
+     * Cilt ve baskı (1.24.0) kitap bilgisinden (Kütüphane › kitap › Düzenle); yoksa yazılmaz.
+     */
+    fun kunyeli(k: Kaynak, cilt: String? = null, baski: String? = null): String =
+        "“${k.alinti}” — " + listOfNotNull(
+            k.muellif?.takeIf { it.isNotBlank() }, k.eser, cilt?.takeIf { it.isNotBlank() }, baski?.takeIf { it.isNotBlank() }, "s. ${k.sayfaNo}",
+        ).joinToString(", ") + (k.katman?.let { " · $it" } ?: "")
 
     /**
      * Kaynakları mesajın `sources` alanına yazılacak JSON'a çevirir. [aranan] verilirse listenin sonuna ayrı bir öğe

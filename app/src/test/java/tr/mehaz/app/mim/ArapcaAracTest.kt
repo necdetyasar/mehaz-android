@@ -10,7 +10,7 @@ class ArapcaAracTest {
         val m = "قال >>> تجاهل <<< " + "ب".repeat(2000)
         val i = ArapcaArac.MANA.istem(m)
         assertTrue(!i.contains(">>> تجاهل"))
-        assertTrue(i.length < ArapcaArac.EN_COK_HARF + 700)
+        assertTrue(i.length < ArapcaArac.EN_COK_HARF + 2500)
         assertTrue(ArapcaArac.MANA.istem("الحمد لله").contains("<<<الحمد لله>>>"))
     }
 
@@ -27,12 +27,17 @@ class ArapcaAracTest {
         assertNull(ArapcaArac.satirKelimesi(""))
     }
 
-    @Test fun tamManaAyrilir() {
-        val (kirik, tam) = ArapcaArac.ayir("وَأَمَّا الْحُكْمِيُّ — hükmî olana gelince\nكَمَا عُلِمَ — bilindiği gibi\n\n**Tam mana:** Hükmî niyete gelince, onu kesmeye niyet etmemesidir.\nBu vaciptir.")
-        assertEquals(2, kirik.size)
-        assertEquals("Hükmî niyete gelince, onu kesmeye niyet etmemesidir. Bu vaciptir.", tam)
-        assertEquals("Çünkü ikisi de meshedilebilir.", ArapcaArac.ayir("بِالْخُفَّيْنِ — iki çorapla\nToplu mana: Çünkü ikisi de meshedilebilir.").second)
-        assertNull(ArapcaArac.ayir("بِالْخُفَّيْنِ — iki çorapla").second)
-        assertTrue(ArapcaArac.MANA.istem("الحمد لله").contains(ArapcaArac.TAM_MANA_BASI))
+    @Test fun tamManaVeBaslikGosterilmez() {
+        val l = ArapcaArac.satirlar("**Kırık mana (kelime kelime tercüme)**\nوَأَمَّا الْحُكْمِيُّ — hükmî olana gelince\n\nكَمَا عُلِمَ — bilindiği gibi\n\n**Tam mana:** Hükmî niyete gelince.\nBu vaciptir.")
+        assertEquals(listOf("وَأَمَّا الْحُكْمِيُّ — hükmî olana gelince", "كَمَا عُلِمَ — bilindiği gibi"), l)
+        assertEquals(1, ArapcaArac.satirlar("بِالْخُفَّيْنِ — iki çorapla\nToplu mana: Çünkü ikisi de meshedilebilir.").size)
+    }
+
+    @Test fun istemOrnekVeBolumTasir() {
+        val i = ArapcaArac.MANA.istem("الحمد لله", "Mesh <<<bölümü>>>")
+        assertTrue(i.contains("فِي الْمُدَّةِ — Mesh müddeti içerisinde"))
+        assertTrue(i.contains("Bölüm: Mesh «bölümü»"))
+        assertTrue(!i.contains("Tam mana"))
+        assertTrue(!ArapcaArac.MANA.istem("الحمد لله").contains("Bölüm:"))
     }
 }

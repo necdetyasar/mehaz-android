@@ -196,6 +196,14 @@ class ModelKaydi(val kok: File) {
         return true
     }
 
+    /** Yuvayı boşaltır (1.24.0, Mana modeli): etkin model kalkar, "önceki" olarak saklanır. Model silinmez. */
+    fun yuvayiBosalt(rol: String) {
+        require(rol in YUVALAR) { "yalnız yuva boşaltılır" }
+        val r = rol(rol)
+        val etkin = r.etkin ?: return
+        etkinleriYaz(etkinler() + (rol to RolDurumu(null, etkin)))
+    }
+
     private fun etkinleriYaz(durum: Map<String, RolDurumu>) {
         kok.mkdirs()
         val roller = durum.toSortedMap().mapValues { (_, r) -> linkedMapOf("etkin" to r.etkin, "onceki" to r.onceki) }

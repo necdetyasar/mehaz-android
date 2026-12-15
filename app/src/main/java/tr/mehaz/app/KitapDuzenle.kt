@@ -27,7 +27,10 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -46,7 +49,7 @@ import tr.mehaz.app.core.designsystem.MehazTokens
 import tr.mehaz.app.kutuphane.Kitaplar
 
 /**
- * Kitap bilgisi düzenleme (Görev 2.3): eser adı, müellif, ilim dalı, cilt. Kapak önizlemesi yazdıkça
+ * Kitap bilgisi düzenleme (Görev 2.3): eser adı, müellif, ilim dalı, cilt; 1.24.0: baskı ve şerh ettiği kitap. Kapak önizlemesi yazdıkça
  * güncellenir; kaydedilince raflardaki kapak da yeniden çizilir (kapak Compose ile çizilir, resim önbelleği yok).
  * Kitabın metnine dokunulmaz.
  */
@@ -58,10 +61,12 @@ fun KitapDuzenleme(k: KitapKaydi, onBitti: () -> Unit) {
     var muellif by rememberSaveable(k.id) { mutableStateOf(k.muellif ?: "") }
     var cilt by rememberSaveable(k.id) { mutableStateOf(k.cilt ?: "") }
     var dal by rememberSaveable(k.id) { mutableStateOf(k.dal) }
+    var baski by rememberSaveable(k.id) { mutableStateOf(k.baski ?: "") }
+    var serhEttigi by rememberSaveable(k.id) { mutableStateOf(k.serhEttigi) }
     var hata by rememberSaveable(k.id) { mutableStateOf<String?>(null) }
     var kaydediliyor by rememberSaveable(k.id) { mutableStateOf(false) }
 
-    val bilgi = KitapBilgisi(ad, muellif, dal, cilt)
+    val bilgi = KitapBilgisi(ad, muellif, dal, cilt, baski, serhEttigi)
     val onizleme = k.copy(baslik = ad.trim().ifEmpty { k.baslik }, muellif = muellif.trim().ifEmpty { null }, cilt = cilt.trim().ifEmpty { null }, dal = dal)
 
     SubpageHeader("Bilgileri düzenle", onBack = onBitti)
@@ -100,6 +105,38 @@ fun KitapDuzenleme(k: KitapKaydi, onBitti: () -> Unit) {
         singleLine = true,
         modifier = Modifier.fillMaxWidth().klavyeAlani(),
     )
+
+    OutlinedTextField(
+        value = baski,
+        onValueChange = { baski = it.replace('\n', ' ') },
+        label = { Text("Baskı") },
+        placeholder = { Text("ör. Dârü'l-Kütübi'l-İlmiyye, Beyrut 1994 (boş bırakılabilir)") },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth().klavyeAlani(),
+    )
+
+    // 1.24.0 (K66): şerh bağı elle seçilir (otomatik eşleştirme yok). Kaynak kartında "Metni aç" / "Şerhini aç" olur.
+    SectionTitle("Şerh ettiği kitap")
+    val digerleri = (Kitaplar.liste as? tr.mehaz.app.kutuphane.KitapListesi.Hazir)
+        ?.let { it.kitaplar + it.arsiv }.orEmpty().filter { it.id != k.id }
+    var serhSecimi by remember { mutableStateOf(false) }
+    Box {
+        OutlinedButton(onClick = { serhSecimi = true }, enabled = digerleri.isNotEmpty(), modifier = Modifier.fillMaxWidth()) {
+            Text(
+                serhEttigi?.let { id -> digerleri.firstOrNull { it.id == id }?.baslik ?: "Kütüphanede yok" } ?: "Yok (bu kitap bir şerh değil)",
+                maxLines = 1,
+            )
+        }
+        DropdownMenu(expanded = serhSecimi, onDismissRequest = { serhSecimi = false }) {
+            DropdownMenuItem(text = { Text("Yok") }, onClick = { serhEttigi = null; serhSecimi = false })
+            digerleri.forEach { d ->
+                DropdownMenuItem(
+                    text = { Text(d.baslik + (d.muellif?.let { " — $it" } ?: "") + if (d.id == serhEttigi) "  ✓" else "", maxLines = 2) },
+                    onClick = { serhEttigi = d.id; serhSecimi = false },
+                )
+            }
+        }
+    }
 
     SectionTitle("İlim dalı")
     DalTekSecim(dal, onChange = { dal = it })

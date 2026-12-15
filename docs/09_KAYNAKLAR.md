@@ -11,7 +11,7 @@ Aralık 2026 araştırmasıdır; sürüm ve commit'ler kullanıldıkları görev
 | Gemma 4 E2B/E4B/12B (Google) | Dil modeli adayı | Apache-2.0 |
 | Qwen3.5 0.8B/2B/4B/9B | Dil modeli adayı | Model kartına bakılır (Apache-2.0 bekleniyor) |
 | EmbeddingGemma 308M | Anlam araması ve Vird hafızası. **Görev 6.3:** kullanıcı ONNX dosyasını + `tokenizer.model`'i Model Merkezi'ne ekler (APK'da yok). **1.13.0 (K52):** ya da GGUF dosyasını (ör. ggml-org/embeddinggemma-300M-GGUF, Q8_0); llama.cpp ile çalışır | Gemma kullanım şartları |
-| TranslateGemma 4B (Google, Ocak 2026) | **Görev 6.7a:** Tercüme modeli yuvasına (`llm.tercume`) önerilen model; Arapça → Türkçe düz tercüme. Kullanıcı GGUF dosyasını Model Merkezi'ne ekler (APK'da yok, indirme yok); resmî GGUF yok, topluluk dönüşümü telefonda ölçülerek seçilir | Gemma kullanım şartları |
+| TranslateGemma 4B (Google, Ocak 2026) | **1.24.0 (K66):** isteğe bağlı **Mana modeli** yuvasına (`llm.tercume`) önerilen model; Arapça → Türkçe kırık mana. Kullanıcı dosyayı (GGUF ya da `.litertlm`) Ayarlar › Kurulum › Model ekle ile ekler, sonra modelin ⋯ menüsünden "Mana için kullan" (APK'da yok, indirme yok); resmî GGUF yok, topluluk dönüşümü (ör. Q4_K_M ~2,5 GB) telefonda denenerek seçilir | Gemma kullanım şartları |
 | ONNX Runtime Android | Anlam, tilavet tanıma. **Görev 6.3'te sabitlendi: 1.28.0** (1.29.0+ Android paketi ağ telemetrisi ve INTERNET izni ekliyor; K49) | MIT (+ ThirdPartyNotices) |
 | sherpa-onnx (github.com/k2-fsa/sherpa-onnx) | Dinleme, konuşma, ses algılama | Apache-2.0 |
 | seda-v0.2-tiny (atasoglu) | Türkçe dinleme (akışlı) | Model CC BY-SA 4.0; kod Apache-2.0 |

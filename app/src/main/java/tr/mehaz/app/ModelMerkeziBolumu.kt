@@ -99,6 +99,20 @@ fun ColumnScope.ModellerBolumu() {
                     Text("Önceki modele dön · ${onceki.manifest.name}")
                 }
             }
+            // 1.24.0 (K66): isteğe bağlı Mana modeli (Arapça → Türkçe kırık mana; ör. TranslateGemma). Seçilmezse Mana
+            // Mim'in dil modelini kullanır. Aynı yüklü dil modellerinden seçilir; ayrı dosya eklenmez.
+            AltBaslik("Mana modeli · Arapça tercüme")
+            val mana = m.yuvaDurumu(ModelKaydi.YUVA_TERCUME).etkin?.let { e -> m.modeller.firstOrNull { it.manifest.modelId == e } }
+            Not(
+                if (mana == null) "Seçilmedi: Mana, Mim'in dil modelini kullanır. Bir modelin ⋯ menüsünden “Mana için kullan”."
+                else "Mana: ${mana.manifest.name}",
+                Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.XS.dp),
+            )
+            if (mana != null) {
+                TextButton(onClick = { m.manaModeliniKaldir(context) }, enabled = calisan == null, modifier = Modifier.padding(start = MehazTokens.Space.S.dp)) {
+                    Text("Mana modelini kaldır")
+                }
+            }
         }
         if (m.anlamModelleri.isNotEmpty()) {
             AltBaslik("Anlam modeli · anlamca arama")
@@ -237,6 +251,7 @@ private fun ModelSatiri(k: ModelKaydi.Kayitli, yuva: String, etkin: Boolean, aci
             onAc = onAc,
             islemler = listOfNotNull(
                 if (!etkin) "Etkinleştir" to { m.etkinlestir(context, mf.modelId, yuva) } else null,
+                if (m.yuvaDurumu(ModelKaydi.YUVA_TERCUME).etkin != mf.modelId) "Mana için kullan" to { m.etkinlestir(context, mf.modelId, ModelKaydi.YUVA_TERCUME) } else null,
                 "Test et" to { m.test(context, mf.modelId, yuva) },
                 "Özeti doğrula" to { m.dogrula(context, mf.modelId) },
                 (if (acik) "Ayrıntıyı gizle" else "Ayrıntı") to onAc,

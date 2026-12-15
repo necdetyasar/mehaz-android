@@ -19,6 +19,7 @@ import tr.mehaz.app.kutuphane.KutuphaneDeposu
 import tr.mehaz.app.llm.DilModeli
 import tr.mehaz.app.llm.ModelHatasi
 import tr.mehaz.app.model.ModelDenemesi
+import tr.mehaz.app.model.merkez.ModelKaydi
 import tr.mehaz.app.model.merkez.ModelMerkezi
 import java.util.concurrent.Executors
 import kotlin.random.Random
@@ -38,6 +39,10 @@ object MimSohbet {
     const val EN_COK = 768
     /** Sor cevabının en çok belirteci (K62: telefonda ~5 belirteç/sn yazılır; kısa cevap istenir). */
     const val EN_COK_SOR = 400
+    /** 6.9: görüş karşılaştırmada en çok eser (eser başına bir kart). */
+    private const val GORUS_EN_COK = 8
+    /** 6.9: konu taramasında en çok kart (eser başına iki). */
+    private const val TARAMA_EN_COK = 10
 
     /** "Süre: 12 sn (arama 1 sn, yazma 11 sn)"; tek aşamada ayraç yazılmaz (1.23.1: "Süre: 1 sn (arama 1 sn)" çift görünüyordu). */
     private fun sureNotu(tToplam: Long, sureler: List<String>): String =
@@ -53,7 +58,6 @@ object MimSohbet {
     private const val PREFS = "mim_sohbet"
     private const val BELLEKTE_TUT = "bellekte_tut_dk"
     private const val VARSAYILAN_BELLEKTE_TUT = 10
-    private const val KATI_MOD = "kati_mod"
     private const val SON_SOHBET = "son_sohbet"
     private const val ACILIS_KIPI = "acilis_kipi"
     /** Modele gönderilen en çok geçmiş mesaj (uzun sohbette şablon işi büyümesin). */
@@ -434,7 +438,8 @@ object MimSohbet {
             }
         }
         val eserler: Map<String, Pair<String, String?>> = raf?.let { r -> (r.kitaplar + r.arsiv).associate { it.id to (it.baslik to it.muellif) } }.orEmpty()
-        val kati = katiMod
+        // K66: Sor yalnız kaynak gösterir; model hiç yazmaz (Katı mod ayarı kalktı).
+        val kati = kaynakli
         // Kaynaklı kipte dil modeli yoksa da kütüphane pasajları gösterilir (model hiç yazmaz).
         if (!kaynakli && ModelMerkezi.etkinDilModeli(app, yuva) == null) {
             modelAdiYaz(yuva, null)
@@ -519,6 +524,7 @@ object MimSohbet {
 
                 // Görev 6.5c: kanıt (yeniden yazma ve devamda kayıtlı kaynaklar kullanılır; sayılar değişmesin).
                 var kaynaklar: List<Tahkik.Kaynak> = emptyList()
+                var tur = IstekTuru.SORU
                 var eksikDizin = 0
                 // 6.6: ekranda söylenecek notlar (terim modelden alınamadı, eleme yapılamadı, kısmî dizin) ve aranan terimler.
                 val notlar = ArrayList<String>()
@@ -533,12 +539,6 @@ object MimSohbet {
                         is Istek.DevamEt -> Tahkik.oku(istek.mesaj.kaynaklar)
                         is Istek.YenidenYaz -> if (istek.mesaj.rol == Rol.MODEL) Tahkik.oku(istek.mesaj.kaynaklar) else emptyList()
                         is Istek.Soru -> emptyList()
-                    }
-                    val yenidenModel = (istek as? Istek.YenidenYaz)?.mesaj?.takeIf { it.rol == Rol.MODEL }
-                    if (yenidenModel != null && yenidenModel.model.isNotEmpty() && (kati || etkin == null)) {
-                        // Modelin yazdığı cevap, model çalışmayacakken silinmez (denetim 6.5c; 1.14.2 ilkesi).
-                        if (ekranda()) uyari = if (etkin == null) modelYokUyarisi(asistan) else Uyari("Katı mod açık: cevap yeniden yazılmaz. Mim ayarlarından kapatabilirsin.")
-                        return@execute
                     }
                     aranan = when (istek) {
                         is Istek.DevamEt -> Tahkik.aranan(istek.mesaj.kaynaklar)
@@ -556,7 +556,15 @@ object MimSohbet {
                         if (iptalIstendi) DilModeli.iptal()
                         val tArama = System.nanoTime()
                         calisan = Is.KaynakAraniyor
-                        val b = KaynakBulucu.bul(app, soru, kitapKapsami, { id -> eserler[id] ?: ("Bilinmeyen eser" to null) }, { iptalIstendi })
+                        // 6.9 (K66): istek türü yazılıştan anlaşılır (model yok); tahric tam ifadeyle, ötekiler aynı aramayla.
+                        val istekTuru = IstekTuru.coz(soru)
+                        tur = istekTuru.tur
+                        val eserBilgisi = { id: String -> eserler[id] ?: ("Bilinmeyen eser" to null) }
+                        val b = if (tur == IstekTuru.TAHRIC) {
+                            KaynakBulucu.tahric(app, istekTuru.sorgu, kitapKapsami, eserBilgisi, { iptalIstendi })
+                        } else {
+                            KaynakBulucu.bul(app, istekTuru.sorgu, kitapKapsami, eserBilgisi, { iptalIstendi })
+                        }
                         if (b.zamanAsimi) {
                             if (ekranda()) uyari = Uyari("Kütüphane araması çok uzun sürdü. Kapsamı daraltıp yeniden dene.")
                             return@execute
@@ -564,8 +572,19 @@ object MimSohbet {
                         if (iptalIstendi) return@execute
                         eksikDizin = b.eksik
                         aranan = b.aranan.joinToString(" ").ifEmpty { null }?.let { if (b.anlamVar) "$it · anlam araması" else it }
-                        val sirali = Tahkik.sirala(b.kaynaklar, Tahkik.cozumle(soru), ayirt = b.ayirt)
-                        notlar += Tahkik.adayNotu(b.kaynaklar, b.anlamVar, b.arapcaKitap, b.enYakinArapca, KaynakBulucu.ARAPCA_TABAN)
+                        val c = Tahkik.cozumle(istekTuru.sorgu)
+                        val sirali = when (tur) {
+                            IstekTuru.TAHRIC -> b.kaynaklar
+                            IstekTuru.GORUS -> Tahkik.sirala(b.kaynaklar, c, enCok = GORUS_EN_COK, ayirt = b.ayirt, kitapBasina = 1, dilKotasi = false)
+                            IstekTuru.TARAMA -> Tahkik.sirala(b.kaynaklar, c, enCok = TARAMA_EN_COK, ayirt = b.ayirt, kitapBasina = 2, dilKotasi = false)
+                                .let { l -> Tahkik.kitapKitap(l) }
+                            IstekTuru.ISTILAH -> Tahkik.sirala(b.kaynaklar, c, ayirt = b.ayirt, oncelik = { IstekTuru.tarifMi(it.baglam ?: it.alinti) })
+                            IstekTuru.SORU -> Tahkik.sirala(b.kaynaklar, c, ayirt = b.ayirt)
+                        }
+                        notlar += Tahkik.istekNotu(tur, istekTuru.sorgu, sirali)
+                        if (tur != IstekTuru.TAHRIC) {
+                            notlar += Tahkik.adayNotu(b.kaynaklar, b.anlamVar, b.arapcaKitap, b.enYakinArapca, KaynakBulucu.ARAPCA_TABAN)
+                        }
                         sureler += "arama ${saniye(tArama)}"
                         canliKaynaklar = sirali.filterNot { it.elendi }
                         sirali
@@ -594,19 +613,16 @@ object MimSohbet {
                         if (istek is Istek.DevamEt) {
                             if (ekranda()) uyari = if (etkin == null) modelYokUyarisi(asistan) else Uyari("Bu cevaba devam edilemez.")
                         } else {
-                            val metin = when {
-                                gonderilen == 0 -> Tahkik.KAYNAK_YOK +
-                                    (if (kaynaklar.isNotEmpty()) "\n\nBulunan pasajlar soruyla ilgili görülmedi; aşağıda kapalı duruyor." else "") +
-                                    "\n\nKapsamı genişletmeyi (+ › Kapsam ve süzgeç) ya da başka kelimelerle sormayı dene."
-                                kati -> Tahkik.KATI_METIN
-                                modelYuklenemedi -> "Dil modeli yüklenemedi; cevap yazılmadı. Kütüphanede bulunan özgün pasajlar aşağıda."
-                                else -> "Dil modeli yüklü değil; cevap yazılmadı. Kütüphanede bulunan özgün pasajlar aşağıda."
-                            } + (notlar + sureNotu(tToplam, sureler)).joinToString("") { "\n\n$it" }
+                            // K66: ek metin yok; yalnız kaynak bulunamadıysa ve kısa arama notları.
+                            val metin = ((if (gonderilen == 0) listOf(Tahkik.KAYNAK_YOK +
+                                (if (kaynaklar.isNotEmpty()) " Bulunan pasajlar soruyla ilgili görülmedi; aşağıda kapalı duruyor." else "") +
+                                " Kapsamı genişletmeyi (+ › Kapsam ve süzgeç) ya da başka kelimelerle sormayı dene.") else emptyList()) +
+                                notlar + sureNotu(tToplam, sureler)).filter { it.isNotBlank() }.joinToString("\n\n")
                             val yeniden = istek as? Istek.YenidenYaz
                             if (yeniden != null && yeniden.mesaj.rol == Rol.MODEL) g.kes(s.id, yeniden.mesaj.sira)
                             g.ekle(
                                 s.id, Rol.MODEL, kip, metin,
-                                etiket = if (gonderilen == 0) Tahkik.KAYNAK_YOK_ETIKETI else Tahkik.etiket(kip, gonderilen),
+                                etiket = if (gonderilen == 0) Tahkik.KAYNAK_YOK_ETIKETI else Tahkik.etiket(kip, gonderilen, tur),
                                 kaynaklar = Tahkik.yaz(kaynaklar, aranan),
                             )
                         }
@@ -740,7 +756,14 @@ object MimSohbet {
     }
 
     /** Kartın Arapça alıntısında Mana aracını çalıştırır (yalnız alıntı gider; model metni kaynak değildir). Sohbet cevabı sürerken çalışmaz. */
-    fun aracCalistir(context: Context, k: Tahkik.Kaynak, arac: ArapcaArac): Boolean {
+    fun aracCalistir(context: Context, k: Tahkik.Kaynak, arac: ArapcaArac): Boolean =
+        aracCalistir(context, aracAnahtari(k, arac), k.alinti, k.bolum, arac)
+
+    /**
+     * Mana (1.24.0): kaynak kartından ya da okuyucudaki seçimden ([anahtar] sonucu tutar). Mana modeli seçiliyse
+     * (Model Merkezi › Mana modeli, ör. TranslateGemma) o, değilse Mim'in dil modeli çalışır. [bolum] bağlam içindir.
+     */
+    fun aracCalistir(context: Context, anahtar: String, arapca: String, bolum: String?, arac: ArapcaArac): Boolean {
         if (mesgul || aracAnahtari != null) {
             uyari = Uyari("Mim şu an başka bir iş yapıyor; bitince yeniden dene.")
             return false
@@ -750,14 +773,13 @@ object MimSohbet {
             return false
         }
         val app = context.applicationContext
-        val anahtar = aracAnahtari(k, arac)
         aracAnahtari = anahtar
         aracIptal = false
         aracSonuclari = aracSonuclari + (anahtar to AracSonucu(arac, "", false, null))
         bostaIsi?.let { ana.removeCallbacks(it) }
         MimHizmeti.baslat(app)
         isci.execute {
-            val yuva = ModelMerkezi.ROL
+            val yuva = if (ModelMerkezi.etkinDilModeli(app, ModelKaydi.YUVA_TERCUME) != null) ModelKaydi.YUVA_TERCUME else ModelMerkezi.ROL
             var isaret: ModelMerkezi.SohbetModeli? = null
             fun yaz(s: AracSonucu) { aracSonuclari = aracSonuclari + (anahtar to s) }
             try {
@@ -774,7 +796,7 @@ object MimSohbet {
                 DilModeli.iptaliSifirla()
                 if (aracIptal) return@execute
                 val metin = StringBuilder()
-                val u = DilModeli.cevapla(arac.sistem, arac.istem(k.alinti), arac.belirtec) { p ->
+                val u = DilModeli.cevapla(arac.sistem, arac.istem(arapca, bolum), arac.belirtec) { p ->
                     metin.append(p)
                     yaz(AracSonucu(arac, metin.toString(), false, sm.ad))
                 }
@@ -863,7 +885,6 @@ object MimSohbet {
         bellekteTut = Asistan.entries.map { it.modelYuvasi }.distinct().associateWith { y ->
             p.getInt(bellekteTutAnahtari(y), VARSAYILAN_BELLEKTE_TUT).takeIf { it in BELLEKTE_TUT_SECENEKLERI } ?: VARSAYILAN_BELLEKTE_TUT
         }
-        katiMod = p.getBoolean(KATI_MOD, false)
         acilisKipi = p.getString(ACILIS_KIPI, null).let { if (it == MimKip.BUL.kayitAdi) MimKip.BUL else MimKip.kayittan(it ?: "") }.takeIf { it != MimKip.VIRD } ?: MimKip.SOHBET
         ayarOkundu = true
     }
@@ -873,18 +894,6 @@ object MimSohbet {
         ayarlariOku(context)
         bellekteTut = bellekteTut + (yuva to dk)
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(bellekteTutAnahtari(yuva), dk).apply()
-    }
-
-    /**
-     * Katı mod (MIM.md "Modlar", Görev 6.5c): açıkken Sor'da model hiç metin yazmaz; yalnız kanıt
-     * kapısından geçmiş özgün pasajlar gösterilir.
-     */
-    var katiMod: Boolean by mutableStateOf(false)
-        private set
-
-    fun katiModSec(context: Context, acik: Boolean) {
-        katiMod = acik
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KATI_MOD, acik).apply()
     }
 
     /** Açılış kipi (Görev 6.5c; K60): Araştır girişinde seçili kip (Bul · Sor · Sohbet). */

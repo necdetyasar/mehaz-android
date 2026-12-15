@@ -25,7 +25,7 @@ object Licenses {
             APACHE,
         ),
         // Görev 6.1: yerel dil modeli motoru (native/llm). Model dosyaları APK'da yoktur; lisansları model eklenirken gösterilir.
-        // Görev 6.7a: Tercüme modeli (TranslateGemma 4B önerilir) de kullanıcı dosyasıdır (Gemma kullanım şartları; docs/09_KAYNAKLAR.md).
+        // 1.24.0 (K66): Mana modeli (TranslateGemma 4B önerilir) de kullanıcı dosyasıdır (Gemma kullanım şartları; docs/09_KAYNAKLAR.md).
         LicenseEntry("llama.cpp ve ggml", "commit 8b80239 (2026-12-11)", "MIT", "lisanslar/llama-cpp-MIT.txt"),
         LicenseEntry("cpp-httplib, JSON for Modern C++, subprocess.h", "llama.cpp içinde gelir; ağ kodu kullanılmaz", "MIT · Kamu malı", "lisanslar/llama-cpp-MIT.txt"),
         LicenseEntry("Arm KleidiAI", "v1.32.0 (llama.cpp ile derlenir, arm64)", "Apache-2.0", APACHE),

@@ -224,9 +224,11 @@ Oku: `docs/05_ARAMA_MIM/MIM.md` (Doğrulama, Yayın), K57.
 - b) **Okuyucuda tam yer:** "Kitapta aç" alıntının kendisini (sayfa içinde başı–sonu) işaretli açar ve oraya kaydırır.
 - c) **Defterim'e kaydet:** kaynak kartı (künye + özgün alıntı, varsa tercümesi etiketiyle) Defterim › Pasajlar'a; model metni ayrı ve "Mim'in özeti" etiketli.
 - d) **Künye ve şerh:** künye kopyala (eser, müellif, baskı, cilt, sayfa veritabanından); kitap bilgisine "şerh ettiği kitap" alanı (geçiş + test); Şerhiyle aç (telefonda üst üste).
+- **K66 (1.24.0, kullanıcı kararı):** Sor model yazdırmadığı için a) kalkar. b) "Aç", c) "Defterim'e kaydet" ve d) (Baskı, Şerh ettiği kitap, şema v9; kartta Metni aç / Şerhini aç, otomatik karşılaştırma yok) 1.24.0'da yapıldı. 6.7: Tam mana kalktı; isteğe bağlı Mana modeli (yuva `llm.tercume`) ve okuyucuda Arapça seçimde Mana 1.24.0'da.
 
 ### 6.9 Sor içinde istek türleri · Tek seferde · Zor
 6.6–6.8 bittikten sonra; ayrı menü yok, yazarak: tahric (ayet/hadis hangi kitaplarda; yalnız bulunan yerler, sayfasıyla) · görüş karşılaştırma (mezhep/müellif; her görüş kaynaklı, yoksa "bulunamadı") · konu taraması (kitap kitap kaynaklı özet) · ıstılah (önce tarif pasajları).
+- **K66 (1.24.0):** modelsiz yapıldı (Sor model yazdırmaz): tahric tam ifadeyle; görüş karşılaştırma eser başına bir pasaj; konu taraması kitap kitap, eser başına iki; ıstılah tarif kalıbı taşıyan pasaj önce. "Özet" yazılmaz.
 
 **v2.0**
 
