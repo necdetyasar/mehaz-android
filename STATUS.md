@@ -774,3 +774,13 @@
 - Denetçi (12 bulgu) → düzeltildi: kart cümlesi "…" ile kesik kenar parçalardan seçilmez (yarım alıntı olmasın); `cevapYok` yalnız her cümlesi "bilgi yok" kalıbı + pasaj sözü taşıyorsa, etiket "Sor · Mim kaynaklarda doğrudan cevap bulamadı" (URUN Adlandırma'ya eklendi), pasajlar "Diğer"de; Arapça tek taramada (pencere kodda), aynı sayfadan ikinci kart yok, "Türkçe kanıt" yalnız Türkçe kitaptan; ayırt edici sayım yalnız Türkçe kitaplarda ve sınırlı; yazma kutusu ince kipte 56 dp (dikey 6); dolu Kütüphane/Defterim simgelerinde çizgi kaldırıldı (iç boşluklar görünür); Arapça notunda "kanıt olarak alınmadı" durumu. Kabul: yazarken kartta eski alıntı, bitince cevaba göre cümle; Mana 800 belirteç (süre telefonda ölçülecek). Yerel test 21/21.
 - CI: 49403518989 (34245ed) ilk denemede Maven Central 429, yeniden çalıştırınca başarılı: derleme, birim testler, lint, INTERNET kontrolü, imzalı release (`mehaz-release-apk` 16816720444). Telefonda henüz denenmedi.
 - Açık: Arapça taban eşiği telefondaki "en yakın Arapça" sayılarıyla ayarlanacak; Arapça bulma burada ölçülemedi (anlam modeli bu ortamda yok).
+
+### 15.12.2026 · 1.23.1 telefonda + 1.24.0 planı (onay bekliyor)
+- Kullanıcı (ekran görüntüleri): pasajlar ~5 sn'de geliyor; misvak artık doğru (s.11, konu kapısı çalıştı); niyet doğru, Muğni s.64/67 geldi. Arapça hâlâ zayıf: misvak sorusunda Arapça kart Muğni s.91 (mest) geldi. Tam mana çalıştı ama istenmiyor; kırık mana kelime kelime ve zayıf.
+- 1.24.0 planı:
+  1. Sor yalnız kaynak gösterir: model cevap yazmaz (Katı mod ayarı kalkar; Sor hep böyle). Kartlar en iyiden: Türkçe ve Arapça birlikte, sonra "Diğer". Kart cümlesi koddan, soruya göre.
+  2. Kart düğmeleri: "Aç" (okuyucuda ilgili yer renkli işaretli açılır, oraya kayar; 6.8b öne alındı) · "Kaynakla kopyala" · Mana. URUN Adlandırma güncellenir.
+  3. Arapça: Türkçe kanıtla Arapça arama (bulunan Türkçe pasajın metni anlam sorgusu olur; pasaj→pasaj benzerliği soru→pasajdan güçlü; sözlük ve model metni yok). Arapça kartta cümle, sorunun ve Türkçe pasajın anlamına göre.
+  4. Mana: Tam mana kalkar; kırık mana kelime grubu kelime grubu (harf-i cer + isim, fiil + fail birlikte), bağlama göre (bölüm başlığı modele gider), kullanıcının örneği tek örnek olarak istemde. Ayrıca isteğe bağlı "Mana modeli" yuvası ve Mana denemesi (10 pasaj, telefonda karşılaştırma): adaylar TranslateGemma 4B (GGUF / LiteRT), Qwen3 8B (Q4); kullanıcı dosyadan ekler.
+  5. Çekmece başlığı "Yeni sohbet" yerine "Me'haz" (üstteki kalem kalkar; sağ alttaki yeni sohbet düğmesi kalır).
+- Aşama 6'da sonra kalan: 6.6d 20 sorunun tamamı, okuyucuda Mana, 6.8a/c/d (alıntı eşleşmesi Sor'da model yazmadığı için kalkar), 6.9 istek türleri. Vird (Aşama 7) ayrı yapılacak.
