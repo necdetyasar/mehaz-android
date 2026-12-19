@@ -94,7 +94,6 @@ class LafizArama(private val vt: Veritabani) {
 
     /**
      * Bir sonuç: kitabın [sira]. sayfası (0'dan), gerçek sayfa numarası [sayfaNo], bölüm başlığı ve pasaj.
-     * [eslesme]: Hibrit aramada eşleşme türü (lafız / anlam / ikisi); Lafız aramasında null.
      */
     data class Bulgu(
         val kitap: String,
@@ -102,9 +101,6 @@ class LafizArama(private val vt: Veritabani) {
         val sayfaNo: Int,
         val bolum: String?,
         val pasaj: Pasaj,
-        val eslesme: EslesmeTuru? = null,
-        /** Anlam eşleşmesinde kosinüs benzerliği (ayar için geçici olarak ekranda; K49). */
-        val benzerlik: Double? = null,
     )
 
     /** [kitaplar] null ise bütün kitaplar (arşivdekiler hariç). */

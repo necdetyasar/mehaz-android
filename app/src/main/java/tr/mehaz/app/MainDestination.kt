@@ -5,7 +5,7 @@ import tr.mehaz.app.core.designsystem.MehazIcons
 
 /**
  * Alt çubuk sekmeleri (K60, 1.19.0): Araştır · Kütüphane · Defterim · Ayarlar. Yalnız simge, etiketsiz.
- * Araştır, Mim'in sohbet ekranıdır (Bul · Sor · Sohbet · Vird; K59). Eski Müzakere ve Menü yolları yeni sekmelere düşer.
+ * Araştır: kelime araması (K70). Eski Müzakere ve Menü yolları yeni sekmelere düşer.
  */
 enum class MainDestination(val route: String, val label: String, val icon: Int, val doluIcon: Int) {
     ARASTIR("arastir", "Araştır", MehazIcons.search, MehazIcons.searchDolu),

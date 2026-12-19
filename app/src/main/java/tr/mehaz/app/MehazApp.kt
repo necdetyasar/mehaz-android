@@ -235,7 +235,7 @@ fun MehazApp(
                             // Ayarlar'a her girişte ana liste açılır (alt sayfada kalınmaz). Diğer sekmeler yerini korur.
                             if (it == MainDestination.AYARLAR) {
                                 menu.sifirla()
-                                }
+                            }
                             current = it.route
                         },
                     )

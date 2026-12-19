@@ -1,20 +1,17 @@
 package tr.mehaz.app.core.database.arama
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import tr.mehaz.app.core.database.KutuphaneSemasi
 import tr.mehaz.app.core.database.Veritabani
-import tr.mehaz.app.core.database.anlam.AnlamDizini
-import tr.mehaz.app.core.database.anlam.UydurmaGomucu
 import tr.mehaz.app.core.database.kitap.IceAktarici
 import tr.mehaz.app.core.database.kitap.UydurmaKutuphane
 import java.io.File
 import java.security.MessageDigest
 
-/** K51: Tam ifade yalnız ifadenin kelime sınırlarıyla birebir geçtiği yerleri bulur (Lafız, Hibrit, Nakil). */
+/** K51: Tam ifade yalnız ifadenin kelime sınırlarıyla birebir geçtiği yerleri bulur (Lafız). */
 class KatiTamIfadeTest {
     @get:Rule val klasor = TemporaryFolder()
 
@@ -61,33 +58,6 @@ class KatiTamIfadeTest {
             assertEquals(0, a.ozet(tam("farz"), null).toplamSayfa)
             // Tüm kelimeler esnek kalır.
             assertEquals(5, a.ozet(tum("abdest farz"), null).toplamSayfa)
-        }
-    }
-
-    @Test fun hibritAnlamSonucuEklemez() {
-        hazir().use { vt ->
-            val g = UydurmaGomucu()
-            AnlamDizini(vt).calis(g)
-            val h = HibritArama(vt).ara(tam("abdestin farzı"), g.sorgu("abdestin farzı"), g.modelOzeti, null, esik = -1.0, pencere = 9.0)
-            val hepsi = h.bulgular.values.flatten()
-            assertEquals(setOf(1, 5), hepsi.map { it.sayfaNo }.toSet())
-            assertTrue(hepsi.none { it.eslesme == EslesmeTuru.ANLAM })
-            // Tüm kelimelerde anlam sonuçları gelebilir.
-            val t = HibritArama(vt).ara(tum("namaz"), g.sorgu("namaz"), g.modelOzeti, null, esik = -1.0, pencere = 9.0)
-            assertTrue(t.bulgular.values.flatten().any { it.eslesme == EslesmeTuru.ANLAM })
-        }
-    }
-
-    @Test fun nakilYalnizBirebir() {
-        hazir().use { vt ->
-            val g = UydurmaGomucu()
-            AnlamDizini(vt).calis(g)
-            val r = NakilArama(vt, anlamEsigi = -1.0).ara(tam("abdestin farzı"), g.sorgu("abdestin farzı"), g.modelOzeti, null)
-            val k = r.kanitlar.values.flatten()
-            assertEquals(setOf(1, 5), k.map { it.sayfaNo }.toSet())
-            assertTrue(k.none { it.eslesme == EslesmeTuru.ANLAM })
-            assertEquals("Gusül abdestin farzı değildir; ve abdestin farzıdır denir.", k.first { it.sayfaNo == 5 }.alinti)
-            assertTrue(NakilArama(vt).ara(tam("abdestin farzları burada yok"), null, null, null).kanitlar.isEmpty())
         }
     }
 }
