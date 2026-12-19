@@ -1,0 +1,705 @@
+ukubat	cinâyet	cinayet;cinâyât;cinayetler;yaralama;cirâh;cerh	الجراح;الجناية;الجنايات;جنى;الجاني;المجني عليه	Şâfiî; Minhâc: كتاب الجراح
+ukubat	cinâyet	öldürme;katl;adam öldürme;cinayet işlemek	القتل;قتل;يقتل;القاتل;المقتول;القتيل	
+ukubat	cinâyet	kasten öldürme;katl-i amd;amd;kasıtlı cinayet	القتل العمد;العمد;عمد محض;قتله عمدا	
+ukubat	cinâyet	şibh-i amd;kasıt benzeri öldürme;amde benzer öldürme	شبه العمد;عمد الخطأ;خطأ العمد	
+ukubat	cinâyet	hata ile öldürme;katl-i hata;hataen öldürme;kaza ile öldürme	القتل الخطأ;الخطأ;الخطأ المحض;قتله خطأ	
+ukubat	cinâyet	öldürme aleti;keskin alet;ağır cisim	آلة القتل;المحدد;المثقل;يقتل غالبا;بما يقتل غالبا	Amd ölçütü: çoğunlukla öldüren aletle kasıt
+ukubat	cinâyet	kısas;kısas cezası;kan karşılığı öldürme	القصاص;القود;يقتص;اقتص;القصاص في النفس	
+ukubat	cinâyet	kısasın şartları;denklik;mükâfaat	المكافأة;شروط القصاص;شروط وجوب القصاص	
+ukubat	cinâyet	müslümanın kâfir karşılığında öldürülmemesi	لا يقتل مسلم بكافر;لا يقتل حر بعبد	Şâfiî/Mâlikî/Hanbelî; Hanefî: kısas var
+ukubat	cinâyet	babanın çocuğu öldürmesi;usulün fürûu öldürmesi	لا يقتل الوالد بولده;لا قصاص على الوالد;الأصل بالفرع	
+ukubat	cinâyet	çocuk ve delinin cinayeti	الصبي والمجنون;عمد الصبي;لا قصاص على صبي	
+ukubat	cinâyet	toplu öldürme;birden çok kişinin bir kişiyi öldürmesi;cinayette ortaklık	تقتل الجماعة بالواحد;الشركاء في القتل;شريك;اشتركا	
+ukubat	cinâyet	tutan ve öldüren;tutup öldürtme	الممسك;أمسكه;الإمساك	Tutana kısas yok, ta'zîr
+ukubat	cinâyet	mübaşeret;doğrudan öldürme	المباشرة;مباشر;المباشر	
+ukubat	cinâyet	sebep olma;tesebbüb	السبب;التسبب;المتسبب;الشرط	
+ukubat	cinâyet	ikrah ile öldürme;zorla öldürtme	الإكراه على القتل;المكره;أكرهه على قتل	
+ukubat	cinâyet	zehirleme;zehir	السم;سمه;أوجره سما;طعام مسموم	
+ukubat	cinâyet	yalancı şahitlikle öldürme;şahitlerin dönmesi (kısasta)	رجوع الشهود;شهدوا بقصاص ثم رجعوا	
+ukubat	cinâyet	kanı korunmuş;ma'sûm	المعصوم;معصوم الدم;العصمة;محقون الدم	
+ukubat	cinâyet	kanı heder;mühderu'd-dem	المهدر;مهدر الدم;هدر;دمه هدر	
+ukubat	cinâyet	istikrarlı hayat;can çekişen;boğazlanmış hareketi	حياة مستقرة;حركة مذبوح;منفوذ المقاتل	İki cânî meselesi
+ukubat	cinâyet	sirâyet (yaranın ölüme yayılması)	السراية;سرى;سرت الجناية	Itkteki sirâyetten ayrı anlam
+ukubat	cinâyet	organlara karşı cinayet;uzuv kesme;nefis dışı cinayet	القصاص في الأطراف;الأطراف;ما دون النفس;قطع الطرف	
+ukubat	cinâyet	baş ve yüz yaraları;şicâc	الشجاج;الشجة;الشجاج في الرأس والوجه	
+ukubat	cinâyet	mûdıha;kemiği açan yara	الموضحة;موضحة;أوضح العظم	
+ukubat	cinâyet	hâşime;kemik kıran yara	الهاشمة;هشم العظم	
+ukubat	cinâyet	münakkıle;kemiği yerinden oynatan yara	المنقلة	
+ukubat	cinâyet	me'mûme;âmme;beyin zarına ulaşan yara	المأمومة;الآمة;أم الرأس	
+ukubat	cinâyet	dâmiğa;beyne ulaşan yara	الدامغة	
+ukubat	cinâyet	hârisa;dâmiye;bâzia;mütelâhime;simhâk	الحارصة;الدامية;الباضعة;المتلاحمة;السمحاق	Mûdıhadan küçük yaralar; hükûmet gerekir
+ukubat	cinâyet	câife;karın veya göğüs boşluğuna ulaşan yara	الجائفة;جائفة;الجوف	
+ukubat	cinâyet	kemik kırma (kısas yok)	كسر العظام;لا قصاص في كسر العظام;كسر	
+ukubat	cinâyet	felçli el;çolak uzuv	الشلاء;اليد الشلاء;الشلل	
+ukubat	cinâyet	menfaat giderme;akıl görme işitme kaybı	إزالة المنافع;ذهاب العقل;ذهاب السمع;ذهاب البصر;المعاني	
+ukubat	kısas	kısasın infazı;kısasın keyfiyeti	كيفية القصاص;استيفاء القصاص;مستوفي القصاص;مستوفيه	Şâfiî; Minhâc: باب كيفية القصاص ومستوفيه والاختلاف فيه
+ukubat	kısas	kısas hakkı sahibi;maktulün velisi;kan sahibi	ولي الدم;مستحق القصاص;الأولياء;ورثة القتيل	
+ukubat	kısas	benzeriyle kısas;mümâsele	المماثلة;يقتص بمثل ما قتل;بالسيف	
+ukubat	kısas	kısasın ertelenmesi;hamile kadına kısas	تأخير القصاص;الحامل;حتى تضع	
+ukubat	kısas	velinin küçük olması;kısasın beklenmesi	الصبي;حتى يبلغ;ينتظر	
+ukubat	kısas	kısasta imam izni	إذن الإمام;بإذن الإمام	
+ukubat	kısas	kısasta ihtilaf;cânî ile velinin ihtilafı	الاختلاف في القصاص;اختلفا;صدق الجاني	
+ukubat	kısas	kısastan af;affetme	العفو عن القصاص;العفو;عفا;يعفو;عفا عن القود	Şâfiî; Minhâc: باب العفو عن القصاص
+ukubat	kısas	diyet karşılığı af	العفو على الدية;العفو على مال;موجب العمد القود	
+ukubat	kısas	kısastan sulh;kan bedeli üzerine anlaşma	الصلح عن القصاص;الصلح عن الدم	
+ukubat	diyet	diyet;kan bedeli;diyât	الدية;الديات;دية النفس;العقل	Şâfiî; Minhâc: كتاب الديات
+ukubat	diyet	diyet miktarı;yüz deve	مائة من الإبل;مائة بعير;دية الحر المسلم	
+ukubat	diyet	ağırlaştırılmış diyet;muğallaza	الدية المغلظة;مغلظة;التغليظ	
+ukubat	diyet	hafifletilmiş diyet;muhaffefe	الدية المخففة;مخففة;التخفيف	
+ukubat	diyet	diyet develeri;hıkka;cez'a;halife;gebe deve	حقة;جذعة;خلفة;خلفات;في بطونها أولادها	
+ukubat	diyet	bint-i mehâd;bint-i lebûn;ibn-i lebûn	بنت مخاض;بنت لبون;ابن لبون	Hata diyetinin beşte biri
+ukubat	diyet	diyeti ağırlaştıran sebepler;haram aylar;Harem;mahrem akraba	الأشهر الحرم;الحرم;ذو رحم محرم	
+ukubat	diyet	deve bulunmazsa;develerin kıymeti;bin dinar;on iki bin dirhem	إعواز الإبل;قيمة الإبل;ألف دينار;اثنا عشر ألف درهم	Şâfiî: cedîd kıymet; kadîm bin dinar/12 bin dirhem
+ukubat	diyet	kadının diyeti	دية المرأة;نصف دية الرجل	
+ukubat	diyet	zimmînin diyeti;yahudi ve hristiyan diyeti	دية الذمي;دية اليهودي والنصراني;ثلث دية المسلم	Şâfiî: üçte bir
+ukubat	diyet	mecûsînin diyeti	دية المجوسي;ثلثا عشر دية المسلم	
+ukubat	diyet	tam diyet;yarım diyet;üçte bir diyet	دية كاملة;الدية كاملة;نصف الدية;ثلث الدية	
+ukubat	diyet	organ diyetleri;uzuv diyeti	دية الأعضاء;دية الأطراف;ديات الأعضاء	
+ukubat	diyet	el diyeti;ayak diyeti	دية اليد;دية الرجل;في كل يد نصف الدية	
+ukubat	diyet	parmak diyeti;parmak boğumu	الأصابع;في كل أصبع عشر من الإبل;الأنملة;الأنامل	
+ukubat	diyet	diş diyeti	السن;الأسنان;في كل سن خمس من الإبل	
+ukubat	diyet	göz diyeti;göz kapağı	العين;العينين;الجفن;الأجفان	
+ukubat	diyet	burun diyeti	الأنف;المارن	
+ukubat	diyet	kulak diyeti	الأذن;الأذنين	
+ukubat	diyet	dudak diyeti;dil diyeti	الشفة;الشفتين;اللسان	
+ukubat	diyet	erkeklik organı;haşefe;husyeler	الذكر;الحشفة;الأنثيين;الخصيتين	
+ukubat	diyet	meme;kadın memesi;memenin ucu	الثدي;الحلمة;الثديين	
+ukubat	diyet	kadın tenasül uzvu	الشفرين;الشفران;الإفضاء	
+ukubat	diyet	bel kırma;omurga	كسر الصلب;الصلب	Salb (asma) ile karıştırma
+ukubat	diyet	mûdıha diyeti;beş deve	في الموضحة خمس من الإبل;نصف عشر الدية	
+ukubat	diyet	me'mûme ve câife diyeti;üçte bir	ثلث الدية;في المأمومة ثلث الدية;في الجائفة ثلث الدية	
+ukubat	diyet	hükûmet;hükûmet-i adl;belirlenmemiş tazminat	الحكومة;حكومة عدل;فيه حكومة	
+ukubat	diyet	erş;yaralama bedeli	الأرش;أرش الجناية;الأروش	
+ukubat	diyet	diyeti gerektiren sebepler	موجبات الدية;باب موجبات الدية	Şâfiî; Minhâc: باب موجبات الدية والعاقلة والكفارة
+ukubat	diyet	korkutarak öldürme;bağırarak öldürme	صاح على صبي;الصيحة;فزع	?
+ukubat	diyet	yola kuyu kazma;yola taş koyma;sebep olunan ölüm	حفر بئرا;حفر البئر;وضع حجرا;في الطريق	
+ukubat	diyet	çarpışma;iki atlının çarpışması;gemilerin çarpışması	اصطدام;اصطدما;السفينتين;الفارسين	
+ukubat	diyet	duvar yıkılması;eğik duvar	الجدار المائل;سقط الجدار;الجناح;الميزاب	
+ukubat	diyet	kasıtta diyet cânînin malından	دية العمد على الجاني;حالة;في ماله	
+ukubat	diyet	âkıle;diyeti ödeyen akrabalar	العاقلة;عاقلة;تحمل العاقلة;العصبات	Şâfiî; Minhâc: فصل في العاقلة
+ukubat	diyet	âkılenin ödeme süresi;üç yıl;taksitle diyet	مؤجلة;تؤجل ثلاث سنين;منجمة;في ثلاث سنين	
+ukubat	diyet	âkıle yoksa beytülmal	بيت المال;فإن فقد العاقلة;على الجاني	
+ukubat	diyet	âkılenin ödemeyeceği;itiraf ve kasıt	لا تحمل العاقلة عمدا;ولا اعترافا	
+ukubat	diyet	kölenin cinayeti	جناية الرقيق;جناية العبد;تتعلق برقبته;فداه السيد	Şâfiî; Minhâc: فصل في جناية الرقيق
+ukubat	diyet	köleye karşı cinayet;kölenin kıymeti	قيمة العبد;قتل العبد;قيمته	
+ukubat	diyet	gurre;cenin diyeti;düşük yaptırma	الغرة;غرة عبد أو أمة;الجنين;ألقت جنينا;الإجهاض	Şâfiî; Minhâc: فصل في الغرة
+ukubat	diyet	ceninin canlı doğup ölmesi	انفصل حيا;استهل;دية كاملة	
+ukubat	keffâret	keffâretü'l-katl;öldürme keffareti	كفارة القتل;الكفارة;وجبت الكفارة	Şâfiî; Minhâc: فصل في الكفارة (Şâfiî: amdde de keffâret)
+ukubat	keffâret	mümin köle azadı;iki ay oruç	عتق رقبة مؤمنة;صيام شهرين متتابعين	Şâfiî: Katil keffâretinde Şâfiîde yemek yedirme yok (azhar)
+ukubat	kasâme	kasâme;elli yemin	القسامة;خمسون يمينا;أيمان القسامة	Şâfiî; Minhâc: باب دعوى الدم والقسامة
+ukubat	kasâme	kan davası;öldürme iddiası	دعوى الدم;دعوى القتل;ادعى قتلا	
+ukubat	kasâme	levs;şüphe karinesi	اللوث;لوث;قرينة;غلبة الظن	
+ukubat	kasâme	ölü bulunan kişi;mahallede bulunan maktul	قتيل;وجد قتيلا;المحلة;قرية صغيرة;أعداء	
+ukubat	kasâme	kasâmede yemin eden;davacının yemini	يحلف المدعي;يبدأ بالمدعي;الأيمان توزع على الورثة	
+ukubat	kasâme	kanın sübûtu;cinayetin ispatı	ثبوت موجب القصاص;بالإقرار;بشاهدين	Şâfiî; Minhâc: فصل فيما يثبت به موجب القصاص
+ukubat	bağy	bağy;isyancılar;âsiler;bâğîler;meşru yönetime isyan	البغاة;البغي;الباغي;أهل البغي	Şâfiî; Minhâc: كتاب البغاة
+ukubat	bağy	isyancının te'vîli;güç (şevket)	تأويل;تأويل سائغ;الشوكة;مطاع	
+ukubat	bağy	isyancılarla savaş	قتال البغاة;لا يتبع مدبرهم;لا يذفف على جريحهم;لا يقتل أسيرهم	
+ukubat	bağy	isyancıların telef ettiği malın tazmini	ضمان ما أتلفه البغاة;لا يضمن;أتلفوا	
+ukubat	bağy	haricîler	الخوارج;خارجي	
+ukubat	bağy	imam;devlet başkanı;halife;imâmet	الإمام;الإمامة;الإمامة العظمى;الخليفة	Minhâc bağy içinde
+ukubat	bağy	imamın şartları	شروط الإمام;قرشيا;مجتهدا;شجاعا	
+ukubat	bağy	imametin akdi;biat;veliahtlık;istihlâf;tagallüb	البيعة;أهل الحل والعقد;الاستخلاف;العهد;الاستيلاء;المتغلب	
+ukubat	ridde	ridde;irtidat;dinden dönme;mürted	الردة;المرتد;ارتد;مرتدا	Şâfiî; Minhâc: كتاب الردة
+ukubat	ridde	küfür sözü;küfre düşüren söz;tekfir	كلمة الكفر;كفر;يكفر;استهزاء;سب النبي	
+ukubat	ridde	tövbeye davet;istitâbe	الاستتابة;يستتاب;توبة المرتد;يمهل ثلاثة أيام	Üç gün mühlet: bir kavil
+ukubat	ridde	mürtedin öldürülmesi	قتل المرتد;من بدل دينه فاقتلوه	
+ukubat	ridde	mürtedin malı;mürtedin mülkü	مال المرتد;ملكه موقوف;موقوف	Şâfiî: azhar mevkûf
+ukubat	ridde	mürtedin çocuğu	ولد المرتد	
+ukubat	ridde	zındık;zındıka	الزنديق;الزندقة	
+ukubat	ridde	sarhoşun irtidadı;mükrehin irtidadı	ردة السكران;المكره على الكفر	
+ukubat	hudûd	had;hudûd;had cezası	الحد;الحدود;إقامة الحد;يحد;حد	
+ukubat	hudûd	şüphe ile haddin düşmesi	الشبهة;تدرأ الحدود بالشبهات;درء الحد	
+ukubat	hudûd	haddi imam uygular;efendinin kölesine had uygulaması	يقيمه الإمام;السيد يقيم الحد على رقيقه	
+ukubat	hudûd	haddin ertelenmesi;hasta;hamile;aşırı sıcak soğuk	تأخير الحد;المريض;شدة الحر والبرد;العثكال	
+ukubat	hudûd	tövbe ile haddin düşmesi	التوبة تسقط الحد;سقط بالتوبة	Yalnız hirâbede kesin; diğerlerinde ihtilaflı ?
+ukubat	zinâ	zina;zinâ haddi	الزنا;حد الزنا;زنى;الزاني;الزانية	Şâfiî; Minhâc: كتاب الزنا
+ukubat	zinâ	zinanın tarifi;haşefenin girmesi	إيلاج الحشفة;تغييب الحشفة;فرج محرم;مشتهى طبعا	
+ukubat	zinâ	recm;taşlama	الرجم;يرجم;رجم;الحفر للمرجوم	
+ukubat	zinâ	celde;yüz değnek	الجلد;جلد مائة;يجلد	
+ukubat	zinâ	sürgün;tağrîb;bir yıl sürgün	التغريب;تغريب عام;النفي;مسافة القصر	
+ukubat	zinâ	muhsan;ihsan;evli zinakâr	المحصن;الإحصان;محصنا	
+ukubat	zinâ	bekâr zinakâr;gayr-i muhsan	البكر;غير المحصن	
+ukubat	zinâ	kölenin haddi;elli değnek	حد الرقيق;خمسون جلدة;نصف حد الحر	
+ukubat	zinâ	livâta;eşcinsel ilişki	اللواط;اللائط;إتيان الذكر;الدبر	
+ukubat	zinâ	hayvanla ilişki	إتيان البهيمة;وطء البهيمة	
+ukubat	zinâ	şüpheli ilişki;vat'-ı şübhe	وطء الشبهة;نكاح بلا ولي;نكاح مختلف فيه	
+ukubat	zinâ	mahremle zina	وطء المحرم;نكاح المحارم;ذات محرم	
+ukubat	zinâ	zinanın sübutu;dört şahit;ikrar	أربعة شهود;أربعة رجال;الإقرار بالزنا;البينة	
+ukubat	zinâ	ikrardan dönme	الرجوع عن الإقرار;رجع عن إقراره	
+ukubat	zinâ	zinada zorlanan kadın;ikrah	المكرهة;الإكراه على الزنا	
+ukubat	kazf	kazf;zina iftirası;namus iftirası	القذف;حد القذف;قذف;القاذف;المقذوف	Şâfiî; Minhâc: كتاب حد القذف
+ukubat	kazf	kazf haddi;seksen değnek	ثمانون جلدة;ثمانين جلدة;حد القاذف	
+ukubat	kazf	açık kazf;kinâyeli kazf;tarîz	صريح القذف;كناية القذف;التعريض	Ta'rîz Şâfiîde kazf değil
+ukubat	kazf	kazf edilenin ihsanı;iffet	إحصان المقذوف;العفة;العفيف	
+ukubat	kazf	kazf haddi kul hakkı;affedilmesi	حق آدمي;يسقط بعفوه;عفا المقذوف	
+ukubat	kazf	lian (kazfla bağlantılı)	اللعان;لاعن	Ayrıntı aile kategorisinde
+ukubat	sirka	hırsızlık;sirka;el kesme	السرقة;قطع السرقة;السارق;سرق;القطع	Şâfiî; Minhâc: كتاب قطع السرقة
+ukubat	sirka	hırsızlık nisabı;çeyrek dinar	النصاب;نصاب السرقة;ربع دينار;ربع دينار خالص	Şâfiî (Mâlikî/Hanbelî de ¼ dinar); Hanefî: 10 dirhem
+ukubat	sirka	hırz;muhafaza yeri;korunmuş yer	الحرز;حرز المثل;محرز;من حرز مثله	
+ukubat	sirka	hırzdan çıkarma;duvar delme	الإخراج من الحرز;نقب;النقب;أخرجه	
+ukubat	sirka	mülkte şüphe;ortak mal;beytülmalden çalma	شبهة الملك;المال المشترك;مال بيت المال	
+ukubat	sirka	akraba malını çalma;babanın malı	مال الأصل;مال الفرع;أحد الزوجين	
+ukubat	sirka	kesilecek uzuv;sağ el;bilekten;sol ayak	اليد اليمنى;الكوع;الرسغ;الرجل اليسرى;الكعب	
+ukubat	sirka	kesilen yeri dağlama	الحسم;يحسم;بالزيت المغلي	
+ukubat	sirka	kapkaç;yağma;emanete hıyanet (kesme yok)	المختلس;المنتهب;الخائن;الجاحد;لا قطع	
+ukubat	sirka	kefen soyma;mezar soyguncusu	النباش;نبش;الكفن	
+ukubat	sirka	hırsızlığın sübutu	ثبوت السرقة;رجلان;الإقرار;يمين مردودة	
+ukubat	sirka	mal sahibinin talebi	مطالبة المالك;طلب المالك	
+ukubat	sirka	çalınanın iadesi;tazmin	رد المسروق;ضمان المسروق;يرد المال	
+ukubat	sirka	tekrar çalma	سرق ثانيا;عاد	
+ukubat	hirâbe	yol kesme;hirâbe;eşkıyalık;kâtıu't-tarîk	قاطع الطريق;قطاع الطريق;الحرابة;المحاربة;المحاربون	Şâfiî; Minhâc: باب قاطع الطريق
+ukubat	hirâbe	yolu korkutma;mal alma;öldürme ve mal alma	إخافة السبيل;أخذ المال;قتل وأخذ المال	
+ukubat	hirâbe	asma;salb	الصلب;يصلب;صلب ثلاثا	
+ukubat	hirâbe	çapraz el ayak kesme	من خلاف;قطع يده اليمنى ورجله اليسرى	
+ukubat	hirâbe	sürgün/hapis (yol kesicide)	النفي;الحبس;التعزير	
+ukubat	hirâbe	yakalanmadan önce tövbe	التوبة قبل القدرة عليه;تاب قبل القدرة	
+ukubat	hirâbe	cezaların toplanması;hadlerin içiçe geçmesi	اجتماع العقوبات;تداخل الحدود;اجتمعت حدود	Şâfiî; Minhâc: فصل في اجتماع عقوبات
+ukubat	içki	içki;hamr;şarap;sarhoş edici	الخمر;الأشربة;المسكر;مسكر;شرب الخمر	Şâfiî; Minhâc: كتاب الأشربة
+ukubat	içki	içki haddi;kırk değnek;seksen (ta'zîren)	حد الشرب;حد الخمر;أربعون جلدة;أربعين	Şâfiî: 40; 80'e kadar ta'zîr
+ukubat	içki	nebîz;her sarhoş edici	النبيذ;كل مسكر حرام;قليله وكثيره	
+ukubat	içki	sarhoşluk;sarhoş	السكر;السكران	
+ukubat	içki	had aleti;sopa;ayakkabı;elbise ucu	السوط;النعال;أطراف الثياب;الأيدي	
+ukubat	içki	içkinin sübutu;ağız kokusu	الريح;رائحة الخمر;القيء;لا يحد بالريح	
+ukubat	içki	zaruret;boğazda takılan lokma	إساغة لقمة;غص بلقمة;التداوي بالخمر	
+ukubat	ta'zîr	ta'zîr;ta'zir cezası;hadsiz suç cezası	التعزير;يعزر;تعزير	Şâfiî; Minhâc: فصل في التعزير
+ukubat	ta'zîr	ta'zîrin sınırı	لا يبلغ أدنى الحدود;أدنى حدود المعزر	
+ukubat	ta'zîr	ta'zîr türleri;hapis;azarlama;dövme	الحبس;التوبيخ;الضرب;النفي	
+ukubat	sâil	saldırgan;saldırganı def;meşru müdafaa	الصيال;الصائل;دفع الصائل;صال	Şâfiî; Minhâc: كتاب الصيال وضمان الولاة
+ukubat	sâil	en hafiften başlayarak def	بالأخف فالأخف;الأسهل فالأسهل	
+ukubat	sâil	ısıranın elini çekmek;diş kırılması	عض يده;العاض;نزع يده;سقطت أسنانه	
+ukubat	sâil	evin içine gözetleme	نظر إلى حرمته;رماه بحصاة;ففقأ عينه;كوة;ثقب	
+ukubat	sâil	yöneticilerin tazmini;devlet görevlisinin tazmini	ضمان الولاة;الإمام;ضمنه;على عاقلة الإمام	
+ukubat	sâil	terbiye için dövme;öğretmen;baba;koca	ضرب التأديب;التأديب;المعلم;الأب;الزوج	
+ukubat	sâil	sünnet;hitan	الختان;الختان واجب;الخافضة;الخاتن	Minhâc'ta bu babda
+ukubat	sâil	hayvanın verdiği zarar;hayvanın telef ettiği	ما تتلفه البهائم;ضمان ما تتلفه البهائم;الدابة;البهيمة	Şâfiî; Minhâc: فصل
+ukubat	sâil	hayvanla birlikte olanın tazmini;binici;sürücü	راكبها;سائقها;قائدها;صاحب الدابة	
+ukubat	sâil	gündüz ve gece ekine zarar	الزرع;ليلا;نهارا;أرسلها ليلا	
+ukubat	sâil	kedi;saldırgan hayvan	الهرة;الكلب العقور	
+ukubat	cihad	cihad;siyer;gaza;savaş;harp	الجهاد;السير;كتاب السير;الغزو;القتال	Şâfiî; Minhâc: كتاب السير
+ukubat	cihad	farz-ı kifâye (cihad)	فرض كفاية;فرض الكفاية	
+ukubat	cihad	farz-ı ayn (düşman gelince)	فرض عين;دخلوا بلدة لنا;نزل الكفار	
+ukubat	cihad	cihadın vacip olmasının şartları	المكلف;الذكر;الحر;المستطيع	
+ukubat	cihad	ebeveyn izni;borçlunun cihadı	إذن الأبوين;إذن الوالدين;صاحب الدين	
+ukubat	cihad	harbî;dâru'l-harb	الحربي;أهل الحرب;دار الحرب	
+ukubat	cihad	dâru'l-İslâm	دار الإسلام	
+ukubat	cihad	hicret	الهجرة;الهجرة من دار الحرب	
+ukubat	cihad	kadın ve çocukların öldürülmemesi	لا يقتل صبي ولا امرأة;النساء والصبيان;الرهبان;الشيخ	
+ukubat	cihad	kalkan yapılanlar;teterrüs	الترس;تترسوا;التترس	
+ukubat	cihad	ağaç kesme;ev yıkma;gece baskını;mancınık	قطع الأشجار;المنجنيق;البيات;التحريق	
+ukubat	cihad	savaştan kaçma	الفرار من الزحف;التحرف لقتال;التحيز إلى فئة	
+ukubat	cihad	teke tek dövüş;mübâreze	المبارزة;بارز	
+ukubat	cihad	esir	الأسير;الأسرى;أسر;الأسر	
+ukubat	cihad	esirin hükmü;fidye;karşılıksız salma;köleleştirme	المن;الفداء;الاسترقاق;القتل	
+ukubat	cihad	ganimet;humus	الغنيمة;الغنائم;الخمس	Taksim: كتاب قسم الفيء والغنيمة (başka kategori?)
+ukubat	cihad	fey	الفيء	
+ukubat	cihad	selb;öldürülen düşmanın eşyası	السلب;من قتل قتيلا فله سلبه	
+ukubat	cihad	emân;güvence verme;müste'men	الأمان;أمان;المستأمن;آمنه	
+ukubat	cihad	casus	الجاسوس;العين	
+ukubat	cihad	kâfirlerin malının mülk olması	يملكون;استولى	?
+ukubat	cizye	cizye;baş vergisi	الجزية;عقد الجزية;أهل الجزية	Şâfiî; Minhâc: كتاب الجزية
+ukubat	cizye	zimmî;ehl-i zimmet;zimmet akdi	الذمي;أهل الذمة;عقد الذمة	
+ukubat	cizye	ehl-i kitap;yahudi;hristiyan;mecusi	أهل الكتاب;اليهود;النصارى;المجوس	
+ukubat	cizye	cizye miktarı;en az bir dinar	أقل الجزية دينار;دينار لكل سنة	Şâfiî; Hanbelî benzer ?
+ukubat	cizye	cizye verilmeyecekler;kadın;çocuk;köle;deli	لا جزية على امرأة;صبي;مجنون;عبد	
+ukubat	cizye	zimmîlerin yükümlülükleri;ayırt edici kıyafet	الغيار;الزنار;الصغار;إحداث كنيسة	
+ukubat	cizye	misafir ağırlama şartı	الضيافة	
+ukubat	cizye	Hicaz ve Harem'de kâfir ikameti	الحجاز;جزيرة العرب;الحرم;دخول الحرم	
+ukubat	cizye	zimmet akdinin bozulması	نقض العهد;انتقض عهده;ينتقض	
+ukubat	hudne	hudne;ateşkes;mütâreke;barış antlaşması	الهدنة;المهادنة;الموادعة;المعاهدة	Şâfiî; Minhâc: باب الهدنة
+ukubat	hudne	ateşkes süresi;on yıl;dört ay	عشر سنين;أربعة أشهر;مدة الهدنة	
+ukubat	hudne	ateşkeste fâsit şart	شرط فاسد;رد من جاء مسلما;رد المسلمة	
+ukubat	hudne	muâhed;anlaşmalı kâfir	المعاهد;العهد;أهل العهد	
+yargi	kazâ	kazâ;hâkimlik;yargı;kadılık	القضاء;الأقضية;القاضي;قضى;يقضي	Şâfiî; Minhâc: كتاب الأقضية
+yargi	kazâ	hâkim;kadı;hüküm	الحاكم;الحكم;حكم الحاكم	
+yargi	kazâ	kadılığın hükmü;farz-ı kifâye	القضاء فرض كفاية;طلب القضاء	
+yargi	kazâ	hâkimin şartları	شرط القاضي;مسلم مكلف حر ذكر عدل;سميع بصير ناطق;مجتهد	
+yargi	kazâ	zaruret hâkimi;fasık hâkim;şevket sahibinin tayini	قاضي الضرورة;ولى سلطان ذو شوكة;فاسقا	
+yargi	kazâ	kadı tayini;tevliye	تولية القضاء;ولاية القضاء;ولاه	
+yargi	kazâ	kadının vekil bırakması;naib	الاستخلاف;نائب القاضي;خليفة القاضي	
+yargi	kazâ	tahkîm;hakem	التحكيم;المحكم;حكما	
+yargi	kazâ	kadının azli;kadının infisalı	عزل القاضي;العزل;انعزل;المعزول	
+yargi	kazâ	kazâ âdabı;kadının ahlakı	آداب القضاء;آداب القاضي;أدب القاضي	Şâfiî; Minhâc: فصل في آداب القضاء
+yargi	kazâ	öfkeli iken hüküm vermemek	لا يقضي وهو غضبان;الغضب;الجوع;النعاس	
+yargi	kazâ	kadıya hediye;rüşvet	الهدية;هدية القاضي;الرشوة	
+yargi	kazâ	kâtip;tercüman;müzekki	الكاتب;المترجم;المزكي	
+yargi	kazâ	mahkeme meclisi	مجلس القضاء;مجلس الحكم	
+yargi	kazâ	hasımlar arasında eşitlik	التسوية بين الخصمين;الخصمين;الخصم;الخصومة	
+yargi	kazâ	hâkimin kendi bilgisiyle hükmü	يقضي بعلمه;علم القاضي	
+yargi	kazâ	ictihad;taklid;müftî	الاجتهاد;المجتهد;المقلد;المفتي	
+yargi	kazâ	hükmün bozulması;nakz	نقض الحكم;ينقض حكمه;نقضه	
+yargi	kazâ	hüküm zahiren nafiz	ينفذ ظاهرا لا باطنا;حكمه لا يحل حراما	
+yargi	kazâ	şahit tezkiyesi;cerh ve ta'dîl	التزكية;المزكي;الجرح والتعديل;الاستزكاء	
+yargi	kazâ	hapis;borçlunun hapsi	الحبس;السجن;المحبوسين	
+yargi	kazâ	kadı ücreti	رزق القاضي;بيت المال	
+yargi	gâib	gâib aleyhine hüküm;gıyabî hüküm	القضاء على الغائب;الغائب	Şâfiî; Minhâc: باب القضاء على الغائب
+yargi	gâib	kadının kadıya yazısı;hükmün nakli	كتاب القاضي إلى القاضي;إنهاء الحكم;الكتاب الحكمي	
+yargi	gâib	istizhâr yemini;davacının ek yemini	يمين الاستظهار;يحلف المدعي	
+yargi	gâib	ölü veya çocuk aleyhine dava	الميت;الصبي;المجنون	
+yargi	gâib	gâib malı hakkında dava;ayn	دعوى العين الغائبة;العين الغائبة	
+yargi	kısmet	taksim;kısmet;ortak malı paylaştırma	القسمة;القاسم;قسم;يقسم	Şâfiî; Minhâc: باب القسمة
+yargi	kısmet	taksimcinin şartları	شرط القاسم;منصوب الإمام;عدلا	
+yargi	kısmet	ifrâz;ta'dîl;redd taksimi	قسمة الإفراز;قسمة الأجزاء;قسمة التعديل;قسمة الرد	
+yargi	kısmet	zorla taksim;icbar	الإجبار على القسمة;يجبر الممتنع	
+yargi	kısmet	zararlı taksim	ضرر;لا يجبر إذا عظم الضرر	
+yargi	kısmet	kura çekme	القرعة;يقرع;الإقراع	
+yargi	kısmet	mühâyee;nöbetleşe kullanım	المهايأة;مهايأة	
+yargi	şehâdet	şahitlik;şehâdet;tanıklık	الشهادات;الشهادة;الشاهد;الشهود;شهد	Şâfiî; Minhâc: كتاب الشهادات
+yargi	şehâdet	şahidin şartları	شرط الشاهد;مسلم حر مكلف عدل ذو مروءة;غير متهم	
+yargi	şehâdet	adâlet;adil şahit	العدالة;العدل;عدل	
+yargi	şehâdet	büyük günah;küçük günahta ısrar	الكبيرة;الكبائر;الإصرار على صغيرة	
+yargi	şehâdet	mürüvvet;insanlık onuru	المروءة;خارم المروءة	
+yargi	şehâdet	fâsık;fâsıkın şahitliği	الفاسق;شهادة الفاسق;الفسق	
+yargi	şehâdet	tövbe eden fâsık;bekleme süresi	توبة الفاسق;الاستبراء;سنة	
+yargi	şehâdet	töhmet;yakın akraba şahitliği	التهمة;شهادة الأصل لفرعه;شهادة الوالد لولده	
+yargi	şehâdet	düşmanın şahitliği	شهادة العدو;العداوة	
+yargi	şehâdet	kâfir;köle;çocuk şahitliği	شهادة الكافر;شهادة العبد;شهادة الصبي	
+yargi	şehâdet	âmâ şahitliği;sağır	شهادة الأعمى;الأصم	
+yargi	şehâdet	bid'at ehli şahitliği	أهل الأهواء;المبتدع;الخطابية	
+yargi	şehâdet	şahit nisabı;iki erkek	رجلان;شاهدان;نصاب الشهادة	
+yargi	şehâdet	bir erkek iki kadın	رجل وامرأتان;الأموال	
+yargi	şehâdet	bir şahit ve yemin	شاهد ويمين;الشاهد واليمين	
+yargi	şehâdet	yalnız kadınların şahitliği;dört kadın	أربع نسوة;النساء وحدهن;الولادة;الرضاع;عيوب النساء	
+yargi	şehâdet	zinada dört erkek	أربعة رجال;الزنا	
+yargi	şehâdet	şahitliğe şahitlik;asıl ve fer' şahit	الشهادة على الشهادة;شاهد الأصل;شاهد الفرع;شهود الفرع	
+yargi	şehâdet	şahitlikten dönme;rücû	الرجوع عن الشهادة;رجعوا عن الشهادة;رجع الشهود	
+yargi	şehâdet	şahitliği yüklenme;şahitliği eda	تحمل الشهادة;أداء الشهادة;فرض كفاية	
+yargi	şehâdet	hisbe şahitliği	شهادة الحسبة;الحسبة	
+yargi	şehâdet	yalancı şahitlik;şehâdet-i zûr	شهادة الزور;شاهد الزور	
+yargi	şehâdet	duyumla şahitlik;istifâza;tesâmu'	الاستفاضة;التسامع;النسب;الموت	
+yargi	şehâdet	görme ve işitme ile şahitlik	المعاينة;السماع	
+yargi	dava	dava;iddia	الدعوى;الدعاوى;ادعى;يدعي	Şâfiî; Minhâc: كتاب الدعوى والبينات
+yargi	dava	davacı;davalı;dava konusu	المدعي;المدعى عليه;المدعى به	
+yargi	dava	davanın şartları;davanın açık olması	شروط الدعوى;دعوى معلومة;تصح الدعوى	
+yargi	dava	beyyine;delil;ispat	البينة;البينات;بينة;إقامة البينة	
+yargi	dava	ispat davacıya yemin inkâr edene	البينة على المدعي واليمين على من أنكر	
+yargi	dava	inkâr;ikrar (davada)	الإنكار;أنكر;المنكر;الإقرار;أقر	
+yargi	dava	yeminden kaçınma;nükûl	النكول;نكل;الناكل	
+yargi	dava	yeminin davacıya döndürülmesi;yemin-i merdûde	اليمين المردودة;ردت اليمين;ترد اليمين على المدعي	
+yargi	dava	zilyedlik;el;yed sahibi	اليد;صاحب اليد;ذو اليد;الداخل;الخارج	
+yargi	dava	beyyinelerin çatışması	تعارض البينتين;تعارضت البينتان;تساقطتا;ترجح	Şâfiî: azhar tesâkut
+yargi	dava	kâif;kıyafet ilmi;nesep tespiti	القائف;القيافة;إلحاق النسب	Şâfiî; Minhâc: فصل في القائف
+yargi	dava	nesep davası	دعوى النسب;ادعى نسبه	
+yargi	yemin	davada yemin;yemin verdirme;tahlîf	اليمين;الحلف;التحليف;يحلف;حلف	Yemin kitabı (eymân) ayrı: kefaret konusu ibadet/aile kategorisinde ?
+yargi	yemin	yeminin ağırlaştırılması;zaman ve mekânla	تغليظ اليمين;التغليظ بالزمان والمكان	
+yargi	yemin	kesin yemin;bilmediğine yemin	على البت;نفي العلم;على نفي العلم	
+yargi	yemin	yemin kimin niyetine göre	نية القاضي;على نية المستحلف;التورية	
+yargi	yemin	yemin ile davanın düşmesi	لا تسقط الدعوى;انقطاع الخصومة	?
+yargi	ıtk	ıtk;köle azadı;azat etmek	العتق;الإعتاق;أعتق;عتق;المعتق	Şâfiî; Minhâc: كتاب العتق
+yargi	ıtk	köle;cariye;kölelik	الرقيق;العبد;الأمة;الرق;القن	
+yargi	ıtk	efendi;malik	السيد;المالك;مولاه	
+yargi	ıtk	açık azat lafzı;kinayeli azat	صريح العتق;أنت حر;التحرير;فك الرقبة;كناية العتق	
+yargi	ıtk	şartlı azat;azadı şarta bağlama	تعليق العتق;العتق المعلق;إن دخلت الدار فأنت حر	
+yargi	ıtk	sirâyet;ortak köleyi azat;payın azadı	السراية;أعتق شركا;شقص;نصيبه	Cinayetteki sirâyetten ayrı anlam
+yargi	ıtk	akrabanın mülke geçmesiyle azat	من ملك ذا رحم;عتق القريب;الأصل والفرع	Şâfiîde yalnız usul ve füru
+yargi	ıtk	ölüm hastalığında azat;üçte bir	العتق في مرض الموت;الثلث;يعتق من الثلث	
+yargi	ıtk	kölelerin azadında kura	القرعة بين العبيد;أقرع;ستة أعبد	
+yargi	ıtk	velâ;azat edenin hakkı	الولاء;الولاء لمن أعتق;المولى;المعتق	Şâfiî; Minhâc: فصل في الولاء
+yargi	ıtk	keffâret için köle azadı	عتق الكفارة;رقبة مؤمنة	
+yargi	tedbîr	tedbîr;müdebber;ölümden sonra azat	التدبير;المدبر;دبر;أنت حر بعد موتي	Şâfiî; Minhâc: كتاب التدبير
+yargi	tedbîr	müdebberin satılması;tedbîrden dönme	بيع المدبر;الرجوع عن التدبير	Şâfiîde satış caiz
+yargi	tedbîr	müdebber üçte birden azat olur	يعتق من الثلث;بعد الدين	
+yargi	tedbîr	mukayyed tedbîr	التدبير المقيد;إن مت من مرضي هذا	
+yargi	tedbîr	müdebbere cariyenin çocuğu	ولد المدبرة	
+yargi	kitâbet	kitâbet;mükâteb;bedel karşılığı azat sözleşmesi	الكتابة;المكاتب;كاتب;كاتبتك	Şâfiî; Minhâc: كتاب الكتابة
+yargi	kitâbet	kitâbetin rükünleri;bedel	أركان الكتابة;العوض;الصيغة	
+yargi	kitâbet	taksit;necm;en az iki taksit	النجوم;نجم;نجمين;منجم	Şâfiî/Hanbelî
+yargi	kitâbet	kitâbet bedelinden indirim;îtâ	الإيتاء;يحط عنه;وآتوهم من مال الله	
+yargi	kitâbet	mükâtebin kazancı ve tasarrufu	كسب المكاتب;تصرف المكاتب	
+yargi	kitâbet	aciz;kitâbetin feshi	التعجيز;عجز;عجز نفسه;فسخ الكتابة	
+yargi	kitâbet	fasit kitâbet	الكتابة الفاسدة;فاسدة	
+yargi	kitâbet	mükâteb ödeyene kadar köledir	المكاتب عبد ما بقي عليه درهم	
+yargi	ümmü'l-veled	ümmü'l-veled;efendisinden çocuk doğuran cariye;istîlâd	أم الولد;أمهات الأولاد;الاستيلاد;المستولدة	Şâfiî; Minhâc: كتاب أمهات الأولاد
+yargi	ümmü'l-veled	efendinin ölümüyle azat	تعتق بموت السيد;عتقت بموته;من رأس المال	
+yargi	ümmü'l-veled	ümmü'l-veledin satış yasağı	لا يجوز بيعها;بيع أم الولد;هبتها;رهنها	
+yargi	ümmü'l-veled	ümmü'l-veledden faydalanma;hizmet ve vat'	وطؤها;استخدامها;إجارتها	
+yargi	ümmü'l-veled	ümmü'l-veledin çocuğu	ولدها من غيره;ولد أم الولد	
+ukubat	cinâyet	cinayetler kitabı (Hanefî)	كتاب الجنايات;الجنايات	Hanefî; Hidâye/Kenz bab adı
+ukubat	cinâyet	cinayet türleri beştir (Hanefî)	العمد وشبه العمد والخطأ;ما أجري مجرى الخطأ;القتل بسبب	Hanefî: beşli taksim
+ukubat	cinâyet	hata hükmünde öldürme;uykuda üstüne devrilme	ما أجري مجرى الخطأ;جار مجرى الخطأ;النائم ينقلب	Hanefî
+ukubat	cinâyet	sebeple öldürme (Hanefî);kuyu kazma	القتل بسبب;حافر البئر;واضع الحجر	Hanefî: keffâret ve mirastan mahrumiyet yok
+ukubat	cinâyet	ağır cisimle öldürme (Hanefî)	القتل بالمثقل;شبه عمد عند أبي حنيفة;المثقل	Hanefî: Ebû Hanîfe'ye göre şibh-i amd; İmameyn: amd
+ukubat	cinâyet	amd tarifi (Hanefî);silah ve yerine geçen	ما أجري مجرى السلاح;تعمد ضربه بسلاح;المحدد	Hanefî
+ukubat	cinâyet	müslümana zimmî karşılığında kısas	يقتل المسلم بالذمي;يقتل الحر بالعبد	Hanefî: kısas var; diğer üç mezhep: yok
+ukubat	cinâyet	erkeğe kadın karşılığında kısas	يقتل الرجل بالمرأة;الذكر بالأنثى	
+ukubat	cinâyet	kısas yalnız kılıçla (Hanefî)	لا قود إلا بالسيف	Hanefî; Hanbelîde bir rivâyet
+ukubat	cinâyet	kısası gerektiren ve gerektirmeyen	ما يوجب القصاص وما لا يوجبه	Hanefî; Hidâye bab adı
+ukubat	cinâyet	nefis dışında kısas (Hanefî)	القصاص فيما دون النفس;باب القصاص فيما دون النفس	Hanefî; Hidâye bab adı
+ukubat	cinâyet	kadın ve erkek arasında organ kısası	لا قصاص بين الرجل والمرأة في الأطراف	Hanefî; diğerleri: var
+ukubat	cinâyet	katilde şahitlik;cinayette şahitlik (Hanefî)	الشهادة في القتل;باب الشهادة في القتل	Hanefî; Hidâye bab adı
+ukubat	cinâyet	kuyu ve yol hadiseleri (Hanefî)	ما يحدثه الرجل في الطريق;الروشن;الكنيف;الميزاب	Hanefî; Hidâye bab adı
+ukubat	cinâyet	kasıt ve hata ölçütü (Mâlikî);düşmanca vurma	العدوان;ضربه عداوة;لعب;أدب	Mâlikî: şibh-i amd kabul edilmez, oyun/te'dîb hata sayılır
+ukubat	cinâyet	şibh-i amd yok (Mâlikî)	لا شبه عمد;شبه العمد باطل	Mâlikî: meşhur
+ukubat	cinâyet	gîle;pusu ile öldürme (Mâlikî)	الغيلة;قتل الغيلة;قتله غيلة	Mâlikî: veli affedemez, had olarak öldürülür
+ukubat	cinâyet	babanın oğlunu öldürmesi (Mâlikî);Müdlicî kıssası	المدلجي;أضجعه فذبحه;قصد إزهاق روحه	Mâlikî: açık kasıt varsa kısas
+ukubat	cinâyet	kısasın çeşitleri (Mâlikî)	الدماء;باب الدماء	Mâlikî ?; Halîl'de "باب" adsız, şerhlerde "الجناية"
+ukubat	cinâyet	cinayet babı (Mâlikî)	باب في الجناية;أحكام الجناية	Mâlikî ?
+ukubat	cinâyet	cinayetler kitabı (Hanbelî)	كتاب الجنايات;كتاب الجراح	Hanbelî; Muğnî: كتاب الجراح, Zâd: كتاب الجنايات
+ukubat	cinâyet	kısasın şartları babı (Hanbelî)	باب شروط القصاص;شروط وجوب القصاص	Hanbelî; Zâd/Ravd bab adı
+ukubat	cinâyet	kısas için dört şart (Hanbelî);masumiyet;teklif;denklik;velâdet yokluğu	عصمة المقتول;التكليف;المكافأة;عدم الولادة	Hanbelî
+ukubat	cinâyet	kısası gerektiren organ cinayetleri (Hanbelî)	باب ما يوجب القصاص فيما دون النفس	Hanbelî; Zâd bab adı
+ukubat	cinâyet	amd dokuz/sekiz suret (Hanbelî)	من صور العمد;أن يجرحه بما له مور	Hanbelî ?
+ukubat	cinâyet	cinayetin dağılımı;ölüm sebebinin tayini	استقر;مات من الجرح;اندمل;الاندمال	
+ukubat	cinâyet	kısasın iyileşmeden önce istenmemesi	لا يقتص من الجرح قبل اندماله;الاندمال	
+ukubat	cinâyet	kısasta denk uzuv;sağa sağ	اليمنى باليمنى;اليسرى باليسرى;العين بالعين;السن بالسن	
+ukubat	cinâyet	kısası imkânsız kılan yara	لا يمكن الاستيفاء من غير حيف;الحيف;مفصل	
+ukubat	cinâyet	tokat;yumruk;darp	اللطمة;اللكزة;الوكزة;الضرب	
+ukubat	cinâyet	boğma;suda boğma;ateşe atma	الخنق;التغريق;ألقاه في النار;ألقاه في الماء	
+ukubat	cinâyet	yemek vermeyerek öldürme;hapsedip aç bırakma	منعه الطعام والشراب;حبسه حتى مات	
+ukubat	cinâyet	yırtıcı hayvan önüne atma;yılan	ألقاه للسبع;أنهشه حية	
+ukubat	cinâyet	sihirle öldürme	السحر;قتله بسحره;الساحر	ridde ile de ilgili
+ukubat	cinâyet	hekimin hatası;tabibin tazmini	الطبيب;خطأ الطبيب;الحجام;الختان	
+ukubat	kısas	kısasın infazı babı (Hanbelî)	باب استيفاء القصاص	Hanbelî; Zâd bab adı
+ukubat	kısas	kısastan af babı (Hanbelî)	باب العفو عن القصاص	Hanbelî; Zâd bab adı
+ukubat	kısas	kasıtta gereken (Hanefî);yalnız kısas	موجب العمد القود عينا;القود عينا	Hanefî/Mâlikî (meşhur): kısas belirlidir; diyet ancak rızayla
+ukubat	kısas	kasıtta gereken (Şâfiî/Hanbelî);ikisinden biri	أحد الأمرين;القود أو الدية	Şâfiî (bir kavil) / Hanbelî (mezheb)
+ukubat	kısas	velilerden birinin affı	عفا بعض الأولياء;سقط القصاص;انقلب نصيب الباقين مالا	
+ukubat	kısas	kısas velisi (Mâlikî);asabe	العصبة;ولاة الدم;الأقرب فالأقرب	Mâlikî: kısas hakkı erkek asabenin; kadınlar şartlı
+ukubat	kısas	kısasın mirasçılara ait olması	لجميع الورثة;يرثه الورثة	Şâfiî/Hanbelî/Hanefî
+ukubat	kısas	kısasta vekâlet;cellat	الوكالة في استيفاء القصاص;الجلاد;أجرة القصاص	
+ukubat	diyet	diyetler kitabı (Hanefî/Hanbelî)	كتاب الديات	Ortak bab adı
+ukubat	diyet	diyet üç asıldan (Hanefî)	من الإبل والذهب والورق;عشرة آلاف درهم;ألف دينار	Hanefî: gümüşte 10 bin dirhem
+ukubat	diyet	diyet beş/altı asıldan (Hanbelî)	الإبل;البقر;الغنم;الحلل;مائتا بقرة;ألفا شاة	Hanbelî: mezhebe göre asıl deve ?; sığır, koyun, hulle rivâyeti
+ukubat	diyet	altın ehli ve gümüş ehli (Mâlikî)	أهل الإبل;أهل الذهب;أهل الورق;اثنا عشر ألف درهم	Mâlikî
+ukubat	diyet	dörtlü (murabba) diyet;üçlü (müselles) diyet	الدية المربعة;مربعة;الدية المثلثة;مثلثة	Hanefî/Hanbelî ağırlaştırılmışta dörtlü; Şâfiî üçlü
+ukubat	diyet	hata diyeti beşli (muhammes)	مخمسة;أخماسا;الدية المخمسة	
+ukubat	diyet	baba için ağırlaştırılmış diyet (Mâlikî)	تغلظ على الأب;المثلثة في الأب	Mâlikî
+ukubat	diyet	zimmî diyeti müslümanınki gibi (Hanefî)	دية الذمي مثل دية المسلم	Hanefî
+ukubat	diyet	zimmî diyeti yarısı (Mâlikî/Hanbelî)	نصف دية المسلم;دية الكتابي	Mâlikî ve Hanbelî; Şâfiî: üçte bir
+ukubat	diyet	mecûsî diyeti sekiz yüz dirhem	ثمانمائة درهم	Şâfiî/Mâlikî/Hanbelî
+ukubat	diyet	kadın diyeti üçte bire kadar eşit (Mâlikî/Hanbelî)	تعاقل المرأة الرجل إلى ثلث الدية;إلى الثلث	Mâlikî ve Hanbelî; Şâfiî/Hanefî: her şeyde yarı
+ukubat	diyet	baş yaraları babı (Hanefî)	باب الشجاج	Hanefî; Hidâye bab adı
+ukubat	diyet	baş yaraları ve kemik kırma babı (Hanbelî)	باب الشجاج وكسر العظام	Hanbelî; Zâd bab adı
+ukubat	diyet	nefis diyetinin miktarları babı (Hanbelî)	باب مقادير ديات النفس	Hanbelî; Zâd bab adı
+ukubat	diyet	organ ve menfaat diyetleri babı (Hanbelî)	باب ديات الأعضاء ومنافعها	Hanbelî; Zâd bab adı
+ukubat	diyet	âkıle ve yüklendiği babı (Hanbelî)	باب العاقلة وما تحمله	Hanbelî; Zâd bab adı
+ukubat	diyet	maâkil;âkıle kitabı (Hanefî)	كتاب المعاقل;المعاقل;المعقلة	Hanefî; Hidâye bab adı
+ukubat	diyet	divan ehli (Hanefî âkıle)	أهل الديوان;الديوان;العطاء	Hanefî: âkıle divan ehlidir; yoksa aşiret
+ukubat	diyet	katilin kendisi de âkıleye dahil (Hanefî)	القاتل كأحدهم;يدخل القاتل مع العاقلة	Hanefî; Şâfiî: dahil değil
+ukubat	diyet	âkılenin taşıdığı alt sınır	نصف عشر الدية;ثلث الدية فأكثر	Hanefî: yirmide bir; Mâlikî/Hanbelî: üçte bir
+ukubat	diyet	âkıle köleyi taşımaz	لا تحمل العاقلة عبدا;ولا صلحا	Ortak (hadis kalıbı)
+ukubat	diyet	âkıle kişi başına (Şâfiî);yarım dinar;çeyrek dinar	نصف دينار;ربع دينار;الغني;المتوسط	Şâfiî
+ukubat	diyet	hayvan cinayeti ve hayvana cinayet (Hanefî)	جناية البهيمة والجناية عليها	Hanefî; Hidâye bab adı
+ukubat	diyet	kölenin cinayeti babı (Hanefî)	جناية المملوك والجناية عليه;دفعه أو فداه;الدفع والفداء	Hanefî: efendi köleyi teslim eder veya fidye verir
+ukubat	diyet	köle ve müdebberin gasbı (Hanefî)	غصب العبد والمدبر;جناية المدبر وأم الولد	Hanefî; Hidâye bab adı
+ukubat	diyet	cenin faslı (Hanefî);beş yüz dirhem	فصل في الجنين;خمسمائة درهم;نصف عشر الدية	Hanefî: gurre = 500 dirhem
+ukubat	diyet	gurrenin değeri;beş deve	خمس من الإبل;نصف عشر الدية;عشر دية الأم	ifade mezhebe göre değişir
+ukubat	diyet	sakal ve saç diyeti	اللحية;شعر الرأس;الحاجبين;الأهداب	Hanefî/Hanbelî: tam diyet; Şâfiî/Mâlikî: hükûmet
+ukubat	diyet	akıl giderme diyeti	ذهاب العقل;الدية كاملة;في العقل الدية	
+ukubat	diyet	ses kaybı;tat;koku;cinsel güç	الصوت;الذوق;الشم;الجماع;الإمناء	
+ukubat	diyet	kambur etme;felç	الحدب;الشلل;شل	
+ukubat	diyet	kemik kırma diyeti;kaburga;köprücük	الضلع;الترقوة;الزند;جمل	Hanbelî/Mâlikî ?: kaburga ve köprücükte bir deve (Ömer eseri)
+ukubat	diyet	bir yarada birden çok diyet;diyetlerin birleşmesi	تداخل الديات;تعدد الأروش	
+ukubat	diyet	diyetin ödeneceği süre (kasıt)	حالة;في مال الجاني;العمد لا تحمله العاقلة	Ortak (Hanefî: amd diyeti 3 yılda ?)
+ukubat	keffâret	keffâret faslı (Hanbelî)	باب كفارة القتل	Hanbelî; Zâd bab adı
+ukubat	keffâret	kasten öldürmede keffâret yok	لا كفارة في العمد;العمد لا كفارة فيه	Hanefî/Mâlikî/Hanbelî; Şâfiî: var
+ukubat	keffâret	şibh-i amdde keffâret	كفارة شبه العمد	Ortak (Mâlikî hariç)
+ukubat	keffâret	mirastan mahrumiyet (katil)	القاتل لا يرث;حرمان القاتل من الميراث	ayrıntı ferâizde
+ukubat	kasâme	kasâme kitabı (Hanefî/Hanbelî)	كتاب القسامة;باب القسامة	Hanefî/Hanbelî bab adı
+ukubat	kasâme	mahalle halkının yemini (Hanefî)	أهل المحلة;ما قتلناه ولا علمنا له قاتلا;يتخيرهم الولي	Hanefî: yemin davalılara, sonra diyet
+ukubat	kasâme	kasâmede diyet (Hanefî)	ثم يقضى بالدية على أهل المحلة	Hanefî
+ukubat	kasâme	tedmiye;maktulün "kanım falancadadır" sözü	التدمية;دمي عند فلان;قول المقتول	Mâlikî
+ukubat	kasâme	levs (Mâlikî);bir adil şahit	اللوث;الشاهد العدل;شاهد واحد على القتل	Mâlikî
+ukubat	kasâme	kasâme ile kısas	يقتل بالقسامة;القود بالقسامة	Mâlikî/Hanbelî: kısas; Şâfiî cedîd: diyet; Hanefî: diyet
+ukubat	kasâme	levs: açık düşmanlık (Hanbelî)	العداوة الظاهرة;كما بين الأنصار وأهل خيبر	Hanbelî
+ukubat	kasâme	Hayber kıssası	خيبر;عبد الله بن سهل;حويصة ومحيصة	Ortak (hadis)
+ukubat	kasâme	kasâmede yemin edenler;erkek asabe	يحلفها الرجال;العصبة;رجلان فأكثر	Mâlikî ?
+ukubat	kasâme	ölüye yakın bulunan topluluk;kalabalıkta ölüm	الزحام;مات في زحمة;بيت المال	
+ukubat	bağy	bağy babı (Hanefî)	باب البغاة	Hanefî; Hidâye siyer içinde
+ukubat	bağy	isyancılarla savaş babı (Hanbelî)	باب قتال أهل البغي;كتاب قتال أهل البغي	Hanbelî; Muğnî/Zâd
+ukubat	bağy	bağy babı (Mâlikî);bâğiye	الباغية;باب في الباغية;البغاة	Mâlikî ?
+ukubat	bağy	imama itaat;biatı bozma	طاعة الإمام;الخروج على الإمام;نزع يدا من طاعة	
+ukubat	bağy	isyancılara elçi gönderme	يراسلهم;يبعث إليهم;يسألهم ما ينقمون	
+ukubat	bağy	isyancıların kadısı ve vergisi	قاضي البغاة;ما أخذوه من الزكاة والخراج	
+ukubat	bağy	eşkıya topluluğu ile ehl-i bağy farkı	المحاربين;الفرق بين البغاة والمحاربين	
+ukubat	bağy	isyancının malını kullanma;silahları	لا يستعمل سلاحهم;أموالهم;كراعهم	
+ukubat	ridde	mürtedlerin hükümleri babı (Hanefî)	باب أحكام المرتدين	Hanefî; Hidâye siyer içinde
+ukubat	ridde	mürtedin hükmü babı (Hanbelî)	باب حكم المرتد	Hanbelî; Zâd bab adı
+ukubat	ridde	mürted kitabı (Hanbelî Muğnî)	كتاب المرتد	Hanbelî
+ukubat	ridde	ridde babı (Mâlikî)	باب في الردة;الردة كفر المسلم	Mâlikî ?
+ukubat	ridde	mürted kadın öldürülmez (Hanefî)	المرتدة لا تقتل;تحبس حتى تسلم	Hanefî; diğer üç: öldürülür
+ukubat	ridde	tövbeye davet müstehap (Hanefî)	يعرض عليه الإسلام;تكشف شبهته;يستحب الإمهال	Hanefî
+ukubat	ridde	üç gün mühlet (Mâlikî/Hanbelî)	ثلاثة أيام;يستتاب ثلاثا	Mâlikî/Hanbelî: vacip
+ukubat	ridde	zındığın tövbesi kabul edilmez	لا تقبل توبة الزنديق;الزنديق لا يستتاب	Mâlikî; Hanbelîde bir rivâyet; Hanefîde ihtilaf
+ukubat	ridde	Peygambere söven (sâbb)	ساب النبي;سب الرسول;الشاتم	tövbesi ihtilaflı
+ukubat	ridde	mürtedin mirası (Hanefî);ridde öncesi/sonrası kazanç	كسب الإسلام;كسب الردة;فيء	Hanefî: İslam kazancı müslüman varise
+ukubat	ridde	mürtedin dâru'l-harbe katılması	لحق بدار الحرب;اللحاق	Hanefî
+ukubat	ridde	mürtedin nikâhı;evliliğin feshi	انفساخ النكاح بالردة;تبين امرأته	aile ile bağlantılı
+ukubat	ridde	çocuğun irtidadı	ردة الصبي;إسلام الصبي	Hanefî: mümeyyiz çocuğun riddesi sahih ?
+ukubat	ridde	sihir;sihirbaz	السحر;الساحر;قتل الساحر	Hanefî/Mâlikî/Hanbelî: öldürülür; Şâfiî: ayrıntılı
+ukubat	ridde	namazı terk eden	تارك الصلاة;ترك الصلاة كسلا	Hanbelî: küfür (mezheb); Şâfiî/Mâlikî: had; ayrıntı ibadet
+ukubat	hudûd	hadler kitabı	كتاب الحدود;الحدود	Hanefî/Hanbelî bab adı
+ukubat	hudûd	had gerektiren ve gerektirmeyen ilişki (Hanefî)	باب الوطء الذي يوجب الحد والذي لا يوجبه	Hanefî; Hidâye bab adı
+ukubat	hudûd	zinaya şahitlik ve dönme babı (Hanefî)	باب الشهادة على الزنا والرجوع عنها	Hanefî; Hidâye bab adı
+ukubat	hudûd	Allah hakkı;kul hakkı	حق الله;حق الآدمي;حق العبد;حقوق الله	
+ukubat	hudûd	şüphe türleri (Hanefî);mahalde şüphe;fiilde şüphe;akitte şüphe	شبهة في المحل;شبهة في الفعل;شبهة الاشتباه;شبهة حكمية;شبهة العقد	Hanefî
+ukubat	hudûd	üç talakla boşanmış kadın;iddet içinde ilişki	المطلقة ثلاثا في العدة;معتدة	Hanefî örneği: fiilde şüphe
+ukubat	hudûd	kiralık kadın;ücretle zina	المستأجرة للزنا	Hanefî: Ebû Hanîfe'ye göre had yok; diğerleri: had ?
+ukubat	hudûd	dâru'l-harbte had uygulanmaz	لا تقام الحدود في دار الحرب	Hanefî
+ukubat	hudûd	mescitte had uygulanmaz	لا تقام الحدود في المساجد	
+ukubat	hudûd	şahitlikte gecikme (taqâdum)	التقادم;حد متقادم;شهادة متقادمة	Hanefî: gecikmiş şahitlikle had düşer
+ukubat	hudûd	hadlerin kefaret olması	الحدود كفارات;زواجر;جوابر	Hanefî: zevâcir
+ukubat	hudûd	şefaat;hadlerde aracılık	الشفاعة في الحدود	
+ukubat	hudûd	ikrarın dört meclis olması	أربع مرات;أربعة مجالس;يرده حتى يقر أربعا	Hanefî/Hanbelî: dört ikrar; Şâfiî/Mâlikî: bir ikrar yeter
+ukubat	zinâ	zina babı (Mâlikî)	باب في الزنا;الزنا وطء مكلف مسلم فرج آدمي	Mâlikî ?
+ukubat	zinâ	zina haddi babı (Hanbelî)	باب حد الزنا	Hanbelî; Zâd bab adı
+ukubat	zinâ	tağrîb had değil siyasettir (Hanefî)	التغريب سياسة;لا يجمع بين الجلد والنفي	Hanefî
+ukubat	zinâ	recm ile celde birlikte olmaz	لا يجمع بين الجلد والرجم	Hanefî/Şâfiî/Mâlikî; Hanbelî bir rivâyet: birlikte
+ukubat	zinâ	kadının sürgünü;mahrem ile	المرأة تغرب مع محرم;لا تغرب المرأة	Mâlikî: kadın sürülmez
+ukubat	zinâ	hamilelikle zinanın sübûtu	ظهور الحمل;الحمل;حمل امرأة لا زوج لها	Mâlikî (ve Hanbelî bir rivâyet); Şâfiî/Hanefî: had yok
+ukubat	zinâ	livâta cezası (Hanefî);ta'zîr	اللواط يعزر;لا حد فيه عند أبي حنيفة	Hanefî: Ebû Hanîfe'ye göre ta'zîr; İmameyn: zina gibi
+ukubat	zinâ	livâta cezası recm (Mâlikî/Hanbelî)	يرجم الفاعل والمفعول;أحصنا أو لم يحصنا	Mâlikî; Hanbelî: zina gibi ?
+ukubat	zinâ	ihsanın şartları (Hanefî)	شروط الإحصان;الحرية;الإسلام;النكاح الصحيح;الدخول	Hanefî: İslâm şartı; Şâfiî: şart değil
+ukubat	zinâ	zimmî recmedilir mi	رجم اليهوديين;الذمي المحصن	Şâfiî/Hanbelî: recm; Hanefî/Mâlikî: hayır
+ukubat	zinâ	zinada şahitlerin tutarlılığı;şahitlerin ayrışması	اختلاف الشهود;في زاوية;كالميل في المكحلة	
+ukubat	zinâ	eksik şahit sayısı;şahitlere kazf haddi	نقص عدد الشهود;حد الشهود;شهادة ثلاثة	
+ukubat	zinâ	kadının had sırasında giyimi	تشد عليها ثيابها;قاعدة;قائما	
+ukubat	zinâ	celde nasıl vurulur;yüz ve tenasül hariç	يتقى الوجه والفرج والمقاتل;يفرق الضرب	
+ukubat	zinâ	recm şahitlerin başlaması	يبدأ الشهود بالرجم;ثم الإمام	Hanefî
+ukubat	zinâ	çocuk ve delinin zinası;mükrehin zinası	لا حد على صبي ولا مجنون;المكره على الزنا	
+ukubat	zinâ	cahillikle zina;haramlığı bilmemek	ادعى الجهل بالتحريم;قريب عهد بالإسلام	
+ukubat	kazf	kazf babı (Hanbelî)	باب القذف	Hanbelî; Zâd bab adı
+ukubat	kazf	kazf haddi babı (Hanefî)	باب حد القذف	Hanefî; Hidâye bab adı
+ukubat	kazf	kazf babı (Mâlikî)	باب في القذف;نفي النسب	Mâlikî ?
+ukubat	kazf	kazf haddi Allah hakkı ağır basar (Hanefî)	يغلب فيه حق الله;لا يورث;لا يصح العفو	Hanefî; Şâfiî/Hanbelî: kul hakkı, affedilir
+ukubat	kazf	tarîz ile had (Mâlikî)	التعريض يوجب الحد;حد في التعريض	Mâlikî: karine ile anlaşılan ta'rîzde had; Hanbelî bir rivâyet
+ukubat	kazf	nesebi reddetme;"sen babanın değilsin"	نفي النسب;لست لأبيك;قطع نسبه	
+ukubat	kazf	kazf edilenin muhsan şartları	مسلم;عاقل;بالغ;حر;عفيف عن الزنا	
+ukubat	kazf	kâzifin şahitliği reddedilir	لا تقبل شهادة القاذف;إلا الذين تابوا	Hanefî: tövbe ile de kabul edilmez; diğerleri: tövbe ile kabul
+ukubat	kazf	kazfta ikrar;birden çok kazf;topluluğa kazf	قذف جماعة;حد واحد;تكرار القذف	Hanefî: tek had; Şâfiî: her birine had
+ukubat	kazf	ölüyü kazf	قذف الميت;ولد الميت يطالب	
+ukubat	sirka	hırsızlık kitabı (Hanefî)	كتاب السرقة	Hanefî; Hidâye bab adı
+ukubat	sirka	kesilen ve kesilmeyen mallar babı (Hanefî)	باب ما يقطع فيه وما لا يقطع	Hanefî; Hidâye bab adı
+ukubat	sirka	hırsızlıkta kesme babı (Hanbelî)	باب القطع في السرقة;كتاب القطع في السرقة	Hanbelî; Zâd/Muğnî
+ukubat	sirka	hırsızlık babı (Mâlikî)	باب في السرقة	Mâlikî ?
+ukubat	sirka	hırsızlık nisabı on dirhem (Hanefî)	عشرة دراهم;دينار;مضروبة	Hanefî
+ukubat	sirka	hırsızlık nisabı üç dirhem (Mâlikî/Hanbelî)	ثلاثة دراهم;ربع دينار أو ثلاثة دراهم	Mâlikî ve Hanbelî
+ukubat	sirka	çabuk bozulan mal;et;meyve	ما يتسارع إليه الفساد;الفواكه الرطبة;اللحم	Hanefî: kesilmez; diğerleri: hırzdan alınmışsa kesilir
+ukubat	sirka	aslı mubah olan mal;odun;kamış;balık	ما يوجد تافها مباحا;الحطب;القصب;الصيد	Hanefî: kesilmez
+ukubat	sirka	Mushaf çalma;çalgı aleti	المصحف;آلات اللهو;الطنبور	Hanefî: kesilmez ?
+ukubat	sirka	ağaçtaki meyve;asıldaki üzüm	الثمر المعلق;لا قطع في ثمر ولا كثر;الجرين	Ortak (hadis kalıbı)
+ukubat	sirka	açlık yılında hırsızlık	عام المجاعة;عام الرمادة	Ortak (Hanbelî özellikle vurgular)
+ukubat	sirka	ödünç alıp inkâr (Hanbelî)	جحد العارية;المستعير الجاحد	Hanbelî: kesilir; diğerleri: kesilmez
+ukubat	sirka	ikinci hırsızlıkta sol ayak;üçüncüde	الرجل اليسرى;ثم يحبس;اليد اليسرى	Hanefî/Hanbelî: üçüncüde hapis; Şâfiî/Mâlikî: sol el
+ukubat	sirka	kesme ve tazmin bir arada olmaz (Hanefî)	لا يجتمع القطع والضمان;القطع والغرم	Hanefî; Şâfiî/Hanbelî: ikisi birlikte; Mâlikî: zenginse ödettirilir
+ukubat	sirka	mal sahibinin hibesi;nisabdan düşme	وهبها له;نقصت قيمتها;ملكها السارق	Hanefî: had düşer
+ukubat	sirka	hırzın türleri;bekçi;kilit;kapı	حرز بنفسه;حرز بالحافظ;الحافظ;الغلق	Hanefî terimleri: حرز بالمكان/بالحافظ
+ukubat	sirka	cami ve hamamdan hırsızlık	المسجد;الحمام;حصر المسجد	hırz ihtilaflı
+ukubat	sirka	eşin ve akrabanın malı (Hanefî)	ذي رحم محرم;زوجته;لا قطع	Hanefî: mahrem akrabadan çalana had yok
+ukubat	sirka	ortakların birlikte hırsızlığı	اشتركوا في السرقة;بلغ نصيب كل واحد نصابا	nisab payı ihtilaflı
+ukubat	sirka	kesilen elin boynuna asılması	تعلق يده في عنقه	Şâfiî/Hanbelî: sünnet ?
+ukubat	hirâbe	yol kesme babı (Hanefî)	باب قطع الطريق	Hanefî; Hidâye bab adı
+ukubat	hirâbe	yol kesicilerin haddi babı (Hanbelî)	باب حد قطاع الطريق	Hanbelî; Zâd bab adı
+ukubat	hirâbe	hirâbe babı (Mâlikî)	باب في الحرابة;المحارب;الحرابة	Mâlikî; Müdevvene: كتاب المحاربين ?
+ukubat	hirâbe	imamın cezayı seçmesi (Mâlikî)	يخير الإمام;تخيير الإمام;أو للتخيير	Mâlikî: imam dört cezadan seçer; diğerleri: tertip
+ukubat	hirâbe	cezanın suça göre sıralanması	أو للتنويع;على ترتيب الجنايات	Şâfiî/Hanefî/Hanbelî
+ukubat	hirâbe	şehir içinde hirâbe	في المصر;داخل البلد	Hanefî: şehirde yol kesme yok (zâhirü'r-rivâye); diğerleri: var
+ukubat	hirâbe	aldatarak öldürme ve mal alma	المخادعة;الغيلة حرابة	Mâlikî
+ukubat	hirâbe	yol kesicide affın olmaması	لا يصح العفو;القتل حتما;تحتم القتل	
+ukubat	hirâbe	nefy (yol kesicide);hapis	النفي;الحبس;يطلبون;ينفوا من الأرض	Hanefî: hapis; Şâfiî: ta'zîr hapsi; Mâlikî: başka beldede hapis
+ukubat	içki	içki haddi babı (Hanefî)	باب حد الشرب	Hanefî; Hidâye bab adı
+ukubat	içki	sarhoş edici haddi babı (Hanbelî)	باب حد المسكر	Hanbelî; Zâd bab adı
+ukubat	içki	içki babı (Mâlikî)	باب في الشرب;حد الشارب	Mâlikî ?
+ukubat	içki	içki haddi seksen	ثمانون جلدة;ثمانين	Hanefî ve Mâlikî; Hanbelî (mezheb ?); Şâfiî: 40
+ukubat	içki	sarhoşun tarifi (Ebû Hanîfe)	من لا يعقل منطقا;لا يعرف الرجل من المرأة;السماء من الأرض	Hanefî
+ukubat	içki	sarhoşun tarifi (İmameyn/Şâfiî);sözü karışan	يخلط في كلامه;اختلط كلامه;هذيانه	Hanefî İmameyn/Şâfiî
+ukubat	içki	içki türleri (Hanefî);hamr;tılâ;nakî	الطلاء;نقيع الزبيب;السكر;المثلث;الباذق	Hanefî
+ukubat	içki	üzüm ve hurma dışından içki (Hanefî)	نبيذ التمر والزبيب;المسكر من غير العنب	Hanefî: Ebû Hanîfe sarhoş etmeyen miktarı haram saymaz; fetva İmam Muhammed ?
+ukubat	içki	her sarhoş edici hamrdır	كل مسكر خمر;ما أسكر كثيره فقليله حرام	Şâfiî/Mâlikî/Hanbelî (Hanefî fetvası da)
+ukubat	içki	ağız kokusu ile had	يحد بالرائحة;الرائحة	Mâlikî: had; Hanbelî bir rivâyet; Şâfiî/Hanefî: had yok
+ukubat	içki	ayık iken had	يحد إذا صحا;بعد الإفاقة	
+ukubat	içki	esrar;haşhaş;uyuşturucu	الحشيشة;البنج;الأفيون;المخدر	Müteahhirîn; Hanbelî (İbn Teymiyye): had; diğerleri: ta'zîr ?
+ukubat	içki	içki ticareti;sirkeye dönüştürme	تخليل الخمر;الخل;بيع الخمر	ayrıntı muamelat
+ukubat	içki	hamrın necis olması	الخمر نجسة	ayrıntı ibadet
+ukubat	ta'zîr	ta'zîr faslı (Hanefî)	فصل في التعزير;باب التعزير	Hanefî; Hanbelî Zâd: باب التعزير
+ukubat	ta'zîr	ta'zîrin üst sınırı (Hanefî);otuz dokuz	تسعة وثلاثين;أكثر التعزير	Hanefî: Ebû Hanîfe 39; Ebû Yûsuf 75
+ukubat	ta'zîr	ta'zîr on kırbaçtan fazla olmaz (Hanbelî)	لا يزاد على عشر جلدات;عشرة أسواط	Hanbelî mezheb; hadis kalıbı
+ukubat	ta'zîr	ta'zîr imamın takdirine göre (Mâlikî)	التعزير لا حد لأكثره;باجتهاد الإمام	Mâlikî: haddi aşabilir
+ukubat	ta'zîr	ta'zîr ile öldürme;siyaseten katl	القتل تعزيرا;القتل سياسة;السياسة الشرعية	Hanefî/Mâlikî terimi; Hanbelî müteahhirîn
+ukubat	ta'zîr	teşhir;yüzünü karartma;mal cezası	التشهير;التعزير بأخذ المال;التعزير بالمال	mal cezası ihtilaflı
+ukubat	ta'zîr	ta'zîrde ölüm olursa tazmin	إن مات من التعزير ضمن	Şâfiî; Hanefî/Mâlikî/Hanbelî: tazmin yok
+ukubat	ta'zîr	günah ve kul hakkına ta'zîr;keffâreti olmayan günah	معصية لا حد فيها ولا كفارة	Ortak (tarif kalıbı)
+ukubat	ta'zîr	hapis ta'zîri;sürgün ta'zîri	الحبس تعزيرا;النفي تعزيرا	
+ukubat	sâil	saldırganı def babı (Hanbelî)	باب دفع الصائل;الصائل	Hanbelî ?; Hanefîde ayrı kitap yok
+ukubat	sâil	namus, can ve mal için def	الدفع عن النفس;الدفع عن الحريم;الدفع عن المال	
+ukubat	sâil	nefsi def vacip midir	يجب الدفع;يجوز الاستسلام;كن عبد الله المقتول	ayrıntı ihtilaflı
+ukubat	sâil	saldırgan deve (Hanefî tazmini)	الجمل الصائل;قتل جملا صال عليه ضمن	Hanefî: hayvanı öldüren tazmin eder; diğerleri: etmez
+ukubat	sâil	hayvanın verdiği zarar (Hanefî);hayvan hederdir	العجماء جبار;جرح العجماء جبار	Ortak (hadis kalıbı)
+ukubat	sâil	hayvanın ön ve arka ayağı	الرجل;نفحت برجلها;وطئت بيدها	Hanefî: binici ön ayakla verdiği zarardan sorumlu
+ukubat	sâil	saldırgan köpek;kuduz köpek	الكلب العقور;اقتناء الكلب	
+ukubat	sâil	sünnet hükmü (mezhepler)	الختان سنة;الختان واجب	Şâfiî/Hanbelî: vacip; Hanefî/Mâlikî: sünnet
+ukubat	cihad	siyer kitabı (Hanefî)	كتاب السير;السير الكبير	Hanefî; İmam Muhammed es-Siyerü'l-kebîr
+ukubat	cihad	cihad kitabı (Mâlikî/Hanbelî)	كتاب الجهاد;باب الجهاد	Mâlikî/Hanbelî bab adı
+ukubat	cihad	savaşın keyfiyeti babı (Hanefî)	باب كيفية القتال;الدعوة قبل القتال	Hanefî; Hidâye bab adı
+ukubat	cihad	ganimet ve taksimi babı (Hanefî)	باب الغنائم وقسمتها;قسمة الغنائم	Hanefî; Hidâye bab adı
+ukubat	cihad	nefl;teşvik payı	التنفيل;النفل;نفل	
+ukubat	cihad	süvari ve piyade payı	للفارس سهمان;للراجل سهم;ثلاثة أسهم	Hanefî (Ebû Hanîfe): süvariye iki pay; diğerleri: üç pay
+ukubat	cihad	radh;ganimetten küçük pay	الرضخ;يرضخ;الصبي والمرأة والعبد	
+ukubat	cihad	kâfirlerin istîlâsı babı (Hanefî)	باب استيلاء الكفار;أحرزوها بدارهم	Hanefî: kâfirler müslüman malını mülk edinir
+ukubat	cihad	müste'men babı (Hanefî)	باب المستأمن;المستأمن;الحربي المستأمن	Hanefî; Hidâye bab adı
+ukubat	cihad	öşür ve haraç babı (Hanefî)	باب العشر والخراج;الخراج;أرض العشر;أرض الخراج	Hanefî; Hidâye bab adı
+ukubat	cihad	haraç türleri;mukâseme haracı;vazife haracı	خراج المقاسمة;خراج الوظيفة	Hanefî
+ukubat	cihad	fethedilen arazi;anveten;sulhen	عنوة;صلحا;فتحت عنوة;السواد	
+ukubat	cihad	dâru'l-harbe dönüşme şartları (Hanefî)	تصير دار حرب;إجراء أحكام الكفر;متاخمة	Hanefî
+ukubat	cihad	ribât;sınır bekçiliği	الرباط;المرابطة;الثغر;الثغور	
+ukubat	cihad	davet ulaşmadan savaşma	من لم تبلغه الدعوة;الدعوة إلى الإسلام	
+ukubat	cihad	ganimetten çalma;gulûl	الغلول;الغال	
+ukubat	cihad	şehit (savaşta);şehidin hükmü	الشهيد;شهيد المعركة	cenaze hükmü ibadette
+ukubat	cihad	kâfirden yardım alma	الاستعانة بالكفار;الاستعانة بالمشركين	
+ukubat	cihad	düşman ülkesine Mushaf götürme;silah satma	السفر بالمصحف;بيع السلاح لأهل الحرب	
+ukubat	cihad	esirlerin hükmü (Hanefî);menn yok	لا يفادى;لا يمن عليهم;يقتلهم أو يسترقهم	Hanefî: Ebû Hanîfe'ye göre menn ve fidye yok ?
+ukubat	cihad	kadın ve çocukları esir alma;köleleştirme	سبي;السبي;السبايا;النساء والذرية	
+ukubat	cihad	esir kadınla ilişki;istibrâ	استبراء المسبية	ayrıntı aile
+ukubat	cizye	cizye babı (Hanefî)	باب الجزية	Hanefî; Hidâye bab adı
+ukubat	cizye	cizye miktarı (Hanefî);kırk sekiz;yirmi dört;on iki dirhem	ثمانية وأربعين درهما;أربعة وعشرين;اثني عشر درهما	Hanefî: zengin/orta/fakir
+ukubat	cizye	cizye miktarı (Mâlikî);dört dinar;kırk dirhem	أربعة دنانير;أربعون درهما	Mâlikî
+ukubat	cizye	anlaşmalı cizye;zorla cizye	جزية صلحية;جزية عنوية	Mâlikî ?
+ukubat	cizye	cizye kimden alınır (Hanefî/Mâlikî);bütün kâfirler	من كل كافر;عبدة الأوثان من العجم	Hanefî: Arap putperesti hariç; Mâlikî: hepsinden
+ukubat	cizye	cizyenin düşmesi;müslüman olma	تسقط بالإسلام;أسلم سقطت	Hanefî/Mâlikî: düşer; Şâfiî: geçmişi düşmez
+ukubat	cizye	zimmîlerin hükümleri babı (Hanbelî)	باب أحكام أهل الذمة	Hanbelî; Zâd bab adı
+ukubat	cizye	kilise inşası;eski mabedin onarımı	إحداث كنيسة;البيع;الكنائس;ترميم	
+ukubat	cizye	zimmînin ticaret öşrü	العشر;نصف العشر;عشور أهل الذمة	
+ukubat	hudne	muvâdea (Hanefî)	الموادعة;باب الموادعة	Hanefî terimi
+ukubat	hudne	hudne süresi sınırı	أكثر من عشر سنين;بحسب المصلحة	Hanefî: maslahata göre; Şâfiî/Hanbelî: 10 yıl ?
+ukubat	hudne	antlaşmanın bozulduğunu bildirme;nebz	النبذ;نبذ إليهم;نقض الهدنة	
+ukubat	ikrah	ikrah;zorlama	الإكراه;المكره;أكره;كتاب الإكراه	Hanefî: ayrı kitap; Şâfiî: dağınık
+ukubat	ikrah	tam ikrah;eksik ikrah	الإكراه الملجئ;الإكراه غير الملجئ;إكراه تام;إكراه ناقص	Hanefî
+ukubat	ikrah	ikrahla küfür sözü	أكره على كلمة الكفر;وقلبه مطمئن بالإيمان	
+yargi	kazâ	kadının âdabı kitabı (Hanefî)	كتاب أدب القاضي;أدب القاضي	Hanefî; Hidâye bab adı (Hassâf)
+yargi	kazâ	kazâ kitabı (Hanbelî)	كتاب القضاء	Hanbelî; Muğnî/Zâd bab adı
+yargi	kazâ	kadının âdabı babı (Hanbelî)	باب آداب القاضي	Hanbelî; Zâd bab adı
+yargi	kazâ	hükmün yolu ve sıfatı babı (Hanbelî)	باب طريق الحكم وصفته	Hanbelî; Zâd bab adı
+yargi	kazâ	kazâ babı (Mâlikî)	باب في القضاء;أهل القضاء عدل ذكر فطن مجتهد	Mâlikî ?: Halîl kalıbı
+yargi	kazâ	tahkîm babı (Hanefî)	باب التحكيم	Hanefî; Hidâye bab adı
+yargi	kazâ	zâhiren âdil (Hanefî);görünüşte adâlet	ظاهر العدالة;المسلمون عدول بعضهم على بعض	Hanefî: Ebû Hanîfe'ye göre tezkiye istenmez (had ve kısas hariç)
+yargi	kazâ	gizli tezkiye;açık tezkiye	تزكية السر;تزكية العلانية;المستورة	Hanefî terimi
+yargi	kazâ	hüküm bâtınen nafiz (Hanefî)	ينفذ ظاهرا وباطنا;قضاء القاضي ينفذ باطنا	Hanefî: akit ve fesihte (Ebû Hanîfe); diğerleri: yalnız zâhiren
+yargi	kazâ	kadının kadın olması	ولاية المرأة القضاء;تقضي فيما تشهد فيه	Hanefî: had ve kısas dışında caiz; diğerleri: caiz değil
+yargi	kazâ	kadılık için ictihad şartı	المجتهد شرط الأولوية;تقليد الجاهل	Hanefî: evleviyet şartı; Şâfiî/Mâlikî/Hanbelî: şart (zaruret hariç)
+yargi	kazâ	kadılığı talep etme;kadılıktan kaçınma	طلب القضاء;من ولي القضاء فقد ذبح بغير سكين	
+yargi	kazâ	sicil;mahkeme kaydı;mahzar	السجل;المحضر;المحاضر والسجلات;ديوان القاضي	Hanefî metinlerde sık
+yargi	kazâ	önceki kadının divanı;mahkumların durumu	ديوان القاضي المعزول;ينظر في المحبوسين;الأوصياء	
+yargi	kazâ	kadının kendine ve akrabasına hükmü	لا يقضي لنفسه;ولا لمن لا تقبل شهادته له	
+yargi	kazâ	müftînin şartları;fetva verme	المفتي;الفتوى;أفتى;المستفتي	ayrıntı usul
+yargi	kazâ	hâkimin hükmü ihtilafı kaldırır	حكم الحاكم يرفع الخلاف	Ortak (kaide)
+yargi	kazâ	kadılık bölgesi;yetki	ولاية عامة;ولاية خاصة;عمله;بلده	
+yargi	kazâ	davaların sırası;önce gelen	يقدم الأسبق;السابق	
+yargi	kazâ	dürüst olmayan şahit;şahitleri ayırma	يفرق الشهود;استفسرهم	
+yargi	kazâ	hâkimin istişaresi;fakihleri toplama	يشاور الفقهاء;المشاورة	
+yargi	kazâ	kadının rızkı;maaş;ücret alma	الرزق;الأجرة على القضاء	
+yargi	gâib	gâib aleyhine hüküm verilmez (Hanefî)	لا يقضى على غائب;إلا بحضور نائبه	Hanefî; diğerleri: verilir
+yargi	gâib	kadının kadıya yazısı babı (Hanefî/Hanbelî)	باب كتاب القاضي إلى القاضي	Hanefî/Hanbelî bab adı
+yargi	gâib	yazının şartları;iki şahit;mühür	شاهدين;الختم;العنوان;قرأه عليهم	
+yargi	gâib	gâibin vekili;müsahhar	المسخر;وكيل الغائب	Hanefî terimi ?
+yargi	kısmet	kısmet kitabı (Hanefî)	كتاب القسمة	Hanefî; Hidâye bab adı
+yargi	kısmet	kısmet babı (Hanbelî)	باب القسمة	Hanbelî; Zâd bab adı
+yargi	kısmet	taksim satış mıdır ayırma mıdır	القسمة إفراز;القسمة بيع;معنى البيع	Hanefî: misliyatta ayırma; Mâlikî: türe göre; Hanbelî: ifrâz
+yargi	kısmet	rıza ile taksim;zor ile taksim	قسمة تراض;قسمة إجبار	Hanbelî/Mâlikî terimi
+yargi	kısmet	kur'a ile taksim (Mâlikî);rıza ile	قسمة القرعة;قسمة المراضاة;قسمة المهايأة	Mâlikî: üç tür
+yargi	kısmet	taksimde hata ve gabin	الغلط في القسمة;الغبن;ادعى غلطا	
+yargi	kısmet	taksimden sonra hak sahibi çıkması	استحقاق بعض;ظهر دين;ظهر وارث	
+yargi	kısmet	taksimcinin ücreti	أجرة القاسم;على عدد الرءوس;على قدر الأنصباء	Hanefî: kişi başına; diğerleri: paya göre
+yargi	şehâdet	şahitlikler kitabı (Hanefî/Hanbelî)	كتاب الشهادات	Ortak bab adı
+yargi	şehâdet	şahitlik babı (Mâlikî)	باب في الشهادة;العدل حر مسلم عاقل بالغ	Mâlikî ?: Halîl kalıbı
+yargi	şehâdet	şahitlikte ihtilaf babı (Hanefî)	باب الاختلاف في الشهادة;موافقة الشهادة الدعوى	Hanefî; Hidâye bab adı
+yargi	şehâdet	kabul edilen ve edilmeyen şahitlik (Hanefî)	باب من تقبل شهادته ومن لا تقبل	Hanefî; Hidâye bab adı
+yargi	şehâdet	şahitlikten dönme kitabı (Hanefî)	كتاب الرجوع عن الشهادات	Hanefî; Hidâye bab adı
+yargi	şehâdet	şahitliğin engelleri babı (Hanbelî)	باب موانع الشهادة	Hanbelî; Zâd bab adı
+yargi	şehâdet	şahitlik konusu türleri babı (Hanbelî)	باب أقسام المشهود به	Hanbelî; Zâd bab adı
+yargi	şehâdet	şahitliğe şahitlik ve dönme babı (Hanbelî)	باب الشهادة على الشهادة والرجوع عنها	Hanbelî; Zâd bab adı
+yargi	şehâdet	şahitlik lafzı;"şahitlik ederim"	لفظ الشهادة;أشهد;بلفظ أشهد	Hanefî/Şâfiî: şart
+yargi	şehâdet	kölenin şahitliği (Hanbelî)	تقبل شهادة العبد	Hanbelî; diğerleri: kabul edilmez
+yargi	şehâdet	şahit ve yemin kabul edilmez (Hanefî)	لا يقضى بشاهد ويمين	Hanefî; diğerleri: mal davalarında kabul
+yargi	şehâdet	çocukların yaralamada şahitliği (Mâlikî)	شهادة الصبيان في الجراح;بينهم;قبل تفرقهم	Mâlikî
+yargi	şehâdet	zimmîlerin birbirine şahitliği	شهادة أهل الذمة بعضهم على بعض	Hanefî: kabul; diğerleri: hayır
+yargi	şehâdet	vasiyette yolculukta kâfirin şahitliği	شهادة الكافر في الوصية في السفر	Hanbelî: kabul (âyet); diğerleri: hayır
+yargi	şehâdet	eşlerin birbirine şahitliği	شهادة أحد الزوجين للآخر	Hanefî/Mâlikî/Hanbelî: kabul edilmez; Şâfiî: kabul
+yargi	şehâdet	kardeşin kardeşe şahitliği;dostun şahitliği	شهادة الأخ لأخيه;الصديق	Ortak: kabul (Mâlikî şartlı)
+yargi	şehâdet	ortağın ve ücretlinin şahitliği	الشريك;الأجير الخاص;جر نفعا;دفع ضررا	
+yargi	şehâdet	tek kadının şahitliği;ebe	شهادة القابلة;امرأة واحدة;الولادة	Hanefî/Hanbelî: bir kadın yeter; Şâfiî: dört; Mâlikî: iki
+yargi	şehâdet	şahitlerin hükümden sonra dönmesi;tazmin	ضمن الشهود;الرجوع بعد الحكم;غرموا	
+yargi	şehâdet	şahit sayısı türleri;dört;iki;bir erkek iki kadın;bir	مراتب الشهادة;أربعة;اثنان	
+yargi	şehâdet	ramazan hilaline tek şahit	رؤية الهلال;شاهد واحد	ayrıntı oruç
+yargi	şehâdet	hadlerde kadın şahitliği	لا تقبل شهادة النساء في الحدود والقصاص	
+yargi	şehâdet	nikâh ve talakta kadın şahitliği	النكاح والطلاق;رجل وامرأتان	Hanefî: kabul; diğerleri: yalnız iki erkek
+yargi	şehâdet	şahitliğin dava ile uyuşması	مطابقة الدعوى;موافقة الشهادة للدعوى	Hanefî
+yargi	şehâdet	iki şahidin ihtilafı;lafız ve mânada	اختلف الشاهدان;اتفاق الشاهدين	Hanefî
+yargi	şehâdet	hatla şahitlik;yazıya şahitlik	الخط;الشهادة على الخط	Mâlikî: kabul; diğerleri: hayır ?
+yargi	şehâdet	şahitlikte ücret	أجرة الشاهد;أجرة التحمل	
+yargi	şehâdet	şarkıcı;oyun oynayan;satranç	المغني;اللاعب بالشطرنج;النرد;الحمام	mürüvvet/adâlet meseleleri
+yargi	şehâdet	şahitlikte muteber olan zaman	وقت الأداء;عند الأداء	
+yargi	dava	dava kitabı (Hanefî)	كتاب الدعوى	Hanefî; Hidâye bab adı
+yargi	dava	dava ve beyyineler babı (Hanbelî)	باب الدعاوى والبينات;كتاب الدعاوى والبينات	Hanbelî; Zâd/Muğnî
+yargi	dava	dava babı (Mâlikî)	باب في الدعوى;المدعي من تجرد قوله عن مصدق	Mâlikî ?: Halîl kalıbı
+yargi	dava	davacının tarifi;bırakılınca bırakılan	المدعي من إذا ترك ترك;من يخالف قوله الظاهر	Hanefî kalıbı / Şâfiî: zâhire aykırı
+yargi	dava	iki kişinin iddia ettiği şey babı (Hanefî)	باب ما يدعيه الرجلان	Hanefî; Hidâye bab adı
+yargi	dava	nesep davası babı (Hanefî)	باب دعوى النسب	Hanefî; Hidâye bab adı
+yargi	dava	tehâlüf;karşılıklı yemin babı (Hanefî)	باب التحالف;التحالف;يتحالفان	Hanefî; Hidâye bab adı
+yargi	dava	yemin babı (Hanefî)	باب اليمين	Hanefî; Hidâye dava içinde
+yargi	dava	davada yemin babı (Hanbelî)	باب اليمين في الدعاوى	Hanbelî; Zâd bab adı
+yargi	dava	nükûl ile hüküm (Hanefî/Hanbelî)	القضاء بالنكول;يقضى عليه بالنكول	Hanefî; Hanbelî (mal davasında); Şâfiî/Mâlikî: yemin davacıya döner
+yargi	dava	nükûlün üç kez arzı	يعرض عليه اليمين ثلاثا	Hanefî
+yargi	dava	dışarıdakinin beyyinesi tercih edilir	بينة الخارج أولى;تقدم بينة الخارج	Hanefî/Hanbelî; Şâfiî/Mâlikî: zilyedin beyyinesi
+yargi	dava	zilyedin beyyinesi tercih edilir	بينة الداخل;تقدم بينة صاحب اليد	Şâfiî/Mâlikî
+yargi	dava	beyyinelerin tercihi;tarihin öncelenmesi	أسبق تاريخا;الترجيح بالتاريخ;زيادة العدالة	Mâlikî: daha adil olan tercih
+yargi	dava	nitâc;doğum ile beyyine	النتاج;بينة النتاج	Hanefî
+yargi	dava	husûmet;hasım olma şartı	الخصومة;ليس بخصم;خصم	Hanefî
+yargi	dava	müddeâ aleyhin def'i;defi davası	الدفع;دفع الدعوى	Hanefî (Mecelle) ?
+yargi	dava	karinelere göre hüküm	القرائن;القرينة;الحكم بالقرائن	Mâlikî/Hanbelî (İbn Kayyim) ağırlıklı
+yargi	dava	karı-koca ev eşyası ihtilafı	متاع البيت;اختلف الزوجان في متاع البيت	
+yargi	dava	dava zaman aşımı;uzun süre susma	التقادم;عدم سماع الدعوى	Hanefî müteahhir (Osmanlı emri) ?; Mâlikî: hiyâze
+yargi	dava	hiyâze;uzun zilyetlik (Mâlikî)	الحيازة;حاز;عشر سنين	Mâlikî
+yargi	yemin	yeminde Allah adı;"Allah'a yemin"	بالله الذي لا إله إلا هو;يحلف بالله	
+yargi	yemin	boşama/köle azadıyla yemin ettirme	التحليف بالطلاق;بالطلاق والعتاق	Ortak: caiz değil; bazı Hanefî müteahhirîn caiz ?
+yargi	yemin	mushaf üzerine yemin	بالمصحف;التحليف بالمصحف	Şâfiî: tağlîz için; diğerleri ?
+yargi	yemin	yeminin mekânla ağırlaştırılması;minber yanında	عند المنبر;بين الركن والمقام;بعد العصر	Şâfiî/Mâlikî; Hanefî: yok
+yargi	yemin	gamûs yemin;yalan yemin	اليمين الغموس;يمين فاجرة	eymân ibadet kategorisinde
+yargi	yemin	beş yerde yemin olmaz (Hanefî)	لا يستحلف في النكاح;الرجعة;الفيء;الرق;الولاء;النسب	Hanefî: Ebû Hanîfe'ye göre; fetva İmameyn ?
+yargi	yemin	hadlerde yemin olmaz	لا يستحلف في الحدود	
+yargi	ıtk	ıtk kitabı (Hanefî)	كتاب العتاق;العتاق	Hanefî; Hidâye bab adı
+yargi	ıtk	ıtk babı (Mâlikî)	باب في العتق;إنما يصح إعتاق مكلف	Mâlikî ?
+yargi	ıtk	ıtk kitabı (Hanbelî)	كتاب العتق	Hanbelî bab adı
+yargi	ıtk	kısmen azat edilen köle babı (Hanefî)	باب العبد يعتق بعضه	Hanefî; Hidâye bab adı
+yargi	ıtk	azat bölünür (Ebû Hanîfe)	الإعتاق يتجزأ;العتق يتجزأ	Hanefî: Ebû Hanîfe; İmameyn ve diğerleri: bölünmez
+yargi	ıtk	siâye;kölenin çalışıp bedel ödemesi	السعاية;المستسعى;يستسعى	Hanefî; Hanbelî bir rivâyet
+yargi	ıtk	yeminle azat babı (Hanefî)	باب الحلف بالعتق	Hanefî; Hidâye bab adı
+yargi	ıtk	bedel karşılığı azat babı (Hanefî)	باب العتق على جعل;أعتقه على مال	Hanefî; Hidâye bab adı
+yargi	ıtk	mahrem akraba azat olur (Hanefî/Hanbelî)	من ملك ذا رحم محرم منه عتق عليه	Hanefî/Hanbelî; Şâfiî: yalnız usul-fürû; Mâlikî: usul-fürû ve kardeşler
+yargi	ıtk	müsle ile azat;köleye işkence	من مثل بعبده عتق;المثلة	Mâlikî/Hanbelî
+yargi	ıtk	azadın sevabı;mümin köle	فضل العتق;أعتق الله بكل عضو منه عضوا	
+yargi	ıtk	kölenin malı;azatta mal	مال العبد;أعتق عبدا وله مال	Mâlikî: köle mülk edinebilir
+yargi	ıtk	velâ kitabı (Hanefî)	كتاب الولاء	Hanefî; Hidâye bab adı
+yargi	ıtk	azat velâsı;muvâlât velâsı	ولاء العتاقة;ولاء الموالاة;ولاء النعمة	Hanefî: muvâlât velâsı da var
+yargi	ıtk	velâ satılmaz ve bağışlanmaz	لا يباع ولا يوهب;الولاء لحمة كلحمة النسب	Ortak (hadis kalıbı)
+yargi	ıtk	velâ ile miras	الإرث بالولاء;عصبة المعتق	ayrıntı ferâiz
+yargi	ıtk	sâibe;velâsız azat	السائبة;عتق سائبة	Mâlikî: velâ müslümanlara ?
+yargi	tedbîr	tedbîr babı (Hanefî)	باب التدبير	Hanefî; Hidâye bab adı
+yargi	tedbîr	tedbîr babı (Mâlikî)	باب في التدبير;المدبر	Mâlikî ?
+yargi	tedbîr	müdebber kitabı (Hanbelî)	كتاب المدبر	Hanbelî; Muğnî bab adı
+yargi	tedbîr	mutlak müdebber satılmaz (Hanefî)	المدبر المطلق لا يباع;لا يوهب	Hanefî; Mâlikî: satılmaz; Şâfiî/Hanbelî: satılır
+yargi	tedbîr	mukayyed müdebber satılabilir (Hanefî)	المدبر المقيد;يجوز بيعه	Hanefî
+yargi	tedbîr	tedbîr vasiyet midir	التدبير وصية;تعليق عتق بصفة	Şâfiî: azhar ta'lîk; Hanbelî ?
+yargi	kitâbet	mükâteb kitabı (Hanefî/Hanbelî)	كتاب المكاتب;باب المكاتب	Hanefî/Hanbelî bab adı
+yargi	kitâbet	kitâbet babı (Mâlikî)	باب في الكتابة;ندب مكاتبة أهل التبرع	Mâlikî ?: Halîl kalıbı
+yargi	kitâbet	kitâbet müstehaptır;hayır görürseniz	فكاتبوهم إن علمتم فيهم خيرا;مستحبة	Hanbelî bir rivâyet: kölenin talebiyle vacip ?
+yargi	kitâbet	peşin kitâbet caiz (Hanefî/Mâlikî)	الكتابة الحالة;تجوز حالة	Hanefî/Mâlikî: caiz; Şâfiî/Hanbelî: en az iki taksit
+yargi	kitâbet	mükâtebin tasarrufları babı (Hanefî)	باب ما يجوز للمكاتب أن يفعله	Hanefî; Hidâye bab adı
+yargi	kitâbet	mükâtebin ölümü;borcunu bırakması	موت المكاتب;مات المكاتب وترك وفاء	Hanefî: ödenip hür ölmüş sayılır
+yargi	kitâbet	mükâtebin çocuğu	ولد المكاتب;ولد المكاتبة يدخل في كتابتها	
+yargi	kitâbet	mükâtebe zekât payı	وفي الرقاب;سهم الرقاب	ayrıntı zekât
+yargi	ümmü'l-veled	istîlâd babı (Hanefî)	باب الاستيلاد	Hanefî; Hidâye bab adı
+yargi	ümmü'l-veled	ümmü'l-veled babı (Mâlikî)	باب في أم الولد;عتقت من رأس المال	Mâlikî ?
+yargi	ümmü'l-veled	ümmü'l-veledlerin azadı kitabı (Hanbelî)	كتاب عتق أمهات الأولاد;باب أمهات الأولاد	Hanbelî; Muğnî bab adı
+yargi	ümmü'l-veled	ümmü'l-veled için düşük;belirgin şekilli cenin	ما تبين فيه خلق آدمي;مضغة;علقة	Mâlikî: kan pıhtısı da yeter ?
+yargi	ümmü'l-veled	çocuğun nesebini iddia etme (Hanefî)	ادعاء الولد;دعوة;لا يثبت إلا بالدعوة	Hanefî: ilk çocuk ancak iddiayla
+yargi	ümmü'l-veled	ümmü'l-veledin cinayeti	جناية أم الولد;على سيدها الأقل	
+yargi	ümmü'l-veled	ümmü'l-veled satışı (sahabe ihtilafı)	بعنا أمهات الأولاد;عمر;علي	Zâhirî ve bazı selef: caiz
+yargi	-	fetva ifadesi (Hanefî);fetva buna göredir	وعليه الفتوى;وبه يفتى;المفتى به	Hanefî; ayrıntı 06_usul
+yargi	-	zâhirü'r-rivâye;nâdirü'r-rivâye	ظاهر الرواية;النوادر;رواية الأصول	Hanefî; ayrıntı 06_usul
+yargi	-	tercih ifadesi (Mâlikî);meşhur;mu'temed	المشهور;المعتمد;الراجح;على المشهور	Mâlikî; ayrıntı 06_usul
+yargi	-	tercih ifadesi (Hanbelî);mezheb;iki rivâyet	المذهب;على الروايتين;إحدى الروايتين;الصحيح من المذهب	Hanbelî; ayrıntı 06_usul
+yargi	-	tercih ifadesi (Şâfiî);ezhar;esah	الأظهر;الأصح;المذهب;الصحيح	Şâfiî; ayrıntı 06_usul
+yargi	-	Hanefî imamları;İmameyn;Sâhibeyn	أبو حنيفة;أبو يوسف;محمد;الصاحبين;عندهما	Hanefî
+yargi	-	Mâlikî kaynakları;Müdevvene;İbnü'l-Kâsım	المدونة;ابن القاسم;سحنون;خليل;الدردير	Mâlikî
+yargi	-	Hanbelî kaynakları;Muğnî;İnsâf;Keşşâf	المغني;الإنصاف;كشاف القناع;المنتهى;الإقناع	Hanbelî
+yargi	-	Hanefî kaynakları;Hidâye;Bedâyi';Reddü'l-Muhtâr	الهداية;بدائع الصنائع;رد المحتار;الدر المختار;فتح القدير	Hanefî

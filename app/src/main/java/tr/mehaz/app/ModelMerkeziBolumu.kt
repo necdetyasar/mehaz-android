@@ -110,7 +110,7 @@ fun ColumnScope.ModellerBolumu() {
             )
             if (mana != null) {
                 TextButton(onClick = { m.manaModeliniKaldir(context) }, enabled = calisan == null, modifier = Modifier.padding(start = MehazTokens.Space.S.dp)) {
-                    Text("Mana modelini kaldır")
+                    Text("Devre dışı bırak (varsayılana dön)")
                 }
             }
         }
@@ -251,7 +251,9 @@ private fun ModelSatiri(k: ModelKaydi.Kayitli, yuva: String, etkin: Boolean, aci
             onAc = onAc,
             islemler = listOfNotNull(
                 if (!etkin) "Etkinleştir" to { m.etkinlestir(context, mf.modelId, yuva) } else null,
-                if (m.yuvaDurumu(ModelKaydi.YUVA_TERCUME).etkin != mf.modelId) "Mana için kullan" to { m.etkinlestir(context, mf.modelId, ModelKaydi.YUVA_TERCUME) } else null,
+                // 1.24.1: Mana modelini dosyayı silmeden devre dışı bırakma (Mana yine Mim'in dil modeline döner).
+                if (m.yuvaDurumu(ModelKaydi.YUVA_TERCUME).etkin != mf.modelId) "Mana için kullan" to { m.etkinlestir(context, mf.modelId, ModelKaydi.YUVA_TERCUME) }
+                else "Mana: devre dışı bırak (varsayılana dön)" to { m.manaModeliniKaldir(context) },
                 "Test et" to { m.test(context, mf.modelId, yuva) },
                 "Özeti doğrula" to { m.dogrula(context, mf.modelId) },
                 (if (acik) "Ayrıntıyı gizle" else "Ayrıntı") to onAc,

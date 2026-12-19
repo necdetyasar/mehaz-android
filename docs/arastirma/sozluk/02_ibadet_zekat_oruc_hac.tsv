@@ -1,0 +1,758 @@
+ibadet	zekât	zekât;zekat;zekâtı vermek;zekat vermek	الزكاة;زكاة;الزكوات;زكى;يزكي;المزكي	Minhâc: كتاب الزكاة
+ibadet	zekât	sadaka;sadakalar	الصدقة;الصدقات;صدقة	Muhtasar metinlerde zekât da "sadaka" diye anılır
+ibadet	zekât	zekât kimlere farzdır;zekât mükellefi;zekât kime düşer	من تلزمه الزكاة;تجب الزكاة على;وجوب الزكاة	Minhâc: باب من تلزمه الزكاة وما تجب فيه
+ibadet	zekât	zekât malı;zekâta tabi mal;zekât verilen mallar	المال الزكوي;الأموال الزكوية;ما تجب فيه الزكاة	
+ibadet	zekât	nisap;nisab;zekât nisabı	النصاب;نصاب;النصب;بلغ نصابا	
+ibadet	zekât	havl;havelan-ı havl;bir yıl geçmesi;yıl dolması	الحول;حولان الحول;حال الحول;الحول القمري	
+ibadet	zekât	zekât yılı ortası mal artışı;yavrular;nitac	النتاج;السخال;حول النتاج;تبع الأصل في الحول	Yavrular annelerin havline tâbi
+ibadet	zekât	mülk-i tâm;tam mülkiyet;sahiplik	الملك التام;ملك تام;تمام الملك	
+ibadet	zekât	alacak zekâtı;borç zekâtı;deyn	زكاة الدين;الدين;الدين الحال;الدين المؤجل	
+ibadet	zekât	borçlunun zekâtı;borç zekâta engel mi	الدين يمنع وجوب الزكاة;لا يمنع الدين	Şâfiî esah: borç zekâtı engellemez
+ibadet	zekât	kayıp mal;gasbedilmiş mal;mal-ı dımâr	المال الضال;المغصوب;المجحود;المال الضمار	
+ibadet	zekât	çocuğun ve delinin malında zekât	مال الصبي;مال المجنون;الصبي والمجنون	Şâfiî: vacip, velî öder
+ibadet	zekât	zekâtın vacip olması için müslüman olmak;kâfirin zekâtı	الكافر الأصلي;المرتد;لا زكاة على الكافر	
+ibadet	zekât	mükâteb kölenin zekâtı	المكاتب;لا زكاة على المكاتب	
+ibadet	zekât	hayvan zekâtı;davar zekâtı;en'âm zekâtı	زكاة الحيوان;زكاة النعم;زكاة المواشي;النعم	Minhâc: باب زكاة الحيوان
+ibadet	zekât	deve;develer	الإبل;إبل;البعير	
+ibadet	zekât	sığır;inek;manda	البقر;بقر;الجواميس;الجاموس	
+ibadet	zekât	koyun;keçi;küçükbaş	الغنم;غنم;الضأن;المعز;الشاة;الشياه	
+ibadet	zekât	beş devede bir koyun	خمس من الإبل;في كل خمس شاة	
+ibadet	zekât	bint-i mehâd;bir yaşını bitirmiş dişi deve	بنت مخاض;بنت المخاض	25 deveye
+ibadet	zekât	bint-i lebûn;iki yaşını bitirmiş dişi deve	بنت لبون;بنت اللبون	36 deveye
+ibadet	zekât	ibn-i lebûn;erkek deve yavrusu	ابن لبون;ابن اللبون	bint-i mehâd yoksa
+ibadet	zekât	hıkka;hıkke;üç yaşını bitirmiş deve	حقة;الحقة;حقاق;الحقاق	46 deveye
+ibadet	zekât	ceza'a;cez'a;dört yaşını bitirmiş deve	جذعة;الجذعة	61 deveye; koyunda ceza'a farklı yaş
+ibadet	zekât	tebî';tebîa;bir yaşında buzağı	تبيع;التبيع;تبيعة	30 sığıra
+ibadet	zekât	müsinne;iki yaşında inek	مسنة;المسنة	40 sığıra
+ibadet	zekât	ceza'a koyun;bir yaşında koyun	جذعة ضأن;الجذع من الضأن	Koyunda bir yaş (Şâfiî esah)
+ibadet	zekât	seniyye;keçinin iki yaşlısı;seniyy	ثنية;الثني;ثنية معز	Keçide iki yaş; kurbanda da geçer
+ibadet	zekât	kırk koyunda bir koyun	أربعين شاة;في أربعين شاة شاة	
+ibadet	zekât	vakas;nisablar arası muaf miktar	الوقص;الأوقاص;الوقص عفو	
+ibadet	zekât	sâime;otlak hayvanı;meraya salınan hayvan	السائمة;السوم;سائمة;المعلوفة	Ma'lûfe (yemle beslenen) zekâta tâbi değil
+ibadet	zekât	çalışan hayvan;âmile	العوامل;العاملة	Şâfiî: zekât yok
+ibadet	zekât	halta;karma sürü;ortaklık sürü;hulta	الخلطة;خلطة الجوار;خلطة الشيوع;الخليطان	
+ibadet	zekât	zekâtta kusurlu hayvan;hasta hayvan verilmez	المعيبة;المريضة;الهرمة;ذات عوار	
+ibadet	zekât	kerâim;malın en iyisi alınmaz	كرائم الأموال;الأكولة;الربى;الماخض;فحل الغنم	
+ibadet	zekât	cübrân;yaş farkı telafisi	الجبران;شاتان أو عشرون درهما	Deve zekâtında yaş farkı bedeli
+ibadet	zekât	ekin zekâtı;bitki zekâtı;toprak mahsulü zekâtı;öşür	زكاة النبات;زكاة الزروع;زكاة الثمار;العشر;المعشرات	Minhâc: باب زكاة النبات
+ibadet	zekât	öşür;onda bir	العشر;عشر	Yağmurla sulanana
+ibadet	zekât	yarım öşür;yirmide bir	نصف العشر	Masrafla sulanana
+ibadet	zekât	sulama;yağmur suyuyla sulanan;kova ile sulanan	ما سقت السماء;سقي بالنضح;النواضح;الدوالي;بمؤنة	
+ibadet	zekât	kût;azık olan ürün;depolanan gıda	القوت;المقتات;يقتات;حالة الاختيار;يدخر	Şâfiî'de zekât kûta has
+ibadet	zekât	buğday	الحنطة;البر;القمح	
+ibadet	zekât	arpa	الشعير	
+ibadet	zekât	pirinç	الأرز	
+ibadet	zekât	darı;mısır	الذرة;الدخن	
+ibadet	zekât	nohut;mercimek;bakla;baklagiller	الحمص;العدس;الباقلاء;القطنية;القطاني	
+ibadet	zekât	hurma;kuru hurma	التمر;النخل;الرطب	
+ibadet	zekât	üzüm;kuru üzüm	العنب;الزبيب;الكرم	
+ibadet	zekât	zeytin;zeytinde zekât	الزيتون	Şâfiî cedîd: zekât yok
+ibadet	zekât	bal zekâtı	العسل	Şâfiî: zekât yok
+ibadet	zekât	sebze ve meyvede zekât	الخضراوات;الفواكه;البقول	Şâfiî: yok
+ibadet	zekât	vesk;vesak;beş vesk	الوسق;الأوسق;خمسة أوسق;أوسق	Ekin nisabı 5 vesk = 300 sa'
+ibadet	zekât	sa';sâ'	الصاع;صاع;الأصواع;آصع	4 müdd
+ibadet	zekât	müd;mudd	المد;مد;الأمداد	
+ibadet	zekât	rıtl;Bağdat rıtlı	الرطل;رطل;الأرطال;رطل بغدادي	
+ibadet	zekât	kurumuş hâlde nisab;tamr ve zebib hâli	جفافه;يابسا;تمرا أو زبيبا;التصفية;منقى	
+ibadet	zekât	harsh;tahmin;meyve tahmini	الخرص;خرص;الخارص;يخرص	
+ibadet	zekât	zekât ne zaman vacip olur (ekin);olgunlaşma	بدو الصلاح;اشتداد الحب;وقت الوجوب	
+ibadet	zekât	kiralık arazide öşür;haraç arazisi	الأرض الخراجية;الخراج;المستأجر	
+ibadet	zekât	altın ve gümüş zekâtı;nakit zekâtı;para zekâtı	زكاة النقد;زكاة النقدين;الذهب والفضة	Minhâc: باب زكاة النقد
+ibadet	zekât	altın	الذهب	
+ibadet	zekât	gümüş	الفضة;الورق	
+ibadet	zekât	altın nisabı;yirmi miskal	عشرون مثقالا;عشرين مثقالا	
+ibadet	zekât	gümüş nisabı;iki yüz dirhem	مائتا درهم;مائتي درهم	
+ibadet	zekât	miskal;dinar	المثقال;مثقال;الدينار;دينار;الدنانير	
+ibadet	zekât	dirhem	الدرهم;درهم;الدراهم	
+ibadet	zekât	kırkta bir;rub'u uşr;yüzde iki buçuk	ربع العشر	
+ibadet	zekât	ziynet zekâtı;mücevher zekâtı;takı zekâtı	الحلي;الحلي المباح;حلي النساء;الحلي المحرم	Şâfiî azhar: mubah ziynette zekât yok
+ibadet	zekât	altın ve gümüş kap;altın kaplama	أواني الذهب والفضة;المموه	
+ibadet	zekât	mağşuş para;karışık sikke	المغشوش;الدراهم المغشوشة	
+ibadet	zekât	kâğıt para zekâtı	الأوراق النقدية;العملة الورقية	Muâsır terim; klasikte yok
+ibadet	zekât	ticaret malı zekâtı;ticaret zekâtı	زكاة التجارة;عروض التجارة;العروض;مال التجارة	Minhâc: باب زكاة التجارة
+ibadet	zekât	ticaret niyeti	نية التجارة;بنية التجارة	
+ibadet	zekât	değer biçme;kıymet takdiri;malın kıymeti	التقويم;يقوم;قيمة;قوم بما اشترى به	
+ibadet	zekât	kâr;ticaret kârı	الربح;الأرباح	
+ibadet	zekât	kınye;kişisel kullanım malı	القنية;للقنية	Kınye niyeti ticareti keser
+ibadet	zekât	mudârabada zekât	زكاة مال القراض;القراض;العامل	
+ibadet	zekât	maden zekâtı	المعدن;زكاة المعدن	Minhâc: باب زكاة المعدن والركاز
+ibadet	zekât	rikâz;define;gömü	الركاز;ركاز;دفين الجاهلية;الكنز	Beşte bir (humus)
+ibadet	zekât	humus;beşte bir	الخمس	
+ibadet	zekât	lukata ile rikâz farkı;İslâm devri gömüsü	دفين الإسلام;لقطة	
+ibadet	zekât	fıtır sadakası;fitre;fıtra	زكاة الفطر;صدقة الفطر;الفطرة;زكاة الأبدان	Minhâc: باب زكاة الفطر
+ibadet	zekât	fitre miktarı;bir sa'	صاع من;صاعا من غالب قوت البلد;غالب قوت البلد	
+ibadet	zekât	fitrenin vakti;bayram gecesi	غروب الشمس ليلة العيد;آخر جزء من رمضان;قبل صلاة العيد	
+ibadet	zekât	fitreyi geciktirmek	تأخيرها عن يوم العيد;يحرم تأخيرها	
+ibadet	zekât	fitre kimlere vacip;nafakası üzerinde olan	من تلزمه نفقته;فضل عن قوته وقوت من في نفقته	
+ibadet	zekât	fitreyi para olarak vermek;kıymet vermek	إخراج القيمة;لا تجزئ القيمة	Şâfiî: kıymet caiz değil; Hanefî caiz
+ibadet	zekât	zekâtın edâsı;zekâtı ödemek	أداء الزكاة;إخراج الزكاة;يخرج الزكاة	Minhâc: باب أداء الزكاة
+ibadet	zekât	zekâtta niyet	نية الزكاة;النية في الزكاة;هذا فرض زكاة مالي	
+ibadet	zekât	zekâtı geciktirmek;fevren vermek	الفور;تأخير الزكاة;التمكن من الأداء	
+ibadet	zekât	zekâtı peşin vermek;ta'cîl	تعجيل الزكاة;عجل الزكاة;التعجيل	Minhâc: باب تعجيل الزكاة
+ibadet	zekât	zekâtı başka beldeye nakletmek	نقل الزكاة;نقل الزكاة إلى بلد آخر	Şâfiî azhar: caiz değil
+ibadet	zekât	zekâtı devlete vermek;imama vermek	دفعها إلى الإمام;الساعي;يفرقها بنفسه	
+ibadet	zekât	zekât memuru;tahsildar	الساعي;السعاة;العامل على الصدقة	
+ibadet	zekât	zekâtın verileceği yerler;zekât sınıfları;sekiz sınıf;masarif	قسم الصدقات;مصارف الزكاة;الأصناف الثمانية;أهل السهمان	Minhâc: كتاب قسم الصدقات
+ibadet	zekât	fakir;fakirler	الفقير;الفقراء	Şâfiî: miskinden daha muhtaç
+ibadet	zekât	miskin;miskinler	المسكين;المساكين	
+ibadet	zekât	âmil;zekât görevlisi	العاملين عليها;العامل;العاملون	
+ibadet	zekât	müellefe-i kulûb;kalpleri ısındırılacaklar	المؤلفة قلوبهم;المؤلفة	
+ibadet	zekât	rikâb;mükâtebler;köle azadı	الرقاب;في الرقاب;المكاتبون	
+ibadet	zekât	borçlular;ğârim;garimîn	الغارمين;الغارم;الغارمون	
+ibadet	zekât	Allah yolunda;fî sebîlillah;gönüllü gaziler	في سبيل الله;الغزاة;الغزاة المتطوعة	
+ibadet	zekât	yolcu;ibnüssebil;yolda kalmış	ابن السبيل;أبناء السبيل	
+ibadet	zekât	zekât verilmeyecek kimseler;zengin;Hâşimî;Muttalibî	الغني;بني هاشم;بني المطلب;آل النبي;من تلزمه نفقته	
+ibadet	zekât	kâfire zekât verilmez	لا تدفع إلى كافر;الكافر	
+ibadet	zekât	zenginlik ölçüsü;kifâyet	الكفاية;كفاية العمر الغالب;قدر الكفاية	
+ibadet	zekât	sınıflar arası eşit dağıtım;istîâb	استيعاب الأصناف;التسوية بين الأصناف;ثلاثة من كل صنف	Şâfiî: her sınıftan en az üç kişi
+ibadet	zekât	nafile sadaka	صدقة التطوع;الصدقة المستحبة	Minhâc: فصل في صدقة التطوع (قسم الصدقات sonu)
+ibadet	oruç	oruç;savm;sıyam;oruç tutmak	الصوم;الصيام;صام;يصوم;الصائم	Minhâc: كتاب الصيام
+ibadet	oruç	ramazan orucu	صوم رمضان;شهر رمضان;رمضان	
+ibadet	oruç	hilâl görmek;rü'yet;ay görmek	رؤية الهلال;الرؤية;الهلال;رأى الهلال	
+ibadet	oruç	şabanın otuza tamamlanması	استكمال شعبان ثلاثين;إكمال العدة ثلاثين	
+ibadet	oruç	tek şahidin şehadeti;âdil şahit	شهادة عدل واحد;عدل واحد;شهادة الواحد	Şâfiî azhar: ramazan için bir âdil yeter
+ibadet	oruç	matla' farkı;ufuk farkı	اختلاف المطالع;المطالع;مسافة القصر	
+ibadet	oruç	şek günü;yevm-i şek	يوم الشك;صوم يوم الشك	
+ibadet	oruç	hesap;astronomi ile ay tespiti;müneccim	الحساب;المنجم;الحاسب	
+ibadet	oruç	oruç niyeti	نية الصوم;النية;نوى الصوم	Minhâc: فصل في النية
+ibadet	oruç	tebyît;geceden niyet	التبييت;تبييت النية;يبيت النية;من الليل	Farz oruçta şart
+ibadet	oruç	tayin;hangi orucun niyet edileceği	التعيين;تعيين النية	
+ibadet	oruç	nafile oruçta öğleden önce niyet	قبل الزوال;نية النفل نهارا	
+ibadet	oruç	her gece niyet	لكل يوم نية;لكل ليلة	
+ibadet	oruç	orucu bozanlar;müfsidât;oruç bozan şeyler	المفطرات;مفطرات الصوم;يفطر;أفطر;الإفطار	
+ibadet	oruç	bir şeyin içeriye ulaşması;cevf	الجوف;وصول عين إلى الجوف;منفذ مفتوح	
+ibadet	oruç	bilerek yemek içmek	الأكل;الشرب;الأكل عمدا	
+ibadet	oruç	unutarak yemek	الأكل ناسيا;الناسي;نسيانا	Orucu bozmaz
+ibadet	oruç	kusmak;istifrâ	الاستقاء;القيء;ذرعه القيء	Kasten kusmak bozar
+ibadet	oruç	cima;oruçluyken cinsel ilişki	الجماع;الوطء في نهار رمضان;جامع	
+ibadet	oruç	istimnâ;mastürbasyon;meni gelmesi	الاستمناء;الإنزال;الإنزال بالمباشرة	
+ibadet	oruç	öpmek;öpüşme	القبلة;القبلة للصائم;تحريك الشهوة	
+ibadet	oruç	hacamat ve kan aldırmak	الحجامة;الفصد	Şâfiî: bozmaz, mekruh değil (?)
+ibadet	oruç	sürme çekmek	الاكتحال;الكحل	Bozmaz
+ibadet	oruç	iğne;enjeksiyon	الحقنة;الإبرة	Klasik "hukne" = lavman; iğne muâsır
+ibadet	oruç	lavman;huknet	الحقنة;الاحتقان	Şâfiî: bozar
+ibadet	oruç	burna ilaç;enfiye	السعوط;الأنف;الدماغ	
+ibadet	oruç	tükürük yutmak	الريق;ابتلاع الريق;النخامة	
+ibadet	oruç	ağız ve burna su verirken su kaçması	المضمضة;الاستنشاق;المبالغة	Mübalağada bozar
+ibadet	oruç	diş fırçalamak;misvak;öğleden sonra misvak	السواك بعد الزوال	Şâfiî: mekruh
+ibadet	oruç	ağızdaki yemek artığı	ما بين أسنانه;بقايا الطعام	
+ibadet	oruç	imsak;fecir;sabah	الفجر;طلوع الفجر;الإمساك;الفجر الصادق	
+ibadet	oruç	iftar;oruç açmak	الإفطار;الفطر;تعجيل الفطر	
+ibadet	oruç	sahur	السحور;السحر;تأخير السحور	
+ibadet	oruç	orucun şartları;sıhhat şartları	شرط الصوم;شروط صحة الصوم;الإسلام والنقاء والعقل	
+ibadet	oruç	hayız ve nifasta oruç	الحائض;النفساء;الحيض والنفاس	
+ibadet	oruç	bayılma;baygınlık;delilik	الإغماء;أغمي عليه;الجنون	
+ibadet	oruç	uyku	النوم;نام جميع النهار	
+ibadet	oruç	kimlere oruç farzdır	من يجب عليه الصوم;البالغ العاقل المطيق	
+ibadet	oruç	çocuğa oruç emretmek	الصبي;يؤمر به لسبع;يضرب لعشر	
+ibadet	oruç	oruç tutmama ruhsatı;oruç tutmayabilecekler	مبيحات الفطر;يباح الفطر;الرخصة	
+ibadet	oruç	hasta;hastalık	المريض;المرض	
+ibadet	oruç	yolcu;sefer	المسافر;السفر الطويل;سفر القصر	
+ibadet	oruç	hamile ve emzikli	الحامل;المرضع;الحامل والمرضع	
+ibadet	oruç	yaşlı;çok ihtiyar	الشيخ الهرم;الشيخ الكبير;العاجز	
+ibadet	oruç	tutamayacak durumdaki hasta;iyileşme ümidi yok	مريض لا يرجى برؤه	
+ibadet	oruç	ramazan bayramı günü ve kurban bayramı günü orucu	يوم العيد;صوم العيدين	Haram
+ibadet	oruç	teşrik günleri orucu	أيام التشريق;صوم أيام التشريق	Şâfiî cedîd: haram
+ibadet	oruç	kaza orucu;orucu kaza etmek	القضاء;قضاء الصوم;قضاء رمضان	
+ibadet	oruç	kazayı geciktirmek;bir sonraki ramazana kadar	تأخير القضاء;حتى دخل رمضان آخر	Her gün için bir müd fidye
+ibadet	oruç	ölünün orucu;ölü adına oruç tutmak	من مات وعليه صوم;صام عنه وليه;الولي	Şâfiî kadîm/muhtar: velî tutar
+ibadet	oruç	fidye;oruç fidyesi;bir müd yemek	الفدية;مد طعام;مد لكل يوم;فدية الصوم	
+ibadet	oruç	kefaret;oruç kefareti;ramazan kefareti	الكفارة;كفارة الجماع;الكفارة العظمى	Şâfiî: yalnız cima ile
+ibadet	oruç	köle azad etmek	عتق رقبة;رقبة مؤمنة;إعتاق	
+ibadet	oruç	altmış gün peş peşe oruç	صيام شهرين متتابعين;التتابع	
+ibadet	oruç	altmış fakiri doyurmak	إطعام ستين مسكينا;الإطعام	
+ibadet	oruç	imsak etmek;günün kalanında yemeden durmak	إمساك بقية النهار;يمسك;تشبه بالصائمين	
+ibadet	oruç	visal orucu	الوصال;صوم الوصال	
+ibadet	oruç	nafile oruç;sünnet oruç	صوم التطوع;صيام التطوع;التطوع	Minhâc: باب صوم التطوع
+ibadet	oruç	pazartesi ve perşembe orucu	الاثنين والخميس;صوم الاثنين	
+ibadet	oruç	arefe orucu	صوم يوم عرفة;يوم عرفة	Hacı için sünnet değil
+ibadet	oruç	aşure orucu;tâsûâ	عاشوراء;تاسوعاء;صوم عاشوراء	
+ibadet	oruç	eyyam-ı bîd orucu;ayın 13-14-15	أيام البيض;الأيام البيض;الثالث عشر	
+ibadet	oruç	şevval altı günü orucu	ستة من شوال;ست من شوال	
+ibadet	oruç	muharrem ve haram aylar orucu	الأشهر الحرم;المحرم;رجب	
+ibadet	oruç	dehr orucu;her gün oruç	صوم الدهر;صيام الدهر	
+ibadet	oruç	cuma günü tek başına oruç	إفراد الجمعة;إفراد يوم الجمعة	Mekruh
+ibadet	oruç	cumartesi tek başına oruç	إفراد السبت	Mekruh
+ibadet	oruç	şabanın ikinci yarısında oruç	النصف الثاني من شعبان;بعد نصف شعبان	Şâfiî: haram (sebepsiz)
+ibadet	oruç	kadının izinsiz nafile orucu	صوم المرأة تطوعا;بغير إذن زوجها	
+ibadet	oruç	nafile orucu bozmak	قطع التطوع;المتطوع أمير نفسه	
+ibadet	oruç	kadir gecesi	ليلة القدر;العشر الأواخر	
+ibadet	oruç	itikâf	الاعتكاف;اعتكف;يعتكف;المعتكف	Minhâc: كتاب الاعتكاف
+ibadet	oruç	itikâfın rükünleri;mescitte durmak	اللبث;المسجد;المسجد الجامع;لبث قدر	
+ibadet	oruç	itikâfta niyet	نية الاعتكاف	
+ibadet	oruç	adanmış itikâf;peş peşe itikâf	الاعتكاف المنذور;التتابع;اعتكاف منذور	
+ibadet	oruç	itikâfı bozan şeyler;mescitten çıkmak	الخروج من المسجد;يبطل الاعتكاف;ينقطع التتابع	
+ibadet	oruç	ihtiyaç için çıkmak;kaza-i hâcet	قضاء الحاجة;لحاجة الإنسان	
+ibadet	oruç	itikâfta cima	الجماع في الاعتكاف;المباشرة	
+ibadet	oruç	kadının itikâfı	اعتكاف المرأة;مسجد بيتها	Şâfiî cedîd: ev mescidinde sahih değil
+ibadet	oruç	teravih;kıyam-ı ramazan	التراويح;قيام رمضان	Namaz babında da geçer
+ibadet	hac	hac;haccetmek;hacı	الحج;حج;يحج;الحاج;الحجاج	Minhâc: كتاب الحج
+ibadet	hac	umre;umre yapmak	العمرة;اعتمر;يعتمر;المعتمر	
+ibadet	hac	haccın farz olması;haccın şartları	وجوب الحج;شروط وجوب الحج;فرض الحج	
+ibadet	hac	istitâat;güç yetirmek	الاستطاعة;المستطيع;استطاعة بنفسه;استطاعة بغيره	
+ibadet	hac	zâd ve râhile;azık ve binek	الزاد;الراحلة;الزاد والراحلة	
+ibadet	hac	yol güvenliği	أمن الطريق;الطريق آمنا	
+ibadet	hac	kadının haccı;mahrem;güvenilir kadınlar	المرأة;محرم;زوج أو محرم;نسوة ثقات	
+ibadet	hac	ömürde bir defa	مرة واحدة في العمر;مرة في العمر	
+ibadet	hac	haccı geciktirmek;terâhî	على التراخي;تأخير الحج	Şâfiî: terâhî üzere
+ibadet	hac	başkası adına hac;bedel hac	الحج عن الغير;النيابة في الحج;الاستنابة;حج عن غيره	
+ibadet	hac	ma'dûb;yatalak;bedele ihtiyaç duyan	المعضوب;العاجز عن الحج	
+ibadet	hac	ölü adına hac	الحج عن الميت;من مات وعليه حج	
+ibadet	hac	önce kendi haccı	حج عن نفسه أولا;حجة الإسلام	
+ibadet	hac	çocuğun haccı	حج الصبي;أحرم عنه وليه	
+ibadet	hac	haccın rükünleri	أركان الحج;الأركان	İhram, vakfe, tavaf, sa'y, tıraş, tertip
+ibadet	hac	haccın vacipleri	واجبات الحج;الواجبات	Şâfiî'de vacip = dem ile telafi edilen
+ibadet	hac	haccın sünnetleri	سنن الحج	
+ibadet	hac	mîkat;mekânî mîkat	الميقات;المواقيت;الميقات المكاني	Minhâc: باب المواقيت
+ibadet	hac	zamânî mîkat;hac ayları	الميقات الزماني;أشهر الحج;شوال وذو القعدة وعشر ليال	
+ibadet	hac	Zülhuleyfe	ذو الحليفة	Medine
+ibadet	hac	Cuhfe	الجحفة	Şam-Mısır
+ibadet	hac	Yelemlem	يلملم	Yemen
+ibadet	hac	Karnülmenâzil	قرن;قرن المنازل	Necd
+ibadet	hac	Zâtıırk	ذات عرق	Irak
+ibadet	hac	mîkatı ihramsız geçmek	جاوز الميقات;مجاوزة الميقات;غير محرم	Dem gerekir
+ibadet	hac	Mekkeli'nin mîkatı;harem içinden ihram	المكي;من مكة;أدنى الحل	
+ibadet	hac	Ten'îm;Ci'râne;Hudeybiye	التنعيم;الجعرانة;الحديبية	Umre için hill
+ibadet	hac	hill;harem dışı	الحل;أهل الحل	
+ibadet	hac	harem;harem bölgesi	الحرم;حرم مكة;الحرم المكي	
+ibadet	hac	ihram;ihrama girmek	الإحرام;أحرم;يحرم;المحرم	Minhâc: باب الإحرام
+ibadet	hac	ihramda niyet	نية الإحرام;نية النسك	
+ibadet	hac	telbiye;lebbeyk	التلبية;لبيك اللهم لبيك;لبى	
+ibadet	hac	ihram elbisesi;izar ve rida	الإزار;الرداء;إزار ورداء;نعلين	
+ibadet	hac	ihramdan önce gusül ve koku	الغسل للإحرام;التطيب للإحرام;تطييب البدن	
+ibadet	hac	ifrad haccı	الإفراد;المفرد	Şâfiî: en faziletlisi (azhar)
+ibadet	hac	temettu haccı	التمتع;المتمتع;دم التمتع	
+ibadet	hac	kıran haccı	القران;القارن;دم القران	
+ibadet	hac	mutlak ihram;belirsiz ihram	الإحرام المطلق;إحراما مطلقا	
+ibadet	hac	başkasının ihramı gibi ihram	كإحرام زيد;أحرم كإحرام فلان	
+ibadet	hac	ihram yasakları;muharremât-ı ihram	محرمات الإحرام;محظورات الإحرام	Minhâc: باب محرمات الإحرام
+ibadet	hac	dikişli elbise giymek	لبس المخيط;المخيط;القميص;السراويل;الخف	
+ibadet	hac	başı örtmek	ستر الرأس;تغطية الرأس	Erkek için
+ibadet	hac	kadının yüzünü örtmesi;nikap;eldiven	ستر الوجه;النقاب;القفازين	
+ibadet	hac	koku sürünmek	التطيب;الطيب;المسك	
+ibadet	hac	saç ve tırnak kesmek	إزالة الشعر;الحلق;تقليم الأظفار;قلم الظفر	
+ibadet	hac	yağ sürünmek;başa yağ	دهن الرأس;الدهن;ترجيل	
+ibadet	hac	ihramlıyken cima	الجماع في الإحرام;يفسد الحج;المضي في فاسده	
+ibadet	hac	ihramlıyken öpmek;mübaşeret	المباشرة بشهوة;اللمس بشهوة	
+ibadet	hac	ihramlının nikâhı	نكاح المحرم;لا ينكح المحرم	Batıl
+ibadet	hac	ihramlının av avlaması	صيد المحرم;قتل الصيد;الصيد البري	
+ibadet	hac	harem avı;harem bitkisi kesmek	صيد الحرم;شجر الحرم;قطع الشجر;نبات الحرم	
+ibadet	hac	Medine haremi	حرم المدينة	
+ibadet	hac	av cezası;misli hayvan	جزاء الصيد;المثل;مثله من النعم	
+ibadet	hac	fidye;ihram cezası	الفدية;فدية الأذى	
+ibadet	hac	fidye muhayyerliği;bir koyun veya üç gün oruç veya altı fakir	شاة أو صوم ثلاثة أيام;ستة مساكين;نصف صاع	
+ibadet	hac	dem;kan;dem cezası	الدم;دم;دم الجبران;يلزمه دم	
+ibadet	hac	bedene;deve kurban	البدنة;بدنة;البدن	
+ibadet	hac	Mekke'ye girmek	دخول مكة;باب بني شيبة	Minhâc: باب دخول مكة
+ibadet	hac	Kâbe'yi görünce dua	رؤية البيت;اللهم زد هذا البيت	
+ibadet	hac	tavaf;tavaf etmek	الطواف;طاف;يطوف;الطائف	
+ibadet	hac	kudüm tavafı	طواف القدوم;طواف التحية	
+ibadet	hac	ifâda tavafı;ziyaret tavafı;farz tavaf	طواف الإفاضة;طواف الزيارة;طواف الركن	
+ibadet	hac	veda tavafı	طواف الوداع;الوداع	Şâfiî azhar: vacip
+ibadet	hac	nafile tavaf	طواف التطوع	
+ibadet	hac	tavafın şartları	شروط الطواف;ستر العورة;الطهارة	
+ibadet	hac	Haceru'l-esved;siyah taş	الحجر الأسود;الحجر	
+ibadet	hac	istilâm;taşı öpmek	استلام الحجر;تقبيل الحجر;الاستلام	
+ibadet	hac	Rükn-i Yemânî	الركن اليماني	
+ibadet	hac	Hicr;Hatîm	الحجر;حجر إسماعيل;الحطيم	Hicr/hacer ayrımına dikkat
+ibadet	hac	şâzirvân	الشاذروان	
+ibadet	hac	yedi şavt;tavaf turu	سبع;سبعا;الشوط;الأشواط;سبعة أشواط	
+ibadet	hac	Kâbe'yi sola almak	يجعل البيت عن يساره;عن يساره	
+ibadet	hac	remel;çalımlı yürüyüş	الرمل;يرمل	
+ibadet	hac	ıztıbâ;omuz açmak	الاضطباع;يضطبع	
+ibadet	hac	tavaf namazı;Makam-ı İbrâhim	ركعتا الطواف;مقام إبراهيم;خلف المقام	
+ibadet	hac	Zemzem	زمزم;ماء زمزم	
+ibadet	hac	sa'y;Safâ ile Merve arası	السعي;سعى;يسعى;الصفا والمروة	
+ibadet	hac	Safâ	الصفا	
+ibadet	hac	Merve	المروة	
+ibadet	hac	sa'yde koşmak;hervele	السعي الشديد;الميلين الأخضرين;يسعى سعيا شديدا	
+ibadet	hac	terviye günü	يوم التروية;الثامن من ذي الحجة	
+ibadet	hac	Mina;Mina'ya çıkmak	منى;مبيت منى;الخروج إلى منى	
+ibadet	hac	Arafat;Arafat vakfesi	عرفة;عرفات;الوقوف بعرفة;الوقوف	
+ibadet	hac	vakfe vakti	من الزوال يوم عرفة;إلى فجر يوم النحر;وقت الوقوف	
+ibadet	hac	Arafat'ta öğle ve ikindiyi cem	الجمع بين الظهر والعصر;نمرة	
+ibadet	hac	Arafat'tan inmek;ifâda	الإفاضة;أفاض;الدفع من عرفة	
+ibadet	hac	Müzdelife;Müzdelife'de gecelemek	مزدلفة;المبيت بمزدلفة;جمع	
+ibadet	hac	Meş'ar-ı Haram	المشعر الحرام	
+ibadet	hac	Muhassir vadisi	وادي محسر;محسر	
+ibadet	hac	şeytan taşlama;cemre;remy	رمي الجمار;الرمي;الجمرة;الجمار;رمى	
+ibadet	hac	Cemre-i Akabe	جمرة العقبة	
+ibadet	hac	küçük, orta cemre	الجمرة الأولى;الجمرة الوسطى;الجمرة الصغرى	
+ibadet	hac	taş;çakıl taşı	الحصى;حصاة;حصيات;حصى الخذف	
+ibadet	hac	yetmiş taş;yedi taş	سبع حصيات;سبعين حصاة	
+ibadet	hac	taşlamada vekâlet	الاستنابة في الرمي;النيابة في الرمي	
+ibadet	hac	bayram günü;nahr günü;yevmü'n-nahr	يوم النحر;العاشر	
+ibadet	hac	teşrik günleri	أيام التشريق;أيام منى	
+ibadet	hac	nefr-i evvel;erken ayrılmak	النفر الأول;النفر الثاني;التعجل;تعجل في يومين	
+ibadet	hac	Mina'da gecelemek	المبيت بمنى;ليالي التشريق	
+ibadet	hac	tıraş;saç kısaltmak;halk ve taksir	الحلق;التقصير;حلق;قصر	Şâfiî: rükün (azhar)
+ibadet	hac	tehallül;ihramdan çıkmak	التحلل;التحلل الأول;التحلل الثاني;تحلل	
+ibadet	hac	hedy;hacı kurbanı	الهدي;الهدايا;أهدى	
+ibadet	hac	takip edilen kurban;nişanlanmış	التقليد;الإشعار;تقليد الهدي	
+ibadet	hac	kurban kesemeyenin orucu;üç gün hacda yedi gün dönünce	ثلاثة أيام في الحج;سبعة إذا رجع	Temettu dem bedeli
+ibadet	hac	ihsar;hacdan alıkonmak	الإحصار;المحصر;أحصر	Minhâc: باب الإحصار والفوات
+ibadet	hac	düşman tarafından alıkonmak	حصر العدو;منعه العدو	
+ibadet	hac	hastalık yüzünden alıkonmak;şart koşmak	الاشتراط;شرط التحلل بالمرض;المرض	
+ibadet	hac	haccı kaçırmak;fevat	الفوات;فاته الحج;فاته الوقوف	
+ibadet	hac	haccı bozmak;fasid hac	الحج الفاسد;إفساد الحج;أفسد الحج	
+ibadet	hac	kaza haccı	قضاء الحج;القضاء على الفور	
+ibadet	hac	kadının hac;hayızlı tavaf	الحائض;طواف الحائض	
+ibadet	hac	Kâbe;Beytullah	الكعبة;البيت;البيت الحرام	
+ibadet	hac	Mescid-i Haram	المسجد الحرام	
+ibadet	hac	Ravza ve Peygamber kabrini ziyaret	زيارة قبر النبي;زيارة القبر الشريف	
+ibadet	hac	vâcibi terk etmek	ترك واجبا;ترك المأمور	Dem gerekir
+ibadet	hac	umrenin rükünleri	أركان العمرة	
+ibadet	hac	umreyi tekrarlamak	تكرار العمرة	
+ibadet	udhiye	kurban;udhiye;bayram kurbanı	الأضحية;الأضاحي;ضحى;يضحي;المضحي	Minhâc: كتاب الأضحية
+ibadet	udhiye	kurban sünnet midir	سنة مؤكدة;سنة على الكفاية	Şâfiî: sünnet; Hanefî: vacip
+ibadet	udhiye	kurbanlık hayvanlar	الإبل والبقر والغنم;النعم	
+ibadet	udhiye	kurban yaşı;deve beş yaş;sığır iki yaş	ثني الإبل;ثني البقر;السن;الثني	
+ibadet	udhiye	yedi kişi ortak;deveye yedi kişi	سبعة;البدنة عن سبعة;البقرة عن سبعة;الاشتراك	
+ibadet	udhiye	koyun tek kişiye	الشاة عن واحد	
+ibadet	udhiye	kurbanda kusurlar;kör, topal, hasta	العيوب;العوراء;العرجاء;المريضة;العجفاء	
+ibadet	udhiye	kulak ve boynuzu kesik	مقطوعة الأذن;مكسورة القرن;الجلحاء	
+ibadet	udhiye	kurban vakti	وقت الأضحية;بعد صلاة العيد;آخر أيام التشريق	
+ibadet	udhiye	kurbanda niyet	نية الأضحية	
+ibadet	udhiye	adanmış kurban;vacip kurban	الأضحية المنذورة;الأضحية الواجبة;نذر أضحية	
+ibadet	udhiye	kurban etinden yemek;üçe bölmek	الأكل منها;التصدق;الإهداء;ثلث	
+ibadet	udhiye	kurban derisi satmak;kasaba ücret	بيع الجلد;جلدها;أجرة الجزار	Caiz değil
+ibadet	udhiye	kurban sahibinin saç-tırnak kesmemesi	إزالة الشعر والظفر;عشر ذي الحجة	Mekruh
+ibadet	udhiye	kurbanı kendisi kesmek;vekâlet	يذبح بنفسه;التوكيل في الذبح	
+ibadet	udhiye	ölü adına kurban	التضحية عن الميت;الأضحية عن الميت	
+ibadet	udhiye	akîka	العقيقة;عق;يعق	Minhâc: فصل في العقيقة
+ibadet	udhiye	erkek çocuğa iki koyun, kıza bir koyun	شاتان;عن الغلام شاتان;عن الجارية شاة	
+ibadet	udhiye	yedinci gün	يوم السابع;اليوم السابع	
+ibadet	udhiye	isim koymak;tesmiye	التسمية;تسميته;الاسم	
+ibadet	udhiye	saçını tıraş edip ağırlığınca sadaka	حلق رأسه;وزن شعره ذهبا أو فضة	
+ibadet	udhiye	tahnik;hurma çiğneyip damağa sürmek	التحنيك;يحنك	
+ibadet	udhiye	kulağa ezan	الأذان في أذنه;الإقامة في اليسرى	
+ibadet	udhiye	akîka kemiğini kırmamak	لا يكسر عظمها	
+ibadet	udhiye	fera' ve atîre	الفرع;العتيرة	
+ibadet	sayd	av;avlanmak	الصيد;صاد;يصيد;الصائد	Minhâc: كتاب الصيد والذبائح
+ibadet	sayd	kesim;zebh;hayvan kesmek	الذبح;الذبائح;ذبح;يذبح;الذابح;الذبيحة	
+ibadet	sayd	nahr;deveyi boğazından kesmek	النحر;نحر;ينحر;اللبة	
+ibadet	sayd	zekât (şer'î kesim);tezkiye	الذكاة;التذكية;ذكى;المذكى	Zekât (mal) ile karıştırma
+ibadet	sayd	boğaz ve yemek borusu	الحلقوم;المريء;قطع الحلقوم والمريء	
+ibadet	sayd	şah damarları	الودجين;الودجان	Şâfiî: kesilmesi sünnet
+ibadet	sayd	besmele;kesimde besmele	التسمية;التسمية عند الذبح;بسم الله;متروك التسمية	Şâfiî: sünnet, terk edilene helal
+ibadet	sayd	kıbleye yöneltmek	توجيه الذبيحة إلى القبلة	
+ibadet	sayd	kesimi yapan kişi;kitabînin kesimi	ذبيحة الكتابي;أهل الكتاب;ذبيحة المجوسي	
+ibadet	sayd	mecûsî ve putperest kesimi	المجوسي;الوثني	Haram
+ibadet	sayd	kesim aleti;bıçak	السكين;المدية;آلة الذبح;محدد	
+ibadet	sayd	diş ve tırnakla kesmek	السن والظفر;إلا السن والظفر	Caiz değil
+ibadet	sayd	hayât-ı müstakarra;canlılığı sabit	الحياة المستقرة;حياة مستقرة;حركة المذبوح	
+ibadet	sayd	ceninin hükmü;anne karnındaki yavru	الجنين;ذكاة الجنين ذكاة أمه	
+ibadet	sayd	leş;meyte	الميتة;ميتة	
+ibadet	sayd	boğulmuş, darbe ile öldürülmüş	المنخنقة;الموقوذة;المتردية;النطيحة	
+ibadet	sayd	av köpeği;eğitilmiş köpek	الكلب المعلم;الجارحة;الجوارح	
+ibadet	sayd	av kuşu;doğan;şahin	البازي;الصقر;جوارح الطير	
+ibadet	sayd	av hayvanının eğitimi şartı	التعليم;ينزجر بزجره;يسترسل بإرساله;لا يأكل منه	
+ibadet	sayd	köpeğin avdan yemesi	أكل الكلب من الصيد	Azhar: haram
+ibadet	sayd	okla avlamak	السهم;الرمي;المعراض	
+ibadet	sayd	ok yanı ile vurmak;mi'râd;taşla öldürmek	بعرضه;المعراض;البندقة;الحجر	Haram
+ibadet	sayd	av ve tüfek	البندقية	Klasikte "bunduk" = çamur yuvarlağı; tüfek muâsır ?
+ibadet	sayd	yaralı hayvanın kaybolması	غاب عنه;وجده ميتا	
+ibadet	sayd	kaçan evcil hayvan;kuyuya düşen	الناد;البعير الناد;المتردي في بئر	
+ibadet	sayd	balık ve çekirge	السمك;الجراد;ميتة البحر	Kesimsiz helal
+ibadet	sayd	sahiplik;av hayvanına sahip olmak	ملك الصيد;يملك الصيد;إزالة امتناعه	
+ibadet	sayd	yiyecekler;helal ve haram yiyecekler	الأطعمة;الطعام;ما يحل وما يحرم	Minhâc: كتاب الأطعمة
+ibadet	sayd	helal hayvanlar	الحيوان المأكول;يحل أكله;المأكول	
+ibadet	sayd	haram hayvanlar	يحرم أكله;غير المأكول	
+ibadet	sayd	domuz	الخنزير	
+ibadet	sayd	köpek	الكلب	
+ibadet	sayd	azı dişli yırtıcı hayvan	ذي ناب;كل ذي ناب من السباع;السباع	
+ibadet	sayd	pençeli yırtıcı kuş	ذي مخلب;مخلب من الطير	
+ibadet	sayd	eşek;ehlî eşek	الحمار الأهلي;الحمر الأهلية	Haram
+ibadet	sayd	yaban eşeği	الحمار الوحشي	Helal
+ibadet	sayd	at eti	الخيل;لحوم الخيل	Şâfiî: helal; Hanefî: mekruh
+ibadet	sayd	tavşan	الأرنب	Helal
+ibadet	sayd	sırtlan;tilki;keler;kirpi	الضبع;الثعلب;الضب;القنفذ;اليربوع	Şâfiî: helal (kirpi ihtilaflı ?)
+ibadet	sayd	fare, akrep, yılan, haşerat	الحشرات;الفأرة;العقرب;الحية;الخبائث	
+ibadet	sayd	kurbağa;timsah	الضفدع;التمساح	Haram
+ibadet	sayd	deniz hayvanları	حيوان البحر;البحري;السمك	
+ibadet	sayd	iğrenç şeyler;habâis;tayyibât	الخبائث;الطيبات;ما تستطيبه العرب	
+ibadet	sayd	celâle;pislik yiyen hayvan	الجلالة;لحم الجلالة	Mekruh
+ibadet	sayd	zaruret hâlinde haram yemek	المضطر;الاضطرار;أكل الميتة للمضطر	
+ibadet	sayd	başkasının yiyeceği;zaruret	طعام الغير;المالك	
+ibadet	sayd	necis yiyecek;necisle bulaşmış	النجس;المتنجس	
+ibadet	sayd	bitki ve zehirli şey	السم;ما يضر;النبات	
+ibadet	sayd	sarhoş edici;içki	المسكر;الخمر	Ayrıntı ukûbât'ta
+ibadet	musabaka	yarış;müsabaka	المسابقة;السباق;سابق;المسابقة على الخيل	Minhâc: كتاب المسابقة والمناضلة
+ibadet	musabaka	atıcılık;ok atma yarışması	المناضلة;النضال;الرمي;ناضل	
+ibadet	musabaka	yarış hayvanları;at, deve, fil	الخيل;الإبل;الفيل;البغل;الحمار	
+ibadet	musabaka	yarış ödülü	العوض;السبق;الجعل;المال	
+ibadet	musabaka	muhallil;üçüncü yarışmacı	المحلل;محلل	
+ibadet	musabaka	mesafe;hedef	المسافة;الغاية;الغرض;الهدف	
+ibadet	musabaka	isabet sayısı;atış türleri	الإصابة;المبادرة;المحاطة;الرشق	
+ibadet	musabaka	yaya yarışı, güreş	المصارعة;العدو على الأقدام	Bedelsiz caiz
+ibadet	musabaka	kumar	القمار;الميسر	
+ibadet	eyman	yemin;kasem;yemin etmek	اليمين;الأيمان;حلف;يحلف;الحالف;القسم	Minhâc: كتاب الأيمان
+ibadet	eyman	Allah adıyla yemin	والله;بالله;تالله;أقسم بالله	
+ibadet	eyman	Allah'ın sıfatıyla yemin	صفات الله;وعزة الله;وقدرة الله	
+ibadet	eyman	Allah'tan başkasıyla yemin	الحلف بغير الله;الحلف بالنبي	Mekruh
+ibadet	eyman	lağv yemin;kasıtsız yemin	لغو اليمين;اللغو;لا والله وبلى والله	
+ibadet	eyman	yemin-i gamûs;yalan yemin	اليمين الغموس;الغموس	
+ibadet	eyman	akdedilmiş yemin;geleceğe yemin	اليمين المنعقدة;عقد اليمين	
+ibadet	eyman	yemini bozmak;hıns	الحنث;حنث;يحنث	
+ibadet	eyman	yeminde istisna;inşallah	الاستثناء;إن شاء الله	
+ibadet	eyman	yemin kefareti	كفارة اليمين;الكفارة	Minhâc: فصل في الكفارة
+ibadet	eyman	on fakir doyurmak	إطعام عشرة مساكين;عشرة مساكين	Her birine bir müd
+ibadet	eyman	on fakiri giydirmek	كسوتهم;الكسوة	
+ibadet	eyman	köle azadı	تحرير رقبة;عتق رقبة	
+ibadet	eyman	üç gün oruç	صيام ثلاثة أيام	Şâfiî: peş peşe şart değil (azhar)
+ibadet	eyman	kefaretin yemini bozmadan önce verilmesi	تقديم الكفارة على الحنث;تعجيل الكفارة	
+ibadet	eyman	yemin edilen şeyin yorumu;örf;niyet	العرف;النية;اللفظ;الحقيقة	
+ibadet	eyman	eve girmeme yemini	لا يدخل الدار;الدخول	
+ibadet	eyman	yememe-içmeme yemini	لا يأكل;لا يشرب;لا يأكل اللحم	
+ibadet	eyman	konuşmama yemini	لا يكلمه;الكلام	
+ibadet	eyman	evden çıkmama;oturmama yemini	المساكنة;لا يساكنه;السكنى	
+ibadet	eyman	satmama, alım satım yemini	لا يبيع;البيع والشراء	
+ibadet	eyman	vurmama yemini	لا يضربه;الضرب	
+ibadet	eyman	haram kılma yemini;helal bana haramdır	التحريم;أنت علي حرام	Talak/ila ile ilgili
+ibadet	eyman	unutarak yemini bozmak	الحنث ناسيا;المكره	Şâfiî azhar: bozulmaz
+ibadet	eyman	tevriye	التورية;نية التخصيص	
+ibadet	nezir	adak;nezir;adamak	النذر;نذر;ينذر;الناذر;المنذور	Minhâc: كتاب النذر
+ibadet	nezir	şartlı adak;mücazât adağı	نذر المجازاة;إن شفى الله مريضي	
+ibadet	nezir	şartsız adak;teberrür adağı	نذر التبرر;لله علي	
+ibadet	nezir	lecac adağı;inat adağı;kızgınlık adağı	نذر اللجاج;نذر الغضب;نذر اللجاج والغضب	Kefaret ile adak arasında muhayyerlik
+ibadet	nezir	günaha adak	نذر المعصية;لا نذر في معصية	
+ibadet	nezir	mubah şeye adak	نذر المباح	Bağlamaz
+ibadet	nezir	oruç adamak	نذر صوم;نذر صوم يوم	
+ibadet	nezir	namaz adamak	نذر صلاة;ركعتين	
+ibadet	nezir	hac adamak;yürüyerek hac	نذر الحج;المشي إلى بيت الله;نذر المشي	
+ibadet	nezir	kurban adamak;hedy adamak	نذر هدي;نذر أضحية;نذر ذبح	
+ibadet	nezir	sadaka adamak	نذر الصدقة;التصدق	
+ibadet	nezir	belli mekâna adak	نذر إتيان المسجد;المساجد الثلاثة	
+ibadet	nezir	adağı yerine getirmek	الوفاء بالنذر;وفاء النذر	
+ibadet	nezir	adak kefareti	كفارة النذر;كفارة يمين	
+ibadet	zekât	hayvan zekâtı babı (Hanefî)	باب صدقة السوائم;صدقة السوائم;فصل في الإبل;فصل في البقر;فصل في الغنم	Hanefî (Hidâye bab adları)
+ibadet	zekât	at zekâtı;atlarda zekât	زكاة الخيل;فصل في الخيل;في كل فرس دينار	Hanefî: Ebû Hanîfe'ye göre sâime atlarda zekât; diğer üç mezhep: yok
+ibadet	zekât	katır ve eşekte zekât	البغال;الحمير;لا شيء في البغال والحمير	Hanefî: yok (ticaret hariç)
+ibadet	zekât	yavrularda zekât (Hanefî);hımlan;fusalân;ucûl	الحملان;الفصلان;العجاجيل	Hanefî: Ebû Hanîfe son görüşü: yalnız yavrularda zekât yok
+ibadet	zekât	nisabın yıl başı ve sonunda tam olması	كمال النصاب في طرفي الحول;نقصان النصاب في أثناء الحول	Hanefî: ortadaki eksilme zarar vermez; Şâfiî/Hanbelî: bütün yıl şart
+ibadet	zekât	sonradan kazanılan mal;mal-ı müstefâd	المال المستفاد;المستفاد;يضم المستفاد إلى جنسه	Hanefî: cinsine eklenir; Şâfiî/Hanbelî: ayrı havl
+ibadet	zekât	nâmî mal;artıcı mal;nemâ	النماء;النامي;مال نام;النماء تحقيقا أو تقديرا	Hanefî şartı
+ibadet	zekât	asli ihtiyaçlar;havâic-i asliyye	الحوائج الأصلية;فارغ عن حاجته الأصلية;الفاضل عن الحوائج	Hanefî
+ibadet	zekât	kul borcu zekâta engel	دين له مطالب من جهة العباد;الدين المانع	Hanefî: kul borcu engeller; Hanbelî: esah rivayette engeller; Mâlikî: nakitte engeller
+ibadet	zekât	dimâr mal (Hanefî tarifi)	مال الضمار;الضمار;المال الضمار	Hanefî: zekât yok
+ibadet	zekât	altın ve gümüşün birbirine eklenmesi	ضم الذهب إلى الفضة;يضم أحدهما إلى الآخر;بالقيمة;بالأجزاء	Hanefî/Mâlikî/Hanbelî: eklenir (Hanefî: kıymetle); Şâfiî: eklenmez
+ibadet	zekât	ticaret malını altın ve gümüşe eklemek	ضم العروض إلى الذهب والفضة;تضم قيمة العروض	Ortak
+ibadet	zekât	ziynet eşyasında zekât (Hanefî)	الحلي تجب فيه الزكاة;في الحلي زكاة	Hanefî: vacip; Mâlikî/Hanbelî/Şâfiî: mubah ziynette yok
+ibadet	zekât	ödünç verilen ziynet;ariyet ziynet	زكاة الحلي;إعارة الحلي;زكاة الحلي عاريته	Hanbelî/Şâfiî: "zekâtı ödünç verilmesidir" rivayeti
+ibadet	zekât	alacak türleri: kavî, vasat, zayıf borç	الدين القوي;الدين المتوسط;الدين الضعيف	Hanefî (Ebû Hanîfe taksimi)
+ibadet	zekât	kıymet ile zekât vermek	دفع القيمة;تجوز القيمة;أداء القيمة في الزكاة	Hanefî: caiz; Şâfiî/Hanbelî: caiz değil; Mâlikî: kerahetle ?
+ibadet	zekât	temlik;zekâtta mülk ettirme şartı	التمليك;تمليك الفقير;لا يجوز أن يبنى بها مسجد	Hanefî: temlik şart
+ibadet	zekât	zekâtı mescide ve ölü kefenine vermek	بناء المساجد;تكفين الميت;قضاء دين الميت	Hanefî: caiz değil (temlik yok)
+ibadet	zekât	zekâttan kurtulmak için hile	الحيلة لإسقاط الزكاة;الفرار من الزكاة	Hanefî: Ebû Yûsuf caiz, Muhammed mekruh; Mâlikî/Hanbelî: düşmez
+ibadet	zekât	âşir;gümrükte zekât memuru	العاشر;من يمر على العاشر;باب فيمن يمر على العاشر	Hanefî bab adı
+ibadet	zekât	haraç ve öşrün birleşmemesi	لا يجتمع العشر والخراج;العشر والخراج	Hanefî; cumhur: birleşir
+ibadet	zekât	öşür arazisi;haraç arazisi	الأرض العشرية;الأرض الخراجية;أرض العشر	Hanefî ağırlıklı
+ibadet	zekât	yerden çıkan her şeyde öşür	ما أخرجته الأرض;في قليله وكثيره العشر	Hanefî: Ebû Hanîfe'ye göre nisab yok, sebzede de var; İmameyn: 5 vesk
+ibadet	zekât	kamış, odun, ot öşürden muaf	الحطب;القصب;الحشيش	Hanefî: istisna
+ibadet	zekât	ekin zekâtı babı (Hanefî)	باب زكاة الزروع والثمار;زكاة الزروع والثمار	Hanefî/Hanbelî bab adı
+ibadet	zekât	ekin ve meyve zekâtı (Mâlikî)	زكاة الحرث;الحرث;الحبوب والثمار	Mâlikî terimi ("hars")
+ibadet	zekât	kıtnıyyât;baklagiller yedi türü	القطاني;القطاني السبعة;الحمص والفول والعدس	Mâlikî: yedi kıtnıyye birbirine eklenir
+ibadet	zekât	buğday arpa sült bir cins	القمح والشعير والسلت جنس;السلت	Mâlikî
+ibadet	zekât	zeytinde zekât (Mâlikî)	زكاة الزيتون;من زيته;إخراج من الزيت	Mâlikî/Hanefî: var; Şâfiî cedîd/Hanbelî: yok ?
+ibadet	zekât	balda zekât (Hanefî-Hanbelî)	زكاة العسل;في العسل العشر;عشر العسل	Hanefî/Hanbelî: öşür var; Mâlikî/Şâfiî: yok
+ibadet	zekât	kile edilen ve saklanan ürün	ما يكال ويدخر;الكيل والادخار	Hanbelî: zekât ölçüsü
+ibadet	zekât	ticaret zekâtı (Mâlikî): müdîr tâcir	التاجر المدير;المدير;زكاة المدير	Mâlikî: sürekli alım-satım yapan her yıl değerler
+ibadet	zekât	ticaret zekâtı (Mâlikî): muhtekir tâcir	المحتكر;التاجر المحتكر;يزكي لعام واحد	Mâlikî: fiyat bekleyen, satınca bir yıl zekât verir
+ibadet	zekât	nakde dönüşmek;nadd	النض;نض;ناض;ما نض	Mâlikî/Şâfiî ticaret zekâtı
+ibadet	zekât	ticaret malı babı (Hanbelî)	باب زكاة العروض;العروض;قيمة العروض	Hanbelî/Hanefî bab adı
+ibadet	zekât	nakit zekâtı babı (Hanbelî)	باب زكاة الأثمان;الأثمان;زكاة الذهب والفضة	Hanbelî bab adı
+ibadet	zekât	hayvan zekâtı babı (Hanbelî)	باب زكاة بهيمة الأنعام;بهيمة الأنعام	Hanbelî bab adı
+ibadet	zekât	toprak mahsulü babı (Hanbelî)	باب زكاة الخارج من الأرض;الخارج من الأرض	Hanbelî bab adı
+ibadet	zekât	zekât ehli babı (Hanbelî)	باب أهل الزكاة;أهل الزكاة	Hanbelî bab adı
+ibadet	zekât	zekâtın verildiği kimseler babı (Hanefî)	باب من يجوز دفع الصدقة إليه ومن لا يجوز;المصرف;مصرف الزكاة	Hanefî bab adı
+ibadet	zekât	zekâtı çıkarma babı (Hanbelî)	باب إخراج الزكاة;إخراج الزكاة	Hanbelî bab adı
+ibadet	zekât	fakir tarifi (Hanefî)	من له أدنى شيء;من لا يملك نصابا	Hanefî: fakir < miskin değil; miskin daha muhtaç
+ibadet	zekât	miskin tarifi (Hanefî)	من لا شيء له;المسكين أسوأ حالا	Hanefî/Mâlikî: miskin fakirden muhtaç; Şâfiî/Hanbelî: tersi
+ibadet	zekât	zekâtı bir sınıfa vermek	صرفها إلى صنف واحد;يجوز دفعها إلى صنف واحد	Hanefî/Mâlikî/Hanbelî: caiz; Şâfiî: sınıflara yaymak gerekir
+ibadet	zekât	müellefe-i kulûbun payı düştü mü	سقط سهم المؤلفة;سهم المؤلفة قلوبهم	Hanefî: düştü; Hanbelî/Şâfiî: devam ?
+ibadet	zekât	zekâtı ana-baba ve çocuğa vermek	الأصول والفروع;الوالدين;الولد;ولد الولد	Ortak: caiz değil
+ibadet	zekât	kadının zekâtı kocasına vermesi	دفع المرأة زكاتها إلى زوجها;الزوج	Hanefî (Ebû Hanîfe): caiz değil; Şâfiî: caiz
+ibadet	zekât	zekâtı yanlış kişiye vermek (zengin çıkması)	دفعها إلى من ظنه فقيرا;فبان غنيا	Hanefî: geçerli (Ebû Hanîfe); Şâfiî: ihtilaf
+ibadet	zekât	zekâtı kendi akrabasına vermek	الأقارب;ذوي الأرحام;الصدقة على القريب	
+ibadet	zekât	fitre miktarı (Hanefî): buğdaydan yarım sa'	نصف صاع من بر;نصف صاع من حنطة;دقيقه أو سويقه	Hanefî; diğerleri: her cinsten bir sa'
+ibadet	zekât	fitre miktarı: hurma, arpa bir sa'	صاع من تمر;صاع من شعير;صاع من زبيب;صاع من أقط	Ortak
+ibadet	zekât	fitre için zenginlik şartı (Hanefî)	مالك النصاب;مالك لمقدار النصاب فاضلا عن حوائجه	Hanefî: nisab sahibi; diğerleri: bir gün nafaka fazlası
+ibadet	zekât	fitrenin vakti (Hanefî)	طلوع الفجر يوم الفطر;يوم الفطر	Hanefî: bayram sabahı fecir; Şâfiî/Hanbelî: arife günü güneş batımı
+ibadet	zekât	fitreyi bayramdan önce vermek	تعجيلها قبل العيد بيوم أو يومين;تقديمها	Hanbelî/Mâlikî: bir-iki gün önce; Hanefî: ramazan girince caiz; Şâfiî: ramazanın başından
+ibadet	zekât	fitre (Hanefî) vâcip	صدقة الفطر واجبة;واجبة على الحر المسلم	Hanefî: vâcip; diğerleri: farz
+ibadet	zekât	fitreyi cenin için vermek	الجنين;إخراجها عن الجنين	Hanbelî: müstehap
+ibadet	zekât	ekit;peynir türü kuru süt	الأقط	Fitrede geçer
+ibadet	zekât	zekâtın farz olması	فرض الزكاة;الزكاة فريضة;ركن من أركان الإسلام	
+ibadet	zekât	zekât vermeyen;mâniü'z-zekât	مانع الزكاة;منع الزكاة;جحد وجوبها	
+ibadet	zekât	zekât nisabı altın gram	خمسة وثمانون غراما;غرام	Muâsır hesap (85 gr altın, 595 gr gümüş) ?
+ibadet	zekât	beytülmâl	بيت المال;بيت مال المسلمين	
+ibadet	zekât	zâhir mallar ve bâtın mallar	الأموال الظاهرة;الأموال الباطنة	Ortak
+ibadet	zekât	kiracı ücretinin zekâtı;kira geliri	زكاة الأجرة;الأجرة	
+ibadet	zekât	mehrin zekâtı	زكاة الصداق;الصداق;المهر	
+ibadet	zekât	ortak malın zekâtı;şirket	الشركة;مال الشركة	
+ibadet	zekât	zekât malının telef olması	تلف المال بعد الحول;هلاك النصاب	Hanefî: düşer; Şâfiî/Hanbelî: imkândan sonra telefte düşmez
+ibadet	zekât	zekâtın mala mı zimmete mi taalluku	تتعلق بالعين;تتعلق بالذمة;تعلق الزكاة	Ortak tartışma
+ibadet	zekât	zekâtı ölünün terekesinden ödemek	مات وعليه زكاة;تخرج من تركته	Hanefî: vasiyet yoksa düşer; diğerleri: terekeden
+ibadet	zekât	deve nisabı tablosu (125 sonrası)	استئناف الفريضة;في كل أربعين بنت لبون;في كل خمسين حقة	Hanefî: istinâf; diğerleri: 40/50 kuralı
+ibadet	zekât	yüz yirmi deve	مائة وعشرين;إحدى وعشرين ومائة	
+ibadet	zekât	sığır nisabı otuz	ثلاثين من البقر;في كل ثلاثين تبيع	
+ibadet	zekât	koyunda 121 ve 201	مائة وإحدى وعشرين;مائتين وواحدة;شاتان;ثلاث شياه	
+ibadet	zekât	tekâ'süs;zekâttan kaçış	التهرب;الفرار من الزكاة	
+ibadet	zekât	maden zekâtı (Hanefî): humus	في المعدن الخمس;الكنز;المعدن والركاز	Hanefî: maden ve rikâzda humus; Şâfiî/Hanbelî: madende kırkta bir
+ibadet	zekât	petrol, mermer gibi madenler	القار;النفط;الملح;الكحل;الزرنيخ	Hanbelî: hepsinde zekât ?; Şâfiî: yalnız altın-gümüş
+ibadet	zekât	denizden çıkan inci ve amber	اللؤلؤ;العنبر;المرجان;ما يستخرج من البحر	Hanefî/Şâfiî: zekât yok
+ibadet	zekât	bal arısı	النحل	
+ibadet	zekât	zekât babları (Mâlikî): nisab-ı nam	نصاب النعم;تجب زكاة نصاب النعم	Mâlikî (Muhtasar-ı Halîl açılışı)
+ibadet	zekât	zekât nisabı (Mâlikî) şer'î dinar	عشرين دينارا شرعية;مائتي درهم شرعية	Mâlikî ifadesi
+ibadet	zekât	zekât memuru gelişi şartı (Mâlikî)	مجيء الساعي;مجيء الساعي شرط وجوب	Mâlikî: hayvanda sâî gelişi şart
+ibadet	zekât	Benî Hâşim'e zekât	بني هاشم;آل محمد;الصدقة لا تحل لآل محمد	Ortak
+ibadet	zekât	kölenin zekâtı;kölenin fitresi	العبد;زكاة الفطر عن العبد	
+ibadet	zekât	kocanın karısının fitresini vermesi	فطرة الزوجة;عن زوجته	Hanefî: vacip değil; Şâfiî/Mâlikî/Hanbelî: vacip
+ibadet	zekât	yetim malında zekât (Hanefî)	لا زكاة في مال الصبي والمجنون;مال اليتيم	Hanefî: yok (öşür ve fitre hariç); cumhur: var
+ibadet	zekât	zekât için akıl ve buluğ şartı	العقل والبلوغ;البالغ العاقل	Hanefî şartı
+ibadet	oruç	oruç kitabı babları (Hanefî)	كتاب الصوم;باب رؤية الهلال;باب ما يوجب القضاء والكفارة	Hanefî (Hidâye/Kenz)
+ibadet	oruç	orucu bozan ve bozmayanlar babı (Hanefî)	باب ما يفسد الصوم وما لا يفسده;ما يفسد الصوم	Hanefî bab adı
+ibadet	oruç	oruçta arızî durumlar babı	فصل في العوارض;العوارض المبيحة	Hanefî
+ibadet	oruç	ramazan niyetinin vakti (Hanefî)	إلى ما قبل نصف النهار;الضحوة الكبرى;النهار الشرعي	Hanefî: ramazan, muayyen adak ve nafilede kuşluğa kadar niyet caiz
+ibadet	oruç	niyetin bütün ay için bir defa yeterli olması	نية واحدة لجميع الشهر;تكفي نية واحدة	Mâlikî (ve Hanbelî bir rivayet): ayın başında bir niyet yeter
+ibadet	oruç	mutlak niyetle ramazan orucu	بمطلق النية;بنية النفل;يتأدى بمطلق النية	Hanefî: ramazan mutlak niyetle sahih
+ibadet	oruç	kasten yemekle kefaret (Hanefî-Mâlikî)	أكل أو شرب عمدا;الكفارة بالأكل;ما يتغذى به	Hanefî/Mâlikî: kefaret gerekir; Şâfiî/Hanbelî: yalnız cimada
+ibadet	oruç	kefarette tertip;kefaret sırası	الترتيب;على الترتيب;على التخيير	Mâlikî: muhayyerlik ve "it'âm efdal"; diğerleri: sıralı
+ibadet	oruç	kefaretin tekrarlanması;tedâhul	تداخل الكفارة;تتداخل;تتعدد الكفارة	Hanefî: bir ramazanda birleşir; Şâfiî/Hanbelî: her gün ayrı
+ibadet	oruç	kadının kefareti	كفارة المرأة;المرأة المطاوعة	Hanefî/Mâlikî: kadına da; Şâfiî: yalnız erkeğe (esah)
+ibadet	oruç	bulutlu gecede şek günü orucu (Hanbelî)	يوم الغيم;ليلة الثلاثين غيم;حال دون منظره غيم أو قتر	Hanbelî mezheb: ihtiyaten tutulur; diğerleri: tutulmaz
+ibadet	oruç	hacamatın orucu bozması (Hanbelî)	أفطر الحاجم والمحجوم;الحاجم;المحجوم	Hanbelî: bozar; diğerleri: bozmaz
+ibadet	oruç	matla' farkı (Hanefî)	لا عبرة باختلاف المطالع;ظاهر الرواية	Hanefî/Mâlikî/Hanbelî: itibar yok; Şâfiî: itibar var
+ibadet	oruç	açık havada kalabalık şahit (Hanefî)	جمع عظيم;جمع كثير;إذا لم يكن بالسماء علة	Hanefî: hava açıkken büyük cemaat şart
+ibadet	oruç	ramazan hilalinde bir âdil (Hanefî)	خبر الواحد العدل;إذا كان بالسماء علة	Hanefî: bulutlu havada bir âdil yeter
+ibadet	oruç	bayram hilali için iki şahit	هلال شوال;شاهدان;رجلين عدلين	Ortak
+ibadet	oruç	ölü adına fidye vasiyeti (Hanefî)	الإيصاء بالفدية;أوصى أن يطعم عنه;يطعم عنه وليه	Hanefî/Mâlikî: tutulmaz, fidye; Şâfiî kadîm: tutulur
+ibadet	oruç	şeyh-i fânî;çok yaşlı	الشيخ الفاني;العجوز	Hanefî terimi; fidye verir
+ibadet	oruç	fidye miktarı (Hanefî)	نصف صاع من بر;مقدار صدقة الفطر	Hanefî: her gün için yarım sa' buğday; Şâfiî/Mâlikî: bir müd
+ibadet	oruç	câife ve âmme yaraya ilaç	الجائفة;الآمة;داوى جائفة أو آمة	Hanefî/Şâfiî: bozar (Ebû Hanîfe)
+ibadet	oruç	idrar yoluna damla;ihlîl	الإقطار في الإحليل;الإحليل;التقطير	Hanefî: Ebû Hanîfe'ye göre bozmaz; Şâfiî: bozar (esah)
+ibadet	oruç	kulağa yağ ve su damlatmak	الأذن;أقطر في أذنه;دهنا	Hanefî: yağ bozar, su bozmaz
+ibadet	oruç	toz, duman ve sinek kaçması	الغبار;الدخان;الذباب;دخل حلقه	Bozmaz
+ibadet	oruç	sigara;tütün içmek	شرب الدخان;التبغ;التتن	Muâsır/müteahhir: bozar ?
+ibadet	oruç	tütsü koklamak;buhur	البخور;استنشق البخور	Hanefî: kasten koklamak bozar
+ibadet	oruç	yemeğin tadına bakmak;sakız çiğnemek	ذوق الطعام;مضغ العلك;العلك	Mekruh
+ibadet	oruç	cünüp sabahlamak	أصبح جنبا;الإصباح جنبا	Ortak: sahih
+ibadet	oruç	ihtilam;rüyada boşalma	الاحتلام;احتلم	Bozmaz
+ibadet	oruç	bakmak veya düşünmekle boşalma	النظر;الفكر;أنزل بالنظر	Hanefî/Şâfiî: bozmaz; Mâlikî: tekrarlanan bakışta bozar
+ibadet	oruç	hata ile orucu bozmak;yanlışlıkla su kaçması	الخطأ;المخطئ;سبق الماء	Hanefî/Mâlikî: kaza; Şâfiî: bozulmaz ?
+ibadet	oruç	gece sanıp yemek;güneş battı sanmak	ظن غروب الشمس;ظن الليل;فبان خلافه	Kaza gerekir
+ibadet	oruç	oruçluyken gıybet ve sövme	الغيبة;الرفث;الصخب;قول الزور	Mekruh, sevabı eksiltir
+ibadet	oruç	ramazan saygısı;oruç tutmayanın yemesi	حرمة الشهر;المجاهرة بالفطر	
+ibadet	oruç	vâcip oruçlar (Hanefî)	الصوم الواجب;صوم النذر;صوم الكفارة	Hanefî taksimi: farz, vâcip, nafile, mekruh
+ibadet	oruç	tahrîmen mekruh oruç (Hanefî)	مكروه تحريما;صوم العيدين وأيام التشريق	Hanefî: bayram günlerinde oruç tahrîmen mekruh
+ibadet	oruç	tenzîhen mekruh oruç (Hanefî)	مكروه تنزيها;صوم عاشوراء وحده	Hanefî: yalnız aşûre tenzîhen mekruh
+ibadet	oruç	nafile orucun bozulunca kazası	قضاء التطوع;يلزم بالشروع	Hanefî/Mâlikî: başlamakla lazım olur, kaza gerekir; Şâfiî/Hanbelî: gerekmez
+ibadet	oruç	kazada peş peşe tutmak	التتابع في القضاء;متفرقا	Ortak: şart değil
+ibadet	oruç	ramazanı geçen kazada fidye (Hanefî)	لا فدية مع القضاء;تأخير القضاء	Hanefî: fidye yok; Şâfiî/Mâlikî/Hanbelî: fidye var
+ibadet	oruç	yolcu oruç tutsa efdal mi	الصوم أفضل للمسافر;الفطر أفضل	Hanefî/Şâfiî/Mâlikî: zarar yoksa tutmak efdal; Hanbelî: yememek efdal
+ibadet	oruç	ramazanda yolculuğa çıkan	أنشأ السفر في أثناء النهار	Cumhur: o gün yiyemez; Hanbelî: yiyebilir
+ibadet	oruç	recep orucu;recebi tamamen tutmak	إفراد رجب;صوم رجب	Hanbelî: mekruh
+ibadet	oruç	zilhicce ilk dokuz günü orucu	تسع ذي الحجة;العشر	Müstehap
+ibadet	oruç	Davud orucu;gün aşırı oruç	صوم داود;يصوم يوما ويفطر يوما	
+ibadet	oruç	kadir gecesinin tayini	ليلة سبع وعشرين;أوتار العشر	
+ibadet	oruç	itikâfta oruç şartı	لا اعتكاف إلا بصوم;الصوم شرط في الاعتكاف	Hanefî (vâcip itikâfta)/Mâlikî: şart; Şâfiî/Hanbelî: şart değil
+ibadet	oruç	itikâfın en az süresi	أقل الاعتكاف;يوم وليلة;ساعة	Mâlikî: bir gün bir gece; Hanefî: nafilede bir an; Şâfiî: tuma'nînenin üstü
+ibadet	oruç	itikâfın kısımları (Hanefî)	اعتكاف واجب;اعتكاف سنة;اعتكاف مستحب;سنة مؤكدة على الكفاية	Hanefî: son on gün sünnet-i kifâye
+ibadet	oruç	itikâf yeri (Hanefî/Hanbelî): cemaatli mescit	مسجد جماعة;مسجد تقام فيه الجماعة	Hanefî/Hanbelî
+ibadet	oruç	kadının evindeki mescitte itikâfı (Hanefî)	مسجد بيتها;تعتكف في مسجد بيتها	Hanefî: caiz; Şâfiî cedîd: caiz değil
+ibadet	oruç	itikâfta cuma için çıkmak	الخروج للجمعة	Ortak
+ibadet	oruç	itikâfta hasta ziyareti ve cenaze	عيادة المريض;صلاة الجنازة;اشترط	
+ibadet	oruç	oruç kitabı (Hanbelî/Mâlikî bab adları)	كتاب الصيام;باب ما يفسد الصوم;باب صوم التطوع	
+ibadet	oruç	oruç tutmayanın ramazan sonrası durumu;yaşlıya fidye	الكبير الذي لا يطيق;يطعم عن كل يوم مسكينا	
+ibadet	oruç	kaza vacip olanlar;kaza ve kefaret ayrımı	ما يوجب القضاء دون الكفارة;القضاء دون الكفارة	Hanefî
+ibadet	oruç	dişten çıkan kan	الدم الخارج من الأسنان;الدم	
+ibadet	oruç	gözyaşı ve terin ağza girmesi	الدموع;العرق	
+ibadet	oruç	misvak (Hanefî): yaş misvak	السواك الرطب;لا بأس بالسواك	Hanefî/Mâlikî: mekruh değil
+ibadet	oruç	yüzmek, gusül, serinlemek	الاغتسال;التبرد;الانغماس في الماء	Hanefî: Ebû Hanîfe mekruh ?
+ibadet	oruç	ramazanda müslüman olan, ergenliğe giren	أسلم الكافر;بلغ الصبي;طهرت الحائض	Günün kalanında imsak
+ibadet	oruç	orucun mertebeleri;havâssın orucu	صوم الخواص;صوم العموم	Tasavvufî (Gazzâlî) ?
+ibadet	hac	hac babları (Hanefî)	باب الإحرام;باب القران;باب التمتع;باب الجنايات;باب الفوات;باب الهدي	Hanefî (Hidâye/Kenz)
+ibadet	hac	ihram cinayetleri;hac cinayetleri	الجنايات;باب الجنايات;جنايات الإحرام	Hanefî terimi
+ibadet	hac	başkası adına hac babı (Hanefî)	باب الحج عن الغير;الحج عن الغير	Hanefî bab adı
+ibadet	hac	haccın rükünleri (Hanefî): iki	الوقوف بعرفة;طواف الزيارة	Hanefî: iki rükün (ihram şart sayılır)
+ibadet	hac	haccın rükünleri (Mâlikî): dört	الإحرام;السعي;الوقوف;طواف الإفاضة	Mâlikî: dört rükün
+ibadet	hac	haccın rükünleri (Hanbelî): dört	الإحرام والوقوف والطواف والسعي	Hanbelî: dört rükün (sa'y rükün, mezheb)
+ibadet	hac	sa'y vâcip mi rükün mü	السعي واجب;السعي ركن	Hanefî: vâcip; diğerleri: rükün
+ibadet	hac	haccın vâcipleri (Hanefî)	واجبات الحج;الوقوف بمزدلفة;رمي الجمار;طواف الصدر;الحلق	Hanefî: vâcip; terki dem
+ibadet	hac	sadr tavafı (Hanefî)	طواف الصدر;الصدر	Hanefî: veda tavafının adı; vâcip
+ibadet	hac	kudüm tavafının hükmü	طواف القدوم سنة;طواف القدوم واجب	Hanefî/Şâfiî/Hanbelî: sünnet; Mâlikî: vâcip
+ibadet	hac	hac çeşitlerinin efdali	أفضل الأنساك;الإفراد أفضل;القران أفضل;التمتع أفضل	Hanefî: kıran; Mâlikî/Şâfiî: ifrad; Hanbelî: temettu
+ibadet	hac	şükür kanı (Hanefî)	دم شكر;دم نسك	Hanefî: temettu/kıran kurbanı şükür kanıdır, eti yenir
+ibadet	hac	ceza kanı;dem-i cebr	دم جبر;دم الجناية;دم كفارة	Hanefî: eti yenmez
+ibadet	hac	yarım sa' sadaka (Hanefî ceza)	صدقة;نصف صاع;يتصدق بنصف صاع	Hanefî: küçük cinayetlerde
+ibadet	hac	bir uzvun tamamına koku	عضو كامل;أقل من عضو;ربع الرأس	Hanefî: tam uzuvda dem, azında sadaka
+ibadet	hac	başın dörtte birini tıraş	ربع الرأس;حلق ربع رأسه	Hanefî: dem gerekir
+ibadet	hac	üç kıl kesmek	ثلاث شعرات;شعرة	Şâfiî: üç kılda tam fidye
+ibadet	hac	ihramı bozmak niyeti;refd	رفض الإحرام;نوى رفضه	Hanefî terimi ?; ihram niyetle çıkmaz
+ibadet	hac	ihramda telbiye şart (Hanefî)	التلبية شرط;النية مع التلبية;سوق الهدي	Hanefî: ihram niyet + telbiye/hedy sevki; Şâfiî: niyet yeter
+ibadet	hac	telbiye hükmü	التلبية سنة;التلبية واجبة	Şâfiî/Hanbelî: sünnet; Mâlikî: vâcip; Hanefî: ihramda şart
+ibadet	hac	telbiyeyi kesmek	قطع التلبية;أول حصاة;يقطع التلبية	Hanefî/Şâfiî/Hanbelî: Akabe'ye ilk taşta; Mâlikî: Arafat'ta zevalde ?
+ibadet	hac	rafes, füsûk, cidal	الرفث;الفسوق;الجدال	
+ibadet	hac	gölgelenmek	الاستظلال;المحمل;الخيمة	Mâlikî: binitte gölgelenmek fidye
+ibadet	hac	kına yakmak	الحناء;الخضاب	Hanefî: koku sayılır, dem
+ibadet	hac	aspur boyalı elbise	المعصفر;الورس;الزعفران	
+ibadet	hac	bit öldürmek	قتل القمل;القملة	
+ibadet	hac	beş fâsık hayvan	الفواسق الخمس;الغراب;الحدأة;الفأرة;العقرب;الكلب العقور	Ortak: ihramlı da öldürebilir
+ibadet	hac	devekuşu yumurtası	بيض النعام;البيض	
+ibadet	hac	av yeri göstermek	الدلالة على الصيد;الإشارة	Hanefî: ceza gerekir
+ibadet	hac	av cezasında kıymet (Hanefî)	القيمة;يقومه عدلان;يشتري بالقيمة هديا	Hanefî: kıymet; cumhur: misil
+ibadet	hac	harem otu ve ağacı	الإذخر;الحشيش;الشجر الرطب	İzhir istisna
+ibadet	hac	ihramdan önce mîkattan önce ihram	الإحرام قبل الميقات;تقديم الإحرام;من دويرة أهله	Hanefî: efdal; Mâlikî/Hanbelî: mekruh
+ibadet	hac	hac aylarından önce ihram	الإحرام بالحج قبل أشهره	Hanefî/Mâlikî/Hanbelî: mekruh, sahih; Şâfiî: umre olur
+ibadet	hac	hac ayları (Hanefî): zilhiccenin on günü	عشر ذي الحجة;عشرة أيام من ذي الحجة	Hanefî/Hanbelî; Mâlikî: zilhicce tamamı; Şâfiî: on gece
+ibadet	hac	âfâkî;mîkat dışından gelen	الآفاقي;الآفاق	Hanefî terimi
+ibadet	hac	mîkat içinde oturan;bustânî	الحلي;أهل الحل;البستاني;داخل المواقيت	Hanefî terimi
+ibadet	hac	Mekkelinin temettuu (Hanefî)	لا تمتع ولا قران لأهل مكة;حاضري المسجد الحرام	Hanefî: Mekkeliye temettu ve kıran yok
+ibadet	hac	Mescid-i Haram'da bulunanlar	حاضري المسجد الحرام	
+ibadet	hac	Mısırlıların mîkatı	أهل مصر;أهل الشام	Cuhfe/Râbiğ
+ibadet	hac	Râbiğ	رابغ	
+ibadet	hac	hedy hayvanları	الإبل والبقر والغنم;أدناه شاة	
+ibadet	hac	hedyden yemek	الأكل من الهدي;هدي التطوع	Hanefî: temettu, kıran, tatavvu'dan yer
+ibadet	hac	ihsar hedyi;hedyi harem'de kesmek	هدي الإحصار;يبعث الهدي;محله;يوم النحر	Hanefî: harem'de kesilir; Şâfiî: ihsar yerinde
+ibadet	hac	hastalıkla ihsar (Hanefî)	الإحصار بالمرض;المرض	Hanefî: hastalık da ihsardır; cumhur: yalnız düşman
+ibadet	hac	ihsarda kaza	القضاء على المحصر;يلزمه القضاء	Hanefî: kaza gerekir
+ibadet	hac	haccı kaçıranın umre ile çıkması	يتحلل بعمرة;أفعال العمرة	Ortak
+ibadet	hac	Arafat'ta gece mi gündüz mü vakfe	الجمع بين الليل والنهار;الوقوف ليلا	Mâlikî: geceden bir cüz rükün
+ibadet	hac	Urene vadisi	بطن عرنة;عرنة	Arafat'tan değildir
+ibadet	hac	Nemire mescidi	مسجد نمرة;نمرة	
+ibadet	hac	Cebel-i Rahme	جبل الرحمة;الصخرات	
+ibadet	hac	Müzdelife'de akşam ve yatsıyı cem	المغرب والعشاء بمزدلفة;جمع التأخير	Hanefî: nüsük sebebiyle cem
+ibadet	hac	Müzdelife vakfesi vâcip (Hanefî)	الوقوف بمزدلفة;بعد الفجر	Hanefî: fecirden sonra vakfe vâcip; Şâfiî/Hanbelî: gece yarısından sonra kalış
+ibadet	hac	zayıflar için erken ayrılmak	الضعفة;تقديم الضعفة	
+ibadet	hac	bayram günü sıralaması (remy, kesim, tıraş, tavaf)	الترتيب يوم النحر;الرمي ثم النحر ثم الحلق ثم الطواف	Hanefî: terkinde dem (Ebû Hanîfe); Şâfiî: sünnet
+ibadet	hac	remy vakti;zevalden sonra	بعد الزوال;وقت الرمي	
+ibadet	hac	taşlamada niyabet	الرمي عن العاجز;يرمي عنه	
+ibadet	hac	Muhassab;Ebtah	المحصب;التحصيب;الأبطح	
+ibadet	hac	Mültezem	الملتزم	
+ibadet	hac	tavafta muvalat	الموالاة في الطواف;الموالاة	
+ibadet	hac	tavafta abdest (Hanefî)	الطهارة في الطواف واجبة	Hanefî: vâcip; cumhur: şart
+ibadet	hac	binek üzerinde tavaf;taşınarak tavaf	الطواف راكبا;المحمول	
+ibadet	hac	tavafa Hatîm'in içinden girmek	الطواف داخل الحجر	Geçmez
+ibadet	hac	tavafta şüphe	شك في عدد الطواف	
+ibadet	hac	sa'yde abdest	السعي بغير طهارة	Ortak: şart değil
+ibadet	hac	sa'yin tavaftan sonra olması	السعي بعد طواف;بعد طواف صحيح	
+ibadet	hac	kadın ihramlı yüz örtme	السدل;تسدل على وجهها	
+ibadet	hac	dar elbise sayılanlar;kemer;kese	المنطقة;الهميان;الخاتم	Caiz
+ibadet	hac	ihramlı için ayakkabı	النعلين;الخفين;أسفل من الكعبين	
+ibadet	hac	haccın sünnet ve adapları	آداب الحج	
+ibadet	hac	Mekke'den ayrılmak	الخروج من مكة;طواف الوداع	
+ibadet	hac	hayızlıya veda tavafı düşer	الحائض لا وداع عليها	
+ibadet	hac	Medine ziyareti	زيارة المدينة;المسجد النبوي;مسجد رسول الله	
+ibadet	hac	umrenin hükmü	العمرة سنة;العمرة واجبة	Hanefî/Mâlikî: sünnet; Şâfiî (azhar)/Hanbelî: farz
+ibadet	hac	umrenin vakti;mekruh günler	العمرة يوم عرفة;أيام التشريق	Hanefî: beş gün mekruh
+ibadet	hac	umrenin mîkatı	ميقات العمرة;أدنى الحل	
+ibadet	hac	hacc-ı ekber;büyük hac;küçük hac	الحج الأكبر;الحج الأصغر	
+ibadet	hac	İbrâhim makamı	مقام إبراهيم	
+ibadet	hac	Kâbe'nin örtüsü	كسوة الكعبة	
+ibadet	hac	haccın hikmetleri	أسرار الحج	Tasavvuf/Gazzâlî ?
+ibadet	hac	mahremsiz kadın haccı (Şâfiî)	نسوة ثقات;امرأة ثقة	Şâfiî/Mâlikî: güvenilir kadınlar yeter; Hanefî/Hanbelî: mahrem şart
+ibadet	hac	hac borcu terekeden	يحج عنه من تركته	Şâfiî/Hanbelî: terekeden; Hanefî/Mâlikî: vasiyet şartı
+ibadet	hac	kadının iddetliyken haccı	المعتدة;العدة	Hanefî: çıkamaz
+ibadet	hac	kölenin haccı	العبد;حج العبد	Farz haccı düşürmez
+ibadet	hac	haccı fevren yapmak	على الفور	Hanefî (Ebû Yûsuf)/Mâlikî/Hanbelî: fevrî; Şâfiî: terâhî
+ibadet	udhiye	kurbanın vâcip olması (Hanefî)	الأضحية واجبة;واجبة على كل حر مسلم مقيم موسر	Hanefî: vâcip; diğerleri: sünnet
+ibadet	udhiye	kurban için zenginlik (Hanefî)	اليسار;الموسر;نصاب صدقة الفطر	Hanefî: fitre nisabı
+ibadet	udhiye	yolcuya kurban (Hanefî)	المسافر;لا تجب على المسافر	Hanefî
+ibadet	udhiye	kurban günleri sayısı	ثلاثة أيام;أيام النحر;يوم النحر ويومان بعده	Hanefî/Mâlikî/Hanbelî: üç gün; Şâfiî: dört gün
+ibadet	udhiye	kurban babı (Hanefî)	كتاب الأضحية;الأضحية	Hanefî bab adı
+ibadet	udhiye	kurban babı (Mâlikî)	باب الضحية;الضحية;الضحايا	Mâlikî kullanımı ("ضحية")
+ibadet	udhiye	kurban yaşı (Hanefî): altı aylık iri kuzu	الجذع من الضأن;ستة أشهر	Hanefî: iri ise altı aylık koyun
+ibadet	udhiye	kurbanın en faziletlisi	أفضلها;الكبش الأقرن;البدنة ثم البقرة	Mâlikî: koyun efdal; diğerleri: deve
+ibadet	udhiye	kurbanı satın almakla vâcip olması	الفقير إذا اشتراها;تعينت بالشراء	Hanefî: fakir alınca vâcip
+ibadet	udhiye	kurban kesilmeden geçerse;bedelini tasadduk	تصدق بقيمتها;فاتت أيام النحر	Hanefî
+ibadet	udhiye	kurbanı gece kesmek	الذبح ليلا	Mekruh
+ibadet	udhiye	kurban sahibinin yemesi	يأكل منها;يطعم;يدخر	
+ibadet	udhiye	kurbanda ortaklık niyeti (Hanefî)	إرادة القربة;كلهم يريد القربة	Hanefî: ortaklar hepsi kurbet niyetli olmalı
+ibadet	udhiye	doğumda akîka hükmü	العقيقة سنة;العقيقة مباحة	Hanefî: mubah/müstehap ?; Şâfiî/Hanbelî: müekked sünnet
+ibadet	udhiye	akîka kesemeyen;büyüyünce kendisi keser	عق عن نفسه	Hanbelî rivayet
+ibadet	udhiye	akîka eti dağıtımı	تطبخ;يهدى;جدولا	
+ibadet	udhiye	sünnet olmak (hitan)	الختان	Taharet/akîka bağlamı ?
+ibadet	sayd	kesim babı (Mâlikî)	باب الذكاة;الذكاة	Mâlikî bab adı
+ibadet	sayd	zekâtın dört türü (Mâlikî)	ذبح ونحر وعقر;العقر	Mâlikî: zebh, nahr, akr ve çekirge öldürme
+ibadet	sayd	kesim babı (Hanefî)	كتاب الذبائح;كتاب الصيد	Hanefî bab adları
+ibadet	sayd	ihtiyari ve zorunlu kesim (Hanefî)	ذكاة اختيارية;ذكاة اضطرارية;الجرح في أي موضع	Hanefî terimi
+ibadet	sayd	besmeleyi kasten terk	متروك التسمية عمدا;لا تؤكل	Hanefî/Mâlikî/Hanbelî: haram (kasten); Şâfiî: helal
+ibadet	sayd	besmeleyi unutarak terk	متروك التسمية ناسيا;يؤكل	Hanefî/Mâlikî/Hanbelî: helal
+ibadet	sayd	avda besmele	التسمية عند الإرسال;التسمية عند الرمي	Hanbelî: avda unutulsa da şart
+ibadet	sayd	kesilecek damarlar (Hanefî): dörtten üçü	العروق الأربعة;أكثرها;الأكثر	Hanefî: dört damardan üçü yeter
+ibadet	sayd	kesilecek damarlar (Mâlikî)	الحلقوم والودجين;تمام الحلقوم	Mâlikî: hulkûm ve iki vedec
+ibadet	sayd	başı ayırmak;nuha ulaşmak	النخع;إبانة الرأس;بلغ النخاع	Mekruh
+ibadet	sayd	kesimde ğalsama	الغلصمة;الجوزة	Mâlikî: düğüm başa kalmalı ?
+ibadet	sayd	kesilen hayvana eziyet;bıçağı göstermek	حد الشفرة;إراحة الذبيحة	Mekruh
+ibadet	sayd	bayıltarak kesim;elektrik şoku	الصعق;التدويخ	Muâsır ?
+ibadet	sayd	Hıristiyan ve Yahudi kesimi	ذبائح أهل الكتاب;طعام الذين أوتوا الكتاب	Ortak: helal
+ibadet	sayd	kesimden önce ölen	مات قبل الذكاة	
+ibadet	sayd	denizden çıkan diğer hayvanlar (Hanefî)	لا يؤكل من حيوان الماء إلا السمك	Hanefî: yalnız balık; cumhur: hepsi helal
+ibadet	sayd	suyun yüzüne çıkan ölü balık	السمك الطافي;الطافي	Hanefî: mekruh; cumhur: helal
+ibadet	sayd	sırtlan ve keler (Hanefî)	الضبع;الضب;يكره أكل الضب	Hanefî: haram/mekruh; Şâfiî/Hanbelî: helal
+ibadet	sayd	at eti (Hanefî)	يكره لحم الخيل	Hanefî (Ebû Hanîfe): mekruh; İmameyn/Şâfiî/Hanbelî: helal
+ibadet	sayd	yırtıcıların hükmü (Mâlikî)	السباع مكروهة;كراهة السباع	Mâlikî: meşhur görüşe göre mekruh
+ibadet	sayd	katır eti	البغل;البغال	Haram
+ibadet	sayd	fil;maymun	الفيل;القرد	Haram
+ibadet	sayd	karga ve leş yiyen kuşlar	الغراب الأبقع;الرخم;النسر	
+ibadet	sayd	tavuk, ördek, güvercin	الدجاج;البط;الحمام;العصافير	Helal
+ibadet	sayd	deve eti yemekten abdest	لحم الإبل;الوضوء من لحم الإبل	Hanbelî: abdesti bozar (taharet bağlamı)
+ibadet	sayd	zararlı ve iğrenç sayılanlar (Hanbelî)	ما تستخبثه العرب;أهل الحجاز	Hanbelî/Şâfiî ölçüsü
+ibadet	sayd	çiğ et;kokmuş et	اللحم المنتن;المنتن	
+ibadet	sayd	yiyecek babları (Hanbelî)	كتاب الأطعمة;باب الذكاة;باب الصيد	Hanbelî
+ibadet	sayd	başkasının bahçesinden yemek	ثمار البستان;الأكل من الثمار المعلقة	Hanbelî: zaruretsiz de caiz rivayeti
+ibadet	sayd	misafir ağırlamak;ziyafet	الضيافة;الضيف	Hanbelî: vâcip
+ibadet	sayd	yemek adabı	آداب الأكل;الأكل باليمين	
+ibadet	sayd	av köpeği şartları (Mâlikî)	المعلم;ما يقبل التعليم	
+ibadet	sayd	kara köpekle avlanmak	الكلب الأسود البهيم	Hanbelî: haram
+ibadet	sayd	avı kaçırıp sonra bulmak	غاب الصيد;بات عنه	Mâlikî: geceyi geçirirse yenmez
+ibadet	sayd	harbî ve müşrik avı	صيد المجوسي	
+ibadet	sayd	ihramlının avı (et'ime)	صيد المحرم;ما صاده المحرم	
+ibadet	musabaka	yarış ödülünü üçüncü şahıs vermek	العوض من الإمام;من أجنبي;من أحدهما	Ortak
+ibadet	musabaka	yarışın akit niteliği	عقد لازم;عقد جائز;كالإجارة;كالجعالة	Şâfiî azhar: lâzım
+ibadet	musabaka	yarışta at türleri;sebk	السبق;السبق بالعنق;بالكتد	
+ibadet	musabaka	ok ve mızrak;atış aletleri	السهام;الرماح;المنجنيق	
+ibadet	musabaka	hayvan dövüştürme	التحريش بين البهائم;مناطحة الكباش	Haram
+ibadet	musabaka	satranç ve tavla	الشطرنج;النرد	Hanefî/Mâlikî/Hanbelî: haram; Şâfiî: mekruh
+ibadet	musabaka	bedelli ilmî yarış	المسابقة العلمية	Hanefî: caiz ?
+ibadet	musabaka	yarış babı (Hanbelî)	باب السبق;السبق والرمي	Hanbelî bab adı ?
+ibadet	musabaka	yüzme yarışı	السباحة	
+ibadet	eyman	yemin babları (Hanefî)	باب اليمين في الدخول والسكنى;باب اليمين في الأكل والشرب;باب اليمين في الكلام	Hanefî (Hidâye bab adları)
+ibadet	eyman	yemin babları (Hanefî) 2	باب اليمين في الخروج والإتيان;باب اليمين في البيع والشراء والتزوج;باب اليمين في الضرب والقتل	Hanefî
+ibadet	eyman	yemin babları (Hanefî) 3	باب اليمين في الحج والصلاة والصوم;باب اليمين في لبس الثياب;باب اليمين في تقاضي الدراهم	Hanefî
+ibadet	eyman	yemin türleri (Hanefî): üç	اليمين المنعقدة;اليمين الغموس;يمين اللغو	Hanefî: gamûsa kefaret yok, tevbe
+ibadet	eyman	gamûs yemine kefaret	لا كفارة في الغموس;تجب الكفارة في الغموس	Hanefî/Mâlikî/Hanbelî: kefaret yok; Şâfiî: var
+ibadet	eyman	lağv yeminin tarifi (Hanefî-Mâlikî)	يحلف على أمر يظنه كما قال	Hanefî/Mâlikî: zannına göre yemin; Şâfiî: kasıtsız söz
+ibadet	eyman	kefareti yeminden önce vermek	التكفير قبل الحنث	Hanefî: caiz değil; Şâfiî (oruç hariç)/Mâlikî/Hanbelî: caiz
+ibadet	eyman	kefarette oruç peş peşe (Hanefî)	متتابعات;التتابع في صوم الكفارة	Hanefî/Hanbelî: şart; Mâlikî/Şâfiî (azhar): şart değil
+ibadet	eyman	kefarette yemek miktarı (Hanefî)	نصف صاع من بر;غداء وعشاء;التمكين	Hanefî: yarım sa' veya iki öğün doyurma; Şâfiî/Mâlikî: bir müd
+ibadet	eyman	kefaret giydirme miktarı	ما يستر عامة البدن;ما يسمى كسوة;ثوب	
+ibadet	eyman	kefaret babı (Mâlikî)	كفارة اليمين;باب اليمين	Mâlikî
+ibadet	eyman	yemin bozma kasdı (unutarak)	الحنث بالنسيان;الناسي والمكره	Hanefî/Mâlikî: bozulur; Şâfiî/Hanbelî (talak-ı hariç): bozulmaz ?
+ibadet	eyman	niyetin itibarı;yeminde niyet	اليمين على نية المستحلف;نية الحالف	Ortak (mahkeme yemini müstahlifin niyetine)
+ibadet	eyman	"vallahi yapmayacağım";olumsuz yemin	لا أفعل;على النفي;على الإثبات	
+ibadet	eyman	Kur'an üzerine yemin;mushafa yemin	الحلف بالمصحف;بالقرآن	Ortak: yemin sayılır (müteahhir Hanefî)
+ibadet	eyman	"kâfir olayım ki" yemini	هو يهودي;هو بريء من الإسلام	Hanefî: yemin, kefaret; Şâfiî: yemin değil
+ibadet	eyman	haram kılma yemini (Hanefî)	تحريم الحلال يمين;حرمت على نفسي	Hanefî: yemin olur, kefaret
+ibadet	eyman	talakla yemin	الحلف بالطلاق;الطلاق المعلق	Aile babında da geçer
+ibadet	eyman	tekrarlanan yemin	تكرار اليمين	
+ibadet	eyman	yemin bozmanın emredildiği hal	فليكفر عن يمينه وليأت الذي هو خير	
+ibadet	eyman	ıtlak ve takyid;belirli zamanla yemin	اليمين المؤقتة;اليمين المطلقة;اليوم;الغد	
+ibadet	eyman	"bu ekmekten yemem";işaret ve isim	الإشارة;التسمية;هذا الخبز	
+ibadet	eyman	et yememeye yemin edip balık yemek	السمك لحم;لحم السمك	Hanefî: et sayılmaz
+ibadet	eyman	baş yememek yemini	الرؤوس;لا يأكل رأسا	
+ibadet	eyman	yemin edenin hıns zamanı	يحنث في آخر جزء	
+ibadet	eyman	kefaretin kime verileceği	مساكين;لا يدفع إلى أصله وفرعه	
+ibadet	eyman	ilâ ve zıhar (yemin ilişkisi)	الإيلاء;الظهار	Aile kategorisinde ayrıca
+ibadet	nezir	adak babı (Hanefî)	كتاب الأيمان;فصل في النذر	Hanefî: nezir eymân içinde
+ibadet	nezir	adağın şartları (Hanefî)	من جنسه واجب;عبادة مقصودة	Hanefî: cinsinden vâcip bir ibadet olmalı
+ibadet	nezir	muallak adak;şarta bağlı adak (Hanefî)	النذر المعلق;إن فعلت كذا	Hanefî: şart olunca yerine getirir; İmam Muhammed son görüşü: kefaret ?
+ibadet	nezir	bayram günü oruç adamak (Hanefî)	نذر صوم يوم النحر;أفطر وقضى	Hanefî: adak sahih, başka gün tutar
+ibadet	nezir	bütün malını tasadduk adağı	نذر التصدق بماله;ثلث ماله	Mâlikî/Hanbelî: üçte bir yeter
+ibadet	nezir	lecac adağında kefaret	يخير بين الوفاء والكفارة	Şâfiî/Hanbelî
+ibadet	nezir	mekân ve zaman tayini (Hanefî)	لا يتعين المكان;لا يتعين الزمان	Hanefî: tayin bağlamaz (Züfer hariç)
+ibadet	nezir	adak kitabı (Hanbelî)	باب النذر	Hanbelî bab adı
+ibadet	nezir	ölünün adağı	نذر الميت;يقضى عنه	
+ibadet	nezir	adak mekruh mu	النذر مكروه;لا يأتي بخير	Hanbelî/Şâfiî: mekruh (?)
+ibadet	nezir	adağın sıhhati için mülk	فيما لا يملك;لا نذر فيما لا يملك	
+ibadet	nezir	velîlere ve türbelere adak	النذر للأولياء;النذر للقبور	Müteahhir tartışma ?

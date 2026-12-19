@@ -1,0 +1,848 @@
+hadis	usûl	hadis;hadîs;hadis-i şerif;hadisler	الحديث;حديث;الأحاديث;أحاديث	
+hadis	usûl	sünnet (hadis anlamında);sünnet-i seniyye	السنة;سنة النبي;السنن;السنة النبوية	"السنن" kitap türü de olur
+hadis	usûl	sünnet (fıkıh hükmü: mendub);sünnettir	سنة;مسنون;يسن;مندوب;مستحب	ayrı anlam; fıkıh hükmü, kategori dışı ama ayırt etmek için
+hadis	usûl	haber;haberler	الخبر;خبر;الأخبار	
+hadis	usûl	eser;âsâr;sahabe sözü	الأثر;أثر;الآثار	sahabe/tâbiûn sözü için de kullanılır
+hadis	usûl	metin;metn;hadis metni	المتن;متن;متن الحديث	
+hadis	usûl	sened;senet	السند;سند;الأسانيد	
+hadis	usûl	isnad;isnâd;isnat	الإسناد;إسناد;بإسناده;أسنده;إسناده	
+hadis	usûl	ravi;râvi;râvî;raviler	الراوي;راو;الرواة;رواة	
+hadis	usûl	rivayet;rivâyet;rivayet etmek	الرواية;رواية;روى;يروي;مروي	
+hadis	usûl	dirayet;dirâyet	الدراية;دراية	
+hadis	usûl	hadis usulü;usûl-i hadis;mustalah;hadis ilimleri	مصطلح الحديث;علوم الحديث;علم الحديث;أصول الحديث	
+hadis	usûl	sahih;sahîh;sahih hadis	صحيح;الصحيح;صحيح الإسناد;إسناده صحيح;صححه	
+hadis	usûl	sahih li-zâtihî;sahih li-gayrihî	الصحيح لذاته;الصحيح لغيره	
+hadis	usûl	hasen;hasen hadis	حسن;الحسن;إسناده حسن;حسنه;حسن صحيح	"حسن صحيح" Tirmizî ıstılahı
+hadis	usûl	hasen li-zâtihî;hasen li-gayrihî	الحسن لذاته;الحسن لغيره	
+hadis	usûl	zayıf;zaîf;zayıf hadis	ضعيف;الضعيف;إسناده ضعيف;ضعفه;تضعيف	
+hadis	usûl	mevzu;mevzû;uydurma hadis	موضوع;الموضوع;الموضوعات;وضع الحديث;الوضاع	"موضوع" genel kelime (konu) olarak da geçer
+hadis	usûl	merfû;merfu	مرفوع;المرفوع;رفعه;مرفوعا	
+hadis	usûl	mevkûf;mevkuf	موقوف;الموقوف;موقوفا;وقفه	"وقف" fıkıhta vakıf ile karışır
+hadis	usûl	maktû;maktu	مقطوع;المقطوع	munkatı' ile karıştırma; tâbiî sözü
+hadis	usûl	müsned;müsned hadis	المسند;مسند	hem hadis türü hem kitap türü
+hadis	usûl	muttasıl;mevsûl	متصل;المتصل;متصل الإسناد;موصول;وصله	
+hadis	usûl	mürsel;irsâl	مرسل;المرسل;أرسله;مرسلا;المراسيل	Şâfiî mürseli kural olarak delil saymaz (Saîd b. Müseyyeb mürselleri vb. istisna)
+hadis	usûl	mürsel-i sahâbî	مرسل الصحابي	
+hadis	usûl	munkatı;munkatı';inkıta	منقطع;المنقطع;الانقطاع	
+hadis	usûl	mu'dal;mudal	معضل;المعضل	
+hadis	usûl	muallak;ta'lîk	معلق;المعلق;التعليق;علقه;تعليقا	"تعليق" fıkıhta talakı şarta bağlama da olur
+hadis	usûl	şâz;şaz	شاذ;الشاذ;الشذوذ	
+hadis	usûl	mahfûz	محفوظ;المحفوظ	şâzın karşıtı
+hadis	usûl	münker;münkerü'l-hadis	منكر;المنكر;منكر الحديث	"المنكر" emr-i bi'l-ma'rûf bağlamında da geçer
+hadis	usûl	ma'rûf;maruf (münkerin karşıtı)	معروف;المعروف	genel kelime; arama gürültülü olur
+hadis	usûl	muallel;illet;illetli hadis	معلل;المعلل;علة;العلل;معلول	"علة" fıkıh usulünde kıyas illeti de
+hadis	usûl	muzdarib;mudtarib;ızdırab	مضطرب;المضطرب;الاضطراب	
+hadis	usûl	müdrec;idrâc	مدرج;المدرج;الإدراج	
+hadis	usûl	maklûb	مقلوب;المقلوب	
+hadis	usûl	musahhaf;tashîf	المصحف;التصحيف;مصحف	harekesiz "مصحف" mushaf ile aynı yazılır
+hadis	usûl	mütevâtir;tevâtür	متواتر;المتواتر;التواتر;تواتر	
+hadis	usûl	âhâd;haber-i vâhid	الآحاد;آحاد;خبر الواحد;خبر الآحاد	
+hadis	usûl	meşhur;müstefîz	مشهور;المشهور;مستفيض;المستفيض	"المشهور" Şâfiî fıkhında tercih terimi de (Nevevî)
+hadis	usûl	azîz;aziz hadis	عزيز;العزيز	çok genel (Allah ismi); düşük öncelik ?
+hadis	usûl	garîb;garip hadis	غريب;الغريب;حسن غريب	
+hadis	usûl	ferd;teferrüd	فرد;الفرد;تفرد به;الأفراد	
+hadis	usûl	mütâbaa;mütâbi;şâhid;şevâhid	المتابعة;متابعة;تابعه;الشاهد;شواهد	
+hadis	usûl	i'tibâr	الاعتبار	
+hadis	usûl	ziyâdetü's-sika;sika ziyadesi	زيادة الثقة;زيادات الثقات	
+hadis	usûl	hadis-i kudsî;kudsi hadis	الحديث القدسي;حديث قدسي;الأحاديث القدسية	
+hadis	usûl	belâğ;belâğât;bana ulaştı ki	بلاغ;بلغني;البلاغات	
+hadis	usûl	hadisle amel;delil olur mu;ihticac	يحتج به;لا يحتج به;الاحتجاج;العمل بالحديث	
+hadis	usûl	zayıf hadisle amel;fezâil-i a'mâl	فضائل الأعمال;العمل بالضعيف;يعمل بالحديث الضعيف	Nevevî: fezâilde zayıfla amel caizdir
+hadis	usûl	muhtelefü'l-hadis;müşkilü'l-hadis	مختلف الحديث;مشكل الحديث	
+hadis	usûl	garîbü'l-hadis	غريب الحديث	
+hadis	usûl	esbâbü'l-vürûd;hadisin söylenme sebebi	أسباب ورود الحديث;سبب الورود	
+hadis	usûl	nâsihu'l-hadis;mensûhu'l-hadis	ناسخ الحديث ومنسوخه	
+hadis	usûl	âlî isnad;nâzil isnad;uluvv	الإسناد العالي;علو الإسناد;النزول;إسناد نازل	
+hadis	usûl	rıhle;ilim yolculuğu	الرحلة في طلب الحديث;الرحلة	
+hadis	usûl	muhaddis;muhaddisler;ehl-i hadis	المحدث;المحدثون;المحدثين;أهل الحديث	
+hadis	usûl	hâfız (hadis hâfızı)	الحافظ;الحفاظ	Kur'an hâfızı ile karışır
+hadis	usûl	hadis kitabı türü: câmi	الجامع;جامع	genel kelime
+hadis	usûl	hadis kitabı türü: sünen	السنن;سنن	
+hadis	usûl	hadis kitabı türü: musannef	المصنف;مصنف	"المصنف" fıkıh kitaplarında "müellif" anlamında da çok geçer
+hadis	usûl	hadis kitabı türü: mu'cem	المعجم;معجم	
+hadis	usûl	müstedrek	المستدرك;استدرك	
+hadis	usûl	müstahrec	المستخرج;مستخرج	
+hadis	usûl	erbaîn;kırk hadis	الأربعين;الأربعون;أربعين حديثا	
+hadis	usûl	zevâid	الزوائد;زوائد	
+hadis	usûl	etrâf;atrâf	الأطراف;أطراف	
+hadis	cerh-ta'dîl	cerh ve ta'dîl;cerh-ta'dil	الجرح والتعديل;الجرح;التعديل	
+hadis	cerh-ta'dîl	cerh;mecrûh;cerhetmek	جرح;مجروح;جرحه;المجروحين	"جرح" fıkıhta yara da (cinayet babı)
+hadis	cerh-ta'dîl	ta'dîl;adalet (ravi);âdil	التعديل;عدل;العدالة;عدله;العدول	"العدالة" şahitlik babında da
+hadis	cerh-ta'dîl	zabt;zâbıt	الضبط;ضابط;ضبط	
+hadis	cerh-ta'dîl	sika;sikat;güvenilir ravi	ثقة;الثقة;ثقات;الثقات;رجاله ثقات	
+hadis	cerh-ta'dîl	sebt;hüccet	ثبت;ثقة ثبت;حجة;ثقة حافظ	
+hadis	cerh-ta'dîl	sadûk;saduk	صدوق;صدوق يهم;صدوق له أوهام	
+hadis	cerh-ta'dîl	lâ be'se bih	لا بأس به;ليس به بأس	
+hadis	cerh-ta'dîl	leyyin;leyyinü'l-hadis	لين;لين الحديث;فيه لين	
+hadis	cerh-ta'dîl	metrûk;metrûkü'l-hadis	متروك;متروك الحديث;تركوه	
+hadis	cerh-ta'dîl	kezzâb;vazzâ';yalancı ravi	كذاب;وضاع;يضع الحديث;متهم بالكذب	
+hadis	cerh-ta'dîl	meçhul;cehâlet	مجهول;مجهول الحال;مجهول العين;الجهالة	
+hadis	cerh-ta'dîl	mübhem	مبهم;المبهم	
+hadis	cerh-ta'dîl	mestûr	مستور;المستور	
+hadis	cerh-ta'dîl	tedlis;müdellis	التدليس;تدليس;مدلس;دلسه;المدلسين	
+hadis	cerh-ta'dîl	an'ane;mu'an'an	العنعنة;معنعن;عنعنه	
+hadis	cerh-ta'dîl	ihtilat;muhtalit	الاختلاط;اختلط;مختلط;اختلط بأخرة	
+hadis	cerh-ta'dîl	ricâl;ricâl ilmi	الرجال;علم الرجال;رجال الصحيح;رجاله رجال الصحيح	
+hadis	cerh-ta'dîl	tabakât;tabaka	الطبقات;طبقة	
+hadis	tahammül	tahammül ve edâ;hadis alma	تحمل الحديث;التحمل والأداء;طرق التحمل	
+hadis	tahammül	semâ;sema;dinleme	السماع;سماع;سمعت;سمع من	
+hadis	tahammül	kırâat (arz);şeyhe okuma	القراءة على الشيخ;العرض;قرأت عليه	
+hadis	tahammül	icâzet;icazet;icazetname	الإجازة;إجازة;أجاز;أجازني;أجاز له	
+hadis	tahammül	münâvele	المناولة;ناولني	
+hadis	tahammül	mükâtebe	المكاتبة;كتب إلي	
+hadis	tahammül	vicâde	الوجادة;وجدت بخط	
+hadis	tahammül	tahrîc;tahric etmek;tahric	التخريج;تخريج;خرجه;خرج أحاديث	
+hadis	rivayet kalıbı	haddesenâ;haddesenî;bize rivayet etti	حدثنا;حدثني;ثنا	"ثنا" kısaltması
+hadis	rivayet kalıbı	ahberanâ;enbeenâ;bize haber verdi	أخبرنا;أخبرني;أنبأنا;أنا	"أنا" kısaltması zamirle karışır ?
+hadis	rivayet kalıbı	an (rivayet);ondan, o da ondan	عن أبيه عن جده;عن النبي	tek başına "عن" çok genel, yazılmadı
+hadis	rivayet kalıbı	semi'tü;işittim	سمعت رسول الله;سمعت النبي	
+hadis	rivayet kalıbı	kâle Resûlullah;Peygamber buyurdu	قال رسول الله;قال النبي;أن النبي;أن رسول الله	
+hadis	rivayet kalıbı	rivayet etti;rivayet eden;rivâhu	رواه;روى;رواه البخاري;رواه مسلم	
+hadis	rivayet kalıbı	ahrecehû;tahric etti	أخرجه;أخرجه البخاري;أخرجه مسلم	
+hadis	rivayet kalıbı	müttefekun aleyh;muttefekun aleyh	متفق عليه;أخرجه الشيخان;رواه الشيخان	
+hadis	rivayet kalıbı	şeyhân;Buhârî ve Müslim	الشيخان;الشيخين	DİKKAT: Şâfiî fıkıh kitaplarında "الشيخان" = Râfiî ve Nevevî
+hadis	rivayet kalıbı	sahîhayn;iki sahih	الصحيحين;الصحيحان;في الصحيحين	
+hadis	rivayet kalıbı	rivayet edildi (temrîz);zayıflık sîgası	روي;يروى;يذكر;ذكر عن	meçhul sîga zayıfa işaret eder (Nevevî)
+hadis	rivayet kalıbı	cemâat rivayet etti	رواه الجماعة;رواه الخمسة	
+hadis	kitaplar	Kütüb-i Sitte;altı kitap	الكتب الستة;الأصول الستة;الستة	
+hadis	kitaplar	Sünen-i Erbaa;dört sünen	السنن الأربعة;أصحاب السنن;الأربعة	"الأربعة" çok genel
+hadis	kitaplar	Buhârî;Sahîh-i Buhârî;İmam Buhari	البخاري;صحيح البخاري;الجامع الصحيح;محمد بن إسماعيل البخاري	
+hadis	kitaplar	Müslim;Sahîh-i Müslim;İmam Müslim	صحيح مسلم;رواه مسلم;مسلم بن الحجاج	tek başına "مسلم" (Müslüman) çok genel
+hadis	kitaplar	Ebû Dâvûd;Sünen-i Ebî Dâvûd	أبو داود;سنن أبي داود;أبي داود;السجستاني	
+hadis	kitaplar	Tirmizî;Sünen-i Tirmizî;Câmiu't-Tirmizî	الترمذي;سنن الترمذي;جامع الترمذي	
+hadis	kitaplar	Nesâî;Sünen-i Nesâî;Müctebâ	النسائي;سنن النسائي;المجتبى	
+hadis	kitaplar	İbn Mâce;Sünen-i İbn Mâce	ابن ماجه;سنن ابن ماجه;ابن ماجة	
+hadis	kitaplar	Muvatta;İmam Mâlik	الموطأ;موطأ مالك;مالك بن أنس	
+hadis	kitaplar	Müsned-i Ahmed;Ahmed b. Hanbel	مسند أحمد;أحمد بن حنبل;الإمام أحمد;رواه أحمد	
+hadis	kitaplar	Dârimî;Sünen-i Dârimî	الدارمي;سنن الدارمي;مسند الدارمي	
+hadis	kitaplar	Dârekutnî;Sünen-i Dârekutnî	الدارقطني;سنن الدارقطني	
+hadis	kitaplar	Beyhakî;es-Sünenü'l-Kübrâ;Şuabü'l-îmân	البيهقي;السنن الكبرى;شعب الإيمان;معرفة السنن والآثار	"السنن الكبرى" Nesâî'nin de var
+hadis	kitaplar	Hâkim;Müstedrek	الحاكم;المستدرك;المستدرك على الصحيحين;صححه الحاكم	"الحاكم" fıkıhta hâkim/kadı da
+hadis	kitaplar	İbn Hibbân;Sahîh-i İbn Hibbân	ابن حبان;صحيح ابن حبان	
+hadis	kitaplar	İbn Huzeyme;Sahîh-i İbn Huzeyme	ابن خزيمة;صحيح ابن خزيمة	
+hadis	kitaplar	Taberânî;Mu'cem-i Kebîr;Mu'cem-i Evsat;Mu'cem-i Sağîr	الطبراني;المعجم الكبير;المعجم الأوسط;المعجم الصغير	
+hadis	kitaplar	Abdürrezzâk;Musannef-i Abdürrezzâk	عبد الرزاق;مصنف عبد الرزاق	
+hadis	kitaplar	İbn Ebî Şeybe;Musannef-i İbn Ebî Şeybe	ابن أبي شيبة;مصنف ابن أبي شيبة	
+hadis	kitaplar	Müsnedü'ş-Şâfiî;el-Ümm	مسند الشافعي;الأم;الرسالة	"الأم" genel kelime (anne)
+hadis	kitaplar	Ebû Ya'lâ;Müsned-i Ebî Ya'lâ	أبو يعلى;مسند أبي يعلى	
+hadis	kitaplar	Bezzâr;Müsned-i Bezzâr	البزار;مسند البزار	
+hadis	kitaplar	Tahâvî;Şerhu Meâni'l-Âsâr	الطحاوي;شرح معاني الآثار	Hanefî
+hadis	kitaplar	Erbaîn-i Nevevî;Kırk hadis Nevevî	الأربعين النووية;الأربعون النووية	
+hadis	kitaplar	Riyâzü's-Sâlihîn	رياض الصالحين	
+hadis	kitaplar	el-Ezkâr (Nevevî)	الأذكار;الأذكار النووية	
+hadis	kitaplar	Bulûğu'l-Merâm	بلوغ المرام	
+hadis	kitaplar	Mişkâtü'l-Mesâbîh;Mesâbîhu's-Sünne	مشكاة المصابيح;المصابيح;مصابيح السنة	
+hadis	kitaplar	Fethu'l-Bârî;İbn Hacer el-Askalânî	فتح الباري;ابن حجر العسقلاني;الحافظ ابن حجر	DİKKAT: Şâfiî fıkıh kitaplarında yalın "ابن حجر" çoğu zaman Heytemî'dir (Tuhfe)
+hadis	kitaplar	Şerh-i Müslim (Nevevî);el-Minhâc şerhu Sahîh-i Müslim	شرح مسلم;شرح صحيح مسلم;المنهاج شرح صحيح مسلم	
+hadis	kitaplar	Umdetü'l-Kârî (Aynî)	عمدة القاري;العيني	
+hadis	kitaplar	Mecmau'z-Zevâid (Heysemî)	مجمع الزوائد;الهيثمي	
+hadis	kitaplar	et-Tergîb ve't-Terhîb (Münzirî)	الترغيب والترهيب;المنذري	
+hadis	kitaplar	el-Câmiu's-Sağîr (Suyûtî)	الجامع الصغير;السيوطي	
+hadis	kitaplar	Nasbu'r-Râye;et-Telhîsu'l-Habîr	نصب الراية;التلخيص الحبير	tahrîc kitapları; Telhîs Şâfiî (Râfiî şerhinin tahrîci)
+hadis	kitaplar	Mukaddime-i İbnü's-Salâh	مقدمة ابن الصلاح;ابن الصلاح;معرفة أنواع علم الحديث	
+hadis	kitaplar	Nuhbetü'l-Fiker;Nüzhetü'n-Nazar	نخبة الفكر;نزهة النظر	
+hadis	kitaplar	Tedrîbü'r-Râvî;Takrîb (Nevevî)	تدريب الراوي;التقريب والتيسير	
+hadis	kitaplar	Tehzîbü'l-Kemâl;Tehzîbü't-Tehzîb;Takrîbü't-Tehzîb	تهذيب الكمال;تهذيب التهذيب;تقريب التهذيب	
+hadis	kitaplar	Mîzânü'l-İ'tidâl;Zehebî	ميزان الاعتدال;الذهبي;سير أعلام النبلاء	
+hadis	kitaplar	el-Isâbe;Üsdü'l-Gâbe;el-İstîâb	الإصابة في تمييز الصحابة;أسد الغابة;الاستيعاب	sahabe biyografileri
+hadis	ricâl	sahâbî;sahabe;ashâb	الصحابي;صحابي;الصحابة;أصحاب رسول الله;أصحاب النبي	
+hadis	ricâl	tâbiî;tâbiîn;tabiun	التابعي;تابعي;التابعون;التابعين	
+hadis	ricâl	tebe-i tâbiîn;etbâu't-tâbiîn	أتباع التابعين;تابع التابعين;تابعي التابعين	
+hadis	ricâl	muhadram	المخضرم;مخضرم;المخضرمون	
+hadis	ricâl	selef;selef-i sâlihîn	السلف;السلف الصالح	
+hadis	ricâl	radıyallahu anh;r.a.	رضي الله عنه;رضي الله عنهم;رضي الله عنها;رضي الله عنهما	
+hadis	ricâl	Hulefâ-i Râşidîn;dört halife	الخلفاء الراشدون;الخلفاء الراشدين;الخلفاء الأربعة	
+hadis	ricâl	Ebû Bekir;Hz. Ebubekir;Sıddîk	أبو بكر;أبي بكر;أبا بكر;الصديق;أبو بكر الصديق	
+hadis	ricâl	Ömer;Hz. Ömer;Fârûk	عمر;عمر بن الخطاب;الفاروق	
+hadis	ricâl	Osman;Hz. Osman;Zinnûreyn	عثمان;عثمان بن عفان;ذو النورين	
+hadis	ricâl	Ali;Hz. Ali;Ali b. Ebî Tâlib	علي بن أبي طالب;علي رضي الله عنه;أبو الحسن	harekesiz "علي" harf-i cer "على" ile karışabilir; tam ad tercih
+hadis	ricâl	Aşere-i mübeşşere;cennetle müjdelenen on kişi	العشرة المبشرون بالجنة;العشرة المبشرين	
+hadis	ricâl	Talha b. Ubeydullah	طلحة;طلحة بن عبيد الله	
+hadis	ricâl	Zübeyr b. Avvâm	الزبير;الزبير بن العوام	
+hadis	ricâl	Abdurrahman b. Avf	عبد الرحمن بن عوف	
+hadis	ricâl	Sa'd b. Ebî Vakkâs	سعد بن أبي وقاص	
+hadis	ricâl	Saîd b. Zeyd	سعيد بن زيد	
+hadis	ricâl	Ebû Ubeyde b. Cerrâh	أبو عبيدة;أبو عبيدة بن الجراح	
+hadis	ricâl	Ebû Hüreyre	أبو هريرة;أبي هريرة	
+hadis	ricâl	Âişe;Hz. Aişe	عائشة;أم المؤمنين عائشة;الصديقة	
+hadis	ricâl	İbn Abbas;Abdullah b. Abbas	ابن عباس;عبد الله بن عباس;ترجمان القرآن	
+hadis	ricâl	İbn Ömer;Abdullah b. Ömer	ابن عمر;عبد الله بن عمر	
+hadis	ricâl	İbn Mes'ûd;Abdullah b. Mes'ûd	ابن مسعود;عبد الله بن مسعود	
+hadis	ricâl	Abdullah b. Amr b. Âs	عبد الله بن عمرو;عبد الله بن عمرو بن العاص	
+hadis	ricâl	Abdullah b. Zübeyr	عبد الله بن الزبير;ابن الزبير	
+hadis	ricâl	Enes b. Mâlik	أنس;أنس بن مالك	
+hadis	ricâl	Câbir b. Abdullah	جابر;جابر بن عبد الله	
+hadis	ricâl	Ebû Saîd el-Hudrî	أبو سعيد الخدري;أبي سعيد الخدري	
+hadis	ricâl	Muâz b. Cebel	معاذ;معاذ بن جبل	
+hadis	ricâl	Übey b. Ka'b	أبي بن كعب	
+hadis	ricâl	Zeyd b. Sâbit	زيد بن ثابت	
+hadis	ricâl	Ebû Mûsâ el-Eş'arî	أبو موسى الأشعري;أبي موسى	
+hadis	ricâl	Bilâl;Bilâl-i Habeşî	بلال;بلال بن رباح	
+hadis	ricâl	Selmân-ı Fârisî	سلمان;سلمان الفارسي	
+hadis	ricâl	Ebû Zer el-Gıfârî	أبو ذر;أبي ذر;أبو ذر الغفاري	
+hadis	ricâl	Ebü'd-Derdâ	أبو الدرداء	
+hadis	ricâl	Ammâr b. Yâsir	عمار;عمار بن ياسر	
+hadis	ricâl	Huzeyfe b. Yemân	حذيفة;حذيفة بن اليمان	
+hadis	ricâl	Berâ b. Âzib	البراء;البراء بن عازب	
+hadis	ricâl	Nu'mân b. Beşîr	النعمان بن بشير	
+hadis	ricâl	Ebû Eyyûb el-Ensârî	أبو أيوب;أبو أيوب الأنصاري	
+hadis	ricâl	Ukbe b. Âmir	عقبة بن عامر	
+hadis	ricâl	Sehl b. Sa'd	سهل بن سعد	
+hadis	ricâl	Hâlid b. Velîd	خالد بن الوليد	
+hadis	ricâl	Amr b. Âs	عمرو بن العاص	
+hadis	ricâl	Muâviye	معاوية;معاوية بن أبي سفيان	
+hadis	ricâl	Saîd b. el-Müseyyeb	سعيد بن المسيب;ابن المسيب	
+hadis	ricâl	Hasan-ı Basrî	الحسن البصري	
+hadis	ricâl	Zührî;İbn Şihâb	الزهري;ابن شهاب;ابن شهاب الزهري	
+hadis	ricâl	Nâfi' (İbn Ömer'in mevlâsı)	نافع مولى ابن عمر;عن نافع عن ابن عمر	kurrâdan Nâfi' ile karışır
+hadis	ricâl	İkrime	عكرمة;عكرمة مولى ابن عباس	
+hadis	ricâl	Mücâhid	مجاهد;مجاهد بن جبر	
+hadis	ricâl	Atâ b. Ebî Rabâh	عطاء;عطاء بن أبي رباح	
+hadis	ricâl	Katâde	قتادة	
+hadis	ricâl	Süfyân es-Sevrî;Süfyân b. Uyeyne	سفيان الثوري;سفيان بن عيينة;ابن عيينة	
+hadis	ricâl	Şu'be b. el-Haccâc	شعبة;شعبة بن الحجاج	kurrâdan Şu'be (Ebû Bekir b. Ayyâş) ile karışır
+hadis	ricâl	Yahyâ b. Maîn	يحيى بن معين;ابن معين	
+hadis	ricâl	Ali b. el-Medînî	علي بن المديني;ابن المديني	
+hadis	ricâl	Ebû Hâtim;İbn Ebî Hâtim	أبو حاتم;أبو حاتم الرازي;ابن أبي حاتم	
+tefsir	ilim	tefsir;tefsîr;Kur'an tefsiri	التفسير;تفسير;فسره;المفسرون;المفسرين	
+tefsir	ilim	müfessir;müfessirler	المفسر;المفسرون;المفسرين;أهل التفسير	
+tefsir	ilim	te'vil;tevil	التأويل;تأويل;أوله;يؤول	
+tefsir	ilim	rivayet tefsiri;me'sûr tefsir;tefsir bi'r-rivâye	التفسير بالمأثور;التفسير بالرواية	
+tefsir	ilim	dirayet tefsiri;re'y tefsiri;tefsir bi'r-re'y	التفسير بالرأي;التفسير بالدراية	
+tefsir	ilim	işârî tefsir	التفسير الإشاري;الإشارات	
+tefsir	ilim	Kur'an ilimleri;ulûmü'l-Kur'an	علوم القرآن	
+tefsir	ilim	Kur'an;Kur'ân-ı Kerîm;Kitabullah	القرآن;القرآن الكريم;كتاب الله;الكتاب العزيز;التنزيل	
+tefsir	ilim	vahiy;vahy	الوحي;أوحى;يوحى;أوحي إليه	
+tefsir	ilim	nüzul;inzal;indirilme	النزول;نزل;أنزل;الإنزال;التنزيل	
+tefsir	ilim	sebeb-i nüzul;esbâb-ı nüzul;iniş sebebi	سبب النزول;أسباب النزول;نزلت في;نزلت هذه الآية	
+tefsir	ilim	ilk inen ayet;son inen ayet	أول ما نزل;آخر ما نزل;آخر آية نزلت	
+tefsir	ilim	mekkî;Mekkî sure;Mekke'de inen	مكي;مكية;السور المكية;نزلت بمكة	"المكي" ayet sayımı ve kurrâ İbn Kesîr ile karışır
+tefsir	ilim	medenî;Medenî sure;Medine'de inen	مدني;مدنية;السور المدنية;نزلت بالمدينة	
+tefsir	ilim	nesh;neshetmek	النسخ;نسخ;نسخت;نسخ التلاوة;نسخ الحكم	"نسخ" kitap nüshası anlamında da geçer
+tefsir	ilim	nâsih	الناسخ;ناسخ;الناسخ والمنسوخ	
+tefsir	ilim	mensûh;mensuh ayet	المنسوخ;منسوخ;منسوخة	
+tefsir	ilim	muhkem;muhkemât	المحكم;محكم;المحكمات;محكمات	
+tefsir	ilim	müteşâbih;müteşabih ayetler	المتشابه;متشابه;المتشابهات;متشابهات	
+tefsir	ilim	mücmel;mübeyyen	المجمل;مجمل;المبين	usûl ile ortak
+tefsir	ilim	hurûf-ı mukattaa;mukattaa harfleri	الحروف المقطعة;الحروف المقطعات;فواتح السور	
+tefsir	ilim	i'câz;icaz;Kur'an'ın mucizeliği	الإعجاز;إعجاز القرآن;المعجزة;المعجز	"الإيجاز" (icaz=kısa söz) ile karıştırma
+tefsir	ilim	tehaddî;meydan okuma	التحدي;تحداهم	
+tefsir	ilim	yedi harf;ahruf-i seb'a	الأحرف السبعة;سبعة أحرف;أنزل القرآن على سبعة أحرف	
+tefsir	ilim	isrâiliyyât	الإسرائيليات	
+tefsir	ilim	kasas-ı Kur'an;Kur'an kıssaları	قصص القرآن;القصص القرآني	
+tefsir	ilim	emsâlü'l-Kur'an;Kur'an'daki misaller	أمثال القرآن;الأمثال	
+tefsir	ilim	aksâmü'l-Kur'an;yeminler	أقسام القرآن	
+tefsir	ilim	münâsebet;ayetler arası ilişki	المناسبة;مناسبة;المناسبات	
+tefsir	ilim	ahkâm ayetleri;âyâtü'l-ahkâm	آيات الأحكام;أحكام القرآن	
+tefsir	ilim	fezâilü'l-Kur'an;Kur'an'ın faziletleri	فضائل القرآن;فضل القرآن	
+tefsir	ilim	sure faziletleri;fezâilü's-süver	فضائل السور;فضل سورة	
+tefsir	mushaf	cem-i Kur'an;Kur'an'ın toplanması	جمع القرآن;جمع المصحف;جمعه في المصحف	
+tefsir	mushaf	istinsah;mushafların çoğaltılması	نسخ المصاحف;المصاحف العثمانية;المصحف الإمام	
+tefsir	mushaf	mushaf;mushaf-ı şerif	المصحف;مصحف;المصاحف	harekesiz "مصحف" musahhaf (hadis) ile aynı
+tefsir	mushaf	resm-i Osmânî;mushaf imlası	الرسم العثماني;رسم المصحف;خط المصحف	
+tefsir	mushaf	nokta ve hareke;i'câm;şekil	نقط المصحف;شكل المصحف;النقط والشكل	
+tefsir	mushaf	sure;sûre;sureler	السورة;سورة;السور	
+tefsir	mushaf	ayet;âyet;ayetler	الآية;آية;الآيات;آي	
+tefsir	mushaf	cüz;cüz'	الجزء;جزء;الأجزاء	genel kelime ("kitabın cildi" de)
+tefsir	mushaf	hizb	الحزب;حزب;أحزاب القرآن	"الأحزاب" sure adıyla karışır
+tefsir	mushaf	rub';hizbin dörtte biri	الربع;ربع الحزب;الأرباع	
+tefsir	mushaf	sure grupları: seb'u't-tıvâl	السبع الطوال;الطوال	
+tefsir	mushaf	mufassal;tıvâl-i mufassal;evsât-ı mufassal;kısâr-ı mufassal	المفصل;طوال المفصل;أوساط المفصل;قصار المفصل	Şâfiî: sabahta tıvâl, öğlede yakını, ikindi-yatsıda evsat, akşamda kısâr okunması sünnet
+tefsir	mushaf	mi'în;mesânî	المئون;المئين;المثاني	
+tefsir	mushaf	Âyetü'l-Kürsî	آية الكرسي	
+tefsir	mushaf	Âmene'r-Resûlü;Bakara'nın son iki ayeti	آمن الرسول;خواتيم سورة البقرة;الآيتان من آخر سورة البقرة	
+tefsir	mushaf	Zehrâveyn (Bakara ve Âl-i İmrân)	الزهراوين;الزهراوان	
+tefsir	mushaf	Muavvizeteyn;Muavvizât	المعوذتين;المعوذتان;المعوذات	Felak ve Nâs; "المعوذات" bazen İhlâs dahil
+tefsir	tilâvet	besmele;bismillah	البسملة;بسم الله الرحمن الرحيم;التسمية	Şâfiî: besmele Fâtiha'nın ayetidir; "التسمية" yemek/kesimde de
+tefsir	tilâvet	istiâze;euzü besmele;eûzü	الاستعاذة;التعوذ;أعوذ بالله من الشيطان الرجيم	
+tefsir	tilâvet	tilâvet;Kur'an okumak	التلاوة;تلاوة;تلا;يتلو;قراءة القرآن	
+tefsir	tilâvet	hatim;hatm;hatim indirmek;hatim duası	الختم;ختم القرآن;ختمة;الختمة;دعاء الختم	
+tefsir	tilâvet	hıfz;hâfız;Kur'an ezberlemek	حفظ القرآن;حافظ القرآن;حفظه;الحافظ	"الحافظ" hadis hâfızı ile karışır
+tefsir	tilâvet	unutmak (ezberi);nisyân	نسيان القرآن;نسي القرآن;نسيه	
+tefsir	tilâvet	Kur'an'ı güzel sesle okumak;teğannî	تحسين الصوت بالقرآن;التغني بالقرآن;القراءة بالألحان	
+tefsir	tilâvet	Kur'an'ı dinlemek;istimâ	الاستماع;استماع القرآن;السامع;المستمع	
+tefsir	tilâvet	mushafa dokunmak;Kur'an'a abdestsiz dokunmak	مس المصحف;يمس المصحف;لا يمسه إلا المطهرون	Şâfiî: muhdis için haram
+tefsir	tilâvet	mushafı taşımak	حمل المصحف;يحمل المصحف;حمله مع المتاع;حمله في أمتعة	Şâfiî: eşya içinde, eşya kastıyla taşımak caiz
+tefsir	tilâvet	cünüpken Kur'an okumak;hayızlının Kur'an okuması	قراءة الجنب;قراءة الحائض;يحرم على الجنب قراءة القرآن	Şâfiî: haram; zikir niyetiyle caiz ("بقصد الذكر")
+tefsir	tilâvet	zikir niyetiyle okumak	بقصد الذكر;لا بقصد القرآن;بقصد القراءة	
+tefsir	tilâvet	tefsir kitabına dokunmak;tefsir taşımak	كتب التفسير;مس التفسير;حمل التفسير;التفسير أكثر	Şâfiî: tefsir Kur'an'dan fazlaysa caiz
+tefsir	tilâvet	Kur'an'a ücret;Kur'an öğretimine ücret	الأجرة على تعليم القرآن;الاستئجار لتعليم القرآن;الاستئجار لقراءة القرآن	
+tefsir	tilâvet	Kur'an öğretmek;Kur'an öğrenmek	تعليم القرآن;تعلم القرآن	
+tefsir	tilâvet	kabre Kur'an okumak;ölüye Kur'an	القراءة على القبر;قراءة القرآن للميت;وصول ثواب القراءة	
+tefsir	tilâvet	Kur'an'ı başka dilde okumak;tercüme	ترجمة القرآن;القراءة بالعجمية;بالفارسية	Şâfiî: namazda tercümesi caiz değil
+tefsir	secde	tilâvet secdesi;secde ayeti	سجدة التلاوة;سجود التلاوة;آية السجدة;آيات السجدة;السجدات	Şâfiî: 14 secde ayeti
+tefsir	secde	secde ayeti yerleri;azâimü's-sücûd	عزائم السجود;مواضع السجود	
+tefsir	secde	Sâd secdesi	سجدة ص;سجدة شكر	Şâfiî: Sâd'daki secde tilâvet değil şükür secdesidir, namaz dışında yapılır
+tefsir	secde	Hac suresinin iki secdesi	سجدتا الحج;في الحج سجدتان	Şâfiî: Hac'da iki secde; Hanefî: bir
+tefsir	secde	dinleyenin secdesi;secde eden okuyucu	المستمع;السامع;سجود المستمع;يسجد القارئ	
+tefsir	ayet sayısı	ayet sayısı;ayet sayımı;add-i ây	عدد الآي;عد الآي;عدد آيات;عدد آيها	
+tefsir	ayet sayısı	Kûfî sayım	العدد الكوفي;الكوفي;في عد الكوفي	yaygın Hafs mushafı Kûfî sayıma göre (6236)
+tefsir	ayet sayısı	Medenî sayım (evvel/âhir)	المدني الأول;المدني الأخير;العدد المدني	
+tefsir	ayet sayısı	Basrî sayım	العدد البصري;البصري	
+tefsir	ayet sayısı	Şâmî sayım	العدد الشامي;الشامي	
+tefsir	ayet sayısı	Mekkî sayım	العدد المكي;المكي	
+tefsir	ayet sayısı	fâsıla;ayet sonu	الفاصلة;الفواصل;رءوس الآي;رؤوس الآي	
+tefsir	kıraat	kıraat;kıraât;okuyuş farkı	القراءة;القراءات;قراءة;قرئ;وقرأ	"القراءة" namazdaki kıraat da
+tefsir	kıraat	kıraat-i seb'a;yedi kıraat	القراءات السبع;القراء السبعة;السبعة	
+tefsir	kıraat	kıraat-i aşere;on kıraat	القراءات العشر;القراء العشرة	
+tefsir	kıraat	şâz kıraat;şâz okuyuş	القراءة الشاذة;القراءات الشاذة;الشواذ	Şâfiî: namazda şâz kıraat caiz değil
+tefsir	kıraat	mütevâtir kıraat	القراءة المتواترة;القراءات المتواترة	
+tefsir	kıraat	kurrâ;kurra;kârî	القراء;القارئ;المقرئ;القراء السبعة	"القارئ" namazda imamlık babında da
+tefsir	kıraat	rivayet (kıraat);tarîk	رواية;رواة;طريق;الطرق	
+tefsir	kıraat	Nâfi' (kurrâ)	نافع المدني;قراءة نافع	
+tefsir	kıraat	Verş	ورش;رواية ورش;ورش عن نافع	
+tefsir	kıraat	Kâlûn	قالون;رواية قالون	
+tefsir	kıraat	İbn Kesîr (kurrâ, Mekkî)	ابن كثير المكي;قراءة ابن كثير	müfessir İbn Kesîr ile karışır
+tefsir	kıraat	Bezzî;Kunbül	البزي;قنبل	
+tefsir	kıraat	Ebû Amr el-Basrî	أبو عمرو;أبو عمرو البصري;أبي عمرو بن العلاء	
+tefsir	kıraat	Dûrî;Sûsî	الدوري;السوسي	
+tefsir	kıraat	İbn Âmir eş-Şâmî	ابن عامر;ابن عامر الشامي	
+tefsir	kıraat	Hişâm;İbn Zekvân	هشام;ابن ذكوان	
+tefsir	kıraat	Âsım	عاصم;قراءة عاصم	
+tefsir	kıraat	Hafs;Hafs an Âsım	حفص;رواية حفص;حفص عن عاصم	
+tefsir	kıraat	Şu'be (Ebû Bekir b. Ayyâş)	شعبة عن عاصم;أبو بكر بن عياش	hadis râvisi Şu'be ile karışır
+tefsir	kıraat	Hamza	حمزة الزيات;قراءة حمزة	
+tefsir	kıraat	Halef;Hallâd	خلف;خلاد	
+tefsir	kıraat	Kisâî	الكسائي	
+tefsir	kıraat	Ebû Ca'fer	أبو جعفر المدني;أبو جعفر	
+tefsir	kıraat	Ya'kûb el-Hadramî	يعقوب الحضرمي;يعقوب	
+tefsir	kıraat	Şâtıbiyye	الشاطبية;حرز الأماني;الشاطبي	
+tefsir	kıraat	İbnü'l-Cezerî;en-Neşr;Tayyibe	ابن الجزري;النشر في القراءات العشر;طيبة النشر	
+tefsir	tecvid	tecvid;tecvîd	التجويد;تجويد;علم التجويد	
+tefsir	tecvid	tertîl	الترتيل;ترتيل;ورتل القرآن ترتيلا	
+tefsir	tecvid	hadr;tedvîr;tahkîk (okuyuş hızı)	الحدر;التدوير;التحقيق	
+tefsir	tecvid	mahrec;mahreç;harflerin çıkış yeri	مخارج الحروف;المخرج;مخرج	
+tefsir	tecvid	sıfât;harf sıfatları	صفات الحروف	
+tefsir	tecvid	izhâr	الإظهار;إظهار	
+tefsir	tecvid	idğâm;idgam	الإدغام;إدغام;أدغم	
+tefsir	tecvid	ihfâ;ihfa	الإخفاء;إخفاء	
+tefsir	tecvid	iklâb;iklab	الإقلاب;القلب	
+tefsir	tecvid	gunne	الغنة;غنة	
+tefsir	tecvid	med;medd-i muttasıl;medd-i munfasıl;med-i tabiî	المد;المد المتصل;المد المنفصل;المد الطبيعي	
+tefsir	tecvid	kalkale	القلقلة;قلقلة	
+tefsir	tecvid	tefhîm;terkîk;kalın-ince	التفخيم;الترقيق	
+tefsir	tecvid	imâle	الإمالة;إمالة	
+tefsir	tecvid	vakf;vakıf;durak	الوقف;الوقف والابتداء;وقف على	"الوقف" fıkıhta vakıf ile karışır
+tefsir	tecvid	ibtidâ	الابتداء;ابتدأ	
+tefsir	tecvid	sekte	السكت;سكتة	
+tefsir	tecvid	lahn;lahn-ı celî;lahn-ı hafî;Kur'an'ı yanlış okumak	اللحن;لحن جلي;لحن خفي;اللحن الجلي;اللحن الخفي	Şâfiî: Fâtiha'da manayı bozan lahn namazı bozar
+tefsir	tecvid	teşdîd;şedde	التشديد;تشديد;تشديدات الفاتحة	Şâfiî: Fâtiha'nın 14 şeddesi
+tefsir	müfessirler	Taberî;Câmiu'l-Beyân;İbn Cerîr	الطبري;تفسير الطبري;جامع البيان;ابن جرير	"تاريخ الطبري" ayrı eser
+tefsir	müfessirler	Kurtubî;el-Câmi' li-Ahkâmi'l-Kur'an	القرطبي;تفسير القرطبي;الجامع لأحكام القرآن	
+tefsir	müfessirler	İbn Kesîr;Tefsîrü'l-Kur'âni'l-Azîm	ابن كثير;تفسير ابن كثير;تفسير القرآن العظيم	kurrâdan İbn Kesîr el-Mekkî ile karışır
+tefsir	müfessirler	Beyzâvî;Envârü't-Tenzîl	البيضاوي;تفسير البيضاوي;أنوار التنزيل	
+tefsir	müfessirler	Fahreddin Râzî;Mefâtîhu'l-Gayb;Tefsîr-i Kebîr	الرازي;الفخر الرازي;مفاتيح الغيب;التفسير الكبير	"الرازي" başka âlimler için de (Ebû Hâtim, Cessâs)
+tefsir	müfessirler	Celâleyn;Tefsîru'l-Celâleyn;Mahallî;Suyûtî	الجلالين;تفسير الجلالين;المحلي;السيوطي	"المحلي" Şâfiî fıkıhta Minhâc şârihi (Kenzü'r-Râğıbîn) olarak çok geçer
+tefsir	müfessirler	Zemahşerî;Keşşâf	الزمخشري;الكشاف	
+tefsir	müfessirler	Nesefî;Medâriku't-Tenzîl	النسفي;مدارك التنزيل	
+tefsir	müfessirler	Begavî;Meâlimü't-Tenzîl	البغوي;معالم التنزيل;تفسير البغوي	
+tefsir	müfessirler	Hâzin;Lübâbü't-Te'vîl	الخازن;لباب التأويل	
+tefsir	müfessirler	Âlûsî;Rûhu'l-Meânî	الألوسي;روح المعاني	
+tefsir	müfessirler	Ebüssuûd;İrşâdü'l-Akli's-Selîm	أبو السعود;إرشاد العقل السليم	
+tefsir	müfessirler	Ebû Hayyân;el-Bahrü'l-Muhît	أبو حيان;البحر المحيط	
+tefsir	müfessirler	İbn Atıyye;el-Muharrerü'l-Vecîz	ابن عطية;المحرر الوجيز	
+tefsir	müfessirler	Mâverdî;en-Nüket ve'l-Uyûn	الماوردي;النكت والعيون	Mâverdî Şâfiî fıkıhta da (el-Hâvî)
+tefsir	müfessirler	Cessâs;Ahkâmü'l-Kur'an	الجصاص;أحكام القرآن للجصاص	Hanefî
+tefsir	müfessirler	İbnü'l-Arabî;Ahkâmü'l-Kur'an	ابن العربي;أحكام القرآن لابن العربي	Mâlikî; mutasavvıf İbn Arabî ile karışır
+tefsir	müfessirler	Kiyâ el-Herrâsî;Ahkâmü'l-Kur'an	الكيا الهراسي;إلكيا الهراسي	Şâfiî ahkâm tefsiri
+tefsir	müfessirler	Hâşiyetü'l-Cemel;el-Fütûhâtü'l-İlâhiyye	حاشية الجمل;الفتوحات الإلهية	Celâleyn hâşiyesi; "الجمل" Menhec hâşiyesi de ?
+tefsir	müfessirler	Sâvî hâşiyesi	حاشية الصاوي;الصاوي	
+tefsir	müfessirler	Vâhidî;Esbâbü'n-Nüzûl	الواحدي;أسباب النزول للواحدي	
+tefsir	müfessirler	Suyûtî;el-İtkân;ed-Dürrü'l-Mensûr	السيوطي;الإتقان في علوم القرآن;الدر المنثور	
+tefsir	müfessirler	Zerkeşî;el-Burhân fî Ulûmi'l-Kur'an	الزركشي;البرهان في علوم القرآن	
+tefsir	müfessirler	İbn Ebî Hâtim (tefsir)	تفسير ابن أبي حاتم	
+siyer	genel	siyer;siyer-i nebî;siret	السيرة;السيرة النبوية;السير;سيرة النبي	"السير" fıkıhta cihad babının adı da (كتاب السير)
+siyer	genel	megâzî;gazveler tarihi	المغازي;مغازي	
+siyer	genel	İslam tarihi;târih	التاريخ;تاريخ الإسلام	
+siyer	genel	hicrî takvim;hicrî yıl	التاريخ الهجري;السنة الهجرية;من الهجرة	
+siyer	Peygamber	Peygamber Efendimiz;Resûlullah;Hz. Peygamber;Nebî	رسول الله;النبي;النبي صلى الله عليه وسلم;رسول الله صلى الله عليه وسلم	
+siyer	Peygamber	sallallâhu aleyhi ve sellem;s.a.v.;salavat	صلى الله عليه وسلم;الصلاة على النبي;اللهم صل على محمد	salavatın fıkhî hükmü (teşehhüd vb.) ibadet kategorisinde
+siyer	Peygamber	Muhammed;Hz. Muhammed	محمد;محمد بن عبد الله;محمد رسول الله	
+siyer	Peygamber	Ahmed (Peygamber'in ismi)	أحمد;اسمه أحمد	İmam Ahmed ile karışır
+siyer	Peygamber	Mustafa	المصطفى	
+siyer	Peygamber	Habîbullah	حبيب الله;الحبيب	
+siyer	Peygamber	Ebü'l-Kâsım;künyesi	أبو القاسم;كنيته	
+siyer	Peygamber	el-Emîn;Muhammedü'l-Emîn	الأمين	
+siyer	Peygamber	Hâtemü'n-nebiyyîn;son peygamber	خاتم النبيين;خاتم الأنبياء;خاتم الرسل	
+siyer	Peygamber	seyyidü'l-mürselîn;Âdemoğullarının efendisi	سيد المرسلين;سيد ولد آدم;سيد الأولين والآخرين	
+siyer	Peygamber	esmâ-i nebî;Peygamber'in isimleri	أسماء النبي;أسماؤه	
+siyer	Peygamber	şemâil;hilye;Peygamber'in görünüşü	الشمائل;الشمائل المحمدية;حلية النبي;صفة النبي	Tirmizî "الشمائل"
+siyer	Peygamber	ahlâk-ı nebî;Peygamber'in ahlakı	خلق النبي;أخلاق النبي;كان خلقه القرآن	
+siyer	Peygamber	hasâis;Peygamber'e mahsus hükümler	الخصائص;خصائص النبي;من خصائصه	Şâfiî fıkıh kitaplarında nikâh babı başında
+siyer	Peygamber	mucize;mu'cizât;delâilü'n-nübüvve	المعجزات;معجزة;دلائل النبوة;أعلام النبوة	
+siyer	Peygamber	nübüvvet mührü;hâtemü'n-nübüvve	خاتم النبوة	
+siyer	Peygamber	şefaat;Makâm-ı Mahmûd	الشفاعة;الشفاعة العظمى;المقام المحمود	
+siyer	Peygamber	risâlet;nübüvvet;peygamberlik	الرسالة;النبوة;نبوته	
+siyer	Peygamber	siyer kitapları: İbn İshâk;İbn Hişâm	ابن إسحاق;ابن هشام;سيرة ابن هشام	"ابن هشام" nahivci İbn Hişâm ile karışır
+siyer	Peygamber	Vâkıdî;İbn Sa'd;Tabakât	الواقدي;ابن سعد;الطبقات الكبرى	
+siyer	Peygamber	Kadı İyâz;eş-Şifâ	القاضي عياض;الشفا;الشفا بتعريف حقوق المصطفى	
+siyer	Peygamber	Zâdü'l-Meâd	زاد المعاد;ابن القيم	
+siyer	Peygamber	el-Mevâhibü'l-Ledünniyye;Kastallânî	المواهب اللدنية;القسطلاني	
+siyer	Peygamber	er-Ravzü'l-Ünf	الروض الأنف;السهيلي	
+siyer	doğum	mevlid;Mevlid Kandili;Peygamber'in doğumu	المولد;المولد النبوي;مولد النبي;ولد رسول الله;مولده	
+siyer	doğum	Rebîulevvel	ربيع الأول;شهر ربيع الأول	
+siyer	doğum	Fil yılı;Fil vak'ası;Ebrehe	عام الفيل;أصحاب الفيل;أبرهة	
+siyer	doğum	Abdullah (Peygamber'in babası)	عبد الله بن عبد المطلب	
+siyer	doğum	Âmine (Peygamber'in annesi)	آمنة;آمنة بنت وهب	
+siyer	doğum	Abdülmuttalib	عبد المطلب	
+siyer	doğum	Ebû Tâlib	أبو طالب	
+siyer	doğum	süt annesi;Halîme;Benî Sa'd	حليمة السعدية;حليمة;بني سعد	
+siyer	doğum	şakk-ı sadr;göğsün yarılması	شق الصدر	
+siyer	doğum	Hilfü'l-fudûl	حلف الفضول	
+siyer	doğum	Hacerülesved hakemliği;Kâbe'nin tamiri	بناء الكعبة;وضع الحجر الأسود	
+siyer	bi'set	vahyin başlangıcı;ilk vahiy	بدء الوحي;أول ما بدئ به;كيف كان بدء الوحي;الرؤيا الصالحة	Buhârî'nin ilk kitabı "بدء الوحي"
+siyer	bi'set	Hira mağarası	غار حراء;حراء;يتحنث	
+siyer	bi'set	İkra;oku emri	اقرأ باسم ربك;ما أنا بقارئ	
+siyer	bi'set	fetret-i vahy;vahyin kesilmesi	فترة الوحي;فتر الوحي	
+siyer	bi'set	Cebrâil;Cebrail	جبريل;جبرائيل;الروح الأمين;الناموس	
+siyer	bi'set	bi'set;peygamberliğin başlaması	البعثة;المبعث;بعث النبي	
+siyer	bi'set	Hz. Hatice;Hatîce	خديجة;خديجة بنت خويلد	
+siyer	bi'set	Varaka b. Nevfel	ورقة بن نوفل	
+siyer	bi'set	davet;gizli davet;açık davet	الدعوة;الجهر بالدعوة;الدعوة سرا	
+siyer	bi'set	Dâru'l-Erkam	دار الأرقم	
+siyer	bi'set	Habeşistan hicreti;Necâşî	الهجرة إلى الحبشة;الحبشة;النجاشي	Necâşî için gıyabi cenaze namazı delili
+siyer	bi'set	boykot;Şi'b-i Ebî Tâlib	الحصار;شعب أبي طالب;الصحيفة	
+siyer	bi'set	Hüzün yılı	عام الحزن	
+siyer	bi'set	Tâif yolculuğu	الطائف;خروجه إلى الطائف	
+siyer	bi'set	Akabe biatları	بيعة العقبة;العقبة الأولى;العقبة الثانية;أهل العقبة	"جمرة العقبة" hac babında başka anlam
+siyer	bi'set	Kureyş;Kureyşliler	قريش;القرشي;قرشي	sure adı da; imamet şartında "القرشية"
+siyer	bi'set	müşrikler;Mekke müşrikleri	المشركون;المشركين;كفار قريش	
+siyer	bi'set	Ebû Cehil	أبو جهل	
+siyer	bi'set	Ebû Leheb	أبو لهب	
+siyer	bi'set	Ebû Süfyân	أبو سفيان;أبو سفيان بن حرب	
+siyer	isrâ-mirâc	isrâ;gece yürüyüşü	الإسراء;أسري به;ليلة الإسراء	
+siyer	isrâ-mirâc	mi'râc;miraç;Miraç Kandili	المعراج;عرج به;ليلة المعراج;سدرة المنتهى	
+siyer	isrâ-mirâc	Mescid-i Aksâ;Beyt-i Makdis	المسجد الأقصى;بيت المقدس;إيلياء	
+siyer	isrâ-mirâc	Burak	البراق	
+siyer	isrâ-mirâc	beş vakit namazın farz kılınması	فرضت الصلاة;فرض الصلوات الخمس ليلة الإسراء	
+siyer	hicret	hicret;hicret etmek	الهجرة;هاجر;الهجرة النبوية;الهجرة إلى المدينة	"الهجرة" fıkıhta dâru'l-harpten göç hükmü de
+siyer	hicret	Sevr mağarası	غار ثور;الغار;ثاني اثنين	
+siyer	hicret	Kubâ;Kubâ Mescidi	قباء;مسجد قباء	
+siyer	hicret	Mekke;Mekke-i Mükerreme	مكة;مكة المكرمة;أم القرى;البلد الحرام	
+siyer	hicret	Medine;Medine-i Münevvere;Yesrib	المدينة;المدينة المنورة;طيبة;طابة;يثرب	"المدينة" genel kelime (şehir)
+siyer	hicret	Mescid-i Nebevî;Peygamber Mescidi	المسجد النبوي;مسجد رسول الله;مسجد النبي	
+siyer	hicret	Ravza;Ravza-i Mutahhara	الروضة;ما بين بيتي ومنبري;الروضة الشريفة	"الروضة" Nevevî'nin Ravza'sı ile karışır (Şâfiî fıkıh)
+siyer	hicret	Peygamber'in kabri;kabr-i şerif ziyareti	زيارة قبر النبي;القبر الشريف;الحجرة الشريفة;القبر النبوي	
+siyer	hicret	Ensar;Ensâr	الأنصار;الأنصاري;أنصار	
+siyer	hicret	Muhacir;Muhâcirûn	المهاجرون;المهاجرين;المهاجر	
+siyer	hicret	muâhât;kardeşlik	المؤاخاة;آخى بين	
+siyer	hicret	Medine vesikası;Medine sözleşmesi	الصحيفة;كتاب الموادعة;وثيقة المدينة	"وثيقة المدينة" modern terim ?
+siyer	hicret	Ashâb-ı Suffe;Ehl-i Suffe	أهل الصفة;الصفة;أصحاب الصفة	
+siyer	hicret	kıblenin değişmesi;tahvîl-i kıble	تحويل القبلة;نسخ القبلة;بيت المقدس	
+siyer	hicret	münafıklar;Abdullah b. Übey	المنافقون;المنافقين;عبد الله بن أبي;ابن سلول	
+siyer	gazveler	gazve;gazveler	الغزوة;غزوة;الغزوات;غزا	
+siyer	gazveler	seriyye;seriyyeler	السرية;سرية;السرايا	
+siyer	gazveler	Bedir;Bedir gazvesi;Bedir ehli	بدر;غزوة بدر;يوم بدر;أهل بدر;البدريون	
+siyer	gazveler	Uhud;Uhud gazvesi	أحد;غزوة أحد;يوم أحد	harekesiz "أحد" (bir/kimse) ile aynı; "غزوة أحد" tercih
+siyer	gazveler	Hz. Hamza;Seyyidü'ş-şühedâ	حمزة بن عبد المطلب;سيد الشهداء	
+siyer	gazveler	Hendek;Ahzâb gazvesi	الخندق;غزوة الخندق;يوم الخندق;غزوة الأحزاب	
+siyer	gazveler	Benî Kaynukâ	بني قينقاع;بنو قينقاع	
+siyer	gazveler	Benî Nadîr	بني النضير;بنو النضير	
+siyer	gazveler	Benî Kurayza	بني قريظة;بنو قريظة;قريظة	
+siyer	gazveler	Benî Mustalik;Müreysî'	بني المصطلق;غزوة المريسيع;المريسيع	
+siyer	gazveler	İfk hadisesi	حادثة الإفك;حديث الإفك;الإفك	
+siyer	gazveler	Zâtü'r-rikâ' (korku namazı)	ذات الرقاع;غزوة ذات الرقاع	salâtü'l-havf delili
+siyer	gazveler	Hudeybiye;Hudeybiye antlaşması	الحديبية;صلح الحديبية;عمرة الحديبية;عام الحديبية	ihsar (hacda engellenme) delili
+siyer	gazveler	Rıdvân biatı;Ağaç altı biatı	بيعة الرضوان;بيعة الشجرة;أصحاب الشجرة	
+siyer	gazveler	Hayber;Hayber gazvesi	خيبر;غزوة خيبر;يوم خيبر;أهل خيبر	müsâkât/muzâraa delili
+siyer	gazveler	Umretü'l-kazâ	عمرة القضاء;عمرة القضية	
+siyer	gazveler	Mûte savaşı	مؤتة;غزوة مؤتة	
+siyer	gazveler	Mekke'nin fethi;fetih	فتح مكة;عام الفتح;يوم الفتح	
+siyer	gazveler	tulekâ	الطلقاء	
+siyer	gazveler	Huneyn;Huneyn gazvesi;Hevâzin	حنين;غزوة حنين;يوم حنين;هوازن	
+siyer	gazveler	Tâif kuşatması	غزوة الطائف;حصار الطائف	
+siyer	gazveler	Tebük;Tebük seferi;Ceyşü'l-usre	تبوك;غزوة تبوك;جيش العسرة;غزوة العسرة	
+siyer	gazveler	geri kalan üç sahabe (Tebük)	الثلاثة الذين خلفوا;كعب بن مالك	
+siyer	gazveler	hükümdarlara mektuplar	كتب النبي إلى الملوك;كتابه إلى هرقل;هرقل;كسرى	
+siyer	gazveler	Heyetler yılı;vüfûd	عام الوفود;الوفود;وفد	
+siyer	gazveler	Necrân heyeti;mübâhele	وفد نجران;المباهلة	
+siyer	veda	Veda haccı	حجة الوداع;عام حجة الوداع	Peygamber'in tek haccı; hac menasikinin temel delili
+siyer	veda	Veda hutbesi	خطبة الوداع;خطبة حجة الوداع;خطبة عرفة	
+siyer	veda	Gadîr-i Hum	غدير خم	
+siyer	veda	Peygamber'in vefatı;son hastalığı	وفاة النبي;مرض النبي;توفي رسول الله;الرفيق الأعلى	
+siyer	veda	Sakîfe;halife seçimi	سقيفة بني ساعدة;السقيفة;بيعة أبي بكر	
+siyer	veda	ridde savaşları;irtidat hareketleri	حروب الردة;أهل الردة;مانعي الزكاة	fıkıhta "الردة" (irtidat) ayrı bab (ukubat)
+siyer	ehl-i beyt	ehl-i beyt;Âl-i Resûl	أهل البيت;آل البيت;آل النبي;آل محمد	Şâfiî zekât/humus babında "آل" = Benî Hâşim ve Benî Muttalib
+siyer	ehl-i beyt	Benî Hâşim;Hâşimîler	بني هاشم;بنو هاشم;الهاشمي	
+siyer	ehl-i beyt	Benî Muttalib	بني المطلب;بنو المطلب	Şâfiî'de zekât alamazlar
+siyer	ehl-i beyt	seyyid;şerif;Peygamber soyu	الأشراف;الشريف;السادة;ذوي القربى	"ذوي القربى" humus ayeti
+siyer	ehl-i beyt	Hz. Fâtıma;Fâtımatü'z-Zehrâ	فاطمة;فاطمة الزهراء;الزهراء;فاطمة بنت رسول الله	
+siyer	ehl-i beyt	Hz. Hasan	الحسن بن علي	yalın "الحسن" Hasan-ı Basrî vb. ile karışır
+siyer	ehl-i beyt	Hz. Hüseyin;Kerbelâ	الحسين;الحسين بن علي;كربلاء	
+siyer	ehl-i beyt	Peygamber'in çocukları	أولاد النبي;أبناء النبي;بنات النبي	
+siyer	ehl-i beyt	Zeyneb (Peygamber'in kızı)	زينب بنت رسول الله	
+siyer	ehl-i beyt	Rukiyye	رقية;رقية بنت رسول الله	
+siyer	ehl-i beyt	Ümmü Gülsüm	أم كلثوم;أم كلثوم بنت رسول الله	
+siyer	ehl-i beyt	Kâsım;Abdullah (Tâhir, Tayyib)	القاسم;عبد الله بن رسول الله;الطاهر;الطيب	
+siyer	ehl-i beyt	İbrâhim (Peygamber'in oğlu)	إبراهيم ابن النبي;إبراهيم ابن رسول الله	güneş tutulması hadisinde geçer
+siyer	ehl-i beyt	Hz. Abbas	العباس;العباس بن عبد المطلب	
+siyer	ehl-i beyt	Ca'fer-i Tayyâr	جعفر بن أبي طالب;جعفر الطيار	
+siyer	ezvâc	ezvâc-ı tâhirât;Peygamber'in hanımları;müminlerin anneleri	أزواج النبي;أمهات المؤمنين;أم المؤمنين;نساء النبي	
+siyer	ezvâc	Sevde	سودة;سودة بنت زمعة	
+siyer	ezvâc	Hafsa	حفصة;حفصة بنت عمر	
+siyer	ezvâc	Zeyneb bint Huzeyme	زينب بنت خزيمة;أم المساكين	
+siyer	ezvâc	Ümmü Seleme	أم سلمة;هند بنت أبي أمية	
+siyer	ezvâc	Zeyneb bint Cahş	زينب بنت جحش	
+siyer	ezvâc	Cüveyriye	جويرية;جويرية بنت الحارث	
+siyer	ezvâc	Ümmü Habîbe	أم حبيبة;رملة بنت أبي سفيان	
+siyer	ezvâc	Safiyye	صفية;صفية بنت حيي	
+siyer	ezvâc	Meymûne	ميمونة;ميمونة بنت الحارث	
+siyer	ezvâc	Mâriye	مارية;مارية القبطية	
+siyer	sahabe	sahabe tabakaları;sahabe dereceleri	طبقات الصحابة;مراتب الصحابة;فضل الصحابة	
+siyer	sahabe	es-Sâbikûne'l-evvelûn;ilk Müslümanlar	السابقون الأولون;السابقين الأولين;أول من أسلم	
+siyer	sahabe	Ashâb-ı Bedir (tabaka)	أهل بدر;من شهد بدرا	
+siyer	sahabe	fetihten önce/sonra Müslüman olanlar	من أسلم قبل الفتح;من أنفق من قبل الفتح	
+siyer	sahabe	sahabenin adaleti	عدالة الصحابة;الصحابة كلهم عدول	
+siyer	sahabe	sahabeye sövmek	سب الصحابة	
+siyer	sahabe	Zeyd b. Hârise	زيد بن حارثة	
+siyer	sahabe	Üsâme b. Zeyd	أسامة بن زيد;أسامة	
+siyer	sahabe	Mus'ab b. Umeyr	مصعب بن عمير	
+siyer	sahabe	Sa'd b. Muâz	سعد بن معاذ	
+hadis	mezhep kaynakları	Hanefî hadis kaynakları;Hanefî delilleri	أدلة الحنفية;شرح معاني الآثار;نصب الراية;الآثار لأبي يوسف;الآثار لمحمد بن الحسن	Hanefî
+hadis	mezhep kaynakları	Kitâbü'l-Âsâr (İmam Muhammed / Ebû Yûsuf)	كتاب الآثار;الآثار	Hanefî
+hadis	mezhep kaynakları	Müsnedü Ebî Hanîfe	مسند أبي حنيفة;جامع المسانيد	Hanefî
+hadis	mezhep kaynakları	Muvatta (İmam Muhammed rivayeti)	موطأ محمد;موطأ الإمام محمد	Hanefî
+hadis	mezhep kaynakları	Şerhu Müşkili'l-Âsâr (Tahâvî)	شرح مشكل الآثار;مشكل الآثار	Hanefî
+hadis	mezhep kaynakları	Nasbu'r-Râye (Zeylaî);ed-Dirâye (İbn Hacer)	نصب الراية;الزيلعي;الدراية في تخريج أحاديث الهداية	Hanefî; Hidâye hadislerinin tahrîci
+hadis	mezhep kaynakları	İ'lâü's-Sünen	إعلاء السنن	Hanefî; modern (Tehânevî)
+hadis	mezhep kaynakları	Umdetü'l-Kârî (Aynî);el-Binâye	عمدة القاري;البناية;العيني	Hanefî
+hadis	mezhep kaynakları	Mirkâtü'l-Mefâtîh (Aliyyü'l-Kârî)	مرقاة المفاتيح;علي القاري;الملا علي القاري	Hanefî
+hadis	mezhep kaynakları	Mâlikî hadis kaynakları;Muvatta şerhleri	موطأ مالك;الموطأ;شروح الموطأ	Mâlikî
+hadis	mezhep kaynakları	et-Temhîd;el-İstizkâr (İbn Abdilber)	التمهيد;الاستذكار;ابن عبد البر	Mâlikî
+hadis	mezhep kaynakları	el-Müntekâ (Bâcî)	المنتقى شرح الموطأ;الباجي	Mâlikî
+hadis	mezhep kaynakları	Şerhu'z-Zürkânî ale'l-Muvatta	شرح الزرقاني على الموطأ;الزرقاني	Mâlikî
+hadis	mezhep kaynakları	el-Kabes;Ârızatü'l-Ahvezî (İbnü'l-Arabî)	القبس;عارضة الأحوذي	Mâlikî
+hadis	mezhep kaynakları	Muvatta rivayetleri: Yahyâ b. Yahyâ el-Leysî	رواية يحيى بن يحيى الليثي;رواية يحيى	Mâlikî
+hadis	mezhep kaynakları	Medine ehlinin ameli	عمل أهل المدينة	Mâlikî delil
+hadis	mezhep kaynakları	Şâfiî hadis kaynakları;el-Ümm;er-Risâle	الأم;الرسالة;مسند الشافعي;اختلاف الحديث	Şâfiî
+hadis	mezhep kaynakları	es-Sünenü'l-Kübrâ (Beyhakî);Ma'rifetü's-Sünen	السنن الكبرى للبيهقي;معرفة السنن والآثار	Şâfiî
+hadis	mezhep kaynakları	et-Telhîsu'l-Habîr;el-Bedru'l-Münîr	التلخيص الحبير;البدر المنير;ابن الملقن	Şâfiî; Râfiî'nin şerhindeki hadislerin tahrîci
+hadis	mezhep kaynakları	el-Mecmû' (Nevevî)	المجموع شرح المهذب;المجموع	Şâfiî; hadis tahrîciyle fıkıh
+hadis	mezhep kaynakları	Hanbelî hadis kaynakları;Müsned	مسند أحمد;المسند;مسائل الإمام أحمد	Hanbelî
+hadis	mezhep kaynakları	el-Münteka (Mecdüddîn İbn Teymiyye);Neylü'l-Evtâr	منتقى الأخبار;نيل الأوطار;الشوكاني	Hanbelî kaynaklı; Şevkânî bağımsız
+hadis	mezhep kaynakları	Umdetü'l-Ahkâm (Abdülganî el-Makdisî)	عمدة الأحكام;إحكام الأحكام;ابن دقيق العيد	Hanbelî müellif; şerh Şâfiî/Mâlikî İbn Dakîk
+hadis	mezhep kaynakları	Câmiu'l-Ulûm ve'l-Hikem;Fethu'l-Bârî (İbn Receb)	جامع العلوم والحكم;ابن رجب	Hanbelî
+hadis	mezhep kaynakları	Mesâilü Ahmed (Ebû Dâvûd, Abdullah, Sâlih rivayetleri)	مسائل أحمد;رواية عبد الله;رواية صالح	Hanbelî
+hadis	mezhep kaynakları	ahkâm hadisleri;ehâdîsü'l-ahkâm	أحاديث الأحكام;آيات وأحاديث الأحكام	
+hadis	mezhep kaynakları	Sübülü's-Selâm (San'ânî)	سبل السلام;الصنعاني	Bulûğu'l-Merâm şerhi
+hadis	kitaplar	Hilyetü'l-Evliyâ (Ebû Nuaym)	حلية الأولياء;أبو نعيم	
+hadis	kitaplar	Şerhu's-Sünne (Begavî)	شرح السنة	
+hadis	kitaplar	Kenzü'l-Ummâl	كنز العمال;المتقي الهندي	
+hadis	kitaplar	el-Mevzûât (İbnü'l-Cevzî)	الموضوعات لابن الجوزي;الموضوعات	
+hadis	kitaplar	el-Makâsıdü'l-Hasene (Sehâvî);Keşfü'l-Hafâ	المقاصد الحسنة;كشف الخفاء	dilde meşhur sözlerin tahrîci
+hadis	kitaplar	Silsile (Elbânî)	السلسلة الصحيحة;السلسلة الضعيفة;الألباني	modern
+hadis	kitaplar	Tuhfetü'l-Ahvezî;Avnü'l-Ma'bûd	تحفة الأحوذي;عون المعبود	"تحفة" Şâfiî Tuhfe ile karışır
+hadis	kitaplar	el-Edebü'l-Müfred	الأدب المفرد	
+hadis	kitaplar	Târîhu Bağdâd;Târîhu Dımaşk	تاريخ بغداد;تاريخ دمشق;الخطيب البغدادي;ابن عساكر	
+hadis	kitaplar	el-Kifâye (Hatîb)	الكفاية في علم الرواية	
+hadis	kitaplar	Elfiyye (Irâkî);Fethu'l-Muğîs	ألفية العراقي;فتح المغيث;العراقي	
+hadis	kitaplar	Tahrîcü'l-İhyâ (Irâkî)	تخريج أحاديث الإحياء;المغني عن حمل الأسفار	
+hadis	ricâl	Ümmü Seleme (râvi)	أم سلمة	
+hadis	ricâl	Ebû Bekre	أبو بكرة	
+hadis	ricâl	Ebû Katâde	أبو قتادة	
+hadis	ricâl	İbn Ebî Evfâ	عبد الله بن أبي أوفى	
+hadis	ricâl	Vâil b. Hucr	وائل بن حجر	
+hadis	ricâl	Ebû Humeyd es-Sâidî	أبو حميد الساعدي	
+hadis	ricâl	Mâlik b. Huveyris	مالك بن الحويرث	
+hadis	ricâl	Rifâa b. Râfi'	رفاعة بن رافع	
+hadis	ricâl	Ubâde b. Sâmit	عبادة بن الصامت	
+hadis	ricâl	Muğîre b. Şu'be	المغيرة بن شعبة	
+hadis	ricâl	Ebû Umâme	أبو أمامة	
+hadis	ricâl	Câbir b. Semura	جابر بن سمرة	
+hadis	ricâl	Semura b. Cündüb	سمرة بن جندب	
+hadis	ricâl	İmrân b. Husayn	عمران بن حصين	
+hadis	ricâl	Esmâ bint Ebî Bekr	أسماء بنت أبي بكر	
+hadis	ricâl	Ümmü Atıyye	أم عطية	
+hadis	ricâl	Meymûne (râvi)	ميمونة	
+hadis	ricâl	Urve b. Zübeyr	عروة;عروة بن الزبير	
+hadis	ricâl	Sâlim b. Abdullah;Kâsım b. Muhammed	سالم بن عبد الله;القاسم بن محمد	Medine'nin yedi fakihinden
+hadis	ricâl	fukahâ-i seb'a;Medine'nin yedi fakihi	الفقهاء السبعة	
+hadis	ricâl	İbrâhim en-Nehaî	إبراهيم النخعي;النخعي	Hanefî fıkhının kaynağı
+hadis	ricâl	Alkame;Esved	علقمة;الأسود بن يزيد	
+hadis	ricâl	Şa'bî	الشعبي	
+hadis	ricâl	Saîd b. Cübeyr	سعيد بن جبير	
+hadis	ricâl	Tâvûs	طاوس	
+hadis	ricâl	Ömer b. Abdülazîz	عمر بن عبد العزيز	
+hadis	ricâl	Hammâd b. Zeyd;Hammâd b. Seleme	حماد بن زيد;حماد بن سلمة	
+hadis	ricâl	Abdullah b. Mübârek	عبد الله بن المبارك;ابن المبارك	
+hadis	ricâl	Leys b. Sa'd	الليث بن سعد;الليث	
+hadis	ricâl	Evzâî	الأوزاعي	
+hadis	ricâl	Veki';Abdurrahman b. Mehdî	وكيع;عبد الرحمن بن مهدي;ابن مهدي	
+hadis	ricâl	Yahyâ b. Saîd el-Kattân	يحيى بن سعيد القطان;القطان	
+hadis	ricâl	İshâk b. Râhûye	إسحاق بن راهويه	
+hadis	usûl	sahâbînin kavli;sahabe kavli delil mi	قول الصحابي;مذهب الصحابي	Hanefî/Mâlikî/Hanbelî delil sayar; Şâfiî (cedîd) saymaz
+hadis	usûl	mürsel hadisle ihticac	الاحتجاج بالمرسل;مراسيل سعيد بن المسيب	Hanefî/Mâlikî/Hanbelî mürseli kabul eder; Şâfiî şartlı
+hadis	usûl	haber-i vâhid ve kıyas çatışması	خبر الواحد إذا خالف القياس;عموم البلوى	Hanefî: umûmü'l-belvâ meselesinde haber-i vâhid kabul edilmez
+hadis	usûl	râvinin kendi rivayetine muhalefeti	مخالفة الراوي لما روى;العبرة بما روى	Hanefî
+hadis	usûl	fakîh râvi şartı	فقه الراوي;الراوي الفقيه	Hanefî
+hadis	usûl	hadis-i sahih mezhebimdir	إذا صح الحديث فهو مذهبي	Şâfiî'ye nispet edilir
+hadis	usûl	sahih hadisin şartları	شروط الصحيح;اتصال السند;عدالة الرواة;ضبط الرواة	
+hadis	usûl	cumhûr;cumhûru'l-muhaddisîn	الجمهور;جمهور المحدثين	
+hadis	usûl	lafzen rivayet;mânen rivayet	الرواية باللفظ;الرواية بالمعنى	
+hadis	usûl	ihtisâr;hadisi kısaltma	اختصار الحديث;مختصرا;مطولا	
+hadis	usûl	fazlalık;ziyâde (metin)	وفي رواية;وزاد;في لفظ;وفي لفظ	
+hadis	usûl	lafız onundur	واللفظ له;واللفظ لمسلم	
+hadis	usûl	benzeri;mislini rivayet etti	نحوه;بمثله;مثله;بنحوه	
+hadis	usûl	sahih kabul etti;tashîh	صححه;تصحيح;وصححه الترمذي	
+hadis	usûl	hasen saydı;tahsîn	حسنه;تحسين	
+hadis	usûl	zayıf saydı;ta'lîl	ضعفه;أعله;وأعل	
+hadis	usûl	aslı yoktur;lâ asle leh	لا أصل له;ليس له أصل	
+hadis	usûl	sabit değil	لا يثبت;لم يثبت;لا يصح	
+hadis	usûl	şartına göre sahih	على شرط الشيخين;على شرط البخاري;على شرط مسلم	
+hadis	usûl	senedi hakkında söz edildi	في إسناده مقال;فيه مقال;تكلم فيه	
+tefsir	ayet adları	Âyetü't-tathîr	آية التطهير	
+tefsir	ayet adları	Âyetü'd-deyn;borç ayeti	آية الدين;آية المداينة	
+tefsir	ayet adları	Âyetü'l-vudû';abdest ayeti	آية الوضوء	Mâide 6
+tefsir	ayet adları	teyemmüm ayeti	آية التيمم	
+tefsir	ayet adları	Âyetü'l-hicâb;örtünme ayeti	آية الحجاب	
+tefsir	ayet adları	miras ayetleri;âyâtü'l-mevârîs	آيات المواريث;آية الكلالة	
+tefsir	ayet adları	Âyetü'r-recm	آية الرجم	nesh-i tilâvet örneği
+tefsir	ayet adları	Âyetü's-seyf;kılıç ayeti	آية السيف	
+tefsir	ayet adları	Âyetü'n-nûr	آية النور	
+tefsir	ayet adları	li'ân ayetleri	آيات اللعان	
+tefsir	ayet adları	zekât ayeti;sadakaların verileceği yerler	آية الصدقات;إنما الصدقات للفقراء	
+tefsir	ayet adları	humus ayeti	آية الخمس;واعلموا أنما غنمتم	
+tefsir	ayet adları	ikmâl ayeti;bugün dininizi kemale erdirdim	اليوم أكملت لكم دينكم	
+tefsir	ayet adları	içki yasağı ayetleri	آيات تحريم الخمر	
+tefsir	ayet adları	ribâ ayetleri	آيات الربا	
+tefsir	ayet adları	hırâbe ayeti;muhârebe ayeti	آية الحرابة;آية المحاربة	
+tefsir	ayet adları	Âyetü'l-mübâhele	آية المباهلة	
+tefsir	ayet adları	Âyetü'l-mîsâk;elestü	آية الميثاق;ألست بربكم	
+tefsir	ayet adları	cuma ayeti	إذا نودي للصلاة من يوم الجمعة	cuma namazının farziyet delili
+tefsir	ayet adları	kıble ayeti	فول وجهك شطر المسجد الحرام	
+tefsir	ayet adları	oruç ayetleri	كتب عليكم الصيام;آيات الصيام	
+tefsir	ayet adları	hac ayeti	ولله على الناس حج البيت	
+tefsir	ayet adları	Hâmîmler;Havâmîm	الحواميم;آل حم	
+tefsir	ayet adları	Müsebbihât	المسبحات	
+tefsir	ayet adları	Tavâsîn	الطواسين	
+tefsir	kıssalar	peygamberler kıssaları;kısasü'l-enbiyâ	قصص الأنبياء	
+tefsir	kıssalar	Hz. Âdem	آدم;آدم عليه السلام	
+tefsir	kıssalar	Hz. İdrîs	إدريس	
+tefsir	kıssalar	Hz. Nûh;tufan	نوح;الطوفان;سفينة نوح	
+tefsir	kıssalar	Hz. Hûd;Âd kavmi	هود;قوم عاد;عاد	
+tefsir	kıssalar	Hz. Sâlih;Semûd kavmi	صالح;ثمود;الناقة	"صالح" genel kelime
+tefsir	kıssalar	Hz. İbrâhim;Halîlullah	إبراهيم الخليل;خليل الله;ملة إبراهيم	
+tefsir	kıssalar	Hz. Lût;Lût kavmi	لوط;قوم لوط	fıkıhta livâta ile ilişkili
+tefsir	kıssalar	Hz. İsmâil;Hz. İshâk	إسماعيل;إسحاق	
+tefsir	kıssalar	Hz. Ya'kûb	يعقوب عليه السلام	
+tefsir	kıssalar	Hz. Şuayb;Medyen	شعيب;مدين;أصحاب الأيكة	
+tefsir	kıssalar	Hz. Mûsâ;Kelîmullah;Firavun	موسى;كليم الله;فرعون;بني إسرائيل	
+tefsir	kıssalar	Hz. Hârûn	هارون	
+tefsir	kıssalar	Hz. Dâvûd;Zebur	داود;الزبور	
+tefsir	kıssalar	Hz. Süleymân;Belkıs	سليمان;بلقيس;ملكة سبأ	
+tefsir	kıssalar	Hz. Eyyûb	أيوب	
+tefsir	kıssalar	Hz. Zülkifl	ذو الكفل	
+tefsir	kıssalar	Hz. Yûnus;Zünnûn	يونس;ذا النون;صاحب الحوت	
+tefsir	kıssalar	Hz. İlyâs;Hz. Elyesa'	إلياس;اليسع	
+tefsir	kıssalar	Hz. Zekeriyyâ;Hz. Yahyâ	زكريا;يحيى	
+tefsir	kıssalar	Hz. Îsâ;Mesîh	عيسى;المسيح;عيسى ابن مريم	
+tefsir	kıssalar	Hz. Meryem	مريم ابنة عمران	
+tefsir	kıssalar	Lokmân	لقمان الحكيم	
+tefsir	kıssalar	Zülkarneyn;Ye'cüc-Me'cüc	ذو القرنين;يأجوج ومأجوج	
+tefsir	kıssalar	Ashâb-ı Kehf	أصحاب الكهف;أهل الكهف	
+tefsir	kıssalar	Hızır	الخضر	
+tefsir	kıssalar	Kârûn;Hâmân	قارون;هامان	
+tefsir	kıssalar	Ashâb-ı Uhdûd	أصحاب الأخدود	
+tefsir	kıssalar	Ashâb-ı Fîl	أصحاب الفيل	
+tefsir	kıssalar	Hârût ve Mârût	هاروت وماروت	
+tefsir	kıssalar	ulü'l-azm peygamberler	أولو العزم;أولي العزم	
+tefsir	kıssalar	Tevrat;İncil;suhuf	التوراة;الإنجيل;الصحف;صحف إبراهيم	
+tefsir	dil	i'râb;Kur'an i'râbı	إعراب القرآن;الإعراب	
+tefsir	dil	garîbü'l-Kur'an;müfredât	غريب القرآن;المفردات;مفردات القرآن	Râğıb el-İsfahânî
+tefsir	dil	belâgat;meânî;beyân;bedî'	البلاغة;المعاني;البيان;البديع	
+tefsir	dil	mecâz;hakikat	المجاز;الحقيقة	
+tefsir	dil	istiâre;teşbih;kinâye	الاستعارة;التشبيه;الكناية	
+tefsir	dil	takdîm-te'hîr	التقديم والتأخير	
+tefsir	dil	hazf;takdîr	الحذف;التقدير;تقديره	
+tefsir	dil	iltifât	الالتفات	
+tefsir	ilim	vücûh ve nezâir	الوجوه والنظائر	
+tefsir	ilim	mübhemâtü'l-Kur'an	مبهمات القرآن	
+tefsir	ilim	tefsirde ihtilaf	اختلاف المفسرين;اختلف المفسرون	
+tefsir	ilim	tefsir usûlü	أصول التفسير;قواعد التفسير	
+tefsir	ilim	lafzın umumu sebebin hususu	العبرة بعموم اللفظ لا بخصوص السبب	
+tefsir	ilim	Kur'an'ın Kur'an'la tefsiri	تفسير القرآن بالقرآن	
+tefsir	ilim	sahabe tefsiri;tâbiîn tefsiri	تفسير الصحابة;تفسير التابعين	
+tefsir	ilim	Kur'an'ı re'yle tefsir yasağı	من قال في القرآن برأيه	
+tefsir	ilim	Kur'an mahlûk mu	خلق القرآن;كلام الله;القرآن كلام الله غير مخلوق	akaid ile ortak
+tefsir	tilâvet	kıraatte secde ve namazda kıraat farkları	القراءة في الصلاة	
+tefsir	tilâvet	Fâtiha okumak (namazda)	قراءة الفاتحة;لا صلاة لمن لم يقرأ بفاتحة الكتاب	Şâfiî/Mâlikî/Hanbelî: rükün; Hanefî: vâcip, farz olan mutlak kıraat
+tefsir	tilâvet	imam arkasında kıraat	القراءة خلف الإمام	Hanefî: okunmaz; Şâfiî: Fâtiha farz
+tefsir	tilâvet	besmeleyi açıktan okumak	الجهر بالبسملة	Şâfiî: cehrî namazda açıktan; Hanefî/Hanbelî: gizli; Mâlikî: okunmaz
+tefsir	tilâvet	mushaftan bakarak namazda okumak	القراءة من المصحف في الصلاة	Hanefî (Ebû Hanîfe): bozar; diğerleri caiz
+tefsir	tilâvet	mushafa hürmet;mushafı yere koymak	تعظيم المصحف;توسد المصحف;امتهان المصحف	
+tefsir	tilâvet	mushafı kâfire satmak/düşman diyarına götürmek	بيع المصحف للكافر;السفر بالمصحف إلى أرض العدو	
+tefsir	tilâvet	mushaf satmak	بيع المصحف	Hanbelî: mekruh/haram rivayetleri ?
+tefsir	tilâvet	çocuğun mushafa dokunması	الصبي المميز;مس الصبي المصحف	Şâfiî: temyiz çağındaki çocuğa izin
+tefsir	tilâvet	Kur'an yazılı şeyi tuvalete sokmak	دخول الخلاء بما فيه ذكر الله	
+tefsir	tilâvet	Kur'an hatminde dua	دعاء ختم القرآن	
+tefsir	tilâvet	kaç günde hatim	في كم يقرأ القرآن;في كم يختم القرآن	
+tefsir	tilâvet	Kur'an'ı anlamadan okumak	القراءة بلا تدبر;التدبر	
+tefsir	tilâvet	tedebbür	التدبر;تدبر القرآن	
+tefsir	tilâvet	Kur'an'a ağlayarak okumak	البكاء عند القراءة	
+tefsir	tilâvet	Kur'an'ın âdâbı;hamele-i Kur'an	آداب حملة القرآن;التبيان في آداب حملة القرآن	Nevevî
+tefsir	tecvid	meddin çeşitleri: lâzım;ârız;bedel;lîn	المد اللازم;المد العارض للسكون;مد البدل;مد اللين	
+tefsir	tecvid	nûn-ı sâkin ve tenvin	النون الساكنة والتنوين	
+tefsir	tecvid	mîm-i sâkin	الميم الساكنة;الإخفاء الشفوي;الإدغام الشفوي	
+tefsir	tecvid	idğâm-ı meal-gunne;bilâ-gunne	إدغام بغنة;إدغام بغير غنة	
+tefsir	tecvid	Lafzatullah;Allah lafzının okunuşu	لفظ الجلالة;تفخيم لام الجلالة	
+tefsir	tecvid	hemze;teshîl;tahkîk	الهمزة;التسهيل;تحقيق الهمز	
+tefsir	tecvid	ra'nın tefhîm/terkîki	تفخيم الراء;ترقيق الراء	
+tefsir	tecvid	vakf işaretleri;secâvend	علامات الوقف;الوقف اللازم;الوقف الجائز	
+tefsir	tecvid	ravm;işmâm	الروم;الإشمام	
+siyer	Peygamber	Peygamber'in çocukluğu;yetimliği	يتيم;كفله جده;كفالة أبي طالب	
+siyer	Peygamber	çobanlık;ticaret;Şam yolculuğu;Bahîrâ	رعي الغنم;تجارة خديجة;بحيرا الراهب	
+siyer	Peygamber	Peygamber'in hacc ve umreleri	عمرة النبي;اعتمر النبي;حج النبي	
+siyer	Peygamber	Peygamber'in namazı;sıfatü's-salât	صفة صلاة النبي	
+siyer	Peygamber	Peygamber'in orucu;Peygamber'in gece namazı	صيام النبي;قيام الليل;تهجد النبي	
+siyer	Peygamber	Peygamber'in yaşı;vefat yaşı	ثلاث وستين;عمر النبي	
+siyer	Peygamber	Peygamber'in kâtipleri;vahiy kâtipleri	كتاب الوحي;كتاب النبي	
+siyer	Peygamber	Peygamber'in müezzinleri	مؤذنو النبي;ابن أم مكتوم	
+siyer	Peygamber	Peygamber'in âzatlıları;mevâlî	موالي النبي;مولى رسول الله	
+siyer	Peygamber	Peygamber'in mühürü (yüzük)	خاتم النبي;نقش خاتمه	"خاتم" hâtem/hâtim karışır
+siyer	Peygamber	Peygamber'in eşyaları;âsâr-ı nebeviyye	آثار النبي;بردة النبي;نعل النبي	
+siyer	Peygamber	Kaside-i Bürde	البردة;قصيدة البردة;البوصيري	
+siyer	Peygamber	Delâilü'l-Hayrât	دلائل الخيرات;الجزولي	
+siyer	Peygamber	Peygamber sevgisi;muhabbet	محبة النبي;حب النبي	
+siyer	Peygamber	tevessül	التوسل;التوسل بالنبي	akaid ile ortak
+siyer	hicret	Medine haremi	حرم المدينة;حرم مكة	Şâfiî/Mâlikî/Hanbelî: Medine'nin haremi var; Hanefî: av hükmü yok
+siyer	hicret	Mescid-i Nebevî'de namaz fazileti	صلاة في مسجدي هذا;شد الرحال;لا تشد الرحال إلا إلى ثلاثة مساجد	
+siyer	hicret	Bakî' kabristanı	البقيع;بقيع الغرقد	
+siyer	hicret	Uhud şehitleri ziyareti	شهداء أحد	
+siyer	hicret	Mekke'nin isimleri	بكة;البلد الأمين	
+siyer	gazveler	şehit;şehitlik	الشهيد;الشهداء;الشهادة	fıkıhta cenaze babında şehit hükmü
+siyer	gazveler	ganimet;fey'	الغنيمة;الفيء;الغنائم	fıkıhta siyer babı
+siyer	gazveler	esirler;Bedir esirleri	الأسرى;أسارى بدر;الفداء	
+siyer	gazveler	Hz. Ali'nin Hayber'i fethi	فتح خيبر;الراية	
+siyer	gazveler	Hz. Ali, Hz. Fâtıma ile evlilik	زواج فاطمة	
+siyer	gazveler	Mekke fethinde genel af	اذهبوا فأنتم الطلقاء	
+siyer	gazveler	Bi'r-i Maûne;Recî'	بئر معونة;الرجيع	
+siyer	gazveler	Hamrâü'l-Esed;Bedrü'l-Mev'id	حمراء الأسد;بدر الموعد	
+siyer	gazveler	Dûmetü'l-Cendel;Benî Lihyân	دومة الجندل;بني لحيان	
+siyer	gazveler	Vedân (Ebvâ) gazvesi	غزوة ودان;الأبواء	ilk gazve
+siyer	gazveler	Cemel;Sıffîn vak'aları	وقعة الجمل;صفين	sahabe dönemi
+siyer	sahabe	Ehl-i Hudeybiye;Rıdvân ehli	أهل الحديبية;أهل بيعة الرضوان	
+siyer	sahabe	Ashâb-ı Akabe	أهل العقبة;النقباء	
+siyer	sahabe	sahabe olmanın şartı;sahabi kimdir	من لقي النبي مؤمنا به;تعريف الصحابي	
+siyer	sahabe	Ebû Talha;Ümmü Süleym	أبو طلحة;أم سليم	
+siyer	sahabe	Abdullah b. Selâm	عبد الله بن سلام	
+siyer	sahabe	Hassân b. Sâbit	حسان بن ثابت	
+siyer	sahabe	Ka'b b. Mâlik	كعب بن مالك	
+siyer	sahabe	Sa'd b. Ubâde	سعد بن عبادة	
+siyer	sahabe	Ümmü Eymen	أم أيمن	
+siyer	sahabe	Ebû Ubeyde (fetihler);Şam fethi;Kudüs fethi	فتح الشام;فتح بيت المقدس;العهدة العمرية	
+siyer	sahabe	Kâdisiye;Irak fethi	القادسية;فتح العراق	haraç arazisi meselesi
+siyer	sahabe	Mısır fethi	فتح مصر	
+tefsir	sure adları	Fâtiha;Fâtiha suresi;Fatihatü'l-Kitab;Fatihatü'l-Kitab suresi;Ümmü'l-Kur'an;Ümmü'l-Kur'an suresi;Seb'ü'l-mesânî;Seb'ü'l-mesânî suresi	سورة الفاتحة;الفاتحة;فاتحة الكتاب;أم القرآن;أم الكتاب;السبع المثاني	1. sure; "السبع المثاني" bazen uzun sureler için de kullanılır
+tefsir	sure adları	Bakara;Bakara suresi	سورة البقرة;البقرة	2. sure
+tefsir	sure adları	Âl-i İmrân;Âl-i İmrân suresi;Ali İmran;Ali İmran suresi	سورة آل عمران;آل عمران	3. sure
+tefsir	sure adları	Nisâ;Nisâ suresi	سورة النساء;النساء	4. sure; genel kelime; "سورة النساء" ile ara
+tefsir	sure adları	Mâide;Mâide suresi	سورة المائدة;المائدة	5. sure
+tefsir	sure adları	En'âm;En'âm suresi;Enam;Enam suresi	سورة الأنعام;الأنعام	6. sure; genel kelime (zekât babı)
+tefsir	sure adları	A'râf;A'râf suresi;Araf;Araf suresi	سورة الأعراف;الأعراف	7. sure
+tefsir	sure adları	Enfâl;Enfâl suresi	سورة الأنفال;الأنفال	8. sure
+tefsir	sure adları	Tevbe;Tevbe suresi;Berâe;Berâe suresi	سورة التوبة;التوبة;براءة	9. sure; "التوبة" genel kelime
+tefsir	sure adları	Yûnus;Yûnus suresi	سورة يونس;يونس	10. sure; peygamber adıyla karışır
+tefsir	sure adları	Hûd;Hûd suresi	سورة هود;هود	11. sure; peygamber adıyla karışır
+tefsir	sure adları	Yûsuf;Yûsuf suresi	سورة يوسف;يوسف	12. sure; peygamber/kişi adıyla karışır
+tefsir	sure adları	Ra'd;Ra'd suresi;Rad;Rad suresi	سورة الرعد;الرعد	13. sure
+tefsir	sure adları	İbrâhim;İbrâhim suresi	سورة إبراهيم;إبراهيم	14. sure; peygamber adıyla karışır
+tefsir	sure adları	Hicr;Hicr suresi	سورة الحجر;الحجر	15. sure; "الحجر" kelimesi hacer (taş)/hacr (kısıtlama) ile harekesiz aynı; mutlaka "سورة الحجر"
+tefsir	sure adları	Nahl;Nahl suresi	سورة النحل;النحل	16. sure
+tefsir	sure adları	İsrâ;İsrâ suresi;Benî İsrâil;Benî İsrâil suresi	سورة الإسراء;الإسراء;بني إسرائيل	17. sure; "بني إسرائيل" kavim adı olarak da geçer
+tefsir	sure adları	Kehf;Kehf suresi	سورة الكهف;الكهف	18. sure
+tefsir	sure adları	Meryem;Meryem suresi	سورة مريم;مريم	19. sure; kişi adıyla karışır
+tefsir	sure adları	Tâhâ;Tâhâ suresi;Taha;Taha suresi	سورة طه;طه	20. sure
+tefsir	sure adları	Enbiyâ;Enbiyâ suresi	سورة الأنبياء;الأنبياء	21. sure; genel kelime
+tefsir	sure adları	Hac;Hac suresi	سورة الحج;الحج	22. sure; genel kelime; "سورة الحج"
+tefsir	sure adları	Mü'minûn;Mü'minûn suresi;Müminun;Müminun suresi	سورة المؤمنون;المؤمنون	23. sure; genel kelime
+tefsir	sure adları	Nûr;Nûr suresi	سورة النور;النور	24. sure; genel kelime
+tefsir	sure adları	Furkân;Furkân suresi	سورة الفرقان;الفرقان	25. sure; Kur'an'ın adı da
+tefsir	sure adları	Şuarâ;Şuarâ suresi	سورة الشعراء;الشعراء	26. sure
+tefsir	sure adları	Neml;Neml suresi	سورة النمل;النمل	27. sure
+tefsir	sure adları	Kasas;Kasas suresi	سورة القصص;القصص	28. sure
+tefsir	sure adları	Ankebût;Ankebût suresi	سورة العنكبوت;العنكبوت	29. sure
+tefsir	sure adları	Rûm;Rûm suresi	سورة الروم;الروم	30. sure
+tefsir	sure adları	Lokmân;Lokmân suresi	سورة لقمان;لقمان	31. sure
+tefsir	sure adları	Secde;Secde suresi;Elif Lâm Mîm Tenzîl;Elif Lâm Mîm Tenzîl suresi	سورة السجدة;السجدة;الم تنزيل;تنزيل السجدة	32. sure; cuma sabahı kıraati bağlamında "الم تنزيل"
+tefsir	sure adları	Ahzâb;Ahzâb suresi	سورة الأحزاب;الأحزاب	33. sure; Hendek gazvesiyle karışır
+tefsir	sure adları	Sebe';Sebe' suresi	سورة سبأ;سبأ	34. sure
+tefsir	sure adları	Fâtır;Fâtır suresi;Melâike;Melâike suresi	سورة فاطر;فاطر;الملائكة	35. sure
+tefsir	sure adları	Yâsîn;Yâsîn suresi;Yasin;Yasin suresi	سورة يس;يس	36. sure
+tefsir	sure adları	Sâffât;Sâffât suresi	سورة الصافات;الصافات	37. sure
+tefsir	sure adları	Sâd;Sâd suresi	سورة ص	38. sure; tek harf; yalnız "سورة ص" ile ara; Sâd secdesi için tefsir/secde satırına bak
+tefsir	sure adları	Zümer;Zümer suresi	سورة الزمر;الزمر	39. sure
+tefsir	sure adları	Mü'min;Mü'min suresi;Gâfir;Gâfir suresi	سورة غافر;غافر;المؤمن	40. sure; "المؤمن" genel kelime
+tefsir	sure adları	Fussılet;Fussılet suresi;Hâmîm Secde;Hâmîm Secde suresi	سورة فصلت;فصلت;حم السجدة	41. sure
+tefsir	sure adları	Şûrâ;Şûrâ suresi	سورة الشورى;الشورى	42. sure; genel kelime (istişare)
+tefsir	sure adları	Zuhruf;Zuhruf suresi	سورة الزخرف;الزخرف	43. sure
+tefsir	sure adları	Duhân;Duhân suresi	سورة الدخان;الدخان	44. sure
+tefsir	sure adları	Câsiye;Câsiye suresi	سورة الجاثية;الجاثية	45. sure
+tefsir	sure adları	Ahkâf;Ahkâf suresi	سورة الأحقاف;الأحقاف	46. sure
+tefsir	sure adları	Muhammed;Muhammed suresi;Kıtâl;Kıtâl suresi	سورة محمد;محمد;القتال	47. sure; "محمد" çok genel; yalnız "سورة محمد"
+tefsir	sure adları	Fetih;Fetih suresi	سورة الفتح;الفتح	48. sure; genel kelime / Mekke'nin fethi
+tefsir	sure adları	Hucurât;Hucurât suresi	سورة الحجرات;الحجرات	49. sure
+tefsir	sure adları	Kâf;Kâf suresi	سورة ق	50. sure; tek harf; yalnız "سورة ق"
+tefsir	sure adları	Zâriyât;Zâriyât suresi	سورة الذاريات;الذاريات	51. sure
+tefsir	sure adları	Tûr;Tûr suresi	سورة الطور;الطور	52. sure
+tefsir	sure adları	Necm;Necm suresi	سورة النجم;النجم	53. sure
+tefsir	sure adları	Kamer;Kamer suresi	سورة القمر;القمر	54. sure
+tefsir	sure adları	Rahmân;Rahmân suresi	سورة الرحمن;الرحمن	55. sure; Allah ismiyle karışır
+tefsir	sure adları	Vâkıa;Vâkıa suresi	سورة الواقعة;الواقعة	56. sure
+tefsir	sure adları	Hadîd;Hadîd suresi	سورة الحديد;الحديد	57. sure; genel kelime (demir)
+tefsir	sure adları	Mücâdele;Mücâdele suresi	سورة المجادلة;المجادلة	58. sure
+tefsir	sure adları	Haşr;Haşr suresi	سورة الحشر;الحشر	59. sure; genel kelime
+tefsir	sure adları	Mümtehine;Mümtehine suresi	سورة الممتحنة;الممتحنة	60. sure
+tefsir	sure adları	Saff;Saff suresi	سورة الصف;الصف	61. sure; genel kelime (namazda saf)
+tefsir	sure adları	Cuma;Cuma suresi	سورة الجمعة;الجمعة	62. sure; genel kelime; "سورة الجمعة"
+tefsir	sure adları	Münâfikûn;Münâfikûn suresi	سورة المنافقون;المنافقون	63. sure; genel kelime
+tefsir	sure adları	Teğâbün;Teğâbün suresi	سورة التغابن;التغابن	64. sure
+tefsir	sure adları	Talâk;Talâk suresi	سورة الطلاق;الطلاق	65. sure; genel kelime (boşama babı); "سورة الطلاق"
+tefsir	sure adları	Tahrîm;Tahrîm suresi	سورة التحريم;التحريم	66. sure; genel kelime
+tefsir	sure adları	Mülk;Mülk suresi;Tebâreke;Tebâreke suresi	سورة الملك;الملك;تبارك	67. sure; "الملك" genel kelime; "تبارك الذي بيده الملك"
+tefsir	sure adları	Kalem;Kalem suresi;Nûn;Nûn suresi	سورة القلم;القلم;ن والقلم	68. sure
+tefsir	sure adları	Hâkka;Hâkka suresi	سورة الحاقة;الحاقة	69. sure
+tefsir	sure adları	Meâric;Meâric suresi	سورة المعارج;المعارج	70. sure
+tefsir	sure adları	Nûh;Nûh suresi	سورة نوح;نوح	71. sure; peygamber adıyla karışır
+tefsir	sure adları	Cin;Cin suresi	سورة الجن;الجن	72. sure; genel kelime
+tefsir	sure adları	Müzzemmil;Müzzemmil suresi	سورة المزمل;المزمل	73. sure
+tefsir	sure adları	Müddessir;Müddessir suresi	سورة المدثر;المدثر	74. sure
+tefsir	sure adları	Kıyâme;Kıyâme suresi	سورة القيامة;القيامة	75. sure; genel kelime
+tefsir	sure adları	İnsân;İnsân suresi;Dehr;Dehr suresi;Hel etâ;Hel etâ suresi	سورة الإنسان;الإنسان;الدهر;هل أتى	76. sure; cuma sabahı kıraati bağlamında "هل أتى"
+tefsir	sure adları	Mürselât;Mürselât suresi	سورة المرسلات;المرسلات	77. sure
+tefsir	sure adları	Nebe';Nebe' suresi;Amme;Amme suresi	سورة النبأ;النبأ;عم يتساءلون	78. sure; "جزء عم" 30. cüz
+tefsir	sure adları	Nâziât;Nâziât suresi	سورة النازعات;النازعات	79. sure
+tefsir	sure adları	Abese;Abese suresi	سورة عبس;عبس	80. sure
+tefsir	sure adları	Tekvîr;Tekvîr suresi	سورة التكوير;التكوير	81. sure
+tefsir	sure adları	İnfitâr;İnfitâr suresi	سورة الانفطار;الانفطار	82. sure
+tefsir	sure adları	Mutaffifîn;Mutaffifîn suresi	سورة المطففين;المطففين	83. sure
+tefsir	sure adları	İnşikâk;İnşikâk suresi	سورة الانشقاق;الانشقاق	84. sure
+tefsir	sure adları	Bürûc;Bürûc suresi	سورة البروج;البروج	85. sure
+tefsir	sure adları	Târık;Târık suresi	سورة الطارق;الطارق	86. sure
+tefsir	sure adları	A'lâ;A'lâ suresi;Sebbih;Sebbih suresi	سورة الأعلى;الأعلى;سبح اسم ربك	87. sure; vitir/bayram kıraatinde "سبح"
+tefsir	sure adları	Gâşiye;Gâşiye suresi	سورة الغاشية;الغاشية	88. sure
+tefsir	sure adları	Fecr;Fecr suresi	سورة الفجر;الفجر	89. sure; genel kelime (sabah namazı)
+tefsir	sure adları	Beled;Beled suresi	سورة البلد;البلد	90. sure
+tefsir	sure adları	Şems;Şems suresi	سورة الشمس;الشمس	91. sure; genel kelime
+tefsir	sure adları	Leyl;Leyl suresi	سورة الليل;الليل	92. sure; genel kelime
+tefsir	sure adları	Duhâ;Duhâ suresi	سورة الضحى;الضحى	93. sure; genel kelime (kuşluk namazı)
+tefsir	sure adları	İnşirâh;İnşirâh suresi;Şerh;Şerh suresi;Elem neşrah;Elem neşrah suresi	سورة الشرح;الشرح;الانشراح;ألم نشرح	94. sure
+tefsir	sure adları	Tîn;Tîn suresi	سورة التين;التين	95. sure
+tefsir	sure adları	Alak;Alak suresi;İkra;İkra suresi	سورة العلق;العلق;اقرأ	96. sure; ilk inen ayetler
+tefsir	sure adları	Kadir;Kadir suresi	سورة القدر;القدر	97. sure; genel kelime (kader / Kadir gecesi)
+tefsir	sure adları	Beyyine;Beyyine suresi;Lem yekün;Lem yekün suresi	سورة البينة;البينة;لم يكن	98. sure; "البينة" fıkıhta delil/şahit; "سورة البينة"
+tefsir	sure adları	Zilzâl;Zilzâl suresi;Zelzele;Zelzele suresi	سورة الزلزلة;الزلزلة;الزلزال	99. sure
+tefsir	sure adları	Âdiyât;Âdiyât suresi	سورة العاديات;العاديات	100. sure
+tefsir	sure adları	Kâria;Kâria suresi	سورة القارعة;القارعة	101. sure
+tefsir	sure adları	Tekâsür;Tekâsür suresi	سورة التكاثر;التكاثر	102. sure
+tefsir	sure adları	Asr;Asr suresi	سورة العصر;العصر	103. sure; genel kelime (ikindi namazı)
+tefsir	sure adları	Hümeze;Hümeze suresi	سورة الهمزة;الهمزة	104. sure; tecvidde hemze ile karışır
+tefsir	sure adları	Fîl;Fîl suresi	سورة الفيل;الفيل	105. sure; Fil vakası ile karışır
+tefsir	sure adları	Kureyş;Kureyş suresi	سورة قريش;قريش;لإيلاف قريش	106. sure; kabile adıyla karışır
+tefsir	sure adları	Mâûn;Mâûn suresi	سورة الماعون;الماعون	107. sure
+tefsir	sure adları	Kevser;Kevser suresi	سورة الكوثر;الكوثر	108. sure
+tefsir	sure adları	Kâfirûn;Kâfirûn suresi	سورة الكافرون;الكافرون	109. sure; genel kelime
+tefsir	sure adları	Nasr;Nasr suresi	سورة النصر;النصر	110. sure; genel kelime
+tefsir	sure adları	Tebbet;Tebbet suresi;Mesed;Mesed suresi;Leheb;Leheb suresi	سورة المسد;المسد;تبت;اللهب	111. sure
+tefsir	sure adları	İhlâs;İhlâs suresi	سورة الإخلاص;الإخلاص;قل هو الله أحد	112. sure; "الإخلاص" tasavvufta da geçer
+tefsir	sure adları	Felak;Felak suresi	سورة الفلق;الفلق	113. sure
+tefsir	sure adları	Nâs;Nâs suresi	سورة الناس;الناس	114. sure; çok genel kelime; yalnız "سورة الناس"

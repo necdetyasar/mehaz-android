@@ -1,0 +1,844 @@
+usul	edille	delil;deliller;edille;edille-i şer'iyye;şer'î deliller	الدليل;دليل;الأدلة;أدلة;الأدلة الشرعية;الاستدلال;استدل;يستدل	
+usul	edille	usul-i fıkıh;fıkıh usulü;usûl	أصول الفقه;الأصولي;الأصوليون;علم الأصول	
+usul	edille	kitap;Kur'an;Kitâb;Kitabullah	الكتاب;كتاب الله;القرآن;قوله تعالى	"Kitap" usulde Kur'an; ayrıca "kitâb" bab adı anlamında da geçer (ör. كتاب الطهارة)
+usul	edille	sünnet (delil);hadis;Sünnet-i seniyye	السنة;الحديث;الخبر;الأخبار;الأثر;قوله صلى الله عليه وسلم	"sünnet" hüküm anlamı ayrı satırda
+usul	edille	icmâ;icma;icmâ-ı ümmet;ittifak	الإجماع;إجماع;أجمع;أجمعوا;بالإجماع;اتفاقا;بالاتفاق;اتفقوا;مجمع عليه	
+usul	edille	kıyas;kıyâs;analoji	القياس;قياس;قياسا;يقاس;المقيس;المقيس عليه;الأصل;الفرع	
+usul	edille	istihsân;istihsan	الاستحسان;استحسان;استحسن	Hanefî, Mâlikî; Şâfiî istihsânı kabul etmez; Hanefî/Mâlikî terimi
+usul	edille	istishâb;istishab;berâet-i asliyye	الاستصحاب;استصحاب;استصحاب الحال;البراءة الأصلية;الأصل بقاء	
+usul	edille	maslahat;mesâlih-i mürsele;maslahat-ı mürsele	المصلحة;المصالح المرسلة;المصلحة المرسلة;الاستصلاح;المصالح	
+usul	edille	örf;âdet;örf ve âdet	العرف;عرفا;العادة;العادة محكمة;المتعارف	
+usul	edille	sedd-i zerâi;sedd-i zerîa;zerîa	سد الذرائع;الذرائع;الذريعة	Mâlikî, Hanbelî; Mâlikî ağırlıklı terim
+usul	edille	sahâbî kavli;kavl-i sahâbî	قول الصحابي;مذهب الصحابي	
+usul	edille	şer'u men kablenâ;önceki ümmetlerin şeriatı	شرع من قبلنا	
+usul	edille	nas;nass;nass-ı kat'î	النص;نص;نصوص;بالنص	"nass" mezhep ıstılahı (Şâfiî'nin nassı) ayrı satırda
+usul	edille	âyet;ayet	الآية;آية;الآيات;قوله تعالى	
+usul	edille	mütevâtir;tevâtür	المتواتر;متواتر;التواتر	
+usul	edille	haber-i vâhid;âhâd	خبر الواحد;الآحاد;أخبار الآحاد;خبر الآحاد	
+usul	edille	kat'î;zannî;kat'iyyü's-sübût	قطعي;ظني;القطع;الظن;قطعي الثبوت;ظني الدلالة	
+usul	delâlet	emir;emr;buyruk	الأمر;أمر;صيغة الأمر;افعل	
+usul	delâlet	nehiy;nehy;yasak;nehiy sigası	النهي;نهي;نهى;لا تفعل;منهي عنه	
+usul	delâlet	âm;umûm;genel lafız	العام;عام;العموم;عموم;يعم	
+usul	delâlet	hâs;husûs;özel lafız	الخاص;خاص;الخصوص;خصوص	
+usul	delâlet	tahsîs;tahsis;muhassıs	التخصيص;تخصيص;المخصص;مخصوص;خص	
+usul	delâlet	mutlak	المطلق;مطلق;الإطلاق;أطلق;إطلاق	"mutlak" ayrıca Nevevî'nin "أطلق" ifadesi
+usul	delâlet	mukayyed;takyîd	المقيد;مقيد;التقييد;تقييد;قيد;قيده	
+usul	delâlet	mücmel;icmâl	المجمل;مجمل;الإجمال	
+usul	delâlet	mübeyyen;beyân	المبين;مبين;البيان;بيان	
+usul	delâlet	zâhir;zâhir lafız	الظاهر;ظاهر;ظاهر النص;ظاهر المذهب	ayrıca mezhep ıstılahı (Minhâc'ta "الظاهر" az kullanılır)
+usul	delâlet	müevvel;te'vîl	المؤول;التأويل;تأويل;مؤول	
+usul	delâlet	muhkem;müteşâbih	المحكم;المتشابه	
+usul	delâlet	hakikat;mecaz	الحقيقة;المجاز;حقيقة;مجاز;مجازا	
+usul	delâlet	sarih;kinaye	الصريح;صريح;الكناية;كناية	talak/nikâh bablarında sık
+usul	delâlet	nâsih;neshi yapan	الناسخ;ناسخ	
+usul	delâlet	mensûh;nesh;neshedilmiş	المنسوخ;منسوخ;النسخ;نسخ;نسخت	
+usul	delâlet	mantûk	المنطوق;منطوق	
+usul	delâlet	mefhûm;mefhûm-ı muvâfakat;mefhûm-ı muhâlefet;delîlü'l-hitâb	المفهوم;مفهوم;مفهوم الموافقة;مفهوم المخالفة;فحوى الخطاب;دليل الخطاب	
+usul	kıyas	illet;illiyet;hükmün sebebi	العلة;علة;العلل;التعليل;معلل;لعلة	
+usul	kıyas	hikmet (hükmün)	الحكمة;حكمة;الحكم والعلل	
+usul	kıyas	menât;tahkîku'l-menât;tenkîhu'l-menât	المناط;مناط;تحقيق المناط;تنقيح المناط;تخريج المناط	
+usul	kıyas	asıl (kıyasta);fer';ferî mesele	الأصل;الفرع;الفروع	"asl" ayrıca kaide/temel anlamında: الأصل في
+usul	kıyas	kıyâs-ı evlâ;kıyâs-ı şebeh	قياس الأولى;قياس الشبه;من باب أولى;أولى	
+usul	ictihad	ictihad;içtihat;ictihâd	الاجتهاد;اجتهاد;اجتهد;يجتهد;المجتهد فيه	"ictihad" kıble/su tayini için de kullanılır (اجتهد في القبلة)
+usul	ictihad	müctehid;müçtehit;mutlak müctehid;mezhepte müctehid	المجتهد;مجتهد;المجتهدون;مجتهد مطلق;مجتهد المذهب;أصحاب الوجوه	
+usul	ictihad	taklid;taklit;mukallid	التقليد;تقليد;قلد;يقلد;المقلد;مقلد	
+usul	ictihad	ittibâ	الاتباع;اتباع;المتبع	
+usul	ictihad	fetva;fetvâ;fetva vermek	الفتوى;فتوى;الفتيا;أفتى;يفتي;الإفتاء;وبه أفتى	
+usul	ictihad	müftî;müftü	المفتي;مفت;مفتي	
+usul	ictihad	müsteftî;fetva soran	المستفتي;مستفت	
+usul	ictihad	kadı;hâkim;kazâ (yargı)	القاضي;قاض;الحاكم;القضاء	"kaza" ibadet anlamı ayrı satırda
+usul	ictihad	mezhep;mezheb;ekol	المذهب;مذهب;المذاهب;مذهبنا	mezhep ıstılahı "المذهب" (tercih edilen görüş) ayrı satırda
+usul	ictihad	ihtilâf;hilâf;görüş ayrılığı	الخلاف;خلاف;اختلاف;اختلف;المختلف فيه;فيه خلاف	
+usul	ictihad	tercih;râcih kılma	الترجيح;ترجيح;رجح;يرجح;المرجح	
+usul	ictihad	telfîk;mezhepler arası geçiş	التلفيق;تلفيق;تتبع الرخص	?
+usul	ictihad	tahrîc;tahrîcü'l-furû'	التخريج;تخريج;خرج;المخرج;مخرج	"muharrec görüş" mezhepte ıstılah
+usul	ictihad	kaide;fıkhî kaide	القاعدة;قاعدة;القواعد;الضابط;ضابط	
+usul	hüküm	hüküm;şer'î hüküm	الحكم;حكم;الحكم الشرعي;الأحكام;حكمه	
+usul	hüküm	teklîfî hüküm;hükm-i teklîfî	الحكم التكليفي;التكليف;تكليف	
+usul	hüküm	vaz'î hüküm;hükm-i vaz'î	الحكم الوضعي;خطاب الوضع	
+usul	hüküm	mükellef;mükellefiyet;teklif	المكلف;مكلف;التكليف;مكلفا	
+usul	hüküm	âkil-bâliğ;akıl baliğ;ergen;bulûğ	البالغ العاقل;بالغ;عاقل;البلوغ;العقل;المميز;مميز	
+usul	hüküm	ehliyet;ehil	الأهلية;أهلية;أهل;أهلا	
+usul	hüküm	farz;farz-ı ayn	الفرض;فرض;فرض عين;فروض;مفروض;افترض	Şâfiîde farz=vâcip
+usul	hüküm	farz-ı kifâye;kifâî farz	فرض كفاية;فروض الكفايات;على الكفاية;كفاية	
+usul	hüküm	vâcip;vacip;vücûb	الواجب;واجب;وجب;يجب;الوجوب;وجوبا;واجبات	Şâfiî; Hanefîde vâcip farzdan ayrı derecedir
+usul	hüküm	lâzım;lüzum;gerekli	لازم;يلزم;لزم;اللزوم;يلزمه	
+usul	hüküm	rükün;rukn;erkân	الركن;ركن;الأركان;أركان	soru dosyasında "rükünleri" ayrıca var
+usul	hüküm	şart (geçerlilik şartı);şurût	الشرط;شرط;الشروط;شروط;يشترط;اشترط;شرطه;المشروط	"şart" koşul edatı anlamı ayrı satırda
+usul	hüküm	sünnet (hüküm);sünnettir;sünnet olan	السنة;سنة;يسن;سن;مسنون;المسنون;السنن;سنن	Şâfiîde sünnet=mendûb=müstehap
+usul	hüküm	sünnet-i müekkede;müekked sünnet;müekked	سنة مؤكدة;المؤكدة;مؤكدة;آكد;تأكد	Şâfiî
+usul	hüküm	sünnet-i gayr-i müekkede;gayr-i müekked	غير المؤكدة;سنة غير مؤكدة	
+usul	hüküm	müstehap;mustehab;istihbâb	المستحب;مستحب;يستحب;استحب;الاستحباب	
+usul	hüküm	mendûb;mendup;nedb	المندوب;مندوب;يندب;ندب;الندب	
+usul	hüküm	fazîlet;fazilet;efdal	الفضيلة;فضيلة;الأفضل;أفضل;فضل;الفضل	
+usul	hüküm	edep;âdâb;âdâb-ı şer'iyye	الأدب;أدب;الآداب;آداب;من الآداب	
+usul	hüküm	tatavvu;nâfile;nafile	التطوع;تطوع;النفل;نفل;النافلة;نافلة;النوافل	
+usul	hüküm	hey'et (namaz sünneti);eb'âz	الهيئات;هيئة;الأبعاض;أبعاض;بعض	Şâfiî: namaz sünnetleri eb'âz/hey'ât
+usul	hüküm	mubah;mübah;ibâha	المباح;مباح;يباح;أبيح;الإباحة;إباحة	
+usul	hüküm	câiz;caiz;cevaz	الجائز;جائز;يجوز;جاز;الجواز;جوازه	"caiz" hem mubah hem geçerli (sahih) anlamında kullanılır
+usul	hüküm	helal;hill	الحلال;حلال;يحل;حل;الحل	
+usul	hüküm	mekruh;kerâhet	المكروه;مكروه;يكره;كره;الكراهة;كراهة;كراهية	
+usul	hüküm	hilâf-ı evlâ;evlâ olmayan	خلاف الأولى;خلاف الأفضل	Şâfiî müteahhirîn terimi
+usul	hüküm	haram;hürmet;tahrîm	الحرام;حرام;يحرم;حرم;التحريم;تحريم;الحرمة;محرم	"muhrim" (ihramlı) ile karıştırma
+usul	hüküm	memnû;yasak	ممنوع;يمنع;منع;لا يجوز;المنع	
+usul	hüküm	sahîh;sıhhat;geçerli	الصحيح;صحيح;يصح;صح;الصحة;صحته	"es-sahîh" mezhep tercih ıstılahı ayrı satırda
+usul	hüküm	fâsid;fasit;fesâd	الفاسد;فاسد;يفسد;فسد;الفساد;فساد	Şâfiîde fâsid=bâtıl (hac, kitâbe, hul' hariç); Hanefîde ayrı
+usul	hüküm	bâtıl;batıl;butlân	الباطل;باطل;يبطل;بطل;البطلان;بطلان	
+usul	hüküm	in'ikâd;mün'akid	انعقد;ينعقد;الانعقاد;منعقد	
+usul	hüküm	nâfiz;nefâz;mevkûf	نافذ;ينفذ;النفوذ;موقوف;الوقف	"vakf" bab ile karıştırma
+usul	hüküm	kazâ (ibadet);kaza etmek	القضاء;قضاء;يقضي;قضى;يقضيها;فائتة;الفوائت;الفائتة	
+usul	hüküm	edâ;eda;vaktinde kılmak	الأداء;أداء;يؤدي;أدى;مؤداة	
+usul	hüküm	iâde;iade;yeniden kılmak	الإعادة;إعادة;يعيد;أعاد;وجبت الإعادة	
+usul	hüküm	ruhsat;ruhsa	الرخصة;رخصة;الرخص;رخص;يترخص;الترخص	
+usul	hüküm	azîmet;azimet	العزيمة;عزيمة	
+usul	hüküm	zaruret;zarûret;ızdırar	الضرورة;ضرورة;الاضطرار;المضطر;الضرورات تبيح المحظورات	
+usul	hüküm	hâcet;ihtiyaç	الحاجة;حاجة;لحاجة	
+usul	hüküm	sebep;sebeb	السبب;سبب;الأسباب;بسبب	
+usul	hüküm	mâni;mânî;engel	المانع;مانع;الموانع;موانع;يمنع	
+usul	hüküm	ihtiyat;ihtiyatlı olan;ahvat	الاحتياط;احتياطا;الأحوط;أحوط	
+usul	hüküm	şüphe;şek;zan	الشك;شك;الظن;غلبة الظن;اليقين;يقين;اليقين لا يزول بالشك	
+usul	hüküm	niyet;niyyet	النية;نية;نوى;ينوي	kaidelerde (الأمور بمقاصدها) geçer; ibadet dosyasında da var olabilir
+usul	hüküm	meşrû;meşruiyet;meşru kılınmak	مشروع;المشروع;يشرع;شرع;مشروعية	
+usul	hüküm	ma'fuv;affedilen	معفو;يعفى;معفو عنه;العفو	necaset bablarında sık
+usul	hüküm	yeterli;kâfî;yetmez	يجزئ;يجزي;أجزأ;الإجزاء;لا يجزئ;يكفي;كفى;لا يكفي	Minhâc'ta çok sık
+usul	hüküm	vâcip olmaz;gerekmez	لا يجب;لم يجب;لا يلزم;لا يلزمه	
+usul	hüküm	günah;günahkâr olur;ism;isyan	يأثم;أثم;الإثم;إثم;آثم;عصى;المعصية	
+usul	hüküm	sevap;ecir	الثواب;ثواب;يثاب;الأجر;أجر	
+mezhep	ıstılah	el-ezhar;ezhar;en zâhir görüş	الأظهر;أظهر;على الأظهر;في الأظهر;والأظهر	Şâfiî; Minhâc: imamın iki/çok kavlinden güçlü olanı, karşıtı "zâhir"
+mezhep	ıstılah	el-meşhûr;meşhur görüş	المشهور;على المشهور;في المشهور;والمشهور	Şâfiî; Minhâc: imamın kavillerinden, karşıtı garîb/zayıf
+mezhep	ıstılah	el-esah;esah;en sahih vecih	الأصح;أصح;على الأصح;في الأصح;والأصح	Şâfiî; Minhâc: ashabın vecihlerinden güçlü olanı, karşıtı "sahih"
+mezhep	ıstılah	es-sahîh (tercih);sahih vecih	الصحيح;على الصحيح;في الصحيح;والصحيح	Şâfiî; Minhâc: vecihlerden, karşıtı fâsid/zayıf
+mezhep	ıstılah	el-mezheb (tercih);mezhep görüşü	المذهب;على المذهب;في المذهب;والمذهب	Şâfiî; Minhâc: tarîklerin (nakil yolları) ihtilâfında tercih edilen
+mezhep	ıstılah	en-nass (Şâfiî'nin nassı);mansûs	النص;نص;نص عليه;المنصوص;منصوص;نص الشافعي;نصه	Şâfiî; Minhâc: karşıtı zayıf vecih veya muharrec kavl
+mezhep	ıstılah	cedîd;kavl-i cedîd;Mısır dönemi görüşü	الجديد;القول الجديد;في الجديد;والجديد	Şâfiî; Mısır'daki yeni mezhep; fetva bununladır (istisnalar hariç)
+mezhep	ıstılah	kadîm;kavl-i kadîm;Irak dönemi görüşü	القديم;القول القديم;في القديم;والقديم	Şâfiî; Irak dönemi; kadîmle fetva verilen meseleler ~20 (?)
+mezhep	ıstılah	kîle;"denildi";zayıf vecih	قيل;وقيل;وفي قول;قال بعضهم	Şâfiî; Minhâc: "قيل" zayıf vecih, sahih/esah karşıtı
+mezhep	ıstılah	fî kavlin;bir kavilde;zayıf kavil	في قول;وفي قول;قول;قولان;أقوال;القولين;الأقوال	Şâfiî; Minhâc: "وفي قول كذا" zayıf kavil
+mezhep	ıstılah	vecih;vücûh;ashabın görüşü	وجه;الوجه;وجهان;الوجهان;أوجه;الأوجه;في وجه	Şâfiî; ashabın imamın usulünden çıkardığı görüş
+mezhep	ıstılah	tarîk;turuk;nakil yolları	طريق;الطريق;طريقان;الطريقين;طرق;الطرق;طريقة	Şâfiî
+mezhep	ıstılah	muharrec kavil;tahrîc	المخرج;مخرج;قول مخرج;التخريج	Şâfiî
+mezhep	ıstılah	zâhir (Minhâc karşıtı);garîb	الظاهر;الغريب;غريب	Şâfiî; ezhar ve meşhurun karşıt terimleri
+mezhep	ıstılah	zayıf görüş;za'îf	الضعيف;ضعيف;ضعيفة;المرجوح	
+mezhep	ıstılah	fâsid vecih	الفاسد;وجه فاسد	Şâfiî; ?: "sahih" karşıtı için Minhâc'ta kullanılır
+mezhep	ıstılah	mu'temed;itimad edilen görüş	المعتمد;معتمد;على المعتمد;والمعتمد	Şâfiî; Muğnî/Tuhfe/Nihâye'de sık
+mezhep	ıstılah	râcih;tercih edilen	الراجح;راجح;رجح;رجحه;الأرجح	
+mezhep	ıstılah	mercûh;tercih edilmeyen	المرجوح;مرجوح	
+mezhep	ıstılah	müftâ bih;fetva verilen görüş	المفتى به;وبه الفتوى;الفتوى على;عليه الفتوى;المفتى	
+mezhep	ıstılah	muhtâr;ihtiyar edilen (Nevevî'nin tercihi)	المختار;اختار;اختاره;واختار	Şâfiî; Nevevî "قلت" ile kendi tercihini ekler
+mezhep	ıstılah	kultu;"dedim ki" (Nevevî ziyadesi)	قلت;والله أعلم	Şâfiî; Minhâc'ta Nevevî'nin eklemeleri "قلت ... والله أعلم" arasında
+mezhep	ıstılah	evcah;vecih bakımından güçlü	الأوجه;أوجه	Şâfiî; Tuhfe/Nihâye'de müellif tercihi
+mezhep	ıstılah	el-akreb;en yakın görüş	الأقرب;أقرب	Şâfiî
+mezhep	ıstılah	zâhir-i kelâm;bahs (müteahhirîn)	ظاهر كلامهم;ظاهر كلام;بحث;وبحث	?
+mezhep	ıstılah	cezm;kesin hüküm;katı olarak	جزم;جزما;قطعا;قطع به;بلا خلاف	
+mezhep	ıstılah	ittifak (mezhep içinde);ihtilafsız	بلا خلاف;بالاتفاق;اتفاقا;وفاقا	
+mezhep	ıstılah	kavl;kavil;imamın görüşü	القول;قول;قولان;الأقوال;قولي الشافعي	
+mezhep	imamlar	Şâfiî;İmam Şâfiî;Muhammed b. İdrîs	الشافعي;الإمام الشافعي;محمد بن إدريس;رضي الله عنه	
+mezhep	imamlar	el-İmâm (İmâmü'l-Haremeyn)	الإمام;إمام الحرمين;الجويني	Şâfiî müteahhir kitaplarında "الإمام" çoğunlukla İmâmü'l-Haremeyn Cüveynî; Minhâc'ta bazen Şâfiî
+mezhep	imamlar	Râfiî;er-Râfiî;Abdülkerîm er-Râfiî	الرافعي;الإمام الرافعي;المحرر;الشرح الكبير;العزيز	Şâfiî
+mezhep	imamlar	Nevevî;en-Nevevî;Muhyiddin	النووي;الإمام النووي;المصنف;الروضة;المجموع;المنهاج	Şâfiî; Muğnî/Tuhfe'de "المصنف" = Nevevî
+mezhep	imamlar	Şeyhân;eş-Şeyhân;Râfiî ve Nevevî	الشيخان;الشيخين;شيخان	Şâfiî müteahhirde Râfiî+Nevevî
+mezhep	imamlar	İbn Hacer el-Heytemî;Tuhfe sahibi	ابن حجر;الهيتمي;التحفة;تحفة المحتاج	Şâfiî
+mezhep	imamlar	Remlî;Şemseddin er-Remlî;Nihâye sahibi	الرملي;الشمس الرملي;النهاية;نهاية المحتاج	Şâfiî
+mezhep	imamlar	Hatîb eş-Şirbînî;Muğnî sahibi	الخطيب;الشربيني;الخطيب الشربيني;المغني;مغني المحتاج	Şâfiî
+mezhep	imamlar	Şeyhülislâm Zekeriyyâ el-Ensârî	شيخ الإسلام;زكريا الأنصاري;الأنصاري;شرح المنهج	Şâfiî
+mezhep	imamlar	Müzenî;Büveytî;Rebî'	المزني;البويطي;الربيع;مختصر المزني	Şâfiî'nin talebeleri, nakillerde geçer
+mezhep	imamlar	Gazâlî	الغزالي;حجة الإسلام;الوسيط;الوجيز	Şâfiî
+mezhep	imamlar	Ebû İshâk eş-Şîrâzî;Mühezzeb sahibi	الشيرازي;أبو إسحاق;المهذب;التنبيه	Şâfiî
+mezhep	imamlar	Mâverdî;Kaffâl;Kadı Hüseyin	الماوردي;القفال;القاضي حسين;القاضي	Şâfiîde "القاضي" çoğu zaman Kadı Hüseyin
+mezhep	imamlar	cumhur;cumhûr-ı ulemâ;ekseriyet	الجمهور;جمهور العلماء;الأكثرون;الأكثر;عند الجمهور	
+mezhep	imamlar	ashab;ashâbımız;mezhep âlimleri	الأصحاب;أصحابنا;قال أصحابنا	Şâfiî
+mezhep	imamlar	Irâkıyyûn;Irak tarîki	العراقيون;العراقيين;طريقة العراقيين;أبو حامد	Şâfiî; Irak yolunun reisi Şeyh Ebû Hâmid el-İsferâyînî
+mezhep	imamlar	Horasâniyyûn;Horasan tarîki;Merâvize	الخراسانيون;الخراسانيين;طريقة الخراسانيين;المراوزة	Şâfiî
+mezhep	imamlar	mütekaddimîn;müteahhirîn	المتقدمون;المتقدمين;المتأخرون;المتأخرين	
+mezhep	imamlar	selef;halef	السلف;الخلف	
+mezhep	imamlar	ulemâ;âlimler;fukahâ	العلماء;الفقهاء;أهل العلم	
+mezhep	imamlar	sahâbe;tâbiîn	الصحابة;التابعين;التابعون;الصحابي	
+mezhep	mezhepler	Şâfiî mezhebi;Şâfiîler;Şâfiîye	الشافعية;الشافعي;مذهب الشافعي;أصحاب الشافعي	Şâfiî
+mezhep	mezhepler	Hanefî mezhebi;Hanefîler;Hanefîye	الحنفية;الحنفي;أصحاب أبي حنيفة;أهل الرأي	Hanefî
+mezhep	mezhepler	Mâlikî mezhebi;Mâlikîler;Mâlikîye	المالكية;المالكي;أصحاب مالك	Mâlikî
+mezhep	mezhepler	Hanbelî mezhebi;Hanbelîler;Hanâbile	الحنابلة;الحنبلي;أصحاب أحمد	Hanbelî
+mezhep	mezhepler	Zâhirî;Zâhiriyye;İbn Hazm	الظاهرية;أهل الظاهر;داود;ابن حزم	Zâhirî
+mezhep	mezhepler	dört mezhep;eimme-i erbaa	الأئمة الأربعة;المذاهب الأربعة;الأئمة الثلاثة	
+mezhep	kalıp	Şâfiîye göre;bize göre;mezhebimizde	عندنا;عند الشافعية;عند أصحابنا;في مذهبنا;مذهبنا	Şâfiî
+mezhep	kalıp	Hanefîye göre	عند الحنفية;عند أبي حنيفة;وقال أبو حنيفة	Hanefî
+mezhep	kalıp	Mâlikîye göre	عند المالكية;عند مالك;وقال مالك	Mâlikî
+mezhep	kalıp	Hanbelîye göre	عند الحنابلة;عند أحمد;وقال أحمد	Hanbelî
+mezhep	kalıp	onlara göre;muhaliflere göre	عندهم;خلافا ل;خلافا;وقال غيرنا	"خلافا لأبي حنيفة" kalıbı
+mezhep	kalıp	ittifakla;ihtilafla	بالاتفاق;باتفاق;على الخلاف;على الأصح	
+mezhep	kalıp	Allah daha iyi bilir	والله أعلم	bölüm/ziyade sonları
+mezhep	kalıp	mezhepte;mezhebe göre	في المذهب;على المذهب;المذهب	
+soru	süre	ne kadar;müddet;süre;mühlet	مدة;المدة;مدته;مدتها;أمد	
+soru	süre	en az;asgari;en az süre	أقل;أقله;أقلها;أقل مدة	hayız/nifas/sefer bablarında sık
+soru	süre	en çok;azami;en fazla	أكثر;أكثره;أكثرها;أكثر مدة	
+soru	süre	çoğunlukla;genelde;gâlib	غالب;غالبه;غالبها;الغالب;في الغالب	
+soru	süre	bir gün bir gece;gece gündüz;24 saat	يوم وليلة;يوما وليلة;يوم وليلته	mesh (mukim), hayzın en azı
+soru	süre	üç gün;üç gün üç gece	ثلاثة أيام;ثلاثة أيام بلياليهن;ثلاثة أيام ولياليها	mesh (müsafir); "بلياليهن" kalıbı
+soru	süre	on beş gün	خمسة عشر يوما;خمسة عشر	Şâfiî; hayzın en çoğu ve temizlik en azı (Şâfiî)
+soru	süre	kırk gün;altmış gün	أربعون يوما;أربعين يوما;ستون يوما;ستين يوما	Şâfiî; nifas gâlibi 40, en çoğu 60 (Şâfiî)
+soru	süre	dört gün (sefer ikameti)	أربعة أيام;أربعة أيام صحاح	Şâfiîde ikamet niyeti
+soru	süre	ay;aylar;dört ay on gün	شهر;أشهر;الأشهر;أربعة أشهر وعشرا;أربعة أشهر وعشرة أيام	iddet/îlâ
+soru	süre	üç kurû';üç ay (iddet)	ثلاثة قروء;ثلاثة أشهر;قروء;أقراء	
+soru	süre	yıl;sene;bir yıl;havl	سنة;سنتين;حول;الحول;حولان الحول;عام	zekât bablarında "الحول"
+soru	süre	gün;günler	يوم;يوما;أيام;الأيام	genel; düşük ağırlık
+soru	süre	gece;geceler	ليلة;ليال;الليالي;لياليهن	
+soru	süre	saat;an;zaman	ساعة;زمن;الزمان;زمان	
+soru	süre	derhal;hemen;geciktirmeden	فورا;على الفور;الفور;على التراخي;التراخي	
+soru	sayı	kaç;sayı;adet	عدد;العدد;عددها;كم	
+soru	sayı	bir	واحد;واحدة;مرة;مرة واحدة	مرة = kere
+soru	sayı	iki	اثنان;اثنين;اثنتان;اثنتين;مرتان;مرتين	
+soru	sayı	üç	ثلاث;ثلاثة;ثلاثا;ثلاث مرات	"ثلاثا" (üç kere) tekrar sünnetinde
+soru	sayı	dört	أربع;أربعة;أربعا	
+soru	sayı	beş	خمس;خمسة;خمسا	
+soru	sayı	altı	ست;ستة;ستا	
+soru	sayı	yedi	سبع;سبعة;سبعا;سبع مرات	köpek necaseti (yedi kere)
+soru	sayı	sekiz	ثمان;ثماني;ثمانية;ثمانيا	harekesiz "ثمان/ثماني" ikisi de kullanılır
+soru	sayı	dokuz	تسع;تسعة;تسعا	
+soru	sayı	on	عشر;عشرة;عشرا	
+soru	sayı	on bir	أحد عشر;إحدى عشرة	
+soru	sayı	on iki	اثنا عشر;اثني عشر;اثنتا عشرة;اثنتي عشرة	
+soru	sayı	beş vesk	خمسة أوسق;أوسق;وسق	ziraî ürün nisabı
+soru	sayı	kez;kere;defa	مرة;مرات;مرتين;ثلاث مرات;تثليث;التثليث	"teslîs" (üçleme) sünnetinde
+soru	sayı	yarım;yarı	نصف;النصف;نصفه;شطر	
+soru	sayı	üçte bir	ثلث;الثلث;ثلثه;ثلثي;الثلثين	vasiyet (üçte bir), miras
+soru	sayı	dörtte bir	ربع;الربع;ربعه;ربع العشر	zekât (kırkta bir = ربع العشر)
+soru	sayı	beşte bir;humus	خمس;الخمس;خمسه	ganimet/rikâz; "خمس" beş ile aynı yazılır
+soru	sayı	altıda bir;sekizde bir	سدس;السدس;ثمن;الثمن	miras
+soru	sayı	onda bir;öşür	العشر;عشر;نصف العشر	ziraî zekât
+soru	sayı	ilk;ikinci;üçüncü (sıra)	الأول;الثاني;الثالث;الرابع;الخامس;أولا;ثانيا	Minhâc'ta sıralama
+soru	nasıl	nasıl;nasıl yapılır;keyfiyet;yapılışı	كيفية;كيفيته;كيف;صفة;صفته;صفتها	
+soru	nasıl	tertip;sıra;sırayla	الترتيب;ترتيب;مرتبا;يرتب	
+soru	nasıl	en mükemmeli;kemâl;en azı	أكمل;أكمله;الأكمل;كماله;أدناه;أقله	"أقله ... وأكمله" Minhâc kalıbı
+soru	hüküm	hükmü nedir;hükmü;ne hükümde	حكم;حكمه;حكمها;الحكم	
+soru	hüküm	farz mı;vacip mi;gerekir mi	يجب;وجب;واجب;يلزم;فرض	
+soru	hüküm	sünnet mi;müstehap mı	يسن;سن;يستحب;يندب;مستحب;سنة	
+soru	hüküm	haram mı	يحرم;حرم;حرام;لا يحل	
+soru	hüküm	mekruh mu	يكره;كره;مكروه	
+soru	hüküm	caiz mi;olur mu;yapılabilir mi	يجوز;جاز;جائز;يصح;يباح	
+soru	hüküm	caiz değil;olmaz;yapılamaz	لا يجوز;لم يجز;لا يصح;لم يصح;يمتنع	
+soru	hüküm	geçerli mi;sahih mi	يصح;صح;صحيح;لا يصح;يبطل	
+soru	hüküm	yeter mi;kâfi mi	يجزئ;أجزأ;يكفي;لا يجزئ;لا يكفي	
+soru	yapı	şartları;şart nedir	شروط;شروطه;شروطها;شرط;يشترط;يشترط في	
+soru	yapı	rükünleri;erkânı	أركان;أركانه;أركانها;ركن	
+soru	yapı	farzları	فروض;فروضه;فروضها;فرائض;فرض	Şâfiîde abdestin "فروض"u, namazın "أركان"ı denir
+soru	yapı	vacipleri	واجبات;واجباته;واجباتها	hac bahsinde rükünden ayrı
+soru	yapı	sünnetleri	سنن;سننه;سننها;ويسن;المسنونات	
+soru	yapı	mekruhları	مكروهات;مكروهاته;ويكره	
+soru	yapı	âdâbı;edepleri	آداب;آدابه;آدابها	
+soru	yapı	bozanlar;bozan şeyler;nâkızlar	نواقض;نواقضه;ناقض;ينقض;نقض;انتقاض	abdest için "نواقض الوضوء" / Minhâc: "أسباب الحدث"
+soru	yapı	ibadeti bozanlar;mübtılât	مبطلات;مبطلاته;يبطل;تبطل;بطلت	namaz bozanlar
+soru	yapı	orucu bozanlar;müfsidât	مفسدات;مفطرات;يفسد;يفطر;أفطر	oruç: Şâfiî "المفطرات"
+soru	yapı	kısımları;çeşitleri;türleri	أقسام;أقسامه;أنواع;أنواعه;ضربان;ضروب;نوعان	"ضربان" kalıbı sık
+soru	yapı	delili;delilleri	دليله;دليلها;الدليل;والأصل فيه	bab başlarında "الأصل فيه قبل الإجماع"
+soru	yapı	tarifi;tanımı;manası	تعريف;تعريفه;لغة;شرعا;هو لغة;وشرعا	
+soru	yapı	hikmeti	حكمته;الحكمة;حكمة مشروعيته	
+soru	yapı	sebepleri	أسباب;أسبابه;سبب;موجبات;موجباته	gusül "موجبات الغسل"
+soru	kişi	kim;kimdir;kimlere;kime	من;على من;لمن;من يجب	"من" çok genel; yalnız kalıpla kullan
+soru	kişi	kimlere vacip	من تجب عليه;على من تجب;تجب على	
+soru	kişi	kimler alır (zekât);sınıflar	مستحقون;المستحقين;أصناف;الأصناف الثمانية;لمن	
+soru	kişi	kim daha layık;öncelikli	الأولى;أولى;أحق;الأحق;يقدم;تقديم	imamet, velayet, cenaze
+soru	kişi	erkek;kadın	الرجل;المرأة;الذكر;الأنثى;النساء;الرجال	
+soru	kişi	çocuk;küçük;mümeyyiz	الصبي;الصغير;الطفل;المميز;صبي	
+soru	kişi	deli;baygın	المجنون;مجنون;المغمى عليه;الإغماء	
+soru	kişi	hasta;yolcu (misafir)	المريض;مريض;المسافر;مسافر;السفر	
+soru	zaman	ne zaman;vakit;zamanı	وقت;الوقت;وقته;وقتها;أوقات;متى;حين	
+soru	zaman	vaktin başı;vaktin sonu	أول الوقت;آخر الوقت;يدخل وقت;خروج الوقت;يخرج وقت	
+soru	zaman	muhtar vakit;cevaz vakti;kerahet vakti	وقت الاختيار;وقت الجواز;وقت الكراهة;وقت الفضيلة;وقت الضرورة	
+soru	zaman	önce;sonra;öncesinde	قبل;بعد;قبله;بعده	genel; düşük ağırlık
+soru	yer	nerede;yer;yeri;mahal	مكان;المكان;موضع;الموضع;موضعه;محل;المحل;محله	
+soru	yer	mescit;evde;yolculukta	المسجد;في المسجد;البيت;في السفر;الحضر	
+soru	miktar	miktar;ne kadar (miktar);kadar	قدر;القدر;قدره;مقدار;المقدار;مقداره	
+soru	miktar	ölçü;ölçüsü;tahdit	تقدير;تقديره;حد;حده;ضابط;ضابطه	
+soru	miktar	nisap;nisab	نصاب;النصاب;نصابه;نصابها	zekât, hırsızlık
+soru	miktar	sâ';sa'	صاع;الصاع;صاعا;آصع;أصوع	fitre: bir sâ' = dört müd
+soru	miktar	müd;mudd	مد;المد;مدا;أمداد	Şâfiîde müd = 1⅓ Bağdat rıtlı; dikkat: "مد" uzatmak anlamında da geçer (?)
+soru	miktar	rıtıl;ratl;Bağdat rıtlı	رطل;الرطل;أرطال;رطل بغدادي;بالبغدادي	
+soru	miktar	kulleteyn;iki kulle;kulle	قلتان;القلتان;قلتين;القلتين;قلة;قلال	Şâfiîde ~500 Bağdat rıtlı
+soru	miktar	zira';arşın	ذراع;ذراعا;أذرع;الذراع	kulleteyn kare ölçüsü 1¼ zira'
+soru	miktar	karış;parmak	شبر;أشبار;إصبع;أصابع	
+soru	miktar	merhale;iki merhale (sefer mesafesi)	مرحلة;مرحلتان;مرحلتين;المرحلتين	Şâfiî sefer mesafesi iki merhale
+soru	miktar	fersah;fersih	فرسخ;فراسخ;أربعة فراسخ;ستة عشر فرسخا	Şâfiî; iki merhale = 16 fersah = 48 Hâşimî mil
+soru	miktar	mil;Hâşimî mil	ميل;أميال;ثمانية وأربعون ميلا;الميل الهاشمي	
+soru	miktar	berîd;dört berîd	بريد;برد;أربعة برد	
+soru	miktar	dirhem;gümüş	درهم;دراهم;الدراهم;مائتا درهم;الفضة;الورق	gümüş nisabı 200 dirhem
+soru	miktar	dinar;altın	دينار;دنانير;الدنانير;الذهب	
+soru	miktar	miskal	مثقال;مثاقيل;عشرون مثقالا;عشرين مثقالا	altın nisabı 20 miskal
+soru	miktar	vesk	وسق;أوسق;خمسة أوسق;ستون صاعا	bir vesk = 60 sâ'
+soru	miktar	avuç;avuç dolusu	كف;غرفة;حفنة;ملء الكف	?
+soru	miktar	ağırlık;vezin;tartı	وزن;الوزن;وزنا;بالوزن	
+soru	miktar	hacim;kile;ölçek	كيل;الكيل;كيلا;بالكيل;مكيل	ribâ bahsinde "مكيل/موزون"
+soru	miktar	değer;kıymet;fiyat	قيمة;القيمة;قيمته;ثمن;الثمن	"ثمن" sekizde bir ile aynı yazılır
+soru	miktar	diyet miktarı;yüz deve	الدية;مائة من الإبل;دية	
+soru	miktar	en az miktar;yetecek kadar	أقل ما يجزئ;ما يقع عليه الاسم;أدنى	mesh (baştan bir kısım)
+usul	hüküm	farz (Hanefî);kat'î farz;farz-ı itikâdî	الفرض;فرض;فريضة;افترض;الفرائض;ثبت بدليل قطعي	Hanefî: kat'î delille sabit, inkârı küfür
+usul	hüküm	farz-ı amelî (Hanefî)	فرض عملي;الفرض العملي	Hanefî
+usul	hüküm	vâcip (Hanefî);vücûb (Hanefî)	الواجب;واجب;يجب;ثبت بدليل ظني;واجبات الصلاة;سجود السهو	Hanefî: zannî delille sabit, farzdan aşağı; terki sehiv secdesi gerektirir
+usul	hüküm	farz-vâcip ayrımı;farz ile vâcip farkı	الفرض والواجب;الفرق بين الفرض والواجب;مترادفان	Hanefî ayırır; Şâfiî/Mâlikî/Hanbelî (çoğunlukla) eş anlamlı sayar
+usul	hüküm	vâcip (Hanbelî);farz (Hanbelî)	الواجب;الفرض;في رواية الفرض آكد	Hanbelî: genelde eş anlamlı, bir rivayette farz daha kuvvetli ?
+usul	hüküm	sünnet-i hüdâ (Hanefî);sünnet-i müekkede (Hanefî)	سنة الهدى;السنة المؤكدة;سنة مؤكدة	Hanefî: terki isâet/kerâhet
+usul	hüküm	sünnet-i zevâid (Hanefî);sünnet-i âdiye	سنن الزوائد;سنة الزوائد	Hanefî
+usul	hüküm	isâet (Hanefî)	الإساءة;إساءة;أساء;مسيء	Hanefî: müekked sünneti terk derecesi
+usul	hüküm	mekruh (Hanefî;mutlak hâli tahrîmî)	المكروه;مكروه;كره;يكره;الكراهة عند الإطلاق للتحريم	Hanefî: mutlak "mekruh" çoğunlukla tahrîmî
+usul	hüküm	tahrîmen mekruh (Hanefî);haramdan yakın	مكروه تحريما;المكروه تحريما;كراهة تحريمية;تحريمية;إلى الحرام أقرب	Hanefî; vâcibin karşıtı
+usul	hüküm	tenzîhen mekruh (Hanefî);helale yakın	مكروه تنزيها;المكروه تنزيها;كراهة تنزيهية;تنزيهية;إلى الحل أقرب	Hanefî; sünnetin/menduhun karşıtı
+usul	hüküm	kerâhet (Şâfiî);mekruh (Şâfiî)	المكروه;يكره;كراهة تنزيه;النهي غير الجازم	Şâfiî: mekruh tenzîhîdir; "كراهة تحريم" ifadesi Şâfiîde haram demektir
+usul	hüküm	mekruh (Mâlikî)	المكروه;يكره;مكروه	Mâlikî: tenzîhî; bazen haram anlamında (Mâlik'in ihtiyatlı lafzı) ?
+usul	hüküm	mekruh (Hanbelî);kerihe Ahmed	المكروه;كره أحمد;أكرهه;لا يعجبني	Hanbelî: Ahmed'in "أكره" lafzı tahrîm mi tenzîh mi ihtilaflı
+usul	hüküm	fâsid (Hanefî);fâsid akit	الفاسد;فاسد;البيع الفاسد;مشروع بأصله دون وصفه	Hanefî: aslı meşru vasfı değil; bâtıldan ayrı
+usul	hüküm	bâtıl (Hanefî);bâtıl akit	الباطل;باطل;البيع الباطل;غير مشروع بأصله ولا وصفه	Hanefî
+usul	hüküm	fâsid=bâtıl (Şâfiî, Mâlikî, Hanbelî)	الفاسد والباطل;مترادفان;بمعنى واحد	Şâfiî: hac, umre, kitâbe, hul', âriyet istisna
+usul	hüküm	sünnet (Mâlikî)	السنة;سنة;سنن مؤكدة	Mâlikî: farzdan sonraki en kuvvetli
+usul	hüküm	fazîlet (Mâlikî);mendûb (Mâlikî);mustahab	الفضيلة;فضائل;المندوب;مندوب;مستحب	Mâlikî: sünnetten aşağı derece
+usul	hüküm	reğîbe (Mâlikî);fecr iki rekatı	الرغيبة;رغيبة;رغيبة الفجر	Mâlikî: sünnetle mendûb arası
+usul	hüküm	nâfile (Mâlikî)	النافلة;نافلة;النوافل	Mâlikî
+usul	hüküm	şart (Hanefî);rükün (Hanefî)	الشرط;الركن;الشرط خارج الماهية;الركن داخل الماهية	Hanefî: rükün mahiyetin parçası; şart dışında
+usul	hüküm	vâcibü'l-hac;hac vacipleri	واجبات الحج;الواجب في الحج;يجبر بدم	Şâfiî/Hanbelî: terki kanla telafi edilir; rükünden ayrı
+usul	hüküm	şart-ı sıhhat;şart-ı vücûb	شرط صحة;شروط الصحة;شرط وجوب;شروط الوجوب	
+usul	hüküm	şart-ı edâ (Hanefî);şart-ı in'ikâd	شرط أداء;شروط الأداء;شرط انعقاد;شروط الانعقاد	Hanefî ağırlıklı
+usul	hüküm	şart-ı lüzum;şart-ı nefâz	شرط لزوم;شروط اللزوم;شرط نفاذ;شروط النفاذ	Hanefî muamelat
+usul	hüküm	lâzım akit;gayr-ı lâzım akit;câiz akit	عقد لازم;العقد اللازم;عقد جائز;جائز من الطرفين;لازم من الطرفين	"câiz" akitte = feshedilebilir
+usul	hüküm	hakkullah;hakku'l-abd;kul hakkı	حق الله;حقوق الله;حق الآدمي;حق العبد;حقوق الآدميين	
+usul	hüküm	taabbudî;ma'kûlü'l-ma'nâ	تعبدي;تعبد;معقول المعنى;غير معقول المعنى	
+usul	hüküm	sahih (Hanefî ibadet);mekruh ile sahih	صحيح مع الكراهة;تصح مع الكراهة	
+usul	hüküm	edâ-i kâmil;edâ-i kâsır (Hanefî)	أداء كامل;أداء قاصر	Hanefî ?
+usul	hüküm	vakt (Hanefî):zarf;mi'yâr;vâcib-i muvessa';muzayyak	الواجب الموسع;الواجب المضيق;موسع;مضيق;ظرف;معيار	
+usul	hüküm	fevrî;terâhî	على الفور;على التراخي;الفورية	
+usul	hüküm	vâcib-i muhayyer;vâcib-i muayyen	الواجب المخير;الواجب المعين;مخير	kefaretlerde
+usul	hüküm	kifâî sünnet;sünnet-i kifâye	سنة كفاية;سنة على الكفاية	Şâfiî: ör. selam verme
+usul	hüküm	şiâr;şeâir	شعار;الشعار;شعائر	
+usul	hüküm	bid'at	البدعة;بدعة;مبتدع;محدث	
+usul	ehliyet	ehliyetü'l-vücûb;ehliyetü'l-edâ	أهلية الوجوب;أهلية الأداء	Hanefî ağırlıklı
+usul	ehliyet	zimmet	الذمة;ذمة;في ذمته;ذمته	
+usul	ehliyet	avârız-ı ehliyet (Hanefî)	عوارض الأهلية;العوارض السماوية;العوارض المكتسبة	Hanefî
+usul	ehliyet	sığar;küçüklük	الصغر;الصبا;صغير	
+usul	ehliyet	cünûn;delilik;ateh	الجنون;العته;معتوه;مجنون	
+usul	ehliyet	unutma;nisyan	النسيان;نسي;ناسيا;الناسي	
+usul	ehliyet	uyku;baygınlık	النوم;نائم;الإغماء;مغمى عليه	
+usul	ehliyet	sefeh;sefih;hacr	السفه;سفيه;الحجر;محجور عليه	
+usul	ehliyet	sarhoşluk;sekr	السكر;السكران;سكران	
+usul	ehliyet	hezl;şaka	الهزل;هازل;الهازل	
+usul	ehliyet	hata;yanılma	الخطأ;خطأ;المخطئ;مخطئا	
+usul	ehliyet	ikrâh;zorlama;mükreh	الإكراه;إكراه;مكره;المكره;أكره	
+usul	ehliyet	cehl;bilmeme;câhil	الجهل;جهل;جاهل;جاهلا;الجاهل	
+usul	ehliyet	kasıt;amd;kasten	العمد;عمد;عمدا;متعمدا;قصد	
+usul	ehliyet	rık;kölelik	الرق;رقيق;العبد	
+usul	edille-hanefi	nass (Hanefî);açıklık dörtlüsü	النص;الظاهر;المفسر;المحكم	Hanefî: açıklık derecesine göre zâhir<nass<müfesser<muhkem
+usul	edille-hanefi	zâhir (Hanefî)	الظاهر;ظاهر;ظاهر اللفظ	Hanefî: sevk maksadı olmayan açık lafız
+usul	edille-hanefi	nass (Hanefî;sevk maksadı)	النص;نص;سيق الكلام له	Hanefî: sözün asıl sevk edildiği mana
+usul	edille-hanefi	müfesser	المفسر;مفسر;التفسير	Hanefî: te'vil ihtimali kalmamış, nesh ihtimali var
+usul	edille-hanefi	muhkem (Hanefî)	المحكم;محكم;الإحكام	Hanefî: nesih de kabul etmeyen
+usul	edille-hanefi	kapalılık dörtlüsü: hafî;müşkil;mücmel;müteşâbih	الخفي;المشكل;المجمل;المتشابه	Hanefî
+usul	edille-hanefi	hafî	الخفي;خفي;الخفاء	Hanefî
+usul	edille-hanefi	müşkil	المشكل;مشكل;الإشكال	Hanefî
+usul	edille-hanefi	ibâretü'n-nass	عبارة النص;بعبارة النص;العبارة	Hanefî
+usul	edille-hanefi	işâretü'n-nass	إشارة النص;بإشارة النص;الإشارة	Hanefî
+usul	edille-hanefi	delâletü'n-nass (Hanefî;=mefhûm-ı muvâfakat)	دلالة النص;بدلالة النص;الدلالة	Hanefî; Şâfiîde "مفهوم الموافقة/فحوى الخطاب"
+usul	edille-hanefi	iktizâü'n-nass	اقتضاء النص;المقتضى;بالاقتضاء	Hanefî
+usul	edille-hanefi	mefhûm-ı muhâlefeti kabul etmeme (Hanefî)	لا عبرة بالمفهوم;المفهوم ليس بحجة;التخصيص بالذكر لا يدل على نفي الحكم عما عداه	Hanefî: mefhûm-ı muhâlefet hüccet değil (şer'î nasta) ?
+usul	edille-hanefi	âmm kat'îdir (Hanefî)	العام قطعي;دلالة العام قطعية	Hanefî; Şâfiîye göre zannî
+usul	edille-hanefi	müşterek lafız	المشترك;مشترك;الاشتراك	
+usul	edille-hanefi	müevvel (Hanefî)	المؤول;مؤول	Hanefî: müşterekten re'yle tercih edilen
+usul	edille-hanefi	haber-i meşhur (Hanefî);müstefîz	المشهور;الخبر المشهور;المستفيض	Hanefî: mütevâtir ile âhâd arası; Kitab'a ziyade caiz
+usul	edille-hanefi	umûmü'l-belvâ (Hanefî)	عموم البلوى;ما تعم به البلوى	Hanefî: bu konuda haber-i vâhid kabulü
+usul	edille-hanefi	Kitaba ziyade nesihtir (Hanefî)	الزيادة على النص نسخ;الزيادة على النص	Hanefî
+usul	edille-hanefi	râvinin amelinin muhalefeti	عمل الراوي بخلاف روايته;مخالفة الراوي	Hanefî
+usul	edille-hanefi	fakih olmayan râvi (Hanefî)	الراوي غير الفقيه;رواية غير الفقيه	Hanefî ?
+usul	edille-hanefi	istihsân türleri;kıyâs-ı hafî;istihsân bi'z-zarûre	الاستحسان;القياس الخفي;استحسان الضرورة;استحسان النص;استحسان الإجماع;والقياس أن	Hanefî; "القياس كذا والاستحسان كذا" kalıbı
+usul	edille-hanefi	kıyâs (Hanefî kalıbı);"kıyasa göre"	القياس;في القياس;وفي الاستحسان;قياسا واستحسانا	Hanefî
+usul	edille-hanefi	tahsîs (Hanefî);kasr	التخصيص;القصر;قصر العام	Hanefî: tahsîs bitişik delille
+usul	edille-hanefi	sebep;illet;şart;alâmet (Hanefî dörtlüsü)	السبب;العلة;الشرط;العلامة	Hanefî vaz'î hüküm ayrımı
+usul	edille-hanefi	ruhsat-ı terfîh;ruhsat-ı iskât (Hanefî)	رخصة ترفيه;رخصة إسقاط	Hanefî
+usul	edille-maliki	amel-i ehl-i Medine;Medine ameli	عمل أهل المدينة;إجماع أهل المدينة;العمل;وعليه العمل	Mâlikî
+usul	edille-maliki	mürââtü'l-hilâf	مراعاة الخلاف;رعي الخلاف	Mâlikî
+usul	edille-maliki	mâ cerâ bihi'l-amel;Mağrib ameli	ما جرى به العمل;العمل الفاسي;جرى العمل	Mâlikî (Mağrib)
+usul	edille-maliki	mesâlih-i mürsele (Mâlikî)	المصالح المرسلة;الاستصلاح	Mâlikî ağırlıklı
+usul	edille-maliki	sedd-i zerâi (Mâlikî, Hanbelî)	سد الذرائع;الذرائع;فتح الذرائع	Mâlikî, Hanbelî
+usul	edille-hanbeli	zayıf hadisi kıyasa takdim (Hanbelî)	الحديث الضعيف أحب إليه من القياس;الضعيف	Hanbelî ?
+usul	edille-hanbeli	sahâbî fetvası (Hanbelî)	فتوى الصحابي;قول الصحابي;أقوال الصحابة	Hanbelî; Şâfiî cedîdde hüccet saymaz
+usul	edille-safii	mürsel hadis (Şâfiî şartları)	المرسل;مرسل;مراسيل;مرسل سعيد بن المسيب	Şâfiî: kuvvetlendirilirse; Hanefî/Mâlikî mutlak kabul
+usul	edille	sükûtî icmâ	الإجماع السكوتي;إجماع سكوتي	
+usul	edille	icmâ-ı sarîh	الإجماع الصريح;إجماع صريح	
+usul	edille	istikrâ	الاستقراء;استقراء;بالاستقراء	
+usul	edille	ahz bi'l-ekall	الأخذ بأقل ما قيل	Şâfiî
+usul	edille	berâet-i zimmet	براءة الذمة;الأصل براءة الذمة	
+usul	edille	mekâsıdü'ş-şerîa;makâsıd	مقاصد الشريعة;المقاصد;مقاصد الشرع	
+usul	edille	zarûriyyât;hâciyyât;tahsîniyyât	الضروريات;الحاجيات;التحسينيات;التحسينات	
+usul	edille	beş zaruret;zarûriyyât-ı hamse	الضروريات الخمس;حفظ الدين;حفظ النفس;حفظ العقل;حفظ النسل;حفظ المال	
+usul	edille	hiyel;hile-i şer'iyye	الحيل;حيلة;الحيل الشرعية;المخارج	Hanefî ağırlıklı
+usul	delâlet	mefhûmu'ş-şart	مفهوم الشرط	
+usul	delâlet	mefhûmu's-sıfat	مفهوم الصفة	
+usul	delâlet	mefhûmu'l-aded	مفهوم العدد	
+usul	delâlet	mefhûmu'l-gâye	مفهوم الغاية	
+usul	delâlet	mefhûmu'l-lakab	مفهوم اللقب	
+usul	delâlet	hakîkat-i şer'iyye;örfî;lügavî	الحقيقة الشرعية;الحقيقة العرفية;الحقيقة اللغوية;شرعا;لغة;عرفا	
+usul	delâlet	emrin vücûb ifadesi;karîne	الأمر للوجوب;قرينة;القرينة;صارف	
+usul	delâlet	nehyin tahrîm ifadesi	النهي للتحريم;النهي يقتضي الفساد;يقتضي الفساد	
+usul	delâlet	emrin tekrar gerektirmesi	الأمر لا يقتضي التكرار;التكرار	
+usul	delâlet	te'kîd;te'sîs	التأكيد;تأكيد;التأسيس	
+usul	delâlet	istisnâ	الاستثناء;استثناء;يستثنى;إلا	
+usul	delâlet	ta'lîk;muallak	التعليق;تعليق;معلق;علق	talak/yemin bablarında
+usul	delâlet	hasr;kasr	الحصر;حصر;القصر;إنما	
+usul	teâruz	teâruz;çelişki	التعارض;تعارض;تعارضا;التعارض والترجيح	
+usul	teâruz	cem' (delilleri uzlaştırma)	الجمع;الجمع بين الأدلة;الجمع بين الحديثين	
+usul	teâruz	tevakkuf	التوقف;توقف;يتوقف	
+usul	teâruz	tesâkut	التساقط;تساقطا	
+usul	kıyas	kıyâs-ı celî;kıyâs-ı hafî	القياس الجلي;القياس الخفي	
+usul	kıyas	kıyâs-ı ma'kûs;kıyâsü'l-illet;kıyâsü'd-delâle	قياس العكس;قياس العلة;قياس الدلالة	
+usul	kıyas	mesâlikü'l-illet	مسالك العلة	
+usul	kıyas	münâsebet;münâsip vasıf	المناسبة;المناسب;الوصف المناسب	
+usul	kıyas	sebr ve taksîm	السبر والتقسيم	
+usul	kıyas	devrân	الدوران;الطرد والعكس	
+usul	kıyas	kıyas ma'a'l-fârık	قياس مع الفارق;الفارق	
+usul	kaide	el-umûru bi-makâsıdihâ	الأمور بمقاصدها	beş külli kaide
+usul	kaide	el-yakînu lâ yezûlü bi'ş-şekk	اليقين لا يزول بالشك	
+usul	kaide	el-meşakkatu tecelibü't-teysîr;meşakkat	المشقة تجلب التيسير;المشقة;مشقة	
+usul	kaide	ed-dararu yüzâl;lâ darara ve lâ dırâr	الضرر يزال;لا ضرر ولا ضرار;الضرر;ضرر	
+usul	kaide	el-âdetü muhakkeme	العادة محكمة;العادة;العرف	
+usul	kaide	ez-zarûrâtu tübîhu'l-mahzûrât	الضرورات تبيح المحظورات;الضرورة تقدر بقدرها	
+usul	kaide	el-aslu fi'l-eşyâi'l-ibâha	الأصل في الأشياء الإباحة;الأصل في الأبضاع التحريم	
+usul	kaide	dar'u'l-mefâsid	درء المفاسد أولى من جلب المصالح;المفسدة;المفاسد	
+usul	kaide	el-hudûdu tudra'u bi'ş-şübühât;şübhe	الحدود تدرأ بالشبهات;الشبهة;شبهة	
+usul	kaide	el-ictihâdu lâ yunkazu bi'l-ictihâd	الاجتهاد لا ينقض بالاجتهاد	
+usul	kaide	et-tâbi'u tâbi'	التابع تابع	
+usul	kaide	el-harâc bi'd-damân;el-ğurm bi'l-ğunm	الخراج بالضمان;الغرم بالغنم	
+usul	kaide	isti'câl;bir şeyi vaktinden önce isteyen	من استعجل الشيء قبل أوانه عوقب بحرمانه	
+usul	kaide	meysûr;el-meysûru lâ yeskutu bi'l-ma'sûr	الميسور لا يسقط بالمعسور;ما لا يدرك كله لا يترك كله	
+usul	kaide	mâ lâ yetimmü'l-vâcibü illâ bih	ما لا يتم الواجب إلا به فهو واجب	
+usul	kitaplar	er-Risâle (Şâfiî)	الرسالة;رسالة الشافعي	Şâfiî; Mâlikî "الرسالة" İbn Ebî Zeyd'inkiyle karışır
+usul	kitaplar	el-Mustasfâ (Gazâlî)	المستصفى	Şâfiî
+usul	kitaplar	el-Burhân (Cüveynî);el-Varakât	البرهان;الورقات	Şâfiî
+usul	kitaplar	el-Mahsûl (Râzî)	المحصول	Şâfiî
+usul	kitaplar	el-İhkâm (Âmidî)	الإحكام في أصول الأحكام;الآمدي	Şâfiî; İbn Hazm'ın aynı adlı eseri de var
+usul	kitaplar	Minhâcü'l-vusûl (Beyzâvî);Nihâyetü's-sûl (İsnevî)	منهاج الوصول;البيضاوي;نهاية السول;الإسنوي	Şâfiî
+usul	kitaplar	Cem'u'l-cevâmi' (İbnü's-Sübkî)	جمع الجوامع;ابن السبكي;التاج السبكي	Şâfiî
+usul	kitaplar	el-Bahru'l-muhît (Zerkeşî)	البحر المحيط;الزركشي	Şâfiî
+usul	kitaplar	Usûlü'l-Pezdevî;Keşfü'l-esrâr	أصول البزدوي;البزدوي;كشف الأسرار;فخر الإسلام	Hanefî
+usul	kitaplar	Usûlü's-Serahsî	أصول السرخسي	Hanefî
+usul	kitaplar	Usûlü'l-Cassâs;el-Fusûl	الفصول في الأصول;الجصاص	Hanefî
+usul	kitaplar	Takvîmü'l-edille (Debûsî)	تقويم الأدلة;الدبوسي	Hanefî
+usul	kitaplar	el-Menâr (Nesefî);Keşfü'l-esrâr şerhi	المنار;منار الأنوار;النسفي	Hanefî
+usul	kitaplar	et-Tavzîh;et-Telvîh	التوضيح;التلويح;صدر الشريعة;التفتازاني	Hanefî
+usul	kitaplar	Mir'âtü'l-usûl (Molla Hüsrev)	مرآة الأصول;مرقاة الوصول;ملا خسرو	Hanefî
+usul	kitaplar	et-Tahrîr (İbnü'l-Hümâm);et-Takrîr ve't-tahbîr	التحرير;التقرير والتحبير;تيسير التحرير	Hanefî
+usul	kitaplar	Müsellemü's-sübût;Fevâtihu'r-rahamût	مسلم الثبوت;فواتح الرحموت	Hanefî
+usul	kitaplar	el-Muvâfakât (Şâtıbî);el-İ'tisâm	الموافقات;الشاطبي;الاعتصام	Mâlikî
+usul	kitaplar	Tenkîhu'l-fusûl;el-Furûk (Karâfî)	تنقيح الفصول;شرح تنقيح الفصول;الفروق;القرافي	Mâlikî
+usul	kitaplar	Muhtasaru İbni'l-Hâcib;Müntehe's-sûl	مختصر ابن الحاجب;منتهى السول;ابن الحاجب	Mâlikî
+usul	kitaplar	Merâki's-suûd	مراقي السعود;نشر البنود	Mâlikî
+usul	kitaplar	Ravzatü'n-nâzır (İbn Kudâme)	روضة الناظر;جنة المناظر	Hanbelî
+usul	kitaplar	el-Udde (Ebû Ya'lâ);et-Temhîd (Ebü'l-Hattâb)	العدة في أصول الفقه;التمهيد في أصول الفقه	Hanbelî
+usul	kitaplar	Şerhu Muhtasari'r-Ravza (Tûfî);el-Kevkebü'l-münîr	شرح مختصر الروضة;الطوفي;الكوكب المنير;شرح الكوكب المنير	Hanbelî
+usul	kitaplar	İ'lâmü'l-muvakkıîn (İbnü'l-Kayyim)	إعلام الموقعين;ابن القيم	Hanbelî
+usul	kitaplar	el-Eşbâh ve'n-nezâir	الأشباه والنظائر;السيوطي;ابن نجيم;ابن السبكي	Şâfiî (Süyûtî, İbnü's-Sübkî); Hanefî (İbn Nüceym)
+usul	kitaplar	el-Mensûr fi'l-kavâid (Zerkeşî)	المنثور في القواعد	Şâfiî
+usul	kitaplar	Kavâidü'l-ahkâm (İzz b. Abdisselâm)	قواعد الأحكام;العز بن عبد السلام;ابن عبد السلام	Şâfiî
+usul	kitaplar	Takrîru'l-kavâid (İbn Receb)	القواعد;تقرير القواعد;ابن رجب	Hanbelî
+usul	kitaplar	Mecelle (Mecelle-i Ahkâm-ı Adliyye)	مجلة الأحكام العدلية;المجلة	Hanefî; kaideler 2–100. maddeler
+usul	ictihad	ictihad tabakaları;tabakâtü'l-fukahâ	طبقات الفقهاء;الطبقات	
+usul	ictihad	müctehid-i müntesib	المجتهد المنتسب;المنتسب	
+usul	ictihad	ashâbü't-tahrîc (Hanefî)	أصحاب التخريج;المخرجون	Hanefî tabakası
+usul	ictihad	ashâbü't-tercîh (Hanefî)	أصحاب الترجيح	Hanefî tabakası
+usul	ictihad	müctehid fi'l-mesâil (Hanefî)	المجتهد في المسائل	Hanefî tabakası
+usul	ictihad	ashâbü'l-vücûh (Şâfiî)	أصحاب الوجوه	Şâfiî
+usul	ictihad	tecezzî-i ictihad	تجزؤ الاجتهاد;تجزئة الاجتهاد	
+usul	ictihad	mezhepten çıkma;intikâl	الانتقال من مذهب إلى مذهب;التنقل بين المذاهب	?
+usul	ictihad	nevâzil;yeni meseleler	النوازل;نازلة;الواقعات;الحوادث	Hanefî/Mâlikî eser türü de
+usul	ictihad	tashîh;musahhah	التصحيح;تصحيح;صححه;المصحح	
+usul	ictihad	kazâ (hüküm);hükmü'l-hâkim hilâfı kaldırır	حكم الحاكم يرفع الخلاف;قضاء القاضي	
+usul	ictihad	diyâneten;kazâen	ديانة;قضاء;فيما بينه وبين الله	Hanefî ağırlıklı
+usul	ictihad	zâhiren;bâtınen	ظاهرا;باطنا;ظاهرا وباطنا	Şâfiî ağırlıklı
+mezhep	ıstılah-hanefi	zâhirü'r-rivâye;mesâilü'l-usûl	ظاهر الرواية;مسائل الأصول;ظاهر المذهب;في ظاهر الرواية	Hanefî: İmâm Muhammed'in altı kitabındaki meseleler
+mezhep	ıstılah-hanefi	nevâdir;gayr-ı zâhirü'r-rivâye	النوادر;غير ظاهر الرواية;رواية النوادر;في النوادر	Hanefî: Keysâniyyât, Hârûniyyât, Cürcâniyyât, Rakkıyyât vb.
+mezhep	ıstılah-hanefi	fetâvâ;vâkıât;nevâzil (Hanefî tabakası)	الفتاوى;الواقعات;النوازل	Hanefî: sonraki meşâyıhın tahrîcleri
+mezhep	ıstılah-hanefi	el-fetvâ alâ;fetva şuna göredir	الفتوى على;وعليه الفتوى;عليه الفتوى;والفتوى على	Hanefî: en kuvvetli tercih lafızlarından
+mezhep	ıstılah-hanefi	bihî yüftâ;onunla fetva verilir	وبه يفتى;به يفتى;يفتى به	Hanefî
+mezhep	ıstılah-hanefi	el-müftâ bih (Hanefî)	المفتى به;القول المفتى به	Hanefî
+mezhep	ıstılah-hanefi	bihî ne'huz;onu alırız	وبه نأخذ;به نأخذ;وعليه الاعتماد	Hanefî
+mezhep	ıstılah-hanefi	aleyhi'l-amel;amel buna göre	وعليه العمل;عليه العمل;العمل عليه	Hanefî
+mezhep	ıstılah-hanefi	el-esah (Hanefî);es-sahîh (Hanefî)	الأصح;الصحيح;هو الأصح;هو الصحيح	Hanefî: "الصحيح" ile "الأصح"ten hangisinin kuvvetli olduğu ihtilaflı
+mezhep	ıstılah-hanefi	el-mu'temed (Hanefî)	المعتمد;عليه الاعتماد;وهو المعتمد	Hanefî
+mezhep	ıstılah-hanefi	el-muhtâr (Hanefî);ihtiyar olunan	المختار;وهو المختار;اختاره	Hanefî
+mezhep	ıstılah-hanefi	el-ezher;el-evceh;el-eşbeh (Hanefî)	الأظهر;الأوجه;الأشبه;الأحوط;الأرفق	Hanefî tercih lafızları
+mezhep	ıstılah-hanefi	zâhirü'l-mezheb (Hanefî)	ظاهر المذهب	Hanefî
+mezhep	ıstılah-hanefi	mütûn;şürûh;fetâvâ;hâşiye	المتون;الشروح;الفتاوى;الحواشي;أصحاب المتون	Hanefî: tercihte mütûn>şürûh>fetâvâ
+mezhep	ıstılah-hanefi	mütûn-ı erbaa;dört metin	المتون الأربعة;الكنز;المختار;الوقاية;المجمع	Hanefî: Kenz, Muhtâr, Vikâye, Mecma'
+mezhep	ıstılah-hanefi	meşâyih;meşâyihunâ	المشايخ;مشايخنا;عامة المشايخ	Hanefî
+mezhep	ıstılah-hanefi	Buhârâ meşâyihi;Belh meşâyihi;Mâverâünnehir	مشايخ بخارى;مشايخ بلخ;مشايخ ما وراء النهر;مشايخ العراق	Hanefî
+mezhep	ıstılah-hanefi	"kâlû";"kîle" (Hanefî)	قالوا;وقيل;قيل	Hanefî: "قالوا" çoğunlukla hilaf/zaaf işaretidir ?
+mezhep	ıstılah-hanefi	ittifâk-ı eimme-i selâse	عند أئمتنا الثلاثة;الأئمة الثلاثة;علمائنا الثلاثة	Hanefî
+mezhep	ıstılah-hanefi	"ındehümâ";"ındehû" (Hanefî)	عندهما;عنده;وعندهما;وقالا;وقال	Hanefî: "عندهما" = İmâmeyn
+mezhep	ıstılah-hanefi	zamanın ihtilâfı;zaman değişikliği	اختلاف عصر وزمان;لا حجة وبرهان;لفساد الزمان	Hanefî
+mezhep	ıstılah-maliki	el-meşhûr (Mâlikî)	المشهور;على المشهور;وهو المشهور;مشهور المذهب	Mâlikî: çok kişinin dediği / İbnü'l-Kâsım'ın Müdevvene'deki görüşü
+mezhep	ıstılah-maliki	er-râcih (Mâlikî)	الراجح;وهو الراجح;رجح	Mâlikî: delili kuvvetli
+mezhep	ıstılah-maliki	el-mu'temed (Mâlikî)	المعتمد;وهو المعتمد	Mâlikî (Desûkî, Derdîr)
+mezhep	ıstılah-maliki	mâ cerâ bihi'l-amel (Mâlikî)	ما جرى به العمل;وبه العمل;العمل	Mâlikî
+mezhep	ıstılah-maliki	el-mezheb (Mâlikî)	المذهب;مذهب مالك;مذهب المدونة	Mâlikî
+mezhep	ıstılah-maliki	"fîhâ" (=Müdevvene'de)	فيها;في المدونة;وفيها	Mâlikî: Halîl ıstılahı
+mezhep	ıstılah-maliki	"üvvile" (şârihlerin te'vili)	أول;أولت;تأويلان;تأويلات	Mâlikî: Halîl
+mezhep	ıstılah-maliki	"ihtiyâr" (Lahmî)	الاختيار;اختار;المختار	Mâlikî: Halîl'de Lahmî'nin tercihi
+mezhep	ıstılah-maliki	"tercîh" (İbn Yûnus)	الترجيح;رجح;الأرجح	Mâlikî: Halîl'de İbn Yûnus
+mezhep	ıstılah-maliki	"zuhûr" (İbn Rüşd)	الظهور;ظهر;الأظهر	Mâlikî: Halîl'de İbn Rüşd
+mezhep	ıstılah-maliki	"kavl" (Mâzerî)	القول;قال	Mâlikî: Halîl'de Mâzerî
+mezhep	ıstılah-maliki	"hilâf" (meşhurda ihtilaf);"tereddüd"	خلاف;تردد;التردد	Mâlikî: Halîl
+mezhep	ıstılah-maliki	"lev" (mezhep dışı ihtilafa işaret)	ولو;لو	Mâlikî: Halîl ıstılahı ?
+mezhep	ıstılah-maliki	kavl;rivâyet (Mâlik'ten)	رواية;روايتان;قولان;قول مالك;روي عن مالك	Mâlikî
+mezhep	ıstılah-maliki	semâ';Utbiyye semâı	سماع;سماع ابن القاسم;سماع أشهب	Mâlikî
+mezhep	ıstılah-maliki	el-mutekaddimûn;el-müteahhirûn (Mâlikî)	المتقدمون;المتأخرون;الأشياخ;الشيوخ	Mâlikî
+mezhep	ıstılah-maliki	Mısırlılar;Irâkıyyûn;Medeniyyûn;Mağâribe	المصريون;العراقيون;المدنيون;المغاربة	Mâlikî ekolleri
+mezhep	ıstılah-maliki	"eş-şeyh" (Mâlikî)	الشيخ	Mâlikî: çoğu kez İbn Ebî Zeyd veya Halîl ?
+mezhep	ıstılah-maliki	"el-kâdî" (Mâlikî)	القاضي;القاضي عبد الوهاب;القاضي عياض	Mâlikî ?
+mezhep	ıstılah-hanbeli	el-mezheb (Hanbelî)	المذهب;على المذهب;وهو المذهب;المذهب عند الأصحاب	Hanbelî
+mezhep	ıstılah-hanbeli	alâ'r-rivâyeteyn;iki rivayet	على الروايتين;روايتان;إحدى الروايتين;على إحدى الروايتين	Hanbelî
+mezhep	ıstılah-hanbeli	an Ahmed rivâyetân;rivayet (Hanbelî)	عن أحمد;وعنه;رواية;الرواية الأخرى;في رواية	Hanbelî: "وعنه" = Ahmed'den bir rivayet
+mezhep	ıstılah-hanbeli	nassa aleyh;mansûs (Hanbelî)	نص عليه;نصا;المنصوص;نص أحمد	Hanbelî
+mezhep	ıstılah-hanbeli	el-musahhah;tashîh (Hanbelî)	المصحح;صححه;التصحيح	Hanbelî: Mirdâvî
+mezhep	ıstılah-hanbeli	ez-zâhir (Hanbelî)	الظاهر;ظاهر المذهب;ظاهر كلام أحمد	Hanbelî
+mezhep	ıstılah-hanbeli	es-sahîhu mine'l-mezheb	الصحيح من المذهب;على الصحيح من المذهب	Hanbelî: el-İnsâf
+mezhep	ıstılah-hanbeli	aleyhi cemâhîru'l-ashâb	عليه جماهير الأصحاب;وعليه أكثر الأصحاب;عليه الأصحاب	Hanbelî
+mezhep	ıstılah-hanbeli	kavlen vâhiden;ihtilafsız	قولا واحدا;رواية واحدة	Hanbelî
+mezhep	ıstılah-hanbeli	vecih (Hanbelî);ihtimâl	وجه;وجهان;احتمال;يحتمل;احتمالان	Hanbelî
+mezhep	ıstılah-hanbeli	tahrîc (Hanbelî);naklü ve tahrîc	تخريج;التخريج;النقل والتخريج	Hanbelî
+mezhep	ıstılah-hanbeli	evmee ileyh;îmâ	أومأ إليه;إيماء	Hanbelî: Ahmed'in imâ yoluyla görüşü
+mezhep	ıstılah-hanbeli	tevakkuf (Ahmed);ahşâ;ecbunu anh	توقف;أخشى;أجبن عنه;لا أدري;أتوقف	Hanbelî: Ahmed'in tevakkuf lafızları
+mezhep	ıstılah-hanbeli	lâ yu'cibunî;ekrahuhû (Ahmed)	لا يعجبني;أكرهه;أستقبحه	Hanbelî: kerâhet/tahrîm ihtimali ?
+mezhep	ıstılah-hanbeli	"eş-şeyh" (Hanbelî)	الشيخ;الموفق	Hanbelî: müteahhirlerde İbn Kudâme (el-Muvaffak)
+mezhep	ıstılah-hanbeli	"eş-şeyhân" (Hanbelî)	الشيخان;الموفق والمجد	Hanbelî: İbn Kudâme ve Mecdüddin İbn Teymiyye
+mezhep	ıstılah-hanbeli	"el-kâdî" (Hanbelî)	القاضي;القاضي أبو يعلى	Hanbelî: Ebû Ya'lâ
+mezhep	ıstılah-hanbeli	"şeyhulislâm" (Hanbelî)	شيخ الإسلام;الشيخ تقي الدين;ابن تيمية	Hanbelî: İbn Teymiyye
+mezhep	ıstılah-hanbeli	"el-Mecd";"eş-Şârih"	المجد;الشارح;الشرح	Hanbelî: Mecdüddin; Şemseddin İbn Kudâme (eş-Şerhu'l-kebîr)
+mezhep	ıstılah-safii	İbn Hacer–Remlî ihtilafı;Tuhfe–Nihâye farkı	خلافا للرملي;خلافا لابن حجر;اعتمده الرملي;اعتمده ابن حجر	Şâfiî
+mezhep	ıstılah-safii	"es-Şihâb er-Remlî";"el-vâlid"	الشهاب الرملي;الوالد;والد شيخنا	Şâfiî: Nihâye'de baba Remlî
+mezhep	ıstılah-safii	"şeyhunâ";"şeyhuhû"	شيخنا;شيخه	Şâfiî: Muğnî/Tuhfe'de çoğu zaman Zekeriyyâ el-Ensârî ?
+mezhep	ıstılah-safii	"el-Celâl" (Mahallî)	الجلال;المحلي;الجلال المحلي;الشارح المحقق	Şâfiî
+mezhep	ıstılah-safii	"el-Ezraî";"el-İsnevî";"ez-Zerkeşî";"el-Bulkînî"	الأذرعي;الإسنوي;الزركشي;البلقيني;السبكي	Şâfiî müteahhirleri
+mezhep	ıstılah-safii	"kâle'l-Mâverdî";"kâle'l-Kaffâl"	الماوردي;القفال;القفال الشاشي;القفال المروزي	Şâfiî
+mezhep	ıstılah-safii	"el-Muharrer";"ar-Ravza";"el-Asl"	المحرر;الروضة;أصل الروضة;أصله	Şâfiî: Minhâc'ın aslı el-Muharrer
+mezhep	ıstılah-safii	"ittefaka aleyhi'ş-şeyhân";"cezeme bih"	اتفق عليه الشيخان;جزم به;صرح به;نقله	Şâfiî
+mezhep	ıstılah-safii	"kemâ kâlehû";"kemâ ifâdehû"	كما قاله;كما أفاده;كما صرح به;كما اقتضاه	Şâfiî şerhleri
+mezhep	ıstılah-safii	"lâ yahfâ";"fe-teemmel"	لا يخفى;فتأمل;فليتأمل	Şâfiî hâşiyeleri ?
+mezhep	ıstılah	hurûcen mine'l-hilâf;ihtilaftan çıkmak	خروجا من الخلاف;للخروج من الخلاف;مراعاة للخلاف	Şâfiî (müstehap); Mâlikî "مراعاة الخلاف"
+mezhep	ıstılah	aleyhi'l-ekser;ekseriyet görüşü	عليه الأكثر;الأكثرون;قول الأكثر	
+mezhep	ıstılah	evlâ;el-evlâ	الأولى;أولى;والأولى	
+mezhep	ıstılah	ihtiyâten	احتياطا;الاحتياط;الأحوط	
+mezhep	imamlar-hanefi	İmâm Ebû Hanîfe;İmâm-ı Â'zam;Nu'mân b. Sâbit;"el-İmâm" (Hanefî)	أبو حنيفة;الإمام;الإمام الأعظم;أبي حنيفة رحمه الله	Hanefî: "الإمام" = Ebû Hanîfe
+mezhep	imamlar-hanefi	Ebû Yûsuf;"es-Sânî";Ya'kûb b. İbrâhîm	أبو يوسف;أبي يوسف;الثاني;القاضي أبو يوسف	Hanefî
+mezhep	imamlar-hanefi	İmâm Muhammed;Muhammed b. Hasen eş-Şeybânî;"es-Sâlis"	محمد;محمد بن الحسن;الشيباني;الثالث	Hanefî
+mezhep	imamlar-hanefi	Züfer;Hasan b. Ziyâd	زفر;الحسن بن زياد	Hanefî
+mezhep	imamlar-hanefi	eş-Şeyhân (Hanefî)	الشيخان;الشيخين	Hanefî: Ebû Hanîfe + Ebû Yûsuf (Şâfiîde Râfiî+Nevevî)
+mezhep	imamlar-hanefi	et-Tarafeyn	الطرفان;الطرفين	Hanefî: Ebû Hanîfe + İmâm Muhammed
+mezhep	imamlar-hanefi	es-Sâhibeyn;İmâmeyn	الصاحبان;الصاحبين;الإمامان;صاحباه	Hanefî: Ebû Yûsuf + Muhammed
+mezhep	imamlar-hanefi	Tahâvî	الطحاوي;شرح معاني الآثار;مختصر الطحاوي	Hanefî
+mezhep	imamlar-hanefi	Kerhî;Cassâs	الكرخي;الجصاص;أبو بكر الرازي	Hanefî
+mezhep	imamlar-hanefi	Hâkim eş-Şehîd;el-Kâfî	الحاكم الشهيد;الكافي	Hanefî
+mezhep	imamlar-hanefi	Serahsî;Şemsü'l-eimme	السرخسي;شمس الأئمة	Hanefî
+mezhep	imamlar-hanefi	Kâsânî;Melikü'l-ulemâ	الكاساني;ملك العلماء	Hanefî
+mezhep	imamlar-hanefi	Merğînânî;Hidâye sahibi	المرغيناني;صاحب الهداية	Hanefî
+mezhep	imamlar-hanefi	Kâdîhân;Fahreddin Kâdîhân	قاضي خان;قاضيخان	Hanefî
+mezhep	imamlar-hanefi	Ebü'l-Berekât en-Nesefî	النسفي;حافظ الدين النسفي	Hanefî
+mezhep	imamlar-hanefi	Zeylaî	الزيلعي	Hanefî
+mezhep	imamlar-hanefi	İbnü'l-Hümâm;el-Kemâl	ابن الهمام;الكمال;الكمال بن الهمام	Hanefî
+mezhep	imamlar-hanefi	İbn Nüceym	ابن نجيم;صاحب البحر	Hanefî
+mezhep	imamlar-hanefi	Haskefî;ed-Dürr sahibi	الحصكفي;الشارح;صاحب الدر	Hanefî
+mezhep	imamlar-hanefi	İbn Âbidîn;eş-Şâmî	ابن عابدين;الشامي	Hanefî
+mezhep	imamlar-hanefi	Şürünbülâlî;Tahtâvî	الشرنبلالي;الطحطاوي	Hanefî
+mezhep	imamlar-hanefi	Molla Hüsrev;Kâsım b. Kutluboğa	ملا خسرو;قاسم بن قطلوبغا;العلامة قاسم	Hanefî
+mezhep	imamlar-hanefi	Aynî;Bâbertî	العيني;البابرتي;الأكمل	Hanefî
+mezhep	imamlar-maliki	İmâm Mâlik;Mâlik b. Enes;"el-İmâm" (Mâlikî)	مالك;الإمام;الإمام مالك	Mâlikî
+mezhep	imamlar-maliki	İbnü'l-Kâsım	ابن القاسم;عبد الرحمن بن القاسم	Mâlikî
+mezhep	imamlar-maliki	Eşheb;İbn Vehb	أشهب;ابن وهب	Mâlikî
+mezhep	imamlar-maliki	İbn Abdilhakem;Esbağ;İbnü'l-Mâcişûn;Mutarrif	ابن عبد الحكم;أصبغ;ابن الماجشون;مطرف	Mâlikî
+mezhep	imamlar-maliki	Sahnûn	سحنون	Mâlikî: Müdevvene'nin râvisi
+mezhep	imamlar-maliki	İbn Ebî Zeyd el-Kayravânî	ابن أبي زيد;ابن أبي زيد القيرواني;الرسالة	Mâlikî
+mezhep	imamlar-maliki	İbnü'l-Mevvâz;İbn Habîb;el-Utbî	ابن المواز;ابن حبيب;العتبي	Mâlikî
+mezhep	imamlar-maliki	Kâdî Abdülvehhâb	القاضي عبد الوهاب;عبد الوهاب	Mâlikî
+mezhep	imamlar-maliki	İbn Abdilber	ابن عبد البر;أبو عمر	Mâlikî
+mezhep	imamlar-maliki	el-Bâcî	الباجي;أبو الوليد الباجي	Mâlikî
+mezhep	imamlar-maliki	el-Lahmî;İbn Yûnus;el-Mâzerî	اللخمي;ابن يونس;المازري	Mâlikî
+mezhep	imamlar-maliki	İbn Rüşd (el-Ced)	ابن رشد;ابن رشد الجد	Mâlikî
+mezhep	imamlar-maliki	İbn Rüşd (el-Hafîd)	ابن رشد الحفيد	Mâlikî
+mezhep	imamlar-maliki	Kâdî İyâz;İbnü'l-Arabî	القاضي عياض;عياض;ابن العربي;القاضي أبو بكر	Mâlikî
+mezhep	imamlar-maliki	İbnü'l-Hâcib	ابن الحاجب	Mâlikî
+mezhep	imamlar-maliki	Karâfî	القرافي;شهاب الدين القرافي	Mâlikî
+mezhep	imamlar-maliki	Halîl b. İshâk;"el-Musannif" (Mâlikî)	خليل;الشيخ خليل;المصنف	Mâlikî
+mezhep	imamlar-maliki	Hattâb;Mevvâk	الحطاب;المواق	Mâlikî
+mezhep	imamlar-maliki	Zürkânî;Haraşî;Benânî	الزرقاني;الخرشي;البناني	Mâlikî
+mezhep	imamlar-maliki	ed-Derdîr	الدردير;أحمد الدردير	Mâlikî
+mezhep	imamlar-maliki	ed-Desûkî	الدسوقي	Mâlikî
+mezhep	imamlar-maliki	es-Sâvî;Ullayş	الصاوي;عليش	Mâlikî
+mezhep	imamlar-maliki	Nefrâvî;İbn Cüzey;İbn Âşir	النفراوي;ابن جزي;ابن عاشر	Mâlikî
+mezhep	imamlar-hanbeli	İmâm Ahmed;Ahmed b. Hanbel;"el-İmâm" (Hanbelî)	أحمد;الإمام أحمد;الإمام;أبو عبد الله	Hanbelî: "أبو عبد الله" = Ahmed
+mezhep	imamlar-hanbeli	Ahmed'in talebeleri;Ebû Dâvûd;Esrem;Sâlih;Abdullah	الأثرم;صالح;عبد الله;المروذي;إسحاق بن منصور;الخلال	Hanbelî: rivayet nakilleri ?
+mezhep	imamlar-hanbeli	el-Hırakî	الخرقي;مختصر الخرقي	Hanbelî
+mezhep	imamlar-hanbeli	Ebû Ya'lâ;"el-Kâdî"	أبو يعلى;القاضي أبو يعلى	Hanbelî
+mezhep	imamlar-hanbeli	Ebü'l-Hattâb;İbn Akîl	أبو الخطاب;ابن عقيل	Hanbelî
+mezhep	imamlar-hanbeli	İbn Kudâme;el-Muvaffak	ابن قدامة;الموفق;موفق الدين	Hanbelî
+mezhep	imamlar-hanbeli	Mecdüddin İbn Teymiyye;el-Mecd	المجد;مجد الدين;المحرر	Hanbelî
+mezhep	imamlar-hanbeli	İbn Teymiyye;Takıyyüddin	ابن تيمية;تقي الدين;شيخ الإسلام	Hanbelî
+mezhep	imamlar-hanbeli	İbnü'l-Kayyim	ابن القيم;ابن قيم الجوزية	Hanbelî
+mezhep	imamlar-hanbeli	İbn Müflih	ابن مفلح;صاحب الفروع	Hanbelî
+mezhep	imamlar-hanbeli	el-Mirdâvî;el-İnsâf sahibi	المرداوي;صاحب الإنصاف;المنقح	Hanbelî
+mezhep	imamlar-hanbeli	el-Hacâvî	الحجاوي;صاحب الإقناع	Hanbelî
+mezhep	imamlar-hanbeli	İbnü'n-Neccâr el-Fütûhî	ابن النجار;الفتوحي;صاحب المنتهى	Hanbelî
+mezhep	imamlar-hanbeli	el-Buhûtî	البهوتي;منصور البهوتي	Hanbelî
+mezhep	imamlar-hanbeli	Mer'î b. Yûsuf;er-Ruhaybânî	مرعي;مرعي الكرمي;الرحيباني	Hanbelî
+mezhep	imamlar-hanbeli	İbn Receb;İbn Dûyân	ابن رجب;ابن ضويان	Hanbelî
+mezhep	imamlar-safii	Ebû Hâmid el-İsferâyînî	أبو حامد;الشيخ أبو حامد;الإسفراييني	Şâfiî: Irâkıyyûn reisi
+mezhep	imamlar-safii	el-Kaffâl el-Mervezî	القفال;القفال المروزي;القفال الصغير	Şâfiî: Horasan reisi
+mezhep	imamlar-safii	İbn Süreyc;Ebû İshâk el-Mervezî	ابن سريج;أبو إسحاق المروزي	Şâfiî
+mezhep	imamlar-safii	el-Beğavî;el-Mütevellî	البغوي;المتولي;التهذيب;التتمة	Şâfiî
+mezhep	imamlar-safii	İbnü's-Salâh;İzz b. Abdisselâm	ابن الصلاح;ابن عبد السلام;العز	Şâfiî
+mezhep	imamlar-safii	es-Sübkî;Takıyyüddin	السبكي;التقي السبكي	Şâfiî
+mezhep	imamlar-safii	el-Bucayrimî;el-Cemel;eş-Şirvânî;İbn Kâsım el-Abbâdî	البجيرمي;الجمل;الشرواني;ابن قاسم;سم	Şâfiî hâşiyecileri; "سم" = İbn Kâsım el-Abbâdî
+mezhep	imamlar-safii	Kalyûbî;Umeyre;Bâcûrî	القليوبي;عميرة;الباجوري;البيجوري	Şâfiî
+mezhep	imamlar-safii	eş-Şebrâmellisî;er-Reşîdî	الشبراملسي;ع ش;الرشيدي	Şâfiî: "ع ش" Nihâye hâşiyesi
+mezhep	imamlar-safii	Melîbârî;Bekrî ed-Dimyâtî	المليباري;البكري;الدمياطي	Şâfiî
+mezhep	imamlar-safii	Süyûtî;İbnü'l-Mukrî	السيوطي;ابن المقري	Şâfiî
+mezhep	kitaplar-hanefi	zâhirü'r-rivâye kitapları;el-Asl;el-Mebsût (Muhammed)	الأصل;المبسوط;كتب ظاهر الرواية	Hanefî
+mezhep	kitaplar-hanefi	el-Câmiu's-sağîr;el-Câmiu'l-kebîr	الجامع الصغير;الجامع الكبير	Hanefî
+mezhep	kitaplar-hanefi	ez-Ziyâdât;es-Siyerü's-sağîr;es-Siyerü'l-kebîr	الزيادات;السير الصغير;السير الكبير	Hanefî
+mezhep	kitaplar-hanefi	el-Mebsût (Serahsî)	المبسوط;مبسوط السرخسي	Hanefî
+mezhep	kitaplar-hanefi	Muhtasaru'l-Kudûrî;el-Kitâb	مختصر القدوري;القدوري;الكتاب	Hanefî
+mezhep	kitaplar-hanefi	el-Lübâb (Meydânî)	اللباب في شرح الكتاب;الميداني	Hanefî
+mezhep	kitaplar-hanefi	Tuhfetü'l-fukahâ (Semerkandî)	تحفة الفقهاء;السمرقندي	Hanefî
+mezhep	kitaplar-hanefi	Bedâiu's-sanâi'	بدائع الصنائع;البدائع	Hanefî: Kâsânî
+mezhep	kitaplar-hanefi	el-Hidâye;Bidâyetü'l-mübtedî	الهداية;بداية المبتدي	Hanefî: Merğînânî
+mezhep	kitaplar-hanefi	Fethu'l-kadîr	فتح القدير	Hanefî: İbnü'l-Hümâm (Şevkânî'nin tefsiri de aynı ad)
+mezhep	kitaplar-hanefi	el-İnâye;el-Binâye;el-Kifâye	العناية;البناية;الكفاية	Hanefî: Hidâye şerhleri
+mezhep	kitaplar-hanefi	el-İhtiyâr li-ta'lîli'l-Muhtâr	الاختيار لتعليل المختار;الاختيار;المختار للفتوى;الموصلي	Hanefî
+mezhep	kitaplar-hanefi	Kenzü'd-dekâik	كنز الدقائق;الكنز	Hanefî: Nesefî
+mezhep	kitaplar-hanefi	Tebyînü'l-hakâik	تبيين الحقائق;التبيين	Hanefî: Zeylaî
+mezhep	kitaplar-hanefi	el-Bahru'r-râik;en-Nehrü'l-fâik	البحر الرائق;البحر;النهر الفائق;النهر	Hanefî
+mezhep	kitaplar-hanefi	el-Vikâye;Şerhu'l-Vikâye;en-Nukâye	الوقاية;شرح الوقاية;النقاية	Hanefî
+mezhep	kitaplar-hanefi	Mecmau'l-bahreyn	مجمع البحرين;المجمع	Hanefî
+mezhep	kitaplar-hanefi	Dürerü'l-hükkâm;Gurerü'l-ahkâm	درر الحكام;غرر الأحكام;الدرر والغرر	Hanefî: Molla Hüsrev
+mezhep	kitaplar-hanefi	Mülteka'l-ebhur;Mecmau'l-enhur	ملتقى الأبحر;الملتقى;مجمع الأنهر	Hanefî
+mezhep	kitaplar-hanefi	Tenvîrü'l-ebsâr;ed-Dürrü'l-muhtâr	تنوير الأبصار;التنوير;الدر المختار;الدر	Hanefî
+mezhep	kitaplar-hanefi	Reddü'l-muhtâr;Hâşiyetü İbn Âbidîn	رد المحتار;حاشية ابن عابدين;منحة الخالق	Hanefî
+mezhep	kitaplar-hanefi	el-Fetâva'l-Hindiyye;Âlemgîriyye	الفتاوى الهندية;الهندية;العالمكيرية	Hanefî
+mezhep	kitaplar-hanefi	Fetâvâ Kâdîhân;el-Hâniyye;el-Bezzâziyye;el-Hulâsa	فتاوى قاضي خان;الخانية;البزازية;الخلاصة;الظهيرية;التتارخانية	Hanefî
+mezhep	kitaplar-hanefi	el-Muhîtu'l-Burhânî;ez-Zahîra	المحيط;المحيط البرهاني;الذخيرة	Hanefî (Karâfî'nin Mâlikî "ez-Zahîra"sı ayrı)
+mezhep	kitaplar-hanefi	Nûru'l-îzâh;Merâki'l-felâh	نور الإيضاح;مراقي الفلاح;حاشية الطحطاوي	Hanefî
+mezhep	kitaplar-hanefi	Gunyetü'l-mütemellî;Halebî-i kebîr	غنية المتملي;منية المصلي;الحلبي	Hanefî
+mezhep	kitaplar-hanefi	el-Cevheretü'n-neyyira	الجوهرة النيرة	Hanefî
+mezhep	kitaplar-maliki	el-Muvatta'	الموطأ;موطأ مالك	Mâlikî
+mezhep	kitaplar-maliki	el-Müdevvene;el-Muhtelita	المدونة;المدونة الكبرى;المختلطة	Mâlikî
+mezhep	kitaplar-maliki	ümmehât: el-Utbiyye;el-Vâdıha;el-Mevvâziyye	العتبية;المستخرجة;الواضحة;الموازية	Mâlikî
+mezhep	kitaplar-maliki	en-Nevâdir ve'z-ziyâdât;er-Risâle	النوادر والزيادات;الرسالة	Mâlikî: İbn Ebî Zeyd
+mezhep	kitaplar-maliki	et-Tehzîb (Berâziî)	التهذيب;البراذعي	Mâlikî
+mezhep	kitaplar-maliki	el-Beyân ve't-tahsîl;el-Mukaddimât el-mümehhidât	البيان والتحصيل;المقدمات الممهدات	Mâlikî: İbn Rüşd el-Ced
+mezhep	kitaplar-maliki	Bidâyetü'l-müctehid	بداية المجتهد;نهاية المقتصد	Mâlikî (mukayeseli): İbn Rüşd el-Hafîd
+mezhep	kitaplar-maliki	et-Telkîn;el-İşrâf;el-Maûne	التلقين;الإشراف;المعونة	Mâlikî: Kâdî Abdülvehhâb
+mezhep	kitaplar-maliki	el-Kâfî;et-Temhîd;el-İstizkâr	الكافي;التمهيد;الاستذكار	Mâlikî: İbn Abdilber
+mezhep	kitaplar-maliki	el-Müntekâ	المنتقى;شرح الموطأ	Mâlikî: Bâcî
+mezhep	kitaplar-maliki	et-Tabsıra (Lahmî);el-Câmi' (İbn Yûnus)	التبصرة;الجامع	Mâlikî ?
+mezhep	kitaplar-maliki	Câmiu'l-ümmehât (Muhtasar-ı İbnü'l-Hâcib el-fer'î)	جامع الأمهات;المختصر الفرعي	Mâlikî
+mezhep	kitaplar-maliki	ez-Zahîra (Karâfî)	الذخيرة	Mâlikî
+mezhep	kitaplar-maliki	Muhtasar-ı Halîl;et-Tavzîh	مختصر خليل;المختصر;التوضيح	Mâlikî
+mezhep	kitaplar-maliki	Mevâhibü'l-celîl;et-Tâc ve'l-iklîl	مواهب الجليل;التاج والإكليل	Mâlikî: Hattâb; Mevvâk
+mezhep	kitaplar-maliki	Şerhu'z-Zürkânî;Şerhu'l-Haraşî	شرح الزرقاني;شرح الخرشي	Mâlikî
+mezhep	kitaplar-maliki	eş-Şerhu'l-kebîr (Derdîr);Hâşiyetü'd-Desûkî	الشرح الكبير;حاشية الدسوقي	Mâlikî (Hanbelî eş-Şerhu'l-kebîr ayrı)
+mezhep	kitaplar-maliki	Akrebü'l-mesâlik;eş-Şerhu's-sağîr;Bulğatü's-sâlik	أقرب المسالك;الشرح الصغير;بلغة السالك;حاشية الصاوي	Mâlikî
+mezhep	kitaplar-maliki	Minehu'l-celîl	منح الجليل	Mâlikî: Ullayş
+mezhep	kitaplar-maliki	el-Fevâkihü'd-devânî;Kifâyetü't-tâlib	الفواكه الدواني;كفاية الطالب الرباني;حاشية العدوي	Mâlikî: Risâle şerhleri
+mezhep	kitaplar-maliki	el-Kavânînü'l-fıkhiyye;el-Mürşidü'l-muîn	القوانين الفقهية;المرشد المعين;ميارة	Mâlikî
+mezhep	kitaplar-maliki	Tuhfetü'l-hükkâm (İbn Âsım);Tebsıratü'l-hükkâm	تحفة الحكام;العاصمية;تبصرة الحكام;ابن فرحون	Mâlikî kazâ
+mezhep	kitaplar-hanbeli	Mesâilü'l-İmâm Ahmed	مسائل الإمام أحمد;مسائل أحمد;رواية ابنه	Hanbelî
+mezhep	kitaplar-hanbeli	Muhtasaru'l-Hırakî	مختصر الخرقي	Hanbelî
+mezhep	kitaplar-hanbeli	el-Muğnî (İbn Kudâme)	المغني;مغني ابن قدامة	Hanbelî (Şâfiî "Muğni'l-muhtâc"tan ayır)
+mezhep	kitaplar-hanbeli	el-Kâfî;el-Mukni';el-Umde	الكافي;المقنع;العمدة;عمدة الفقه	Hanbelî: İbn Kudâme
+mezhep	kitaplar-hanbeli	eş-Şerhu'l-kebîr (Hanbelî)	الشرح الكبير;الشرح الكبير على المقنع	Hanbelî: Şemseddin İbn Kudâme
+mezhep	kitaplar-hanbeli	el-İnsâf;Tashîhu'l-Furû';et-Tenkîh	الإنصاف;الإنصاف في معرفة الراجح من الخلاف;تصحيح الفروع;التنقيح المشبع	Hanbelî: Mirdâvî
+mezhep	kitaplar-hanbeli	el-Furû';el-Mübdi'	الفروع;المبدع	Hanbelî: İbn Müflih; Burhâneddin İbn Müflih
+mezhep	kitaplar-hanbeli	el-Muharrer (Mecd)	المحرر في الفقه	Hanbelî (Râfiî'nin Şâfiî el-Muharrer'i ayrı)
+mezhep	kitaplar-hanbeli	el-İknâ';Zâdü'l-müstakni'	الإقناع;زاد المستقنع;الزاد	Hanbelî: Hacâvî (Şâfiî Hatîb'in el-İknâ'ı ayrı)
+mezhep	kitaplar-hanbeli	Müntehe'l-irâdât	منتهى الإرادات;المنتهى	Hanbelî
+mezhep	kitaplar-hanbeli	Keşşâfü'l-kınâ'	كشاف القناع;الكشاف	Hanbelî: Buhûtî
+mezhep	kitaplar-hanbeli	Şerhu Müntehe'l-irâdât;Dekâiku ûli'n-nühâ	شرح منتهى الإرادات;دقائق أولي النهى	Hanbelî: Buhûtî
+mezhep	kitaplar-hanbeli	er-Ravzu'l-murbi'	الروض المربع;حاشية ابن قاسم	Hanbelî: Buhûtî
+mezhep	kitaplar-hanbeli	Gâyetü'l-müntehâ;Metâlibü ûli'n-nühâ	غاية المنتهى;مطالب أولي النهى	Hanbelî
+mezhep	kitaplar-hanbeli	Menâru's-sebîl;Delîlü't-tâlib	منار السبيل;دليل الطالب	Hanbelî
+mezhep	kitaplar-hanbeli	Mecmû'u'l-fetâvâ (İbn Teymiyye);el-İhtiyârât	مجموع الفتاوى;الفتاوى الكبرى;الاختيارات	Hanbelî
+mezhep	kitaplar-safii	el-Ümm	الأم;كتاب الأم	Şâfiî
+mezhep	kitaplar-safii	Muhtasaru'l-Müzenî	مختصر المزني;المختصر	Şâfiî
+mezhep	kitaplar-safii	el-Hâvi'l-kebîr	الحاوي;الحاوي الكبير	Şâfiî: Mâverdî
+mezhep	kitaplar-safii	Nihâyetü'l-matlab	نهاية المطلب	Şâfiî: Cüveynî
+mezhep	kitaplar-safii	el-Basît;el-Vasît;el-Vecîz	البسيط;الوسيط;الوجيز	Şâfiî: Gazâlî
+mezhep	kitaplar-safii	el-Mühezzeb;et-Tenbîh	المهذب;التنبيه	Şâfiî: Şîrâzî
+mezhep	kitaplar-safii	Fethu'l-azîz;eş-Şerhu'l-kebîr (Râfiî);eş-Şerhu's-sağîr	فتح العزيز;العزيز;الشرح الكبير;الشرح الصغير	Şâfiî
+mezhep	kitaplar-safii	el-Muharrer (Râfiî)	المحرر	Şâfiî
+mezhep	kitaplar-safii	Ravzatü't-tâlibîn	روضة الطالبين;الروضة	Şâfiî: Nevevî
+mezhep	kitaplar-safii	el-Mecmû' şerhu'l-Mühezzeb	المجموع;شرح المهذب	Şâfiî: Nevevî
+mezhep	kitaplar-safii	Minhâcü't-tâlibîn	منهاج الطالبين;المنهاج;المتن	Şâfiî: Nevevî
+mezhep	kitaplar-safii	Kenzü'r-râgıbîn (Mahallî şerhi);Hâşiyetâ Kalyûbî ve Umeyre	كنز الراغبين;شرح المحلي;حاشيتا قليوبي وعميرة	Şâfiî
+mezhep	kitaplar-safii	Tuhfetü'l-muhtâc;Havâşî eş-Şirvânî ve İbn Kâsım	تحفة المحتاج;التحفة;حواشي الشرواني;حاشية ابن قاسم	Şâfiî
+mezhep	kitaplar-safii	Nihâyetü'l-muhtâc	نهاية المحتاج;النهاية;حاشية الشبراملسي	Şâfiî
+mezhep	kitaplar-safii	Muğni'l-muhtâc	مغني المحتاج;المغني	Şâfiî: Hatîb (Hanbelî "el-Muğnî" ile karışmasın)
+mezhep	kitaplar-safii	Menhecü't-tullâb;Fethu'l-vehhâb	منهج الطلاب;المنهج;فتح الوهاب;حاشية الجمل;حاشية البجيرمي	Şâfiî: Zekeriyyâ el-Ensârî
+mezhep	kitaplar-safii	Ravzü't-tâlib;Esne'l-metâlib	روض الطالب;أسنى المطالب	Şâfiî
+mezhep	kitaplar-safii	Metn-i Ebî Şücâ';el-Gâye ve't-takrîb	متن أبي شجاع;الغاية والتقريب;التقريب	Şâfiî
+mezhep	kitaplar-safii	Fethu'l-karîb;el-İknâ' (Hatîb);Kifâyetü'l-ahyâr	فتح القريب;الإقناع;كفاية الأخيار;حاشية الباجوري	Şâfiî
+mezhep	kitaplar-safii	Fethu'l-muîn;İânetü't-tâlibîn	فتح المعين;قرة العين;إعانة الطالبين	Şâfiî
+mezhep	kitaplar-safii	Umdetü's-sâlik;el-Mukaddimetü'l-Hadramiyye	عمدة السالك;المقدمة الحضرمية;بشرى الكريم	Şâfiî
+mezhep	kitaplar-safii	et-Tehzîb (Beğavî);et-Tetimme	التهذيب;التتمة	Şâfiî
+mezhep	kitaplar-mukayese	el-İcmâ' (İbnü'l-Münzir);el-Evsat;el-İşrâf	الإجماع;الأوسط;الإشراف على مذاهب العلماء;ابن المنذر	mukayeseli
+mezhep	kitaplar-mukayese	el-İfsâh (İbn Hubeyre)	الإفصاح;ابن هبيرة	mukayeseli (Hanbelî müellif)
+mezhep	kitaplar-mukayese	Rahmetü'l-ümme;el-Mîzân (Şa'rânî)	رحمة الأمة في اختلاف الأئمة;الميزان الكبرى;الشعراني	mukayeseli
+mezhep	kitaplar-mukayese	el-Muhallâ (İbn Hazm);Merâtibü'l-icmâ'	المحلى;مراتب الإجماع	Zâhirî
+mezhep	kitaplar-mukayese	el-Fıkh ale'l-mezâhibi'l-erbaa (Cezîrî)	الفقه على المذاهب الأربعة;الجزيري	mukayeseli, modern
+mezhep	mezhepler	Sevrî;Evzâî;Leys;İshâk b. Râhûye	الثوري;سفيان;الأوزاعي;الليث;إسحاق;ابن راهويه	mezhepleri sönmüş müctehidler
+mezhep	mezhepler	Ca'ferî;İmâmiyye;Zeydiyye	الإمامية;الجعفرية;الزيدية;الشيعة	mukayeseli kitaplarda
+mezhep	mezhepler	tâbiîn fukahası;fukahâ-i seb'a	الفقهاء السبعة;سعيد بن المسيب;عطاء;النخعي;الحسن البصري	
+mezhep	mezhepler	ehl-i re'y;ehl-i hadîs	أهل الرأي;أصحاب الرأي;أهل الحديث;أصحاب الحديث	"أهل الرأي" Şâfiî metinlerinde çoğu kez Hanefîler
+mezhep	kalıp	Şâfiî mezhebine göre;Şafii'ye göre;Şafiilerde;Şafii mezhebinde	عندنا;عند الشافعية;مذهب الشافعي;في مذهب الشافعي;عند الشافعي	Şâfiî
+mezhep	kalıp	Hanefî mezhebine göre;Hanefilerde;Hanefi'ye göre	عند الحنفية;عندنا;مذهب أبي حنيفة;عند أصحابنا الحنفية;عند أبي حنيفة وأصحابه	Hanefî kitabında "عندنا" = Hanefîler
+mezhep	kalıp	Mâlikî mezhebine göre;Malikilerde	عند المالكية;المذهب;مذهب مالك;عند مالك وأصحابه	Mâlikî
+mezhep	kalıp	Hanbelî mezhebine göre;Hanbelilerde	عند الحنابلة;المذهب;مذهب أحمد;عند أصحابنا الحنابلة	Hanbelî
+mezhep	kalıp	dört mezhebe göre;mezheplerin ittifakı	الأئمة الأربعة;اتفق الأئمة;اتفق الفقهاء;المذاهب الأربعة;بالإجماع	
+mezhep	kalıp	mezhepler arası ihtilaf;fıkıhçıların ihtilafı	اختلف الفقهاء;اختلف العلماء;اختلفوا;وفيه خلاف;على خلاف	
+mezhep	kalıp	"ve kâle Mâlik";"ve kâle Ebû Hanîfe" (karşı görüş)	وقال مالك;وقال أبو حنيفة;وقال أحمد;وقال الشافعي	
+mezhep	kalıp	"ve bihî kâle";"aynı görüşte olanlar"	وبه قال;وهو قول;وهذا قول;وهو مذهب	
+mezhep	kalıp	"onların delili";"bizim delilimiz"	دليلنا;لنا;احتج;واحتجوا;حجتهم	
+mezhep	kalıp	Hanefî kitabında "bizce" ve "Şâfiî'ye göre"	عندنا;خلافا للشافعي;وعند الشافعي	Hanefî
+mezhep	kalıp	"rahimehullâh";"radıyallâhu anh"	رحمه الله;رضي الله عنه;رحمهم الله	düşük ağırlık
+soru	sayı	on üç;on dört;on beş	ثلاثة عشر;ثلاث عشرة;أربعة عشر;أربع عشرة;خمسة عشر;خمس عشرة	
+soru	sayı	on altı;on yedi;on sekiz;on dokuz	ستة عشر;ست عشرة;سبعة عشر;سبع عشرة;ثمانية عشر;ثماني عشرة;تسعة عشر;تسع عشرة	
+soru	sayı	yirmi	عشرون;عشرين	
+soru	sayı	otuz	ثلاثون;ثلاثين	zekât: otuz sığır (تبيع)
+soru	sayı	kırk	أربعون;أربعين	zekât: kırk koyun; kırk sığır (مسنة)
+soru	sayı	elli;altmış;yetmiş;seksen;doksan	خمسون;خمسين;ستون;ستين;سبعون;سبعين;ثمانون;ثمانين;تسعون;تسعين	"ثمانون" kazf/içki haddi
+soru	sayı	yüz	مائة;مئة;مائة جلدة	zina haddi (yüz celde)
+soru	sayı	iki yüz;üç yüz	مائتان;مائتين;مائتي;ثلاثمائة;ثلاث مائة	
+soru	sayı	bin;binler	ألف;ألفا;آلاف;ألف دينار;اثنا عشر ألف درهم	diyet: 1000 dinar / 12.000 dirhem
+soru	sayı	beş deve;yirmi beş deve (zekât)	خمس من الإبل;خمس وعشرين;بنت مخاض;بنت لبون;حقة;جذعة	deve zekâtı yaşları
+soru	sayı	tebî';müsinne (sığır zekâtı)	تبيع;تبيعة;مسنة	
+soru	sayı	şât;koyun (zekât)	شاة;شاتان;ثلاث شياه	
+soru	sayı	üçte iki	ثلثان;الثلثان;الثلثين	miras
+soru	sayı	tamamı;bütünü	كله;جميعه;الكل;جميع	düşük ağırlık
+soru	sayı	çoğu;ekseri	أكثره;الأكثر;معظم;معظمه	
+soru	sayı	azı;bir kısmı	بعض;بعضه;أقل;شيء	
+soru	sayı	tek;çift	وتر;الوتر;شفع;الشفع	
+soru	sayı	son;sonuncu	الأول;الأولى;الأخير;الأخيرة;آخر	
+soru	sayı	birinci rekat;ikinci rekat	الركعة الأولى;الركعة الثانية;الركعتين الأوليين;الأخيرتين	
+soru	sayı	kaç rekat;rekat sayısı	ركعة;ركعتان;ركعتين;ركعات;أربع ركعات;ثلاث ركعات	
+soru	sayı	kaç tekbir;tekbir sayısı	تكبيرة;تكبيرات;أربع تكبيرات;سبع تكبيرات;خمس تكبيرات	bayram/cenaze tekbirleri
+soru	sayı	kaç şavt;tavaf sayısı	سبعة أشواط;أشواط;شوط;سبع طوفات	
+soru	sayı	kaç taş;cemre	سبع حصيات;حصاة;حصيات;سبعين حصاة	
+soru	sayı	kaç kişi;cemaat sayısı	أربعين رجلا;أربعون;عدد;العدد المعتبر	Şâfiî: cuma için kırk kişi
+soru	sayı	kaç şahit;iki şahit;dört şahit	شاهدان;شاهدين;أربعة شهود;رجل وامرأتان;أربع نسوة	
+soru	sayı	kaç talak;üç talak	ثلاث طلقات;طلقة;طلقتان;الطلاق الثلاث	
+soru	sayı	kaç eş;dört eş	أربع نسوة;أربع زوجات;خمس	
+soru	sayı	kaç emzirme;beş emzirme	خمس رضعات;رضعات;رضعة	Şâfiî: beş doyurucu emzirme
+soru	süre	en az hamilelik;altı ay	ستة أشهر;أقل الحمل;أقل مدة الحمل	
+soru	süre	en uzun hamilelik;dört yıl;iki yıl	أربع سنين;أكثر الحمل;أكثر مدة الحمل;سنتان;سنتين	Şâfiî/Hanbelî 4 yıl; Hanefî 2 yıl
+soru	süre	hayzın en azı;en çoğu;âdeti	أقل الحيض;أكثر الحيض;غالب الحيض;ست أو سبع	Şâfiî: en az bir gün bir gece, en çok 15 gün, gâlibi 6–7
+soru	süre	hayız en azı (Hanefî);üç gün;on gün	ثلاثة أيام;عشرة أيام;أقل الحيض ثلاثة	Hanefî: en az 3, en çok 10 gün
+soru	süre	temizlik süresi;tuhr	الطهر;أقل الطهر;طهر;الطهر بين الحيضتين	en az 15 gün
+soru	süre	nifas süresi	أقل النفاس;أكثر النفاس;غالب النفاس;لحظة;مجة	Şâfiî: en az bir an, gâlibi 40, en çoğu 60 gün; Hanefî/Hanbelî en çoğu 40
+soru	süre	hayız yaşı;dokuz yaş	تسع سنين;تسع سنين قمرية;سن الحيض	
+soru	süre	bulûğ yaşı;on beş yaş	خمس عشرة سنة;البلوغ بالسن;الاحتلام;الإنبات	Şâfiî/Hanbelî 15; Ebû Hanîfe 18/17
+soru	süre	yedi yaş;on yaş (namaz emri)	سبع سنين;عشر سنين;لسبع;لعشر	
+soru	süre	mesh süresi	مدة المسح;يوم وليلة للمقيم;ثلاثة أيام بلياليهن للمسافر;ابتداء المدة	
+soru	süre	sefer müddeti;ikamet müddeti	مدة الإقامة;أربعة أيام;نية الإقامة;خمسة عشر يوما;ثمانية عشر يوما	Şâfiî 4 gün; Hanefî 15 gün; bekleyen 18 gün (Şâfiî)
+soru	süre	iddet süresi	العدة;عدة;ثلاثة قروء;ثلاثة أشهر;أربعة أشهر وعشر;وضع الحمل	
+soru	süre	îlâ süresi	أربعة أشهر;مدة الإيلاء	
+soru	süre	kayıp kocanın bekleme süresi	المفقود;أربع سنين	?
+soru	süre	ta'rîf (lukata) süresi;bir yıl	سنة;حولا;يعرفها سنة;التعريف	
+soru	süre	muhayyerlik süresi;üç gün (şart muhayyerliği)	ثلاثة أيام;خيار الشرط;مدة الخيار;خيار المجلس	
+soru	süre	zekât yılı;havl	الحول;حولان الحول;تمام الحول;حال الحول	
+soru	süre	itikâf süresi	أقل الاعتكاف;لبث;قدر الطمأنينة	Şâfiî: tume'nîneden fazla
+soru	süre	tume'nîne (ne kadar durmalı)	الطمأنينة;طمأنينة;سكون	
+soru	süre	vakit: fecr;sabah	الفجر;الصبح;الفجر الصادق;الفجر الكاذب;طلوع الشمس	
+soru	süre	vakit: öğle;zeval	الزوال;الظهر;زوال الشمس	
+soru	süre	vakit: ikindi;gölge misli	العصر;ظل كل شيء مثله;مثليه;المثل;المثلين	Şâfiî misl-i evvel; Ebû Hanîfe misleyn
+soru	süre	vakit: akşam;gurub	المغرب;الغروب;غروب الشمس	
+soru	süre	vakit: yatsı;şafak	العشاء;الشفق;الشفق الأحمر;الشفق الأبيض;مغيب الشفق	Şâfiî kızıl şafak; Ebû Hanîfe beyaz
+soru	süre	gece yarısı;gecenin üçte biri	نصف الليل;ثلث الليل;ثلث الليل الأول	
+soru	süre	seher;imsak	السحر;السحور;الإمساك	
+soru	süre	kerahet vakitleri	الأوقات المكروهة;وقت الكراهة;عند الاستواء;بعد الصبح;بعد العصر	
+soru	süre	Ramazan;Şevval;Zilhicce;Muharrem	رمضان;شوال;ذو الحجة;ذي الحجة;المحرم	
+soru	süre	arefe;bayram günleri;teşrik günleri	يوم عرفة;العيد;يوم النحر;أيام التشريق	
+soru	süre	cuma günü	يوم الجمعة;الجمعة	
+soru	süre	hilal;ay görme	الهلال;رؤية الهلال;إكمال العدة;ثلاثين	
+soru	süre	kamerî ay;kamerî yıl	الأشهر القمرية;بالأهلة;سنة قمرية;تحديدا;تقريبا	"تحديد/تقريب" Şâfiî süre kalıbı
+soru	süre	gecikme;tehir;geciktirmek	التأخير;تأخير;أخر;يؤخر;تأخيرها	
+soru	süre	acele;ta'cîl;önce yapmak	التعجيل;تعجيل;عجل;يعجل;تقديم;قدم	
+soru	süre	ard arda;peş peşe;muvâlât;tetâbu'	الموالاة;موالاة;متتابعا;التتابع;متتابعين	kefaret orucu
+soru	miktar	kaç dirhem/dinar (diyet)	ألف دينار;اثنا عشر ألف درهم;الدية الكاملة	
+soru	miktar	mehir miktarı;en az mehir	أقل المهر;عشرة دراهم;ربع دينار;مهر المثل	Hanefî 10 dirhem; Mâlikî ¼ dinar; Şâfiî/Hanbelî sınır yok
+soru	miktar	hırsızlık nisabı	ربع دينار;ثلاثة دراهم;عشرة دراهم;نصاب السرقة	Şâfiî/Mâlikî/Hanbelî ¼ dinar; Hanefî 10 dirhem
+soru	miktar	fitre miktarı	صاع;صاع من غالب قوت البلد;نصف صاع;زكاة الفطر	Hanefî buğdayda ½ sâ'
+soru	miktar	fidye miktarı (oruç)	مد;مد لكل يوم;مد من طعام;نصف صاع	Şâfiî 1 müd; Hanefî ½ sâ'
+soru	miktar	kefaret miktarı;on fakir;altmış fakir	إطعام عشرة مساكين;ستين مسكينا;إطعام;كسوة;عتق رقبة;صيام ثلاثة أيام;شهرين متتابعين	
+soru	miktar	abdest suyu miktarı;gusül suyu	بالمد;بالصاع;يتوضأ بالمد;يغتسل بالصاع	
+soru	miktar	az su;çok su	الماء القليل;الماء الكثير;دون القلتين;قلتين فأكثر;عشر في عشر	Şâfiî/Hanbelî kulleteyn; Hanefî "عشر في عشر" (10×10 zira')
+soru	miktar	affedilen necaset miktarı;dirhem kadar	قدر الدرهم;ما دون الدرهم;يسير;اليسير;قليل;معفو عنه	Hanefî dirhem ölçüsü
+soru	miktar	avret miktarı;göbek-diz arası	ما بين السرة والركبة;العورة;جميع بدنها إلا الوجه والكفين	
+soru	miktar	mesh miktarı;başın dörtte biri	ربع الرأس;بعض الرأس;جميع الرأس;ثلاث أصابع	Şâfiî bir kısım; Hanefî ¼; Mâlikî/Hanbelî tamamı
+soru	miktar	yıkama sayısı;üç kere	ثلاثا;ثلاث مرات;مرة مرة;التثليث	
+soru	miktar	kurban yaşı	الجذع;الجذعة;الثني;الثنية;سنة;سنتين	
+soru	miktar	kurban ortaklığı;yedi kişi	سبعة;عن سبعة;البدنة عن سبعة;البقرة عن سبعة	
+soru	miktar	hacim ölçüleri;kafîz;ardeb;mekkûk	قفيز;أقفزة;إردب;مكوك;فرق	?
+soru	miktar	ağırlık ölçüleri;ukiyye;habbe;şa'îre	أوقية;أواق;خمس أواق;حبة;شعيرة;نش	ukiyye = 40 dirhem; خمس أواق gümüş nisabı
+soru	miktar	kîrât;dânik (ağırlık/para)	قيراط;قراريط;دانق;دوانق	?
+soru	miktar	fels;bakır para	فلس;فلوس;الفلوس	
+soru	miktar	uzunluk: kâme;bâ';adım	قامة;باع;خطوة;خطوات	
+soru	miktar	el ölçüsü;zira'ı'l-yed	ذراع اليد;ذراع الآدمي;شبر	
+soru	miktar	mesafe: sefer mesafesi	مسافة القصر;مرحلتان;يوم وليلة;سير الأثقال;ثلاثة أيام	Şâfiî/Mâlikî/Hanbelî 2 merhale (48 mil); Hanefî 3 günlük yol
+soru	miktar	mesafe: kulaktan duyulacak yer (cuma)	سماع النداء;بلغه النداء;حيث يسمع النداء	
+soru	miktar	mesafe: cemaatte saf arası;üç yüz zira'	ثلاثمائة ذراع;قدر ثلاثمائة ذراع	Şâfiî: imamla arası
+soru	miktar	mesafe: sütre;üç zira'	ثلاثة أذرع;السترة;سترة;قدر ثلثي ذراع	
+soru	miktar	ihtiyaçtan fazla;havâic-i asliyye	الحوائج الأصلية;فاضلا عن حاجته;كفايته;قوت يومه وليلته	
+soru	miktar	zengin;fakir;miskin ölçüsü	الغني;الفقير;المسكين;الكفاية;لا يملك نصابا	
+soru	miktar	yeterli miktar;kifâyet	قدر الكفاية;ما يكفيه;الكفاية	
+soru	nasıl	şekli;sûreti	صورة;صورته;صورتها	
+soru	nasıl	usul;tarz;yol	طريقة;طريق;كيفيتها	
+soru	nasıl	örnek;meselâ	مثال;مثاله;كأن;كما لو;نحو	
+soru	nasıl	tafsilat;ayrıntı	تفصيل;التفصيل;فيه تفصيل;ففيه تفصيل	
+soru	nasıl	fark;farkı nedir	الفرق;فرق;الفرق بين;والفرق	
+soru	nasıl	istisna;hariç	إلا;يستثنى;استثناء;مستثنى;سوى;غير	düşük ağırlık
+soru	nasıl	ne anlama gelir;manası	معناه;معنى;المراد;المراد به	
+soru	nasıl	sayılır mı;yerine geçer mi	يعتد به;يحسب;يقوم مقام;ينوب عن;يعد	
+soru	nasıl	kasten yaparsa	عمدا;متعمدا;عامدا;العمد	
+soru	nasıl	unutarak yaparsa	ناسيا;سهوا;نسي;السهو	
+soru	nasıl	bilmeden yaparsa	جاهلا;جهلا;بالجهل;جاهل بالتحريم	
+soru	nasıl	zorla yaptırılırsa	مكرها;أكره;بالإكراه	
+soru	nasıl	şüphe ederse	شك;إن شك;شك في	
+soru	nasıl	terk ederse;yapmazsa	ترك;تركه;إن ترك;تاركا	
+soru	nasıl	özür;mazeret	العذر;عذر;لعذر;بعذر;المعذور;الأعذار	
+soru	nasıl	ne yapmalı;telafisi	يتدارك;تدارك;يجبر;جبر;جبران	
+soru	hüküm	kefaret gerekir mi	الكفارة;كفارة;تجب الكفارة;لا كفارة	
+soru	hüküm	fidye gerekir mi;dem gerekir mi	الفدية;فدية;الدم;دم;يلزمه دم;شاة	hac cezaları
+soru	hüküm	sehiv secdesi gerekir mi	سجود السهو;يسجد للسهو;سجد للسهو	
+soru	hüküm	kazası gerekir mi	يقضي;القضاء;يلزمه القضاء;وجب القضاء;لا قضاء	
+soru	hüküm	tazmin;zamin olur mu	الضمان;ضمان;يضمن;ضمن;ضامن	
+soru	hüküm	günah olur mu	يأثم;أثم;الإثم;لا إثم;حرج;لا حرج	
+soru	hüküm	faziletli mi;hangisi efdal	أفضل;الأفضل;أفضل من;أولى	
+soru	hüküm	ihtilaflı mı;ittifak var mı	اختلف;خلاف;اتفق;بالاتفاق;بالإجماع	
+soru	hüküm	delili ne;ayet/hadis var mı	الدليل;والأصل فيه;لقوله;لحديث;لخبر	
+soru	yapı	hükümleri	أحكام;أحكامه;أحكامها	
+soru	yapı	meseleleri;fasılları	مسائل;مسألة;فصل;فرع;فروع;تنبيه	şerhlerde "فرع/تنبيه" alt başlıkları
+soru	yapı	bab;kitap;bölüm	باب;كتاب;فصل	
+soru	yapı	mâniler;engeller	موانع;موانعه;مانع	
+soru	yapı	vâcipleri (Hanefî)	واجبات;واجباتها;واجبات الصلاة	Hanefî: namazın vâcipleri
+soru	yapı	edepleri (Hanefî "âdâb")	آداب;آدابها;مستحبات	Hanefî
+soru	yapı	mendupları;müstehapları	مندوبات;مستحبات;مستحباته	Mâlikî "مندوبات/فضائل"
+soru	yapı	eb'âz ve hey'ât (Şâfiî namaz sünnetleri)	أبعاض;هيئات	Şâfiî
+soru	yapı	hükmü ve hikmeti	حكمه وحكمته	
+soru	kişi	kime vacip değil	لا تجب على;لا يجب على;يسقط عن	
+soru	kişi	kim yapabilir;ehil kim	من يصح;يصح من;أهل	
+soru	kişi	vekil;vekâletle	الوكيل;وكيل;التوكيل;الاستنابة;النائب	
+soru	kişi	veli;velî	الولي;ولي;الأولياء	
+soru	kişi	imam;müezzin;hatip	الإمام;المؤذن;الخطيب	
+soru	kişi	müslüman;kâfir;zimmî	المسلم;الكافر;الذمي;المرتد	
+soru	kişi	akraba;mahrem;yabancı	القريب;الأقارب;المحرم;المحارم;الأجنبي;الأجنبية	
+soru	kişi	hür;köle	الحر;العبد;الأمة;المكاتب	
+soru	kişi	hayızlı;cünüp;nifaslı	الحائض;الجنب;النفساء	
+soru	kişi	yaşlı;âciz	الشيخ الكبير;الهرم;العاجز;العجز	
+soru	kişi	hamile;emzikli	الحامل;المرضع	
+soru	kişi	ölü;cenaze	الميت;الجنازة;المتوفى	
+soru	yer	neresi;hangi yerde	أين;موضع;حيث	düşük ağırlık
+soru	yer	mîkat;Harem;Mekke;Arafat;Müzdelife;Mina	الميقات;المواقيت;الحرم;مكة;عرفة;مزدلفة;منى	
+soru	yer	kıble;Kâbe	القبلة;الكعبة;جهة القبلة;عين الكعبة	
+soru	yer	şehir;köy;sahra	البلد;القرية;الصحراء;العمران;خارج البلد	
+soru	yer	tuvalet;hamam;mezarlık	الخلاء;الحمام;المقبرة	kerahet yerleri
+soru	yer	deniz;gemi;hayvan üstü	البحر;السفينة;الدابة;على الراحلة	
+soru	yer	darü'l-İslâm;darü'l-harb	دار الإسلام;دار الحرب	

@@ -632,13 +632,13 @@ object ModelMerkezi {
         }
     }
 
-    /** Mana modelini kaldır (1.24.0): Mana yeniden Mim'in dil modelini kullanır. Model dosyası silinmez. */
+    /** Mana modelini devre dışı bırak (1.24.0; 1.24.1 adı): Mana yeniden Mim'in dil modelini kullanır. Model dosyası silinmez. */
     fun manaModeliniKaldir(context: Context) {
         val app = context.applicationContext
         if (!basla(Is.Kaydediliyor("Mana modeli"))) return
         guvenli(app) {
             runCatching { kayit(app).yuvayiBosalt(ModelKaydi.YUVA_TERCUME) }
-            bitir(app, Mesaj("Mana modeli kaldırıldı; Mana, Mim'in dil modelini kullanır.", false))
+            bitir(app, Mesaj("Mana modeli devre dışı; Mana, Mim'in dil modelini kullanır. Dosya silinmedi.", false))
         }
     }
 
