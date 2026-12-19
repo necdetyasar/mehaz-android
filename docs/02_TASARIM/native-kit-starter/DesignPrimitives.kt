@@ -28,7 +28,7 @@ object MehazDimens {
 }
 private val Light = lightColorScheme(
     primary = Color(0xFF1B4332), onPrimary = Color.White,
-    background = Color(0xFFF8F7F2), onBackground = Color(0xFF202820),
+    background = Color(0xFFF1F1ED), onBackground = Color(0xFF202820),
     surface = Color.White, onSurface = Color(0xFF202820),
     surfaceVariant = Color(0xFFEEF2EB), onSurfaceVariant = Color(0xFF526359),
     secondaryContainer = Color(0xFFDFEADB), onSecondaryContainer = Color(0xFF1B4332),

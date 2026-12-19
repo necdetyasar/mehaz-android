@@ -162,7 +162,7 @@ object AyarYedegi {
         runCatching { MiniJson.oku(json(context)) != MiniJson.oku(normalize(yedekJson)) }.getOrDefault(true)
 
     /** Yalnız tanınan alanlar ve sınırlı değerler alınır; bilinmeyen alan yok sayılır. */
-    private fun normalize(yedekJson: String): String {
+    internal fun normalize(yedekJson: String): String {
         val m = MiniJson.oku(yedekJson) as? Map<*, *> ?: return "{}"
         val g = m["gorunum"] as? Map<*, *>
         // K60 (1.19.0): arama geçmişi kalktı; eski yedekteki "arama_gecmisi" alanı yok sayılır.
@@ -174,6 +174,8 @@ object AyarYedegi {
                     // Görev 4.5; eski yedeklerde yok, varsayılan alınır.
                     "olcek" to tr.mehaz.app.YaziOlcegi.gecerli((g?.get("olcek") as? Number)?.toInt()),
                     "hareket" to tr.mehaz.app.HareketAyari.anahtardan(g?.get("hareket") as? String).anahtar,
+                    // K72; eski yedeklerde yok, Varsayılan alınır.
+                    "yazi_tipi" to tr.mehaz.app.YaziTipi.anahtardan(g?.get("yazi_tipi") as? String).anahtar,
                 ),
             ),
         )
@@ -188,8 +190,8 @@ object AyarYedegi {
             .putBoolean("cam", g["cam"] as Boolean)
             .putInt(tr.mehaz.app.ArayuzAyari.OLCEK, (g["olcek"] as Number).toInt())
             .putString(tr.mehaz.app.ArayuzAyari.HAREKET, g["hareket"] as String)
-            // K72: eski yedeklerde yazı tipi yok; o zaman varsayılana döner.
-            .apply { (g["yazi_tipi"] as? String)?.let { putString(tr.mehaz.app.ArayuzAyari.YAZI_TIPI, it) } ?: remove(tr.mehaz.app.ArayuzAyari.YAZI_TIPI) }
+            // K72: normalize eski yedekte yoksa "varsayilan" yazar.
+            .putString(tr.mehaz.app.ArayuzAyari.YAZI_TIPI, g["yazi_tipi"] as String)
             .commit()
         Handler(Looper.getMainLooper()).post {
             surum++

@@ -79,7 +79,7 @@ import androidx.compose.ui.semantics.semantics
 /*
  * 2.3.0 (K72): Ayarlar Claude düzeninde. Satırlar ayrı kutularda (aralarında ince boşluk, grubun yalnız dış köşeleri
  * yuvarlak); simgeler ince çizgili ve tek renk (temanın yazı rengi); kökte ok ve alt yazı yok, değer sağda gri.
- * Seçenekler satırın üstünde açılan yuvarlak menüyle seçilir; seçili satır tema renginin açık tonunda ve ✓ işaretli.
+ * Seçenekler satırın hizasında açılan yuvarlak menüyle seçilir; seçili satır tema renginin açık tonunda ve ✓ işaretli.
  */
 
 private val GRUP_DIS = 24.dp
@@ -193,7 +193,7 @@ internal fun DegerSatiri(etiket: String, deger: String) {
 }
 
 /** Açılır menüde bir seçenek; [icon] isteğe bağlı (solda). */
-internal data class Secenek<T>(val deger: T, val ad: String, @DrawableRes val icon: Int? = null)
+internal data class Secenek<T>(val deger: T, val ad: String, @DrawableRes val icon: Int? = null, val aciklama: String? = null)
 
 /**
  * Claude tipi açılır menü: yuvarlak köşeli kutu; seçili satır tema renginin açık tonunda hap içinde, yazısı tema
@@ -223,7 +223,12 @@ internal fun <T> SecimMenusu(
             val on = s.deger == secili
             val renk = if (on) ana else MaterialTheme.colorScheme.onSurface
             DropdownMenuItem(
-                text = { Text(s.ad, style = MaterialTheme.typography.bodyLarge, color = renk) },
+                text = {
+                    Column {
+                        Text(s.ad, style = MaterialTheme.typography.bodyLarge, color = renk)
+                        if (s.aciklama != null) Text(s.aciklama, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                },
                 leadingIcon = s.icon?.let { ic -> { Icon(painterResource(ic), contentDescription = null, tint = renk, modifier = Modifier.size(22.dp)) } },
                 trailingIcon = if (on) {
                     { Icon(painterResource(MehazIcons.check), contentDescription = "Seçili", tint = ana, modifier = Modifier.size(20.dp)) }
@@ -244,7 +249,7 @@ internal fun <T> SecimMenusu(
     }
 }
 
-/** Açılır seçim satırı: başlık ve altında seçili değer; dokununca menü satırın üstünde açılır. */
+/** Açılır seçim satırı: başlık ve altında seçili değer; dokununca menü satırın hizasında açılır (yer yoksa üstte). */
 @Composable
 internal fun <T> AcilirSecim(
     baslik: String,
@@ -362,8 +367,8 @@ internal fun GorunumSayfasi(
                 "Yazı tipi",
                 ArayuzAyari.yaziTipi,
                 listOf(
-                    Secenek(YaziTipi.VARSAYILAN, "Varsayılan", MehazIcons.edit),
-                    Secenek(YaziTipi.SISTEM, "Sistem", MehazIcons.sliders),
+                    Secenek(YaziTipi.VARSAYILAN, "Varsayılan", aciklama = "Me'haz yazısı (Google Sans)"),
+                    Secenek(YaziTipi.SISTEM, "Sistem", aciklama = "Telefonun yazısı"),
                 ),
                 { ArayuzAyari.yaziTipiYap(context, it) },
             )

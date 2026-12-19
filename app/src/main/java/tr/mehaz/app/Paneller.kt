@@ -197,14 +197,18 @@ private fun AraSecenekleri(ara: AraState) {
     androidx.compose.foundation.layout.Box {
         var eslesmeAcik by remember { mutableStateOf(false) }
         SecenekSatiri("Eşleşme", ara.kip.label, onClick = { eslesmeAcik = true })
-        SecimMenusu(
-            eslesmeAcik,
-            { eslesmeAcik = false },
-            LafizKipi.entries.map { Secenek(it, it.label) },
-            ara.kip,
-            { ara.kip = it },
-            offset = androidx.compose.ui.unit.DpOffset(120.dp, 0.dp),
-        )
+        // Menü satırın sağ kenarına hizalı açılır.
+        androidx.compose.foundation.layout.Box(Modifier.align(Alignment.TopEnd)) {
+            SecimMenusu(
+                eslesmeAcik,
+                { eslesmeAcik = false },
+                LafizKipi.entries.map {
+                    Secenek(it, it.label, aciklama = if (it == LafizKipi.TAM) "İfade bir bütün olarak geçmeli" else "Her kelime aynı sayfada, sırası önemsiz")
+                },
+                ara.kip,
+                { ara.kip = it },
+            )
+        }
     }
     SecenekAyraci()
     val tek = kitaplar.filter { it.id in ara.kitaplar }
