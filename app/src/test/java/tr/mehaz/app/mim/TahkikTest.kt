@@ -350,4 +350,50 @@ class TahkikTest {
         val k3 = ka("a1", 5, "ومده المسح", "ar", baglam = uzun)
         assertTrue(Tahkik.alintiyiSoruyaGore(k3, c).alinti.length <= 480)
     }
+
+    @Test fun cevapTuruBozanVeSart() {
+        val b = Tahkik.cozumle("Abdesti ne bozar?", yeni = true)
+        assertEquals(Tahkik.CevapTuru.BOZAN, b.cevapTuru)
+        assertTrue(b.arapIpucu.contains("ينقض"))
+        val baglam = "Abdest ibadetlerin anahtarıdır ve önemlidir. İki yoldan, yani önden ve arkadan çıkan her şey abdesti bozar ve yenilemek gerekir. Uyumak da böyledir denilmiştir."
+        val k = ka("t1", 3, "Abdest ibadetlerin anahtarıdır ve önemlidir.", "tr", baglam = baglam)
+        assertEquals("İki yoldan, yani önden ve arkadan çıkan her şey abdesti bozar ve yenilemek gerekir.", Tahkik.alintiyiSoruyaGore(k, b).alinti)
+        val arBaglam = "الوضوء مفتاح الصلاة كما ورد في الحديث. وينقض الوضوء كل ما خرج من السبيلين من بول أو غائط والنوم مضطجعا أو متكئا."
+        val ka2 = ka("a1", 4, "الوضوء مفتاح الصلاة كما ورد في الحديث.", "ar", baglam = arBaglam)
+        assertEquals("وينقض الوضوء كل ما خرج من السبيلين من بول أو غائط والنوم مضطجعا أو متكئا.", Tahkik.alintiyiSoruyaGore(ka2, b).alinti)
+        val sart = Tahkik.cozumle("Namazın şartları nelerdir?", yeni = true)
+        assertEquals(Tahkik.CevapTuru.SART, sart.cevapTuru)
+        assertEquals(Tahkik.CevapTuru.MIKTAR, Tahkik.cozumle("Meshin müddeti ne kadardır?", yeni = true).cevapTuru)
+        assertEquals(null, Tahkik.cozumle("Mest üzerine mesh", yeni = true).cevapTuru)
+        // Eski yöntemde tür yok (alıntı değişmez).
+        assertEquals(k, Tahkik.alintiyiSoruyaGore(k, Tahkik.cozumle("Abdesti ne bozar?")))
+    }
+
+    @Test fun agirlikVeCesitlilik() {
+        val c = Tahkik.cozumle("abdest farz", yeni = true)
+        // t1 kelimece güçlü, anlamca zayıf; t2 tersi.
+        val t1 = ka("t1", 1, "Abdest farz olan dört şeydir ve kitapta yazar.", "tr", benzerlik = 0.40)
+        val t2 = ka("t2", 2, "Yüz ve kollar yıkanır, baş meshedilir, ayaklar yıkanır, abdest böyledir.", "tr", benzerlik = 0.80)
+        fun ilk(a: Tahkik.SiralamaAyari) = Tahkik.sirala(listOf(t1, t2), c, yeni = true, ayar = a).first { it.no == 1 }.kitap
+        assertEquals("t2", ilk(Tahkik.SiralamaAyari(lafizAgirlik = 0.7, anlamAgirlik = 1.3)))
+        assertEquals("t1", ilk(Tahkik.SiralamaAyari(lafizAgirlik = 1.3, anlamAgirlik = 0.7)))
+        // MMR: aynı metin arka arkaya gelmez; aday kaybolmaz.
+        val l = listOf("a" to 1.0, "b" to 0.99, "c" to 0.9)
+        val kume = mapOf("a" to setOf("x", "y", "z"), "b" to setOf("x", "y", "z"), "c" to setOf("q", "w"))
+        assertEquals(listOf("a", "c", "b"), Tahkik.mmr(l, 0.7, { it.second }, { kume.getValue(it.first) }).map { it.first })
+        assertEquals(listOf("a", "b", "c"), Tahkik.mmr(l, 1.0, { it.second }, { kume.getValue(it.first) }).map { it.first })
+    }
+
+    @Test fun yazimNormuVeYazimSirasi() {
+        assertEquals("رحمة الله على", Tahkik.yazimNormu("رَحْمَةُ اللَّهِ عَلَى"))
+        assertEquals("الامر", Tahkik.yazimNormu("الأمر"))
+        val c = Tahkik.cozumle("rahmet", yeni = true).copy(arapca = listOf(listOf("رحمه")), arapcaOzgun = listOf("رحمة"))
+        // İkisi de normalize aramada "رحمه"; yazım ayarı açıkken özgün yazımı taşıyan öne geçer.
+        val zamir = ka("a1", 1, "قال رحمه الله في كتابه هذا القول", "ar", benzerlik = 0.40)
+        val rahmet = ka("a2", 2, "وهذه رحمة من الله لعباده المؤمنين", "ar", benzerlik = 0.39)
+        fun ilkAr(y: Boolean) = Tahkik.sirala(listOf(zamir, rahmet), c, yeni = true, ayar = Tahkik.SiralamaAyari(yazim = y)).first { it.no == 1 }.kitap
+        assertEquals("a1", ilkAr(false))
+        assertEquals("a2", ilkAr(true))
+    }
 }
+

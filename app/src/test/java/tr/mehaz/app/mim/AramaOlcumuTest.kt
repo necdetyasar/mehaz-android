@@ -50,8 +50,14 @@ class AramaOlcumuTest {
         val yeni = listOf(AramaOlcumu.Sonuc(1, 3, 1, true), AramaOlcumu.Sonuc(4, 3, 1, true), AramaOlcumu.Sonuc(null, 0, 0, false))
         val oe = AramaOlcumu.ozet(sorular, eski)
         val oy = AramaOlcumu.ozet(sorular, yeni)
-        assertEquals(AramaOlcumu.Ozet(1, 2, 0, 0, 1), oe)
-        assertEquals(AramaOlcumu.Ozet(2, 2, 2, 1, 1), oy)
+        assertEquals(listOf(1, 2, 0, 0, 1), listOf(oe.ilkBes, oe.beklenenli, oe.arapcaGelen, oe.kontrolDogru, oe.kontrol))
+        assertEquals(listOf(2, 2, 2, 1, 1), listOf(oy.ilkBes, oy.beklenenli, oy.arapcaGelen, oy.kontrolDogru, oy.kontrol))
+        // MRR: (1/1 + 1/4) / 2; ilk 1'de bir, ilk 3'te bir; kontrolde yanlış kabul eskide 1.
+        assertEquals(0.625, oy.mrr, 1e-9)
+        assertEquals(1, oy.ilkBir)
+        assertEquals(1, oy.ilkUc)
+        assertEquals(1, oe.yanlisKabul)
+        assertEquals(0, oy.yanlisKabul)
         assertEquals(Yontem.YENI, AramaOlcumu.enIyi(mapOf(Yontem.ESKI to oe, Yontem.YENI to oy)))
         // Eşitlikte eski yöntem (az değişiklik).
         assertEquals(Yontem.ESKI, AramaOlcumu.enIyi(mapOf(Yontem.SOZLUK to oe, Yontem.ESKI to oe)))
@@ -63,5 +69,63 @@ class AramaOlcumuTest {
         assertEquals(l, AramaOlcumu.oku(AramaOlcumu.yaz(l)))
         assertTrue(AramaOlcumu.oku("bozuk").isEmpty())
         assertTrue(AramaOlcumu.oku(null).isEmpty())
+    }
+
+    @Test fun kayipNoktasiKanallardan() {
+        val s = Soru("Mesh müddeti?", listOf(Beklenen("ar", setOf(10))))
+        val bos = emptyList<Tahkik.Kaynak>()
+        fun iz(kanal: List<String> = emptyList(), esik: List<String> = emptyList(), ham: List<String> = emptyList()) =
+            AramaOlcumu.Iz(mapOf(AramaOlcumu.KANAL_AR_ANLAM to kanal), emptyList(), esik, ham)
+        val birlesim = AramaOlcumu.degerlendir(s, bos, bos, kanal = iz(kanal = listOf("x|1", "ar|10")))
+        assertEquals(AramaOlcumu.Kayip.BIRLESIMDE, birlesim.kayipNoktasi)
+        assertEquals(2, birlesim.kanalSirasi[AramaOlcumu.KANAL_AR_ANLAM])
+        assertEquals(AramaOlcumu.Kayip.ESIKTE, AramaOlcumu.degerlendir(s, bos, bos, kanal = iz(esik = listOf("ar|10"))).kayipNoktasi)
+        val kanitta = AramaOlcumu.degerlendir(s, bos, bos, kanal = iz(ham = listOf("a|1", "b|2", "ar|10")))
+        assertEquals(AramaOlcumu.Kayip.KANITTA, kanitta.kayipNoktasi)
+        assertTrue(kanitta.kayip(false).contains("ham sırası 3"))
+        assertEquals(AramaOlcumu.Kayip.YOK, AramaOlcumu.degerlendir(s, bos, bos, kanal = iz()).kayipNoktasi)
+        // Kitap kimliğinde "|" olsa da son "|" sayfayı ayırır.
+        val s2 = Soru("x", listOf(Beklenen("a|b", setOf(3))))
+        assertEquals(AramaOlcumu.Kayip.BIRLESIMDE, AramaOlcumu.degerlendir(s2, bos, bos, kanal = iz(kanal = listOf("a|b|3"))).kayipNoktasi)
+    }
+
+    @Test fun ibareVeGruplar() {
+        val k = Tahkik.Kaynak(1, "ar", 10, "E", null, null, "يمسح المقيم يوما وليلة والمسافر ثلاثة أيام", null, emptyList(), kitapDili = "ar")
+        val s = Soru("Mesh müddeti?", listOf(Beklenen("ar", setOf(10))), ibare = "يوما وليلة", grup = AramaOlcumu.Grup.RAPOR)
+        val r = AramaOlcumu.degerlendir(s, listOf(k), listOf(k))
+        assertEquals(true, r.ibareVar)
+        assertTrue(r.seciliDogru)
+        val o = AramaOlcumu.ozet(listOf(s), listOf(r), arapcaKitap = { it == "ar" })
+        assertEquals(1, o.arapcaBeklenen)
+        assertEquals(1, o.arapcaIlkBes)
+        assertEquals(1, o.ibare)
+        // Grup süzgeci: ayar grubunda bu soru yok.
+        assertEquals(0, AramaOlcumu.ozet(listOf(s), listOf(r), grup = AramaOlcumu.Grup.AYAR).beklenenli)
+        assertEquals(1, AramaOlcumu.ozet(listOf(s), listOf(r), grup = AramaOlcumu.Grup.RAPOR).beklenenli)
+    }
+
+    @Test fun tsvGidipGelir() {
+        val l = listOf(
+            Soru("Abdestin farzları kaçtır?", listOf(Beklenen("k1", setOf(10, 11, 12)), Beklenen("k:2", setOf(84))), "dört", AramaOlcumu.Grup.RAPOR),
+            Soru("Kontrol\tsorusu", emptyList()),
+        )
+        val t = AramaOlcumu.tsvYaz(l) { if (it == "k1") "Kitap Bir" else null }
+        assertTrue(t.contains("k1:10–12 | k:2:84"))
+        val (geri, atlanan) = AramaOlcumu.tsvOku(t)
+        assertEquals(0, atlanan)
+        assertEquals(l[0], geri[0])
+        assertEquals("Kontrol sorusu", geri[1].soru)
+        assertTrue(geri[1].kontrol)
+        val (_, bozuk) = AramaOlcumu.tsvOku("soru\tAyar\t\tk1:abc\n\tAyar\n")
+        assertEquals(2, bozuk)
+        val csv = AramaOlcumu.csvYaz(l, mapOf(Yontem.YENI to listOf(AramaOlcumu.Sonuc(2, 3, 1, true), null)), "Model; A")
+        assertTrue(csv.lines()[1].startsWith("Abdestin farzları kaçtır?;Rapor;Yeni sıralama;2;"))
+        assertTrue(csv.contains("\"Model; A\""))
+    }
+
+    @Test fun gecmisGidipGelir() {
+        val g = listOf(AramaOlcumu.Gecmis("2026-12-19", "1.25.0", "EmbeddingGemma", "YENI", 9, 6, 8, 0.55, 1, 1))
+        assertEquals(g, AramaOlcumu.gecmisOku(AramaOlcumu.gecmisYaz(g)))
+        assertTrue(AramaOlcumu.gecmisOku("bozuk").isEmpty())
     }
 }
