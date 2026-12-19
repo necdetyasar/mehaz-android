@@ -21,7 +21,7 @@
 - Yapılan: `mim/`, `anlam/`, `model/` paketleri, MimScreen, Model Merkezi, Model denemesi, Arama ölçümü, okuyucudaki Mana (Kotlin + reader.js/css), YeniDuzen (eski sohbet temizliği penceresi), Hibrit/Nakil arama yolları, `Dizinler`'deki anlam dizini, Arapça sözlük asset'i ve bunların testleri silindi. `native/llm` modülü ve llama.cpp alt modülü, ONNX Runtime ve LiteRT-LM bağımlılıkları kaldırıldı; lisans ekranı ve `docs/09_KAYNAKLAR.md` güncellendi. Release yalnız arm64-v8a; CI'da 50 MB sınırı. Veritabanı (core/database) değişmedi. Araştır sonuç ekranı: üstte geri oku + dar kutu, alt çubuk gizli. Alt çubuk: hücreyi dolduran hap, ince çerçeve. Sürüm 2.1.0 (87).
 - Denetçi (bağımsız): derlemeyi bozan, veri kaybettiren ya da güvenlik açığı açan sorun yok. Önerileriyle ayrıca silindi: core/database'deki anlam/Hibrit/Nakil kodu ve testleri, Bulgu'nun anlam alanları, manifestteki GPU kütüphane bildirimleri, asistan simgesi; debug APK için de 60 MB sınırı.
 - Açık kalan: önceki sürümde model eklenmişse `files/modeller` klasörü ve veritabanındaki eski anlam tabloları telefonda yer kaplar (kullanıcı temiz kuracağı için şimdilik sorun değil; gerekirse ayrı görev, önce yedek). CLAUDE.md giriş paragrafı hâlâ MİM/Vird'den söz ediyor (değiştirmek kullanıcı onayı ister).
-- Test: GitHub Actions sonucu aşağıda; **telefonda denenmedi.**
+- Test: GitHub Actions 50535496750 (5fd38b7) ve 50536599152 (df05104) başarılı: derleme, birim testler, lint, 16 KiB hizalama, INTERNET kontrolü, imzalı release APK, boyut sınırları (release < 50 MB; debug 46 MB, iki mimari). İndirme paketi: release ≈ 13 MB. **Telefonda denenmedi.**
 
 
 ### 19.12.2026 · 2.0.0 (K69) · Sade sürüm
