@@ -99,15 +99,7 @@ Eski `Kütüphane.html` okuyucunun birebir aynısı; aynı kod kullanılıyor.
 ## 7. Defterim ve Ayarlar
 - **Defterim (alt çubukta kendi sekmesi):** Notlar, Vurgular, Yer İmleri, Pasajlar tek yerde; kitaba göre gruplu. Ara, sırala; dokununca tam yerine gider. Metin veya Markdown olarak dışa aktarabilirsin. Kitap silinse bile notların kalır.
 - **Ayarlar (2.2.0):** Görünüm (tema, cam efekti, yazı boyutu, hareketi azalt) · Kütüphane (kitap ekle, arşiv, içe aktarma önizlemesi, arama dizini) · Veriler (boyut, yedekleme ve geri yükleme, temizlik, sistem bakımı) · Hakkında (sürüm, lisanslar, teknik bilgiler, gizlilik). Uygulama her zaman Araştır'la açılır; ilk açılış ekranı yok.
-- **Kurulum** — yapılacak işler tek sayfada, sırayla:
-  1. *Modeller* — tek "Model ekle" düğmesi; dosyanın dil modeli mi anlam modeli mi olduğunu uygulama kendisi anlar. Her modelin yanındaki "⋯": Etkinleştir · Test et · Özeti doğrula · Ayrıntı · Sil. Sığmayan modeli yüklemez, sebebini rakamlarla söyler.
-  2. *Kitaplar* — Kitap ekle (Kütüphane.html), Arşiv; PDF/TXT ve taranmış PDF önizleme (v3.0). Kitap silmek için Kütüphane'de kapağa uzun bas › "Kitabı sil".
-  3. *Dizinler* — kelime dizini (Lafız) ve anlam dizini (Hibrit, Sor) ince çubuklarla. Kitap ya da model ekleyince dizin kendiliğinden başlamaz; **Başlat**'a basınca arka planda (bildirimle) hazırlanır. Anlam dizinini Durdur/Sürdür; "önce dizinlenecek kitaplar".
-- **Mim ve Vird** — Açılış kipi, Katı mod, performans profili, modeli bellekte tutma; Vird'in ezber defteri, hatırlatmaları, Hafızam.
-- **Görünüm:** Uygulama teması (açık, koyu, sepya, sistem), yazı büyüklüğü, cam efektini kapatma, hareketleri azaltma.
-- **Yedek ve gizlilik:** Kişisel ya da Tam yedek al, yedekten geri yükle (önce ne olacağını gösterir, mevcut veriyi önce yedekler); internet yok, klavye ve kopyalama önlemleri.
-- **Sistem:** Sağlık (menüde gerçek sorun varsa "N sorun"), Telefon (bellek, depolama, pil), Veritabanı denetimi, Depolama, Temizlik, Kayıtlar, Araçlar › Model denemesi. Onaylamadan hiçbir şey yapmaz; kişisel verine dokunmaz.
-- **Hakkında:** Sürüm, kullanılan bütün açık kaynak bileşenlerin ve modellerin lisansları, Tanzil bildirimi, gizlilik.
+- *(2.1.0 öncesi Kurulum, Mim ve Vird, Sistem ve Model denemesi sayfaları kaldırıldı; yerine yukarıdaki dört satır geldi.)*
 
 ## Yapay zekâ modelleri (v2.0 ve sonrası)
 Uygulamanın içinde model gelmez; dosyalarını sen telefona indirip Model Merkezi'nden eklersin. Plandaki adaylar (telefonda denenip en iyisi seçilecek):

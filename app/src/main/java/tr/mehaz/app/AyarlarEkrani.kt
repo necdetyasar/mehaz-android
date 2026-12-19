@@ -387,7 +387,7 @@ internal fun GorunumSayfasi(
             baslik = "Arayüz yazı boyutu",
             alt = null,
             secili = ArayuzAyari.olcek,
-            secenekler = YaziOlcegi.SECENEKLER.map { (y, _) -> y to "%$y" },
+            secenekler = YaziOlcegi.SECENEKLER.map { (y, ad) -> y to "$ad · %$y" },
             onSec = { ArayuzAyari.olcekYap(context, it) },
         )
         // Seçilen ölçekle gerçek yazı: uygulamanın kendi yazı tipi ve boyutu.
@@ -471,6 +471,21 @@ internal fun KutuphaneAyarSayfasi(arsivSayisi: Int, onArsiv: () -> Unit, onIceAk
                 Text(if (suruyor) "Kitap ekleniyor…" else "Kitap ekle")
             }
         }
+    }
+
+    // Son eklemenin sonucu: sayfadan çıkılsa da eklenemeyenler ve sebepleri buradan açılır.
+    val sonEkleme: String? = when (durum) {
+        is IceAktarmaDurumu.Bitti -> durum.rapor.kitaplar
+            .count { it.durum != KitapSonucu.Durum.EKLENDI && it.durum != KitapSonucu.Durum.ZATEN_VAR && it.durum != KitapSonucu.Durum.IPTAL }
+            .takeIf { it > 0 }?.let { "${sayiYaz(it)} kitap eklenemedi" }
+        is IceAktarmaDurumu.Hata -> "Eklenemedi"
+        IceAktarmaDurumu.IptalEdildiDurum -> "İptal edildi"
+        else -> null
+    }
+    if (sonEkleme != null) {
+        AyarKarti({
+            AyarSatiri(MehazIcons.info, AyarRengi.KIRMIZI, "Son ekleme", sonEkleme, altRenk = MaterialTheme.colorScheme.error, onClick = onKitapEkle)
+        })
     }
 
     val d = tr.mehaz.app.kutuphane.AramaDizinleyici.durum
@@ -622,6 +637,13 @@ internal fun ColumnScope.KitapEkleSayfasi(onBack: () -> Unit) {
             onClick = { secici.launch(arrayOf("text/html", "application/octet-stream", "*/*")) },
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
         ) { Text("Dosya seç") }
+        durum is IceAktarmaDurumu.Hata || durum == IceAktarmaDurumu.IptalEdildiDurum -> {
+            Button(
+                onClick = { secici.launch(arrayOf("text/html", "application/octet-stream", "*/*")) },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            ) { Text("Yeniden dene") }
+            OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Kütüphaneye dön") }
+        }
         else -> Button(onClick = onBack, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Kütüphaneye dön") }
     }
     if (suruyor) Not("Ekrandan çıkabilirsin; ekleme arka planda sürer.", Modifier.padding(horizontal = MehazTokens.Space.XS.dp))

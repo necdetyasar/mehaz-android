@@ -125,7 +125,7 @@ class AraState {
             val arapcaVar = (Kitaplar.liste as? KitapListesi.Hazir)?.kitaplar.orEmpty().isNotEmpty()
             sonuc = AramaSonucu.Uyari(
                 if (arapcaVar) "Kütüphanede Türkçe kitap yok. Arama Türkçe kitaplarda yapılır; Arapça kitaplar Kütüphane'den okunur."
-                else "Kütüphanede kitap yok. Ayarlar › Kitaplar › Kitap ekle'den kitap dosyanı ekle.",
+                else "Kütüphanede kitap yok. Ayarlar › Kütüphane › Kitap ekle'den kitap dosyanı ekle.",
             )
             return
         }
