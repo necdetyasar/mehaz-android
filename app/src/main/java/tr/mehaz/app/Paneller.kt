@@ -27,6 +27,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -52,7 +53,6 @@ sealed interface Panel {
 
     data object AraSecenekleri : Panel { override val title = "Arama seçenekleri" }
     data object KutuphaneFiltre : Panel { override val title = "Filtre" }
-    data object KutuphaneSira : Panel { override val title = "Sırala" }
     /** Kütüphanedeki gerçek kitap (Görev 2.3). */
     data class Kitap(val id: String) : Panel {
         override val title get() = Kitaplar.kitap(id)?.baslik ?: "Kitap"
@@ -94,24 +94,6 @@ fun ColumnScope.PanelIcerigi(
                 },
             )
         }
-        Panel.KutuphaneSira -> Column(Modifier.selectableGroup()) {
-            KutuphaneSirasi.entries.forEach { sira ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)
-                        .selectable(selected = kutuphane.sira == sira, role = Role.RadioButton, onClick = {
-                            kutuphane.sira = sira
-                            onClose()
-                        }),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    RadioButton(selected = kutuphane.sira == sira, onClick = null)
-                    Spacer(Modifier.width(MehazTokens.Space.M.dp))
-                    Text(sira.label, style = MaterialTheme.typography.bodyLarge)
-                }
-            }
-        }
         is Panel.Kitap -> {
             val baglam = LocalContext.current
             val k = Kitaplar.kitap(panel.id)
@@ -143,7 +125,7 @@ fun ColumnScope.PanelIcerigi(
 }
 
 /** Araştır + panelinin alt sayfaları (K39). */
-private enum class AraSayfasi { ESLESME, KAPSAM, MUELLIF, ESER }
+private enum class AraSayfasi { KAPSAM, MUELLIF, ESER }
 
 /**
  * Ara kutusundaki + ve hap (K39): açılır satırlar. Her satır seçili değeri gösterir;
@@ -159,23 +141,6 @@ private fun AraSecenekleri(ara: AraState) {
     val geri = { sayfa = null }
 
     when (sayfa) {
-        AraSayfasi.ESLESME -> {
-            AltSayfaBasligi("Eşleşme", onGeri = geri)
-            Column(Modifier.selectableGroup()) {
-                LafizKipi.entries.forEach { kip ->
-                    TekSecimSatiri(
-                        kip.label,
-                        secili = ara.kip == kip,
-                        onClick = {
-                            ara.kip = kip
-                            sayfa = null
-                        },
-                        aciklama = if (kip == LafizKipi.TAM) "İfade bir bütün olarak geçmeli" else "Her kelime aynı sayfada, sırası önemsiz",
-                    )
-                }
-            }
-            return
-        }
         AraSayfasi.KAPSAM -> {
             DalListesi(
                 secili = ara.dallar,
@@ -228,7 +193,19 @@ private fun AraSecenekleri(ara: AraState) {
 
     val s = ara.suzgec
     SecenekGrubu("Arama")
-    SecenekSatiri("Eşleşme", ara.kip.label, onClick = { sayfa = AraSayfasi.ESLESME })
+    // K72: Eşleşme Claude tipi açılır menüyle (ayrı sayfa değil).
+    androidx.compose.foundation.layout.Box {
+        var eslesmeAcik by remember { mutableStateOf(false) }
+        SecenekSatiri("Eşleşme", ara.kip.label, onClick = { eslesmeAcik = true })
+        SecimMenusu(
+            eslesmeAcik,
+            { eslesmeAcik = false },
+            LafizKipi.entries.map { Secenek(it, it.label) },
+            ara.kip,
+            { ara.kip = it },
+            offset = androidx.compose.ui.unit.DpOffset(120.dp, 0.dp),
+        )
+    }
     SecenekAyraci()
     val tek = kitaplar.filter { it.id in ara.kitaplar }
     SecenekSatiri(

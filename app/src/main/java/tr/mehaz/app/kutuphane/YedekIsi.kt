@@ -188,6 +188,8 @@ object AyarYedegi {
             .putBoolean("cam", g["cam"] as Boolean)
             .putInt(tr.mehaz.app.ArayuzAyari.OLCEK, (g["olcek"] as Number).toInt())
             .putString(tr.mehaz.app.ArayuzAyari.HAREKET, g["hareket"] as String)
+            // K72: eski yedeklerde yazı tipi yok; o zaman varsayılana döner.
+            .apply { (g["yazi_tipi"] as? String)?.let { putString(tr.mehaz.app.ArayuzAyari.YAZI_TIPI, it) } ?: remove(tr.mehaz.app.ArayuzAyari.YAZI_TIPI) }
             .commit()
         Handler(Looper.getMainLooper()).post {
             surum++
@@ -203,6 +205,7 @@ object AyarYedegi {
                     "cam" to g.getBoolean("cam", true),
                     "olcek" to tr.mehaz.app.YaziOlcegi.gecerli(g.getInt(tr.mehaz.app.ArayuzAyari.OLCEK, tr.mehaz.app.YaziOlcegi.VARSAYILAN)),
                     "hareket" to tr.mehaz.app.HareketAyari.anahtardan(g.getString(tr.mehaz.app.ArayuzAyari.HAREKET, null)).anahtar,
+                    "yazi_tipi" to tr.mehaz.app.YaziTipi.anahtardan(g.getString(tr.mehaz.app.ArayuzAyari.YAZI_TIPI, null)).anahtar,
                 ),
             ),
         )

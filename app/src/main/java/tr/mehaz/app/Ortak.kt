@@ -111,7 +111,14 @@ fun SubpageHeader(title: String, onBack: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         YuvarlakDugme(MehazIcons.arrowLeft, "Geri", onBack)
         Spacer(Modifier.width(MehazTokens.Space.M.dp))
-        ScreenTitle(title)
+        // K72: alt sayfa başlığı Claude'daki gibi orta boy (sekme başlığından küçük).
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.semantics { heading() },
+        )
     }
 }
 

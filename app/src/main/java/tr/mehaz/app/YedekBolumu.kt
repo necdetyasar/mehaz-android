@@ -80,27 +80,34 @@ fun YedekKarti() {
             GeriYuklemeIsi.kapat(context)
         }
     }
-    // K71: kapsam iki seçim kartıyla; altında açıklama ve düğmeler.
+    // K72: kapsam Claude tipi açılır menüyle; altında açıklama ve düğmeler.
     val kisiselBoyut = tr.mehaz.app.kutuphane.Sistem.ozet?.depolama?.dagilim?.kisisel
     LaunchedEffect(Unit) { tr.mehaz.app.kutuphane.Sistem.yenile(context) }
-    Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
-        val calisiyor = yedek is YedekDurumu.Calisiyor
-        KapsamKarti(
-            "Kişisel yedek",
-            "Notlar, vurgular, yer imleri, pasajlar, son sayfalar ve ayarlar" + (kisiselBoyut?.let { " · yaklaşık ${mb(it)}" } ?: ""),
-            secili = kapsam == YedekKapsami.KISISEL, etkin = !calisiyor,
-        ) { kapsamAdi = YedekKapsami.KISISEL.name }
-        KapsamKarti(
-            "Tam yedek",
-            "Bunlara ek olarak bütün kitaplar ve arama dizini · ${mb(YedekIsi.veritabaniBoyutu(context))}",
-            secili = kapsam == YedekKapsami.TAM, etkin = !calisiyor,
-        ) { kapsamAdi = YedekKapsami.TAM.name }
-    }
+    AyarGrubu({
+        AcilirSecim(
+            "Yedek türü",
+            kapsam,
+            listOf(
+                Secenek(YedekKapsami.KISISEL, "Kişisel" + (kisiselBoyut?.let { " · yaklaşık ${mb(it)}" } ?: "")),
+                Secenek(YedekKapsami.TAM, "Tam · ${mb(YedekIsi.veritabaniBoyutu(context))}"),
+            ),
+            { kapsamAdi = it.name },
+            icon = tr.mehaz.app.core.designsystem.MehazIcons.refresh,
+            etkin = yedek !is YedekDurumu.Calisiyor,
+        )
+    })
+    Text(
+        if (kapsam == YedekKapsami.KISISEL) "Notlar, vurgular, yer imleri, pasajlar, son sayfalar ve ayarlar. Kitap sayfaları girmez."
+        else "Bunlara ek olarak bütün kitaplar ve arama dizini.",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = MehazTokens.Space.L.dp),
+    )
     Text(
         "Yedek tek bir .zip dosyasıdır; telefonda veya bir bellek kartında saklayabilirsin. Geri yüklemeden önce ne değişeceği gösterilir.",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = MehazTokens.Space.XS.dp),
+        modifier = Modifier.padding(horizontal = MehazTokens.Space.L.dp),
     )
     run {
         Column(verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
@@ -153,32 +160,6 @@ fun YedekKarti() {
         }
     }
     if (geri is GeriYuklemeDurumu.Onizleme) DenemeGosterimiPaneli(geri)
-}
-
-/** Kapsam seçim kartı: solda radyo, başlık ve açıklama; seçili kart çerçeveli. */
-@Composable
-private fun KapsamKarti(baslik: String, aciklama: String, secili: Boolean, etkin: Boolean, onSec: () -> Unit) {
-    val renk = if (secili) MaterialTheme.colorScheme.primary else tr.mehaz.app.core.designsystem.LocalMehazColors.current.border
-    androidx.compose.material3.Surface(
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(MehazTokens.Radius.CARD.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = androidx.compose.foundation.BorderStroke(if (secili) 2.dp else 1.dp, renk),
-        modifier = Modifier
-            .fillMaxWidth()
-            .selectable(selected = secili, enabled = etkin, role = androidx.compose.ui.semantics.Role.RadioButton, onClick = onSec),
-    ) {
-        Row(
-            Modifier.padding(horizontal = MehazTokens.Space.M.dp, vertical = MehazTokens.Space.M.dp),
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-        ) {
-            androidx.compose.material3.RadioButton(selected = secili, onClick = null, enabled = etkin)
-            Spacer(Modifier.width(MehazTokens.Space.S.dp))
-            Column(Modifier.weight(1f)) {
-                Text(baslik, style = MaterialTheme.typography.bodyLarge)
-                Text(aciklama, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-    }
 }
 
 /** Deneme gösterimi: henüz hiçbir şey değişmedi; "Geri yükle" ayrı onay ister. */

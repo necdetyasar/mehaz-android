@@ -60,6 +60,12 @@ class MainActivity : ComponentActivity() {
               // Menü › Görünüm › Yazı ölçeği (Görev 4.5): telefonun yazı boyutunun üstüne; okuyucu etkilenmez.
               val d = LocalDensity.current
               CompositionLocalProvider(LocalDensity provides Density(d.density, d.fontScale * ArayuzAyari.olcek / 100f)) {
+              // Ayarlar › Görünüm › Yazı tipi (K72): "Sistem" telefonun yazısını kullanır.
+              val tipo = androidx.compose.material3.MaterialTheme.typography
+              androidx.compose.material3.MaterialTheme(
+                  colorScheme = androidx.compose.material3.MaterialTheme.colorScheme,
+                  typography = if (ArayuzAyari.yaziTipi == YaziTipi.SISTEM) remember(tipo) { tipo.sistemYazisi() } else tipo,
+              ) {
                 // Her ekranda: yazı kutusunun dışına dokununca ya da aşağı kaydırınca klavye gizlenir (KlavyeDokunma.kt).
                 val odak = LocalFocusManager.current
                 val klavye = LocalSoftwareKeyboardController.current
@@ -90,6 +96,7 @@ class MainActivity : ComponentActivity() {
                 }
                 }
               }
+              }
             }
         }
     }
@@ -102,4 +109,16 @@ class MainActivity : ComponentActivity() {
         // Arama dizini eksikse arka planda tamamlanır; kesildiyse kaldığı yerden sürer (Görev 3.1).
         tr.mehaz.app.dizin.Dizinler.baslat(this)
     }
+}
+
+/** Bütün yazı biçimlerinde yazı tipi telefonun varsayılanı (K72). */
+private fun androidx.compose.material3.Typography.sistemYazisi(): androidx.compose.material3.Typography {
+    val f = androidx.compose.ui.text.font.FontFamily.Default
+    return copy(
+        displayLarge = displayLarge.copy(fontFamily = f), displayMedium = displayMedium.copy(fontFamily = f), displaySmall = displaySmall.copy(fontFamily = f),
+        headlineLarge = headlineLarge.copy(fontFamily = f), headlineMedium = headlineMedium.copy(fontFamily = f), headlineSmall = headlineSmall.copy(fontFamily = f),
+        titleLarge = titleLarge.copy(fontFamily = f), titleMedium = titleMedium.copy(fontFamily = f), titleSmall = titleSmall.copy(fontFamily = f),
+        bodyLarge = bodyLarge.copy(fontFamily = f), bodyMedium = bodyMedium.copy(fontFamily = f), bodySmall = bodySmall.copy(fontFamily = f),
+        labelLarge = labelLarge.copy(fontFamily = f), labelMedium = labelMedium.copy(fontFamily = f), labelSmall = labelSmall.copy(fontFamily = f),
+    )
 }

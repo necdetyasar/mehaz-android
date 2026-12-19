@@ -3,6 +3,7 @@ package tr.mehaz.app
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -25,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -77,7 +79,6 @@ fun KutuphaneScreen(
     state: KutuphaneState,
     liste: KitapListesi,
     onOpenFilter: () -> Unit,
-    onOpenSort: () -> Unit,
     /** Uzun basış: kitap bilgileri paneli. */
     onOpenKitap: (String) -> Unit,
     /** Dokunuş: okuyucu (kaldığı yerden; hiç açılmadıysa kitap kapağıyla). */
@@ -150,7 +151,12 @@ fun KutuphaneScreen(
                 if (!state.araAcik) state.sorgu = ""
             }
             BaslikDugmesi(MehazIcons.filter, "Filtre", secili = state.dallar.isNotEmpty(), onClick = onOpenFilter)
-            BaslikDugmesi(MehazIcons.sort, "Sırala", secili = state.sira != KutuphaneSirasi.EKLENME, onClick = onOpenSort)
+            // K72: Sırala Claude tipi açılır menü (alttan panel değil).
+            Box {
+                var siraAcik by remember { mutableStateOf(false) }
+                BaslikDugmesi(MehazIcons.sort, "Sırala", secili = state.sira != KutuphaneSirasi.EKLENME) { siraAcik = true }
+                SecimMenusu(siraAcik, { siraAcik = false }, KutuphaneSirasi.entries.map { Secenek(it, it.label) }, state.sira, { state.sira = it })
+            }
         }
         ArsivBildirimi()
         if (state.araAcik) {

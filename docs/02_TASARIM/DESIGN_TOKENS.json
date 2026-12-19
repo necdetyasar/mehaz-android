@@ -9,7 +9,7 @@
   },
   "themes": {
     "light": {
-      "background": "#F8F7F2",
+      "background": "#F1F1ED",
       "surface": "#FFFFFF",
       "surfaceRaised": "#EEF2EB",
       "surfaceDeep": "#E1E9DF",
@@ -24,7 +24,7 @@
       "success": "#236344",
       "warning": "#875714",
       "error": "#A64C4C",
-      "glassTint": "#F8F7F2"
+      "glassTint": "#F1F1ED"
     },
     "dark": {
       "background": "#0B2017",

@@ -173,7 +173,6 @@ fun MehazApp(
                                 padding = contentPadding,
                                 state = kutuphane,
                                 onOpenFilter = { openPanel(Panel.KutuphaneFiltre) },
-                                onOpenSort = { openPanel(Panel.KutuphaneSira) },
                                 liste = Kitaplar.liste,
                                 onOpenKitap = { openPanel(Panel.Kitap(it)) },
                                 onOku = okuyucuyuAc,

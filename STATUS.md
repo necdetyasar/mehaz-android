@@ -2,8 +2,8 @@
 
 - Tarih: 11 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Vird birleşik plan)
-- Kod: 2.2.0 — K71: Ayarlar referans düzende (Görünüm · Kütüphane · Veriler · Hakkında), ilk açılış ekranı yok, alt çubuk ve sonuç satırı inceltildi. Önceki: 2.1.0 — K70: temiz sürüm. Yapay zekâ kodu ve motorları (llama.cpp, ONNX, LiteRT-LM) silindi; release APK yalnız arm64. Sonuçlarda kutu üstte + geri oku, alt çubuk gizli; Claude tipi uzun hap alt çubuk.
-- Sıradaki (19.12.2026): **2.2.0 telefonda denenecek** (Ayarlar sayfaları, alt çubuk, sonuç satırı, ilk açılış). Onaydan sonra: OCR + PDF/TXT ekleme (Aşama 8–9) kısaca sunulup onay alınacak.
+- Kod: 2.3.0 — K72: Claude düzeni (tek renk simgeler, gruplu satırlar, açılır menüler, gri zemin, geniş alt çubuk, Yazı tipi ayarı). Önceki: 2.2.0 — K71: Ayarlar referans düzende (Görünüm · Kütüphane · Veriler · Hakkında), ilk açılış ekranı yok, alt çubuk ve sonuç satırı inceltildi. Önceki: 2.1.0 — K70: temiz sürüm. Yapay zekâ kodu ve motorları (llama.cpp, ONNX, LiteRT-LM) silindi; release APK yalnız arm64. Sonuçlarda kutu üstte + geri oku, alt çubuk gizli; Claude tipi uzun hap alt çubuk.
+- Sıradaki (19.12.2026): **2.3.0 telefonda denenecek** (alt çubuk genişliği, Ayarlar Claude düzeni, açılır menüler, yazı tipi, gri zemin). Onaydan sonra: OCR + PDF/TXT ekleme (Aşama 8–9) kısaca sunulup onay alınacak.
 - Son onaylanan görev: 6.4 (13.12.2026, telefonda 1.11.1: Nakil Tam ifade ve Tüm kelimeler; 6.3 ve 1.10.0 düzeltmeleri de onaylandı)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
@@ -15,6 +15,11 @@
 
 ## Görev günlüğü
 (Her görev sonunda: tarih · görev · yapılan · test sonucu · açık kalan · telefonda onay durumu)
+
+### 19.12.2026 · 2.3.0 (K72) · Claude düzeni
+- Kullanıcı 2.2.0'ı telefonda denedi: genel olarak güzel; alt menü kısa kaldı; Ayarlar, seçim menüleri ve simgeler Claude'daki gibi olsun (tek renk, temayla renklenen); zemin hafif grileşsin.
+- Yapılan: alt çubuk kenar boşluğu 32→16dp, seçili hap 1dp tema rengi çerçeve. `AyarlarEkrani.kt` yeniden: `AyarGrubu` (ayrı kutulu satırlar), `AyarSatiri` (tek renk simge, sağda gri değer), `AyarBasligi`, `SecimMenusu`/`AcilirSecim` (Claude tipi açılır menü). Görünüm: Renk modu kutucukları, yeni Yazı tipi ayarı (`YaziTipi`, `ArayuzAyari.yaziTipi`, yedekte "yazi_tipi"), Yazı boyutu, Cam efekti, Hareketi azalt. Yedekleme: "Yedek türü" menüsü. Kütüphane › Sırala menü (panel `KutuphaneSira` silindi), Defterim sıralaması menü, Arama seçenekleri › Eşleşme menü. Sistem bakımı satırları gruplu. Alt sayfa başlığı orta boy. Açık tema zemini #F1F1ED (DESIGN_TOKENS.json, MehazTokens, pencere rengi). Sürüm 2.3.0 (89).
+- Veri: şema değişmedi; yeni ayar anahtarı `yazi_tipi` ("gorunum" dosyası), eski yedeklerde yoksa Varsayılan.
 
 ### 19.12.2026 · 2.2.0 (K71) · Ayarlar düzeni ve ince ayarlar
 - Kullanıcı 2.1.0 ekranlarını Claude ve referans ayar görselleriyle karşılaştırdı: alt çubuk geniş/kaba, hap kısa; sonuç satırı büyük; Ayarlar düzensiz; ilk açılış ekranı istenmiyor.

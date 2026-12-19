@@ -63,6 +63,7 @@ Arayüzde bu adlar kullanılır. Kısa, anlaşılır; uygun yerde dinî/ilmî te
 | Ayarlar (K69, K70) | **Kitaplar · Görünüm · Yedek ve gizlilik · Sistem · Hakkında** | Mim ve Vird, Arama ölçümü, Modeller kaldırıldı (K70) |
 | Ayarlar (K71) | **Görünüm · Kütüphane · Veriler · Hakkında** | Tek kart; Veriler › Yedekleme ve geri yükleme · Temizlik · Sistem bakımı; Hakkında › Açık kaynak lisansları · Teknik bilgiler · Gizlilik |
 | Ayarlar › Kütüphane (K71) | **Kitap ekle · Arşiv · İçe aktarma (PDF, TXT ve OCR) · Arama dizini** | İçe aktarma Önizleme · v3.0; kitap eklerken "Kitap ekleniyor" sayfası |
+| Ayarlar › Görünüm (K72) | **Renk modu · Yazı tipi (Varsayılan · Sistem) · Yazı boyutu · Cam efekti · Hareketi azalt** | Seçimler açılır menüyle |
 | Ayarlar › Kurulum (K64) | **1 · Modeller** (Model ekle; dil modeli, anlam modeli; ⋯: Etkinleştir · Test et · Özeti doğrula · Ayrıntı · Sil) · **2 · Kitaplar** (Kitap ekle · Arşiv · PDF, TXT ve taranmış PDF) · **3 · Dizinler** (Kelime dizini · Anlam dizini · Başlat · Durdur · Sürdür · Önce dizinlenecek kitaplar) | Dizin kendiliğinden başlamaz |
 | Ayarlar › Kitaplar (K69) | **Kitap ekle · Arşiv · Arama dizini** (durum ve ilerleme) | Kelime dizini kitap eklenince kendiliğinden hazırlanır; Modeller gizli |
 | Ayarlar › Mim ve Vird (K64) | **Mim** (Açılış kipi · Dil modeli) · **Cevap ve bellek** (Performans profili · Modeli bellekte tut) · **Vird** (Ezber defteri · Hatırlatmalar · Hafızam · ses önizlemeleri) | Model yok |

@@ -32,3 +32,14 @@ object YaziOlcegi {
 
     fun ad(yuzde: Int): String = SECENEKLER.firstOrNull { it.first == yuzde }?.second ?: "Normal"
 }
+
+/** Ayarlar › Görünüm › Yazı tipi (K72): arayüz yazısı; kitap yazısı okuyucunun kendi ayarındadır. */
+enum class YaziTipi(val anahtar: String, val label: String) {
+    VARSAYILAN("varsayilan", "Varsayılan"),
+    SISTEM("sistem", "Sistem"),
+    ;
+
+    companion object {
+        fun anahtardan(s: String?): YaziTipi = entries.firstOrNull { it.anahtar == s } ?: VARSAYILAN
+    }
+}

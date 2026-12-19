@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
@@ -72,14 +73,20 @@ fun SistemSayfasi() {
 
     // K71: sağlık durumu en üstte şerit olarak.
     if (ozet.sorunlar.isEmpty()) {
-        val yesil = tr.mehaz.app.core.designsystem.LocalMehazColors.current.success
+        // K72: tema renginde sade şerit; simge tek renk.
+        val ana = MaterialTheme.colorScheme.primary
         androidx.compose.material3.Surface(
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(MehazTokens.Radius.CARD.dp),
-            color = yesil.copy(alpha = 0.12f),
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
+            color = ana.copy(alpha = 0.10f),
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Row(Modifier.padding(MehazTokens.Space.L.dp), verticalAlignment = Alignment.CenterVertically) {
-                IkonKutusu(tr.mehaz.app.core.designsystem.MehazIcons.check, yesil, boyut = 40)
+            Row(Modifier.padding(horizontal = MehazTokens.Space.XL.dp, vertical = MehazTokens.Space.L.dp), verticalAlignment = Alignment.CenterVertically) {
+                androidx.compose.material3.Icon(
+                    androidx.compose.ui.res.painterResource(tr.mehaz.app.core.designsystem.MehazIcons.check),
+                    contentDescription = null,
+                    tint = ana,
+                    modifier = Modifier.size(24.dp),
+                )
                 Spacer(Modifier.width(MehazTokens.Space.M.dp))
                 Column(Modifier.weight(1f)) {
                     Text("Sorun görünmüyor", style = MaterialTheme.typography.titleMedium)
@@ -88,7 +95,7 @@ fun SistemSayfasi() {
             }
         }
     } else {
-        SectionTitle("Sorunlar")
+        AyarBasligi("Sorunlar")
         CardColumn {
             ozet.sorunlar.forEach { s ->
                 Column(bosluk, verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.XS.dp)) {
@@ -111,26 +118,27 @@ fun SistemSayfasi() {
     }
 
     // 1.23.0 (K64): telefon bilgisi yalnız burada (model sayfalarındaki tekrarı kalktı).
-    SectionTitle("Cihaz bilgileri")
-    CardColumn {
-        val c = ozet.cihaz
-        DegerSatiri("Cihaz", c.model)
-        DegerSatiri("Android", c.android)
-        DegerSatiri("Bellek", "${mb(c.ramBos)} boş / ${mb(c.ramToplam)}")
-        DegerSatiri("Depolama", "${mb(c.diskBos)} boş / ${mb(c.diskToplam)}")
-        if (c.pil != null) DegerSatiri("Pil", "%${c.pil}" + (c.pilIsisi?.let { " · " + String.format(java.util.Locale.forLanguageTag("tr"), "%.1f °C", it) } ?: ""))
+    AyarBasligi("Veritabanı")
+    val vt = buildList {
+        add("Motor" to "${ozet.motor} · şema ${ozet.semaSurumu}")
+        ozet.depolama.dagilim?.let { add("Boyut" to mb(it.toplam + ozet.depolama.bekleyen)) }
+    }
+    AyarGrubuListe(vt) { (e, v) -> DegerSatiri(e, v) }
+    OutlinedButton(onClick = { Sistem.denetle(context) }, enabled = islem !is Sistem.Islem.Suruyor, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+        Text("Veritabanını ve dizini denetle")
     }
 
-    SectionTitle("Veritabanı")
-    CardColumn {
-        DegerSatiri("Motor", "${ozet.motor} · şema ${ozet.semaSurumu}")
-        ozet.depolama.dagilim?.let { DegerSatiri("Boyut", mb(it.toplam + ozet.depolama.bekleyen)) }
-        Row(bosluk) {
-            OutlinedButton(onClick = { Sistem.denetle(context) }, enabled = islem !is Sistem.Islem.Suruyor, modifier = Modifier.fillMaxWidth()) {
-                Text("Veritabanını ve dizini denetle")
-            }
-        }
+    // 1.23.0 (K64): telefon bilgisi yalnız burada.
+    AyarBasligi("Cihaz bilgileri")
+    val c = ozet.cihaz
+    val cihaz = buildList {
+        add("Cihaz" to c.model)
+        add("Android" to c.android)
+        add("Bellek" to "${mb(c.ramBos)} boş / ${mb(c.ramToplam)}")
+        add("Depolama" to "${mb(c.diskBos)} boş / ${mb(c.diskToplam)}")
+        if (c.pil != null) add("Pil" to "%${c.pil}" + (c.pilIsisi?.let { " · " + String.format(java.util.Locale.forLanguageTag("tr"), "%.1f °C", it) } ?: ""))
     }
+    AyarGrubuListe(cihaz) { (e, v) -> DegerSatiri(e, v) }
 
     KayitlarKarti(ozet)
 
@@ -233,7 +241,7 @@ private fun KayitlarKarti(ozet: Sistem.Ozet) {
     }
     val bicim = remember { java.text.SimpleDateFormat("d MMM HH:mm", java.util.Locale.forLanguageTag("tr")) }
 
-    SectionTitle("Tanılama")
+    AyarBasligi("Tanılama")
     CardColumn {
         if (ozet.kayitlar.isEmpty()) Kucuk("Henüz kayıt yok.")
         val gorunen = if (hepsi) ozet.kayitlar else ozet.kayitlar.take(8)

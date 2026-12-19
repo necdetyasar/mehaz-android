@@ -405,8 +405,15 @@ private fun DefterimSayfasi(state: MenuState, onOpenKayit: (Defter.Kayit) -> Uni
         horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        DefterSirasi.entries.forEach { sira ->
-            KucukSecim(sira.label, selected = state.defterSira == sira, onClick = { state.defterSira = sira })
+        // K72: sıralama Claude tipi açılır menü.
+        Box {
+            var siraAcik by remember { mutableStateOf(false) }
+            TextButton(onClick = { siraAcik = true }) {
+                Icon(painterResource(MehazIcons.sort), contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(MehazTokens.Space.S.dp))
+                Text(state.defterSira.label)
+            }
+            SecimMenusu(siraAcik, { siraAcik = false }, DefterSirasi.entries.map { Secenek(it, it.label) }, state.defterSira, { state.defterSira = it })
         }
         Spacer(Modifier.weight(1f))
         // Arama veya süzgeç varken gizli: "Tümünü sil" yalnız görünenleri değil bölümün hepsini siler.

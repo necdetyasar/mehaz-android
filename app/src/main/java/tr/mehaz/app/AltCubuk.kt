@@ -43,12 +43,12 @@ import tr.mehaz.app.core.designsystem.mehazTween
 val ALT_CUBUK: Dp = 70.dp
 
 /**
- * K71 (Claude örneğiyle ölçülerek): kap ince (58dp) ve kenarlardan 32dp içeride; seçili hap hücreyi doldurur
- * (yaklaşık 78×48dp, en/boy ≈ 1,7), kapla arası 5dp.
+ * K72 (kullanıcının telefonunda ölçüldü: 32dp kenar boşluğu kısa kaldı): kap kenarlardan 16dp içeride, ekranın
+ * neredeyse tamamı; ince (58dp). Seçili hap hücreyi doldurur, kapla arası 5dp; çerçeve 1dp, tema renginde.
  */
 private val KAP_BOY = 58.dp
 private val KAP_IC = 5.dp
-private val KENAR = 32.dp
+private val KENAR = 16.dp
 
 /**
  * Yüzen hap alt çubuk (K69, K70; kullanıcının verdiği Claude örneği): dört sekme ekran kenarlarından içeride,
@@ -85,7 +85,7 @@ fun AltCubuk(
                 sekmeler.forEach { d ->
                     val etkin = d == secili
                     val zemin by animateColorAsState(
-                        if (etkin) renkler.onSurface.copy(alpha = 0.08f) else Color.Transparent,
+                        if (etkin) renkler.primary.copy(alpha = 0.08f) else Color.Transparent,
                         animationSpec = mehazTween(MehazTokens.MotionMs.INDICATOR),
                         label = "hap",
                     )
@@ -95,7 +95,7 @@ fun AltCubuk(
                         label = "simge",
                     )
                     val cerceve by animateColorAsState(
-                        if (etkin) renkler.onSurfaceVariant.copy(alpha = 0.55f) else Color.Transparent,
+                        if (etkin) renkler.primary.copy(alpha = 0.40f) else Color.Transparent,
                         animationSpec = mehazTween(MehazTokens.MotionMs.INDICATOR),
                         label = "cerceve",
                     )
@@ -116,7 +116,7 @@ fun AltCubuk(
                                 .padding(horizontal = 1.dp)
                                 .clip(RoundedCornerShape(50))
                                 .background(zemin)
-                                .border(BorderStroke(1.5.dp, cerceve), RoundedCornerShape(50)),
+                                .border(BorderStroke(1.dp, cerceve), RoundedCornerShape(50)),
                         ) {
                             Icon(
                                 painterResource(if (etkin) d.doluIcon else d.icon),

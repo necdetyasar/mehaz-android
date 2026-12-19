@@ -40,7 +40,7 @@ fun IslemMerkeziOnizlemesi(onBack: () -> Unit) {
         OnizlemeSatiri("Taranmış PDF ekle", "OCR ile metne çevrilir", Surum.V3_5)
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        SectionTitle("Süren işler")
+        AyarBasligi("Süren işler")
         Spacer(Modifier.width(MehazTokens.Space.S.dp))
         OrnekEtiketi()
     }
@@ -58,7 +58,7 @@ fun IslemMerkeziOnizlemesi(onBack: () -> Unit) {
             }
         }
     }
-    SectionTitle("Kontrol bekleyen OCR sayfaları")
+    AyarBasligi("Kontrol bekleyen OCR sayfaları")
     CardColumn {
         Column(Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

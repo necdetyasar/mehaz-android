@@ -34,10 +34,10 @@ data class ThemeTokens(
 
 object MehazTokens {
     val light = ThemeTokens(
-        background = 0xF8F7F2, surface = 0xFFFFFF, surfaceRaised = 0xEEF2EB, surfaceDeep = 0xE1E9DF,
+        background = 0xF1F1ED, surface = 0xFFFFFF, surfaceRaised = 0xEEF2EB, surfaceDeep = 0xE1E9DF,
         text = 0x202820, secondary = 0x526359, primary = 0x1B4332, onPrimary = 0xFFFFFF,
         accent = 0xB89B5E, onAccent = 0x202820, border = 0xD9E0D6, selected = 0xDFEADB,
-        success = 0x236344, warning = 0x875714, error = 0xA64C4C, glassTint = 0xF8F7F2,
+        success = 0x236344, warning = 0x875714, error = 0xA64C4C, glassTint = 0xF1F1ED,
     )
     val dark = ThemeTokens(
         background = 0x0B2017, surface = 0x142C20, surfaceRaised = 0x1E382A, surfaceDeep = 0x10271D,
