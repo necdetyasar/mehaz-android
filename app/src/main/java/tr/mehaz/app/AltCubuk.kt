@@ -40,11 +40,15 @@ import tr.mehaz.app.core.designsystem.MehazTokens
 import tr.mehaz.app.core.designsystem.mehazTween
 
 /** Alt çubuğun kapladığı yükseklik (gezinme çubuğu hariç; yüzen hap + alt boşluk). */
-val ALT_CUBUK: Dp = 80.dp
+val ALT_CUBUK: Dp = 70.dp
 
-/** 2.1.0 (K70, Claude örneği): kap yüksekliği; seçili hap hücreyi doldurur, kapla arası dar. */
-private val KAP_BOY = 66.dp
-private val KAP_IC = 6.dp
+/**
+ * K71 (Claude örneğiyle ölçülerek): kap ince (58dp) ve kenarlardan 32dp içeride; seçili hap hücreyi doldurur
+ * (yaklaşık 78×48dp, en/boy ≈ 1,7), kapla arası 5dp.
+ */
+private val KAP_BOY = 58.dp
+private val KAP_IC = 5.dp
+private val KENAR = 32.dp
 
 /**
  * Yüzen hap alt çubuk (K69, K70; kullanıcının verdiği Claude örneği): dört sekme ekran kenarlarından içeride,
@@ -66,7 +70,7 @@ fun AltCubuk(
         modifier
             .fillMaxWidth()
             .windowInsetsPadding(WindowInsets.navigationBars)
-            .padding(start = 20.dp, end = 20.dp, bottom = 12.dp),
+            .padding(start = KENAR, end = KENAR, bottom = 12.dp),
     ) {
         Surface(
             shape = kapSekli,
@@ -86,12 +90,12 @@ fun AltCubuk(
                         label = "hap",
                     )
                     val simgeRengi by animateColorAsState(
-                        if (etkin) renkler.onSurface else renkler.onSurfaceVariant,
+                        if (etkin) renkler.onBackground else renkler.onSurfaceVariant,
                         animationSpec = mehazTween(MehazTokens.MotionMs.INDICATOR),
                         label = "simge",
                     )
                     val cerceve by animateColorAsState(
-                        if (etkin) renkler.onSurfaceVariant.copy(alpha = 0.45f) else Color.Transparent,
+                        if (etkin) renkler.onSurfaceVariant.copy(alpha = 0.55f) else Color.Transparent,
                         animationSpec = mehazTween(MehazTokens.MotionMs.INDICATOR),
                         label = "cerceve",
                     )
@@ -109,7 +113,7 @@ fun AltCubuk(
                             contentAlignment = Alignment.Center,
                             modifier = Modifier
                                 .fillMaxSize()
-                                .padding(horizontal = 2.dp)
+                                .padding(horizontal = 1.dp)
                                 .clip(RoundedCornerShape(50))
                                 .background(zemin)
                                 .border(BorderStroke(1.5.dp, cerceve), RoundedCornerShape(50)),
@@ -118,7 +122,7 @@ fun AltCubuk(
                                 painterResource(if (etkin) d.doluIcon else d.icon),
                                 contentDescription = null,
                                 tint = simgeRengi,
-                                modifier = Modifier.size(26.dp),
+                                modifier = Modifier.size(24.dp),
                             )
                         }
                     }

@@ -38,15 +38,6 @@ import tr.mehaz.app.kutuphane.Sistem.mb
 
 private val bosluk = Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp)
 
-/** Etiket solda, ölçülen değer sağda. */
-@Composable
-private fun DegerSatiri(etiket: String, deger: String) {
-    Row(bosluk.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(etiket, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        Text(deger, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
 @Composable
 private fun Kucuk(metin: String, modifier: Modifier = bosluk) {
     Not(metin, modifier)
@@ -79,25 +70,40 @@ fun SistemSayfasi() {
         return
     }
 
-    SectionTitle("Sağlık")
-    CardColumn {
-        if (ozet.sorunlar.isEmpty()) {
-            SonucSatiri("Sorun görünmüyor", basarili = true, modifier = bosluk)
-            Kucuk("Boş yer, arama dizini, son denetim ve son 7 günün çökmeleri denetlendi.")
+    // K71: sağlık durumu en üstte şerit olarak.
+    if (ozet.sorunlar.isEmpty()) {
+        val yesil = tr.mehaz.app.core.designsystem.LocalMehazColors.current.success
+        androidx.compose.material3.Surface(
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(MehazTokens.Radius.CARD.dp),
+            color = yesil.copy(alpha = 0.12f),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Row(Modifier.padding(MehazTokens.Space.L.dp), verticalAlignment = Alignment.CenterVertically) {
+                IkonKutusu(tr.mehaz.app.core.designsystem.MehazIcons.check, yesil, boyut = 40)
+                Spacer(Modifier.width(MehazTokens.Space.M.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Sorun görünmüyor", style = MaterialTheme.typography.titleMedium)
+                    Kucuk("Boş yer, arama dizini, son denetim ve son 7 günün çökmeleri denetlendi.", Modifier)
+                }
+            }
         }
-        ozet.sorunlar.forEach { s ->
-            Column(bosluk, verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.XS.dp)) {
-                SonucSatiri(s.kod.baslik, basarili = false)
-                Kucuk(s.kanit, Modifier)
-                Kucuk(s.kod.aciklama, Modifier)
-                s.kod.islemler.forEach { i ->
-                    when (i) {
-                        GuvenliIslem.DIZINI_YENIDEN_KUR ->
-                            OutlinedButton(onClick = { dizinOnayi = true }, enabled = islem !is Sistem.Islem.Suruyor) { Text(i.ad) }
-                        GuvenliIslem.VERITABANINI_DENETLE ->
-                            OutlinedButton(onClick = { Sistem.denetle(context) }, enabled = islem !is Sistem.Islem.Suruyor) { Text("Yeniden denetle") }
-                        GuvenliIslem.TEMIZLIK -> Kucuk("Yer açmak için aşağıdaki Temizlik bölümünü kullan.", Modifier)
-                        GuvenliIslem.YEDEK_AL -> Kucuk("Yedek: Ayarlar › Yedek ve gizlilik.", Modifier)
+    } else {
+        SectionTitle("Sorunlar")
+        CardColumn {
+            ozet.sorunlar.forEach { s ->
+                Column(bosluk, verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.XS.dp)) {
+                    SonucSatiri(s.kod.baslik, basarili = false)
+                    Kucuk(s.kanit, Modifier)
+                    Kucuk(s.kod.aciklama, Modifier)
+                    s.kod.islemler.forEach { i ->
+                        when (i) {
+                            GuvenliIslem.DIZINI_YENIDEN_KUR ->
+                                OutlinedButton(onClick = { dizinOnayi = true }, enabled = islem !is Sistem.Islem.Suruyor) { Text(i.ad) }
+                            GuvenliIslem.VERITABANINI_DENETLE ->
+                                OutlinedButton(onClick = { Sistem.denetle(context) }, enabled = islem !is Sistem.Islem.Suruyor) { Text("Yeniden denetle") }
+                            GuvenliIslem.TEMIZLIK -> Kucuk("Yer açmak için: Ayarlar › Veriler › Temizlik.", Modifier)
+                            GuvenliIslem.YEDEK_AL -> Kucuk("Yedek: Ayarlar › Veriler › Yedekleme.", Modifier)
+                        }
                     }
                 }
             }
@@ -105,11 +111,11 @@ fun SistemSayfasi() {
     }
 
     // 1.23.0 (K64): telefon bilgisi yalnız burada (model sayfalarındaki tekrarı kalktı).
-    SectionTitle("Telefon")
+    SectionTitle("Cihaz bilgileri")
     CardColumn {
         val c = ozet.cihaz
         DegerSatiri("Cihaz", c.model)
-        DegerSatiri("Sürüm", c.android)
+        DegerSatiri("Android", c.android)
         DegerSatiri("Bellek", "${mb(c.ramBos)} boş / ${mb(c.ramToplam)}")
         DegerSatiri("Depolama", "${mb(c.diskBos)} boş / ${mb(c.diskToplam)}")
         if (c.pil != null) DegerSatiri("Pil", "%${c.pil}" + (c.pilIsisi?.let { " · " + String.format(java.util.Locale.forLanguageTag("tr"), "%.1f °C", it) } ?: ""))
@@ -126,8 +132,6 @@ fun SistemSayfasi() {
         }
     }
 
-    DepolamaKarti()
-    TemizlikKarti(ozet, islem)
     KayitlarKarti(ozet)
 
 
@@ -152,7 +156,7 @@ fun SistemSayfasi() {
 }
 
 @Composable
-private fun TemizlikKarti(ozet: Sistem.Ozet, islem: Sistem.Islem) {
+internal fun TemizlikKarti(ozet: Sistem.Ozet, islem: Sistem.Islem) {
     val context = LocalContext.current
     // Seçim: kategori kimliği → seçili. Yoksa kategorinin varsayılanı.
     var secim by rememberSaveable { mutableStateOf(mapOf<String, Boolean>()) }
@@ -160,7 +164,6 @@ private fun TemizlikKarti(ozet: Sistem.Ozet, islem: Sistem.Islem) {
     val secilen = ozet.kategoriler.filter { secim[it.kimlik] ?: it.varsayilan }
     val toplam = secilen.sumOf { it.bayt }
 
-    SectionTitle("Temizlik")
     CardColumn {
         if (ozet.kategoriler.isEmpty()) {
             SonucSatiri("Temizlenecek dosya yok", basarili = true, modifier = bosluk)
@@ -230,7 +233,7 @@ private fun KayitlarKarti(ozet: Sistem.Ozet) {
     }
     val bicim = remember { java.text.SimpleDateFormat("d MMM HH:mm", java.util.Locale.forLanguageTag("tr")) }
 
-    SectionTitle("Kayıtlar")
+    SectionTitle("Tanılama")
     CardColumn {
         if (ozet.kayitlar.isEmpty()) Kucuk("Henüz kayıt yok.")
         val gorunen = if (hepsi) ozet.kayitlar else ozet.kayitlar.take(8)
@@ -251,35 +254,9 @@ private fun KayitlarKarti(ozet: Sistem.Ozet) {
                 OutlinedButton(onClick = {
                     val gun = java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.ROOT).format(java.util.Date())
                     disari.launch("mehaz-sistem-kaydi-$gun.txt")
-                }, modifier = Modifier.fillMaxWidth()) { Text("Kaydı dışa aktar") }
+                }, modifier = Modifier.fillMaxWidth()) { Text("Kayıtları dışa aktar") }
             }
         }
         Kucuk("14 gün saklanır. Kitap adı, not, arama ve dosya yolu yazılmaz.")
-    }
-}
-
-/** Kütüphane ⚙ › Depolama (Görev 4.3): veritabanının içindeki gerçek dağılım ve dosya boyutları. */
-@Composable
-fun DepolamaKarti() {
-    val context = LocalContext.current
-    LaunchedEffect(Unit) { Sistem.yenile(context) }
-    val o = Sistem.ozet?.depolama
-
-    SectionTitle("Depolama")
-    CardColumn {
-        if (o == null) {
-            Kucuk("Ölçülüyor…")
-            return@CardColumn
-        }
-        val d = o.dagilim
-        if (d != null) {
-            DegerSatiri("Kitaplar", mb(d.kitaplar))
-            DegerSatiri("Arama dizini", mb(d.aramaDizini))
-            DegerSatiri("Notlar ve ayarlar", mb(d.kisisel))
-            if (d.bos + d.diger + o.bekleyen > 1L shl 20) DegerSatiri("Veritabanında diğer", mb(d.bos + d.diger + o.bekleyen))
-        }
-        if (o.guvenlikKopyalari > 0) DegerSatiri("Güvenlik kopyaları", mb(o.guvenlikKopyalari))
-        if (o.gecici > 0) DegerSatiri("Geçici dosyalar", mb(o.gecici))
-        DegerSatiri("Telefonda boş yer", mb(o.bosYer))
     }
 }

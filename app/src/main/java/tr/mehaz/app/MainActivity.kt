@@ -17,7 +17,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
@@ -33,20 +32,12 @@ class MainActivity : ComponentActivity() {
         setRecentsScreenshotEnabled(false)
         val preferences = AppearancePreferences(applicationContext)
         ArayuzAyari.yukle(applicationContext)
-        // İlk açılış (Görev 4.5): yalnız boş kurulumda; eski kurulum güncellenince işaret sessizce konur.
-        val ilkPrefs = getSharedPreferences("ilk_acilis", MODE_PRIVATE)
-        val ilkGoster = IlkAcilis.gosterilsinMi(
-            bittiIsareti = ilkPrefs.getBoolean("bitti", false),
-            kutuphaneVar = getDatabasePath(tr.mehaz.app.core.database.KutuphaneSemasi.DOSYA_ADI).exists(),
-        )
-        if (!ilkGoster) ilkPrefs.edit().putBoolean("bitti", true).apply()
+        // K71: ilk açılış ekranı yok; uygulama her zaman Araştır'la açılır.
         val versionText = AppInfo.versionText(BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
 
         setContent {
             var theme by remember { mutableStateOf(preferences.loadTheme()) }
             var glassEnabled by remember { mutableStateOf(preferences.loadGlass()) }
-            // Döndürmede yeniden kurulunca da sürsün (bu arada kütüphane dosyası oluşmuş olabilir).
-            var ilkAcilis by rememberSaveable { mutableStateOf(ilkGoster) }
             val resolved = theme.resolve(systemDark = isSystemInDarkTheme())
             // Yedekten geri yüklenen görünüm ayarları hemen geçerli olsun (Görev 4.2b).
             LaunchedEffect(tr.mehaz.app.kutuphane.AyarYedegi.surum) {
@@ -95,11 +86,6 @@ class MainActivity : ComponentActivity() {
                         preferences.saveGlass(it)
                     },
                     versionText = versionText,
-                    ilkAcilis = ilkAcilis,
-                    onIlkAcilisBitti = {
-                        ilkAcilis = false
-                        ilkPrefs.edit().putBoolean("bitti", true).apply()
-                    },
                 )
                 }
                 }

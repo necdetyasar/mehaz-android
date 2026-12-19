@@ -68,7 +68,8 @@ object SonucDuzeni {
         data class AnaBaslik(val grup: AnaGrup) : Satir {
             override val anahtar get() = "a:${grup.id}"
         }
-        data class KartBasi(val grup: AltGrup) : Satir {
+        /** [baslikli] false: sonuçta tek kart var; dal başlıkları gösterilmez, yalnız kartın üst kenarı (K71). */
+        data class KartBasi(val grup: AltGrup, val baslikli: Boolean = true) : Satir {
             override val anahtar get() = "k:${grup.id}"
         }
         /** [kismi]: kitabın arama dizini bitmemiş; sayı "en az"dır. */
@@ -94,10 +95,12 @@ object SonucDuzeni {
         eksik: Collection<String> = emptyList(),
     ): List<Satir> {
         val l = ArrayList<Satir>()
+        // K71: tek kart varsa "Dalı belirlenmemiş › Kitaplar" gibi başlıklar kalabalık eder; yalnız eserler görünür.
+        val tek = gruplar.sumOf { it.altGruplar.size } == 1
         for (g in gruplar) {
-            l += Satir.AnaBaslik(g)
+            if (!tek) l += Satir.AnaBaslik(g)
             for (alt in g.altGruplar) {
-                l += Satir.KartBasi(alt)
+                l += Satir.KartBasi(alt, baslikli = !tek)
                 alt.eserler.forEachIndexed { i, e ->
                     l += Satir.Eser(e, i == 0, e.kitap.id in eksik)
                     val b = bulgular[e.kitap.id].orEmpty()

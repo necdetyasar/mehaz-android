@@ -53,8 +53,6 @@ fun MehazApp(
     glassUserEnabled: Boolean,
     onGlassUserEnabledChange: (Boolean) -> Unit,
     versionText: String,
-    ilkAcilis: Boolean = false,
-    onIlkAcilisBitti: () -> Unit = {},
 ) {
     var current by rememberSaveable { mutableStateOf(MainDestination.START.route) }
     val destination = MainDestination.fromRoute(current)
@@ -181,7 +179,7 @@ fun MehazApp(
                                 onOku = okuyucuyuAc,
                                 // K60: boş Kütüphane'deki "Kitap ekle" Ayarlar › Kütüphane'yi açar.
                                 onKitapEkle = {
-                                    menu.sifirla(); menu.git(MenuSayfa.KURULUM)
+                                    menu.sifirla(); menu.git(MenuSayfa.KUTUPHANE)
                                     current = MainDestination.AYARLAR.route
                                 },
                             )
@@ -247,22 +245,6 @@ fun MehazApp(
                     title = panel.title,
                 ) {
                     PanelIcerigi(panel, ara, kutuphane, onClose = { panelOpen = false }, onOku = okuyucuyuAc)
-                }
-
-                // İlk açılış (Görev 4.5): her şeyin üstünde; geri tuşu "Atla" gibidir.
-                if (ilkAcilis) {
-                    BackHandler { onIlkAcilisBitti() }
-                    IlkAcilisEkrani(
-                        theme = theme,
-                        onThemeChange = onThemeChange,
-                        onAtla = onIlkAcilisBitti,
-                        onKitapEkle = {
-                            onIlkAcilisBitti()
-                            menu.sifirla()
-                            menu.git(MenuSayfa.KURULUM)
-                            current = MainDestination.AYARLAR.route
-                        },
-                    )
                 }
             }
         }

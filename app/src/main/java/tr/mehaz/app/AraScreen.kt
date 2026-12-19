@@ -258,7 +258,9 @@ private fun SonucSatiri(
             SectionTitle(satir.grup.baslik, Modifier.weight(1f))
             Text("${sayi(satir.grup.toplam)} sonuç", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
         }
-        is SonucDuzeni.Satir.KartBasi -> KartParcasi(ust = true, alt = false) {
+        is SonucDuzeni.Satir.KartBasi -> if (!satir.baslikli) KartParcasi(ust = true, alt = false) {
+            Spacer(Modifier.height(MehazTokens.Space.XS.dp))
+        } else KartParcasi(ust = true, alt = false) {
             Row(
                 modifier = Modifier.padding(start = yatay, end = yatay, top = MehazTokens.Space.M.dp, bottom = MehazTokens.Space.XS.dp),
                 verticalAlignment = Alignment.CenterVertically,

@@ -65,9 +65,11 @@ class SonucDuzeniTest {
             yukleniyor = setOf("safii1"),
         )
         assertEquals(
-            listOf("a:cat-04", "k:cat-04-02", "e:safii1", "p:safii1:0", "p:safii1:1", "p:safii1:2", "d:safii1", "e:safii2", "p:safii2:0", "p:safii2:1", "s:cat-04-02"),
+            // Tek kart: dal başlığı yok, kart başı başlıksız (K71).
+            listOf("k:cat-04-02", "e:safii1", "p:safii1:0", "p:safii1:1", "p:safii1:2", "d:safii1", "e:safii2", "p:safii2:0", "p:safii2:1", "s:cat-04-02"),
             satirlar.map { it.anahtar },
         )
+        assertEquals(false, satirlar.filterIsInstance<SonucDuzeni.Satir.KartBasi>().single().baslikli)
         val d = satirlar.filterIsInstance<SonucDuzeni.Satir.Devami>().single()
         assertEquals(2, d.kalan)
         assertTrue(d.yukleniyor)

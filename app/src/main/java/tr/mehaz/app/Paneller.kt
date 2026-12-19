@@ -143,7 +143,7 @@ fun ColumnScope.PanelIcerigi(
 }
 
 /** Araştır + panelinin alt sayfaları (K39). */
-private enum class AraSayfasi { ESLESME, KAPSAM, MUELLIF, ESER, KALITE, ARACLAR }
+private enum class AraSayfasi { ESLESME, KAPSAM, MUELLIF, ESER }
 
 /**
  * Ara kutusundaki + ve hap (K39): açılır satırlar. Her satır seçili değeri gösterir;
@@ -223,24 +223,6 @@ private fun AraSecenekleri(ara: AraState) {
             )
             return
         }
-        AraSayfasi.KALITE -> {
-            AltSayfaBasligi("Kaynak kalitesi", onGeri = geri)
-            GelecekNotu(GelecekSecenekler.V3)
-            Column(Modifier.selectableGroup()) {
-                GelecekSecenekler.kaynakKalitesi.forEach {
-                    TekSecimSatiri(it.ad, secili = false, onClick = {}, aciklama = it.aciklama, etiket = it.etiket)
-                }
-            }
-            return
-        }
-        AraSayfasi.ARACLAR -> {
-            AltSayfaBasligi("İlmî araçlar", onGeri = geri)
-            GelecekNotu(GelecekSecenekler.SONRA)
-            GelecekSecenekler.ilmiAraclar.forEach {
-                TekSecimSatiri(it.ad, secili = false, onClick = {}, aciklama = it.aciklama, etiket = it.etiket)
-            }
-            return
-        }
         null -> Unit
     }
 
@@ -275,17 +257,6 @@ private fun AraSecenekleri(ara: AraState) {
         },
         onClick = { sayfa = AraSayfasi.ESER },
     )
-    SecenekAyraci()
-    SecenekSatiri("Kaynak kalitesi", "Tümü", onClick = { sayfa = AraSayfasi.KALITE }, etiket = GelecekSecenekler.V3)
-
-    SecenekGrubu("Daha sonra")
-    SecenekSatiri(
-        "İlmî araçlar",
-        GelecekSecenekler.ilmiAraclar.joinToString(" · ") { it.ad },
-        onClick = { sayfa = AraSayfasi.ARACLAR },
-        etiket = GelecekSecenekler.SONRA,
-    )
-
     val varsayilan = ara.kip == LafizKipi.TAM && ara.dallar.isEmpty() && ara.kitaplar.isEmpty() && s.bos
     OutlinedButton(
         onClick = {

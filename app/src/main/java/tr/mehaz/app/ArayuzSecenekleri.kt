@@ -32,11 +32,3 @@ object YaziOlcegi {
 
     fun ad(yuzde: Int): String = SECENEKLER.firstOrNull { it.first == yuzde }?.second ?: "Normal"
 }
-
-/**
- * İlk açılış (Görev 4.5): yalnız uygulama verisi boşken (kütüphane veritabanı henüz yok) bir kez gösterilir.
- * Daha önce kullanılmış bir kurulum güncellenince gösterilmez.
- */
-object IlkAcilis {
-    fun gosterilsinMi(bittiIsareti: Boolean, kutuphaneVar: Boolean): Boolean = !bittiIsareti && !kutuphaneVar
-}

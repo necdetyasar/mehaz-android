@@ -25,12 +25,4 @@ class ArayuzAyariTest {
         assertEquals("Büyük", YaziOlcegi.ad(115))
         assertTrue(YaziOlcegi.SECENEKLER.any { it.first == YaziOlcegi.VARSAYILAN })
     }
-
-    @Test
-    fun ilkAcilisYalnizBosKurulumdaBirKez() {
-        assertTrue(IlkAcilis.gosterilsinMi(bittiIsareti = false, kutuphaneVar = false))
-        assertFalse(IlkAcilis.gosterilsinMi(bittiIsareti = true, kutuphaneVar = false))
-        // Güncellemeyle gelen eski kurulum: kütüphane zaten var, gösterilmez.
-        assertFalse(IlkAcilis.gosterilsinMi(bittiIsareti = false, kutuphaneVar = true))
-    }
 }

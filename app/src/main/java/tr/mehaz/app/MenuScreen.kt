@@ -58,16 +58,20 @@ import tr.mehaz.app.core.designsystem.MehazCover
 import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
 
-/** Menü satırları, URUN.md sırasıyla. */
-/** Ayarlar sekmesinin sayfaları (K60). [kokte]: kök listede satırı var mı (Arşiv ve İşlem Merkezi Kütüphane'nin altında). */
-enum class MenuSayfa(val title: String, val subtitle: String, val icon: Int, val kokte: Boolean = true) {
-    KURULUM("Kitaplar", "Kitap ekle, arşiv, arama dizini", MehazIcons.library),
-    GORUNUM("Görünüm", "Tema, yazı ölçeği, cam, hareket", MehazIcons.palette),
-    YEDEK("Yedek ve gizlilik", "Yedek al, geri yükle, gizlilik", MehazIcons.sliders),
-    SISTEM("Sistem", "Telefon, sağlık, depolama", MehazIcons.pulse),
-    HAKKINDA("Hakkında", "Sürüm ve lisanslar", MehazIcons.info),
-    ARSIV("Arşiv", "", MehazIcons.library, kokte = false),
-    ISLEM("İşlem Merkezi", "", MehazIcons.library, kokte = false),
+/** Ayarlar sekmesinin sayfaları (K71): kökte Görünüm · Kütüphane · Veriler · Hakkında; diğerleri alt sayfa. */
+enum class MenuSayfa(val title: String) {
+    GORUNUM("Görünüm"),
+    KUTUPHANE("Kütüphane"),
+    VERILER("Veriler"),
+    HAKKINDA("Hakkında"),
+    KITAP_EKLE("Kitap ekle"),
+    ARSIV("Arşiv"),
+    ISLEM("İçe aktarma"),
+    YEDEKLEME("Yedekleme"),
+    TEMIZLIK("Temizlik"),
+    BAKIM("Sistem bakımı"),
+    LISANSLAR("Açık kaynak lisansları"),
+    TEKNIK("Teknik bilgiler"),
 }
 
 @Stable
@@ -106,39 +110,34 @@ fun MenuScreen(
 ) {
     ScreenColumn(padding) {
         val sayfa = state.sayfa
+        val ac: (MenuSayfa) -> Unit = { state.git(it) }
+        val geri = { state.geri() }
         if (sayfa == null) {
-            // Sistem satırındaki sorun sayısı gerçek ölçümden (Görev 4.3).
-            val baglam = LocalContext.current
-            LaunchedEffect(Unit) { tr.mehaz.app.kutuphane.Sistem.yenile(baglam) }
-            ScreenTitle("Ayarlar")
-            val ac: (MenuSayfa) -> Unit = { state.git(it) }
-            // K70: yapay zekâ kalktı; Kitaplar · Görünüm · Yedek · Sistem · Hakkında.
-            MenuGrubu(listOf(MenuSayfa.KURULUM, MenuSayfa.GORUNUM), ac)
-            MenuGrubu(listOf(MenuSayfa.YEDEK, MenuSayfa.SISTEM), ac)
-            MenuGrubu(listOf(MenuSayfa.HAKKINDA), ac)
+            AyarlarKok(ac)
             return@ScreenColumn
         }
         val liste = tr.mehaz.app.kutuphane.Kitaplar.liste as? tr.mehaz.app.kutuphane.KitapListesi.Hazir
         when (sayfa) {
-            MenuSayfa.KURULUM -> KurulumSayfasi(
-                arsivSayisi = liste?.arsiv?.size ?: 0,
-                onBack = { state.geri() },
-                onArsiv = { state.git(MenuSayfa.ARSIV) },
-                onIslemMerkezi = { state.git(MenuSayfa.ISLEM) },
-            )
-            MenuSayfa.ARSIV -> ArsivSayfasi(liste?.arsiv.orEmpty(), onBack = { state.geri() }, onOku = onOku)
-            MenuSayfa.ISLEM -> IslemMerkeziOnizlemesi(onBack = { state.geri() })
+            MenuSayfa.ARSIV -> ArsivSayfasi(liste?.arsiv.orEmpty(), onBack = geri, onOku = onOku)
+            MenuSayfa.ISLEM -> IslemMerkeziOnizlemesi(onBack = geri)
+            MenuSayfa.KITAP_EKLE -> KitapEkleSayfasi(onBack = geri)
             else -> {
-                SubpageHeader(sayfa.title, onBack = { state.geri() })
+                SubpageHeader(sayfa.title, onBack = geri)
                 when (sayfa) {
-                    MenuSayfa.GORUNUM -> Gorunum(theme, onThemeChange, glassUserEnabled, onGlassUserEnabledChange, glassExplanation)
-                    MenuSayfa.YEDEK -> {
-                        YedekKarti()
-                        SectionTitle("Gizlilik")
-                        GizlilikMetni()
-                    }
-                    MenuSayfa.SISTEM -> SistemSayfasi()
-                    MenuSayfa.HAKKINDA -> Hakkinda(versionText, onOpenLicense)
+                    MenuSayfa.GORUNUM -> GorunumSayfasi(theme, onThemeChange, glassUserEnabled, onGlassUserEnabledChange, glassExplanation)
+                    MenuSayfa.KUTUPHANE -> KutuphaneAyarSayfasi(
+                        arsivSayisi = liste?.arsiv?.size ?: 0,
+                        onArsiv = { ac(MenuSayfa.ARSIV) },
+                        onIceAktarma = { ac(MenuSayfa.ISLEM) },
+                        onKitapEkle = { ac(MenuSayfa.KITAP_EKLE) },
+                    )
+                    MenuSayfa.VERILER -> VerilerSayfasi(ac)
+                    MenuSayfa.YEDEKLEME -> YedekKarti()
+                    MenuSayfa.TEMIZLIK -> TemizlikSayfasi()
+                    MenuSayfa.BAKIM -> SistemSayfasi()
+                    MenuSayfa.HAKKINDA -> HakkindaSayfasi(versionText, ac)
+                    MenuSayfa.LISANSLAR -> LisanslarSayfasi(onOpenLicense)
+                    MenuSayfa.TEKNIK -> TeknikSayfasi(versionText)
                     else -> Unit
                 }
             }
@@ -162,208 +161,12 @@ internal val THEME_OPTIONS = listOf(
     AppTheme.SEPIA to "Sepya",
 )
 
-@Composable
-private fun Gorunum(
-    theme: AppTheme,
-    onThemeChange: (AppTheme) -> Unit,
-    glassUserEnabled: Boolean,
-    onGlassUserEnabledChange: (Boolean) -> Unit,
-    glassExplanation: String?,
-) {
-    SectionTitle("Tema")
-    CardColumn {
-        Column(Modifier.selectableGroup()) {
-            THEME_OPTIONS.forEach { (option, label) ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)
-                        .selectable(selected = option == theme, role = Role.RadioButton, onClick = { onThemeChange(option) })
-                        .padding(horizontal = MehazTokens.Space.L.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    RadioButton(selected = option == theme, onClick = null)
-                    Spacer(Modifier.width(MehazTokens.Space.M.dp))
-                    Text(label, style = MaterialTheme.typography.bodyLarge)
-                }
-            }
-        }
-    }
-    CardColumn {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)
-                .toggleable(value = glassUserEnabled, role = Role.Switch, onValueChange = onGlassUserEnabledChange)
-                .padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text("Cam görünümü", style = MaterialTheme.typography.bodyLarge)
-                Text(
-                    text = glassExplanation ?: "Alt çubuk ve panellerde arka plan bulanık görünür.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Spacer(Modifier.width(MehazTokens.Space.M.dp))
-            Switch(checked = glassUserEnabled, onCheckedChange = null)
-        }
-    }
-
-    // Görev 4.5: uygulama arayüzünün yazı ölçeği; okuyucunun kendi yazı ayarı ayrıdır.
-    val context = LocalContext.current
-    SectionTitle("Yazı ölçeği")
-    CardColumn {
-        Column(Modifier.selectableGroup()) {
-            YaziOlcegi.SECENEKLER.forEach { (yuzde, ad) ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)
-                        .selectable(selected = ArayuzAyari.olcek == yuzde, role = Role.RadioButton, onClick = { ArayuzAyari.olcekYap(context, yuzde) })
-                        .padding(horizontal = MehazTokens.Space.L.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    RadioButton(selected = ArayuzAyari.olcek == yuzde, onClick = null)
-                    Spacer(Modifier.width(MehazTokens.Space.M.dp))
-                    Text(ad, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                    Text("%$yuzde", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-        }
-        Text(
-            "Ayarlar, düğmeler ve listeler büyür. Kitap yazısı okuyucunun kendi ayarından değişir.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp),
-        )
-    }
-
-    SectionTitle("Hareket azaltma")
-    CardColumn {
-        Column(Modifier.selectableGroup()) {
-            HareketAyari.entries.forEach { h ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)
-                        .selectable(selected = ArayuzAyari.hareket == h, role = Role.RadioButton, onClick = { ArayuzAyari.hareketYap(context, h) })
-                        .padding(horizontal = MehazTokens.Space.L.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    RadioButton(selected = ArayuzAyari.hareket == h, onClick = null)
-                    Spacer(Modifier.width(MehazTokens.Space.M.dp))
-                    Column {
-                        Text(h.label, style = MaterialTheme.typography.bodyLarge)
-                        Text(
-                            when (h) {
-                                HareketAyari.SISTEM -> "Telefonun \"animasyonları kaldır\" ayarına uyar"
-                                HareketAyari.ACIK -> "Geçişler anında olur; kayma ve solma yok"
-                                HareketAyari.KAPALI -> "Geçişler her zaman yumuşak"
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun Hakkinda(versionText: String, onOpenLicense: (Int) -> Unit) {
-    CardColumn {
-        Text(
-            text = "${AppInfo.NAME} · $versionText",
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.M.dp),
-        )
-        // Paketli SQLite'ın gerçekten yüklendiğini gösterir (Görev 2.2a); sürüm kütüphanenin kendisinden okunur.
-        val motor = remember { veritabaniMotoru() }
-        Text(
-            text = motor,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(
-                start = MehazTokens.Space.L.dp,
-                end = MehazTokens.Space.L.dp,
-                bottom = MehazTokens.Space.M.dp,
-            ),
-        )
-    }
-    SectionTitle("Lisanslar")
-    CardColumn {
-        Licenses.entries.forEachIndexed { index, entry ->
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)
-                    .clickable(role = Role.Button) { onOpenLicense(index) }
-                    .padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.M.dp),
-            ) {
-                Text(entry.name, style = MaterialTheme.typography.bodyLarge)
-                Text(
-                    text = "${entry.version} · ${entry.license}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-    }
-}
-
 /** Kayıt sayıları: veritabanından (Defterim). Pasajlar Araştır sonucundan kaydedilir (Görev 4.1). */
 private fun DefterBolumu.sayi(d: DefterDurumu.Hazir?): Int? = when (this) {
     DefterBolumu.NOTLAR -> d?.notlar?.size
     DefterBolumu.VURGULAR -> d?.vurgular?.size
     DefterBolumu.YER_IMLERI -> d?.yerImleri?.size
     DefterBolumu.PASAJLAR -> d?.pasajlar?.size
-}
-
-/** Ayrı kutulu grup: kutular arası ince boşluk, grubun dış köşeleri yuvarlak (Android 16 ayar düzeni). */
-@Composable
-private fun MenuGrubu(sayfalar: List<MenuSayfa>, onOpen: (MenuSayfa) -> Unit) {
-    val dis = MehazTokens.Radius.CARD.dp
-    val ic = 6.dp
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        sayfalar.forEachIndexed { i, s ->
-            val ust = if (i == 0) dis else ic
-            val alt = if (i == sayfalar.lastIndex) dis else ic
-            Surface(
-                onClick = { onOpen(s) },
-                shape = RoundedCornerShape(topStart = ust, topEnd = ust, bottomStart = alt, bottomEnd = alt),
-                color = MaterialTheme.colorScheme.surface,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Row(
-                    modifier = Modifier
-                        .heightIn(min = 64.dp)
-                        .padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(painterResource(s.icon), contentDescription = null, modifier = Modifier.size(24.dp))
-                    Spacer(Modifier.width(MehazTokens.Space.L.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(s.title, style = MaterialTheme.typography.bodyLarge)
-                        val sorun = if (s == MenuSayfa.SISTEM) tr.mehaz.app.kutuphane.Sistem.sorunSayisi else 0
-                        if (sorun > 0) {
-                            Text("$sorun sorun", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-                        } else {
-                            Not(s.subtitle, Modifier)
-                        }
-                    }
-                    Icon(
-                        painterResource(MehazIcons.chevronRight),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
-            }
-        }
-    }
 }
 
 @Composable
@@ -833,8 +636,3 @@ private fun DefterKarti(k: Defter.Kayit, bolum: DefterBolumu, eserAdiyla: Boolea
         }
     }
 }
-
-private fun veritabaniMotoru(): String = runCatching {
-    val fts5 = if (Veritabani.derlemeAyariVar("ENABLE_FTS5")) "FTS5 açık" else "FTS5 yok"
-    "Veritabanı: SQLite ${Veritabani.motorSurumu} · $fts5"
-}.getOrElse { "Veritabanı motoru yüklenemedi" }

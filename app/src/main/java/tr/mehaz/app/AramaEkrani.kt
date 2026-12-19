@@ -133,6 +133,7 @@ fun AramaEkrani(
                     ara = ara,
                     odakIstegi = odakIstegi,
                     genis = genis,
+                    ince = ara.gonderildi,
                     onOdak = { odakli = it },
                     onGonder = gonder,
                     onSecenekler = seceneklereGit,
@@ -145,10 +146,23 @@ fun AramaEkrani(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth().padding(top = MehazTokens.Space.S.dp, bottom = MehazTokens.Space.XS.dp),
             ) {
-                YuvarlakDugme(MehazIcons.arrowLeft, "Geri") {
-                    odak.clearFocus()
-                    klavye?.hide()
-                    ara.kapat()
+                // K71: geri, + ve ↑ aynı boyda (40dp) üç yuvarlak; kutu onlardan çok az (4dp) taşar.
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, LocalMehazColors.current.border),
+                    modifier = Modifier
+                        .size(INCE_DUGME)
+                        .clip(CircleShape)
+                        .clickable(role = Role.Button, onClickLabel = "Geri") {
+                            odak.clearFocus()
+                            klavye?.hide()
+                            ara.kapat()
+                        },
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(painterResource(MehazIcons.arrowLeft), contentDescription = "Geri", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(20.dp))
+                    }
                 }
                 Spacer(Modifier.width(MehazTokens.Space.S.dp))
                 kutu(Modifier.weight(1f), false)
@@ -171,6 +185,7 @@ fun AramaEkrani(
 }
 
 private val DUGME = 44.dp
+private val INCE_DUGME = 40.dp
 private val HAP = 36.dp
 
 /** Arama kutusu: ince (+ · yazı · ara) ya da geniş (yazı satırı; altında + · seçenek hapı · ara). */
@@ -179,12 +194,15 @@ private fun AramaKutusu(
     ara: AraState,
     odakIstegi: FocusRequester,
     genis: Boolean,
+    /** Sonuç ekranının üst satırı: düğmeler 40dp, kutu 48dp (K71). */
+    ince: Boolean = false,
     onOdak: (Boolean) -> Unit,
     onGonder: () -> Unit,
     onSecenekler: () -> Unit,
 ) {
     val renkler = MaterialTheme.colorScheme
     val ekstra = LocalMehazColors.current
+    val dugme = if (ince) INCE_DUGME else DUGME
     val yazi: @Composable (Modifier) -> Unit = { mod ->
         BasicTextField(
             value = ara.sorgu,
@@ -207,7 +225,7 @@ private fun AramaKutusu(
         Surface(
             shape = CircleShape,
             color = renkler.surfaceVariant,
-            modifier = Modifier.size(DUGME).clickable(role = Role.Button, onClickLabel = "Arama seçenekleri", onClick = onSecenekler),
+            modifier = Modifier.size(dugme).clip(CircleShape).clickable(role = Role.Button, onClickLabel = "Arama seçenekleri", onClick = onSecenekler),
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(painterResource(MehazIcons.plus), contentDescription = "Arama seçenekleri", tint = renkler.onSurface, modifier = Modifier.size(24.dp))
@@ -219,7 +237,8 @@ private fun AramaKutusu(
             shape = CircleShape,
             color = renkler.primary,
             modifier = Modifier
-                .size(DUGME)
+                .size(dugme)
+                .clip(CircleShape)
                 .semantics { contentDescription = "Ara" }
                 .clickable(role = Role.Button, onClick = onGonder),
         ) {
@@ -240,7 +259,7 @@ private fun AramaKutusu(
         border = BorderStroke(0.5.dp, ekstra.border.copy(alpha = 0.7f)),
         modifier = Modifier.fillMaxWidth().yumusakGolge(sekil, yukseklik = 6.dp, koyuluk = 0.12f).animateContentSize(),
     ) {
-        Column(Modifier.padding(if (genis) MehazTokens.Space.S.dp else 8.dp)) {
+        Column(Modifier.padding(if (genis) MehazTokens.Space.S.dp else if (ince) 4.dp else 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (!genis) {
                     arti()
@@ -249,7 +268,7 @@ private fun AramaKutusu(
                 yazi(
                     Modifier
                         .weight(1f)
-                        .padding(horizontal = if (genis) MehazTokens.Space.S.dp else 0.dp, vertical = if (genis) MehazTokens.Space.M.dp else 8.dp)
+                        .padding(horizontal = if (genis) MehazTokens.Space.S.dp else 0.dp, vertical = if (genis) MehazTokens.Space.M.dp else if (ince) 4.dp else 8.dp)
                         .focusRequester(odakIstegi)
                         .onFocusChanged { onOdak(it.isFocused) },
                 )

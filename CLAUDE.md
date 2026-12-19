@@ -1,6 +1,7 @@
 # Me'haz — çalışma kuralları (Claude Code)
 
-Bu depo **Me'haz** Android uygulamasıdır: çevrimdışı İslami ilimler kütüphanesi + kaynaklı araştırma asistanı **MİM** ve onun içindeki sesli, hafızalı eşlikçi **Vird** (K42).
+Bu depo **Me'haz** Android uygulamasıdır: çevrimdışı İslami ilimler kütüphanesi. Dört sekme: **Araştır** (Türkçe kitaplarda kelime araması) · **Kütüphane** · **Defterim** · **Ayarlar**.
+Yapay zekâ (MİM, Vird, Sor, yerel modeller) K70 ile koddan tamamen çıkarıldı; dönerse ayrı kararla, sıfırdan. Sıradaki büyük iş OCR ve PDF/TXT ekleme.
 Kullanıcı yazılımcı değildir, telefondan çalışır, Türkçe yazışır.
 
 ## Her görevde

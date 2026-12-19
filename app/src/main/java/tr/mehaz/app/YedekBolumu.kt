@@ -8,6 +8,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -18,9 +22,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -79,19 +80,30 @@ fun YedekKarti() {
             GeriYuklemeIsi.kapat(context)
         }
     }
-    val bosluk = Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp)
-
-    SectionTitle("Yedek")
-    CardColumn {
-        KapsamSecimi(kapsam, tamBoyut = YedekIsi.veritabaniBoyutu(context), enabled = yedek !is YedekDurumu.Calisiyor) { kapsamAdi = it.name }
-        Text(
-            if (kapsam == YedekKapsami.KISISEL) "Notlar, vurgular, yer imleri, pasajlar, son sayfalar ve ayarlar. Kitap sayfaları girmez."
-            else "Bunlara ek olarak bütün kitaplar ve arama dizini.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = bosluk,
-        )
-        Column(bosluk, verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
+    // K71: kapsam iki seçim kartıyla; altında açıklama ve düğmeler.
+    val kisiselBoyut = tr.mehaz.app.kutuphane.Sistem.ozet?.depolama?.dagilim?.kisisel
+    LaunchedEffect(Unit) { tr.mehaz.app.kutuphane.Sistem.yenile(context) }
+    Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
+        val calisiyor = yedek is YedekDurumu.Calisiyor
+        KapsamKarti(
+            "Kişisel yedek",
+            "Notlar, vurgular, yer imleri, pasajlar, son sayfalar ve ayarlar" + (kisiselBoyut?.let { " · yaklaşık ${mb(it)}" } ?: ""),
+            secili = kapsam == YedekKapsami.KISISEL, etkin = !calisiyor,
+        ) { kapsamAdi = YedekKapsami.KISISEL.name }
+        KapsamKarti(
+            "Tam yedek",
+            "Bunlara ek olarak bütün kitaplar ve arama dizini · ${mb(YedekIsi.veritabaniBoyutu(context))}",
+            secili = kapsam == YedekKapsami.TAM, etkin = !calisiyor,
+        ) { kapsamAdi = YedekKapsami.TAM.name }
+    }
+    Text(
+        "Yedek tek bir .zip dosyasıdır; telefonda veya bir bellek kartında saklayabilirsin. Geri yüklemeden önce ne değişeceği gösterilir.",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = MehazTokens.Space.XS.dp),
+    )
+    run {
+        Column(verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
             when {
                 yedek is YedekDurumu.Calisiyor -> IlerlemeDugmesi(
                     yedek.asama,
@@ -106,13 +118,13 @@ fun YedekKarti() {
                 )
                 yedek is YedekDurumu.Bitti -> SonucSatiri("Yedek alındı ve denetlendi · ${mb(yedek.boyut)}", basarili = true)
                 geri is GeriYuklemeDurumu.Bitti -> SonucSatiri("Yedek geri yüklendi", basarili = true)
-                else -> Row(horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
+                else -> Column(verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
                     Button(
                         onClick = {
                             YedekIsi.sonucuKapat()
                             kaydet.launch(YedekIsi.dosyaAdi(kapsam))
                         },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                     ) { Text("Yedek al") }
                     OutlinedButton(
                         onClick = {
@@ -120,7 +132,7 @@ fun YedekKarti() {
                             GeriYuklemeIsi.kapat(context)
                             sec.launch(arrayOf("application/zip", "application/octet-stream", "application/x-zip-compressed"))
                         },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                     ) { Text("Geri yükle") }
                 }
             }
@@ -143,22 +155,28 @@ fun YedekKarti() {
     if (geri is GeriYuklemeDurumu.Onizleme) DenemeGosterimiPaneli(geri)
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** Kapsam seçim kartı: solda radyo, başlık ve açıklama; seçili kart çerçeveli. */
 @Composable
-private fun KapsamSecimi(kapsam: YedekKapsami, tamBoyut: Long, enabled: Boolean, onSec: (YedekKapsami) -> Unit) {
-    SingleChoiceSegmentedButtonRow(
-        Modifier
+private fun KapsamKarti(baslik: String, aciklama: String, secili: Boolean, etkin: Boolean, onSec: () -> Unit) {
+    val renk = if (secili) MaterialTheme.colorScheme.primary else tr.mehaz.app.core.designsystem.LocalMehazColors.current.border
+    androidx.compose.material3.Surface(
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(MehazTokens.Radius.CARD.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = androidx.compose.foundation.BorderStroke(if (secili) 2.dp else 1.dp, renk),
+        modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.XS.dp),
+            .selectable(selected = secili, enabled = etkin, role = androidx.compose.ui.semantics.Role.RadioButton, onClick = onSec),
     ) {
-        val secenekler = listOf(YedekKapsami.KISISEL to "Kişisel", YedekKapsami.TAM to "Tam · ${mb(tamBoyut)}")
-        secenekler.forEachIndexed { i, (k, ad) ->
-            SegmentedButton(
-                selected = kapsam == k,
-                onClick = { onSec(k) },
-                enabled = enabled,
-                shape = SegmentedButtonDefaults.itemShape(index = i, count = secenekler.size),
-            ) { Text(ad) }
+        Row(
+            Modifier.padding(horizontal = MehazTokens.Space.M.dp, vertical = MehazTokens.Space.M.dp),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        ) {
+            androidx.compose.material3.RadioButton(selected = secili, onClick = null, enabled = etkin)
+            Spacer(Modifier.width(MehazTokens.Space.S.dp))
+            Column(Modifier.weight(1f)) {
+                Text(baslik, style = MaterialTheme.typography.bodyLarge)
+                Text(aciklama, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
     }
 }

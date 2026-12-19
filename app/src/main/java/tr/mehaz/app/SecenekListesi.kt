@@ -62,30 +62,3 @@ object ListeArama {
     fun <T> suz(ogeler: List<T>, sorgu: String, ad: (T) -> String): List<T> =
         if (sorgu.isBlank()) ogeler else ogeler.filter { uyar(ad(it), sorgu) }
 }
-
-/**
- * Henüz gelmemiş seçenekler: panelde soluk ve sürüm etiketiyle görünür, seçilemez (K39, kullanıcı kararı).
- * Etiketler PLAN.md "Sürüm kapıları" ile aynıdır.
- */
-object GelecekSecenekler {
-    const val V2 = "v2.0'da"
-    const val V3 = "v3.0'da"
-    const val SONRA = "sonra"
-
-    data class Oge(val ad: String, val aciklama: String, val etiket: String)
-
-    val kaynakKalitesi = listOf(
-        Oge("Tümü", "Bütün metinler", V3),
-        Oge("Yalnız doğrulanmış", "Kontrol edilmiş metinler", V3),
-        Oge("\"OCR – kontrol edilmedi\" dahil", "Taranmış, henüz okunup onaylanmamış metinler de", V3),
-    )
-
-    val ilmiAraclar = listOf(
-        Oge("Kur'an'da kök araması", "Bir kökten türeyen kelimelerin geçtiği ayetler", SONRA),
-        Oge("Tefsir karşılaştırma", "Aynı ayetin tefsirlerini yan yana gösterir", SONRA),
-        Oge("Hadis ve tahric", "Hadisin geçtiği kaynaklar ve rivayet yolları", SONRA),
-    )
-
-    fun mesaj(etiket: String): String =
-        if (etiket == SONRA) "Bu seçenek sonraki sürümlerde gelecek." else "Bu seçenek ${etiket.removeSuffix("'da")} ile gelecek."
-}

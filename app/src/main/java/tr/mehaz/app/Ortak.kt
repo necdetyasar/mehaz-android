@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -64,7 +66,11 @@ fun ScreenTitle(text: String, modifier: Modifier = Modifier) {
         text = text,
         style = MaterialTheme.typography.headlineSmall,
         color = MaterialTheme.colorScheme.onBackground,
-        modifier = modifier.semantics { heading() },
+        // K71: bütün sekme başlıkları aynı yükseklikte (yanındaki 48dp düğmelerle hizalı).
+        modifier = modifier
+            .heightIn(min = 48.dp)
+            .wrapContentHeight(Alignment.CenterVertically)
+            .semantics { heading() },
     )
 }
 
@@ -208,6 +214,26 @@ fun YuvarlakDugme(@DrawableRes icon: Int, aciklama: String, onClick: () -> Unit)
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(painterResource(icon), contentDescription = aciklama, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(22.dp))
+        }
+    }
+}
+
+/**
+ * Başlık satırındaki yuvarlak simge düğmesi (K71): 40dp, ince çerçeveli; sonuç satırındaki düğmelerle aynı.
+ * Dokunma alanı 48dp.
+ */
+@Composable
+fun BaslikDugmesi(@DrawableRes icon: Int, aciklama: String, secili: Boolean = false, onClick: () -> Unit) {
+    Box(Modifier.size(48.dp).clickable(role = Role.Button, onClickLabel = aciklama, onClick = onClick), contentAlignment = Alignment.Center) {
+        Surface(
+            shape = androidx.compose.foundation.shape.CircleShape,
+            color = if (secili) LocalMehazColors.current.selected else MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, LocalMehazColors.current.border),
+            modifier = Modifier.size(40.dp),
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(painterResource(icon), contentDescription = aciklama, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(20.dp))
+            }
         }
     }
 }

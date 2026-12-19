@@ -19,69 +19,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import tr.mehaz.app.core.designsystem.MehazTokens
 
-/**
- * Ayarlar › Kitaplar (1.23.0 K64 "Kurulum"; 2.0.0 K69 sadeleşti): kitap ekleme, arşiv, arama dizini durumu.
- * Eski açıklama: yapılacak işler tek sayfada, sırayla. Önce Modeller (bir kere eklenir), sonra
- * Kitaplar ve Dizinler (sık kullanılır). Kitap ya da model eklenince dizin kendiliğinden başlamaz; Dizinler › Başlat.
- * PDF/TXT (v3.0), OCR (v3.5) ve İşlem Merkezi (v3.0) önizlemedir.
- */
-@Composable
-fun ColumnScope.KurulumSayfasi(
-    arsivSayisi: Int,
-    onBack: () -> Unit,
-    onArsiv: () -> Unit,
-    onIslemMerkezi: () -> Unit,
-) {
-    // 2.0.0 (K69): Modeller ve anlam dizini kalktı; kelime dizini kitap eklenince kendiliğinden kurulur.
-    SubpageHeader("Kitaplar", onBack)
-    KitapEkleBolumu()
-    CardColumn {
-        OnizlemeSatiri(
-            "Arşiv",
-            if (arsivSayisi > 0) "Raftan kaldırılan ${sayiYaz(arsivSayisi)} kitap" else "Raftan kaldırılan kitap yok",
-            null,
-            onClick = onArsiv,
-        )
-        OnizlemeSatiri("PDF, TXT ve taranmış PDF", "Kitaba dönüştürme ve OCR", Surum.V3_0, onClick = onIslemMerkezi)
-        Not("Kitap silmek için: Kütüphane'de kapağa uzun bas › Kitabı sil.")
-    }
-    SectionTitle("Arama dizini")
-    AramaDiziniKarti()
-}
-
-/** 2.0.0 (K69): kelime dizininin durumu (düğme yok; kendiliğinden kurulur ve kaldığı yerden sürer). */
-@Composable
-private fun AramaDiziniKarti() {
-    val context = LocalContext.current
-    androidx.compose.runtime.LaunchedEffect(Unit) { tr.mehaz.app.dizin.Dizinler.baslat(context) }
-    val d = tr.mehaz.app.kutuphane.AramaDizinleyici.durum
-    CardColumn {
-        Column(Modifier.fillMaxWidth().padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.M.dp)) {
-            Text(
-                when (d) {
-                    is tr.mehaz.app.kutuphane.DizinDurumu.Hazir -> "Hazır · ${sayiYaz(d.toplamSayfa)} sayfa aranabilir"
-                    is tr.mehaz.app.kutuphane.DizinDurumu.Hazirlaniyor -> "Hazırlanıyor · ${sayiYaz(d.hazirSayfa)} / ${sayiYaz(d.toplamSayfa)} sayfa"
-                    is tr.mehaz.app.kutuphane.DizinDurumu.YerYok -> "Telefonda yer az olduğu için durdu; biraz yer aç."
-                    is tr.mehaz.app.kutuphane.DizinDurumu.Hata -> d.mesaj
-                    tr.mehaz.app.kutuphane.DizinDurumu.Bilinmiyor -> "Denetleniyor…"
-                },
-                style = MaterialTheme.typography.bodyLarge,
-            )
-            val oran = when (d) {
-                is tr.mehaz.app.kutuphane.DizinDurumu.Hazirlaniyor -> d.hazirSayfa.toFloat() / d.toplamSayfa.coerceAtLeast(1)
-                else -> null
-            }
-            if (oran != null) DuzCubuk(oran, Modifier.padding(top = MehazTokens.Space.S.dp))
-            Text(
-                "Kitap eklenince kelime dizini kendiliğinden hazırlanır; bitince bütün kitaplarda aranır.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = MehazTokens.Space.S.dp),
-            )
-        }
-    }
-}
-
 private data class OrnekIs(val ad: String, val durum: String, val oran: Float, val dugme: String)
 
 private val ORNEK_ISLER = listOf(
@@ -95,7 +32,7 @@ private val ORNEK_ISLER = listOf(
 fun IslemMerkeziOnizlemesi(onBack: () -> Unit) {
     val context = LocalContext.current
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.weight(1f)) { SubpageHeader("İşlem Merkezi", onBack) }
+        Box(Modifier.weight(1f)) { SubpageHeader("İçe aktarma", onBack) }
         OnizlemeEtiketi(Surum.V3_0)
     }
     CardColumn {

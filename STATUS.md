@@ -2,8 +2,8 @@
 
 - Tarih: 11 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Vird birleşik plan)
-- Kod: 2.1.0 — K70: temiz sürüm. Yapay zekâ kodu ve motorları (llama.cpp, ONNX, LiteRT-LM) silindi; release APK yalnız arm64. Sonuçlarda kutu üstte + geri oku, alt çubuk gizli; Claude tipi uzun hap alt çubuk.
-- Sıradaki (19.12.2026): **2.1.0 telefonda denenecek** (APK boyutu, sonuç ekranı, alt çubuk). Onaydan sonra: OCR / kitap ekleme (araştırma 02, Aşama 9) kısaca sunulup onay alınacak.
+- Kod: 2.2.0 — K71: Ayarlar referans düzende (Görünüm · Kütüphane · Veriler · Hakkında), ilk açılış ekranı yok, alt çubuk ve sonuç satırı inceltildi. Önceki: 2.1.0 — K70: temiz sürüm. Yapay zekâ kodu ve motorları (llama.cpp, ONNX, LiteRT-LM) silindi; release APK yalnız arm64. Sonuçlarda kutu üstte + geri oku, alt çubuk gizli; Claude tipi uzun hap alt çubuk.
+- Sıradaki (19.12.2026): **2.2.0 telefonda denenecek** (Ayarlar sayfaları, alt çubuk, sonuç satırı, ilk açılış). Onaydan sonra: OCR + PDF/TXT ekleme (Aşama 8–9) kısaca sunulup onay alınacak.
 - Son onaylanan görev: 6.4 (13.12.2026, telefonda 1.11.1: Nakil Tam ifade ve Tüm kelimeler; 6.3 ve 1.10.0 düzeltmeleri de onaylandı)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
@@ -15,6 +15,12 @@
 
 ## Görev günlüğü
 (Her görev sonunda: tarih · görev · yapılan · test sonucu · açık kalan · telefonda onay durumu)
+
+### 19.12.2026 · 2.2.0 (K71) · Ayarlar düzeni ve ince ayarlar
+- Kullanıcı 2.1.0 ekranlarını Claude ve referans ayar görselleriyle karşılaştırdı: alt çubuk geniş/kaba, hap kısa; sonuç satırı büyük; Ayarlar düzensiz; ilk açılış ekranı istenmiyor.
+- Yapılan: `IlkAcilisEkrani.kt` silindi (uygulama her zaman Araştır'la açılır; eski "ilk_acilis" anahtarı yok sayılır). Alt çubuk 70dp, kenar boşluğu 32dp, hap hücreyi doldurur (kapla arası 1–5dp). Sonuç satırında geri, + ve ↑ 40dp eşit; kutu ince. Tek grup varken dal başlıkları gizli. Arama seçeneklerinden "Kaynak kalitesi" ve "İlmî araçlar" kalktı. Yeni `AyarlarEkrani.kt`: ortak `AyarSatiri` (renkli kare simge), kök tek kart; Görünüm (tema önizleme kutuları, açılır seçimler), Kütüphane (sayılar + Kitap ekle, Arşiv, İçe aktarma önizleme, Arama dizini ✓), tam sayfa Kitap ekleniyor/eklendi, Veriler (renkli boyut çubuğu, boş alan; Yedekleme, Temizlik, Sistem bakımı), Hakkında (logo, sürüm, Lisanslar, Teknik bilgiler, Gizlilik). Yedekleme kapsamı seçim kartlarıyla. Sistem bakımı: yeşil durum şeridi, Veritabanı, Cihaz bilgileri, Tanılama ("Kayıtları dışa aktar"). Kütüphane başlık düğmeleri 40dp yuvarlak; sekme başlıkları aynı yükseklikte. CLAUDE.md giriş paragrafı K70'e göre düzeltildi (kullanıcı onayı). Sürüm 2.2.0 (88).
+- Veri: şema, ayar anahtarları, yedek biçimi değişmedi; kullanıcı verisine dokunulmadı.
+- Test: GitHub Actions sonucu aşağıda. **Telefonda denenmedi.**
 
 ### 19.12.2026 · 2.1.0 (K70) · Temiz sürüm
 - Kullanıcı 2.0.0'ı telefonda denedi: arama (Tam ifade / Tüm kelimeler) ve kutu çalışıyor; alt çubuk Claude'unkine benzemiyor, sonuçlarda kutu altta kalıyor, APK çok büyük.

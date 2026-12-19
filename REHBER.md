@@ -98,7 +98,7 @@ Eski `Kütüphane.html` okuyucunun birebir aynısı; aynı kod kullanılıyor.
 
 ## 7. Defterim ve Ayarlar
 - **Defterim (alt çubukta kendi sekmesi):** Notlar, Vurgular, Yer İmleri, Pasajlar tek yerde; kitaba göre gruplu. Ara, sırala; dokununca tam yerine gider. Metin veya Markdown olarak dışa aktarabilirsin. Kitap silinse bile notların kalır.
-- **Ayarlar (1.23.0):** Kurulum · Mim ve Vird · Görünüm · Yedek ve gizlilik · Sistem · Hakkında. Her şey bir kez, tek yerde.
+- **Ayarlar (2.2.0):** Görünüm (tema, cam efekti, yazı boyutu, hareketi azalt) · Kütüphane (kitap ekle, arşiv, içe aktarma önizlemesi, arama dizini) · Veriler (boyut, yedekleme ve geri yükleme, temizlik, sistem bakımı) · Hakkında (sürüm, lisanslar, teknik bilgiler, gizlilik). Uygulama her zaman Araştır'la açılır; ilk açılış ekranı yok.
 - **Kurulum** — yapılacak işler tek sayfada, sırayla:
   1. *Modeller* — tek "Model ekle" düğmesi; dosyanın dil modeli mi anlam modeli mi olduğunu uygulama kendisi anlar. Her modelin yanındaki "⋯": Etkinleştir · Test et · Özeti doğrula · Ayrıntı · Sil. Sığmayan modeli yüklemez, sebebini rakamlarla söyler.
   2. *Kitaplar* — Kitap ekle (Kütüphane.html), Arşiv; PDF/TXT ve taranmış PDF önizleme (v3.0). Kitap silmek için Kütüphane'de kapağa uzun bas › "Kitabı sil".

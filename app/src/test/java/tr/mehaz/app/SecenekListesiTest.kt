@@ -61,11 +61,4 @@ class SecenekListesiTest {
         assertEquals(listOf("Buhârî"), ListeArama.suz(listOf("Buhârî", "Müslim"), "buhari") { it })
         assertEquals(2, ListeArama.suz(listOf("Buhârî", "Müslim"), "") { it }.size)
     }
-
-    @Test
-    fun gelecekSeceneklerEtiketli() {
-        GelecekSecenekler.kaynakKalitesi.forEach { assertEquals("v3.0'da", it.etiket) }
-        assertEquals("Bu seçenek v2.0 ile gelecek.", GelecekSecenekler.mesaj(GelecekSecenekler.V2))
-        assertEquals("Bu seçenek sonraki sürümlerde gelecek.", GelecekSecenekler.mesaj(GelecekSecenekler.SONRA))
-    }
 }

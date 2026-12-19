@@ -210,17 +210,6 @@ private fun SatirMetni(ad: String, aciklama: String?, modifier: Modifier) {
     }
 }
 
-/** Soluk alt sayfanın üstündeki kısa açıklama: "Bu seçenek v2.0 ile gelecek." */
-@Composable
-fun GelecekNotu(etiket: String) {
-    Text(
-        GelecekSecenekler.mesaj(etiket),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(vertical = MehazTokens.Space.S.dp),
-    )
-}
-
 /** Liste boş kaldığında. */
 @Composable
 fun BosListe(metin: String) {

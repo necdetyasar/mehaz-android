@@ -145,12 +145,12 @@ fun KutuphaneScreen(
         Row(verticalAlignment = Alignment.CenterVertically) {
             ScreenTitle("Kütüphane")
             Spacer(Modifier.weight(1f))
-            MehazIconButton(MehazIcons.search, "Kütüphanede ara") {
+            BaslikDugmesi(MehazIcons.search, "Kütüphanede ara", secili = state.araAcik) {
                 state.araAcik = !state.araAcik
                 if (!state.araAcik) state.sorgu = ""
             }
-            MehazIconButton(MehazIcons.filter, "Filtre", onOpenFilter)
-            MehazIconButton(MehazIcons.sort, "Sırala", onOpenSort)
+            BaslikDugmesi(MehazIcons.filter, "Filtre", secili = state.dallar.isNotEmpty(), onClick = onOpenFilter)
+            BaslikDugmesi(MehazIcons.sort, "Sırala", secili = state.sira != KutuphaneSirasi.EKLENME, onClick = onOpenSort)
         }
         ArsivBildirimi()
         if (state.araAcik) {
