@@ -24,8 +24,10 @@ class Sozluk private constructor(private val satirlar: List<Satir>) {
     val boyut: Int get() = satirlar.size
 
     /**
-     * Sorudaki terimler: uzun ifade önce (ör. "mesh müddeti" "mesh"ten önce); başka bir eşleşmenin içinde kalan atılır; temkinli satırlar
-     * yalnız başka eşleşme yoksa; en çok [enCok]. Kelime eşleşmesi kaba kökle (Tahkik.kok): "farzları" ↔ "farz".
+     * Sorudaki terimler: uzun ifade önce (ör. "mesh müddeti" "mesh"ten önce); başka bir eşleşmenin içinde kalan atılır.
+     * Önce kesin satırlarla yer kaplanır; temkinli ("?") satırlar yalnız hiç kesin eşleşme yoksa. Aynı uzunlukta "soru"
+     * satırı konu satırından önce gelir ("müddet" → kira süresi değil, soru satırı). Konu satırı en çok [enCok], "soru"
+     * satırı ayrıca en çok [EN_COK_SORU]. Kelime eşleşmesi kaba kökle (Tahkik.kok): "farzları" ↔ "farz", "hayzın" ↔ "hayız".
      */
     fun eslestir(soru: String, enCok: Int = EN_COK_ESLESME): List<Eslesme> {
         val q = AramaNormu.normallestir(soru).split(' ').filter { it.isNotEmpty() }
@@ -41,34 +43,51 @@ class Sozluk private constructor(private val satirlar: List<Satir>) {
                 }
             }
         }
-        val sirali = adaylar.sortedWith(
-            compareByDescending<Aday> { it.boy }.thenBy { it.s.temkinli }.thenBy { it.s.soru }.thenBy { it.s.sira },
-        )
-        val dolu = BooleanArray(q.size)
-        val secilen = ArrayList<Aday>()
-        val satirGorulen = HashSet<Int>()
-        for (a in sirali) {
-            // Kısmen örtüşen ifade alınır ("mest üzerine mesh" + "mesh müddeti"); tamamen kapsanan alınmaz.
-            if ((a.bas until a.bas + a.boy).all { dolu[it] } || !satirGorulen.add(a.s.sira)) continue
-            secilen += a
-            for (i in a.bas until a.bas + a.boy) dolu[i] = true
+        fun sec(l: List<Aday>): List<Aday> {
+            val sirali = l.sortedWith(compareByDescending<Aday> { it.boy }.thenBy { !it.s.soru }.thenBy { it.s.sira })
+            val dolu = BooleanArray(q.size)
+            val secilen = ArrayList<Aday>()
+            val satirGorulen = HashSet<Int>()
+            for (a in sirali) {
+                // Kısmen örtüşen ifade alınır ("mest üzerine mesh" + "mesh müddeti"); tamamen kapsanan alınmaz.
+                if ((a.bas until a.bas + a.boy).all { dolu[it] } || !satirGorulen.add(a.s.sira)) continue
+                secilen += a
+                for (i in a.bas until a.bas + a.boy) dolu[i] = true
+            }
+            return secilen
         }
-        val kesin = secilen.filterNot { it.s.temkinli }
-        return (kesin.ifEmpty { secilen })
-            .take(enCok)
+        val secilen = sec(adaylar.filterNot { it.s.temkinli }).ifEmpty { sec(adaylar) }
+        return (secilen.filterNot { it.s.soru }.take(enCok) + secilen.filter { it.s.soru }.take(EN_COK_SORU))
             .sortedBy { it.bas }
             .map { Eslesme(it.s.trYazi[it.v], it.s.ar, it.s.temkinli, it.bas, it.bas + it.boy, it.s.soru) }
     }
 
     private fun uyar(qKelime: String, qKok: String, p: String): Boolean {
         val pk = Tahkik.kok(p)
-        return qKok == pk || qKelime == p || (pk.length >= EN_KISA_ON_EK && qKelime.startsWith(pk))
+        if (qKok == pk || qKelime == p || (pk.length >= EN_KISA_ON_EK && qKelime.startsWith(pk))) return true
+        // Ünlü düşmesi: "hayız" → "hayzın", "ağız" → "ağzı" (sondan ikinci harf ünlüyse düşmüş biçim).
+        if (p.length >= 4 && p[p.length - 2] in UNLU && p.last() !in UNLU && p[p.length - 3] !in UNLU) {
+            val d = p.removeRange(p.length - 2, p.length - 1)
+            if (qKelime.startsWith(d) && qKelime.length > d.length && qKelime[d.length] in UNLU) return true
+        }
+        return false
     }
 
     companion object {
         const val VARLIK = "sozluk/tr_ar.tsv"
         /** Bir sorudan en çok bu kadar sözlük satırı (aramada çok terim isabeti düşürür). */
         const val EN_COK_ESLESME = 4
+        /** "soru" satırları (yalnız ipucu) ayrıca en çok bu kadar. */
+        const val EN_COK_SORU = 2
+        private const val UNLU = "aeiouöüı"
+        /**
+         * Konu satırlarında tek başına alınmayan genel kelimeler: her soruda geçer, alakasız bab satırına düşer
+         * ("bir" → şehâdet, "müddet" → icâre). "soru" satırlarında kalır.
+         */
+        private val GENEL: Set<String> = listOf(
+            "bir", "iki", "üç", "dört", "beş", "on", "müddet", "süre", "zaman", "vakit", "kadın", "erkek", "çocuk", "kişi",
+            "insan", "hüküm", "şart", "sebep", "hal", "durum", "yer", "gün", "gece", "ay", "yıl", "sayı", "miktar", "az", "çok",
+        ).map { AramaNormu.normallestir(it).trim() }.toSet()
         /** Kökü bu kadar harften uzunsa soru kelimesinin başıyla eşleşir ("abdest" ↔ "abdestsiz" değil kök eşitliği ister). */
         private const val EN_KISA_ON_EK = 5
         private val PARANTEZ = Regex("\\([^)]*\\)")
@@ -83,11 +102,14 @@ class Sozluk private constructor(private val satirlar: List<Satir>) {
                 val trYazi = c[2].split(';').map { PARANTEZ.replace(it, " ").trim() }.filter { it.isNotEmpty() }
                 val tr = trYazi.map { y -> AramaNormu.normallestir(y).split(' ').filter { it.isNotEmpty() } }
                 // Yalnız kısa kelimelerden oluşan yazılış ("su", "ay") her soruda alakasız eşleşir: en az bir kelimesi 3+ harf.
-                val gecerli = tr.indices.filter { tr[it].isNotEmpty() && tr[it].any { w -> w.length >= 3 } }
+                val soru = c[0].trim() == "soru"
+                val gecerli = tr.indices.filter {
+                    tr[it].isNotEmpty() && tr[it].any { w -> w.length >= 3 } && (soru || !(tr[it].size == 1 && tr[it][0] in GENEL))
+                }
                 val ar = c[3].split(';').map { AramaNormu.normallestir(it).trim() }.filter { it.isNotEmpty() }.distinct()
                 if (gecerli.isEmpty() || ar.isEmpty()) continue
                 val not = c.getOrNull(4).orEmpty()
-                l += Satir(i, gecerli.map { tr[it] }, gecerli.map { trYazi[it] }, ar, not.contains('?'), c[0].trim() == "soru")
+                l += Satir(i, gecerli.map { tr[it] }, gecerli.map { trYazi[it] }, ar, not.contains('?'), soru)
             }
             return Sozluk(l)
         }

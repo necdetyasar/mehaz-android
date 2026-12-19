@@ -111,7 +111,7 @@ fun ColumnScope.AramaOlcumuSayfasi() {
                 OutlinedButton(onClick = { AramaOlcumuIsi.durdur() }) { Text("Durdur") }
             } else {
                 Button(onClick = { AramaOlcumuIsi.olc(context, adlar) }, enabled = sorular.isNotEmpty()) { Text("Ölç (üç yöntemle)") }
-                Not("Her soru bütün kütüphanede (arşiv hariç) üç kez aranır: 1.24.0, yeni sıralama, yeni + sözlük. Anlam modeli ve dizin hazır olmalı.", Modifier)
+                Not("Her soru bütün kütüphanede (arşiv hariç) üç kez aranır: eski sıralama, yeni sıralama, yeni + sözlük. Anlam modeli ve dizin hazır olmalı.", Modifier)
             }
             val ozetler = sonuclar.mapValues { (_, l) -> AramaOlcumu.ozet(sorular, l) }.filterValues { o -> o.beklenenli + o.kontrol > 0 }
             ozetler.forEach { (y, o) ->

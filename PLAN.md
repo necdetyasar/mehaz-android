@@ -210,6 +210,7 @@ Oku: `docs/05_ARAMA_MIM/MIM.md` (Akış, Kanıt kapısı), K50, K59.
 - c) **Eleme ve cevap:** model adayları soruya göre eler (ilgili / ilgisiz); yalnız ilgililer numaralanır ve modele gider; cevap Türkçe, [n] atıflı; kartlar yalnız kullanılan pasajlar (ötekiler kapalı "Diğer bulunan pasajlar"). Katı modda model yazmaz, elenmiş pasajlar gösterilir. Aşamalar ekranda: "Soru çözülüyor · Kütüphanede aranıyor · Pasajlar okunuyor · Yazıyor"; Durdur her aşamada.
 - d) **Kalite seti:** kullanıcının gerçek soruları (ör. mestler üzerine meshin süresi, teyemmümün yapılışı, abdestin farzları) beklenen kitap ve sayfalarıyla telefonda ölçülür: doğru pasaj ilk 5'te mi, Arapça kaynak geldi mi, süre. Sonuç STATUS'a; kapı gevşetilmez.
 Telefonda: mesh süresi sorusunda "bir gün bir gece / üç gün üç gece" pasajı gelir; Arapça kitapta karşılığı varsa o da gelir; ilgisiz pasaj kart olmaz.
+- **K67 (1.24.1, kullanıcı kararı):** d) Ayarlar › Arama ölçümü olarak yapıldı (üç yöntem kıyası). İsteğe bağlı Türkçe→Arapça arama sözlüğü (kaynak değil, "Aranan"da görünür, varsayılan kapalı) ve yeni sıralama (dil başına RRF, Arapça kotası); ölçüm kazanç gösterince açılır.
 
 ### 6.7 Tercüme ve kırık mana · Parçalı · Zor
 Oku: `docs/05_ARAMA_MIM/MODELLER.md`, `docs/03_OKUYUCU` (seçim çubuğu), K59. Ayet sentetik sesle okunmaz.

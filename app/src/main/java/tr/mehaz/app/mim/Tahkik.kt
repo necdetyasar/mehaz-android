@@ -244,6 +244,8 @@ object Tahkik {
         val arapca: List<List<String>> = emptyList(),
         /** Arapça pasajda ipucu kelimeleri (sözlüğün "soru" satırları ve soru türü; normalize, kelime başıyla). */
         val arapIpucu: List<String> = emptyList(),
+        /** "kaç / ne kadar" sorusu (yeni yöntemde cevabı taşıyan cümle yalnız bunda aranır). */
+        val miktar: Boolean = false,
     )
 
     /** Süre ya da miktar sorusunu belli eden kelimeler (normalize). */
@@ -276,7 +278,7 @@ object Tahkik {
             val zorunlu = kelimeler.filter { it.length >= 2 && it !in DURAK }.map { kok(it) }.filter { it !in DURAK }.distinct().take(EN_COK_ANAHTAR)
             val ipucu = (if (miktar) SURE_IPUCU else emptyList()) + (if (hukum) HUKUM_IPUCU else emptyList()) + (if (sart) SART_IPUCU else emptyList())
             val arIpucu = (if (miktar) ARAPCA_SURE_IPUCU else emptyList()) + (if (hukum) ARAPCA_HUKUM_IPUCU else emptyList()) + (if (sart) ARAPCA_SART_IPUCU else emptyList())
-            return Cozum(zorunlu, ipucu.distinct(), zorunlu.filter { z -> TUR_KOKLERI.any { z.startsWith(it) } }, arapIpucu = arIpucu.distinct())
+            return Cozum(zorunlu, ipucu.distinct(), zorunlu.filter { z -> TUR_KOKLERI.any { z.startsWith(it) } }, arapIpucu = arIpucu.distinct(), miktar = miktar)
         }
         val ipucu = if (miktar) SURE_IPUCU else emptyList()
         val zorunlu = kelimeler
@@ -483,7 +485,16 @@ object Tahkik {
     }
     private const val RRF_K_YENI = 60
 
-    private val SAYI = Regex("\\d|\\b(bir|iki|üç|uc|dört|dort|beş|bes|altı|alti|yedi|sekiz|dokuz|on|yirmi|otuz|kırk|kirk|elli|yüz|yuz|bin)\\b|ثلاث|اربع|خمس|سبع|عشر|يوم|ليل")
+    /** Sayı ve süre sözü: rakam, Türkçe sayı adı (iki ve üstü; "bir" yalnız "bir gün/gece…" ile, "on" çok anlamlı), Arapça sayı ve gün/gece kelimesi (kelime olarak). */
+    private val SAYI_TR = Regex("\\d|(?<!\\p{L})(iki|üç|dört|beş|altı|yedi|sekiz|dokuz|yirmi|otuz|kırk|elli|yüz|bin|bir (gün|gece|hafta|ay|yıl|saat))(?!\\p{L})")
+    private val SAYI_AR = listOf("ثلاث", "ثلاثه", "اربع", "اربعه", "خمس", "خمسه", "سبع", "سبعه", "عشر", "عشره", "يوم", "يوما", "ليله", "ايام", "ساعه", "شهر")
+    private fun sayiVar(t: String): Boolean {
+        if (arapcaMi(t)) {
+            val k = AramaNormu.normallestir(t).split(' ').map { arapGovde(it) }
+            return k.any { it in SAYI_AR } || t.any { it.isDigit() }
+        }
+        return SAYI_TR.containsMatchIn(t.lowercase(TR))
+    }
 
     /**
      * Cevabı taşıyan cümle (1.24.1, madde 6): "kaç / ne kadar" sorusunda ([Cozum.ipucu] dolu) alıntı süre/sayı ipucu
@@ -492,10 +503,10 @@ object Tahkik {
      */
     fun alintiyiSoruyaGore(k: Kaynak, c: Cozum): Kaynak {
         val baglam = k.baglam ?: return k
-        if (c.ipucu.isEmpty() && c.arapIpucu.isEmpty()) return k
+        if (!c.miktar) return k
         val bos = c.copy(ipucu = emptyList(), arapIpucu = emptyList())
         fun ipucuVar(t: String) = isabet(t, c) > isabet(t, bos)
-        if (ipucuVar(k.alinti) && SAYI.containsMatchIn(k.alinti.lowercase(TR))) return k
+        if (ipucuVar(k.alinti) && sayiVar(k.alinti)) return k
         val t = baglam.trim()
         // Cümle sınırları: boşluktan önce . ! ? ؟ (kesik "…" uçları aday olmaz).
         val araliklar = ArrayList<IntRange>()
@@ -505,7 +516,7 @@ object Tahkik {
         val cumleler = araliklar.map { it to t.substring(it.first, it.last + 1).trim() }
             .filter { (_, c2) -> c2.length >= EN_KISA_CUMLE && !c2.startsWith("…") && !c2.endsWith("…") }
         val aBas = t.indexOf(k.alinti).takeIf { it >= 0 } ?: 0
-        val en = cumleler.filter { (_, c2) -> ipucuVar(c2) && SAYI.containsMatchIn(c2.lowercase(TR)) }
+        val en = cumleler.filter { (_, c2) -> c2.length <= EN_UZUN_CEVAP && ipucuVar(c2) && sayiVar(c2) }
             .minByOrNull { (r, _) -> kotlin.math.abs(r.first - aBas) } ?: return k
         var r = en.first
         if (en.second.length < KISA_CEVAP) {
@@ -513,22 +524,25 @@ object Tahkik {
             araliklar.getOrNull(i - 1)?.let { onceki -> if (!t.substring(onceki.first, onceki.last + 1).trim().startsWith("…")) r = onceki.first..r.last }
         }
         val yeni = t.substring(r.first, r.last + 1).trim()
-        return if (yeni.isNotEmpty() && baglam.contains(yeni)) k.copy(alinti = yeni) else k
+        return if (yeni.isNotEmpty() && yeni.length <= EN_UZUN_CEVAP && baglam.contains(yeni)) k.copy(alinti = yeni) else k
     }
     private const val KISA_CEVAP = 60
+    /** Cevap cümlesi en çok bu kadar harf (noktalamasız Arapça paragraf bütünüyle alıntı olmasın). */
+    private const val EN_UZUN_CEVAP = 480
 
     /**
      * Arama notu (1.23.1): aday sayıları, en yakın anlam ve en yakın Arapça benzerlik (K65 eşik ayarı için). Arapça
      * uyarısı yalnız gerçek sebebi söyler: kapsamda Arapça kitap yok, Arapça anlam dizini yok ya da en yakın Arapça
      * parça eşiğin altında.
      */
-    fun adayNotu(kaynaklar: List<Kaynak>, anlamVar: Boolean, arapcaKitap: Int, enYakinArapca: Double?, arapcaTaban: Double = 0.30): String {
+    fun adayNotu(kaynaklar: List<Kaynak>, anlamVar: Boolean, arapcaKitap: Int, enYakinArapca: Double?, arapcaTaban: Double = 0.30, sozlukVar: Boolean = false): String {
         val arapca = kaynaklar.count { it.arapcaKaynak }
         val enYakin = kaynaklar.filterNot { it.arapcaKaynak }.mapNotNull { it.benzerlik }.maxOrNull()
         return "Bulunan aday pasaj: Türkçe ${kaynaklar.size - arapca}, Arapça $arapca" +
             (enYakin?.let { " · en yakın anlam %.2f".format(TR, it) } ?: "") +
             (enYakinArapca?.let { " · en yakın Arapça %.2f".format(TR, it) } ?: "") +
             when {
+                !anlamVar && sozlukVar -> " (anlam modeli yok ya da açılmadı: Türkçe kelimelerle ve sözlükteki Arapça terimlerle arandı. Ayarlar › Kurulum › Modeller)."
                 !anlamVar -> " (anlam modeli yok ya da açılmadı: yalnız Türkçe kelimelerle arandı; Arapça pasaj anlam aramasıyla gelir. Ayarlar › Kurulum › Modeller)."
                 arapcaKitap == 0 -> " (kapsamda Arapça kitap yok)."
                 enYakinArapca == null -> " (Arapça kitapların anlam dizini hazır değil: Ayarlar › Kurulum › Dizinler)."

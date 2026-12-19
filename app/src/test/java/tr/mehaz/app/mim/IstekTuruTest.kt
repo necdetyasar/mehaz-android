@@ -77,4 +77,13 @@ class IstekTuruTest {
         assertEquals(IstekTuru.ISTILAH, t("Sünnet nedir?"))
         assertEquals(IstekTuru.ISTILAH, t("Teyemmüm nedir?"))
     }
+
+    @Test fun terimTamlamasiIstilahKalir() {
+        fun t(x: String) = IstekTuru.coz(x).tur
+        assertEquals(IstekTuru.ISTILAH, t("Sünnet-i müekkede nedir?"))
+        assertEquals(IstekTuru.ISTILAH, t("Farz-ı kifaye nedir?"))
+        assertEquals(IstekTuru.ISTILAH, t("Hükmî temizlik nedir?"))
+        assertEquals(IstekTuru.ISTILAH, t("Vakt-i kerahet nedir?"))
+        assertEquals(IstekTuru.SORU, t("Hayzın süresi nedir?"))
+    }
 }

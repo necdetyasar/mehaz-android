@@ -87,4 +87,12 @@ class ArapcaAracTest {
         assertNull(ArapcaArac.uyari("يجوز — Caizdir"))
         assertNull(ArapcaArac.uyari("başlık satırı"))
     }
+
+    @Test fun olumsuzlukUyarisiKelimeIcindeAldanmaz() {
+        assertTrue(ArapcaArac.uyari("لَا زَكَاةَ — Malında zekât") != null)
+        assertNull(ArapcaArac.uyari("غير الماء — Sudan başka"))
+        assertNull(ArapcaArac.uyari("لا يصح — Sahih olmaz"))
+        assertNull(ArapcaArac.uyari("لم يتوضأ — Abdest almayan"))
+        assertTrue(ArapcaArac.uyari("لا يجب — Yapmalı") != null)
+    }
 }

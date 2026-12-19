@@ -41,8 +41,6 @@ object MimSohbet {
     const val EN_COK = 768
     /** Sor cevabının en çok belirteci (K62: telefonda ~5 belirteç/sn yazılır; kısa cevap istenir). */
     const val EN_COK_SOR = 400
-    /** 6.9: görüş karşılaştırmada en çok eser (eser başına bir kart). */
-    /** 6.9: konu taramasında en çok kart (eser başına iki). */
 
     /** "Süre: 12 sn (arama 1 sn, yazma 11 sn)"; tek aşamada ayraç yazılmaz (1.23.1: "Süre: 1 sn (arama 1 sn)" çift görünüyordu). */
     private fun sureNotu(tToplam: Long, sureler: List<String>): String =
@@ -584,7 +582,11 @@ object MimSohbet {
                         val sirali = KaynakBulucu.sirala(b, tur, istekTuru.sorgu)
                         notlar += Tahkik.istekNotu(tur, istekTuru.sorgu, sirali, tr.mehaz.app.core.database.arama.NakilArama.ESER_BASINA, b.taranan)
                         if (tur != IstekTuru.TAHRIC) {
-                            notlar += Tahkik.adayNotu(b.kaynaklar, b.anlamVar, b.arapcaKitap, b.enYakinArapca, KaynakBulucu.ARAPCA_TABAN)
+                            notlar += Tahkik.adayNotu(
+                                b.kaynaklar, b.anlamVar, b.arapcaKitap, b.enYakinArapca,
+                                if (b.yeni) KaynakBulucu.ARAPCA_SIRA_TABAN else KaynakBulucu.ARAPCA_TABAN,
+                                sozlukVar = b.arapcaTerimler.isNotEmpty(),
+                            )
                         }
                         sureler += "arama ${saniye(tArama)}"
                         canliKaynaklar = sirali.filterNot { it.elendi }

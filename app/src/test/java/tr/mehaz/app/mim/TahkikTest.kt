@@ -336,4 +336,18 @@ class TahkikTest {
         assertTrue(!Tahkik.istekNotu(IstekTuru.GORUS, "x", emptyList(), taranan = 12).contains("Taranan"))
         assertEquals("", Tahkik.istekNotu(IstekTuru.SORU, "x", emptyList(), taranan = 3))
     }
+
+    @Test fun cevapCumlesiYalnizMiktarSorusunda() {
+        val baglam = "Misvak sünnettir ve her vakit müstehaptır. İki rekât namazdan önce misvak sünnettir ve faziletlidir. Başka bir cümle de burada."
+        val k = ka("t1", 3, "Misvak sünnettir ve her vakit müstehaptır.", "tr", baglam = baglam)
+        assertEquals(k, Tahkik.alintiyiSoruyaGore(k, Tahkik.cozumle("Misvakın hükmü nedir?", yeni = true)))
+        // "bir" tek başına sayı sayılmaz.
+        val c = Tahkik.cozumle("Mest üzerine meshin müddeti ne kadardır?", yeni = true)
+        val k2 = ka("t2", 4, "Mest üzerine mesh caizdir ve sünnetle sabittir.", "tr", baglam = "Mest üzerine mesh caizdir ve sünnetle sabittir. Bir kimse gelince bu iş biter ve öyle kalır, gece olur.")
+        assertEquals(k2, Tahkik.alintiyiSoruyaGore(k2, c))
+        // Noktalamasız uzun Arapça paragraf alıntı olmaz.
+        val uzun = "ومده المسح يوم وليله " + "والكلام في ذلك طويل ".repeat(40)
+        val k3 = ka("a1", 5, "ومده المسح", "ar", baglam = uzun)
+        assertTrue(Tahkik.alintiyiSoruyaGore(k3, c).alinti.length <= 480)
+    }
 }

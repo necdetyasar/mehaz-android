@@ -56,7 +56,8 @@ class SozlukTest {
     }
 
     @Test fun enCokDortSatir() {
-        assertTrue(s.eslestir("abdest mesh mest kaplar müddet abdestin farzları", enCok = 4).size <= 4)
+        val e = s.eslestir("abdest mesh mest kaplar müddet abdestin farzları ne kadar", enCok = 4)
+        assertTrue(e.count { !it.soru } <= 4 && e.count { it.soru } <= Sozluk.EN_COK_SORU)
     }
 
     /** Uygulamadaki varlık, araştırma klasöründeki sözlükle aynı (elle kopyalandı; ikisi ayrışmasın). */
@@ -71,5 +72,21 @@ class SozlukTest {
         assertTrue(e.toString(), e.any { m -> m.arapca.any { it.contains(AramaNormu.normallestir("فروض")) } })
         val m = gercek.eslestir("Mest üzerine mesh müddeti ne kadardır?")
         assertTrue(m.toString(), m.any { x -> x.arapca.contains(AramaNormu.normallestir("مدة المسح")) })
+    }
+
+    /** Denetim 1.24.1: genel kelimeler alakasız bab satırına düşmez; ünlü düşmesi; soru satırı konu satırından önce. */
+    @Test fun genelKelimeVeUnluDusmesi() {
+        val t = Sozluk.oku(listOf(
+            "yargi\tşehâdet\tşahit sayısı;dört;bir\tمراتب الشهادة;أربعة\t",
+            "muamelat\ticâre\tkira süresi;müddet\tالمدة;مدة الإجارة\t",
+            "soru\tsüre\tne kadar;müddet\tمدة;المدة\t",
+            "ibadet\thayız\thayız;hayz\tالحيض;حيض\t",
+            "ibadet\tabdest\tabdest\tالوضوء\t",
+        ).joinToString("\n"))
+        assertEquals(listOf("abdest"), t.eslestir("Bir kimse abdest alırken").map { it.turkce })
+        val h = t.eslestir("Hayzın müddeti ne kadardır?")
+        assertTrue(h.toString(), h.any { it.turkce == "hayız" && !it.soru })
+        assertTrue(h.toString(), h.none { it.arapca.contains(AramaNormu.normallestir("مدة الإجارة")) })
+        assertTrue(h.toString(), h.any { it.soru })
     }
 }

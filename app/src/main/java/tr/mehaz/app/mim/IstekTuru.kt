@@ -36,8 +36,8 @@ enum class IstekTuru(val ad: String) {
         private val TAHRIC_SON = Regex("\\s*(hangi kitaplarda (geçiyor|var)|nerelerde geçiyor|nerede geçiyor)\\s*\\??\\s*$", RegexOption.IGNORE_CASE)
         private val GORUS_SOZ = Regex("(?<!\\p{L})(görüşleri|görüşler|görüşü|görüşlerini|karşılaştır(?:ın|ma|ması)?|ihtilaf(?:ı|ları)?|mezheplerin|mezhepler|mezheplere göre)(?!\\p{L})", RegexOption.IGNORE_CASE)
         private val ISTILAH_SON = Regex("\\s*(ne demek(tir)?|nedir|neye denir|tarifi( nedir)?|tanımı( nedir)?|ıstılahta ne(dir)?)\\s*\\??\\s*$", RegexOption.IGNORE_CASE)
-        /** Soru türü sözleri (süre, hüküm, şart, miktar, sayı): bunlarla biten "… nedir" ıstılah sayılmaz. */
-        private val TUR_SOZ = Regex("(?<!\\p{L})(müddet|süre|hüküm|hükm|şart|miktar|vakt|vakit|sayı|farz|sünnet|kaç)", RegexOption.IGNORE_CASE)
+        /** Soru türü sözleri, iyelik ekiyle ("meshin müddeti", "misvakın hükmü"): bunlar geçen "… nedir" ıstılah sayılmaz. "Farz-ı kifaye", "hükmî temizlik" terimdir. */
+        private val TUR_SOZ = Regex("(?<!\\p{L})(müddeti|süresi|hükmü|şartı|şartları|miktarı|vakti|sayısı|farzları|sünnetleri|mekruhları|kaç)(?!\\p{L})", RegexOption.IGNORE_CASE)
         private val TIRNAK = Regex("[\"“«]([^\"”»]{2,})[\"”»]")
 
         fun coz(soru: String): Cozum {

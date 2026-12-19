@@ -122,10 +122,11 @@ enum class ArapcaArac(val ad: String, val belirtec: Int, val uyari: String?) {
             return gruplar.zip(l).joinToString("\n") { (a, t) -> "$a — $t" }
         }
 
-        /** Arapçadaki olumsuzluk kelimeleri (harekesiz; و/ف ekli de). "ما" çok anlamlı olduğu için yok. */
-        private val AR_OLUMSUZ = setOf("لا", "لم", "لن", "ليس", "ليست", "غير", "بلا", "بغير")
+        /** Arapçadaki olumsuzluk kelimeleri (harekesiz; و/ف ekli de). "ما" ve "غير" ("başka") çok anlamlı olduğu için yok. */
+        private val AR_OLUMSUZ = setOf("لا", "لم", "لن", "ليس", "ليست", "بلا", "بغير")
         private val AR_ISTISNA = setOf("الا", "إلا", "سوى")
-        private val TR_OLUMSUZ = Regex("(değil|yok|asla|hiç|olmaz|m[ae]z$|m[ae]d[ıiuü]|m[ae]y[ıiaeuü]|m[ae]m[ıiuü]ş|m[ae]s[ıi]n|m[ae]l[ıi]|m[ae]dan|m[ae]ks[ıi]z|s[ıiuü]z$|s[ıiuü]zl)")
+        /** Türkçe olumsuzluk: ayrı kelime ya da kelime sonundaki olumsuz fiil eki (ör. olmaz, yıkamadı, yapmayan, abdestsiz). */
+        private val TR_OLUMSUZ = Regex("^(değil\\p{L}*|yok\\p{L}*|asla|hiç|hiçbir|olmaz\\p{L}*)$|\\p{L}{2}(m[ae]z(l[ae]r)?|m[ae]z(s[ae]|d[ıi])\\p{L}*|m[ae]d[ıiuü](m|n|k|l[ae]r|ğ\\p{L}*)?|m[ae]y(an|en|[ıiuü]p|[ıiuü]nc[ae]|ac[ae]k\\p{L}*|[ıiuü]z|[ıi]n)|m[ae]m[ıiuü]ş\\p{L}*|m[ae]s[ıi]n(l[ae]r)?|m[ae]dan|m[ae]ks[ıi]z\\p{L}*|s[ıiuü]z(l[ae]r)?|s[ıiuü]zl\\p{L}*|m[ae]m[ae]\\p{L}*)$")
         private val TR_ISTISNA = Regex("(ancak|başka|hariç|dışında|sadece|yalnız|müstesna|meğer|ise de)")
         private val TR_ISTISNA_DEGIL = setOf("namaz", "namazı", "namazın", "namazda", "namazdan", "namaza")
 
@@ -140,7 +141,7 @@ enum class ArapcaArac(val ad: String, val belirtec: Int, val uyari: String?) {
             val tr = satir.substring(i + 1).lowercase(java.util.Locale.forLanguageTag("tr"))
             val trKelime = tr.split(Regex("[^\\p{L}]+")).filter { it.isNotEmpty() && it !in TR_ISTISNA_DEGIL }
             fun var_(kume: Set<String>) = ar.any { it in kume || onekliMi(it, kume) }
-            if (var_(AR_OLUMSUZ) && trKelime.none { w -> TR_OLUMSUZ.containsMatchIn(w) && w.length > 2 }) return "Arapçada olumsuzluk var, Türkçede görünmüyor."
+            if (var_(AR_OLUMSUZ) && trKelime.none { w -> TR_OLUMSUZ.containsMatchIn(w) }) return "Arapçada olumsuzluk var, Türkçede görünmüyor."
             if (var_(AR_ISTISNA) && !TR_ISTISNA.containsMatchIn(tr)) return "Arapçada istisna (إلا) var, Türkçede görünmüyor."
             return null
         }

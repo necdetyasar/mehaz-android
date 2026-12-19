@@ -243,15 +243,17 @@ object KaynakBulucu {
             "SELECT count(*) FROM page p WHERE p.searchable=1 AND p.book_id IN (${arapKitaplar.joinToString(",") { "?" }})",
             *arapKitaplar.toTypedArray(),
         ) { it.int(0) } ?: 0
-        val sinir = maxOf(SEYREK_EN_AZ, (toplam * SIK_ORAN).toInt())
+        val sinir = maxOf(SIK_EN_AZ, (toplam * SIK_ORAN).toInt())
         val atilan = ArrayList<String>()
         val satirlar = ArrayList<List<String>>()
         for (e in eslesmeler.filterNot { it.soru }) {
             if (iptal()) break
-            // Çok kelimeli karşılık önce (daha belirleyici), sonra sözlük sırası; her satırdan en çok iki.
+            // Sözlük sırasıyla (ilk karşılık ana terimdir); her satırdan en çok iki. Üç harften kısa terim trigram
+            // dizininde aranamaz: sayılmaz, "atılan" da yazılmaz.
             val secilen = ArrayList<String>()
-            for (t in e.arapca.sortedByDescending { it.count { c -> c == ' ' } }) {
+            for (t in e.arapca) {
                 if (secilen.size >= SATIR_BASINA_TERIM) break
+                if (t.replace(" ", "").length < 3) continue
                 val n = arapcaSay(vt, t, arapKitaplar, sinir)
                 if (n in 1..sinir) secilen += t else atilan += t
             }
@@ -492,6 +494,8 @@ object KaynakBulucu {
     private const val SIK_ORAN = 0.25
     /** K67: bir sözlük satırından en çok terim. */
     private const val SATIR_BASINA_TERIM = 2
+    /** K67: küçük kütüphanede "çok sık" sınırı en az bu kadar sayfa (ana terim atılmasın). */
+    private const val SIK_EN_AZ = 20
     /** Ayırt edici kelime: sayfaların en çok bu oranında geçer (küçük kütüphanede en az [SEYREK_EN_AZ] sayfa). */
     private const val SEYREK_ORAN = 0.05
     private const val SEYREK_EN_AZ = 3

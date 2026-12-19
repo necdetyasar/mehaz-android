@@ -17,7 +17,8 @@ object AramaOlcumu {
     data class Soru(val soru: String, val beklenen: List<Beklenen>)
 
     enum class Yontem(val ad: String, val yeni: Boolean, val sozluk: Boolean) {
-        ESKI("1.24.0", false, false),
+        /** K65 sıralaması (1.24.0'ın arama yolu; 1.24.1'deki "… nedir" düzeltmesi bunda da geçerli). */
+        ESKI("Eski sıralama", false, false),
         YENI("Yeni sıralama", true, false),
         SOZLUK("Yeni + sözlük", true, true),
     }
