@@ -18,7 +18,7 @@
 
 ### 19.12.2026 · 2.0.0 (K69) · Sade sürüm
 - Yapılan: yeni `AramaEkrani.kt` (boşta logo + "Me'haz" + kutu ortada; aranınca sonuçlar, kutu altta; kutu dokununca genişler, × temizler; + Arama seçenekleri, panel kapanınca klavye yeniden açılır). `AltCubuk.kt` yüzen hap, 4 sekme, seçili simge dolu ve parlak; klavye açıkken gizli. `MehazType` yazı ölçeği 1,12. Arama yalnız Türkçe kitaplarda ve Lafız; panelde Arama türü ve Dil satırları kalktı. `Dizinler.ANLAM_KAPALI`: anlam dizini başlamaz, kelime dizini kendiliğinden. Ayarlar: Kurulum → "Kitaplar" (Kitap ekle, Arşiv, Arama dizini kartı); Mim ve Vird, Arama ölçümü, Modeller, Model denemesi ve okuyucudaki Mana düğmesi gizli. Sürüm 2.0.0 (86).
-- Test: yerel birim testleri ve GitHub Actions sonucu aşağıda; **telefonda denenmedi.**
+- Test: GitHub Actions 50525453264 (commit 1b619ec) başarılı: derleme, birim testler, lint, INTERNET kontrolü, imzalı release APK. **Telefonda denenmedi.**
 - Açık kalan: yapay zekâ kodu silinmedi (OCR'dan sonra yeniden açılabilir); diğer ekranlardaki simgeler büyütülmedi (yalnız yazı ölçeği ve alt çubuk).
 
 
