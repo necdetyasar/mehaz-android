@@ -3,7 +3,7 @@ package tr.mehaz.app.core.database
 import java.io.File
 
 /**
- * `library.db` şeması (docs/04_MIMARI/semalar/v1-reader.sql + v2-kitap-bilgisi.sql + v3-arama-dizini.sql + v4-pasaj.sql + v5-arsiv.sql + v6-anlam-dizini.sql + v7-sohbet.sql + v8-sohbet-ayn.sql + v9-kunye-serh.sql). Metinler belgelerle
+ * `library.db` şeması (docs/04_MIMARI/semalar/v1-reader.sql + v2-kitap-bilgisi.sql + v3-arama-dizini.sql + v4-pasaj.sql + v5-arsiv.sql + v6-anlam-dizini.sql + v7-sohbet.sql + v8-sohbet-ayn.sql + v9-kunye-serh.sql + v10-belge-kaynagi.sql). Metinler belgelerle
  * birebir aynıdır; birim testi karşılaştırır. Yayımlanmış bir geçiş değiştirilmez; yenisi eklenir.
  */
 object KutuphaneSemasi {
@@ -104,6 +104,17 @@ ALTER TABLE book ADD COLUMN edition TEXT CHECK(edition IS NULL OR length(edition
 ALTER TABLE book ADD COLUMN commentary_of TEXT CHECK(commentary_of IS NULL OR length(commentary_of) BETWEEN 1 AND 64);
 """
 
+    /** v10 eklenen belgenin kaynağı ve otomatik ilim dalı — `semalar/v10-belge-kaynagi.sql` ile aynı (2.4.0, K73). */
+    const val V10 = """-- v10: eklenen belgenin kaynağı ve otomatik ilim dalı (2.4.0, K73). Kütüphane.html'den gelen kitaplarda source_kind ve source_name boş, category_auto 0 kalır.
+-- source_kind: kitabın üretildiği dosya türü ('txt', 'md', 'pdf'); NULL = Kütüphane.html.
+-- source_name: seçilen dosyanın adı (yalnız gösterim için; dosyanın kendisi saklanmaz); NULL = yok.
+-- category_auto: 1 = ilim dalı içe aktarmada başlık ve müellif ipuçlarından kendiliğinden seçildi, kullanıcı henüz onaylamadı;
+-- 0 = dalı kullanıcı seçti ya da dal yok. Kullanıcı kitap bilgisini kaydedince 0 olur.
+ALTER TABLE book ADD COLUMN source_kind TEXT CHECK(source_kind IS NULL OR source_kind IN ('txt','md','pdf'));
+ALTER TABLE book ADD COLUMN source_name TEXT CHECK(source_name IS NULL OR length(source_name) BETWEEN 1 AND 255);
+ALTER TABLE book ADD COLUMN category_auto INTEGER NOT NULL DEFAULT 0 CHECK(category_auto IN (0,1));
+"""
+
     val GECISLER: List<Gecis> = listOf(
         Gecis(1, "v1 okuyucu şeması") { it.betik(V1) },
         Gecis(2, "kitap bilgisi: ilim dalı ve cilt") { it.betik(V2) },
@@ -114,6 +125,7 @@ ALTER TABLE book ADD COLUMN commentary_of TEXT CHECK(commentary_of IS NULL OR le
         Gecis(7, "Mim sohbet geçmişi") { it.betik(V7) },
         Gecis(8, "Ayn sohbetleri (sohbet kipine 'ayn')") { it.betik(V8) },
         Gecis(9, "künye ve şerh bağlantısı") { it.betik(V9) },
+        Gecis(10, "belge kaynağı ve otomatik ilim dalı") { it.betik(V10) },
     )
 
     /**

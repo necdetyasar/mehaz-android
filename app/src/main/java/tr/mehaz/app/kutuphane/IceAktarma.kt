@@ -9,13 +9,21 @@ import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import tr.mehaz.app.core.database.kitap.BelgeIcerigi
+import tr.mehaz.app.core.database.kitap.BelgeKitabi
+import tr.mehaz.app.core.database.kitap.BelgeMetni
+import tr.mehaz.app.core.database.kitap.BelgeYazici
 import tr.mehaz.app.core.database.kitap.IceAktarici
 import tr.mehaz.app.core.database.kitap.IceAktarmaRaporu
 import tr.mehaz.app.core.database.kitap.IptalEdildi
 import tr.mehaz.app.core.database.kitap.KitapDosyasiHatasi
+import tr.mehaz.app.core.database.kitap.KitapSonucu
+import tr.mehaz.app.core.database.kitap.KunyeTahmini
 import tr.mehaz.app.core.database.kitap.KutuphaneOzeti
 import tr.mehaz.app.core.database.kitap.kutuphaneOzeti
 import java.io.File
+import java.text.NumberFormat
+import java.util.Locale
 import java.util.concurrent.Executors
 
 /** Kitap Ekle ekranının durumu. */
@@ -29,15 +37,51 @@ sealed interface IceAktarmaDurumu {
     data object IptalEdildiDurum : IceAktarmaDurumu
 }
 
+/** İçe aktarma adımının durumu (K73: ✓ adım listesi). */
+enum class AdimDurumu { BEKLIYOR, SURUYOR, TAMAM, ATLANDI, UYARI, HATA }
+
+/** İçe aktarma ekranındaki bir satır: "✓ Dosya kopyalandı", "⟳ Sayfalar okunuyor 84/320" gibi. */
+data class Adim(val anahtar: String, val baslik: String, val durum: AdimDurumu, val ayrinti: String? = null, val oran: Float? = null)
+
+/** Eklenen belgenin künyesi (sonuç kartı için). */
+data class EklenenBelge(
+    val id: String,
+    val baslik: String,
+    val muellif: String?,
+    val dal: String?,
+    val dalOtomatik: Boolean,
+    val dalOnerisi: String?,
+    val dil: String,
+    val tur: String,
+)
+
+/** Seçilen dosyanın türü. */
+enum class DosyaTuru(val ad: String) {
+    MEHAZ("Me'haz kütüphanesi (HTML)"),
+    PDF("PDF"),
+    TXT("Düz metin (TXT)"),
+    MD("Markdown (MD)"),
+}
+
 /**
- * Kütüphane.html içe aktarma işi (Görev 2.2c). Tek iş parçacığında çalışır; durum Compose'a
- * ana iş parçacığından yazılır. Ekrandan çıkılsa da iş sürer (uygulama açık kaldıkça).
- * Seçilen dosya önce uygulamanın özel alanına kopyalanır (özet bu sırada hesaplanır), iş bitince silinir.
+ * Kitap ekleme işi (Görev 2.2c; 2.4.0 K73 ile TXT, MD ve metinli PDF). Tek iş parçacığında çalışır; durum
+ * Compose'a ana iş parçacığından yazılır. Ekrandan çıkılsa da iş sürer (uygulama açık kaldıkça).
+ * Seçilen dosya önce uygulamanın özel alanına kopyalanır (SHA-256 bu sırada hesaplanır), iş bitince silinir;
+ * özgün dosya saklanmaz. Tür, dosyanın ilk baytlarından ve adından anlaşılır.
  */
 object IceAktarma {
     var durum: IceAktarmaDurumu by mutableStateOf(IceAktarmaDurumu.Bos)
         private set
     var ozet: KutuphaneOzeti? by mutableStateOf(null)
+        private set
+    /** Adım listesi (✓ / ⟳ / ○ / – / ! / ✗). */
+    var adimlar: List<Adim> by mutableStateOf(emptyList())
+        private set
+    /** Son eklenen belgenin künyesi; Kütüphane.html eklemesinde null. */
+    var eklenen: EklenenBelge? by mutableStateOf(null)
+        private set
+    /** Seçilen dosyanın adı. */
+    var dosyaAdi: String? by mutableStateOf(null)
         private set
 
     val calisiyor: Boolean
@@ -48,6 +92,37 @@ object IceAktarma {
     private val ana = Handler(Looper.getMainLooper())
 
     private fun yaz(d: IceAktarmaDurumu) = ana.post { durum = d }
+
+    /** İşçi tarafındaki adım listesi; her değişiklikte kopyası ekrana gönderilir. */
+    private class Adimlar {
+        private val liste = ArrayList<Adim>()
+        private fun gonder() { val k = liste.toList(); ana.post { adimlar = k } }
+        fun ekle(anahtar: String, baslik: String, durum: AdimDurumu = AdimDurumu.BEKLIYOR, ayrinti: String? = null) {
+            liste.removeAll { it.anahtar == anahtar }
+            liste += Adim(anahtar, baslik, durum, ayrinti)
+            gonder()
+        }
+        fun yaz(anahtar: String, baslik: String, durum: AdimDurumu, ayrinti: String? = null, oran: Float? = null) {
+            val i = liste.indexOfFirst { it.anahtar == anahtar }
+            val a = Adim(anahtar, baslik, durum, ayrinti, oran)
+            if (i < 0) liste += a else liste[i] = a
+            gonder()
+        }
+        /** Sürmekte olan adım hata olur; bekleyenler kaldırılır. */
+        fun hata(mesaj: String) {
+            val i = liste.indexOfFirst { it.durum == AdimDurumu.SURUYOR }
+            if (i >= 0) liste[i] = liste[i].copy(durum = AdimDurumu.HATA, ayrinti = mesaj, oran = null)
+            else liste += Adim("hata", "Eklenemedi", AdimDurumu.HATA, mesaj)
+            liste.removeAll { it.durum == AdimDurumu.BEKLIYOR }
+            gonder()
+        }
+        fun iptal() {
+            val i = liste.indexOfFirst { it.durum == AdimDurumu.SURUYOR }
+            if (i >= 0) liste[i] = liste[i].copy(durum = AdimDurumu.HATA, ayrinti = "İptal edildi; yarım kalan kitap eklenmedi.", oran = null)
+            liste.removeAll { it.durum == AdimDurumu.BEKLIYOR }
+            gonder()
+        }
+    }
 
     /** Kütüphanedeki kitap/sayfa sayılarını veritabanından yeniler. */
     fun ozetiYenile(context: Context) {
@@ -68,15 +143,49 @@ object IceAktarma {
     fun basarililariKaldir() {
         when (val d = durum) {
             is IceAktarmaDurumu.Bitti -> {
-                val kalan = d.rapor.kitaplar.filter {
-                    it.durum == tr.mehaz.app.core.database.kitap.KitapSonucu.Durum.HATA ||
-                        it.durum == tr.mehaz.app.core.database.kitap.KitapSonucu.Durum.ATLANDI
+                val kalan = d.rapor.kitaplar.filter { it.durum == KitapSonucu.Durum.HATA || it.durum == KitapSonucu.Durum.ATLANDI }
+                if (kalan.isEmpty()) {
+                    durum = IceAktarmaDurumu.Bos
+                    adimlar = emptyList()
+                    eklenen = null
+                    dosyaAdi = null
+                } else {
+                    durum = IceAktarmaDurumu.Bitti(d.rapor.copy(kitaplar = kalan, temizlenenOge = 0, bilinmeyenBlok = 0))
                 }
-                durum = if (kalan.isEmpty()) IceAktarmaDurumu.Bos else IceAktarmaDurumu.Bitti(d.rapor.copy(kitaplar = kalan, temizlenenOge = 0, bilinmeyenBlok = 0))
             }
-            IceAktarmaDurumu.IptalEdildiDurum -> durum = IceAktarmaDurumu.Bos
+            IceAktarmaDurumu.IptalEdildiDurum -> { durum = IceAktarmaDurumu.Bos; adimlar = emptyList(); dosyaAdi = null }
             else -> Unit
         }
+    }
+
+    private val SAYI = NumberFormat.getIntegerInstance(Locale.forLanguageTag("tr"))
+    private fun sayi(n: Number) = SAYI.format(n)
+
+    private fun boyut(bayt: Long): String = when {
+        bayt >= 1024L * 1024 -> String.format(Locale.forLanguageTag("tr"), "%.1f MB", bayt / (1024.0 * 1024))
+        bayt >= 1024 -> "${sayi(bayt / 1024)} KB"
+        else -> "${sayi(bayt)} bayt"
+    }
+
+    /** Dosyanın türü: önce içerik imzası (%PDF), sonra adın uzantısı, sonra MIME; tanınmazsa null. */
+    internal fun turBul(ilkBaytlar: ByteArray, ad: String?, mime: String?): DosyaTuru? {
+        if (ilkBaytlar.size >= 5 && String(ilkBaytlar, 0, 5, Charsets.ISO_8859_1) == "%PDF-") return DosyaTuru.PDF
+        val uzanti = ad?.substringAfterLast('.', "")?.lowercase(Locale.ROOT).orEmpty()
+        when (uzanti) {
+            "pdf" -> return DosyaTuru.PDF
+            "html", "htm" -> return DosyaTuru.MEHAZ
+            "md", "markdown" -> return DosyaTuru.MD
+            "txt", "text" -> return DosyaTuru.TXT
+        }
+        when (mime?.lowercase(Locale.ROOT)) {
+            "application/pdf" -> return DosyaTuru.PDF
+            "text/html" -> return DosyaTuru.MEHAZ
+            "text/markdown", "text/x-markdown" -> return DosyaTuru.MD
+            "text/plain" -> return DosyaTuru.TXT
+        }
+        val bas = String(ilkBaytlar, Charsets.ISO_8859_1).trimStart().lowercase(Locale.ROOT)
+        if (bas.startsWith("<!doctype html") || bas.startsWith("<html")) return DosyaTuru.MEHAZ
+        return null
     }
 
     fun baslat(context: Context, uri: Uri) {
@@ -88,42 +197,78 @@ object IceAktarma {
         val app = context.applicationContext
         iptalIstendi = false
         durum = IceAktarmaDurumu.Kopyalaniyor(0, null)
+        adimlar = emptyList()
+        eklenen = null
+        dosyaAdi = null
         isci.execute {
-            val gecici = File(app.cacheDir, "ice-aktarma/kaynak.html")
+            val klasor = File(app.cacheDir, "ice-aktarma")
+            val gecici = File(klasor, "kaynak.bin")
+            val a = Adimlar()
             try {
-                val toplam = app.contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { c ->
-                    if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else null
+                var ad: String? = null
+                var toplam: Long? = null
+                app.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { c ->
+                    if (c.moveToFirst()) {
+                        if (!c.isNull(0)) ad = c.getString(0)
+                        if (!c.isNull(1)) toplam = c.getLong(1)
+                    }
                 }
+                val mime = runCatching { app.contentResolver.getType(uri) }.getOrNull()
+                ana.post { dosyaAdi = ad }
+                a.ekle("dosya", "Dosya kopyalanıyor", AdimDurumu.SURUYOR, ad)
                 // Geçici kopya (1×) + veritabanında açılmış sayfalar (yaklaşık 3×).
                 val bosYer = minOf(app.cacheDir.usableSpace, app.getDatabasePath("x").parentFile?.usableSpace ?: Long.MAX_VALUE)
-                if (toplam != null && toplam * 4 > bosYer) {
-                    Sistem.olay(app, "ICE_AKTARMA_HATASI")
-                    yaz(IceAktarmaDurumu.Hata("Telefonda yeterli boş yer yok: dosyanın yaklaşık dört katı kadar yer gerekir."))
-                    return@execute
+                val t = toplam
+                if (t != null && t * 4 > bosYer) {
+                    throw KitapDosyasiHatasi("Telefonda yeterli boş yer yok: dosyanın yaklaşık dört katı kadar yer gerekir.")
                 }
-                val ozet = app.contentResolver.openInputStream(uri)?.use { girdi ->
-                    IceAktarici.kopyalaVeOzetle(girdi, gecici, { iptalIstendi }) { yaz(IceAktarmaDurumu.Kopyalaniyor(it, toplam)) }
+                klasor.mkdirs()
+                val sha = app.contentResolver.openInputStream(uri)?.use { girdi ->
+                    IceAktarici.kopyalaVeOzetle(girdi, gecici, { iptalIstendi }) { n ->
+                        yaz(IceAktarmaDurumu.Kopyalaniyor(n, toplam))
+                        a.yaz("dosya", "Dosya kopyalanıyor", AdimDurumu.SURUYOR, ad, t?.takeIf { it > 0 }?.let { n.toFloat() / it })
+                    }
                 } ?: throw java.io.IOException("Dosya açılamadı")
+                a.yaz("dosya", "Dosya kopyalandı", AdimDurumu.TAMAM, listOfNotNull(ad, boyut(gecici.length())).joinToString(" · "))
+
+                val ilk = ByteArray(64)
+                val okunan = gecici.inputStream().use { it.read(ilk) }.coerceAtLeast(0)
+                val tur = turBul(ilk.copyOf(okunan), ad, mime)
+                    ?: throw KitapDosyasiHatasi("Bu dosya türü henüz eklenemiyor. Şimdilik PDF, TXT, MD ve Me'haz kütüphane dosyası (HTML) eklenebilir.")
                 yaz(IceAktarmaDurumu.Taraniyor)
-                val rapor = IceAktarici(KutuphaneDeposu.vt(app)).aktar(gecici, ozet, { iptalIstendi }) { i ->
-                    yaz(IceAktarmaDurumu.Aktariliyor(i.kitapSirasi, i.kitapSayisi, i.kitapAdi, i.islenenSayfa, i.toplamSayfa))
+                val rapor = when (tur) {
+                    DosyaTuru.MEHAZ -> mehaz(app, gecici, sha, a)
+                    DosyaTuru.TXT, DosyaTuru.MD -> metin(app, gecici, sha, ad ?: "Adsız.txt", tur, a)
+                    DosyaTuru.PDF -> pdf(app, gecici, sha, ad ?: "Adsız.pdf", a)
                 }
                 if (rapor.eklenenKitap > 0) Sistem.olay(app, "KITAP_EKLENDI", mapOf("kitap" to rapor.eklenenKitap.toLong(), "sayfa" to rapor.eklenenSayfa.toLong()))
-                if (rapor.kitaplar.any { it.durum == tr.mehaz.app.core.database.kitap.KitapSonucu.Durum.HATA }) Sistem.olay(app, "ICE_AKTARMA_HATASI")
+                if (rapor.kitaplar.any { it.durum == KitapSonucu.Durum.HATA }) Sistem.olay(app, "ICE_AKTARMA_HATASI")
                 yaz(IceAktarmaDurumu.Bitti(rapor))
             } catch (e: IptalEdildi) {
+                a.iptal()
                 yaz(IceAktarmaDurumu.IptalEdildiDurum)
+            } catch (e: SifreliPdf) {
+                Sistem.olay(app, "ICE_AKTARMA_HATASI")
+                val m = "Bu PDF parolayla korunuyor. Parolalı PDF desteği sonraki sürümde; şimdilik parolasız bir kopyasını ekleyin."
+                a.hata(m)
+                yaz(IceAktarmaDurumu.Hata(m))
             } catch (e: KitapDosyasiHatasi) {
                 Sistem.olay(app, "ICE_AKTARMA_HATASI")
-                yaz(IceAktarmaDurumu.Hata(e.message ?: "Dosya okunamadı."))
+                val m = e.message ?: "Dosya okunamadı."
+                a.hata(m)
+                yaz(IceAktarmaDurumu.Hata(m))
             } catch (e: OutOfMemoryError) {
                 Log.e(ETIKET, "İçe aktarma: bellek yetersiz", e)
                 Sistem.olay(app, "ICE_AKTARMA_HATASI")
-                yaz(IceAktarmaDurumu.Hata("Bellek yetersiz kaldı; içe aktarma durdu. Eklenen kitaplar korunur."))
+                val m = "Bellek yetersiz kaldı; içe aktarma durdu. Eklenen kitaplar korunur."
+                a.hata(m)
+                yaz(IceAktarmaDurumu.Hata(m))
             } catch (e: Exception) {
                 Log.e(ETIKET, "İçe aktarma hatası", e)
                 Sistem.olay(app, "ICE_AKTARMA_HATASI")
-                yaz(IceAktarmaDurumu.Hata("Beklenmeyen bir sorun oldu, içe aktarma durdu. Eklenen kitaplar korunur."))
+                val m = "Beklenmeyen bir sorun oldu, içe aktarma durdu. Eklenen kitaplar korunur."
+                a.hata(m)
+                yaz(IceAktarmaDurumu.Hata(m))
             } finally {
                 gecici.delete()
                 val o = runCatching { KutuphaneDeposu.vt(app).kutuphaneOzeti() }.getOrNull()
@@ -136,8 +281,183 @@ object IceAktarma {
         }
     }
 
+    // ---------------------------------------------------------------- Kütüphane.html
+
+    private fun mehaz(app: Context, dosya: File, sha: String, a: Adimlar): IceAktarmaRaporu {
+        a.yaz("tur", "Tür: ${DosyaTuru.MEHAZ.ad}", AdimDurumu.TAMAM)
+        a.ekle("yaz", "Kitaplar ekleniyor", AdimDurumu.SURUYOR, "Kitap listesi okunuyor")
+        a.ekle("dizin", "Arama dizinine eklenecek")
+        val rapor = try {
+            IceAktarici(KutuphaneDeposu.vt(app)).aktar(dosya, sha, { iptalIstendi }) { i ->
+                yaz(IceAktarmaDurumu.Aktariliyor(i.kitapSirasi, i.kitapSayisi, i.kitapAdi, i.islenenSayfa, i.toplamSayfa))
+                a.yaz(
+                    "yaz", "Kitaplar ekleniyor", AdimDurumu.SURUYOR,
+                    "Kitap ${i.kitapSirasi}/${i.kitapSayisi} · ${i.kitapAdi} · ${sayi(i.islenenSayfa)}/${sayi(i.toplamSayfa)} sayfa",
+                    if (i.toplamSayfa > 0) i.islenenSayfa.toFloat() / i.toplamSayfa else null,
+                )
+            }
+        } catch (e: KitapDosyasiHatasi) {
+            // HTML ama Me'haz kütüphanesi değilse bunu söyle; başka bozukluklarda ileti olduğu gibi.
+            val m = e.message ?: "Dosya okunamadı."
+            throw KitapDosyasiHatasi(if (m.startsWith("Bu dosya bir Me'haz kütüphanesi değil")) "$m Başka HTML sayfaları sonraki pakette eklenebilecek." else m)
+        }
+        if (rapor.iptalEdildi) throw IptalEdildi()
+        val hataVar = rapor.kitaplar.any { it.durum == KitapSonucu.Durum.HATA || it.durum == KitapSonucu.Durum.ATLANDI }
+        a.yaz(
+            "yaz", if (rapor.eklenenKitap > 0) "Kitaplar eklendi" else "Yeni kitap eklenmedi",
+            if (hataVar) AdimDurumu.UYARI else AdimDurumu.TAMAM,
+            "${sayi(rapor.eklenenKitap)} kitap · ${sayi(rapor.eklenenSayfa)} sayfa",
+        )
+        a.yaz("dizin", if (rapor.eklenenKitap > 0) "Arama dizini arka planda hazırlanıyor" else "Arama dizini değişmedi", AdimDurumu.TAMAM)
+        return rapor
+    }
+
+    // ---------------------------------------------------------------- TXT ve MD
+
+    private const val EN_BUYUK_METIN = 50L * 1024 * 1024
+
+    private fun metin(app: Context, dosya: File, sha: String, ad: String, tur: DosyaTuru, a: Adimlar): IceAktarmaRaporu {
+        if (dosya.length() > EN_BUYUK_METIN) throw KitapDosyasiHatasi("Metin dosyası çok büyük (en çok 50 MB). Dosyayı bölüp ayrı ayrı ekleyin.")
+        a.ekle("tur", "Tür: ${tur.ad}", AdimDurumu.SURUYOR)
+        a.ekle("duzen", "Sayfalara bölünecek")
+        a.ekle("kunye", "Kaynak bilgileri hazırlanacak")
+        a.ekle("yaz", "Kütüphaneye yazılacak")
+        a.ekle("dizin", "Arama dizinine eklenecek")
+        val cozulmus = BelgeMetni.coz(dosya.readBytes())
+        if (iptalIstendi) throw IptalEdildi()
+        val harf = cozulmus.metin.count { it.isLetter() }
+        if (harf == 0) throw KitapDosyasiHatasi("Dosyada okunabilir metin yok.")
+        a.yaz("tur", "Tür: ${tur.ad}", AdimDurumu.TAMAM, "Karakter kodlaması ${cozulmus.kodlama} · ${sayi(cozulmus.metin.length)} harf")
+        a.yaz("duzen", "Sayfalara bölünüyor", AdimDurumu.SURUYOR)
+        val icerik = if (tur == DosyaTuru.MD) BelgeMetni.md(cozulmus.metin) else BelgeMetni.txt(cozulmus.metin)
+        if (icerik.sayfalar.isEmpty()) throw KitapDosyasiHatasi("Dosyada okunabilir metin yok.")
+        a.yaz(
+            "duzen", "Sayfalara bölündü", AdimDurumu.TAMAM,
+            "${sayi(icerik.sayfalar.size)} sayfa" + if (icerik.icindekiler.isNotEmpty()) " · ${sayi(icerik.icindekiler.size)} başlık" else " · başlık bulunamadı",
+        )
+        val dil = BelgeMetni.dil(cozulmus.metin)
+        return kitapYaz(app, sha, ad, if (tur == DosyaTuru.MD) "md" else "txt", dil, icerik, a)
+    }
+
+    // ---------------------------------------------------------------- PDF
+
+    private fun pdf(app: Context, dosya: File, sha: String, ad: String, a: Adimlar): IceAktarmaRaporu {
+        val toplam = PdfMetni.sayfaSayisi(dosya)
+        if (toplam <= 0) throw KitapDosyasiHatasi("PDF'te sayfa yok.")
+        a.yaz("tur", "Tür: PDF · ${sayi(toplam)} sayfa", AdimDurumu.TAMAM)
+        a.ekle("metin", "Sayfalar okunuyor", AdimDurumu.SURUYOR, "0/${sayi(toplam)}")
+        a.ekle("ocr", "Metin katmanı denetlenecek")
+        a.ekle("duzen", "Paragraflar ve başlıklar düzenlenecek")
+        a.ekle("kunye", "Kaynak bilgileri hazırlanacak")
+        a.ekle("yaz", "Kütüphaneye yazılacak")
+        a.ekle("dizin", "Arama dizinine eklenecek")
+        // İlerleme: okuma toplamın yarısı, yazma öbür yarısı.
+        val metinler = PdfMetni.oku(dosya, { iptalIstendi }) { n, t ->
+            yaz(IceAktarmaDurumu.Aktariliyor(1, 1, ad, n, t * 2))
+            a.yaz("metin", "Sayfalar okunuyor", AdimDurumu.SURUYOR, "${sayi(n)}/${sayi(t)}", n.toFloat() / t)
+        }
+        a.yaz("metin", "Sayfalar okundu", AdimDurumu.TAMAM, "${sayi(metinler.size)} sayfa")
+        val metinli = metinler.count { m -> m.count { it.isLetterOrDigit() } >= 20 }
+        when {
+            metinli == 0 -> {
+                a.yaz("ocr", "Metin katmanı yok", AdimDurumu.HATA, "Taranmış PDF görünüyor. Taranmış sayfalar OCR ile sonraki pakette okunacak.")
+                throw KitapDosyasiHatasi("Bu PDF taranmış görünüyor: sayfalarda seçilebilir metin yok. Taranmış PDF'ler OCR ile sonraki pakette eklenecek.")
+            }
+            metinli < metinler.size -> a.yaz(
+                "ocr", "OCR gerekmedi · bazı sayfalar boş", AdimDurumu.UYARI,
+                "${sayi(metinler.size - metinli)} sayfada metin yok (resim ya da taranmış olabilir); bu sayfalar aramaya girmez.",
+            )
+            else -> a.yaz("ocr", "OCR gerekmedi", AdimDurumu.ATLANDI, "Bütün sayfalarda metin var")
+        }
+        a.yaz("duzen", "Paragraflar ve başlıklar düzenleniyor", AdimDurumu.SURUYOR)
+        val sonuc = BelgeMetni.pdf(metinler)
+        if (iptalIstendi) throw IptalEdildi()
+        a.yaz(
+            "duzen", "Paragraflar ve başlıklar düzenlendi", AdimDurumu.TAMAM,
+            listOfNotNull(
+                sonuc.atilanSatir.takeIf { it > 0 }?.let { "${sayi(it)} üst/alt bilgi ve sayfa no satırı ayıklandı" },
+                if (sonuc.icerik.icindekiler.isNotEmpty()) "${sayi(sonuc.icerik.icindekiler.size)} başlık" else "başlık bulunamadı",
+            ).joinToString(" · "),
+        )
+        val dil = BelgeMetni.dil(metinler.joinToString("\n"))
+        return kitapYaz(app, sha, ad, "pdf", dil, sonuc.icerik, a, sayfaYariIlerleme = toplam)
+    }
+
+    // ---------------------------------------------------------------- ortak: künye ve yazma
+
+    private fun kitapYaz(
+        app: Context,
+        sha: String,
+        ad: String,
+        kaynakTuru: String,
+        dil: String,
+        icerik: BelgeIcerigi,
+        a: Adimlar,
+        sayfaYariIlerleme: Int? = null,
+    ): IceAktarmaRaporu {
+        val kunye = KunyeTahmini.tahmin(ad, icerik.ilkBaslik, icerik.icindekiler.map { it.baslik })
+        val dalAdi = kunye.dal?.let { dalAdi(it) }
+        a.yaz(
+            "kunye", "Kaynak bilgileri hazır", AdimDurumu.TAMAM,
+            listOfNotNull(
+                kunye.baslik,
+                kunye.muellif,
+                when {
+                    dalAdi != null -> "$dalAdi (otomatik)"
+                    kunye.dalOnerisi != null -> "Dalı belirlenmemiş · öneri: ${dalAdi(kunye.dalOnerisi!!)}"
+                    else -> "Dalı belirlenmemiş"
+                },
+                if (dil == "ar") "Arapça" else null,
+            ).joinToString(" · "),
+        )
+        val toplam = icerik.sayfalar.size
+        a.yaz("yaz", "Kütüphaneye yazılıyor", AdimDurumu.SURUYOR, "0/${sayi(toplam)} sayfa", 0f)
+        val kitap = BelgeKitabi(
+            baslik = kunye.baslik, muellif = kunye.muellif, dil = dil, dal = kunye.dal, dalOtomatik = kunye.dal != null,
+            kaynakTuru = kaynakTuru, kaynakAdi = ad, icerik = icerik,
+        )
+        val sonuc = BelgeYazici(KutuphaneDeposu.vt(app)).yaz(kitap, sha, { iptalIstendi }) { n ->
+            if (sayfaYariIlerleme != null) {
+                yaz(IceAktarmaDurumu.Aktariliyor(1, 1, ad, sayfaYariIlerleme + n * sayfaYariIlerleme / toplam.coerceAtLeast(1), sayfaYariIlerleme * 2))
+            } else {
+                yaz(IceAktarmaDurumu.Aktariliyor(1, 1, ad, n, toplam))
+            }
+            a.yaz("yaz", "Kütüphaneye yazılıyor", AdimDurumu.SURUYOR, "${sayi(n)}/${sayi(toplam)} sayfa", n.toFloat() / toplam.coerceAtLeast(1))
+        }
+        when (sonuc.durum) {
+            KitapSonucu.Durum.ZATEN_VAR -> {
+                a.yaz("yaz", "Bu dosya zaten kütüphanede", AdimDurumu.UYARI, "Kopya oluşturulmadı: ${sonuc.baslik}")
+                a.yaz("dizin", "Arama dizini değişmedi", AdimDurumu.ATLANDI)
+            }
+            else -> {
+                a.yaz("yaz", "Kütüphaneye eklendi", AdimDurumu.TAMAM, "${sayi(sonuc.sayfaSayisi)} sayfa")
+                if (dil == "ar") {
+                    a.yaz("dizin", "Arama dizinine girmez", AdimDurumu.ATLANDI, "Arama şimdilik yalnız Türkçe kitaplarda; kitap okuyucuda açılır.")
+                } else {
+                    a.yaz("dizin", "Arama dizini arka planda hazırlanıyor", AdimDurumu.TAMAM, "Bitince kitap Araştır'da aranabilir olur.")
+                }
+                ana.post {
+                    eklenen = EklenenBelge(sonuc.id, sonuc.baslik, kunye.muellif, kunye.dal, kunye.dal != null, kunye.dalOnerisi, dil, kaynakTuru)
+                }
+            }
+        }
+        return IceAktarmaRaporu(listOf(sonuc), false, 0, 0)
+    }
+
+    /** İlim dalı kimliğinden ad: "cat-04-07" → "Fıkıh › İlmihal". */
+    private fun dalAdi(id: String): String {
+        val ana = tr.mehaz.app.IlimDallari.all.firstOrNull { it.id == id.take(6) } ?: return id
+        val alt = ana.children.firstOrNull { it.id == id }
+        return if (alt != null) "${ana.title} › ${alt.title}" else ana.title
+    }
+
     fun raporuKapat() {
-        if (!calisiyor) durum = IceAktarmaDurumu.Bos
+        if (!calisiyor) {
+            durum = IceAktarmaDurumu.Bos
+            adimlar = emptyList()
+            eklenen = null
+            dosyaAdi = null
+        }
     }
 
     private const val ETIKET = "MehazIceAktarma"

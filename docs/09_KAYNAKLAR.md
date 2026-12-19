@@ -28,6 +28,7 @@ Aralık 2026 araştırmasıdır; sürüm ve commit'ler kullanıldıkları görev
 | FastConformer-Quran (Muno459) | Tilavet tanıma adayı | NPL-1.1: kâr amacı yasak; taban model NVIDIA CC-BY-4.0 atıf |
 | Tilawi Quran ASR | Tilavet tanıma adayı | Kod MIT; model hakları ayrıca |
 | Tesseract + tessdata | OCR | Apache-2.0 |
+| Android PdfRenderer (platform, API 35 metin okuma) | **2.4.0 (K73):** metinli PDF'ten sayfa metni; ek kütüphane değil, Android'in parçası | Android platformu (Apache-2.0) |
 | Haze (chrisbanes/haze) | Cam bulanıklığı | Apache-2.0 |
 | Media3 (v2.5'te sesli hatırlatma için yeniden), WorkManager, Compose, Material 3 | Android | Apache-2.0 |
 | Google Sans Flex, Amiri, Amiri Quran | Yazı tipleri | OFL |

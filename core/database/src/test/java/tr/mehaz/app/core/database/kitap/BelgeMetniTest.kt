@@ -1,0 +1,141 @@
+package tr.mehaz.app.core.database.kitap
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** TXT, Markdown ve PDF metninin kitap biçimine çevrilmesi (K73). Yalnız uydurma metin. */
+class BelgeMetniTest {
+
+    private fun metinler(ic: BelgeIcerigi) = ic.sayfalar.flatMap { s -> s.bloklar.map { it[1] } }
+
+    @Test fun utf8VeTurkceWindowsCozulur() {
+        assertEquals(BelgeMetni.CozulmusMetin("Şükür ılık", "UTF-8"), BelgeMetni.coz("Şükür ılık".toByteArray()))
+        val w = BelgeMetni.coz("Şükür ılık".toByteArray(charset("windows-1254")))
+        assertEquals("Şükür ılık", w.metin)
+        assertTrue(w.kodlama.startsWith("Windows-1254"))
+        assertEquals("Ağaç", BelgeMetni.coz(byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte()) + "Ağaç".toByteArray()).metin)
+        assertEquals("Ağaç", BelgeMetni.coz(byteArrayOf(0xFF.toByte(), 0xFE.toByte()) + "Ağaç".toByteArray(Charsets.UTF_16LE)).metin)
+        assertEquals("Uydurma metin", BelgeMetni.coz("Uydurma metin".toByteArray(Charsets.UTF_16LE)).metin)
+    }
+
+    @Test fun dilTespiti() {
+        assertEquals("ar", BelgeMetni.dil("بسم الله الرحمن الرحيم abc"))
+        assertEquals("tr", BelgeMetni.dil("Uydurma Türkçe metin, içinde الله geçse de."))
+    }
+
+    @Test fun baslikSezgisi() {
+        assertTrue(BelgeMetni.baslikMi("BİRİNCİ BÖLÜM"))
+        assertTrue(BelgeMetni.baslikMi("İkinci Bölüm: Namaz"))
+        assertTrue(BelgeMetni.baslikMi("باب الطهارة"))
+        assertFalse(BelgeMetni.baslikMi("Bu bir cümledir."))
+        assertFalse(BelgeMetni.baslikMi("123"))
+        assertFalse(BelgeMetni.baslikMi("Ab"))
+        assertFalse(BelgeMetni.baslikMi("x".repeat(81)))
+    }
+
+    @Test fun txtParagraflarKirikSatirlarVeTire() {
+        val satir = "Bu satır kırık metin örneğidir ve yaklaşık elli karakteri geçer, keli-"
+        val ic = BelgeMetni.txt("BİRİNCİ BÖLÜM\n\n$satir\nmeyi böler.\n\nİkinci paragraf.\n")
+        assertEquals(1, ic.sayfalar.size)
+        assertEquals(listOf("h2", "BİRİNCİ BÖLÜM"), ic.sayfalar[0].bloklar[0])
+        assertEquals("Bu satır kırık metin örneğidir ve yaklaşık elli karakteri geçer, kelimeyi böler.", ic.sayfalar[0].bloklar[1][1])
+        assertEquals("İkinci paragraf.", ic.sayfalar[0].bloklar[2][1])
+        assertEquals(listOf(IcindekilerSatiri(1, "BİRİNCİ BÖLÜM", 1)), ic.icindekiler)
+    }
+
+    @Test fun txtBosSatirsizHerSatirParagraf() {
+        val ic = BelgeMetni.txt((1..30).joinToString("\n") { "Uydurma paragraf $it, uzunca bir satır olarak yazılmıştır ve tek başına durur." })
+        assertEquals(30, metinler(ic).size)
+    }
+
+    @Test fun txtUzunMetinSayfalaraBolunurMetinKaybolmaz() {
+        val paragraflar = (1..40).map { "Paragraf $it. " + "kelime ".repeat(60).trim() }
+        val ic = BelgeMetni.txt(paragraflar.joinToString("\n\n"))
+        assertTrue(ic.sayfalar.size > 5)
+        assertEquals((1..ic.sayfalar.size).toList(), ic.sayfalar.map { it.no })
+        ic.sayfalar.forEach { s -> assertTrue(s.bloklar.sumOf { it[1].length } <= BelgeMetni.HEDEF_SAYFA + 500) }
+        assertEquals(paragraflar, metinler(ic))
+    }
+
+    @Test fun cokUzunParagrafCumleSonundanBolunur() {
+        val cumle = "Uydurma cümle burada biter. "
+        val p = cumle.repeat(400).trim()
+        val parcalar = BelgeMetni.bolunmus(p)
+        assertTrue(parcalar.size > 1)
+        parcalar.forEach { assertTrue(it.length <= BelgeMetni.EN_UZUN_PARAGRAF) }
+        assertTrue(parcalar.dropLast(1).all { it.endsWith(".") })
+        assertEquals(p.replace(" ", ""), parcalar.joinToString("").replace(" ", ""))
+    }
+
+    @Test fun formFeedSayfaAyraci() {
+        val ic = BelgeMetni.txt("bir\u000Ciki\u000C\u000Cdört\u000C")
+        assertEquals(4, ic.sayfalar.size)
+        assertEquals(listOf("p", BelgeMetni.BOS_SAYFA_NOTU), ic.sayfalar[2].bloklar[0])
+        assertFalse(ic.sayfalar[2].aranabilir)
+        assertTrue(ic.sayfalar[3].aranabilir)
+    }
+
+    @Test fun markdownBasliklarListelerVeSatirIci() {
+        val ic = BelgeMetni.md(
+            "# Uydurma Eser\n\nBu **kalın** ve *eğik* [bağ](http://ornek) metin\nikinci satır.\n\n- madde\n2. sıralı\n\n---\n\n" +
+                "Alt Başlık\n==========\n\n## İkinci\n\n```\n# kod değil başlık\n```\n\n> alıntı satırı\n\n<b>etiket</b> \\*yıldız\\*\n",
+        )
+        val b = ic.sayfalar.flatMap { it.bloklar }
+        assertEquals(listOf("h1", "Uydurma Eser"), b[0])
+        assertEquals(listOf("p", "Bu \u0001kalın\u0002 ve eğik bağ metin ikinci satır."), b[1])
+        assertEquals(listOf("p", "• madde"), b[2])
+        assertEquals(listOf("p", "2. sıralı"), b[3])
+        assertEquals(listOf("r", ""), b[4])
+        assertEquals(listOf("h1", "Alt Başlık"), b[5])
+        assertEquals(listOf("h2", "İkinci"), b[6])
+        assertEquals(listOf("p", "# kod değil başlık"), b[7])
+        assertEquals(listOf("p", "alıntı satırı"), b[8])
+        assertEquals(listOf("p", "etiket *yıldız*"), b[9])
+        assertEquals("Uydurma Eser", ic.ilkBaslik)
+        assertEquals(listOf(1, 1, 2), ic.icindekiler.map { it.duzey })
+        assertTrue(metinler(ic).none { it.contains("http") })
+    }
+
+    @Test fun markdownBirinciDuzeyBaslikYeniSayfaBaslatir() {
+        val govde = "kelime ".repeat(120).trim()
+        val ic = BelgeMetni.md("# Bir\n\n$govde\n\n# İki\n\n$govde\n")
+        assertEquals(2, ic.sayfalar.size)
+        assertEquals(listOf(IcindekilerSatiri(1, "Bir", 1), IcindekilerSatiri(1, "İki", 2)), ic.icindekiler)
+    }
+
+    @Test fun pdfUstAltBilgiVeSayfaNumarasiAyiklanir() {
+        val govde = { n: Int -> (1..12).joinToString("\n") { i -> "Sayfa $n gövde satırı ${"abcdefghijkl"[i - 1]} olan uydurma ve epeyce uzun bir cümledir; kenar bilgisinden uzundur" } }
+        val sayfalar = (1..6).map { "UYDURMA ESER ADI\n${govde(it)}\n- $it -" } + listOf("", "Tek satır\n7")
+        val r = BelgeMetni.pdf(sayfalar)
+        val ic = r.icerik
+        assertEquals(8, ic.sayfalar.size)
+        assertEquals((1..8).toList(), ic.sayfalar.map { it.no })
+        val ilk = metinler(BelgeIcerigi(listOf(ic.sayfalar[0]), emptyList())).joinToString(" ")
+        assertFalse(ilk.contains("UYDURMA ESER ADI"))
+        assertFalse(ilk.contains("- 1 -"))
+        assertTrue(ilk.contains("gövde satırı a "))
+        assertTrue(ilk.contains("gövde satırı l "))
+        assertFalse(ic.sayfalar[6].aranabilir)
+        assertEquals(listOf(listOf("p", "Tek satır")), ic.sayfalar[7].bloklar)
+        assertEquals(1, r.bosSayfa)
+        assertEquals(13, r.atilanSatir)
+    }
+
+    @Test fun pdfTireVeParagrafSonu() {
+        val satirlar = listOf(
+            "Uydurma bir paragrafın ilk satırı burada uzunca devam ediyor ve keli-",
+            "meyi bölüyor, sonra ikinci satır da aynı genişlikte sürüp gidiyor.",
+            "Kısa son satır.",
+            "Yeni paragraf burada başlıyor ve yine uzunca devam eden bir satır olur.",
+            "BÖLÜM BAŞLIĞI",
+        )
+        val b = BelgeMetni.pdfParagraflari(satirlar)
+        assertEquals("p", b[0][0])
+        assertTrue(b[0][1].contains("kelimeyi bölüyor"))
+        assertTrue(b[0][1].endsWith("Kısa son satır."))
+        assertEquals("Yeni paragraf burada başlıyor ve yine uzunca devam eden bir satır olur.", b[1][1])
+        assertEquals(listOf("h2", "BÖLÜM BAŞLIĞI"), b[2])
+    }
+}

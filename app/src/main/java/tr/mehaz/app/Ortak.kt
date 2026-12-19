@@ -1,5 +1,7 @@
 package tr.mehaz.app
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -48,16 +50,25 @@ import tr.mehaz.app.core.designsystem.MehazTokens
 
 @Composable
 fun ScreenColumn(padding: PaddingValues, content: @Composable ColumnScope.() -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            // adjustResize ile pencere kaydırılmaz: klavye açıkken alan klavyenin üstünde biter, odaktaki kutu görünür kalır.
-            .imePadding()
-            .verticalScroll(rememberScrollState())
-            .padding(padding),
-        verticalArrangement = Arrangement.spacedBy(MehazTokens.Layout.CARD_GAP.dp),
-        content = content,
-    )
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                // adjustResize ile pencere kaydırılmaz: klavye açıkken alan klavyenin üstünde biter, odaktaki kutu görünür kalır.
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(padding),
+            verticalArrangement = Arrangement.spacedBy(MehazTokens.Layout.CARD_GAP.dp),
+            content = content,
+        )
+        // 2.4.0 (K73): kaydırılan içerik saydam durum çubuğunun altında yazıyla çakışmasın diye zemin renginde şerit.
+        androidx.compose.foundation.layout.Box(
+            Modifier
+                .fillMaxWidth()
+                .windowInsetsTopHeight(androidx.compose.foundation.layout.WindowInsets.statusBars)
+                .background(MaterialTheme.colorScheme.background),
+        )
+    }
 }
 
 @Composable

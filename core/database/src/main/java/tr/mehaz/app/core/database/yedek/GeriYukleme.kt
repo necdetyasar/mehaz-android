@@ -151,7 +151,9 @@ class GeriYukleme(private val vt: Veritabani) {
 
     private fun birlestir() {
         vt.calistir(
-            """UPDATE main.book SET title=s.title, title_ar=s.title_ar, author=s.author, category=s.category, volume=s.volume, edition=s.edition, commentary_of=s.commentary_of, archived_at=s.archived_at
+            // K73: dal değişiyorsa "otomatik" işareti yedektekinden gelir; değişmiyorsa cihazdaki kalır.
+            """UPDATE main.book SET category_auto=CASE WHEN main.book.category IS s.category THEN main.book.category_auto ELSE s.category_auto END,
+                  title=s.title, title_ar=s.title_ar, author=s.author, category=s.category, volume=s.volume, edition=s.edition, commentary_of=s.commentary_of, archived_at=s.archived_at
                FROM y.book s WHERE main.book.id=s.id AND ($KITAP_FARK_KOSULU)""",
         )
         vt.calistir(

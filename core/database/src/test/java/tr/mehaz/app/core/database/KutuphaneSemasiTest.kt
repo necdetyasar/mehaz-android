@@ -29,6 +29,42 @@ class KutuphaneSemasiTest {
         assertEquals(belge8, KutuphaneSemasi.V8)
         val belge9 = File(System.getProperty("mehaz.semalar"), "v9-kunye-serh.sql").readText()
         assertEquals(belge9, KutuphaneSemasi.V9)
+        val belge10 = File(System.getProperty("mehaz.semalar"), "v10-belge-kaynagi.sql").readText()
+        assertEquals(belge10, KutuphaneSemasi.V10)
+    }
+
+    /** 2.3.x veritabanı (v9): v10'a yükseltmeden önce yedek; kitap ve notlar aynen kalır; kaynak boş, dal otomatik değil. */
+    @Test fun v9danV10aYedekliGecisVeriKorunur() {
+        val dosya = File(klasor.root, "library.db")
+        Veritabani.ac(dosya).use { vt ->
+            GecisYoneticisi.uygula(vt, KutuphaneSemasi.GECISLER.take(9))
+            vt.calistir("INSERT INTO book(id,title,lang,source_sha256,added_at,category,edition) VALUES('k','K','tr','00',1,'cat-03','Baskı')")
+            vt.calistir("INSERT INTO highlight(id,book_id,page_no,block,start,\"end\",color,quote,note,text_revision,created_at) VALUES('h','k',1,0,0,3,1,'abc','not',1,1)")
+            assertEquals(9, vt.semaSurumu)
+        }
+        KutuphaneSemasi.ac(dosya, File(klasor.root, "yedek")).use { vt ->
+            assertEquals(10, vt.semaSurumu)
+            assertEquals("cat-03", vt.tek("SELECT category FROM book") { it.metin(0) })
+            assertEquals("Baskı", vt.tek("SELECT edition FROM book") { it.metin(0) })
+            assertEquals(1, vt.tek("SELECT source_kind IS NULL AND source_name IS NULL AND category_auto=0 FROM book") { it.int(0) })
+            assertEquals("not", vt.tek("SELECT note FROM highlight") { it.metin(0) })
+            vt.calistir("UPDATE book SET source_kind='pdf', source_name='a.pdf', category_auto=1 WHERE id='k'")
+            for (sql in listOf(
+                "UPDATE book SET source_kind='doc' WHERE id='k'",
+                "UPDATE book SET source_name='' WHERE id='k'",
+                "UPDATE book SET category_auto=2 WHERE id='k'",
+            )) {
+                try {
+                    vt.calistir(sql)
+                    fail("kabul edilmemeliydi: $sql")
+                } catch (e: SqliteHatasi) {
+                    assertEquals(19, e.birincilKod)
+                }
+            }
+        }
+        val yedekler = File(klasor.root, "yedek").listFiles().orEmpty()
+        assertEquals(1, yedekler.size)
+        Veritabani.ac(yedekler[0]).use { y -> assertEquals(9, y.semaSurumu) }
     }
 
     /** 1.23.x veritabanı (v8): v9'a yükseltmeden önce yedek; kitap, not, pasaj ve sohbet aynen kalır; baskı ve şerh boş. */
@@ -44,7 +80,7 @@ class KutuphaneSemasiTest {
             assertEquals(8, vt.semaSurumu)
         }
         KutuphaneSemasi.ac(dosya, File(klasor.root, "yedek")).use { vt ->
-            assertEquals(9, vt.semaSurumu)
+            assertEquals(KutuphaneSemasi.GECISLER.size, vt.semaSurumu)
             assertEquals("2. cilt", vt.tek("SELECT volume FROM book") { it.metin(0) })
             assertEquals(1, vt.tek("SELECT edition IS NULL AND commentary_of IS NULL FROM book") { it.int(0) })
             assertEquals("not", vt.tek("SELECT note FROM highlight") { it.metin(0) })

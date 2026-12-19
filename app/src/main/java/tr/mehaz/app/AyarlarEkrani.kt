@@ -435,9 +435,9 @@ private fun SayiKutusu(sayi: String, etiket: String, modifier: Modifier) {
     }
 }
 
-/** Ayarlar › Kütüphane: sayılar, "Kitap ekle", Arşiv, İçe aktarma (önizleme), Arama dizini. */
+/** Ayarlar › Kütüphane: sayılar, "Kitap ekle", Arşiv, İçe aktarma, Arama dizini. */
 @Composable
-internal fun KutuphaneAyarSayfasi(arsivSayisi: Int, onArsiv: () -> Unit, onIceAktarma: () -> Unit, onKitapEkle: () -> Unit) {
+internal fun KutuphaneAyarSayfasi(arsivSayisi: Int, onArsiv: () -> Unit, onKitapEkle: () -> Unit) {
     val context = LocalContext.current
     val ozet = IceAktarma.ozet
     LaunchedEffect(Unit) {
@@ -462,7 +462,7 @@ internal fun KutuphaneAyarSayfasi(arsivSayisi: Int, onArsiv: () -> Unit, onIceAk
             }
             Box(Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.M.dp)) {
                 Button(
-                    onClick = { if (suruyor) onKitapEkle() else secici.launch(arrayOf("text/html", "application/octet-stream", "*/*")) },
+                    onClick = { if (suruyor) onKitapEkle() else secici.launch(KITAP_TURLERI) },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 ) {
                     if (!suruyor) {
@@ -500,10 +500,10 @@ internal fun KutuphaneAyarSayfasi(arsivSayisi: Int, onArsiv: () -> Unit, onIceAk
             )
         },
         {
+            // K73: çalışan İçe aktarma ekranı (önizleme kalktı); taranmış PDF (OCR) orada önizleme olarak durur.
             AyarSatiri(
-                MehazIcons.copy, "İçe aktarma", "PDF, TXT ve OCR",
-                onClick = onIceAktarma,
-                sag = { OnizlemeEtiketi(Surum.V3_0) },
+                MehazIcons.copy, "İçe aktarma", "PDF, TXT, MD ve kütüphane dosyası",
+                onClick = onKitapEkle,
             )
         },
         {
@@ -677,117 +677,6 @@ internal fun TeknikSayfasi(versionText: String) {
 }
 
 
-/** Kitap ekleniyor / Kitap eklendi: tam sayfa ilerleme (K71). */
-@Composable
-internal fun ColumnScope.KitapEkleSayfasi(onBack: () -> Unit) {
-    val context = LocalContext.current
-    val durum = IceAktarma.durum
-    DisposableEffect(Unit) { onDispose { IceAktarma.basarililariKaldir() } }
-    val secici = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) IceAktarma.baslat(context, uri)
-    }
-    val suruyor = durum is IceAktarmaDurumu.Kopyalaniyor || durum == IceAktarmaDurumu.Taraniyor || durum is IceAktarmaDurumu.Aktariliyor
-    SubpageHeader(
-        when {
-            suruyor -> "Kitap ekleniyor"
-            durum is IceAktarmaDurumu.Bitti -> "Kitap eklendi"
-            else -> "Kitap ekle"
-        },
-        onBack,
-    )
-
-    val oran: Float? = when (durum) {
-        is IceAktarmaDurumu.Kopyalaniyor -> durum.toplamBayt?.takeIf { it > 0 }?.let { durum.okunanBayt.toFloat() / it }
-        is IceAktarmaDurumu.Aktariliyor -> if (durum.toplamSayfa > 0) durum.sayfa.toFloat() / durum.toplamSayfa else null
-        is IceAktarmaDurumu.Bitti -> 1f
-        else -> null
-    }
-
-    CardColumn {
-        Column(
-            Modifier.fillMaxWidth().padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.L.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp),
-        ) {
-            when (durum) {
-                is IceAktarmaDurumu.Bitti -> {
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier.size(64.dp).clip(CircleShape).background(LocalMehazColors.current.success.copy(alpha = 0.16f)),
-                    ) {
-                        Icon(painterResource(MehazIcons.check), contentDescription = null, tint = LocalMehazColors.current.success, modifier = Modifier.size(32.dp))
-                    }
-                    val eklenen = durum.rapor.kitaplar.count { it.durum == KitapSonucu.Durum.EKLENDI }
-                    val sayfa = durum.rapor.kitaplar.filter { it.durum == KitapSonucu.Durum.EKLENDI }.sumOf { it.sayfaSayisi }
-                    Text(
-                        if (eklenen > 0) "${sayiYaz(eklenen)} kitap · ${sayiYaz(sayfa)} sayfa eklendi" else "Yeni kitap eklenmedi",
-                        style = MaterialTheme.typography.titleMedium,
-                        textAlign = TextAlign.Center,
-                    )
-                }
-                is IceAktarmaDurumu.Hata -> SonucSatiri(durum.mesaj, basarili = false)
-                IceAktarmaDurumu.IptalEdildiDurum -> SonucSatiri("İptal edildi; yarım kalan kitap eklenmedi.", basarili = false)
-                IceAktarmaDurumu.Bos -> Text(
-                    "Kütüphane HTML dosyası seç. Kitaplar telefona kopyalanır ve aranabilir olur.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
-                else -> {
-                    Text(
-                        oran?.let { "%${(it.coerceIn(0f, 1f) * 100).toInt()}" } ?: "…",
-                        style = MaterialTheme.typography.displaySmall,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Text(
-                        when (durum) {
-                            is IceAktarmaDurumu.Kopyalaniyor -> "Dosya kopyalanıyor"
-                            IceAktarmaDurumu.Taraniyor -> "Kitap listesi okunuyor"
-                            is IceAktarmaDurumu.Aktariliyor -> durum.kitapAdi
-                            else -> ""
-                        },
-                        style = MaterialTheme.typography.bodyLarge,
-                        textAlign = TextAlign.Center,
-                    )
-                }
-            }
-            if (durum !is IceAktarmaDurumu.Hata && durum != IceAktarmaDurumu.IptalEdildiDurum && durum != IceAktarmaDurumu.Bos) {
-                DuzCubuk(oran, Modifier.padding(top = MehazTokens.Space.S.dp))
-            }
-            if (durum is IceAktarmaDurumu.Aktariliyor) {
-                Text(
-                    "${sayiYaz(durum.sayfa)} / ${sayiYaz(durum.toplamSayfa)} sayfa" +
-                        if (durum.kitapSayisi > 1) " · kitap ${durum.kitapSirasi}/${durum.kitapSayisi}" else "",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-    }
-
-    if (durum is IceAktarmaDurumu.Bitti) {
-        KitapRaporu(durum.rapor)
-    }
-
-    when {
-        suruyor -> OutlinedButton(onClick = { IceAktarma.iptal() }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("İptal") }
-        durum == IceAktarmaDurumu.Bos -> Button(
-            onClick = { secici.launch(arrayOf("text/html", "application/octet-stream", "*/*")) },
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-        ) { Text("Dosya seç") }
-        durum is IceAktarmaDurumu.Hata || durum == IceAktarmaDurumu.IptalEdildiDurum -> {
-            Button(
-                onClick = { secici.launch(arrayOf("text/html", "application/octet-stream", "*/*")) },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            ) { Text("Yeniden dene") }
-            OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Kütüphaneye dön") }
-        }
-        else -> Button(onClick = onBack, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Kütüphaneye dön") }
-    }
-    if (suruyor) Not("Ekrandan çıkabilirsin; ekleme arka planda sürer.", Modifier.padding(horizontal = MehazTokens.Space.XS.dp))
-}
-
-
 @Composable
 internal fun TemizlikSayfasi() {
     val context = LocalContext.current
@@ -820,7 +709,7 @@ internal fun veritabaniMotoru(): String = runCatching {
 
 /** Her kitap bir satır: eklendiyse yeşil tik, eklenemediyse kırmızı çarpı ve sebep. */
 @Composable
-private fun KitapRaporu(rapor: tr.mehaz.app.core.database.kitap.IceAktarmaRaporu) {
+internal fun KitapRaporu(rapor: tr.mehaz.app.core.database.kitap.IceAktarmaRaporu) {
     val satirlar = rapor.kitaplar.filter { it.durum != KitapSonucu.Durum.IPTAL }
     if (satirlar.isEmpty()) return
     CardColumn {

@@ -66,7 +66,6 @@ enum class MenuSayfa(val title: String) {
     HAKKINDA("Hakkında"),
     KITAP_EKLE("Kitap ekle"),
     ARSIV("Arşiv"),
-    ISLEM("İçe aktarma"),
     YEDEKLEME("Yedekleme"),
     TEMIZLIK("Temizlik"),
     BAKIM("Sistem bakımı"),
@@ -119,8 +118,7 @@ fun MenuScreen(
         val liste = tr.mehaz.app.kutuphane.Kitaplar.liste as? tr.mehaz.app.kutuphane.KitapListesi.Hazir
         when (sayfa) {
             MenuSayfa.ARSIV -> ArsivSayfasi(liste?.arsiv.orEmpty(), onBack = geri, onOku = onOku)
-            MenuSayfa.ISLEM -> IslemMerkeziOnizlemesi(onBack = geri)
-            MenuSayfa.KITAP_EKLE -> KitapEkleSayfasi(onBack = geri)
+            MenuSayfa.KITAP_EKLE -> KitapEkleSayfasi(onBack = geri, onOku = onOku)
             else -> {
                 SubpageHeader(sayfa.title, onBack = geri)
                 when (sayfa) {
@@ -128,7 +126,6 @@ fun MenuScreen(
                     MenuSayfa.KUTUPHANE -> KutuphaneAyarSayfasi(
                         arsivSayisi = liste?.arsiv?.size ?: 0,
                         onArsiv = { ac(MenuSayfa.ARSIV) },
-                        onIceAktarma = { ac(MenuSayfa.ISLEM) },
                         onKitapEkle = { ac(MenuSayfa.KITAP_EKLE) },
                     )
                     MenuSayfa.VERILER -> VerilerSayfasi(ac)

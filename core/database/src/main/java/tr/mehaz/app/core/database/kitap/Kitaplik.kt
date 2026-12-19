@@ -32,6 +32,10 @@ data class KitapKaydi(
     val baski: String? = null,
     /** Şerh ettiği kitabın kimliği (1.24.0, K66; elle girilir). */
     val serhEttigi: String? = null,
+    /** İlim dalı içe aktarmada kendiliğinden seçildi, kullanıcı henüz onaylamadı (2.4.0, K73). */
+    val dalOtomatik: Boolean = false,
+    /** Kitabın üretildiği dosya türü: "txt", "md", "pdf"; Kütüphane.html'den geldiyse null (K73). */
+    val kaynakTuru: String? = null,
 ) {
     /** Okunan kısım yüzdesi (son okunan sayfa dahil); hiç açılmadıysa null. */
     val yuzde: Int?
@@ -95,7 +99,7 @@ class Kitaplik(private val vt: Veritabani, private val saat: () -> Long = System
                (SELECT max(no) FROM page p WHERE p.book_id=b.id),
                b.added_at, pos.page_no,
                (SELECT idx FROM page p WHERE p.book_id=b.id AND p.no=pos.page_no),
-               pos.updated_at, b.archived_at, b.edition, b.commentary_of
+               pos.updated_at, b.archived_at, b.edition, b.commentary_of, b.category_auto, b.source_kind
         FROM book b LEFT JOIN position pos ON pos.book_id=b.id
     """.trimIndent()
 
@@ -119,6 +123,8 @@ class Kitaplik(private val vt: Veritabani, private val saat: () -> Long = System
         arsivlenme = s.longVeyaBos(15),
         baski = s.metin(16),
         serhEttigi = s.metin(17),
+        dalOtomatik = s.int(18) == 1,
+        kaynakTuru = s.metin(19),
     )
 
     /** Bütün kitaplar, eklenme sırasıyla. */
@@ -139,7 +145,8 @@ class Kitaplik(private val vt: Veritabani, private val saat: () -> Long = System
         require(bilgi.serhEttigi != id) { "Kitap kendisinin şerhi olamaz." }
         val b = bilgi.duzenlenmis()
         return vt.calistir(
-            "UPDATE book SET title=?, author=?, category=?, volume=?, edition=?, commentary_of=? WHERE id=?",
+            // Kullanıcı bilgiyi kaydedince dal onaylanmış sayılır (K73): otomatik işareti kalkar.
+            "UPDATE book SET title=?, author=?, category=?, volume=?, edition=?, commentary_of=?, category_auto=0 WHERE id=?",
             b.baslik, b.muellif, b.dal, b.cilt, b.baski, b.serhEttigi, id,
         ) == 1
     }

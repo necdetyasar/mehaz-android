@@ -139,6 +139,14 @@ fun KitapDuzenleme(k: KitapKaydi, onBitti: () -> Unit) {
     }
 
     SectionTitle("İlim dalı")
+    // K73: içe aktarmada kendiliğinden seçilen dal; kullanıcı kaydedince onaylanmış sayılır.
+    if (k.dalOtomatik && dal == k.dal) {
+        Text(
+            "Bu dal eklerken başlıktaki kelimelerden kendiliğinden seçildi. Doğruysa Kaydet'e dokun; değilse başka dal seç.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
     DalTekSecim(dal, onChange = { dal = it })
 
     val gosterilecekHata = hata ?: bilgi.hata()
