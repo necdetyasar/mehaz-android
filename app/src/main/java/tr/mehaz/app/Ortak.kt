@@ -1,6 +1,7 @@
 package tr.mehaz.app
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke

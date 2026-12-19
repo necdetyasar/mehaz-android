@@ -2,8 +2,8 @@
 
 - Tarih: 11 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Vird birleşik plan)
-- Kod: 2.3.0 — K72: Claude düzeni (tek renk simgeler, gruplu satırlar, açılır menüler, gri zemin, geniş alt çubuk, Yazı tipi ayarı). Önceki: 2.2.0 — K71: Ayarlar referans düzende (Görünüm · Kütüphane · Veriler · Hakkında), ilk açılış ekranı yok, alt çubuk ve sonuç satırı inceltildi. Önceki: 2.1.0 — K70: temiz sürüm. Yapay zekâ kodu ve motorları (llama.cpp, ONNX, LiteRT-LM) silindi; release APK yalnız arm64. Sonuçlarda kutu üstte + geri oku, alt çubuk gizli; Claude tipi uzun hap alt çubuk.
-- Sıradaki (19.12.2026): **2.3.0 telefonda denenecek** (alt çubuk genişliği, Ayarlar Claude düzeni, açılır menüler, yazı tipi, gri zemin). Onaydan sonra: OCR + PDF/TXT ekleme (Aşama 8–9) kısaca sunulup onay alınacak.
+- Kod: 2.4.0 — K73 Paket A: TXT, Markdown ve metinli PDF ekleme; yeni İçe aktarma ekranı (✓ adım listesi); otomatik künye ve ilim dalı; şema v10. Önceki: 2.3.0 — K72: Claude düzeni (tek renk simgeler, gruplu satırlar, açılır menüler, gri zemin, geniş alt çubuk, Yazı tipi ayarı).
+- Sıradaki (19.12.2026): **2.4.0 telefonda denenecek** (kullanıcı kendi kitaplarıyla: bir Türkçe metinli PDF, bir Arapça metinli PDF, bir TXT, bir MD; bir de taranmış PDF ile ret iletisi). Onaydan sonra Paket B: OCR (9.1–9.3) + özgün PDF sayfası (8.4); Tesseract4Android bağımlılığı o pakette.
 - Son onaylanan görev: 6.4 (13.12.2026, telefonda 1.11.1: Nakil Tam ifade ve Tüm kelimeler; 6.3 ve 1.10.0 düzeltmeleri de onaylandı)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
@@ -15,6 +15,15 @@
 
 ## Görev günlüğü
 (Her görev sonunda: tarih · görev · yapılan · test sonucu · açık kalan · telefonda onay durumu)
+
+### 19.12.2026 · 2.4.0 (K73) · Paket A: TXT, MD ve metinli PDF
+- Kullanıcı 2.3.0'ı telefonda denedi ("güzel olmuş"); OCR planını onayladı: üç paket (A/B/C), OCR K70 dışında, denemeler kullanıcının kendi kitaplarıyla APK üzerinden.
+- Yapılan (core): `BelgeMetni` (BOM / katı UTF-8 / Windows-1254; TXT ve MD sayfalama ~2.500 harf, form feed sayfa ayracı, MD başlık/liste/ayraç/kalın; PDF'te tekrar eden kısa üst/alt bilgi ve sayfa no satırı ayıklama, tire birleştirme, paragraf ve başlık sezgisi; metinsiz sayfa notla ve aramasız), `KunyeTahmini` (eser adı ilk # başlık ya da dosya adı; "Müellif - Eser"; yerel anahtar kelime ve müellif sözlüğüyle puanlı ilim dalı, zayıfsa yalnız öneri), `BelgeYazici` (tek işlem, SHA-256 ile kopya önleme, kimlik "b-…"). Şema v10: `source_kind`, `source_name`, `category_auto` (öncesinde yedek; yedekten birleştirmede işaret korunur; kullanıcı kaydedince işaret kalkar).
+- Yapılan (app): `IceAktarma` dosya türünü içerikten/addan/MIME'dan tanır (PDF, TXT, MD, Me'haz HTML), adım listesi yayınlar; `PdfMetni` (PdfRenderer API 35 `getTextContents`, parolalı PDF iletisi). Yeni `IceAktarmaEkrani.kt`: boşta eklenebilen türler + "Taranmış PDF ve fotoğraf · Önizleme · v3.5"; işlem sırasında yüzde + ✓/⟳/○/–/!/✗ adımları; sonunda Kaynak bilgileri kartı, Kitabı aç, Bilgileri düzenle, Başka kitap ekle. Eski İçe aktarma önizlemesi (`KutuphaneAyar.kt`, örnek işler) silindi. Alt sayfalarda kaydırılan içerik durum çubuğuyla çakışmaz (ScreenColumn şeridi). Kitap düzenlemede "otomatik seçildi" notu. Sürüm 2.4.0 (90).
+- Taranmış PDF (hiç metin yok) "OCR sonraki pakette" diye reddedilir; Arapça belge eklenir ama aranmaz (arama yalnız Türkçe, K69). PDF içindekiler (outline) API'de yok; başlıklar metinden sezilir. Özgün dosya saklanmaz.
+- Test: bu oturumda geçici JVM projesinde `BelgeMetniTest` (12) ve `KunyeTahminiTest` (7) çalıştırıldı, geçti. Veritabanı testleri (`BelgeYaziciTest`, `KutuphaneSemasiTest` v9→v10) yalnız CI'da.
+- CI: (sonuç aşağıda)
+- Açık kalan: Arapça PDF metninin sırası, gerçek PDF'lerde üst/alt bilgi ayıklama ve başlık sezgisinin kalitesi telefonda görülecek. Parolalı PDF, duraklatma, özgün dosyayı saklama sonraki paketlerde.
 
 ### 19.12.2026 · 2.3.0 (K72) · Claude düzeni
 - Kullanıcı 2.2.0'ı telefonda denedi: genel olarak güzel; alt menü kısa kaldı; Ayarlar, seçim menüleri ve simgeler Claude'daki gibi olsun (tek renk, temayla renklenen); zemin hafif grileşsin.
