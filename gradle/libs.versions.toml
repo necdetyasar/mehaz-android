@@ -12,11 +12,6 @@ webkit = "1.14.0"
 # Paketli SQLite (Görev 2.2a): NDK ve CMake sürümleri sabit. SQLite kaynağı depoda (core/database/src/main/cpp/sqlite).
 ndk = "27.3.13750724"
 cmake = "3.22.1"
-# Anlam modeli (Görev 6.3a, K49): 1.29.0 ve sonrası Android paketine ağ telemetrisi ve INTERNET izni ekledi; 1.28.0'da yok.
-onnxruntime = "1.28.0"
-# GPU'lu yerel dil modeli motoru (1.22.0, K63): .litertlm dosyaları. 0.16.1 Gemma 4'ü destekler, Kotlin 2.2 ile derlenir
-# (0.17+ Kotlin 2.3 ister) ve indirme (ModelSync) kodu taşımaz.
-litertlm = "0.16.1"
 
 [libraries]
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
@@ -28,8 +23,6 @@ androidx-activity-compose = { group = "androidx.activity", name = "activity-comp
 haze = { group = "dev.chrisbanes.haze", name = "haze", version.ref = "haze" }
 androidx-webkit = { group = "androidx.webkit", name = "webkit", version.ref = "webkit" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
-litertlm-android = { group = "com.google.ai.edge.litertlm", name = "litertlm-android", version.ref = "litertlm" }
-onnxruntime-android = { group = "com.microsoft.onnxruntime", name = "onnxruntime-android", version.ref = "onnxruntime" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

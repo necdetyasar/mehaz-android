@@ -75,7 +75,8 @@ import tr.mehaz.app.core.designsystem.MehazTokens
  * - + ve seçenek hapı Arama seçenekleri panelini açar (klavye kapanır); panel kapanınca kutuya odak verilir ve
  *   klavye kendiliğinden yeniden açılır.
  * - Kutu dışına dokununca ya da aşağı kaydırınca klavye kapanır (MainActivity kökü, KlavyeDokunma.kt).
- * - Arama yapılınca sonuçlar kutunun üstünde listelenir; kutu altta kalır. Geri hareketi sonuçları kapatır.
+ * - Arama yapılınca (2.1.0, K70) kutu daralıp en üste yerleşir, solunda yuvarlak geri oku; sonuçlar altında
+ *   listelenir, alt çubuk gizlenir. Geri oku ya da geri hareketi ana ekrana (logo ve kutu) döndürür.
  */
 @Composable
 fun AramaEkrani(
@@ -126,12 +127,12 @@ fun AramaEkrani(
             .padding(bottom = MehazTokens.Space.S.dp + altBosluk),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        val kutu: @Composable () -> Unit = {
-            Box(Modifier.klavyeAlani()) {
+        val kutu: @Composable (Modifier, Boolean) -> Unit = { mod, genis ->
+            Box(mod.klavyeAlani()) {
                 AramaKutusu(
                     ara = ara,
                     odakIstegi = odakIstegi,
-                    genis = odakli || ara.sorgu.isNotEmpty(),
+                    genis = genis,
                     onOdak = { odakli = it },
                     onGonder = gonder,
                     onSecenekler = seceneklereGit,
@@ -139,8 +140,20 @@ fun AramaEkrani(
             }
         }
         if (ara.gonderildi) {
+            // Sonuç ekranı: üstte geri oku ve dar kutu, altında sonuçlar.
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth().padding(top = MehazTokens.Space.S.dp, bottom = MehazTokens.Space.XS.dp),
+            ) {
+                YuvarlakDugme(MehazIcons.arrowLeft, "Geri") {
+                    odak.clearFocus()
+                    klavye?.hide()
+                    ara.kapat()
+                }
+                Spacer(Modifier.width(MehazTokens.Space.S.dp))
+                kutu(Modifier.weight(1f), false)
+            }
             BulSonuclari(ara, Modifier.weight(1f).fillMaxWidth(), onOpenBulgu)
-            kutu()
         } else {
             Spacer(Modifier.weight(1f))
             Image(
@@ -151,7 +164,7 @@ fun AramaEkrani(
             Spacer(Modifier.height(MehazTokens.Space.L.dp))
             Text("Me'haz", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onBackground)
             Spacer(Modifier.height(MehazTokens.Space.XL.dp))
-            kutu()
+            kutu(Modifier, odakli || ara.sorgu.isNotEmpty())
             Spacer(Modifier.weight(1.25f))
         }
     }

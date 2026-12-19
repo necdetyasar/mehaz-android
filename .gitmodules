@@ -1,4 +1,0 @@
-[submodule "native/llm/llama.cpp"]
-	path = native/llm/llama.cpp
-	url = https://github.com/ggml-org/llama.cpp.git
-	shallow = true

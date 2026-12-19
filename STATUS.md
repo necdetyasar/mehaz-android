@@ -2,8 +2,8 @@
 
 - Tarih: 11 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Vird birleşik plan)
-- Kod: 2.0.0 — K69: sade sürüm. Araştır = logo, ad, ortada arama kutusu (Lafız, yalnız Türkçe kitaplar); hap alt çubuk; yazılar biraz büyük; yapay zekâ arayüzden gizli (kod duruyor).
-- Sıradaki (19.12.2026): **2.0.0 telefonda denenecek** (eski APK silinip temiz kurulum, 3 örnek HTML Ayarlar › Kitaplar › Kitap ekle ile). Onaydan sonra: OCR / kitap ekleme (araştırma 02, Aşama 9) kullanıcıya kısaca sunulup onay alınacak.
+- Kod: 2.1.0 — K70: temiz sürüm. Yapay zekâ kodu ve motorları (llama.cpp, ONNX, LiteRT-LM) silindi; release APK yalnız arm64. Sonuçlarda kutu üstte + geri oku, alt çubuk gizli; Claude tipi uzun hap alt çubuk.
+- Sıradaki (19.12.2026): **2.1.0 telefonda denenecek** (APK boyutu, sonuç ekranı, alt çubuk). Onaydan sonra: OCR / kitap ekleme (araştırma 02, Aşama 9) kısaca sunulup onay alınacak.
 - Son onaylanan görev: 6.4 (13.12.2026, telefonda 1.11.1: Nakil Tam ifade ve Tüm kelimeler; 6.3 ve 1.10.0 düzeltmeleri de onaylandı)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
@@ -15,6 +15,12 @@
 
 ## Görev günlüğü
 (Her görev sonunda: tarih · görev · yapılan · test sonucu · açık kalan · telefonda onay durumu)
+
+### 19.12.2026 · 2.1.0 (K70) · Temiz sürüm
+- Kullanıcı 2.0.0'ı telefonda denedi: arama (Tam ifade / Tüm kelimeler) ve kutu çalışıyor; alt çubuk Claude'unkine benzemiyor, sonuçlarda kutu altta kalıyor, APK çok büyük.
+- Yapılan: `mim/`, `anlam/`, `model/` paketleri, MimScreen, Model Merkezi, Model denemesi, Arama ölçümü, okuyucudaki Mana (Kotlin + reader.js/css), YeniDuzen (eski sohbet temizliği penceresi), Hibrit/Nakil arama yolları, `Dizinler`'deki anlam dizini, Arapça sözlük asset'i ve bunların testleri silindi. `native/llm` modülü ve llama.cpp alt modülü, ONNX Runtime ve LiteRT-LM bağımlılıkları kaldırıldı; lisans ekranı ve `docs/09_KAYNAKLAR.md` güncellendi. Release yalnız arm64-v8a; CI'da 50 MB sınırı. Veritabanı (core/database) değişmedi. Araştır sonuç ekranı: üstte geri oku + dar kutu, alt çubuk gizli. Alt çubuk: hücreyi dolduran hap, ince çerçeve. Sürüm 2.1.0 (87).
+- Test: GitHub Actions sonucu aşağıda; **telefonda denenmedi.**
+
 
 ### 19.12.2026 · 2.0.0 (K69) · Sade sürüm
 - Yapılan: yeni `AramaEkrani.kt` (boşta logo + "Me'haz" + kutu ortada; aranınca sonuçlar, kutu altta; kutu dokununca genişler, × temizler; + Arama seçenekleri, panel kapanınca klavye yeniden açılır). `AltCubuk.kt` yüzen hap, 4 sekme, seçili simge dolu ve parlak; klavye açıkken gizli. `MehazType` yazı ölçeği 1,12. Arama yalnız Türkçe kitaplarda ve Lafız; panelde Arama türü ve Dil satırları kalktı. `Dizinler.ANLAM_KAPALI`: anlam dizini başlamaz, kelime dizini kendiliğinden. Ayarlar: Kurulum → "Kitaplar" (Kitap ekle, Arşiv, Arama dizini kartı); Mim ve Vird, Arama ölçümü, Modeller, Model denemesi ve okuyucudaki Mana düğmesi gizli. Sürüm 2.0.0 (86).

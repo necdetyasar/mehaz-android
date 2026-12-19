@@ -32,8 +32,6 @@ sealed interface KopruIstegi {
 
     data class Kopyala(val metin: String) : KopruIstegi
 
-    /** Okuyucuda seçilen Arapça metnin Manası (1.24.0): [metin] 1–[Kopru.EN_UZUN_MANA] karakter, Arapça harf taşır. */
-    data class Mana(val kitap: String, val sayfa: Int, val metin: String) : KopruIstegi
 
     data object SifirlamaOnayi : KopruIstegi
 
@@ -55,9 +53,6 @@ object Kopru {
 
     const val EN_BUYUK_MESAJ = 4 * 1024 * 1024
     const val EN_BUYUK_KOPYA = 200_000
-    /** Mana'ya giden seçimin üst sınırı (kart alıntısıyla aynı, [tr.mehaz.app.mim.ArapcaArac.EN_COK_HARF]). */
-    const val EN_UZUN_MANA = 600
-    private val ARAPCA_HARF = Regex("[\\u0621-\\u064A\\u0671-\\u06D3]")
 
     private val KIMLIK = Regex("[A-Za-z0-9_-]{1,64}")
     private val DURUM_ALANLARI = setOf("prefs", "pos", "last", "marks", "hls")
@@ -96,12 +91,6 @@ object Kopru {
             "copy" -> (m["text"] as? String)
                 ?.takeIf { it.isNotEmpty() && it.length <= EN_BUYUK_KOPYA }
                 ?.let { KopruIstegi.Kopyala(it) }
-            "mana" -> {
-                val kitap = kimlik(m["bk"]) ?: return null
-                val n = tamsayi(m["n"]) ?: return null
-                val t = (m["text"] as? String)?.trim()?.takeIf { it.length in 1..EN_UZUN_MANA && ARAPCA_HARF.containsMatchIn(it) } ?: return null
-                KopruIstegi.Mana(kitap, n, t)
-            }
             "confirmReset" -> KopruIstegi.SifirlamaOnayi
             "wake" -> (m["on"] as? Boolean)?.let { KopruIstegi.EkranAcik(it) }
             "theme" -> (m["dark"] as? Boolean)?.let { KopruIstegi.Tema(it) }

@@ -3,11 +3,13 @@ package tr.mehaz.app
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
@@ -38,17 +40,16 @@ import tr.mehaz.app.core.designsystem.MehazTokens
 import tr.mehaz.app.core.designsystem.mehazTween
 
 /** Alt çubuğun kapladığı yükseklik (gezinme çubuğu hariç; yüzen hap + alt boşluk). */
-val ALT_CUBUK: Dp = 84.dp
+val ALT_CUBUK: Dp = 80.dp
 
-/** 2.0.0 (K69): yüzen hap kabın yüksekliği ve seçili sekmenin iç hapı. */
-private val KAP_BOY = 68.dp
-private val HAP_EN = 76.dp
-private val HAP_BOY = 52.dp
+/** 2.1.0 (K70, Claude örneği): kap yüksekliği; seçili hap hücreyi doldurur, kapla arası dar. */
+private val KAP_BOY = 66.dp
+private val KAP_IC = 6.dp
 
 /**
- * Yüzen hap alt çubuk (2.0.0, K69; kullanıcının verdiği Claude Duet örneği): dört sekme ekran kenarlarından içeride,
+ * Yüzen hap alt çubuk (K69, K70; kullanıcının verdiği Claude örneği): dört sekme ekran kenarlarından içeride,
  * yuvarlak uçlu tek bir kabın içinde; kabın çevresinde yumuşak gölge, ince açık çerçeve. Seçili sekmenin arkasında
- * dolgun iç hap ve dolu, parlak simge; diğerleri ince çizgi ve soluk. Etiketsiz; sekme adı ekran okuyucuya söylenir.
+ * hücreyi dolduran uzun hap (açık gri zemin, ince gri çerçeve) ve dolu simge; diğerleri ince çizgi. Etiketsiz; sekme adı ekran okuyucuya söylenir.
  * Klavye açıkken [MehazApp] çubuğu gizler.
  */
 @Composable
@@ -74,20 +75,25 @@ fun AltCubuk(
             modifier = Modifier.fillMaxWidth().yumusakGolge(kapSekli, yukseklik = 8.dp, koyuluk = 0.10f),
         ) {
             Row(
-                Modifier.fillMaxWidth().height(KAP_BOY).padding(horizontal = 8.dp).selectableGroup(),
+                Modifier.fillMaxWidth().height(KAP_BOY).padding(KAP_IC).selectableGroup(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 sekmeler.forEach { d ->
                     val etkin = d == secili
                     val zemin by animateColorAsState(
-                        if (etkin) ekstra.selected else Color.Transparent,
+                        if (etkin) renkler.onSurface.copy(alpha = 0.08f) else Color.Transparent,
                         animationSpec = mehazTween(MehazTokens.MotionMs.INDICATOR),
                         label = "hap",
                     )
                     val simgeRengi by animateColorAsState(
-                        if (etkin) renkler.onSurface else renkler.onSurfaceVariant.copy(alpha = 0.75f),
+                        if (etkin) renkler.onSurface else renkler.onSurfaceVariant,
                         animationSpec = mehazTween(MehazTokens.MotionMs.INDICATOR),
                         label = "simge",
+                    )
+                    val cerceve by animateColorAsState(
+                        if (etkin) renkler.onSurfaceVariant.copy(alpha = 0.45f) else Color.Transparent,
+                        animationSpec = mehazTween(MehazTokens.MotionMs.INDICATOR),
+                        label = "cerceve",
                     )
                     val dokunma = remember { MutableInteractionSource() }
                     Box(
@@ -98,18 +104,21 @@ fun AltCubuk(
                             .selectable(selected = etkin, interactionSource = dokunma, indication = null, role = Role.Tab, onClick = { onSec(d) })
                             .semantics { contentDescription = d.label },
                     ) {
+                        // Seçili hap hücrenin tamamını doldurur (uzun hap); ince gri çerçeveli.
                         Box(
                             contentAlignment = Alignment.Center,
                             modifier = Modifier
-                                .size(width = HAP_EN, height = HAP_BOY)
+                                .fillMaxSize()
+                                .padding(horizontal = 2.dp)
                                 .clip(RoundedCornerShape(50))
-                                .background(zemin),
+                                .background(zemin)
+                                .border(BorderStroke(1.5.dp, cerceve), RoundedCornerShape(50)),
                         ) {
                             Icon(
                                 painterResource(if (etkin) d.doluIcon else d.icon),
                                 contentDescription = null,
                                 tint = simgeRengi,
-                                modifier = Modifier.size(28.dp),
+                                modifier = Modifier.size(26.dp),
                             )
                         }
                     }

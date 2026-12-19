@@ -12,12 +12,12 @@ android {
         applicationId = "tr.mehaz.app"
         minSdk = 35
         targetSdk = 36
-        versionCode = 86
-        versionName = "2.0.0"
+        versionCode = 87
+        versionName = "2.1.0"
 
         ndk {
-            // Telefon: arm64-v8a. Emülatör testi: x86_64.
-            abiFilters += listOf("arm64-v8a", "x86_64")
+            // Telefon: yalnız arm64-v8a (K70: release APK küçük kalsın). Emülatör için debug'a x86_64 eklenir.
+            abiFilters += listOf("arm64-v8a")
         }
     }
 
@@ -42,6 +42,9 @@ android {
     }
 
     buildTypes {
+        debug {
+            ndk { abiFilters += listOf("x86_64") }
+        }
         release {
             if (releaseSigningAvailable) {
                 signingConfig = signingConfigs.getByName("release")
@@ -64,16 +67,6 @@ android {
         buildConfig = true
     }
 
-    packaging {
-        jniLibs {
-            // Görev 6.1: llama.cpp işlemciye uygun CPU kütüphanesini klasörden seçer (GGML_BACKEND_DL);
-            // bunun için yerel kütüphaneler kurulumda açılır (resmî Android bağlamasındaki extractNativeLibs gibi).
-            useLegacyPackaging = true
-            // llama.cpp ve LiteRT-LM aynı C++ çalışma kütüphanesini taşıyabilir (1.22.0).
-            pickFirsts += "**/libc++_shared.so"
-        }
-    }
-
     lint {
         abortOnError = true
         checkDependencies = true
@@ -87,7 +80,6 @@ kotlin {
 dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":core:database"))
-    implementation(project(":native:llm"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
@@ -95,7 +87,6 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.webkit)
-    implementation(libs.onnxruntime.android)
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     testImplementation(libs.junit)

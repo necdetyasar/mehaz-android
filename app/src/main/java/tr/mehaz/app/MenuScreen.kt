@@ -62,15 +62,12 @@ import tr.mehaz.app.core.designsystem.MehazTokens
 /** Ayarlar sekmesinin sayfaları (K60). [kokte]: kök listede satırı var mı (Arşiv ve İşlem Merkezi Kütüphane'nin altında). */
 enum class MenuSayfa(val title: String, val subtitle: String, val icon: Int, val kokte: Boolean = true) {
     KURULUM("Kitaplar", "Kitap ekle, arşiv, arama dizini", MehazIcons.library),
-    MIM("Mim ve Vird", "Kipler, cevap, performans, Vird", MehazIcons.asistan),
-    OLCUM("Arama ölçümü", "Sor isabeti, sıralama, Arapça sözlük", MehazIcons.pulse),
     GORUNUM("Görünüm", "Tema, yazı ölçeği, cam, hareket", MehazIcons.palette),
     YEDEK("Yedek ve gizlilik", "Yedek al, geri yükle, gizlilik", MehazIcons.sliders),
     SISTEM("Sistem", "Telefon, sağlık, depolama", MehazIcons.pulse),
     HAKKINDA("Hakkında", "Sürüm ve lisanslar", MehazIcons.info),
     ARSIV("Arşiv", "", MehazIcons.library, kokte = false),
     ISLEM("İşlem Merkezi", "", MehazIcons.library, kokte = false),
-    DENEME("Model denemesi", "", MehazIcons.pulse, kokte = false),
 }
 
 @Stable
@@ -92,14 +89,12 @@ class MenuState {
 }
 
 /**
- * Ayarlar sekmesi (K60): bütün ayarlar tek yerde. Görünüm · Kütüphane · Mim · Yedek · Sistem · Hakkında.
- * Mim'in sayfaları ayrı bir yığında ([mimAyar], [MimAyarlari]); her alt sayfada sol üstte yuvarlak geri oku.
+ * Ayarlar sekmesi (K60): bütün ayarlar tek yerde; her alt sayfada sol üstte yuvarlak geri oku.
  */
 @Composable
 fun MenuScreen(
     padding: PaddingValues,
     state: MenuState,
-    mimAyar: MimState,
     theme: AppTheme,
     onThemeChange: (AppTheme) -> Unit,
     glassUserEnabled: Boolean,
@@ -109,10 +104,6 @@ fun MenuScreen(
     onOpenLicense: (Int) -> Unit,
     onOku: (String) -> Unit,
 ) {
-    if (mimAyar.sayfa != null) {
-        MimAyarlari(padding, mimAyar)
-        return
-    }
     ScreenColumn(padding) {
         val sayfa = state.sayfa
         if (sayfa == null) {
@@ -120,14 +111,8 @@ fun MenuScreen(
             val baglam = LocalContext.current
             LaunchedEffect(Unit) { tr.mehaz.app.kutuphane.Sistem.yenile(baglam) }
             ScreenTitle("Ayarlar")
-            val ac: (MenuSayfa) -> Unit = {
-                when (it) {
-                    MenuSayfa.MIM -> mimAyar.dogrudan(MimSayfa.AYARLAR)
-                    else -> state.git(it)
-                }
-            }
-            // 1.23.0 (K64): yapılacak işler tek yerde (Kurulum), tekrar yok.
-            // 2.0.0 (K69): Mim ve Vird, Arama ölçümü ekrandan kalktı (kod duruyor).
+            val ac: (MenuSayfa) -> Unit = { state.git(it) }
+            // K70: yapay zekâ kalktı; Kitaplar · Görünüm · Yedek · Sistem · Hakkında.
             MenuGrubu(listOf(MenuSayfa.KURULUM, MenuSayfa.GORUNUM), ac)
             MenuGrubu(listOf(MenuSayfa.YEDEK, MenuSayfa.SISTEM), ac)
             MenuGrubu(listOf(MenuSayfa.HAKKINDA), ac)
@@ -143,8 +128,6 @@ fun MenuScreen(
             )
             MenuSayfa.ARSIV -> ArsivSayfasi(liste?.arsiv.orEmpty(), onBack = { state.geri() }, onOku = onOku)
             MenuSayfa.ISLEM -> IslemMerkeziOnizlemesi(onBack = { state.geri() })
-            MenuSayfa.DENEME -> ModelDenemeSayfasi(onBack = { state.geri() })
-            MenuSayfa.MIM -> Unit
             else -> {
                 SubpageHeader(sayfa.title, onBack = { state.geri() })
                 when (sayfa) {
@@ -154,9 +137,8 @@ fun MenuScreen(
                         SectionTitle("Gizlilik")
                         GizlilikMetni()
                     }
-                    MenuSayfa.SISTEM -> SistemSayfasi(onModelDenemesi = { state.git(MenuSayfa.DENEME) })
+                    MenuSayfa.SISTEM -> SistemSayfasi()
                     MenuSayfa.HAKKINDA -> Hakkinda(versionText, onOpenLicense)
-                    MenuSayfa.OLCUM -> AramaOlcumuSayfasi()
                     else -> Unit
                 }
             }

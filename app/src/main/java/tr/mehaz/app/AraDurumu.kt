@@ -20,14 +20,6 @@ enum class LafizKipi(val label: String, val kip: AramaNormu.Kip) {
     TUM("Tüm kelimeler", AramaNormu.Kip.TUM_KELIMELER),
 }
 
-/** Arama türü (ARAMA.md 7, K27): açılışta her zaman Lafız; Hibrit yalnız anlam modeli etkinse seçilebilir. */
-enum class AramaTuru(val label: String) {
-    LAFIZ("Lafız"),
-    HIBRIT("Hibrit"),
-    /** Görev 6.4: yalnız kanıt kapısından geçen özgün pasajlar, eser başına en çok 3. */
-    NAKIL("Nakil"),
-}
-
 /** Araştır'daki son aramanın durumu. */
 sealed interface AramaSonucu {
     data object Yok : AramaSonucu
@@ -49,13 +41,6 @@ sealed interface AramaSonucu {
         val kapsamBoyutu: Int,
         val nesil: Int,
         val suzgecsizSayfa: Int? = null,
-        /** Hibrit (Görev 6.3c): bütün sonuçlar bellekte (en çok 100+100 aday); Devamı buradan açılır. */
-        val tur: AramaTuru = AramaTuru.LAFIZ,
-        val hibritTumu: Map<String, List<LafizArama.Bulgu>> = emptyMap(),
-        val anlamDurumu: tr.mehaz.app.core.database.anlam.AnlamDizini.Durum? = null,
-        /** Nakil (Görev 6.4): (eser, sayfa sırası) → kanıt (künye ve metin katmanı için); kapıdan dönen aday sayısı. */
-        val nakil: Map<Pair<String, Int>, tr.mehaz.app.core.database.arama.Kanit> = emptyMap(),
-        val nakilReddi: Int = 0,
     ) : AramaSonucu
 }
 
@@ -65,8 +50,6 @@ class AraState {
     var sorgu by mutableStateOf("")
     var gonderildi by mutableStateOf(false)
     var kip by mutableStateOf(LafizKipi.TAM)
-    /** Süreç başında hep Lafız (K27); kaydedilmez. */
-    var tur by mutableStateOf(AramaTuru.LAFIZ)
 
     /** Seçili alt dal kimlikleri; boşsa tüm kütüphane. */
     var dallar by mutableStateOf(setOf<String>())
@@ -92,31 +75,11 @@ class AraState {
     /** Arama kutusundaki özet hap: "Lafız · Tam ifade" (+ kapsam ve dal). */
     val ozet: String
         get() = buildString {
-            append(tur.label).append(" · ").append(kip.label)
+            append("Lafız · ").append(kip.label)
             kapsamOzeti()?.let { append(" · ").append(it) }
             if (dallar.isNotEmpty()) append(" · ").append(KapsamSecimi.ozet(dallar))
             suzgec.ozet((Kitaplar.liste as? KitapListesi.Hazir)?.kitaplar.orEmpty())?.let { append(" · ").append(it) }
         }
-
-    /** Sor'un kapsam hapı (K59): kitap, dal ve süzgeç; hiçbiri yoksa "Tüm kütüphane". */
-    val kapsamYazisi: String
-        get() = listOfNotNull(
-            kapsamOzeti(),
-            dallar.takeIf { it.isNotEmpty() }?.let { KapsamSecimi.ozet(it) },
-            suzgec.ozet((Kitaplar.liste as? KitapListesi.Hazir)?.kitaplar.orEmpty()),
-        ).joinToString(" · ").ifEmpty { "Tüm kütüphane" }
-
-    /**
-     * Sor'un kitap kapsamı (K59): Bul ile aynı Kapsam ve Süzgeç. null: tüm kütüphane; boş liste: kapsamda kitap yok.
-     * Kütüphanede kalmayan seçimler düşer.
-     */
-    fun sorKapsami(hepsi: List<KitapKaydi>): List<String>? {
-        val secili = kitaplar.filter { id -> hepsi.any { it.id == id } }.toSet()
-        val dalKapsami = SonucDuzeni.kapsam(hepsi, secili, dallar)
-        val s = suzgec.temizle(hepsi)
-        if (s.bos) return dalKapsami?.map { it.id }
-        return s.uygula(dalKapsami ?: hepsi).map { it.id }
-    }
 
     private fun kapsamOzeti(): String? {
         if (kitaplar.isEmpty()) return null
@@ -143,7 +106,7 @@ class AraState {
             return
         }
         val hepsi = when (val l = Kitaplar.liste) {
-            // 2.0.0 (K69): Bul yalnız Türkçe kitaplarda arar (Arapça kitaplar okunur, aranmaz); tür hep Lafız.
+            // K69: arama yalnız Türkçe kitaplarda (Arapça kitaplar okunur, aranmaz).
             is KitapListesi.Hazir -> l.kitaplar.filter { it.dil != "ar" }
             is KitapListesi.Hata -> {
                 AramaServisi.birak()
@@ -156,7 +119,6 @@ class AraState {
                 return
             }
         }
-        tur = AramaTuru.LAFIZ
         suzgec = suzgec.copy(diller = emptySet())
         if (hepsi.isEmpty()) {
             AramaServisi.birak()
@@ -194,14 +156,6 @@ class AraState {
             return
         }
         val kapsam = if (suzgec.bos) dalKapsami else suzulmus.takeIf { it.size < hepsi.size }
-        if (tur == AramaTuru.HIBRIT) {
-            hibritAra(context, s, kapsam, hepsi)
-            return
-        }
-        if (tur == AramaTuru.NAKIL) {
-            nakilAra(s, kapsam, hepsi, context)
-            return
-        }
         sonuc = AramaSonucu.Calisiyor
         var no = 0
         no = AramaServisi.ara(
@@ -228,75 +182,10 @@ class AraState {
         }
     }
 
-    /** Hibrit arama (Görev 6.3c): sonuç sırası RRF; eser kartlarında ilk [SonucDuzeni.ILK] pasaj, Devamı bellekten. */
-    private fun hibritAra(context: Context, s: LafizSorgusu, kapsam: List<KitapKaydi>?, hepsi: List<KitapKaydi>) {
-        sonuc = AramaSonucu.Calisiyor
-        var no = 0
-        no = AramaServisi.hibrit(context, s, kapsam?.map { it.id }) { r ->
-            r.fold(
-                onSuccess = { h ->
-                    h.bulgular.forEach { (k, l) -> bulgular[k] = l.take(SonucDuzeni.ILK) }
-                    val ozet = LafizArama.Ozet(h.kitaplar, h.lafizEksik)
-                    sonuc = AramaSonucu.Hazir(
-                        sorgu = s,
-                        ozet = ozet,
-                        kitaplar = hepsi,
-                        gruplar = SonucDuzeni.grupla(hepsi, h.kitaplar, sirali = true),
-                        kapsamBoyutu = kapsam?.size ?: hepsi.size,
-                        nesil = no,
-                        tur = AramaTuru.HIBRIT,
-                        hibritTumu = h.bulgular,
-                        anlamDurumu = h.anlamDurumu,
-                    )
-                },
-                onFailure = {
-                    sonuc = AramaSonucu.Uyari(
-                        (it as? tr.mehaz.app.anlam.AnlamModeliHatasi)?.message
-                            ?: "Hibrit arama şimdi yapılamadı. Lafız ile arayabilirsiniz; kitapların etkilenmedi.",
-                    )
-                },
-            )
-        }
-    }
-
-    /** Nakil (Görev 6.4): kanıtlar eser başına en çok 3; Devamı yok. */
-    private fun nakilAra(s: LafizSorgusu, kapsam: List<KitapKaydi>?, hepsi: List<KitapKaydi>, context: Context) {
-        sonuc = AramaSonucu.Calisiyor
-        var no = 0
-        no = AramaServisi.nakil(context, s, kapsam?.map { it.id }) { r ->
-            r.fold(
-                onSuccess = { n ->
-                    n.kanitlar.forEach { (k, l) -> bulgular[k] = l.map(tr.mehaz.app.core.database.arama.NakilKarti::bulgu) }
-                    sonuc = AramaSonucu.Hazir(
-                        sorgu = s,
-                        ozet = LafizArama.Ozet(n.kitaplar, n.lafizEksik),
-                        kitaplar = hepsi,
-                        gruplar = SonucDuzeni.grupla(hepsi, n.kitaplar, sirali = true),
-                        kapsamBoyutu = kapsam?.size ?: hepsi.size,
-                        nesil = no,
-                        tur = AramaTuru.NAKIL,
-                        anlamDurumu = n.anlamDurumu,
-                        nakil = n.kanitlar.values.flatten().associateBy { it.kitap to it.sira },
-                        nakilReddi = n.reddedilen.values.sum(),
-                    )
-                },
-                onFailure = {
-                    sonuc = AramaSonucu.Uyari("Nakil araması şimdi yapılamadı. Lafız ile arayabilirsiniz; kitapların etkilenmedi.")
-                },
-            )
-        }
-    }
-
     /** Eserin sonraki [SonucDuzeni.DEVAM] pasajı. */
     fun devam(context: Context, kitap: String) {
         val h = sonuc as? AramaSonucu.Hazir ?: return
         if (yukleniyor[kitap] == true) return
-        if (h.tur == AramaTuru.NAKIL) return
-        if (h.tur == AramaTuru.HIBRIT) {
-            val eski = bulgular[kitap].orEmpty()
-            bulgular[kitap] = h.hibritTumu[kitap].orEmpty().take(eski.size + SonucDuzeni.DEVAM)
-            return
-        }
         val son = bulgular[kitap]?.lastOrNull()?.sira ?: -1
         yukleniyor[kitap] = true
         AramaServisi.devam(context, h.nesil, h.sorgu, kitap, son, SonucDuzeni.DEVAM) { r ->
@@ -336,17 +225,5 @@ class AraState {
     fun suzgeciKaldir(context: Context) {
         suzgec = AramaSuzgeci()
         ara(context)
-    }
-}
-
-/**
- * Arama geçmişi K60 (1.19.0) ile kalktı: Bul geçmiş tutmaz. Eski sürümün kayıtları ilk açılıştaki temizlikte silinir.
- */
-object AramaGecmisi {
-    private const val DOSYA = "arama"
-
-    /** Eski arama geçmişi dosyasını siler. */
-    fun sil(context: Context) {
-        context.deleteSharedPreferences(DOSYA)
     }
 }

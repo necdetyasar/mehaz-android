@@ -14,9 +14,6 @@ jobs:
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
-        with:
-          # llama.cpp alt modülü (native/llm/llama.cpp), commit sabit
-          submodules: true
 
       - uses: actions/setup-java@v4
         with:
@@ -30,9 +27,9 @@ jobs:
         run: ./gradlew --no-daemon assembleDebug testDebugUnitTest lintDebug
 
       - name: Bağımlılık sürümleri (lisans kaydı için)
-        run: ./gradlew --no-daemon -q :app:dependencies --configuration releaseRuntimeClasspath | grep -E "litertlm|gson|kotlinx-coroutines|onnxruntime" | sort -u | tee -a "$GITHUB_STEP_SUMMARY" || true
+        run: ./gradlew --no-daemon -q :app:dependencies --configuration releaseRuntimeClasspath | grep -E "gson|kotlinx-coroutines|webkit|haze" | sort -u | tee -a "$GITHUB_STEP_SUMMARY" || true
 
-      - name: Yerel kütüphaneler 16 KiB hizalı mı (Görev 6.1)
+      - name: Yerel kütüphaneler 16 KiB hizalı mı
         run: |
           set -euo pipefail
           APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
@@ -141,9 +138,16 @@ jobs:
           fi
           cd app/build/outputs/apk/release
           sha256sum app-release.apk | tee SHA256SUMS.txt
+          BOYUT=$(stat -c %s app-release.apk)
+          # K70: uygulama sade; release APK 50 MB'ı geçerse bir fazlalık girmiştir.
+          if [ "$BOYUT" -gt 52428800 ]; then
+            echo "::error::Release APK $((BOYUT / 1048576)) MB; sınır 50 MB."
+            exit 1
+          fi
           {
             echo "### Release APK (imzalı)"
             echo '```'
+            echo "Boyut: $((BOYUT / 1024)) KB"
             cat SHA256SUMS.txt
             echo "Sertifika SHA-256: $FP"
             echo '```'

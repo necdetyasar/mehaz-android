@@ -61,7 +61,6 @@ private fun AramaDiziniKarti() {
                 when (d) {
                     is tr.mehaz.app.kutuphane.DizinDurumu.Hazir -> "Hazır · ${sayiYaz(d.toplamSayfa)} sayfa aranabilir"
                     is tr.mehaz.app.kutuphane.DizinDurumu.Hazirlaniyor -> "Hazırlanıyor · ${sayiYaz(d.hazirSayfa)} / ${sayiYaz(d.toplamSayfa)} sayfa"
-                    is tr.mehaz.app.kutuphane.DizinDurumu.BaslatBekliyor -> "Hazırlanıyor · ${sayiYaz(d.hazirSayfa)} / ${sayiYaz(d.toplamSayfa)} sayfa"
                     is tr.mehaz.app.kutuphane.DizinDurumu.YerYok -> "Telefonda yer az olduğu için durdu; biraz yer aç."
                     is tr.mehaz.app.kutuphane.DizinDurumu.Hata -> d.mesaj
                     tr.mehaz.app.kutuphane.DizinDurumu.Bilinmiyor -> "Denetleniyor…"
@@ -70,7 +69,6 @@ private fun AramaDiziniKarti() {
             )
             val oran = when (d) {
                 is tr.mehaz.app.kutuphane.DizinDurumu.Hazirlaniyor -> d.hazirSayfa.toFloat() / d.toplamSayfa.coerceAtLeast(1)
-                is tr.mehaz.app.kutuphane.DizinDurumu.BaslatBekliyor -> d.hazirSayfa.toFloat() / d.toplamSayfa.coerceAtLeast(1)
                 else -> null
             }
             if (oran != null) DuzCubuk(oran, Modifier.padding(top = MehazTokens.Space.S.dp))
@@ -142,7 +140,7 @@ fun IslemMerkeziOnizlemesi(onBack: () -> Unit) {
         }
     }
     Text(
-        "İşler telefon kilitliyken de kaldığı yerden sürer; model çalışırken bekler.",
+        "İşler telefon kilitliyken de kaldığı yerden sürer.",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )

@@ -29,7 +29,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,8 +51,6 @@ sealed interface Panel {
     }
 
     data object AraSecenekleri : Panel { override val title = "Arama seçenekleri" }
-    /** Sor'un kapsamı (K59): Bul ile aynı Kapsam ve Süzgeç; arama türü ve eşleşme yok. */
-    data object SorKapsami : Panel { override val title = "Kapsam ve süzgeç" }
     data object KutuphaneFiltre : Panel { override val title = "Filtre" }
     data object KutuphaneSira : Panel { override val title = "Sırala" }
     /** Kütüphanedeki gerçek kitap (Görev 2.3). */
@@ -78,13 +75,6 @@ fun ColumnScope.PanelIcerigi(
                 .verticalScroll(rememberScrollState()),
         ) {
             AraSecenekleri(ara)
-        }
-        Panel.SorKapsami -> Column(
-            Modifier
-                .weight(1f, fill = false)
-                .verticalScroll(rememberScrollState()),
-        ) {
-            AraSecenekleri(ara, yalnizKapsam = true)
         }
         Panel.KutuphaneFiltre -> Column(
             Modifier
@@ -153,16 +143,15 @@ fun ColumnScope.PanelIcerigi(
 }
 
 /** Araştır + panelinin alt sayfaları (K39). */
-private enum class AraSayfasi { TUR, ESLESME, KAPSAM, MUELLIF, ESER, DIL, KALITE, ARACLAR }
+private enum class AraSayfasi { ESLESME, KAPSAM, MUELLIF, ESER, KALITE, ARACLAR }
 
 /**
- * Ara kutusundaki + ve hap (K39): üstte Arama | MİM, altında açılır satırlar. Her satır seçili değeri gösterir;
+ * Ara kutusundaki + ve hap (K39): açılır satırlar. Her satır seçili değeri gösterir;
  * dokununca aynı panelde aramalı liste açılır. Henüz gelmemiş seçenekler soluk ve sürüm etiketli, seçilemez.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun AraSecenekleri(ara: AraState, yalnizKapsam: Boolean = false) {
-    val context = LocalContext.current
+private fun AraSecenekleri(ara: AraState) {
     // 2.0.0 (K69): arama yalnız Türkçe kitaplarda; Arapça kitaplar seçeneklerde görünmez.
     val kitaplar = (Kitaplar.liste as? KitapListesi.Hazir)?.kitaplar.orEmpty().filter { it.dil != "ar" }
     var sayfa by rememberSaveable { mutableStateOf<AraSayfasi?>(null) }
@@ -170,36 +159,6 @@ private fun AraSecenekleri(ara: AraState, yalnizKapsam: Boolean = false) {
     val geri = { sayfa = null }
 
     when (sayfa) {
-        AraSayfasi.TUR -> {
-            AltSayfaBasligi("Arama türü", onGeri = geri)
-            // Görev 6.3: Hibrit yalnız anlam modeli etkinse seçilir; açılışta her zaman Lafız (K27).
-            val anlam = tr.mehaz.app.anlam.AnlamDizinleyici.durum
-            val hibritVar = anlam !is tr.mehaz.app.anlam.AnlamDurumu.ModelYok &&
-                remember(anlam) { tr.mehaz.app.anlam.AnlamMotoru.kimlik(context) != null }
-            Column(Modifier.selectableGroup()) {
-                TekSecimSatiri("Lafız", secili = ara.tur == AramaTuru.LAFIZ, onClick = {
-                    ara.tur = AramaTuru.LAFIZ
-                    sayfa = null
-                }, aciklama = "Kelimesi kelimesine arama; bütün geçtiği yerler")
-                TekSecimSatiri(
-                    "Hibrit",
-                    secili = ara.tur == AramaTuru.HIBRIT,
-                    onClick = {
-                        if (hibritVar) {
-                            ara.tur = AramaTuru.HIBRIT
-                            sayfa = null
-                        } else {
-                            // K42: düğme sessiz kalmaz.
-                            android.widget.Toast.makeText(context, "Önce Ayarlar › Kurulum › Modeller'den anlam modeli ekle.", android.widget.Toast.LENGTH_LONG).show()
-                        }
-                    },
-                    aciklama = if (hibritVar) "Kelime + anlam: aynı kelime geçmese de yakın anlamlı pasajlar · " + anlamDurumMetni(anlam)
-                    else "Anlam araması için model gerekli (Ayarlar › Kurulum › Modeller)",
-                )
-                // K59: Nakil adı arayüzden kalktı; kanıt kapısı Mim › Sor'da her zaman açıktır.
-            }
-            return
-        }
         AraSayfasi.ESLESME -> {
             AltSayfaBasligi("Eşleşme", onGeri = geri)
             Column(Modifier.selectableGroup()) {
@@ -264,23 +223,6 @@ private fun AraSecenekleri(ara: AraState, yalnizKapsam: Boolean = false) {
             )
             return
         }
-        AraSayfasi.DIL -> {
-            val s = ara.suzgec
-            AltSayfaBasligi("Dil", onGeri = geri)
-            Column(Modifier.selectableGroup()) {
-                TekSecimSatiri("Tümü", secili = s.diller.isEmpty(), sayi = kitaplar.size, onClick = {
-                    ara.suzgec = s.copy(diller = emptySet())
-                    sayfa = null
-                })
-                AramaSuzgeci.DILLER.forEach { (kod, ad) ->
-                    TekSecimSatiri(ad, secili = s.diller == setOf(kod), sayi = kitaplar.count { it.dil == kod }, onClick = {
-                        ara.suzgec = s.copy(diller = setOf(kod))
-                        sayfa = null
-                    })
-                }
-            }
-            return
-        }
         AraSayfasi.KALITE -> {
             AltSayfaBasligi("Kaynak kalitesi", onGeri = geri)
             GelecekNotu(GelecekSecenekler.V3)
@@ -303,12 +245,9 @@ private fun AraSecenekleri(ara: AraState, yalnizKapsam: Boolean = false) {
     }
 
     val s = ara.suzgec
-    SecenekGrubu(if (yalnizKapsam) "Kapsam" else "Arama")
-    if (!yalnizKapsam) {
-        // 2.0.0 (K69): yalnız Lafız (Hibrit ve Nakil anlam modeli ister; ekrandan kalktı).
-        SecenekSatiri("Eşleşme", ara.kip.label, onClick = { sayfa = AraSayfasi.ESLESME })
-        SecenekAyraci()
-    }
+    SecenekGrubu("Arama")
+    SecenekSatiri("Eşleşme", ara.kip.label, onClick = { sayfa = AraSayfasi.ESLESME })
+    SecenekAyraci()
     val tek = kitaplar.filter { it.id in ara.kitaplar }
     SecenekSatiri(
         "Kapsam",
@@ -339,15 +278,13 @@ private fun AraSecenekleri(ara: AraState, yalnizKapsam: Boolean = false) {
     SecenekAyraci()
     SecenekSatiri("Kaynak kalitesi", "Tümü", onClick = { sayfa = AraSayfasi.KALITE }, etiket = GelecekSecenekler.V3)
 
-    if (!yalnizKapsam) {
-        SecenekGrubu("Daha sonra")
-        SecenekSatiri(
-            "İlmî araçlar",
-            GelecekSecenekler.ilmiAraclar.joinToString(" · ") { it.ad },
-            onClick = { sayfa = AraSayfasi.ARACLAR },
-            etiket = GelecekSecenekler.SONRA,
-        )
-    }
+    SecenekGrubu("Daha sonra")
+    SecenekSatiri(
+        "İlmî araçlar",
+        GelecekSecenekler.ilmiAraclar.joinToString(" · ") { it.ad },
+        onClick = { sayfa = AraSayfasi.ARACLAR },
+        etiket = GelecekSecenekler.SONRA,
+    )
 
     val varsayilan = ara.kip == LafizKipi.TAM && ara.dallar.isEmpty() && ara.kitaplar.isEmpty() && s.bos
     OutlinedButton(
@@ -373,7 +310,7 @@ internal fun CokluListe(
     onGeri: () -> Unit,
     bosMetin: String = "Kütüphanede kitap yok.",
     aciklama: (String) -> String? = { null },
-    /** "Tümü" satırı (boş seçim = hepsi). Mim Mütalaa'da yok: boş seçim "kitap seçilmedi" demektir. */
+    /** "Tümü" satırı (boş seçim = hepsi). */
     tumu: Boolean = true,
 ) {
     var sorgu by rememberSaveable { mutableStateOf("") }

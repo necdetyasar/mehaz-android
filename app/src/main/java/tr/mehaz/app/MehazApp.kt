@@ -70,9 +70,8 @@ fun MehazApp(
 
     val kutuphane = remember { KutuphaneState() }
     val menu = remember { MenuState() }
-    val mim = remember { MimState() }
-    // Ayarlar › Mim sayfaları ayrı bir yığında (K60). 2.0.0 (K69): Ayarlar'da Mim girişi yok; yığın boş kalır.
-    val mimAyar = remember { MimState() }
+    // Araştır kökünde iki kez geri: çıkış (son denemenin zamanı).
+    var cikisDenemesi by remember { mutableStateOf(0L) }
 
     // Okuyucudaki "Kitapta ara" (Görev 3.2; K59): Araştır › Bul bu kitapla açılır.
     val kitaptaAra = OkuyucuActivity.kitaptaAra
@@ -82,15 +81,6 @@ fun MehazApp(
             current = MainDestination.ARASTIR.route
             OkuyucuActivity.kitaptaAra = null
         }
-    }
-
-    // K60 yeni düzen temizliği: bu sürümün ilk açılışında bir kez, onayla.
-    var temizlikSayisi by remember { mutableStateOf<Int?>(null) }
-    LaunchedEffect(ilkAcilis) {
-        if (YeniDuzen.bitti(context)) return@LaunchedEffect
-        // Veritabanı okunamadıysa (null) işaret konmaz; bir sonraki açılışta yeniden bakılır.
-        val n = YeniDuzen.sohbetSayisi(context) ?: return@LaunchedEffect
-        if (n == 0 && !YeniDuzen.aramaGecmisiVar(context)) YeniDuzen.bitir(context) else if (!ilkAcilis) temizlikSayisi = n
     }
 
     val blocker = GlassPolicy.blocker(
@@ -111,7 +101,6 @@ fun MehazApp(
     // Geri tuşu: panel > sekme içi alt sayfa > Araştır'a dönüş > (Araştır kökünde) iki kez kaydırınca çıkış.
     // K60: her ayar sayfasında geri hareketi sol üstteki yuvarlak okla aynıdır (bir önceki sayfa).
     val subpageBack: (() -> Unit)? = when {
-        destination == MainDestination.AYARLAR && mimAyar.sayfa != null -> { { mimAyar.geri() } }
         destination == MainDestination.AYARLAR && menu.sayfa != null -> { { menu.geri() } }
         // 2.0.0 (K69): Araştır'da geri, açık sonuçları kapatır (kutudaki yazı kalır).
         destination == MainDestination.ARASTIR && ara.gonderildi -> { { ara.kapat() } }
@@ -130,11 +119,11 @@ fun MehazApp(
         } else {
             // K60: Araştır kökünde iki kez geri kaydırınca uygulamadan çıkılır.
             val simdi = android.os.SystemClock.uptimeMillis()
-            if (simdi - mim.cikisDenemesi < 2_000L) {
-                mim.cikisDenemesi = 0L
+            if (simdi - cikisDenemesi < 2_000L) {
+                cikisDenemesi = 0L
                 etkinlik?.finish()
             } else {
-                mim.cikisDenemesi = simdi
+                cikisDenemesi = simdi
                 android.widget.Toast.makeText(context, "Çıkmak için bir kez daha kaydır", android.widget.Toast.LENGTH_SHORT).show()
             }
         }
@@ -142,7 +131,8 @@ fun MehazApp(
 
     val keyboardOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     // K60: alt çubuk her sekmede; klavye açıkken ve Araştır'ın çekmecesi açıkken gizlenir. Okuyucu ayrı ekrandır (tam ekran).
-    val dockVisible = !keyboardOpen
+    // K70: Araştır'da sonuçlar açıkken de alt çubuk gizlenir (kutu üstte, geri oku solunda).
+    val dockVisible = !keyboardOpen && !(destination == MainDestination.ARASTIR && ara.gonderildi)
 
     CompositionLocalProvider(
         LocalMehazGlass provides glass,
@@ -172,7 +162,6 @@ fun MehazApp(
                 ) { target ->
                     stateHolder.SaveableStateProvider(target.route) {
                         when (target) {
-                            // 2.0.0 (K69): Araştır yalnız kelime araması; eski Mim sohbet ekranı (MimScreen) kullanılmıyor.
                             MainDestination.ARASTIR -> AramaEkrani(
                                 padding = contentPadding,
                                 ara = ara,
@@ -192,7 +181,6 @@ fun MehazApp(
                                 onOku = okuyucuyuAc,
                                 // K60: boş Kütüphane'deki "Kitap ekle" Ayarlar › Kütüphane'yi açar.
                                 onKitapEkle = {
-                                    mimAyar.yiginiBosalt()
                                     menu.sifirla(); menu.git(MenuSayfa.KURULUM)
                                     current = MainDestination.AYARLAR.route
                                 },
@@ -220,7 +208,6 @@ fun MehazApp(
                             MainDestination.AYARLAR -> MenuScreen(
                                 padding = contentPadding,
                                 state = menu,
-                                mimAyar = mimAyar,
                                 theme = theme,
                                 onThemeChange = onThemeChange,
                                 glassUserEnabled = glassUserEnabled,
@@ -248,8 +235,7 @@ fun MehazApp(
                             // Ayarlar'a her girişte ana liste açılır (alt sayfada kalınmaz). Diğer sekmeler yerini korur.
                             if (it == MainDestination.AYARLAR) {
                                 menu.sifirla()
-                                mimAyar.yiginiBosalt()
-                            }
+                                }
                             current = it.route
                         },
                     )
@@ -263,32 +249,6 @@ fun MehazApp(
                     PanelIcerigi(panel, ara, kutuphane, onClose = { panelOpen = false }, onOku = okuyucuyuAc)
                 }
 
-                temizlikSayisi?.let { n ->
-                    YeniDuzenPenceresi(
-                        sohbetSayisi = n,
-                        onSil = {
-                            temizlikSayisi = null
-                            tr.mehaz.app.mim.MimSohbet.hepsiniSil(context) { silinen ->
-                                if (silinen >= 0) {
-                                    AramaGecmisi.sil(context)
-                                    YeniDuzen.bitir(context)
-                                    android.widget.Toast.makeText(context, "Eski sohbetler silindi ($silinen). Kitapların ve Defterim yerinde.", android.widget.Toast.LENGTH_LONG).show()
-                                } else {
-                                    android.widget.Toast.makeText(context, "Sohbetler silinemedi; uygulama yeniden açılınca yine sorulur.", android.widget.Toast.LENGTH_LONG).show()
-                                }
-                            }
-                        },
-                        onYedek = {
-                            temizlikSayisi = null
-                            mimAyar.yiginiBosalt()
-                            menu.sifirla()
-                            menu.git(MenuSayfa.YEDEK)
-                            current = MainDestination.AYARLAR.route
-                        },
-                        onSonra = { temizlikSayisi = null },
-                    )
-                }
-
                 // İlk açılış (Görev 4.5): her şeyin üstünde; geri tuşu "Atla" gibidir.
                 if (ilkAcilis) {
                     BackHandler { onIlkAcilisBitti() }
@@ -298,7 +258,6 @@ fun MehazApp(
                         onAtla = onIlkAcilisBitti,
                         onKitapEkle = {
                             onIlkAcilisBitti()
-                            mimAyar.yiginiBosalt()
                             menu.sifirla()
                             menu.git(MenuSayfa.KURULUM)
                             current = MainDestination.AYARLAR.route

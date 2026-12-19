@@ -19,8 +19,6 @@ sealed interface DizinDurumu {
     data class Hazir(val toplamSayfa: Int) : DizinDurumu
     data class Hata(val mesaj: String) : DizinDurumu
     data class YerYok(val hazirSayfa: Int, val toplamSayfa: Int) : DizinDurumu
-    /** Eksik var ama kullanıcı Kurulum'da "Başlat"a basmadı (1.23.0, K64). */
-    data class BaslatBekliyor(val hazirSayfa: Int, val toplamSayfa: Int) : DizinDurumu
 }
 
 /**
@@ -38,7 +36,6 @@ object AramaDizinleyici {
     private val ana = Handler(Looper.getMainLooper())
     private val calisiyor = AtomicBoolean(false)
     private val tekrar = AtomicBoolean(false)
-    private val durumIstendi = AtomicBoolean(false)
     /**
      * Dizinleme bu kadar boş yer kalınca durur: telefon dolarsa not, vurgu ve konum da yazılamaz.
      * Dizin kaynak metnin yaklaşık 2–3 katı yer kaplar; bir parti (200 sayfa) birkaç MB'tır.
@@ -56,27 +53,8 @@ object AramaDizinleyici {
                 calisiyor.set(false)
                 // Bu arada yeni istek geldiyse kaçmasın.
                 if (tekrar.get()) baslat(app)
-                // İş sürerken durum istendiyse (kapı kapalı, yeni kitap): şimdi hesaplansın (denetim 1.23.0).
-                else if (durumIstendi.getAndSet(false)) durumYenile(app)
             }
         }
-    }
-
-    /** İş yapmadan durumu hesaplar ("Başlat" beklenirken). Çalışan iş varsa ona dokunmaz. */
-    fun durumYenile(context: Context) {
-        val app = context.applicationContext
-        if (calisiyor.get()) {
-            durumIstendi.set(true)
-            return
-        }
-        Thread({
-            runCatching { AramaDizini(KutuphaneDeposu.vt(app)).durum() }.getOrNull()?.let { d ->
-                ana.post {
-                    if (calisiyor.get()) return@post
-                    durum = if (d.hazir) DizinDurumu.Hazir(d.toplamSayfa) else DizinDurumu.BaslatBekliyor(d.hazirSayfa, d.toplamSayfa)
-                }
-            }
-        }, "arama-durum").start()
     }
 
     private fun calistir(app: Context) {
@@ -92,9 +70,6 @@ object AramaDizinleyici {
             val d = dizin.durum()
             if (sonuc == AramaDizini.Sonuc.YER_YOK) {
                 ana.post { durum = DizinDurumu.YerYok(d.hazirSayfa, d.toplamSayfa) }
-            } else if (!d.hazir && !tr.mehaz.app.dizin.Dizinler.baslatildi(app)) {
-                // Kapı bu arada kapandı (yeni kitap): kalan iş "Başlat" bekler, "hazırlanıyor"da takılı kalmaz.
-                ana.post { durum = DizinDurumu.BaslatBekliyor(d.hazirSayfa, d.toplamSayfa) }
             } else {
                 yayinla(d)
             }

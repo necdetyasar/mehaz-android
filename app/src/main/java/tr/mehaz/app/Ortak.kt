@@ -2,6 +2,8 @@ package tr.mehaz.app
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -193,3 +195,35 @@ fun Modifier.yumusakGolge(sekil: androidx.compose.ui.graphics.Shape, yukseklik: 
         ambientColor = androidx.compose.ui.graphics.Color.Black.copy(alpha = koyuluk),
         spotColor = androidx.compose.ui.graphics.Color.Black.copy(alpha = koyuluk),
     )
+
+/** Beyaz yuvarlak simge düğmesi (sol üst geri, Kütüphane ⚙). */
+@Composable
+fun YuvarlakDugme(@DrawableRes icon: Int, aciklama: String, onClick: () -> Unit) {
+    Surface(
+        shape = androidx.compose.foundation.shape.CircleShape,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, tr.mehaz.app.core.designsystem.LocalMehazColors.current.border),
+        // Dokunma alanı 48dp'nin altına düşmesin diye dışta boşluk.
+        modifier = Modifier.padding(2.dp).size(44.dp).clickable(role = Role.Button, onClickLabel = aciklama, onClick = onClick),
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(painterResource(icon), contentDescription = aciklama, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(22.dp))
+        }
+    }
+}
+
+/** Ayarlar › Gizlilik (K60): kullanıcıya açık bilgi; ayar değil. */
+@Composable
+fun GizlilikMetni() {
+    CardColumn {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(
+                "Uygulamanın internet izni yok; hiçbir bilgi telefondan dışarı gönderilmez.",
+                "Kitapların, notların ve vurguların yalnız bu telefonda durur.",
+                "Yazı kutularında klavye öğrenmez (Gboard'da gizli kip simgesi görünür).",
+                "Kopyaladığın metin “hassas” işaretlenir; son uygulamalar ekranında içerik gizlenir.",
+                "Dikkat: klavyenin kendi mikrofonuyla (sesle yazma) söylediğin, klavyenin şirketine gidebilir.",
+            ).forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        }
+    }
+}

@@ -101,12 +101,6 @@ fun BulSonuclari(
     ) {
         item(key = "kutu") {
             Column(verticalArrangement = Arrangement.spacedBy(MehazTokens.Layout.CARD_GAP.dp)) {
-                Text(
-                    "“${state.sorgu}”",
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
                 SonucDurumu(sonuc, onYenidenAra = { state.ara(context) }, onSuzgeciKaldir = { state.suzgeciKaldir(context) })
                 Spacer(Modifier.height(MehazTokens.Space.XS.dp))
             }
@@ -117,7 +111,6 @@ fun BulSonuclari(
                 satir,
                 terimler = h.sorgu.terimler,
                 kip = h.sorgu.kip,
-                nakil = h.nakil,
                 onAc = { b -> onOpenBulgu(b.kitap, b.sayfaNo, h.sorgu.terimler) },
                 onDevam = { state.devam(context, it) },
             )
@@ -167,49 +160,10 @@ private fun SonucDurumu(sonuc: AramaSonucu, onYenidenAra: () -> Unit, onSuzgeciK
             val q = "“${sonuc.sorgu.ham.trim()}”"
             if (o.toplamSayfa > 0) {
                 Text(
-                    (if (sonuc.tur == AramaTuru.NAKIL) "$q için ${o.kitaplar.size} eserde ${sayi(o.toplamSayfa)} özgün pasaj"
-                    else "$q için ${o.kitaplar.size} eserde ${sayi(o.toplamSayfa)} sayfa") +
-                        (if (sonuc.tur == AramaTuru.HIBRIT) " · en ilgili sonuçlar" else "") +
-                        if (o.kismi) " (kısmî)" else "",
+                    "$q için ${o.kitaplar.size} eserde ${sayi(o.toplamSayfa)} sayfa" + if (o.kismi) " (kısmî)" else "",
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.onSurfaceVariant,
                 )
-            }
-            if (sonuc.tur == AramaTuru.HIBRIT) {
-                // ARAMA.md 7: anlam araması bütün eşleşmeleri bulmayı garanti etmez; ekranda belirtilir.
-                Text(
-                    buildString {
-                        append("Hibrit: kelime ve anlam eşleşmeleri birlikte sıralandı. Anlam araması bütün eşleşmeleri bulmayı garanti etmez; tamamı için Lafız.")
-                        sonuc.anlamDurumu?.takeIf { !it.hazir }?.let {
-                            append(" Anlam dizini kısmî: ${sayi(it.hazirSayfa)} / ${sayi(it.toplamSayfa)} sayfa.")
-                        }
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant,
-                )
-            }
-            if (sonuc.tur == AramaTuru.NAKIL) {
-                // Görev 6.4 / K50: kapı yalnız biçim ve kaynak denetimi yapar.
-                Text(
-                    buildString {
-                        append("Nakil: yalnız kütüphanedeki kitaplardan, birebir alıntı. Otomatik kontrol, sahihlik veya fetva garantisi değildir.")
-                        if (sonuc.anlamDurumu == null) append(" Yalnız kelime eşleşmesiyle arandı (anlam modeli etkin değil).")
-                        sonuc.anlamDurumu?.takeIf { !it.hazir }?.let {
-                            append(" Anlam dizini kısmî: ${sayi(it.hazirSayfa)} / ${sayi(it.toplamSayfa)} sayfa.")
-                        }
-                        if (sonuc.nakilReddi > 0) append(" ${sayi(sonuc.nakilReddi)} aday kontrolden geçmedi.")
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant,
-                )
-                // Dizin kısmîyken "bulunamadı" denmez; aşağıdaki dizin kartı sebebi söyler.
-                if (o.toplamSayfa == 0 && !o.kismi) {
-                    Text(
-                        "Kütüphanedeki hazır kaynaklarda yeterli destek bulunamadı.",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = colors.onSurfaceVariant,
-                    )
-                }
             }
             val dizin = AramaDizinleyici.durum
             if (o.kismi) {
@@ -229,7 +183,6 @@ private fun SonucDurumu(sonuc: AramaSonucu, onYenidenAra: () -> Unit, onSuzgeciK
                                 when (dizin) {
                                     is DizinDurumu.Hazirlaniyor -> append("Dizin hazırlanıyor: ${sayi(dizin.hazirSayfa)} / ${sayi(dizin.toplamSayfa)} sayfa. ")
                                     is DizinDurumu.YerYok -> append("Telefonda yer az olduğu için dizin durdu; biraz yer açın. ")
-                                    is DizinDurumu.BaslatBekliyor -> append("Dizin hazırlanacak; birkaç saniye sonra yeniden ara. ")
                                     is DizinDurumu.Hata -> append(dizin.mesaj).append(' ')
                                     else -> Unit
                                 }
@@ -243,8 +196,6 @@ private fun SonucDurumu(sonuc: AramaSonucu, onYenidenAra: () -> Unit, onSuzgeciK
                         }
                     }
                 }
-            } else if (sonuc.tur == AramaTuru.NAKIL) {
-                Unit
             } else if (o.toplamSayfa == 0 && (sonuc.suzgecsizSayfa ?: 0) > 0) {
                 // Görev 4.4: sonuç süzgeç yüzünden yok.
                 Column {
@@ -293,7 +244,6 @@ private fun SonucSatiri(
     satir: SonucDuzeni.Satir,
     terimler: List<String>,
     kip: AramaNormu.Kip,
-    nakil: Map<Pair<String, Int>, tr.mehaz.app.core.database.arama.Kanit>,
     onAc: (LafizArama.Bulgu) -> Unit,
     onDevam: (String) -> Unit,
 ) {
@@ -346,7 +296,6 @@ private fun SonucSatiri(
             val b = satir.bulgu
             val p = b.pasaj
             val k = satir.eser.kitap
-            val kanit = nakil[b.kitap to b.sira]
             val arapca = k.dil == "ar"
             // Görev 4.1: pasajı Defterim'e kaydet / kaldır (gösterilen kesit olduğu gibi kaydedilir).
             val context = androidx.compose.ui.platform.LocalContext.current
@@ -365,9 +314,6 @@ private fun SonucSatiri(
                     modifier = Modifier.weight(1f),
                     text = listOfNotNull(
                         "${k.birim ?: "s."} ${b.sayfaNo}",
-                        // Hibrit: eşleşme türü görünür (ARAMA.md 7); başlık uzunsa kesilmesin diye öne.
-                        // Benzerlik puanı geçici: anlam eşiğini telefonda ayarlamak için (K49).
-                        b.eslesme?.let { e -> e.etiket + (b.benzerlik?.let { " " + String.format(java.util.Locale("tr"), "%.2f", it) } ?: "") },
                         b.bolum?.let { if (it.length > 40) it.take(39) + "…" else it },
                         if (kip == AramaNormu.Kip.TAM_IFADE && p.gecis > 1) "${p.gecis}${if (p.gecis >= tr.mehaz.app.core.database.arama.Pasaj.EN_COK_GECIS) "+" else ""} geçiş" else null,
                     ).joinToString(" · "),
@@ -413,23 +359,9 @@ private fun SonucSatiri(
                     },
                     style = (if (arapca) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium)
                         .copy(textDirection = if (arapca) TextDirection.Rtl else TextDirection.Content),
-                    // Nakil: özgün alıntı ve bağlamı kesilmeden görünür (Görev 6.4).
-                    maxLines = if (kanit != null) Int.MAX_VALUE else 4,
+                    maxLines = 4,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (kanit != null) {
-                    kanit.katman.etiket?.let {
-                        Text(it, style = MaterialTheme.typography.labelMedium, color = colors.error)
-                    }
-                    Row {
-                        TextButton(onClick = {
-                            val kunye = tr.mehaz.app.core.database.arama.NakilKarti.kunye(kanit, k.baslik, k.muellif, k.cilt, k.birim, k.baski)
-                            panoyaKopyala(context, "Künye", kunye)
-                            android.widget.Toast.makeText(context, "Kaynağıyla kopyalandı.", android.widget.Toast.LENGTH_SHORT).show()
-                        }) { Text("Kaynakla kopyala") }
-                        TextButton(onClick = { onAc(b) }) { Text("Aç") }
-                    }
-                }
             }
         }
         is SonucDuzeni.Satir.Devami -> KartParcasi(ust = false, alt = false) {

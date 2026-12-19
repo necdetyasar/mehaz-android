@@ -5,10 +5,8 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
-import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.os.Handler
 import android.os.IBinder
@@ -18,18 +16,16 @@ import android.os.SystemClock
 import android.util.Log
 import tr.mehaz.app.MainActivity
 import tr.mehaz.app.R
-import tr.mehaz.app.anlam.AnlamDizinleyici
-import tr.mehaz.app.anlam.AnlamDurumu
 import tr.mehaz.app.kutuphane.AramaDizinleyici
 import tr.mehaz.app.kutuphane.DizinDurumu
 
 /**
- * Dizinleri (lafız ve anlam) uygulama kapalıyken ve ekran kilitliyken de tamamlayan ön plan hizmeti (Görev 6.3
+ * Kelime dizinini uygulama kapalıyken ve ekran kilitliyken de tamamlayan ön plan hizmeti (Görev 6.3
  * düzeltmesi, K49). Bildirimde ilerleme ve Durdur düğmesi görünür. İş sürerken işlemci uyanık tutulur (kısmi uyanık
  * kalma kilidi); beklerken (ısı, pil) bırakılır. İki dizin de bitince ya da beklenecek bir şey kalmayınca kendini kapatır.
  * Ağ kullanmaz; yalnız telefondaki kitaplardan dizin üretir.
  *
- * Tür "özel kullanım" (specialUse): "veri eşitleme" türü Android 15'te günde 6 saatle sınırlı; ilk anlam dizini bundan
+ * Tür "özel kullanım" (specialUse): "veri eşitleme" türü Android 15'te günde 6 saatle sınırlı; büyük kütüphanede ilk dizin bundan
  * uzun sürebilir (kullanıcı onayı, K49). Uygulama Play Store'dan dağıtılmıyor.
  */
 class DizinHizmeti : Service() {
@@ -41,11 +37,9 @@ class DizinHizmeti : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == DURDUR) {
-            // Yalnız anlam dizini durur; arama dizini sürüyorsa hizmet açık kalır, bitince denetle kapatır.
-            Dizinler.anlamiDurdur(this)
-            if (calisiyor) return START_STICKY
-            bitir()
-            return START_NOT_STICKY
+            // Eski sürümün bildirim düğmesinden kalmış istek: hizmet kapanır.
+            if (!calisiyor) { stopSelf(); return START_NOT_STICKY }
+            return START_STICKY
         }
         try {
             startForeground(BILDIRIM_NO, bildirim(), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
@@ -62,7 +56,6 @@ class DizinHizmeti : Service() {
         if (intent == null || intent.action == SURDUR) Dizinler.baslat(this)
         if (!calisiyor) {
             calisiyor = true
-            dinle()
             ana.postDelayed(::denetle, ILK_BAKIS)
         }
         return START_STICKY
@@ -72,25 +65,15 @@ class DizinHizmeti : Service() {
     private fun denetle() {
         if (!calisiyor) return
         val arama = AramaDizinleyici.durum
-        val anlam = AnlamDizinleyici.durum
-        val aramaBitti = arama is DizinDurumu.Hazir || arama is DizinDurumu.Hata || arama is DizinDurumu.YerYok ||
-            arama is DizinDurumu.BaslatBekliyor
-        val anlamBitti = Dizinler.ANLAM_KAPALI || anlam is AnlamDurumu.Hazir || anlam is AnlamDurumu.ModelYok || anlam is AnlamDurumu.Hata ||
-            (anlam is AnlamDurumu.Bekliyor && anlam.kalici)
-        if (aramaBitti && anlamBitti) {
+        val aramaBitti = arama is DizinDurumu.Hazir || arama is DizinDurumu.Hata || arama is DizinDurumu.YerYok
+        if (aramaBitti) {
             Dizinler.bekliyorKaydet(this, false)
             bitir()
             return
         }
-        val isliyor = arama is DizinDurumu.Hazirlaniyor || anlam is AnlamDurumu.Hazirlaniyor ||
-            arama is DizinDurumu.Bilinmiyor || anlam is AnlamDurumu.Bilinmiyor
+        val isliyor = arama is DizinDurumu.Hazirlaniyor || arama is DizinDurumu.Bilinmiyor
         // İlerleme uzun süre değişmiyorsa (takılmış iş) işlemci boşuna uyanık tutulmaz.
-        // İki dizinin ilerlemesi birlikte izlenir (bildirim metni yalnız birini gösterir).
-        val ozet = Triple(
-            Dizinler.ozet(arama, anlam).first,
-            (arama as? DizinDurumu.Hazirlaniyor)?.hazirSayfa ?: -1,
-            (anlam as? AnlamDurumu.Hazirlaniyor)?.hazirSayfa ?: -1,
-        )
+        val ozet = Dizinler.ozet(arama)
         val simdi = SystemClock.elapsedRealtime()
         if (ozet != sonOzet) {
             sonOzet = ozet
@@ -103,49 +86,6 @@ class DizinHizmeti : Service() {
 
     private var sonOzet: Triple<String, Int, Int>? = null
     private var sonDegisim = 0L
-    private var alici: BroadcastReceiver? = null
-    private var isiDinleyici: PowerManager.OnThermalStatusChangedListener? = null
-
-    /**
-     * Beklerken (pil, ısı) işlemci uyuyabilir ve zamanlayıcı ilerlemez; şarja takılınca, pil düzelince, tasarruf
-     * kapanınca ya da telefon soğuyunca sistem haber verir ve iş hemen sürer.
-     */
-    private fun dinle() {
-        val a = object : BroadcastReceiver() {
-            override fun onReceive(c: Context, i: Intent) = bekleyeniSurdur()
-        }
-        registerReceiver(
-            a,
-            IntentFilter().apply {
-                addAction(Intent.ACTION_POWER_CONNECTED)
-                addAction(Intent.ACTION_BATTERY_OKAY)
-                addAction(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
-            },
-            Context.RECEIVER_NOT_EXPORTED,
-        )
-        alici = a
-        val pm = getSystemService(PowerManager::class.java)
-        val d = PowerManager.OnThermalStatusChangedListener { s -> if (s < PowerManager.THERMAL_STATUS_SEVERE) bekleyeniSurdur() }
-        pm.addThermalStatusListener(mainExecutor, d)
-        isiDinleyici = d
-    }
-
-    private fun dinlemeyiBirak() {
-        alici?.let { runCatching { unregisterReceiver(it) } }
-        alici = null
-        isiDinleyici?.let { runCatching { getSystemService(PowerManager::class.java).removeThermalStatusListener(it) } }
-        isiDinleyici = null
-    }
-
-    private fun bekleyeniSurdur() {
-        if (Dizinler.ANLAM_KAPALI) return
-        val a = AnlamDizinleyici.durum
-        if (a is AnlamDurumu.Bekliyor && !a.kalici) {
-            // Kapı kapalıysa iş kendiliğinden başlamaz (K64).
-            if (Dizinler.baslatildi(this)) AnlamDizinleyici.baslat(this) else AnlamDizinleyici.durumYenile(this)
-        }
-    }
-
     private fun uyanikTut() {
         val k = kilit ?: getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Mehaz:dizin").apply { setReferenceCounted(false) }
@@ -160,7 +100,6 @@ class DizinHizmeti : Service() {
 
     private fun bitir() {
         calisiyor = false
-        dinlemeyiBirak()
         ana.removeCallbacksAndMessages(null)
         birak()
         stopForeground(STOP_FOREGROUND_REMOVE)
@@ -169,7 +108,6 @@ class DizinHizmeti : Service() {
 
     override fun onDestroy() {
         calisiyor = false
-        dinlemeyiBirak()
         ana.removeCallbacksAndMessages(null)
         birak()
         super.onDestroy()
@@ -189,11 +127,7 @@ class DizinHizmeti : Service() {
             this, 0, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val durdur = PendingIntent.getService(
-            this, 1, Intent(this, DizinHizmeti::class.java).setAction(DURDUR),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
-        val (metin, hazir, toplam) = Dizinler.ozet(AramaDizinleyici.durum, AnlamDizinleyici.durum)
+        val (metin, hazir, toplam) = Dizinler.ozet(AramaDizinleyici.durum)
         return Notification.Builder(this, KANAL)
             .setSmallIcon(R.drawable.ic_launcher_monochrome)
             .setContentTitle("Me'haz · dizin hazırlanıyor")
@@ -204,7 +138,6 @@ class DizinHizmeti : Service() {
             .setContentIntent(ac)
             .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
             .apply { if (toplam > 0) setProgress(toplam, hazir.coerceIn(0, toplam), false) }
-            .addAction(Notification.Action.Builder(null, "Anlam dizinini durdur", durdur).build())
             .build()
     }
 

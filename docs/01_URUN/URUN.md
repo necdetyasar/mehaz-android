@@ -60,7 +60,7 @@ Arayüzde bu adlar kullanılır. Kısa, anlaşılır; uygun yerde dinî/ilmî te
 | Mim ayarı (K57, K64, K66) | **Açılış kipi** | Ayarlar › Mim ve Vird |
 | Kaynak etiketi | **Mim hakkında** | Kimlik, amaç, gizlilik ve selam sorularına kodun verdiği sabit cevap; model yazmaz |
 | Ayarlar (K64) | **Kurulum · Mim ve Vird · Görünüm · Yedek ve gizlilik · Sistem · Hakkında** | Tek yer; her şey bir kez |
-| Ayarlar (K69, 2.0.0) | **Kitaplar · Görünüm · Yedek ve gizlilik · Sistem · Hakkında** | Mim ve Vird, Arama ölçümü gizli |
+| Ayarlar (K69, K70) | **Kitaplar · Görünüm · Yedek ve gizlilik · Sistem · Hakkında** | Mim ve Vird, Arama ölçümü, Modeller kaldırıldı (K70) |
 | Ayarlar › Kurulum (K64) | **1 · Modeller** (Model ekle; dil modeli, anlam modeli; ⋯: Etkinleştir · Test et · Özeti doğrula · Ayrıntı · Sil) · **2 · Kitaplar** (Kitap ekle · Arşiv · PDF, TXT ve taranmış PDF) · **3 · Dizinler** (Kelime dizini · Anlam dizini · Başlat · Durdur · Sürdür · Önce dizinlenecek kitaplar) | Dizin kendiliğinden başlamaz |
 | Ayarlar › Kitaplar (K69) | **Kitap ekle · Arşiv · Arama dizini** (durum ve ilerleme) | Kelime dizini kitap eklenince kendiliğinden hazırlanır; Modeller gizli |
 | Ayarlar › Mim ve Vird (K64) | **Mim** (Açılış kipi · Dil modeli) · **Cevap ve bellek** (Performans profili · Modeli bellekte tut) · **Vird** (Ezber defteri · Hatırlatmalar · Hafızam · ses önizlemeleri) | Model yok |

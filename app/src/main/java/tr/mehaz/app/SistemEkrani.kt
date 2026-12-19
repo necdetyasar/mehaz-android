@@ -54,7 +54,7 @@ private fun Kucuk(metin: String, modifier: Modifier = bosluk) {
 
 /** Menü › Sistem (Görev 4.3): sağlık, cihaz, veritabanı, temizlik, kayıtlar. Bütün değerler ölçülür. */
 @Composable
-fun SistemSayfasi(onModelDenemesi: () -> Unit) {
+fun SistemSayfasi() {
     val context = LocalContext.current
     LaunchedEffect(Unit) { Sistem.yenile(context) }
     val ozet = Sistem.ozet
@@ -130,7 +130,6 @@ fun SistemSayfasi(onModelDenemesi: () -> Unit) {
     TemizlikKarti(ozet, islem)
     KayitlarKarti(ozet)
 
-    // 2.0.0 (K69): Model denemesi (yapay zekâ) ekrandan kalktı; [onModelDenemesi] kullanılmıyor.
 
     if (dizinOnayi) {
         AlertDialog(
