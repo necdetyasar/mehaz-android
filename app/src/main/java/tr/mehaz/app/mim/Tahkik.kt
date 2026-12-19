@@ -67,9 +67,11 @@ object Tahkik {
      * İstek türü notu (6.9): kullanıcı türün anlaşıldığını görsün; görüş karşılaştırmada tek eser bulunduysa ve
      * tahricte hiç yer yoksa açıkça söylenir ("bulunamadı"; model metni yok).
      */
-    fun istekNotu(tur: IstekTuru, sorgu: String, l: List<Kaynak>, eserBasina: Int = 3): String {
+    fun istekNotu(tur: IstekTuru, sorgu: String, l: List<Kaynak>, eserBasina: Int = 3, taranan: Int? = null): String {
         val secilen = l.filterNot { it.elendi }
         val eser = secilen.map { it.kitap }.distinct().size
+        // 1.24.1: tahric ve konu taramasında taranan kapsam söylenir (eşleşme yoksa "hiç yok" denmez, kapsamda yok denir).
+        val kapsam = taranan?.takeIf { tur == IstekTuru.TAHRIC || tur == IstekTuru.TARAMA }?.let { " Taranan: $it kitap." }.orEmpty()
         return when (tur) {
             IstekTuru.SORU -> ""
             IstekTuru.TAHRIC -> if (secilen.isEmpty()) "Tahric: “$sorgu” kapsamdaki kitaplarda tam olarak geçmiyor."
@@ -79,7 +81,7 @@ object Tahkik {
             IstekTuru.TARAMA -> "Konu taraması: $eser eser, eser başına en çok iki pasaj."
             IstekTuru.ISTILAH -> if (secilen.any { IstekTuru.tarifMi(it.baglam ?: it.alinti) }) "Istılah: tarif pasajları önce."
                 else "Istılah: tarif kalıbı taşıyan pasaj bulunamadı; en yakın pasajlar aşağıda."
-        }
+        } + kapsam
     }
 
     /**
@@ -230,7 +232,19 @@ object Tahkik {
      * türünü taşır ve pasajları sıralarken öne çıkarır. Ör. "mestler üzerine meshin vakti kaç saattir": zorunlu
      * mest, mesh; ipucu saat, gün, gece, müddet… (cevap "bir gün bir gece" diye yazar, "vakit" kelimesi geçmeyebilir).
      */
-    data class Cozum(val zorunlu: List<String>, val ipucu: List<String>)
+    data class Cozum(
+        val zorunlu: List<String>,
+        val ipucu: List<String>,
+        /**
+         * 1.24.1 (K67, yeni yöntem): soru türünü taşıyan ama arama kelimesi olarak kalan kelimeler ("müddet", "hüküm",
+         * "şart"); bulunmazsa bunlarsız denenir ([denemeler]).
+         */
+        val tur: List<String> = emptyList(),
+        /** Sözlükten Arapça terimler, satır satır (normalize); Arapça pasajda kelime isabeti bunlarla. */
+        val arapca: List<List<String>> = emptyList(),
+        /** Arapça pasajda ipucu kelimeleri (sözlüğün "soru" satırları ve soru türü; normalize, kelime başıyla). */
+        val arapIpucu: List<String> = emptyList(),
+    )
 
     /** Süre ya da miktar sorusunu belli eden kelimeler (normalize). */
     private val MIKTAR_SORUSU = setOf("kac", "kactir", "kadar", "muddet", "muddeti", "suresi")
@@ -238,9 +252,32 @@ object Tahkik {
     private val SURE_KOKLERI = listOf("saat", "vakit", "vakt", "sure", "muddet", "zaman", "gun", "gece", "hafta", "yil", "miktar")
     private val SURE_IPUCU = listOf("saat", "gun", "gece", "hafta", "ay", "yil", "sure", "muddet", "vakit", "vakt", "zaman", "miktar")
 
-    fun cozumle(soru: String): Cozum {
+    /** 1.24.1: arama kelimesi olarak kalan soru türü kökleri ([Cozum.tur]). */
+    private val TUR_KOKLERI = listOf("muddet", "sure", "hukm", "hukum", "sart")
+    /** Hüküm sorusunda Türkçe ve Arapça ipucu (normalize kökler). */
+    private val HUKUM_SORUSU = listOf("hukm", "hukum", "caiz", "farz mi", "sunnet mi", "haram mi", "mekruh mu", "vacip mi")
+    private val HUKUM_IPUCU = listOf("farz", "vacip", "vacib", "sunnet", "mendup", "mustehap", "mustehab", "mekruh", "haram", "caiz", "mubah")
+    private val ARAPCA_HUKUM_IPUCU = listOf("واجب", "سنه", "مستحب", "يستحب", "مكروه", "يكره", "حرام", "يحرم", "يجوز", "جايز", "مباح", "فرض", "يندب", "يسن")
+    private val SART_SORUSU = listOf("sart")
+    private val SART_IPUCU = listOf("sart", "ancak", "gerekir", "lazim")
+    private val ARAPCA_SART_IPUCU = listOf("يشترط", "شرط", "شروط", "الا")
+
+    /**
+     * [yeni] (1.24.1, K67): "müddet, hüküm, şart" arama kelimesi olarak kalır ve soru türü ipucu olur; hüküm ve şart
+     * sorularında da ipucu. [yeni] false: 1.24.0 davranışı (ölçüm kıyası için aynen).
+     */
+    fun cozumle(soru: String, yeni: Boolean = false): Cozum {
         val kelimeler = AramaNormu.normallestir(soru).split(' ').filter { it.isNotEmpty() }
         val miktar = kelimeler.any { it in MIKTAR_SORUSU }
+        if (yeni) {
+            val n = " " + kelimeler.joinToString(" ") + " "
+            val hukum = HUKUM_SORUSU.any { h -> if (' ' in h) n.contains(" $h ") else kelimeler.any { it.startsWith(h) } }
+            val sart = kelimeler.any { k -> SART_SORUSU.any { k.startsWith(it) } }
+            val zorunlu = kelimeler.filter { it.length >= 2 && it !in DURAK }.map { kok(it) }.filter { it !in DURAK }.distinct().take(EN_COK_ANAHTAR)
+            val ipucu = (if (miktar) SURE_IPUCU else emptyList()) + (if (hukum) HUKUM_IPUCU else emptyList()) + (if (sart) SART_IPUCU else emptyList())
+            val arIpucu = (if (miktar) ARAPCA_SURE_IPUCU else emptyList()) + (if (hukum) ARAPCA_HUKUM_IPUCU else emptyList()) + (if (sart) ARAPCA_SART_IPUCU else emptyList())
+            return Cozum(zorunlu, ipucu.distinct(), zorunlu.filter { z -> TUR_KOKLERI.any { z.startsWith(it) } }, arapIpucu = arIpucu.distinct())
+        }
         val ipucu = if (miktar) SURE_IPUCU else emptyList()
         val zorunlu = kelimeler
             .filter { it.length >= 2 && it !in DURAK }
@@ -289,12 +326,20 @@ object Tahkik {
         val kelimeler = n.split(' ')
         val arapca = arapcaMi(metin)
         val terimler = if (arapca) emptyList() else c.zorunlu.filter { it.length >= 2 }.distinct()
-        val ipucu = if (c.ipucu.isEmpty()) emptyList() else if (arapca) ARAPCA_SURE_IPUCU else c.ipucu
+        // 1.24.1 (K67): sözlük satırı başına 3 (satırın herhangi bir Arapça karşılığı geçerse); ipucu yeni yöntemde
+        // Arapça ipucu listesinden.
+        val sozluk = if (arapca) c.arapca.count { satir -> satir.any { n.contains(it) } } else 0
+        val ipucu = when {
+            arapca && c.arapIpucu.isNotEmpty() -> c.arapIpucu
+            c.ipucu.isEmpty() -> emptyList()
+            arapca -> ARAPCA_SURE_IPUCU
+            else -> c.ipucu
+        }
         // Kelime başıyla; kısa ipucu ("ay") yalnız tam kelime ("ayak", "ayet" değil). Arapçada önce و/ب/ف/ل ve "ال" atılır
         // ("الليلة" → "ليله"; "دليل", "المشهور" eşleşmez; denetim 1.21.0).
         val govdeler = if (arapca) kelimeler.map { arapGovde(it) } else kelimeler
         val ip = ipucu.count { i -> govdeler.any { if (i.length <= 2) it == i else it.startsWith(i) } }.coerceAtMost(3)
-        return 3 * terimler.count { n.contains(it) } + ip
+        return 3 * terimler.count { n.contains(it) } + 3 * sozluk + ip
     }
 
     /**
@@ -314,7 +359,10 @@ object Tahkik {
         dilKotasi: Boolean = true,
         /** 6.9 ıstılah: tarif pasajları ([tarifMi]) önce. */
         oncelik: ((Kaynak) -> Boolean)? = null,
+        /** 1.24.1 (K67): yeni yöntem ([siralaYeni]); false 1.24.0 davranışı. */
+        yeni: Boolean = false,
     ): List<Kaynak> {
+        if (yeni) return siralaYeni(adaylar, c, enCok, ayirt, kitapBasina, dilKotasi, oncelik)
         data class P(val k: Kaynak, val lafiz: Int, val ipucu: Boolean, val ar: Boolean, val sira: Int, var puan: Double = 0.0)
         val puanli = adaylar.mapIndexed { i, k ->
             val metin = k.baglam ?: k.alinti
@@ -358,6 +406,118 @@ object Tahkik {
     }
 
     /**
+     * Yeni sıralama (1.24.1, K67): aynı sayfa bir kez sayılır; kelime ve anlam sırası **her dilde ayrı** hesaplanır ve
+     * RRF ile birleşir (k = [RRF_K_YENI]); bölüm başlığında soru kelimesi (Türkçe) ya da sözlük terimi (Arapça) geçen
+     * pasaj ve ipucu taşıyan pasaj birer sıra daha kazanır. Dil kotası: Türkçe en çok [EN_COK_TURKCE], Arapça en çok
+     * [EN_COK_ARAPCA]; Arapça aday varsa seçilenlerde en az bir Arapça. Konu kapısı ve öncelik eskisi gibi.
+     */
+    private fun siralaYeni(
+        adaylar: List<Kaynak>,
+        c: Cozum,
+        enCok: Int,
+        ayirt: Set<String>,
+        kitapBasina: Int,
+        dilKotasi: Boolean,
+        oncelik: ((Kaynak) -> Boolean)?,
+    ): List<Kaynak> {
+        data class P(val k: Kaynak, val lafiz: Int, val ipucu: Boolean, val ar: Boolean, val baslik: Boolean, val sira: Int, var puan: Double = 0.0)
+        val sayfa = HashSet<String>()
+        val puanli = adaylar.mapIndexed { i, k -> i to k }
+            .filter { (_, k) -> sayfa.add("${k.kitap}|${k.sayfaNo}") }
+            .map { (i, k) ->
+                val metin = k.baglam ?: k.alinti
+                val ar = k.arapcaKaynak
+                val bos = c.copy(ipucu = emptyList(), arapIpucu = emptyList())
+                val ipucuVar = (c.ipucu.isNotEmpty() || c.arapIpucu.isNotEmpty()) && isabet(metin, c) > isabet(metin, bos)
+                val lafiz = isabet(k.alinti, bos)
+                val konuda = k.benzerlik != null || lafiz > 0
+                val b = k.bolum?.let { AramaNormu.normallestir(it) }.orEmpty()
+                val baslik = b.isNotEmpty() && (if (ar) c.arapca.any { s -> s.any { b.contains(it) } } else c.zorunlu.any { it.length >= 3 && b.contains(it) })
+                P(k, lafiz, ipucuVar && konuda, ar, baslik, i)
+            }.filterNot { yalnizBaslik(it.k.alinti, it.k.bolum) }
+        fun sira(l: List<P>, secici: (P) -> Boolean, karsilastir: Comparator<P>): Map<Int, Int> =
+            l.filter(secici).sortedWith(karsilastir.thenBy { it.sira }).withIndex().associate { (i, p) -> p.sira to i + 1 }
+        val siralar = HashMap<Int, Double>()
+        for (dil in listOf(false, true)) {
+            val l = puanli.filter { it.ar == dil }
+            val lafizSirasi = sira(l, { it.lafiz > 0 }, compareByDescending { it.lafiz })
+            val anlamSirasi = sira(l, { it.k.benzerlik != null }, compareByDescending { it.k.benzerlik })
+            val baslikSirasi = sira(l, { it.baslik }, compareBy { 0 })
+            val ipucuSirasi = sira(l, { it.ipucu }, compareBy { 0 })
+            for (p in l) {
+                siralar[p.sira] = listOf(lafizSirasi, anlamSirasi, baslikSirasi, ipucuSirasi).sumOf { m -> m[p.sira]?.let { 1.0 / (RRF_K_YENI + it) } ?: 0.0 }
+            }
+        }
+        for (p in puanli) {
+            p.puan = siralar[p.sira] ?: 0.0
+            if (oncelik != null && p.puan > 0 && oncelik(p.k)) p.puan += 1.0
+        }
+        val sirali = puanli.filter { it.puan > 0 }.sortedWith(compareByDescending<P> { it.puan }.thenBy { it.ar }.thenBy { it.sira })
+        fun konuda(p: P) = ayirt.any { AramaNormu.normallestir(p.k.baglam ?: p.k.alinti).contains(it) }
+        val kapi = ayirt.isNotEmpty() && sirali.any { !it.ar && konuda(it) }
+        fun uygun(p: P, secilen: List<P>): Boolean {
+            if (kapi && !p.ar && !konuda(p)) return false
+            if (secilen.count { it.k.kitap == p.k.kitap } >= kitapBasina) return false
+            if (dilKotasi && secilen.count { it.ar == p.ar } >= (if (p.ar) EN_COK_ARAPCA else EN_COK_TURKCE)) return false
+            return true
+        }
+        val secilen = ArrayList<P>()
+        for (p in sirali) {
+            if (secilen.size >= enCok) break
+            if (uygun(p, secilen)) secilen += p
+        }
+        // Arapça aday varsa en az biri seçilir (sonuncu Türkçenin yerine).
+        if (dilKotasi && secilen.none { it.ar } && secilen.size >= enCok) {
+            val sonTr = secilen.lastOrNull { !it.ar }
+            if (sonTr != null) {
+                val kalan = secilen - sonTr
+                sirali.firstOrNull { it.ar && it !in secilen && uygun(it, kalan) }?.let { a ->
+                    secilen.remove(sonTr)
+                    secilen += a
+                }
+            }
+        }
+        val no = secilen.sortedWith(compareByDescending<P> { it.puan }.thenBy { it.sira }).withIndex().associate { (i, p) -> p.sira to i + 1 }
+        return adaylar.mapIndexedNotNull { i, k -> no[i]?.let { k.copy(no = it, elendi = false) } }.sortedBy { it.no } +
+            adaylar.filterIndexed { i, _ -> i !in no }.map { it.copy(no = 0, elendi = true) }
+    }
+    private const val RRF_K_YENI = 60
+
+    private val SAYI = Regex("\\d|\\b(bir|iki|üç|uc|dört|dort|beş|bes|altı|alti|yedi|sekiz|dokuz|on|yirmi|otuz|kırk|kirk|elli|yüz|yuz|bin)\\b|ثلاث|اربع|خمس|سبع|عشر|يوم|ليل")
+
+    /**
+     * Cevabı taşıyan cümle (1.24.1, madde 6): "kaç / ne kadar" sorusunda ([Cozum.ipucu] dolu) alıntı süre/sayı ipucu
+     * taşımıyorsa, paragrafta ([Kaynak.baglam], veritabanından birebir) ipucu ve sayı taşıyan, alıntıya en yakın tam
+     * cümle alınır; cümle kısaysa önceki cümleyle birlikte. Yeni alıntı paragrafın birebir parçasıdır; uymazsa değişmez.
+     */
+    fun alintiyiSoruyaGore(k: Kaynak, c: Cozum): Kaynak {
+        val baglam = k.baglam ?: return k
+        if (c.ipucu.isEmpty() && c.arapIpucu.isEmpty()) return k
+        val bos = c.copy(ipucu = emptyList(), arapIpucu = emptyList())
+        fun ipucuVar(t: String) = isabet(t, c) > isabet(t, bos)
+        if (ipucuVar(k.alinti) && SAYI.containsMatchIn(k.alinti.lowercase(TR))) return k
+        val t = baglam.trim()
+        // Cümle sınırları: boşluktan önce . ! ? ؟ (kesik "…" uçları aday olmaz).
+        val araliklar = ArrayList<IntRange>()
+        var b = 0
+        for (m in CUMLE_SONU.findAll(t)) { araliklar += b until m.range.first; b = m.range.last + 1 }
+        araliklar += b until t.length
+        val cumleler = araliklar.map { it to t.substring(it.first, it.last + 1).trim() }
+            .filter { (_, c2) -> c2.length >= EN_KISA_CUMLE && !c2.startsWith("…") && !c2.endsWith("…") }
+        val aBas = t.indexOf(k.alinti).takeIf { it >= 0 } ?: 0
+        val en = cumleler.filter { (_, c2) -> ipucuVar(c2) && SAYI.containsMatchIn(c2.lowercase(TR)) }
+            .minByOrNull { (r, _) -> kotlin.math.abs(r.first - aBas) } ?: return k
+        var r = en.first
+        if (en.second.length < KISA_CEVAP) {
+            val i = araliklar.indexOf(r)
+            araliklar.getOrNull(i - 1)?.let { onceki -> if (!t.substring(onceki.first, onceki.last + 1).trim().startsWith("…")) r = onceki.first..r.last }
+        }
+        val yeni = t.substring(r.first, r.last + 1).trim()
+        return if (yeni.isNotEmpty() && baglam.contains(yeni)) k.copy(alinti = yeni) else k
+    }
+    private const val KISA_CEVAP = 60
+
+    /**
      * Arama notu (1.23.1): aday sayıları, en yakın anlam ve en yakın Arapça benzerlik (K65 eşik ayarı için). Arapça
      * uyarısı yalnız gerçek sebebi söyler: kapsamda Arapça kitap yok, Arapça anlam dizini yok ya da en yakın Arapça
      * parça eşiğin altında.
@@ -396,9 +556,12 @@ object Tahkik {
      * Arama denemeleri: önce bütün anahtarlar (hepsi aynı pasajda); bulunmazsa üç ve daha çok anahtarda birer
      * kelimesi eksik alt kümeler (sondan başlayarak). Tek kelimeye inilmez: tek kelime alakasız pasaj getirir.
      */
-    fun denemeler(a: List<String>): List<List<String>> {
+    fun denemeler(a: List<String>, atilabilir: List<String> = emptyList()): List<List<String>> {
         if (a.isEmpty()) return emptyList()
         val l = mutableListOf(a)
+        // 1.24.1: soru türü kelimeleri ("müddet") pasajda geçmeyebilir ("bir gün bir gece"): bunlarsız da denenir.
+        val turSiz = a.filterNot { it in atilabilir }
+        if (atilabilir.isNotEmpty() && turSiz.isNotEmpty() && turSiz.size < a.size) l += turSiz
         if (a.size >= 3) for (i in a.indices.reversed()) l += a.filterIndexed { j, _ -> j != i }
         // 6.6a: dört ve daha çok kelimede iki eksikli alt kümeler de (en az iki kelime kalır); toplam sınırlı.
         if (a.size >= 4) {

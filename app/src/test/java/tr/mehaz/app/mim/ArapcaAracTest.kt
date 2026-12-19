@@ -40,4 +40,51 @@ class ArapcaAracTest {
         assertTrue(!i.contains("Tam mana"))
         assertTrue(!ArapcaArac.MANA.istem("الحمد لله").contains("Bölüm:"))
     }
+
+    // ───────────── 1.24.1 (K67): TranslateGemma, gruplar, olumsuzluk uyarısı ─────────────
+
+    @Test fun translateGemmaDosyaAdindanTaninir() {
+        assertTrue(ArapcaArac.translateGemmaMi("TranslateGemma-4B-it-Q4_K_M.gguf"))
+        assertTrue(!ArapcaArac.translateGemmaMi("gemma-4-E4B-it.litertlm"))
+        val i = ArapcaArac.tgIstem("  الحمد لله ")
+        assertTrue(i.startsWith("You are a professional Arabic (ar) to Turkish (tr) translator."))
+        assertTrue(i.endsWith("into Turkish:\n\n\nالحمد لله"))
+    }
+
+    @Test fun gruplarMedreseOrnegineYakin() {
+        val g = ArapcaArac.gruplar("وَمَنْ نَزَعَ فِي الْمُدَّةِ خُفَّيْهِ أَوْ أَحَدَهُمَا أَوْ خَرَجَا عَنْ صَلَاحِيَّةِ الْمَسْحِ أَوِ انْقَضَتِ الْمُدَّةُ")
+        assertEquals(
+            listOf("وَمَنْ نَزَعَ", "فِي الْمُدَّةِ", "خُفَّيْهِ", "أَوْ أَحَدَهُمَا", "أَوْ خَرَجَا", "عَنْ صَلَاحِيَّةِ الْمَسْحِ", "أَوِ انْقَضَتِ الْمُدَّةُ"),
+            g,
+        )
+        // Hiçbir kelime düşmez, sıra korunur.
+        val m = "لا يجوز له أن يفعل ذلك، وهو بطهر المسح غسل قدميه"
+        assertEquals(m.split(' '), ArapcaArac.gruplar(m).flatMap { it.split(' ') })
+        assertTrue(ArapcaArac.gruplar(m).first().startsWith("لا يجوز"))
+        assertTrue(ArapcaArac.gruplar(m).all { it.split(' ').size <= 3 })
+        assertTrue(ArapcaArac.gruplar("").isEmpty())
+    }
+
+    @Test fun birlestirSatirSayisiTutarsaEslestirir() {
+        val g = listOf("لا يجوز", "له", "أن يفعل", "ذلك")
+        assertEquals(
+            "لا يجوز — Caiz olmaz\nله — Ona\nأن يفعل — Yapması\nذلك — Onu",
+            ArapcaArac.birlestir(g, "1. Caiz olmaz\n\n2. Ona\n- Yapması\nOnu\n"),
+        )
+        assertNull(ArapcaArac.birlestir(g, "Onun bunu yapması caiz değildir."))
+        assertNull(ArapcaArac.birlestir(emptyList(), ""))
+    }
+
+    @Test fun olumsuzlukVeIstisnaUyarisi() {
+        assertNull(ArapcaArac.uyari("لا يجوز — Caiz olmaz"))
+        assertNull(ArapcaArac.uyari("لَمْ يَغْسِلْ — Yıkamadı"))
+        assertNull(ArapcaArac.uyari("ليس بواجب — Vacip değildir"))
+        assertNull(ArapcaArac.uyari("بغير وضوء — Abdestsiz"))
+        assertTrue(ArapcaArac.uyari("لا يجوز — Caizdir") != null)
+        assertTrue(ArapcaArac.uyari("ولا يصح — Namaz sahih olur") != null) // "namaz" olumsuz sayılmaz
+        assertTrue(ArapcaArac.uyari("إلا الماء — Su ile") != null)
+        assertNull(ArapcaArac.uyari("إلا الماء — Su hariç"))
+        assertNull(ArapcaArac.uyari("يجوز — Caizdir"))
+        assertNull(ArapcaArac.uyari("başlık satırı"))
+    }
 }

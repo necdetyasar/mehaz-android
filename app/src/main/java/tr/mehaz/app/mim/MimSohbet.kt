@@ -34,15 +34,15 @@ import kotlin.random.Random
  */
 object MimSohbet {
     private const val ETIKET = "MehazMim"
+    /** TranslateGemma tek grup çevirisinde en çok belirteç (1.24.1). */
+    private const val TG_GRUP_BELIRTEC = 64
     const val KAYNAK_DEGIL = "Kütüphane kaynağı değil"
     /** Bir cevapta en çok belirteç (telefonda ~2 belirteç/sn: birkaç dakika). */
     const val EN_COK = 768
     /** Sor cevabının en çok belirteci (K62: telefonda ~5 belirteç/sn yazılır; kısa cevap istenir). */
     const val EN_COK_SOR = 400
     /** 6.9: görüş karşılaştırmada en çok eser (eser başına bir kart). */
-    private const val GORUS_EN_COK = 8
     /** 6.9: konu taramasında en çok kart (eser başına iki). */
-    private const val TARAMA_EN_COK = 10
 
     /** "Süre: 12 sn (arama 1 sn, yazma 11 sn)"; tek aşamada ayraç yazılmaz (1.23.1: "Süre: 1 sn (arama 1 sn)" çift görünüyordu). */
     private fun sureNotu(tToplam: Long, sureler: List<String>): String =
@@ -570,7 +570,8 @@ object MimSohbet {
                         val b = if (tur == IstekTuru.TAHRIC) {
                             KaynakBulucu.tahric(app, istekTuru.sorgu, kitapKapsami, eserBilgisi, { iptalIstendi })
                         } else {
-                            KaynakBulucu.bul(app, istekTuru.sorgu, kitapKapsami, eserBilgisi, { iptalIstendi })
+                            // 1.24.1 (K67): yöntem ayardan (yeni sıralama, sözlük); varsayılan 1.24.0.
+                            KaynakBulucu.bul(app, istekTuru.sorgu, kitapKapsami, eserBilgisi, { iptalIstendi }, yontem = AramaAyari.yontem(app))
                         }
                         if (b.zamanAsimi) {
                             if (ekranda()) uyari = Uyari("Kütüphane araması çok uzun sürdü. Kapsamı daraltıp yeniden dene.")
@@ -579,16 +580,9 @@ object MimSohbet {
                         if (iptalIstendi) return@execute
                         eksikDizin = b.eksik
                         aranan = b.aranan.joinToString(" ").ifEmpty { null }?.let { if (b.anlamVar) "$it · anlam araması" else it }
-                        val c = Tahkik.cozumle(istekTuru.sorgu)
-                        val sirali = when (tur) {
-                            IstekTuru.TAHRIC -> b.kaynaklar
-                            IstekTuru.GORUS -> Tahkik.sirala(b.kaynaklar, c, enCok = GORUS_EN_COK, ayirt = b.ayirt, kitapBasina = 1, dilKotasi = false)
-                            IstekTuru.TARAMA -> Tahkik.sirala(b.kaynaklar, c, enCok = TARAMA_EN_COK, ayirt = b.ayirt, kitapBasina = 2, dilKotasi = false)
-                                .let { l -> Tahkik.kitapKitap(l) }
-                            IstekTuru.ISTILAH -> Tahkik.sirala(b.kaynaklar, c, ayirt = b.ayirt, oncelik = { IstekTuru.tarifMi(it.baglam ?: it.alinti) })
-                            IstekTuru.SORU -> Tahkik.sirala(b.kaynaklar, c, ayirt = b.ayirt)
-                        }
-                        notlar += Tahkik.istekNotu(tur, istekTuru.sorgu, sirali, tr.mehaz.app.core.database.arama.NakilArama.ESER_BASINA)
+                            ?.let { a -> if (b.arapcaTerimler.isEmpty()) a else "$a · Arapça (sözlük): ${b.arapcaTerimler.joinToString("، ")}" }
+                        val sirali = KaynakBulucu.sirala(b, tur, istekTuru.sorgu)
+                        notlar += Tahkik.istekNotu(tur, istekTuru.sorgu, sirali, tr.mehaz.app.core.database.arama.NakilArama.ESER_BASINA, b.taranan)
                         if (tur != IstekTuru.TAHRIC) {
                             notlar += Tahkik.adayNotu(b.kaynaklar, b.anlamVar, b.arapcaKitap, b.enYakinArapca, KaynakBulucu.ARAPCA_TABAN)
                         }
@@ -803,6 +797,33 @@ object MimSohbet {
                 DilModeli.iptaliSifirla()
                 if (aracIptal) return@execute
                 val metin = StringBuilder()
+                if (ArapcaArac.translateGemmaMi(sm.dosya.name)) {
+                    // 1.24.1 (K67): TranslateGemma kendi istem biçimiyle; gruplar koddan, satır satır. Satırlar tutmazsa
+                    // her grup ayrı çevrilir (toplu tercüme gösterilmez).
+                    val gruplar = ArapcaArac.gruplar(arapca)
+                    val u = DilModeli.cevapla("", ArapcaArac.tgIstem(gruplar.joinToString("\n")), arac.belirtec) { p ->
+                        metin.append(p)
+                        yaz(AracSonucu(arac, metin.toString(), false, sm.ad))
+                    }
+                    if (u.iptal) {
+                        yaz(AracSonucu(arac, u.metin.trim(), true, sm.ad, durduruldu = true))
+                        return@execute
+                    }
+                    val birlesik = ArapcaArac.birlestir(gruplar, u.metin) ?: run {
+                        val sb = StringBuilder()
+                        for (g in gruplar) {
+                            if (aracIptal) break
+                            val t = DilModeli.cevapla("", ArapcaArac.tgIstem(g), TG_GRUP_BELIRTEC).metin.trim().lines().firstOrNull { it.isNotBlank() }.orEmpty()
+                            if (sb.isNotEmpty()) sb.append('\n')
+                            sb.append(g).append(" — ").append(t.trim())
+                            yaz(AracSonucu(arac, sb.toString(), false, sm.ad))
+                        }
+                        sb.toString()
+                    }
+                    yaz(AracSonucu(arac, birlesik, true, sm.ad, durduruldu = aracIptal))
+                    modelAdiYaz(yuva, sm.ad)
+                    return@execute
+                }
                 val u = DilModeli.cevapla(arac.sistem, arac.istem(arapca, bolum), arac.belirtec) { p ->
                     metin.append(p)
                     yaz(AracSonucu(arac, metin.toString(), false, sm.ad))

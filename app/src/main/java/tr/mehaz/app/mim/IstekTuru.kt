@@ -36,6 +36,8 @@ enum class IstekTuru(val ad: String) {
         private val TAHRIC_SON = Regex("\\s*(hangi kitaplarda (geçiyor|var)|nerelerde geçiyor|nerede geçiyor)\\s*\\??\\s*$", RegexOption.IGNORE_CASE)
         private val GORUS_SOZ = Regex("(?<!\\p{L})(görüşleri|görüşler|görüşü|görüşlerini|karşılaştır(?:ın|ma|ması)?|ihtilaf(?:ı|ları)?|mezheplerin|mezhepler|mezheplere göre)(?!\\p{L})", RegexOption.IGNORE_CASE)
         private val ISTILAH_SON = Regex("\\s*(ne demek(tir)?|nedir|neye denir|tarifi( nedir)?|tanımı( nedir)?|ıstılahta ne(dir)?)\\s*\\??\\s*$", RegexOption.IGNORE_CASE)
+        /** Soru türü sözleri (süre, hüküm, şart, miktar, sayı): bunlarla biten "… nedir" ıstılah sayılmaz. */
+        private val TUR_SOZ = Regex("(?<!\\p{L})(müddet|süre|hüküm|hükm|şart|miktar|vakt|vakit|sayı|farz|sünnet|kaç)", RegexOption.IGNORE_CASE)
         private val TIRNAK = Regex("[\"“«]([^\"”»]{2,})[\"”»]")
 
         fun coz(soru: String): Cozum {
@@ -52,7 +54,9 @@ enum class IstekTuru(val ad: String) {
             ISTILAH_SON.find(t)?.let { m ->
                 val kalan = t.substring(0, m.range.first).trim()
                 // Kısa terim sorusu ("Teyemmüm nedir?"); uzun cümle olağan soru sayılır.
-                if (kalan.isNotEmpty() && kalan.split(Regex("\\s+")).size <= 4) return Cozum(ISTILAH, kalan)
+                // 1.24.1: "meshin müddeti nedir", "misvakın hükmü nedir" terim tarifi değil, olağan sorudur ("Sünnet nedir?" ıstılah kalır).
+                val n = kalan.split(Regex("\\s+")).size
+                if (kalan.isNotEmpty() && n <= 4 && !(n >= 2 && TUR_SOZ.containsMatchIn(kalan))) return Cozum(ISTILAH, kalan)
             }
             if (GORUS_SOZ.containsMatchIn(t)) {
                 val kalan = GORUS_SOZ.replace(t, " ").replace(Regex("\\s+"), " ").trim().trimEnd('?', '.').trim()

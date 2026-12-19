@@ -52,6 +52,99 @@ enum class ArapcaArac(val ad: String, val belirtec: Int, val uyari: String?) {
             "غَسَلَ قَدَمَيْهِ — İki ayağını yıkar.\n" +
             "لِبُطْلَانِ طُهْرِهِمَا — İki ayağının taharetinin bâtıl olması sebebiyle"
 
+        // ───────────── TranslateGemma (1.24.1, K67) ─────────────
+
+        /** Dosya adında "translategemma" geçen model kendi istem biçimiyle çalışır (sistem metni boş). */
+        fun translateGemmaMi(dosyaAdi: String): Boolean = dosyaAdi.lowercase().contains("translategemma")
+
+        /** TranslateGemma'nın model kartındaki istem biçimi (Arapça → Türkçe); metin üç satır sonra gelir. */
+        const val TG_ISTEM = "You are a professional Arabic (ar) to Turkish (tr) translator. Your goal is to accurately convey " +
+            "the meaning and nuances of the original Arabic text while adhering to Turkish grammar, vocabulary, and cultural " +
+            "sensitivities.\nProduce only the Turkish translation, without any additional explanations or commentary. " +
+            "Please translate the following Arabic text into Turkish:\n\n\n"
+
+        fun tgIstem(metin: String): String = TG_ISTEM + metin.trim()
+
+        private val HAREKE = Regex("[\u064B-\u0652\u0670\u0640]")
+        private fun harekesiz(t: String) = HAREKE.replace(t, "").trim(*NOKTALAMA.toCharArray())
+        private const val NOKTALAMA = "،؛.:؟!,;?()«»\"[]{}"
+
+        /** Kendi başına anlam taşımayıp sonraki kelimeyle grup kuran kelimeler (harf-i cer, olumsuzluk, bağlaç; harekesiz). */
+        private val BAGLAYICI = setOf(
+            "في", "من", "على", "علي", "الى", "إلى", "عن", "حتى", "مع", "عند", "بين", "لا", "لم", "لن", "ليس", "قد",
+            "ان", "أن", "إن", "او", "أو", "و", "ف", "ثم", "بل", "لكن", "اذا", "إذا", "الا", "إلا", "غير", "ما", "كما", "لو",
+        )
+        /** Yeni grubu başlatan kelimeler: bağlaçlar ve و/ف ile başlayan zamir. */
+        private val YENI_BAS = setOf("و", "او", "أو", "ثم", "بل", "لكن", "ف")
+        private val ZAMIR = setOf("هو", "هي", "هم", "هما", "هن")
+        private const val GRUP_EN_COK = 3
+
+        private fun onekliMi(h: String, kume: Set<String>) = h.length > 2 && h[0] in "وف" && h.substring(1) in kume
+        private fun baglayiciMi(t: String): Boolean { val h = harekesiz(t); return h in BAGLAYICI || onekliMi(h, BAGLAYICI) }
+        private fun yeniBasMi(t: String): Boolean {
+            val h = harekesiz(t)
+            return h in YENI_BAS || onekliMi(h, BAGLAYICI) || onekliMi(h, ZAMIR) || t.startsWith("وَ") || t.startsWith("فَ")
+        }
+
+        /**
+         * Arapça metni kodla kelime gruplarına böler (kırık mana satırları; model değil): harf-i cer, olumsuzluk ve
+         * bağlaç sonraki kelimeyle; "ال"sız kelime ardından gelen "ال"li kelimeyle (izafet) bir grup; grup en çok üç
+         * kelime; noktalama grubu bitirir. Kelimeler özgün yazılışıyla (harekeli) kalır.
+         */
+        fun gruplar(arapca: String): List<String> {
+            val k = arapca.trim().take(EN_COK_HARF).split(Regex("\\s+")).filter { it.isNotBlank() }
+            val sonuc = ArrayList<String>()
+            val cur = ArrayList<String>()
+            fun bosalt() { if (cur.isNotEmpty()) { sonuc += cur.joinToString(" "); cur.clear() } }
+            for ((i, t) in k.withIndex()) {
+                if (cur.isNotEmpty() && yeniBasMi(t) && !baglayiciMi(cur.last())) bosalt()
+                cur += t
+                val sinir = t.last() in NOKTALAMA
+                if (sinir || cur.size >= GRUP_EN_COK) { bosalt(); continue }
+                if (baglayiciMi(t)) continue
+                val s = k.getOrNull(i + 1)
+                if (s != null && !harekesiz(t).startsWith("ال") && harekesiz(s).startsWith("ال") && !baglayiciMi(s)) continue
+                bosalt()
+            }
+            bosalt()
+            return sonuc
+        }
+
+        private val NUMARA = Regex("^\\s*(\\d+[.)]|[-•*])\\s*")
+
+        /**
+         * TranslateGemma'nın satır satır çevirisini gruplarla eşleştirir ("Arapça — Türkçe"). Satır sayısı tutmazsa null
+         * (o zaman her grup ayrı çevrilir; toplu tercüme gösterilmez).
+         */
+        fun birlestir(gruplar: List<String>, ceviri: String): String? {
+            val l = ceviri.lines().map { NUMARA.replace(it, "").trim() }.filter { it.isNotEmpty() }
+            if (gruplar.isEmpty() || l.size != gruplar.size) return null
+            return gruplar.zip(l).joinToString("\n") { (a, t) -> "$a — $t" }
+        }
+
+        /** Arapçadaki olumsuzluk kelimeleri (harekesiz; و/ف ekli de). "ما" çok anlamlı olduğu için yok. */
+        private val AR_OLUMSUZ = setOf("لا", "لم", "لن", "ليس", "ليست", "غير", "بلا", "بغير")
+        private val AR_ISTISNA = setOf("الا", "إلا", "سوى")
+        private val TR_OLUMSUZ = Regex("(değil|yok|asla|hiç|olmaz|m[ae]z$|m[ae]d[ıiuü]|m[ae]y[ıiaeuü]|m[ae]m[ıiuü]ş|m[ae]s[ıi]n|m[ae]l[ıi]|m[ae]dan|m[ae]ks[ıi]z|s[ıiuü]z$|s[ıiuü]zl)")
+        private val TR_ISTISNA = Regex("(ancak|başka|hariç|dışında|sadece|yalnız|müstesna|meğer|ise de)")
+        private val TR_ISTISNA_DEGIL = setOf("namaz", "namazı", "namazın", "namazda", "namazdan", "namaza")
+
+        /**
+         * Kırık mana satırı için kod uyarısı (1.24.1): Arapça grupta olumsuzluk ya da istisna var da Türkçesinde
+         * görünmüyorsa. Kaba bir denetimdir; yokluğu doğruluk demek değildir.
+         */
+        fun uyari(satir: String): String? {
+            val i = satir.indexOf('—')
+            if (i <= 0) return null
+            val ar = satir.substring(0, i).split(Regex("\\s+")).map { harekesiz(it) }.filter { it.isNotEmpty() }
+            val tr = satir.substring(i + 1).lowercase(java.util.Locale.forLanguageTag("tr"))
+            val trKelime = tr.split(Regex("[^\\p{L}]+")).filter { it.isNotEmpty() && it !in TR_ISTISNA_DEGIL }
+            fun var_(kume: Set<String>) = ar.any { it in kume || onekliMi(it, kume) }
+            if (var_(AR_OLUMSUZ) && trKelime.none { w -> TR_OLUMSUZ.containsMatchIn(w) && w.length > 2 }) return "Arapçada olumsuzluk var, Türkçede görünmüyor."
+            if (var_(AR_ISTISNA) && !TR_ISTISNA.containsMatchIn(tr)) return "Arapçada istisna (إلا) var, Türkçede görünmüyor."
+            return null
+        }
+
         /** Modelin istenmeden eklediği toplu tercüme (Tam mana 1.24.0'da kalktı): bu satır ve sonrası gösterilmez. */
         private val TOPLU = Regex("^[*#•\\-\\s]*(tam mana|toplu mana|tercüme(si)?|meal(i)?)[*\\s]*[:：]", RegexOption.IGNORE_CASE)
         private val BASLIK = Regex("^[*#•\\-\\s]*kırık mana\\b.*", RegexOption.IGNORE_CASE)

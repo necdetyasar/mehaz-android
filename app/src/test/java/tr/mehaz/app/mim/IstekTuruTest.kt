@@ -68,4 +68,13 @@ class IstekTuruTest {
         val istilah = Tahkik.sirala(adaylar, c, oncelik = { IstekTuru.tarifMi(it.alinti) }).filterNot { it.elendi }
         assertEquals("b", istilah.first().kitap)
     }
+
+    @Test fun turSozuIstilahDegil() {
+        fun t(x: String) = IstekTuru.coz(x).tur
+        assertEquals(IstekTuru.SORU, t("Meshin müddeti nedir?"))
+        assertEquals(IstekTuru.SORU, t("Misvakın hükmü nedir?"))
+        assertEquals(IstekTuru.SORU, t("Abdestin farzları nedir?"))
+        assertEquals(IstekTuru.ISTILAH, t("Sünnet nedir?"))
+        assertEquals(IstekTuru.ISTILAH, t("Teyemmüm nedir?"))
+    }
 }

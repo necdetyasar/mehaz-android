@@ -254,4 +254,86 @@ class TahkikTest {
         assertTrue(Tahkik.istekNotu(IstekTuru.GORUS, "x", listOf(ornek)).contains("bulunamadı"))
         assertEquals("", Tahkik.istekNotu(IstekTuru.SORU, "x", k))
     }
+
+    // ───────────── 1.24.1 (K67): yeni yöntem ─────────────
+
+    private fun ka(kitap: String, sayfa: Int, alinti: String, dil: String, benzerlik: Double? = null, bolum: String? = "Bölüm", baglam: String? = null) =
+        Tahkik.Kaynak(0, kitap, sayfa, "Eser $kitap", null, bolum, alinti, null, emptyList(), baglam = baglam, benzerlik = benzerlik, kitapDili = dil)
+
+    @Test fun yeniCozumTurKelimeleriniTutar() {
+        val eski = Tahkik.cozumle("Meshin müddeti ne kadardır?")
+        val yeni = Tahkik.cozumle("Meshin müddeti ne kadardır?", yeni = true)
+        assertTrue(eski.zorunlu.none { it.startsWith("muddet") })
+        assertTrue(yeni.zorunlu.toString(), yeni.zorunlu.any { it.startsWith("muddet") })
+        assertEquals(yeni.zorunlu.filter { it.startsWith("muddet") }, yeni.tur)
+        assertTrue(yeni.ipucu.contains("gun") && yeni.arapIpucu.contains("يوم"))
+        val h = Tahkik.cozumle("Misvakın hükmü nedir?", yeni = true)
+        assertTrue(h.ipucu.contains("sunnet") && h.arapIpucu.contains("سنه"))
+        // Denemelerde tür kelimesi düşürülmüş biçim de var.
+        val d = Tahkik.denemeler(yeni.zorunlu, yeni.tur)
+        assertTrue(d.toString(), d.any { l -> l.none { it.startsWith("muddet") } && l.isNotEmpty() })
+        assertEquals(Tahkik.denemeler(listOf("a1", "b2", "c3")), Tahkik.denemeler(listOf("a1", "b2", "c3"), emptyList()))
+    }
+
+    @Test fun yeniSiralamaArapcayiDilIcindeSiralarVeEnAzBirAlir() {
+        val c = Tahkik.cozumle("abdestin farzları", yeni = true)
+        val tr = (1..5).map { ka("t$it", it, "Abdestin farzları şunlardır ve bu sayfada anlatılır $it.", "tr", benzerlik = 0.7 - it * 0.01) }
+        // Arapça benzerlik diller arası düşük (0,3); eski yöntemde Türkçe yeri doldururdu.
+        val ar = listOf(ka("a1", 10, "فروض الوضوء ستة النية وغسل الوجه", "ar", benzerlik = 0.31))
+        val sonuc = Tahkik.sirala(tr + ar, c, yeni = true)
+        val secilen = sonuc.filterNot { it.elendi }
+        assertEquals(3, secilen.size)
+        assertTrue(secilen.toString(), secilen.any { it.arapcaKaynak })
+        assertTrue(secilen.count { !it.arapcaKaynak } <= Tahkik.EN_COK_TURKCE)
+        assertEquals(listOf(1, 2, 3), secilen.map { it.no })
+        // Hiçbir aday kaybolmaz.
+        assertEquals((tr + ar).size, sonuc.size)
+    }
+
+    @Test fun yeniSiralamaAyniSayfayiBirKezSayar() {
+        val c = Tahkik.cozumle("abdest farz", yeni = true)
+        val a = ka("t1", 5, "Abdestin farzı dörttür bu sayfada yazar.", "tr", benzerlik = 0.6)
+        val b = a.copy(alinti = "Abdestte farz olan yüzü yıkamaktır diye yazar.")
+        val sonuc = Tahkik.sirala(listOf(a, b, ka("t2", 7, "Abdest farz konusunda ikinci kitap yazar.", "tr", benzerlik = 0.5)), c, yeni = true)
+        val secilen = sonuc.filterNot { it.elendi }
+        assertEquals(secilen.map { "${it.kitap}|${it.sayfaNo}" }.distinct().size, secilen.size)
+    }
+
+    @Test fun yeniSiralamadaSozlukVeBaslikSayilir() {
+        val c = Tahkik.cozumle("mesh müddeti", yeni = true).copy(arapca = listOf(listOf("مده المسح")))
+        val ilgili = ka("a1", 85, "ومده المسح للمقيم يوم وليله وللمسافر ثلاثه ايام", "ar", benzerlik = 0.28, bolum = "باب مسح الخف")
+        val baska = ka("a2", 3, "والطهاره شرط لصحه الصلاه عند الجمهور كما مر", "ar", benzerlik = 0.33)
+        val s = Tahkik.sirala(listOf(baska, ilgili), c, yeni = true)
+        assertEquals("a1", s.first { !it.elendi && it.arapcaKaynak }.kitap)
+        assertTrue(Tahkik.isabet(ilgili.alinti, c) > Tahkik.isabet(baska.alinti, c))
+    }
+
+    @Test fun eskiYontemDegismedi() {
+        val c = Tahkik.cozumle("abdestin farzları")
+        val tr = (1..5).map { ka("t$it", it, "Abdestin farzları şunlardır ve bu sayfada anlatılır $it.", "tr", benzerlik = 0.7 - it * 0.01) }
+        val ar = listOf(ka("a1", 10, "فروض الوضوء ستة النية وغسل الوجه", "ar", benzerlik = 0.31))
+        assertEquals(Tahkik.sirala(tr + ar, c), Tahkik.sirala(tr + ar, c, yeni = false))
+    }
+
+    @Test fun cevabiTasiyanCumle() {
+        val c = Tahkik.cozumle("Mest üzerine meshin müddeti ne kadardır?", yeni = true)
+        val baglam = "Mest üzerine mesh caizdir ve sünnetle sabittir. Mukim için müddet bir gün bir gecedir, misafir için üç gün üç gecedir. Mestin yırtığı meshe engel olabilir."
+        val k = ka("t1", 12, "Mest üzerine mesh caizdir ve sünnetle sabittir.", "tr", baglam = baglam)
+        val y = Tahkik.alintiyiSoruyaGore(k, c)
+        assertEquals("Mukim için müddet bir gün bir gecedir, misafir için üç gün üç gecedir.", y.alinti)
+        assertTrue(baglam.contains(y.alinti))
+        // İpucu ve sayı zaten alıntıdaysa değişmez; ipucu yoksa (süre sorusu değil) değişmez.
+        assertEquals(y, Tahkik.alintiyiSoruyaGore(y, c))
+        assertEquals(k, Tahkik.alintiyiSoruyaGore(k, Tahkik.cozumle("Mest üzerine mesh", yeni = true)))
+        // Kısa cümle önceki cümleyle gelir.
+        val b2 = "Mestlere mesh müddeti hakkında ihtilaf edildi. Bir gün bir gecedir. Başka konu burada anlatılır ve uzar."
+        val k2 = ka("t2", 3, "Başka konu burada anlatılır ve uzar.", "tr", baglam = b2)
+        assertEquals("Mestlere mesh müddeti hakkında ihtilaf edildi. Bir gün bir gecedir.", Tahkik.alintiyiSoruyaGore(k2, c).alinti)
+    }
+
+    @Test fun kapsamSatiri() {
+        assertTrue(Tahkik.istekNotu(IstekTuru.TAHRIC, "x", emptyList(), taranan = 12).endsWith("Taranan: 12 kitap."))
+        assertTrue(!Tahkik.istekNotu(IstekTuru.GORUS, "x", emptyList(), taranan = 12).contains("Taranan"))
+        assertEquals("", Tahkik.istekNotu(IstekTuru.SORU, "x", emptyList(), taranan = 3))
+    }
 }

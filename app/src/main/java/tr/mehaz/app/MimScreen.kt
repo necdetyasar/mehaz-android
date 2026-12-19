@@ -1287,6 +1287,8 @@ fun ManaKutusu(anahtar: String, okuyucuda: Boolean = false) {
                     } else {
                         Text(satir, style = MaterialTheme.typography.bodyMedium)
                     }
+                    // 1.24.1: Arapçada olumsuzluk/istisna var, Türkçede yoksa kod uyarısı (model değil).
+                    if (r.bitti) ArapcaArac.uyari(satir)?.let { Text("⚠ $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
                 }
                 !r.bitti -> Text("Model hazırlanıyor ve okuyor…", style = MaterialTheme.typography.bodySmall, color = soluk)
             }
