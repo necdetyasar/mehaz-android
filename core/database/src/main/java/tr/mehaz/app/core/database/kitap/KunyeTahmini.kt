@@ -79,7 +79,7 @@ object KunyeTahmini {
             a("peygamberler tarihi", "cat-06-04"), a("kisasul enbiya", "cat-06-04"), a("kisas i enbiya", "cat-06-04"),
             a("سيرة", "cat-06"), a("شمائل", "cat-06-02"), a("دلائل النبوة", "cat-06-03"), a("قصص الانبياء", "cat-06-04"),
             // Tarih
-            a("tarih", "cat-07", agirlik = 2), a("tarihi", "cat-07", agirlik = 2), a("asri saadet", "cat-07-01"), a("asr i saadet", "cat-07-01"), a("osmanli", "cat-07-03"),
+            a("tarih", "cat-07", agirlik = 2), a("tarihi", "cat-07", agirlik = 2), a("asri saadet", "cat-07-01"), a("asr i saadet", "cat-07-01"), a("osmanli", "cat-07-03", tam = true), a("osmanlilar", "cat-07-03"),
             a("medeniyet", "cat-07-04", agirlik = 2), a("medeniyeti", "cat-07-04", agirlik = 2),
             a("تاريخ", "cat-07", agirlik = 2),
             // Tasavvuf
@@ -203,6 +203,23 @@ object KunyeTahmini {
         return t.ifEmpty { "Adsız belge" }
     }
 
+    /** Cilt, ders notu, baskı gibi kelimeler ya da rakam içeren taraf müellif sayılmaz ("Kur'an Tefsiri - Cilt 1"). */
+    private val MUELLIF_OLMAYAN = setOf(
+        "cilt", "c", "vol", "volume", "cuz", "kisim", "bolum", "ders", "dersleri", "not", "notlar", "notlari", "notu",
+        "baski", "tercume", "tercumesi", "serh", "serhi", "ozet", "ozeti", "kitap", "kitabi", "risale", "makale", "tez", "sunum",
+        "ve", "ile", "icin", "uzerine", "hakkinda", "giris", "mukaddime", "sorular", "cevaplar", "metin", "metni", "tam", "yeni",
+    )
+
+    private fun kisiAdiOlabilir(taraf: String): Boolean {
+        if (taraf.any { it.isDigit() }) return false
+        val k = katla(taraf).split(' ').filter { it.isNotEmpty() }
+        return k.size in 2..4 && k.none { it in MUELLIF_OLMAYAN } && taraf.split(Regex("\\s+")).all { w ->
+            // Her kelime büyük harfle başlar; "el-", "bin", "ibn" gibi ekler küçük olabilir.
+            val c = w.firstOrNull() ?: return@all true
+            !c.isLetter() || c.isUpperCase() || w.contains('-') || katla(w) in setOf("bin", "ibn", "b", "bnt", "binti")
+        }
+    }
+
     // ---------------------------------------------------------------- tahmin
 
     /**
@@ -226,7 +243,7 @@ object KunyeTahmini {
             val k1 = eslesenler(taraflar[1], ANAHTARLAR).isNotEmpty()
             val muellifTarafi: Int? = when {
                 m0 != m1 -> if (m0) 0 else 1
-                !m0 && k0 != k1 -> (if (k0) 1 else 0).takeIf { katla(taraflar[it]).split(' ').size in 2..4 }
+                !m0 && k0 != k1 -> (if (k0) 1 else 0).takeIf { kisiAdiOlabilir(taraflar[it]) }
                 else -> null
             }
             if (muellifTarafi != null) {

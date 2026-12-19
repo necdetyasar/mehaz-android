@@ -191,7 +191,10 @@ object IceAktarma {
     fun baslat(context: Context, uri: Uri) {
         if (calisiyor) return
         if (GeriYuklemeIsi.calisiyor) {
-            durum = IceAktarmaDurumu.Hata("Yedekten geri yükleme sürüyor; bitince yeniden deneyin.")
+            val m = "Yedekten geri yükleme sürüyor; bitince yeniden deneyin."
+            adimlar = listOf(Adim("hata", "Eklenemedi", AdimDurumu.HATA, m))
+            eklenen = null
+            durum = IceAktarmaDurumu.Hata(m)
             return
         }
         val app = context.applicationContext
@@ -301,7 +304,15 @@ object IceAktarma {
             val m = e.message ?: "Dosya okunamadı."
             throw KitapDosyasiHatasi(if (m.startsWith("Bu dosya bir Me'haz kütüphanesi değil")) "$m Başka HTML sayfaları sonraki pakette eklenebilecek." else m)
         }
-        if (rapor.iptalEdildi) throw IptalEdildi()
+        if (rapor.iptalEdildi) {
+            // Tamamlanan kitaplar kalır; yarım kitap geri alındı. Rapor yine gösterilir.
+            a.yaz(
+                "yaz", "İptal edildi", AdimDurumu.HATA,
+                "${sayi(rapor.eklenenKitap)} kitap · ${sayi(rapor.eklenenSayfa)} sayfa eklendi; yarım kalan kitap eklenmedi.",
+            )
+            a.yaz("dizin", if (rapor.eklenenKitap > 0) "Arama dizini arka planda hazırlanıyor" else "Arama dizini değişmedi", if (rapor.eklenenKitap > 0) AdimDurumu.TAMAM else AdimDurumu.ATLANDI)
+            return rapor
+        }
         val hataVar = rapor.kitaplar.any { it.durum == KitapSonucu.Durum.HATA || it.durum == KitapSonucu.Durum.ATLANDI }
         a.yaz(
             "yaz", if (rapor.eklenenKitap > 0) "Kitaplar eklendi" else "Yeni kitap eklenmedi",
@@ -314,10 +325,10 @@ object IceAktarma {
 
     // ---------------------------------------------------------------- TXT ve MD
 
-    private const val EN_BUYUK_METIN = 50L * 1024 * 1024
+    private const val EN_BUYUK_METIN = 20L * 1024 * 1024
 
     private fun metin(app: Context, dosya: File, sha: String, ad: String, tur: DosyaTuru, a: Adimlar): IceAktarmaRaporu {
-        if (dosya.length() > EN_BUYUK_METIN) throw KitapDosyasiHatasi("Metin dosyası çok büyük (en çok 50 MB). Dosyayı bölüp ayrı ayrı ekleyin.")
+        if (dosya.length() > EN_BUYUK_METIN) throw KitapDosyasiHatasi("Metin dosyası çok büyük (en çok 20 MB). Dosyayı bölüp ayrı ayrı ekleyin.")
         a.ekle("tur", "Tür: ${tur.ad}", AdimDurumu.SURUYOR)
         a.ekle("duzen", "Sayfalara bölünecek")
         a.ekle("kunye", "Kaynak bilgileri hazırlanacak")
@@ -426,13 +437,13 @@ object IceAktarma {
         }
         when (sonuc.durum) {
             KitapSonucu.Durum.ZATEN_VAR -> {
-                a.yaz("yaz", "Bu dosya zaten kütüphanede", AdimDurumu.UYARI, "Kopya oluşturulmadı: ${sonuc.baslik}")
+                a.yaz("yaz", "Bu dosya zaten kütüphanede", AdimDurumu.UYARI, "${sonuc.baslik} · ${sonuc.aciklama ?: "kopya oluşturulmadı"}")
                 a.yaz("dizin", "Arama dizini değişmedi", AdimDurumu.ATLANDI)
             }
             else -> {
                 a.yaz("yaz", "Kütüphaneye eklendi", AdimDurumu.TAMAM, "${sayi(sonuc.sayfaSayisi)} sayfa")
                 if (dil == "ar") {
-                    a.yaz("dizin", "Arama dizinine girmez", AdimDurumu.ATLANDI, "Arama şimdilik yalnız Türkçe kitaplarda; kitap okuyucuda açılır.")
+                    a.yaz("dizin", "Araştır'da aranmaz", AdimDurumu.ATLANDI, "Arama şimdilik yalnız Türkçe kitaplarda; kitap okuyucuda açılır ve kitap içi aramayla aranır.")
                 } else {
                     a.yaz("dizin", "Arama dizini arka planda hazırlanıyor", AdimDurumu.TAMAM, "Bitince kitap Araştır'da aranabilir olur.")
                 }

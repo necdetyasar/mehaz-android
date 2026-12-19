@@ -20,6 +20,7 @@ class KunyeTahminiTest {
         assertEquals("cat-03-04", dal("Riyazü's-Salihin (1).pdf"))
         assertEquals("cat-09-01", dal("Emsile ve Bina.pdf"))
         assertEquals("cat-02", dal("تفسير ابن كثير.pdf"))
+        assertEquals("cat-10-02", dal("Osmanlıca Sözlük.pdf"))
         assertEquals("cat-04-08", dal("أصول الفقه.txt"))
     }
 
@@ -51,6 +52,12 @@ class KunyeTahminiTest {
         val b = KunyeTahmini.tahmin("Uydurma Müellif Adı - Büyük İlmihal.pdf", null, emptyList())
         assertEquals("Büyük İlmihal", b.baslik)
         assertEquals("Uydurma Müellif Adı", b.muellif)
+        // Cilt, ders notu ya da rakam içeren taraf müellif sayılmaz.
+        for (ad in listOf("Kur'an Tefsiri - Cilt 1.pdf", "Fıkıh Usulü - Ders Notları.pdf", "Büyük İlmihal - yeni baskı.pdf")) {
+            val k = KunyeTahmini.tahmin(ad, null, emptyList())
+            assertNull(ad, k.muellif)
+            assertEquals(KunyeTahmini.dosyaAdindanBaslik(ad), k.baslik)
+        }
         // İki taraf da belirsizse dosya adı olduğu gibi başlık olur, müellif boş kalır.
         val c = KunyeTahmini.tahmin("Birinci Kısım - İkinci Kısım.txt", null, emptyList())
         assertEquals("Birinci Kısım - İkinci Kısım", c.baslik)

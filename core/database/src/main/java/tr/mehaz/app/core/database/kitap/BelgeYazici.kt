@@ -40,9 +40,13 @@ class BelgeYazici(private val vt: Veritabani, private val saat: () -> Long = Sys
         val id = kimlik(kaynakOzeti)
         val baslik = kitap.baslik.trim().ifEmpty { "Adsız belge" }.take(KitapBilgisi.EN_UZUN_AD)
 
-        val mevcut = vt.tek("SELECT id, title FROM book WHERE source_sha256=? OR id=? LIMIT 1", kaynakOzeti, id) { (it.metin(0) ?: "") to (it.metin(1) ?: "") }
+        val mevcut = vt.tek("SELECT id, title, archived_at IS NOT NULL FROM book WHERE source_sha256=? OR id=? LIMIT 1", kaynakOzeti, id) {
+            Triple(it.metin(0) ?: "", it.metin(1) ?: "", it.int(2) == 1)
+        }
         if (mevcut != null) {
-            return KitapSonucu(mevcut.first, mevcut.second, sayfalar.size, KitapSonucu.Durum.ZATEN_VAR, "Bu dosya daha önce eklenmiş; kopya oluşturulmadı.")
+            val aciklama = if (mevcut.third) "Bu dosya daha önce eklenmiş ve arşivde; Ayarlar › Kütüphane › Arşiv'den rafa alabilirsin."
+            else "Bu dosya daha önce eklenmiş; kopya oluşturulmadı."
+            return KitapSonucu(mevcut.first, mevcut.second, sayfalar.size, KitapSonucu.Durum.ZATEN_VAR, aciklama)
         }
         if (iptalMi()) throw IptalEdildi()
         vt.islem {

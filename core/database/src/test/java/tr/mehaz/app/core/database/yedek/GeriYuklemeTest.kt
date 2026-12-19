@@ -265,6 +265,39 @@ class GeriYuklemeTest {
         }
     }
 
+    /** K73: v9 yedek v10 cihaza; dal aynıysa cihazdaki "otomatik" işareti kalır, farklıysa yedektekinden (v9'da 0) gelir. Belge kaynağı silinmez. */
+    @Test fun v9YedekOtomatikDalIsaretiniVeKaynagiKorur() {
+        val eski = File(klasor.root, "v9b/library.db")
+        Veritabani.ac(eski).use { v ->
+            GecisYoneticisi.uygula(v, KutuphaneSemasi.GECISLER.take(9))
+            v.calistir("INSERT INTO book(id,title,lang,source_sha256,added_at,category) VALUES('k1','Kitap k1','tr','00',1,'cat-02'),('k2','Kitap k2','tr','00',1,'cat-04')")
+        }
+        val acik = yedekle(eski, YedekKapsami.KISISEL, "v9b")
+        assertEquals(9, acik.manifest.sema)
+        val (_, c) = yeniVt("c10")
+        c.use {
+            kitaplar(c, "k1", "k2")
+            c.calistir("UPDATE book SET category='cat-02', category_auto=1, source_kind='pdf', source_name='k1.pdf' WHERE id='k1'")
+            c.calistir("UPDATE book SET category='cat-03', category_auto=1, source_kind='txt', source_name='k2.txt' WHERE id='k2'")
+            val g = GeriYukleme(c)
+            g.hazirla(acik.vt)
+            g.uygula(acik.vt, YedekKapsami.KISISEL, File(klasor.root, "onceki/v9b.db"))
+            assertEquals(listOf("cat-02" to 1, "cat-04" to 0), c.sorgu("SELECT category, category_auto FROM book ORDER BY id") { (it.metin(0) ?: "") to it.int(1) })
+            assertEquals(listOf("pdf", "txt"), c.sorgu("SELECT source_kind FROM book ORDER BY id") { it.metin(0) ?: "" })
+        }
+        // Tam geri yükleme: v9 yedek yükseltilip aynen gelir; kaynak boş, işaret 0.
+        val tamAcik = yedekle(eski, YedekKapsami.TAM, "v9tam")
+        val (_, d) = yeniVt("d10")
+        d.use {
+            kitaplar(d, "k9")
+            val g = GeriYukleme(d)
+            g.hazirla(tamAcik.vt)
+            g.uygula(tamAcik.vt, YedekKapsami.TAM, File(klasor.root, "onceki/v9tam.db"))
+            assertEquals(listOf("k1", "k2"), d.sorgu("SELECT id FROM book ORDER BY id") { it.metin(0) ?: "" })
+            assertEquals(2, d.tek("SELECT count(*) FROM book WHERE source_kind IS NULL AND category_auto=0") { it.int(0) })
+        }
+    }
+
     @Test fun kopyaAlinamazsaHicbirSeyDegismez() {
         val (dosya, v) = yeniVt("cihaz")
         v.use {

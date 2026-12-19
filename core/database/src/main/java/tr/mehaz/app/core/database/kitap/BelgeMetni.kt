@@ -31,8 +31,16 @@ object BelgeMetni {
     const val HEDEF_SAYFA = 2500
     /** Tek paragraf bundan uzunsa cümle sonundan bölünür. */
     const val EN_UZUN_PARAGRAF = 4000
-    /** Metni olmayan PDF sayfasında gösterilen not; sayfa aramaya girmez. */
-    const val BOS_SAYFA_NOTU = "[Bu sayfada okunabilir metin yok. Taranmış sayfa olabilir; OCR ile okunması sonraki sürümde.]"
+    /**
+     * Metni olmayan PDF sayfasındaki not. Kitap metni değil, uygulamanın notudur: künye bloğu ("M") olarak yazılır;
+     * okuyucuda künye biçiminde görünür, aramaya, vurguya ve alıntıya girmez; sayfa da aramaya girmez.
+     */
+    const val BOS_SAYFA_NOTU = "Bu PDF sayfasında seçilebilir metin yok (resim ya da taranmış sayfa olabilir). Taranmış sayfalar OCR ile sonraki sürümde okunacak."
+    /** Metin dosyasında sayfa ayracı (\f) ile oluşmuş boş sayfanın notu. */
+    const val BOS_METIN_SAYFASI = "Bu sayfa özgün dosyada boş."
+
+    /** Uygulamanın notu olan sayfa (aramaya girmez). */
+    internal fun notSayfasi(no: Int, not: String) = BelgeSayfasi(no, listOf(listOf("M", not)), aranabilir = false)
 
     // ---------------------------------------------------------------- karakter kodlaması
 
@@ -113,8 +121,8 @@ object BelgeMetni {
     private val TERIM_SONU = setOf('.', ',', ';', ':', '!', '?', '…', '-', '–', '—', '،', '؛', '؟')
     private val BOLUM_KELIMESI = Regex(
         "^(?:[0-9IVXLC]+[.)]?\\s+|(?:birinci|ikinci|üçüncü|dördüncü|beşinci|altıncı|yedinci|sekizinci|dokuzuncu|onuncu)\\s+)?" +
-            "(?:bölüm|kısım|fasıl|fasl|bab|bâb|kitâbü|kitabü|mukaddime|önsöz|giriş|sonuç|ek)\\b.*",
-        RegexOption.IGNORE_CASE,
+            "(?:bölüm|kısım|fasıl|fasl|bab|bâb|kitâbü|kitabü|mukaddime|önsöz|giriş|sonuç|ek)(?=\\s|$|[:.\\-–—]).*",
+        RegexOption.IGNORE_CASE, // Kotlin JVM: IGNORE_CASE Unicode harflerini de kapsar (UNICODE_CASE)
     )
     private val ARAPCA_BOLUM = Regex("^(?:باب|فصل|كتاب|الباب|الفصل|مقدمة|المقدمة|خاتمة|الخاتمة)(?:\\s.*)?$")
 
@@ -335,6 +343,13 @@ object BelgeMetni {
         }
         val esik = maxOf(3, (sayfalar.size * 0.3).toInt())
         val tekrarlar = kenarSayaci.filterValues { it >= esik }.keys
+        // Yalnız sayı olan kenar satırı ancak sayfaların çoğunda varsa sayfa numarası sayılır ve atılır;
+        // birkaç sayfada geçen "1453" ya da "(255)" içeriktir, kalır.
+        val sayiliSayfa = sayfalar.count { s ->
+            val dolu = s.filter { it.isNotEmpty() }
+            dolu.isNotEmpty() && (SAYFA_NO.matches(dolu.first()) || SAYFA_NO.matches(dolu.last()))
+        }
+        val sayfaNoAtilir = sayiliSayfa >= esik
         var atilanSatir = 0
         var bosSayfa = 0
         val icindekiler = ArrayList<IcindekilerSatiri>()
@@ -346,14 +361,14 @@ object BelgeMetni {
             val tekrarSira = (dolu.take(k) + dolu.takeLast(k)).map { it.index }.toSet()
             val kalan = satirlar.filterIndexed { j, s ->
                 // Yalnız sayfa numarası olan satır her sayfanın ilk/son satırında atılır; tekrar eden üst/alt bilgi kenar satırlarında.
-                val at = (j in kenarSira && SAYFA_NO.matches(s)) || (j in tekrarSira && s.length <= EN_UZUN_UST_ALT && ustAltAnahtari(s) in tekrarlar)
+                val at = (sayfaNoAtilir && j in kenarSira && SAYFA_NO.matches(s)) || (j in tekrarSira && s.length <= EN_UZUN_UST_ALT && ustAltAnahtari(s) in tekrarlar)
                 if (at) atilanSatir++
                 !at
             }
             val bloklar = pdfParagraflari(kalan)
             if (bloklar.isEmpty()) {
                 bosSayfa++
-                BelgeSayfasi(no, listOf(listOf("p", BOS_SAYFA_NOTU)), aranabilir = false)
+                notSayfasi(no, BOS_SAYFA_NOTU)
             } else {
                 for (b in bloklar) if (b[0] == "h2" && icindekiler.size < 2000) icindekiler += IcindekilerSatiri(1, b[1].take(200), no)
                 BelgeSayfasi(no, bloklar)
@@ -467,7 +482,7 @@ object BelgeMetni {
         val sonuc = liste.mapIndexed { i, parcalar ->
             val no = i + 1
             if (parcalar.isEmpty()) {
-                BelgeSayfasi(no, listOf(listOf("p", BOS_SAYFA_NOTU)), aranabilir = false)
+                notSayfasi(no, BOS_METIN_SAYFASI)
             } else {
                 for (p in parcalar) if (p.tur.startsWith("h") && icindekiler.size < 5000) icindekiler += IcindekilerSatiri(1, p.metin.take(200), no)
                 BelgeSayfasi(no, parcalar.flatMap { p -> if (p.tur == "p") bolunmus(p.metin).map { listOf("p", it) } else listOf(listOf(p.tur, p.metin)) })

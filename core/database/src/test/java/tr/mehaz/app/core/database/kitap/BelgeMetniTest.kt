@@ -28,6 +28,9 @@ class BelgeMetniTest {
     @Test fun baslikSezgisi() {
         assertTrue(BelgeMetni.baslikMi("BİRİNCİ BÖLÜM"))
         assertTrue(BelgeMetni.baslikMi("İkinci Bölüm: Namaz"))
+        assertTrue(BelgeMetni.baslikMi("Giriş"))
+        assertTrue(BelgeMetni.baslikMi("ÖNSÖZ"))
+        assertFalse(BelgeMetni.baslikMi("Girişimcilik üzerine bir not"))
         assertTrue(BelgeMetni.baslikMi("باب الطهارة"))
         assertFalse(BelgeMetni.baslikMi("Bu bir cümledir."))
         assertFalse(BelgeMetni.baslikMi("123"))
@@ -72,7 +75,7 @@ class BelgeMetniTest {
     @Test fun formFeedSayfaAyraci() {
         val ic = BelgeMetni.txt("bir\u000Ciki\u000C\u000Cdört\u000C")
         assertEquals(4, ic.sayfalar.size)
-        assertEquals(listOf("p", BelgeMetni.BOS_SAYFA_NOTU), ic.sayfalar[2].bloklar[0])
+        assertEquals(listOf("M", BelgeMetni.BOS_METIN_SAYFASI), ic.sayfalar[2].bloklar[0])
         assertFalse(ic.sayfalar[2].aranabilir)
         assertTrue(ic.sayfalar[3].aranabilir)
     }
@@ -118,9 +121,19 @@ class BelgeMetniTest {
         assertTrue(ilk.contains("gövde satırı a "))
         assertTrue(ilk.contains("gövde satırı l "))
         assertFalse(ic.sayfalar[6].aranabilir)
+        // Uygulamanın notu kitap metni değil: künye bloğu (aramaya ve alıntıya girmez).
+        assertEquals(listOf(listOf("M", BelgeMetni.BOS_SAYFA_NOTU)), ic.sayfalar[6].bloklar)
         assertEquals(listOf(listOf("p", "Tek satır")), ic.sayfalar[7].bloklar)
         assertEquals(1, r.bosSayfa)
         assertEquals(13, r.atilanSatir)
+    }
+
+    @Test fun azSayfadaGecenSayiIcerikSayilir() {
+        val govde = "Uydurma gövde satırı epeyce uzun bir cümledir ve kenar bilgisi sayılmaz, kalır."
+        val sayfalar = listOf("1453\n$govde\n$govde\n$govde", "$govde\n$govde\n$govde\nSon cümle.", "$govde\n$govde\n$govde\nSon cümle.", "$govde\n$govde\n$govde\nSon.")
+        val r = BelgeMetni.pdf(sayfalar)
+        assertEquals("1453", r.icerik.sayfalar[0].bloklar[0][1].take(4))
+        assertEquals(0, r.atilanSatir)
     }
 
     @Test fun pdfTireVeParagrafSonu() {

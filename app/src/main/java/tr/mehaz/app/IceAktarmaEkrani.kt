@@ -97,7 +97,11 @@ internal fun ColumnScope.KitapEkleSayfasi(onBack: () -> Unit, onOku: (String) ->
     if (adimlar.isNotEmpty()) AdimListesi(adimlar)
 
     if (eklenen != null && durum is IceAktarmaDurumu.Bitti) {
-        KunyeKarti(eklenen)
+        // Düzenlemeden sonra güncel bilgi görünsün: kitap kaydı varsa oradan.
+        KunyeKarti(
+            duzenlenecek?.let { k -> eklenen.copy(baslik = k.baslik, muellif = k.muellif, dal = k.dal, dalOtomatik = k.dalOtomatik, dalOnerisi = if (k.dal != null) null else eklenen.dalOnerisi) }
+                ?: eklenen,
+        )
         Button(onClick = { onOku(eklenen.id) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Kitabı aç") }
         OutlinedButton(
             onClick = { duzenle = true },
@@ -144,7 +148,7 @@ private fun BosDurum(onSec: () -> Unit) {
         { AyarSatiri(MehazIcons.library, "Me'haz kütüphanesi (HTML)", "Kütüphane dosyasındaki bütün kitaplar") },
         {
             AyarSatiri(
-                MehazIcons.search, "Taranmış PDF ve fotoğraf", "OCR ile okunacak",
+                MehazIcons.search, "Taranmış PDF", "Sayfalar OCR ile okunacak",
                 sag = { OnizlemeEtiketi(Surum.V3_5) },
             )
         },
@@ -183,15 +187,21 @@ private fun IlerlemeKarti(durum: IceAktarmaDurumu, dosyaAdi: String?) {
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
+                    // Yalnız bu durum satırı canlı bölge: TalkBack ilerlemenin her adımında değil, durum değişince konuşur.
                     Text(
                         when (durum) {
-                            is IceAktarmaDurumu.Bitti -> if (durum.rapor.eklenenKitap > 0) "Eklendi" else "Yeni kitap eklenmedi"
+                            is IceAktarmaDurumu.Bitti -> when {
+                                durum.rapor.iptalEdildi -> "İptal edildi · ${sayiYaz(durum.rapor.eklenenKitap)} kitap eklendi"
+                                durum.rapor.eklenenKitap > 0 -> "Eklendi"
+                                else -> "Yeni kitap eklenmedi"
+                            }
                             is IceAktarmaDurumu.Hata -> "Eklenemedi"
                             IceAktarmaDurumu.IptalEdildiDurum -> "İptal edildi"
                             else -> "Ekleniyor"
                         },
                         style = MaterialTheme.typography.bodyMedium,
                         color = if (hata) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                     )
                 }
                 if (!hata) {
@@ -211,7 +221,7 @@ private fun IlerlemeKarti(durum: IceAktarmaDurumu, dosyaAdi: String?) {
 @Composable
 private fun AdimListesi(adimlar: List<Adim>) {
     Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(vertical = MehazTokens.Space.S.dp).semantics { liveRegion = LiveRegionMode.Polite }) {
+        Column(Modifier.padding(vertical = MehazTokens.Space.S.dp)) {
             adimlar.forEach { AdimSatiri(it) }
         }
     }
@@ -289,8 +299,9 @@ private fun KunyeKarti(e: EklenenBelge) {
     }
     AyarGrubuListe(satirlar) { (k, v) -> DegerSatiri(k, v) }
     Not(
-        if (e.dalOtomatik) "İlim dalı başlıktaki kelimelerden seçildi; doğru değilse \"Bilgileri düzenle\"den değiştir. Kaydedince onaylanmış sayılır."
-        else "Eser adı ve müellif dosya adından alındı; \"Bilgileri düzenle\"den değiştirebilirsin.",
+        "Eser adı ve müellif dosya adından ya da ilk başlıktan alındı" +
+            (if (e.dalOtomatik) ", ilim dalı başlıktaki kelimelerden seçildi" else "") +
+            ". Doğru değilse \"Bilgileri düzenle\"den değiştir; kaydedince onaylanmış sayılır.",
         Modifier.padding(horizontal = MehazTokens.Space.XS.dp),
     )
 }
