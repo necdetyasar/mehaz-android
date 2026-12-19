@@ -61,12 +61,12 @@ import tr.mehaz.app.core.designsystem.MehazTokens
 /** Menü satırları, URUN.md sırasıyla. */
 /** Ayarlar sekmesinin sayfaları (K60). [kokte]: kök listede satırı var mı (Arşiv ve İşlem Merkezi Kütüphane'nin altında). */
 enum class MenuSayfa(val title: String, val subtitle: String, val icon: Int, val kokte: Boolean = true) {
-    KURULUM("Kurulum", "Modeller, kitaplar, dizinler", MehazIcons.library),
+    KURULUM("Kitaplar", "Kitap ekle, arşiv, arama dizini", MehazIcons.library),
     MIM("Mim ve Vird", "Kipler, cevap, performans, Vird", MehazIcons.asistan),
     OLCUM("Arama ölçümü", "Sor isabeti, sıralama, Arapça sözlük", MehazIcons.pulse),
     GORUNUM("Görünüm", "Tema, yazı ölçeği, cam, hareket", MehazIcons.palette),
     YEDEK("Yedek ve gizlilik", "Yedek al, geri yükle, gizlilik", MehazIcons.sliders),
-    SISTEM("Sistem", "Telefon, sağlık, depolama, model denemesi", MehazIcons.pulse),
+    SISTEM("Sistem", "Telefon, sağlık, depolama", MehazIcons.pulse),
     HAKKINDA("Hakkında", "Sürüm ve lisanslar", MehazIcons.info),
     ARSIV("Arşiv", "", MehazIcons.library, kokte = false),
     ISLEM("İşlem Merkezi", "", MehazIcons.library, kokte = false),
@@ -127,8 +127,8 @@ fun MenuScreen(
                 }
             }
             // 1.23.0 (K64): yapılacak işler tek yerde (Kurulum), tekrar yok.
-            MenuGrubu(listOf(MenuSayfa.KURULUM), ac)
-            MenuGrubu(listOf(MenuSayfa.MIM, MenuSayfa.OLCUM, MenuSayfa.GORUNUM), ac)
+            // 2.0.0 (K69): Mim ve Vird, Arama ölçümü ekrandan kalktı (kod duruyor).
+            MenuGrubu(listOf(MenuSayfa.KURULUM, MenuSayfa.GORUNUM), ac)
             MenuGrubu(listOf(MenuSayfa.YEDEK, MenuSayfa.SISTEM), ac)
             MenuGrubu(listOf(MenuSayfa.HAKKINDA), ac)
             return@ScreenColumn

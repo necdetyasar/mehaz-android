@@ -283,7 +283,7 @@ private fun BosKutuphane(onKitapEkle: () -> Unit) {
         ) {
             Text("Henüz kitap yok", style = MaterialTheme.typography.titleMedium)
             Text(
-                "Kütüphane.html dosyanı Ayarlar › Kurulum › Kitaplar › Kitap ekle bölümünden ekleyebilirsin. Dosya telefonda kalır, hiçbir yere gönderilmez.",
+                "Kütüphane.html dosyanı Ayarlar › Kitaplar › Kitap ekle bölümünden ekleyebilirsin. Dosya telefonda kalır, hiçbir yere gönderilmez.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

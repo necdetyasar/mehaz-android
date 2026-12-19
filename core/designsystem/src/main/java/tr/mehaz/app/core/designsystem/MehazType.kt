@@ -42,11 +42,17 @@ object MehazFonts {
     val quran: FontFamily = FontFamily(Font(R.font.amiri_quran, FontWeight.Normal))
 }
 
+/**
+ * 2.0.0 (K69, kullanıcı: "yazılar Claude'daki gibi daha okunaklı"): bütün arayüz yazıları tasarım ölçüsünün
+ * ~%12 büyüğü (gövde 16 → 18, etiket 14 → 15,7). Tokenlar (DESIGN_TOKENS.json) değişmedi; oran tek yerde.
+ */
+const val YAZI_OLCEGI = 1.12f
+
 private fun style(sizeSp: Int, weight: FontWeight, lineHeightSp: Int) = TextStyle(
     fontFamily = MehazFonts.sans,
     fontWeight = weight,
-    fontSize = sizeSp.sp,
-    lineHeight = lineHeightSp.sp,
+    fontSize = (sizeSp * YAZI_OLCEGI).sp,
+    lineHeight = (lineHeightSp * YAZI_OLCEGI).sp,
 )
 
 private val T = MehazTokens.TypeSp
@@ -54,6 +60,8 @@ private val T = MehazTokens.TypeSp
 /** Başlık 24, bölüm 18, gövde 16, etiket 14, açıklama 12 (TASARIM.md 2). Her metin kalın değildir. */
 val MehazTypography = Typography(
     displaySmall = style(T.BRAND, FontWeight.Medium, 42),
+    headlineLarge = style(30, FontWeight.Medium, 38),
+    headlineMedium = style(26, FontWeight.Medium, 34),
     headlineSmall = style(T.SCREEN_TITLE, FontWeight.SemiBold, 32),
     titleLarge = style(T.SCREEN_TITLE, FontWeight.SemiBold, 32),
     titleMedium = style(T.SECTION_TITLE, FontWeight.Medium, 26),

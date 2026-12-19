@@ -71,23 +71,14 @@ fun MehazApp(
     val kutuphane = remember { KutuphaneState() }
     val menu = remember { MenuState() }
     val mim = remember { MimState() }
-    // Ayarlar › Mim sayfaları ayrı bir yığında (K60); Araştır'daki "Modeller ›" buraya getirir.
+    // Ayarlar › Mim sayfaları ayrı bir yığında (K60). 2.0.0 (K69): Ayarlar'da Mim girişi yok; yığın boş kalır.
     val mimAyar = remember { MimState() }
-    val ayaraGit: (MimSayfa) -> Unit = { s ->
-        menu.sifirla()
-        mimAyar.dogrudan(s)
-        current = MainDestination.AYARLAR.route
-    }
 
     // Okuyucudaki "Kitapta ara" (Görev 3.2; K59): Araştır › Bul bu kitapla açılır.
     val kitaptaAra = OkuyucuActivity.kitaptaAra
     LaunchedEffect(kitaptaAra) {
         if (kitaptaAra != null) {
             ara.kitaptaAra(kitaptaAra)
-            mim.sohbeteDon()
-            mim.sohbet.yeni()
-            mim.sohbet.kip = MimKip.BUL
-            mim.sohbet.acilisAtla = true
             current = MainDestination.ARASTIR.route
             OkuyucuActivity.kitaptaAra = null
         }
@@ -122,7 +113,8 @@ fun MehazApp(
     val subpageBack: (() -> Unit)? = when {
         destination == MainDestination.AYARLAR && mimAyar.sayfa != null -> { { mimAyar.geri() } }
         destination == MainDestination.AYARLAR && menu.sayfa != null -> { { menu.geri() } }
-        destination == MainDestination.ARASTIR && mim.geriVar -> { { mim.geriTusu() } }
+        // 2.0.0 (K69): Araştır'da geri, açık sonuçları kapatır (kutudaki yazı kalır).
+        destination == MainDestination.ARASTIR && ara.gonderildi -> { { ara.kapat() } }
         destination == MainDestination.KUTUPHANE && kutuphane.duzenle != null && Kitaplar.kitap(kutuphane.duzenle!!) != null -> { { kutuphane.duzenle = null } }
         destination == MainDestination.KUTUPHANE && kutuphane.arsivAcik -> { { kutuphane.arsivAcik = false } }
         destination == MainDestination.KUTUPHANE && kutuphane.dal != null -> { { kutuphane.dal = null } }
@@ -150,7 +142,7 @@ fun MehazApp(
 
     val keyboardOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     // K60: alt çubuk her sekmede; klavye açıkken ve Araştır'ın çekmecesi açıkken gizlenir. Okuyucu ayrı ekrandır (tam ekran).
-    val dockVisible = !keyboardOpen && !(destination == MainDestination.ARASTIR && mim.cekmeceAcik)
+    val dockVisible = !keyboardOpen
 
     CompositionLocalProvider(
         LocalMehazGlass provides glass,
@@ -180,13 +172,14 @@ fun MehazApp(
                 ) { target ->
                     stateHolder.SaveableStateProvider(target.route) {
                         when (target) {
-                            MainDestination.ARASTIR -> MimScreen(
+                            // 2.0.0 (K69): Araştır yalnız kelime araması; eski Mim sohbet ekranı (MimScreen) kullanılmıyor.
+                            MainDestination.ARASTIR -> AramaEkrani(
                                 padding = contentPadding,
-                                state = mim,
+                                ara = ara,
                                 altBosluk = if (dockVisible) ALT_CUBUK else 0.dp,
-                                onPanel = openPanel,
-                                onAyar = ayaraGit,
-                                // Bul sonucu okuyucuda o sayfada, eşleşmeler boyalı açılır; geri ile sonuçlara dönülür.
+                                panelAcik = panelOpen,
+                                onSecenekler = { openPanel(Panel.AraSecenekleri) },
+                                // Sonuç okuyucuda o sayfada, eşleşmeler boyalı açılır; geri ile sonuçlara dönülür.
                                 onOpenBulgu = { kitap, sayfa, terimler -> OkuyucuActivity.ac(context, kitap, sayfa, terimler) },
                             )
                             MainDestination.KUTUPHANE -> KutuphaneScreen(

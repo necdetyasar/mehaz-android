@@ -280,6 +280,8 @@ Okuyucuya düğme eklemeden önce yerleşim kullanıcıya onaylatılır.
 
 ## Aşama 9 — OCR (v3.5)
 Oku: `docs/05_ARAMA_MIM/BELGE_ISLEME.md` (OCR)
+> **2.0.0 (K69):** yapay zekâ arayüzden gizlendi; arama yalnız Türkçe kitaplarda Lafız. Sıradaki iş: Aşama 9 OCR / kitap ekleme (araştırma 02), kullanıcı onayıyla.
+
 ### 9.1 OCR denemesi (kalite ve süre) · Tek seferde · Zor
 ### 9.2 Sayfa sayfa OCR, kaldığı yerden · Parçalı · Zor
 ### 9.3 "OCR – kontrol edilmedi" etiketi ve düzeltme · Tek seferde · Standart

@@ -24,14 +24,21 @@ object Dizinler {
      */
     fun baslat(context: Context) {
         val app = context.applicationContext
+        // 2.0.0 (K69): kelime dizini kendiliğinden kurulur ("Başlat" düğmesi yok); anlam dizini kapalı.
+        AramaDizinleyici.baslat(app)
+        if (ANLAM_KAPALI) return
         if (!baslatildi(app)) {
-            AramaDizinleyici.durumYenile(app)
             AnlamDizinleyici.durumYenile(app)
             return
         }
-        AramaDizinleyici.baslat(app)
         AnlamDizinleyici.baslat(app)
     }
+
+    /**
+     * 2.0.0 (K69): yapay zekâ ve anlam araması ekrandan kalktı; anlam dizini hiç çalışmaz. Kod silinmedi
+     * (OCR'dan sonra ayrı kararla dönebilir).
+     */
+    const val ANLAM_KAPALI = true
 
     /** Kurulum › Dizinler › "Başlat": kelime dizini, sonra anlam dizini hazırlanır (arka planda, bildirimle). */
     fun kullaniciBaslatti(context: Context) {
@@ -56,7 +63,7 @@ object Dizinler {
     var baslatildiDurumu by mutableStateOf<Boolean?>(null)
         private set
 
-    fun baslatildi(context: Context): Boolean =
+    fun baslatildi(context: Context): Boolean = if (ANLAM_KAPALI) true.also { baslatildiDurumu = true } else
         // Anahtar hiç yazılmadıysa (1.22'den güncelleme) yarım iş varsa sürer; temiz kurulumda Başlat beklenir.
         ayar(context).let { a -> if (a.contains(BASLATILDI)) a.getBoolean(BASLATILDI, false) else a.getBoolean("bekliyor", false) }
             .also { baslatildiDurumu = it }

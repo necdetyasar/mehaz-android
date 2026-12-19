@@ -163,7 +163,8 @@ private enum class AraSayfasi { TUR, ESLESME, KAPSAM, MUELLIF, ESER, DIL, KALITE
 @Composable
 private fun AraSecenekleri(ara: AraState, yalnizKapsam: Boolean = false) {
     val context = LocalContext.current
-    val kitaplar = (Kitaplar.liste as? KitapListesi.Hazir)?.kitaplar.orEmpty()
+    // 2.0.0 (K69): arama yalnız Türkçe kitaplarda; Arapça kitaplar seçeneklerde görünmez.
+    val kitaplar = (Kitaplar.liste as? KitapListesi.Hazir)?.kitaplar.orEmpty().filter { it.dil != "ar" }
     var sayfa by rememberSaveable { mutableStateOf<AraSayfasi?>(null) }
     BackHandler(enabled = sayfa != null) { sayfa = null }
     val geri = { sayfa = null }
@@ -304,8 +305,7 @@ private fun AraSecenekleri(ara: AraState, yalnizKapsam: Boolean = false) {
     val s = ara.suzgec
     SecenekGrubu(if (yalnizKapsam) "Kapsam" else "Arama")
     if (!yalnizKapsam) {
-        SecenekSatiri("Arama türü", ara.tur.label, onClick = { sayfa = AraSayfasi.TUR })
-        SecenekAyraci()
+        // 2.0.0 (K69): yalnız Lafız (Hibrit ve Nakil anlam modeli ister; ekrandan kalktı).
         SecenekSatiri("Eşleşme", ara.kip.label, onClick = { sayfa = AraSayfasi.ESLESME })
         SecenekAyraci()
     }
@@ -335,12 +335,6 @@ private fun AraSecenekleri(ara: AraState, yalnizKapsam: Boolean = false) {
             else -> "${s.eserler.size} eser"
         },
         onClick = { sayfa = AraSayfasi.ESER },
-    )
-    SecenekAyraci()
-    SecenekSatiri(
-        "Dil",
-        if (s.diller.isEmpty()) "Tümü" else AramaSuzgeci.DILLER.filter { it.first in s.diller }.joinToString(", ") { it.second },
-        onClick = { sayfa = AraSayfasi.DIL },
     )
     SecenekAyraci()
     SecenekSatiri("Kaynak kalitesi", "Tümü", onClick = { sayfa = AraSayfasi.KALITE }, etiket = GelecekSecenekler.V3)

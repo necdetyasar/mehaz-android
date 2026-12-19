@@ -60,7 +60,9 @@ Arayüzde bu adlar kullanılır. Kısa, anlaşılır; uygun yerde dinî/ilmî te
 | Mim ayarı (K57, K64, K66) | **Açılış kipi** | Ayarlar › Mim ve Vird |
 | Kaynak etiketi | **Mim hakkında** | Kimlik, amaç, gizlilik ve selam sorularına kodun verdiği sabit cevap; model yazmaz |
 | Ayarlar (K64) | **Kurulum · Mim ve Vird · Görünüm · Yedek ve gizlilik · Sistem · Hakkında** | Tek yer; her şey bir kez |
+| Ayarlar (K69, 2.0.0) | **Kitaplar · Görünüm · Yedek ve gizlilik · Sistem · Hakkında** | Mim ve Vird, Arama ölçümü gizli |
 | Ayarlar › Kurulum (K64) | **1 · Modeller** (Model ekle; dil modeli, anlam modeli; ⋯: Etkinleştir · Test et · Özeti doğrula · Ayrıntı · Sil) · **2 · Kitaplar** (Kitap ekle · Arşiv · PDF, TXT ve taranmış PDF) · **3 · Dizinler** (Kelime dizini · Anlam dizini · Başlat · Durdur · Sürdür · Önce dizinlenecek kitaplar) | Dizin kendiliğinden başlamaz |
+| Ayarlar › Kitaplar (K69) | **Kitap ekle · Arşiv · Arama dizini** (durum ve ilerleme) | Kelime dizini kitap eklenince kendiliğinden hazırlanır; Modeller gizli |
 | Ayarlar › Mim ve Vird (K64) | **Mim** (Açılış kipi · Dil modeli) · **Cevap ve bellek** (Performans profili · Modeli bellekte tut) · **Vird** (Ezber defteri · Hatırlatmalar · Hafızam · ses önizlemeleri) | Model yok |
 | Ayarlar › Sistem (K64) | **Sağlık · Telefon · Veritabanı · Depolama · Temizlik · Kayıtlar · Araçlar › Model denemesi** | Telefon bilgisi yalnız burada |
 
@@ -79,7 +81,7 @@ Araştır'ın boş ekranında Bul kipinde Me'haz logosu ve "Me'haz"; Sor, Sohbet
 ## Akışlar
 - **İlk açılış:** kısa ve atlanabilir: tema seçimi, Kütüphane.html içe aktarma. Hesap yok, izin istenmez (bildirim izni ancak Vird hatırlatması açılırken ya da Kurulum › Dizinler'de dizin hazırlanırken, düğmeyle istenir; K49).
 - **Araştır → kaynak:** sorgu → arama türü → eser başına üç pasaj → pasaja dokun → okuyucu doğru sayfada, eşleşme boyalı → geri dönünce sonuçlar ve kaydırma yerinde.
-- **Kitap ekle → oku:** Ayarlar › Kurulum › Kitaplar › Kitap ekle → dosya → önizleme ve bilgi düzeltme → içe aktarma → rafta kapak → dokun → son konum; kayıtlı konum yoksa kitap kapağı (K28).
+- **Kitap ekle → oku:** Ayarlar › Kitaplar › Kitap ekle → dosya → önizleme ve bilgi düzeltme → içe aktarma → rafta kapak → dokun → son konum; kayıtlı konum yoksa kitap kapağı (K28).
 - **Mim:** Araştır › + › Sor → Kapsam ve süzgeç → soru → gerçek ilerleme, durdurulabilir → kaynak kartlı cevap → sayfaya git veya Defterim'e kaydet. Model yoksa kaynak pasajları ve "Modeller ›" kısayolu (Ayarlar › Mim).
 - **Ezber günü (v2.5):** Vird hatırlatır → kullanıcı Mushaf'tan çalışır → Ezber defterinde "Yaptım" → Vird kısa bir söz söyler.
 - **Okuma ve Defterim:** metne uzun bas → vurgu, not, kopyala (kaynaklı), Mim'e soru (v2.0) → Defterim'de nota dokun → tam yere dön.

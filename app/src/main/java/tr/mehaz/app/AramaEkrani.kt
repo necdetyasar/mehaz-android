@@ -1,0 +1,294 @@
+package tr.mehaz.app
+
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import tr.mehaz.app.core.designsystem.LocalMehazColors
+import tr.mehaz.app.core.designsystem.MehazIcons
+import tr.mehaz.app.core.designsystem.MehazTokens
+
+/**
+ * Araştır (2.0.0, K69): yalnız kelime araması (Lafız: tam ifade / tüm kelimeler), Türkçe kitaplarda. Yapay zekâ yok.
+ *
+ * - Arama yokken: Me'haz logosu, altında adı, hemen altında arama kutusu; üçü birlikte ekranın ortasında (biraz
+ *   yukarıda). Klavye açılınca grup klavyenin üstünde kalan alanın ortasına kayar; alt çubuk gizlenir ([MehazApp]).
+ * - Kutu dokunulmadan ve boşken ince (+ · yazı · ara); dokununca genişler: yazı satırı, altında + ve seçenek hapı.
+ * - + ve seçenek hapı Arama seçenekleri panelini açar (klavye kapanır); panel kapanınca kutuya odak verilir ve
+ *   klavye kendiliğinden yeniden açılır.
+ * - Kutu dışına dokununca ya da aşağı kaydırınca klavye kapanır (MainActivity kökü, KlavyeDokunma.kt).
+ * - Arama yapılınca sonuçlar kutunun üstünde listelenir; kutu altta kalır. Geri hareketi sonuçları kapatır.
+ */
+@Composable
+fun AramaEkrani(
+    padding: PaddingValues,
+    ara: AraState,
+    altBosluk: Dp,
+    panelAcik: Boolean,
+    onSecenekler: () -> Unit,
+    onOpenBulgu: (kitap: String, sayfaNo: Int, terimler: List<String>) -> Unit,
+) {
+    val context = LocalContext.current
+    val klavye = LocalSoftwareKeyboardController.current
+    val odak = LocalFocusManager.current
+    val odakIstegi = remember { FocusRequester() }
+    var odakli by remember { mutableStateOf(false) }
+    // Seçenekler paneli açılırken klavye kapanır; panel kapanınca kutuya dönülür ve klavye yeniden açılır.
+    var klavyeGeriAcilsin by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(panelAcik) {
+        if (!panelAcik && klavyeGeriAcilsin) {
+            klavyeGeriAcilsin = false
+            withFrameNanos { }
+            runCatching { odakIstegi.requestFocus() }
+            klavye?.show()
+        }
+    }
+    val seceneklereGit = {
+        klavyeGeriAcilsin = true
+        odak.clearFocus()
+        klavye?.hide()
+        onSecenekler()
+    }
+    val gonder = {
+        if (ara.sorgu.isNotBlank()) {
+            ara.sorgu = ara.sorgu.trim()
+            ara.ara(context)
+        }
+        klavye?.hide()
+        odak.clearFocus()
+    }
+
+    val yon = LocalLayoutDirection.current
+    Column(
+        Modifier
+            .fillMaxSize()
+            .padding(start = padding.calculateStartPadding(yon), end = padding.calculateEndPadding(yon), top = padding.calculateTopPadding())
+            // Altta klavye açıksa klavye, değilse gezinme çubuğu kadar boşluk; klavye kapalıyken alt çubuk payı.
+            .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars).only(WindowInsetsSides.Bottom))
+            .padding(bottom = MehazTokens.Space.S.dp + altBosluk),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        val kutu: @Composable () -> Unit = {
+            Box(Modifier.klavyeAlani()) {
+                AramaKutusu(
+                    ara = ara,
+                    odakIstegi = odakIstegi,
+                    genis = odakli || ara.sorgu.isNotEmpty(),
+                    onOdak = { odakli = it },
+                    onGonder = gonder,
+                    onSecenekler = seceneklereGit,
+                )
+            }
+        }
+        if (ara.gonderildi) {
+            BulSonuclari(ara, Modifier.weight(1f).fillMaxWidth(), onOpenBulgu)
+            kutu()
+        } else {
+            Spacer(Modifier.weight(1f))
+            Image(
+                painter = painterResource(if (LocalMehazColors.current.isDark) MehazIcons.markDark else MehazIcons.markLight),
+                contentDescription = null,
+                modifier = Modifier.size(width = 64.dp, height = 72.dp),
+            )
+            Spacer(Modifier.height(MehazTokens.Space.L.dp))
+            Text("Me'haz", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onBackground)
+            Spacer(Modifier.height(MehazTokens.Space.XL.dp))
+            kutu()
+            Spacer(Modifier.weight(1.25f))
+        }
+    }
+}
+
+private val DUGME = 44.dp
+private val HAP = 36.dp
+
+/** Arama kutusu: ince (+ · yazı · ara) ya da geniş (yazı satırı; altında + · seçenek hapı · ara). */
+@Composable
+private fun AramaKutusu(
+    ara: AraState,
+    odakIstegi: FocusRequester,
+    genis: Boolean,
+    onOdak: (Boolean) -> Unit,
+    onGonder: () -> Unit,
+    onSecenekler: () -> Unit,
+) {
+    val renkler = MaterialTheme.colorScheme
+    val ekstra = LocalMehazColors.current
+    val yazi: @Composable (Modifier) -> Unit = { mod ->
+        BasicTextField(
+            value = ara.sorgu,
+            onValueChange = { ara.sorgu = it.replace('\n', ' ') },
+            textStyle = MaterialTheme.typography.bodyLarge.copy(color = renkler.onSurface),
+            cursorBrush = SolidColor(renkler.primary),
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { onGonder() }),
+            modifier = mod,
+            decorationBox = { ic ->
+                Box(contentAlignment = Alignment.CenterStart) {
+                    if (ara.sorgu.isEmpty()) Text("Kelime veya ifade", style = MaterialTheme.typography.bodyLarge, color = renkler.onSurfaceVariant)
+                    ic()
+                }
+            },
+        )
+    }
+    val arti: @Composable () -> Unit = {
+        Surface(
+            shape = CircleShape,
+            color = renkler.surfaceVariant,
+            modifier = Modifier.size(DUGME).clickable(role = Role.Button, onClickLabel = "Arama seçenekleri", onClick = onSecenekler),
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(painterResource(MehazIcons.plus), contentDescription = "Arama seçenekleri", tint = renkler.onSurface, modifier = Modifier.size(24.dp))
+            }
+        }
+    }
+    val araDugmesi: @Composable () -> Unit = {
+        Surface(
+            shape = CircleShape,
+            color = renkler.primary,
+            modifier = Modifier
+                .size(DUGME)
+                .semantics { contentDescription = "Ara" }
+                .clickable(role = Role.Button, onClick = onGonder),
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    painterResource(MehazIcons.arrowUp),
+                    contentDescription = null,
+                    tint = renkler.onPrimary,
+                    modifier = Modifier.size(22.dp).alpha(if (ara.sorgu.isNotBlank()) 1f else 0.6f),
+                )
+            }
+        }
+    }
+    val sekil = RoundedCornerShape(if (genis) 28.dp else 50.dp)
+    Surface(
+        shape = sekil,
+        color = renkler.surface,
+        border = BorderStroke(0.5.dp, ekstra.border.copy(alpha = 0.7f)),
+        modifier = Modifier.fillMaxWidth().yumusakGolge(sekil, yukseklik = 6.dp, koyuluk = 0.12f).animateContentSize(),
+    ) {
+        Column(Modifier.padding(if (genis) MehazTokens.Space.S.dp else 8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (!genis) {
+                    arti()
+                    Spacer(Modifier.width(MehazTokens.Space.M.dp))
+                }
+                yazi(
+                    Modifier
+                        .weight(1f)
+                        .padding(horizontal = if (genis) MehazTokens.Space.S.dp else 0.dp, vertical = if (genis) MehazTokens.Space.M.dp else 8.dp)
+                        .focusRequester(odakIstegi)
+                        .onFocusChanged { onOdak(it.isFocused) },
+                )
+                if (genis && ara.sorgu.isNotEmpty()) {
+                    // Yazılanı tek dokunuşla siler (yeni arama için).
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .size(DUGME)
+                            .clip(CircleShape)
+                            .clickable(role = Role.Button, onClickLabel = "Yazılanı sil") {
+                                ara.sorgu = ""
+                                runCatching { odakIstegi.requestFocus() }
+                            },
+                    ) {
+                        Surface(shape = CircleShape, color = renkler.surfaceVariant, modifier = Modifier.size(26.dp)) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(painterResource(MehazIcons.close), contentDescription = "Yazılanı sil", tint = renkler.onSurfaceVariant, modifier = Modifier.size(15.dp))
+                            }
+                        }
+                    }
+                }
+                if (!genis) {
+                    Spacer(Modifier.width(MehazTokens.Space.S.dp))
+                    araDugmesi()
+                }
+            }
+            if (genis) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = MehazTokens.Space.S.dp)) {
+                    arti()
+                    Spacer(Modifier.width(MehazTokens.Space.S.dp))
+                    // Seçenek özeti: "Lafız · Tam ifade" (+ kapsam ve süzgeç); dokununca Arama seçenekleri.
+                    Box(
+                        contentAlignment = Alignment.CenterStart,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = Color.Transparent,
+                            border = BorderStroke(1.dp, ekstra.border),
+                            modifier = Modifier.clip(RoundedCornerShape(50)).clickable(role = Role.Button, onClickLabel = "Arama seçenekleri", onClick = onSecenekler),
+                        ) {
+                            Box(contentAlignment = Alignment.Center, modifier = Modifier.height(HAP).padding(horizontal = MehazTokens.Space.M.dp)) {
+                                Text(ara.ozet, style = MaterialTheme.typography.bodyMedium, color = renkler.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
+                    }
+                    Spacer(Modifier.width(MehazTokens.Space.S.dp))
+                    araDugmesi()
+                }
+            }
+        }
+    }
+}
+

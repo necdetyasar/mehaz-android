@@ -130,11 +130,7 @@ fun SistemSayfasi(onModelDenemesi: () -> Unit) {
     TemizlikKarti(ozet, islem)
     KayitlarKarti(ozet)
 
-    SectionTitle("Araçlar")
-    CardColumn {
-        // Görev 6.1: çalışan ölçüm aracı (önizleme değil); 1.23.0'da Mim'den buraya taşındı.
-        OnizlemeSatiri("Model denemesi", "Hız, bellek ve ısı ölçümü", null, onClick = onModelDenemesi)
-    }
+    // 2.0.0 (K69): Model denemesi (yapay zekâ) ekrandan kalktı; [onModelDenemesi] kullanılmıyor.
 
     if (dizinOnayi) {
         AlertDialog(
