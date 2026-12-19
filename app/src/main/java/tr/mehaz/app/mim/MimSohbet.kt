@@ -587,6 +587,10 @@ object MimSohbet {
                                 if (b.yeni) KaynakBulucu.ARAPCA_SIRA_TABAN else KaynakBulucu.ARAPCA_TABAN,
                                 sozlukVar = b.arapcaTerimler.isNotEmpty(),
                             )
+                            // 1.25.0 (denetim): anlam eşikleri EmbeddingGemma'ya göre; Qwen3-Embedding'de söylenir.
+                            if (b.anlamVar && tr.mehaz.app.anlam.AnlamMotoru.etkin(app)?.manifest?.architecture.let(tr.mehaz.app.model.merkez.AnlamDosyalari::qwenMi)) {
+                                notlar += "Anlam modeli Qwen3-Embedding: eşikler EmbeddingGemma'ya göre ayarlı; isabeti Ayarlar › Arama ölçümüyle karşılaştır."
+                            }
                         }
                         sureler += "arama ${saniye(tArama)}"
                         canliKaynaklar = sirali.filterNot { it.elendi }

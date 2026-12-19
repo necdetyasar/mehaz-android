@@ -128,4 +128,23 @@ class AramaOlcumuTest {
         assertEquals(g, AramaOlcumu.gecmisOku(AramaOlcumu.gecmisYaz(g)))
         assertTrue(AramaOlcumu.gecmisOku("bozuk").isEmpty())
     }
+
+    /** 1.24.1 kayıtları 1.25.0'da okunur (denetim 1.25.0): ayar anahtarları ve soru JSON'u. */
+    @Test fun eskiKayitlarOkunur() {
+        assertEquals(AramaOlcumu.Yontem.SOZLUK, AramaOlcumu.Yontem.ayardan(null, eskiYeni = true, eskiSozluk = true))
+        assertEquals(AramaOlcumu.Yontem.YENI, AramaOlcumu.Yontem.ayardan(null, eskiYeni = true, eskiSozluk = false))
+        assertEquals(AramaOlcumu.Yontem.ESKI, AramaOlcumu.Yontem.ayardan(null, eskiYeni = false, eskiSozluk = true))
+        assertEquals(AramaOlcumu.Yontem.CESIT, AramaOlcumu.Yontem.ayardan("CESIT", eskiYeni = false, eskiSozluk = false))
+        assertEquals(AramaOlcumu.Yontem.ESKI, AramaOlcumu.Yontem.ayardan("YOK_BOYLE", eskiYeni = false, eskiSozluk = false))
+        val eski = """[{"soru":"Meshin müddeti nedir?","beklenen":[{"kitap":"k1","sayfalar":[85.0,86.0]}]},{"soru":"Kontrol?","beklenen":[]}]"""
+        val l = AramaOlcumu.oku(eski)
+        assertEquals(2, l.size)
+        assertEquals(AramaOlcumu.Grup.AYAR, l[0].grup)
+        assertEquals("", l[0].ibare)
+        assertEquals(setOf(85, 86), l[0].beklenen.single().sayfalar)
+        assertTrue(l[1].kontrol)
+        val yeni = l.map { it.copy(ibare = "يوما وليلة", grup = AramaOlcumu.Grup.RAPOR) }
+        assertEquals(yeni, AramaOlcumu.oku(AramaOlcumu.yaz(yeni)))
+    }
 }
+

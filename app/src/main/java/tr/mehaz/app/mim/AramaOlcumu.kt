@@ -5,7 +5,7 @@ import tr.mehaz.app.core.database.arama.AramaNormu
 
 /**
  * Arama ölçümü (1.24.1, K67; 1.25.0 iz zinciri ve ölçütler): kullanıcının soruları ve beklenen kitap/sayfaları; her
- * soru seçilen yöntemlerle aranır; doğru pasajın kaçıncı geldiği, her kanaldaki sırası (Türkçe kelime, Türkçe anlam,
+ * soru seçilen yöntemlerle aranır; doğru pasajın kaçıncı geldiği, her kanaldaki sırası (soru kelimesi, soru anlamı,
  * Arapça kelime, Arapça anlam, ham anlam) ve **ilk kayıp noktası** gösterilir. Saf mantık (Android'den bağımsız);
  * arama ve ekran [AramaOlcumuIsi] ve Ayarlar'da.
  *
@@ -46,7 +46,7 @@ object AramaOlcumu {
         YENI("Yeni sıralama", true, false, "Türkçe ve Arapça ayrı sıralanır; Arapça pasaj varsa ilk üçte en az bir tane."),
         SOZLUK("Yeni + sözlük", true, true, "Sorudaki terimler Arapçaya çevrilip Arapça kitaplarda da aranır."),
         GENIS("Yeni + sözlük · geniş aday", true, true, "Daha çok aday: Arapçadan 12, toplam 30 (yavaşlayabilir).", arapcaAday = 12, enCokAday = 30, sorguBasina = 12),
-        ANLAM("Yeni + sözlük · anlam ağırlıklı", true, true, "Anlam sırası kelime sırasından ağır basar (0,65 / 0,35).", siralama = Tahkik.SiralamaAyari(lafizAgirlik = 0.7, anlamAgirlik = 1.3)),
+        ANLAM("Yeni + sözlük · anlam ağırlıklı", true, true, "Anlam sırası kelime sırasından ağır basar (anlam 1,3 · kelime 0,7).", siralama = Tahkik.SiralamaAyari(lafizAgirlik = 0.7, anlamAgirlik = 1.3)),
         CESIT("Yeni + sözlük · çeşitli", true, true, "Aynı şeyi söyleyen pasajlar arka arkaya gelmez (MMR 0,7).", siralama = Tahkik.SiralamaAyari(mmr = 0.7)),
         YAZIM("Yeni + sözlük · Arapça yazım", true, true, "Terimin yazımı (ة/ه, ى/ي) pasajla birebir tutarsa öne alınır.", siralama = Tahkik.SiralamaAyari(yazim = true)),
         ;
@@ -55,6 +55,13 @@ object AramaOlcumu {
             /** Ölçümde varsayılan seçili yöntemler. */
             val VARSAYILAN_OLCUM = setOf(ESKI, YENI, SOZLUK)
             fun adla(ad: String?): Yontem? = entries.firstOrNull { it.name == ad }
+
+            /** Kayıtlı ayar: 1.25.0 yöntem adı; yoksa 1.24.1'in iki anahtarı (yeni sıralama, sözlük). */
+            fun ayardan(ad: String?, eskiYeni: Boolean, eskiSozluk: Boolean): Yontem = adla(ad) ?: when {
+                eskiYeni && eskiSozluk -> SOZLUK
+                eskiYeni -> YENI
+                else -> ESKI
+            }
         }
     }
 
@@ -69,8 +76,8 @@ object AramaOlcumu {
     }
 
     /** Kanal adları (ekranda ve dışa aktarımda). */
-    const val KANAL_TR_KELIME = "Türkçe kelime"
-    const val KANAL_TR_ANLAM = "Türkçe anlam"
+    const val KANAL_TR_KELIME = "Soru kelimesi"
+    const val KANAL_TR_ANLAM = "Soru anlamı"
     const val KANAL_AR_KELIME = "Arapça kelime"
     const val KANAL_AR_ANLAM = "Arapça anlam"
     const val KANAL_HAM = "Ham anlam"
@@ -118,11 +125,11 @@ object AramaOlcumu {
             ilkBeste -> "İlk $ILK içinde ($sira. sırada)."
             sira != null -> "Adaylarda var ama sıralamada geride ($sira. sırada)."
             kayipNoktasi == Kayip.KANITTA -> "${Kayip.KANITTA.ad} (ham sırası ${kanalSirasi[KANAL_HAM]})."
-            kayipNoktasi != null && kayipNoktasi != Kayip.GERIDE -> "${kayipNoktasi.ad}."
+            kayipNoktasi != null -> "${kayipNoktasi.ad}."
             else -> "Aday listesinde yok: arama, eşik ya da kanıt kapısında kaldı."
         }
 
-        /** Kanal sıraları tek satır: "Türkçe kelime 3 · Arapça anlam – · Ham anlam 12". */
+        /** Kanal sıraları tek satır: "Soru kelimesi 3 · Arapça anlam – · Ham anlam 12". */
         fun kanalYazisi(): String = kanalSirasi.entries.joinToString(" · ") { (k, v) -> "$k ${v ?: "–"}" }
     }
 

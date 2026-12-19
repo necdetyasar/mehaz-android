@@ -58,7 +58,11 @@ class LlamaGomucu private constructor(
         const val EN_COK_BELIRTEC = 1024
 
         fun ac(context: Context, gguf: File, modelOzeti: String, isParcacigi: Int = 4): LlamaGomucu {
-            val qwen = AnlamDosyalari.qwenMi(runCatching { GgufOkuyucu.oku(gguf).mimari }.getOrNull())
+            // Mimari yerel taraftakiyle aynı kaynaktan (dosya başlığı); okunamazsa model açılmaz (istem ve havuzlama uyuşmasın diye).
+            val mimari = runCatching { GgufOkuyucu.oku(gguf).mimari }.getOrElse {
+                throw AnlamModeliHatasi("Anlam modelinin dosya başlığı okunamadı; modeli silip yeniden ekle.")
+            }
+            val qwen = AnlamDosyalari.qwenMi(mimari)
             val m = try {
                 GommeModeli.ac(context, gguf, isParcacigi)
             } catch (e: ModelHatasi) {

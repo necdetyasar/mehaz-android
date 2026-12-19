@@ -42,7 +42,7 @@ Arayüzde bu adlar kullanılır. Kısa, anlaşılır; uygun yerde dinî/ilmî te
 | Bul (K59) | **Lafız** (*Tam ifade* · *Tüm kelimeler*) · **Hibrit** | Model yazmaz. Hibrit = Lafız + anlam; anlam modeli gerekir |
 | Mim kipi (K59, K66) | **Sor** | Kütüphaneden kanıtla, yalnız özgün pasaj kartları (eski Tahkik ve Mütalaa); model yazmaz. Kanıt kapısı hep açık |
 | Sor istek türü (K66, 6.9) | **Tahric · Görüş karşılaştırma · Konu taraması · Istılah** | Yazarak (ör. "Tahric: …", "… görüşleri", "Konu taraması: …", "… nedir"); model yok. Etikette görünür: "Sor · Tahric · N kaynaktan" |
-| Ayarlar (K67) | **Arama ölçümü** · *Yeni sıralama* · *Arapça arama sözlüğü* | Sor'un isabetini kullanıcının sorularıyla ölçer; sözlük kaynak değildir, kullanılan Arapça terimler "Aranan" satırında görünür |
+| Ayarlar (K67, K68) | **Arama ölçümü** · *Sor'un arama yöntemi*: Eski sıralama · Yeni sıralama · Yeni + sözlük · Yeni + sözlük · geniş aday · Yeni + sözlük · anlam ağırlıklı · Yeni + sözlük · çeşitli · Yeni + sözlük · Arapça yazım · *Ölçüm geçmişi* | Sor'un isabetini kullanıcının sorularıyla ölçer; sözlük kaynak değildir, kullanılan Arapça terimler "Aranan" satırında görünür; Sor kartında kesik alıntı "⚠" ile söylenir |
 | Mim kipi | **Sohbet** | Model bilgisi; "Kütüphane kaynağı değil" etiketli |
 | Mim kipi (K60) | **Vird** | Sesli eşlikçi (v2.5) |
 | Bul ve Sor (K59) | **Kapsam ve süzgeç** | Tek seçim: tüm kütüphane, bir ana dal veya bir alt dal; Müellif · Eser · Dil süzgeci. Bul ve Sor ortak kullanır |

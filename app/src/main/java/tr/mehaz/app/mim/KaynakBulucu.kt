@@ -121,7 +121,7 @@ object KaynakBulucu {
         var enYakinArapca: Double? = null
         var ayirt: Set<String> = emptySet()
         var kanal: AramaOlcumu.Iz? = null
-        // Ölçüm izi (kitap|sayfa, sırayla): Türkçe kelime ve anlam, Arapça kelime ve anlam, tabanın altında kalan Arapça.
+        // Ölçüm izi (kitap|sayfa, sırayla): soru kelimesi ve anlamı (bütün kapsam), Arapça kelime ve anlam, tabanın altında kalan Arapça.
         val trKelime = ArrayList<String>()
         val trAnlam = ArrayList<String>()
         val arKelime = ArrayList<String>()

@@ -51,8 +51,15 @@ object AlintiDenetimi {
         if (kaynak.isNullOrBlank()) return null
         val a = alinti.trim().trim('…').trim()
         if (a.isEmpty()) return null
-        val i = kaynak.indexOf(a)
-        if (i >= 0) return kesikUyari(kaynak, i, i + a.length)
+        // Alıntı paragrafta birden çok geçebilir; kartın hangisi olduğu bilinmez: herhangi bir geçişte söz varsa uyarılır.
+        var i = kaynak.indexOf(a)
+        if (i >= 0) {
+            while (i >= 0) {
+                kesikUyari(kaynak, i, i + a.length)?.let { return it }
+                i = kaynak.indexOf(a, i + 1)
+            }
+            return null
+        }
         val na = AramaNormu.normallestir(a).trim()
         return if (na.isEmpty()) null else kesikUyariNormalize(AramaNormu.normallestir(kaynak), na)
     }
@@ -145,11 +152,15 @@ object AlintiDenetimi {
     }
 
     private fun kesikUyariNormalize(nk: String, na: String): String? {
-        val i = (" $nk ").indexOf(" $na ")
-        if (i < 0) return null
-        val once = nk.substring(0, maxOf(0, i - 1)).split(' ').filter { it.isNotEmpty() }
-        val sonra = nk.substring(minOf(nk.length, i + na.length)).split(' ').filter { it.isNotEmpty() }
-        return kelimeUyarisi(once.lastOrNull(), once.getOrNull(once.size - 2), sonra.firstOrNull())
+        val dolgu = " $nk "
+        var i = dolgu.indexOf(" $na ")
+        while (i >= 0) {
+            val once = nk.substring(0, maxOf(0, i - 1)).split(' ').filter { it.isNotEmpty() }
+            val sonra = nk.substring(minOf(nk.length, i + na.length)).split(' ').filter { it.isNotEmpty() }
+            kelimeUyarisi(once.lastOrNull(), once.getOrNull(once.size - 2), sonra.firstOrNull())?.let { return it }
+            i = dolgu.indexOf(" $na ", i + 1)
+        }
+        return null
     }
 
     private fun kelimeUyarisi(onceki: String?, ikiOnceki: String?, sonraki: String?): String? {

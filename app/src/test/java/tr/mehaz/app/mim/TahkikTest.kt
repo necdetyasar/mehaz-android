@@ -1,6 +1,7 @@
 package tr.mehaz.app.mim
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -394,6 +395,15 @@ class TahkikTest {
         fun ilkAr(y: Boolean) = Tahkik.sirala(listOf(zamir, rahmet), c, yeni = true, ayar = Tahkik.SiralamaAyari(yazim = y)).first { it.no == 1 }.kitap
         assertEquals("a1", ilkAr(false))
         assertEquals("a2", ilkAr(true))
+    }
+
+    /** Genel ya da iki anlamlı işaretler cevap türü sayılmaz (denetim 1.25.0). */
+    @Test fun turIsaretiYanlisEslesmeYok() {
+        assertFalse(Tahkik.turIsareti("مكث فيها سنة كاملة", Tahkik.CevapTuru.HUKUM))
+        assertFalse(Tahkik.turIsareti("Bozkırda yolculuk eden kimse", Tahkik.CevapTuru.BOZAN))
+        assertTrue(Tahkik.turIsareti("Kan çıkması abdesti bozar", Tahkik.CevapTuru.BOZAN))
+        assertFalse(Tahkik.turIsareti("Ancak bu konuda ihtilaf vardır", Tahkik.CevapTuru.SART))
+        assertTrue(Tahkik.turIsareti("ويشترط فيه النية", Tahkik.CevapTuru.SART))
     }
 }
 

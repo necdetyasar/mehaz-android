@@ -201,6 +201,9 @@ fun ColumnScope.AramaOlcumuSayfasi() {
                 Not("Her soru bütün kütüphanede (arşiv hariç) seçilen her yöntemle aranır. Anlam modeli ve dizin hazır olmalı. Uzun sürebilir; ekran açık kalır.", Modifier)
             }
             AramaOlcumuIsi.model?.let { Not("Anlam modeli: $it", Modifier) }
+            if (AramaOlcumuIsi.model?.contains("qwen", ignoreCase = true) == true) {
+                Not("Qwen3-Embedding'de anlam eşikleri EmbeddingGemma'ya göre ayarlı; iki modeli aynı sorularla ölçüp geçmişte karşılaştır.", Modifier)
+            }
             val gruplar = sorular.map { it.grup }.toSet()
             val ayrik = gruplar.size > 1
             for (g in if (ayrik) listOf(Grup.AYAR, Grup.RAPOR) else listOf(null)) {

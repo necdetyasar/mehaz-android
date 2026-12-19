@@ -17,13 +17,7 @@ object AramaAyari {
 
     fun secili(context: Context): AramaOlcumu.Yontem {
         val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        AramaOlcumu.Yontem.adla(p.getString(YONTEM, null))?.let { return it }
-        val yeni = p.getBoolean(YENI, false)
-        return when {
-            yeni && p.getBoolean(SOZLUK, false) -> AramaOlcumu.Yontem.SOZLUK
-            yeni -> AramaOlcumu.Yontem.YENI
-            else -> AramaOlcumu.Yontem.ESKI
-        }
+        return AramaOlcumu.Yontem.ayardan(p.getString(YONTEM, null), p.getBoolean(YENI, false), p.getBoolean(SOZLUK, false))
     }
 
     fun yaz(context: Context, y: AramaOlcumu.Yontem) {

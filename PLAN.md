@@ -211,6 +211,7 @@ Oku: `docs/05_ARAMA_MIM/MIM.md` (Akış, Kanıt kapısı), K50, K59.
 - d) **Kalite seti:** kullanıcının gerçek soruları (ör. mestler üzerine meshin süresi, teyemmümün yapılışı, abdestin farzları) beklenen kitap ve sayfalarıyla telefonda ölçülür: doğru pasaj ilk 5'te mi, Arapça kaynak geldi mi, süre. Sonuç STATUS'a; kapı gevşetilmez.
 Telefonda: mesh süresi sorusunda "bir gün bir gece / üç gün üç gece" pasajı gelir; Arapça kitapta karşılığı varsa o da gelir; ilgisiz pasaj kart olmaz.
 - **K67 (1.24.1, kullanıcı kararı):** d) Ayarlar › Arama ölçümü olarak yapıldı (üç yöntem kıyası). İsteğe bağlı Türkçe→Arapça arama sözlüğü (kaynak değil, "Aranan"da görünür, varsayılan kapalı) ve yeni sıralama (dil başına RRF, Arapça kotası); ölçüm kazanç gösterince açılır.
+- **K68 (1.25.0, kullanıcı kararı):** araştırma 01'den yedi ek: ölçümde kanal izi, kayıp noktası, ölçütler, gruplar, dosya ve geçmiş; Sor'un yedi arama yöntemi; alıntı denetimi (kesik alıntı uyarısı); bozan/şart/hüküm sorularında cevap cümlesi; anlam dizininde bölüm yolu (yeniden dizinleme); Arapça yazım seçeneği; Qwen3-Embedding desteği.
 
 ### 6.7 Tercüme ve kırık mana · Parçalı · Zor
 Oku: `docs/05_ARAMA_MIM/MODELLER.md`, `docs/03_OKUYUCU` (seçim çubuğu), K59. Ayet sentetik sesle okunmaz.

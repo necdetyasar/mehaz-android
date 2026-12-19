@@ -257,21 +257,22 @@ object Tahkik {
 
     /**
      * Cevabı taşıyan cümlenin türü (1.25.0). [tr] Türkçe, [ar] Arapça işaret kökleri (normalize; kelime başıyla;
-     * Arapçada önce و/ب/ف/ل ve "ال" atılır).
+     * Arapçada önce و/ب/ف/ل ve "ال" atılır). Çok genel ya da iki anlamlı olanlar yok (denetim 1.25.0): "ancak", "gerekir",
+     * "سنه" (normalize edilince "yıl" da olur), kısa "boz" kökü ("bozkır").
      */
     enum class CevapTuru(val tr: List<String>, val ar: List<String>) {
         MIKTAR(emptyList(), emptyList()),
         BOZAN(
-            listOf("boz", "nakz", "nakiz", "nevakiz", "ifsad", "fasid", "batil"),
+            listOf("bozar", "bozan", "bozul", "bozma", "bozuc", "nakz", "nakiz", "nevakiz", "ifsad", "fasid", "batil"),
             listOf("ينقض", "ينتقض", "انتقض", "نقض", "ناقض", "نواقض", "يبطل", "تبطل", "بطل", "مبطل", "يفسد", "تفسد", "فسد", "مفسد"),
         ),
         SART(
-            listOf("sart", "ancak", "gerekir", "lazim", "olmadikca", "olmazsa", "sartiyla"),
+            listOf("sart", "lazim", "olmadikca", "olmazsa", "sartiyla"),
             listOf("يشترط", "شرط", "شروط", "شرطه", "الا", "بشرط"),
         ),
         HUKUM(
             listOf("farz", "vacip", "vacib", "sunnet", "mendup", "mustehap", "mustehab", "mekruh", "haram", "caiz", "mubah", "helal"),
-            listOf("واجب", "يجب", "سنه", "مستحب", "يستحب", "مكروه", "يكره", "حرام", "يحرم", "يجوز", "جايز", "مباح", "فرض", "يندب", "يسن", "لا يجوز"),
+            listOf("واجب", "يجب", "مستحب", "يستحب", "مكروه", "يكره", "حرام", "يحرم", "يجوز", "جايز", "مباح", "فرض", "يندب", "يسن", "لا يجوز"),
         ),
     }
 

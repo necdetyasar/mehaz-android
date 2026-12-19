@@ -46,4 +46,11 @@ class AlintiDenetimiTest {
         assertEquals(2, bas)
         assertEquals(1.0, oran, 0.0)
     }
+
+    /** Alıntı paragrafta iki kez geçer; ikinci geçişin önündeki olumsuzluk da uyarılır (denetim 1.25.0). */
+    @Test fun ikinciGecistekiOlumsuzluk() {
+        val u = AlintiDenetimi.kesikUyarisi("يجوز ذلك", "يجوز ذلك في البيع ولا يجوز ذلك في الصرف")
+        assertTrue(u.toString(), u != null && "ولا" in u)
+    }
 }
+
