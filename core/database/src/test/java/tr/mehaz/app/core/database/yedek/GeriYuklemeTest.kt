@@ -271,6 +271,8 @@ class GeriYuklemeTest {
         Veritabani.ac(eski).use { v ->
             GecisYoneticisi.uygula(v, KutuphaneSemasi.GECISLER.take(9))
             v.calistir("INSERT INTO book(id,title,lang,source_sha256,added_at,category) VALUES('k1','Kitap k1','tr','00',1,'cat-02'),('k2','Kitap k2','tr','00',1,'cat-04')")
+            // Tam yedekte her kitabın sayfası olmalı.
+            v.calistir("""INSERT INTO page(book_id,idx,no,blocks) VALUES('k1',0,1,'[["p","uydurma"]]'),('k2',0,1,'[["p","uydurma"]]')""")
         }
         val acik = yedekle(eski, YedekKapsami.KISISEL, "v9b")
         assertEquals(9, acik.manifest.sema)
