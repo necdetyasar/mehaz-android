@@ -272,7 +272,8 @@ object ModelMerkezi {
 
     /**
      * Kurulum › Modeller › "Model ekle" (1.23.0, K64): tek düğme; türü dosyadan anlaşılır. .onnx / tokenizer.model ya
-     * da birden çok dosya → anlam modeli; .gguf başlığında mimari "gemma-embedding" → anlam modeli; .litertlm ve diğer
+     * da birden çok dosya → anlam modeli; .gguf başlığında mimari "gemma-embedding" ya da Qwen3-Embedding (1.25.0) → anlam
+     * modeli; .litertlm ve diğer
      * .gguf → dil modeli. Başlık okunamazsa dil modeli yolu kendi açık hatasını verir.
      */
     fun modelEkle(context: Context, uriler: List<Uri>) {
@@ -285,10 +286,11 @@ object ModelMerkezi {
         if (!adlar.single().endsWith(".gguf")) return iceAktar(app, uri)
         val ana = android.os.Handler(android.os.Looper.getMainLooper())
         Thread({
-            val mimari = runCatching {
-                (app.contentResolver.openInputStream(uri) ?: throw IOException("açılamadı")).use { GgufOkuyucu.oku(it) }.mimari
+            val bilgi = runCatching {
+                (app.contentResolver.openInputStream(uri) ?: throw IOException("açılamadı")).use { GgufOkuyucu.oku(it) }
             }.getOrNull()
-            ana.post { if (mimari == AnlamDosyalari.GGUF_MIMARI) anlamIceAktar(app, uriler) else iceAktar(app, uri) }
+            val anlam = bilgi != null && AnlamDosyalari.ggufAnlamMi(bilgi.mimari, bilgi.ad, adlar.single())
+            ana.post { if (anlam) anlamIceAktar(app, uriler) else iceAktar(app, uri) }
         }, "model-turu").start()
     }
 
@@ -869,7 +871,7 @@ object ModelMerkezi {
             var gecici: File? = null
             val sonuc = try {
                 val onBilgi = (app.contentResolver.openInputStream(uri) ?: throw IOException("açılamadı")).use { GgufOkuyucu.oku(it) }
-                AnlamDosyalari.ggufRedSebebi(onBilgi)?.let { throw ModelHatasi(it) }
+                AnlamDosyalari.ggufRedSebebi(onBilgi, s.ad)?.let { throw ModelHatasi(it) }
                 k.kok.mkdirs()
                 val bos = StatFs(k.kok.path).availableBytes
                 s.boyut?.let { t -> if (t + YER_PAYI > bos) throw ModelHatasi("Yer yetmiyor: ${DenemeRaporu.gb(t)} gerekli, ${DenemeRaporu.gb(bos)} boş.") }
@@ -883,7 +885,7 @@ object ModelMerkezi {
                 }
                 if (s.boyut != null && n != s.boyut) throw ModelHatasi("Dosya eksik kopyalandı.")
                 val bilgi = GgufOkuyucu.oku(hedef)
-                AnlamDosyalari.ggufRedSebebi(bilgi)?.let { throw ModelHatasi(it) }
+                AnlamDosyalari.ggufRedSebebi(bilgi, s.ad)?.let { throw ModelHatasi(it) }
                 calisan = Is.Dogrulaniyor(ad, 0, n)
                 val yeniden = ModelKaydi.ozet(hedef, { calisan = Is.Dogrulaniyor(ad, it, n) }, { !iptalIstendi })
                 if (yeniden != sha) throw ModelHatasi("Kopya doğrulanamadı ($ad). Kayıt yapılmadı; yeniden dene.")

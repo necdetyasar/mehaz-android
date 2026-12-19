@@ -109,18 +109,27 @@ class AnlamDosyalariTest {
         assertTrue(AnlamDosyalari.ggufSecimi(listOf(s("a.gguf"), s("b.GGUF"))).isFailure)
     }
 
-    private fun bilgi(mimari: String?): GgufBilgisi {
+    private fun bilgi(mimari: String?, ad: String = "Embeddinggemma 300M"): GgufBilgisi {
         val y = GgufYazici()
-        if (mimari != null) y.metin("general.architecture", mimari).metin("general.name", "Embeddinggemma 300M").u32("general.file_type", 7)
+        if (mimari != null) y.metin("general.architecture", mimari).metin("general.name", ad).u32("general.file_type", 7)
             .u32("$mimari.context_length", 2048)
         return GgufOkuyucu.oku(java.io.ByteArrayInputStream(y.bayt()))
     }
 
     @Test fun ggufYalnizEmbeddingGemma() {
         assertNull(AnlamDosyalari.ggufRedSebebi(bilgi("gemma-embedding")))
-        assertTrue(AnlamDosyalari.ggufRedSebebi(bilgi("llama"))!!.contains("EmbeddingGemma"))
+        assertTrue(AnlamDosyalari.ggufRedSebebi(bilgi("llama", "Llama 3"))!!.contains("EmbeddingGemma"))
         assertTrue(AnlamDosyalari.ggufRedSebebi(bilgi("bert"))!!.contains("bert"))
         assertTrue(AnlamDosyalari.ggufRedSebebi(bilgi(null))!!.contains("mimari"))
+    }
+
+    /** 1.25.0 (K68): Qwen3-Embedding kabul; aynı mimarideki sohbet modeli (Qwen3) reddedilir. */
+    @Test fun ggufQwenEmbedding() {
+        assertNull(AnlamDosyalari.ggufRedSebebi(bilgi("qwen3", "Qwen3 Embedding 0.6B")))
+        assertNull(AnlamDosyalari.ggufRedSebebi(bilgi("qwen3", "Qwen3 0.6B"), "Qwen3-Embedding-0.6B-Q8_0.gguf"))
+        assertTrue(AnlamDosyalari.ggufRedSebebi(bilgi("qwen3", "Qwen3 4B Instruct"), "Qwen3-4B-Q4_K_M.gguf")!!.contains("qwen3"))
+        assertTrue(AnlamDosyalari.ggufAnlamMi("gemma-embedding", null, null))
+        assertTrue(AnlamDosyalari.qwenMi("qwen3") && !AnlamDosyalari.qwenMi("gemma-embedding"))
     }
 
     @Test fun ggufManifestSemayaUygun() {

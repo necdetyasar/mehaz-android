@@ -166,11 +166,15 @@ class AnlamDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
         parcaIlerleme: ((Int, Int) -> Unit)?,
     ): Pair<Int, Boolean> {
         val bas = vt.tek("SELECT next_idx FROM sem_index WHERE gen=? AND book_id=?", gen, kitap) { it.int(0) } ?: return 0 to true
-        data class Ham(val id: Long, val sira: Int, val bolum: String?, val bloklar: String)
+        data class Ham(val id: Long, val sira: Int, val bolum: String?, val bloklar: String, val no: Int)
         val hamlar = vt.sorgu(
-            "SELECT id, idx, title, blocks FROM page WHERE book_id=? AND idx>=? AND searchable=1 ORDER BY idx LIMIT ?",
+            "SELECT id, idx, title, blocks, no FROM page WHERE book_id=? AND idx>=? AND searchable=1 ORDER BY idx LIMIT ?",
             kitap, bas, parti,
-        ) { Ham(it.long(0), it.int(1), it.metin(2), it.metin(3) ?: "[]") }
+        ) { Ham(it.long(0), it.int(1), it.metin(2), it.metin(3) ?: "[]", it.int(4)) }
+        // 1.25.0: parça başlığı içindekilerden bölüm yolu (Bab › Fasıl).
+        val icindekiler = vt.sorgu("SELECT level, title, page_no FROM toc WHERE book_id=? ORDER BY ord", kitap) {
+            Parcalayici.Baslik(it.int(0), it.metin(1) ?: "", it.int(2))
+        }
         val yazilacak = ArrayList<Yazilacak>()
         // Bitmiş sayfalar: iptal ya da parça bütçesi dolunca yalnız bunlar yazılır (yarım sayfa atılır, tam sayfa kaybolmaz).
         val islenen = ArrayList<Ham>()
@@ -189,7 +193,7 @@ class AnlamDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
                 islenen += h
                 continue
             }
-            val ad = listOfNotNull(baslik.takeIf { it.isNotBlank() }, h.bolum?.takeIf { it.isNotBlank() }).joinToString(" — ").ifEmpty { null }
+            val ad = Parcalayici.parcaBasligi(baslik, Parcalayici.bolumYolu(icindekiler, h.no), h.bolum)
             // Uzun sayfada Durdur beklemesin: parçalar küçük gruplarla gömülür, aralarda iptal denetlenir.
             val vektorler = ArrayList<FloatArray>(parcalar.size)
             for (grup in parcalar.chunked(GOMME_GRUBU)) {

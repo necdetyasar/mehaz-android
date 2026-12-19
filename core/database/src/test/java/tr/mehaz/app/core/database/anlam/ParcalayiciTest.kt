@@ -100,4 +100,37 @@ class ParcalayiciTest {
         assertTrue(k.basKesik)
         assertTrue('\u0001' !in k.metin && '\u0002' !in k.metin)
     }
+
+    @Test fun bolumYoluIcindekilerden() {
+        val t = listOf(
+            Parcalayici.Baslik(1, "Kitâbü't-Tahâre", 1),
+            Parcalayici.Baslik(2, "Bâbü'l-Vudû", 2),
+            Parcalayici.Baslik(3, "Faslun fî sünenihî", 5),
+            Parcalayici.Baslik(2, "Bâbü'l-Mesh", 9),
+            Parcalayici.Baslik(1, "Kitâbü's-Salât", 20),
+        )
+        assertEquals(listOf("Kitâbü't-Tahâre"), Parcalayici.bolumYolu(t, 1))
+        assertEquals(listOf("Kitâbü't-Tahâre", "Bâbü'l-Vudû", "Faslun fî sünenihî"), Parcalayici.bolumYolu(t, 7))
+        // Yeni bab açılınca önceki babın faslı kapanır.
+        assertEquals(listOf("Kitâbü't-Tahâre", "Bâbü'l-Mesh"), Parcalayici.bolumYolu(t, 9))
+        assertEquals(listOf("Kitâbü's-Salât"), Parcalayici.bolumYolu(t, 25))
+        assertTrue(Parcalayici.bolumYolu(t, 0).isEmpty())
+        assertTrue(Parcalayici.bolumYolu(emptyList(), 5).isEmpty())
+    }
+
+    @Test fun parcaBasligi() {
+        assertEquals("Hidâye — Tahâre › Mesh", Parcalayici.parcaBasligi("Hidâye", listOf("Tahâre", "Mesh"), "Sayfa başı"))
+        // Bölüm yolu yoksa sayfa başlığı (eski davranış).
+        assertEquals("Hidâye — Sayfa başı", Parcalayici.parcaBasligi("Hidâye", emptyList(), "Sayfa başı"))
+        assertEquals("Hidâye", Parcalayici.parcaBasligi("Hidâye", emptyList(), null))
+        // Çok uzun yolda dıştaki başlık atılır, en içteki kalır.
+        val uzun = "a".repeat(120)
+        assertEquals("K — ${uzun} › Mesh", Parcalayici.parcaBasligi("K", listOf("x".repeat(100), uzun, "Mesh"), null))
+    }
+
+    @Test fun qwenIstemleri() {
+        assertEquals("Instruct: ${QwenIstemleri.GOREV}\nQuery:مسح الخف", QwenIstemleri.sorgu("مَسْحُ الخُفِّ"))
+        assertEquals("Hidâye — Mesh\nmetin", QwenIstemleri.belge("Hidâye — Mesh", "metin"))
+        assertEquals("metin", QwenIstemleri.belge(null, "metin"))
+    }
 }

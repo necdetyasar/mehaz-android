@@ -16,8 +16,9 @@ object Parcalayici {
     /**
      * Parçalama kuralları değişirse artar; anlam dizini yeni kuşakla yeniden kurulur.
      * 2 (1.22.0, K63): modele giden Arapça metinden hareke ve tatvil silinir (harekeli metin anlam aramasını bozuyor).
+     * 3 (1.25.0, K68): parçanın başlığı sayfa başlığı yerine içindekilerden bölüm yolu ("Kitap — Bab › Fasıl").
      */
-    const val SURUM = 2
+    const val SURUM = 3
     const val EN_COK = 400
     const val ORTUSME = 48
     /** Bundan kısa parça tek başına anlam taşımaz; sayfada başka parça varsa öncekine katılır. */
@@ -182,6 +183,41 @@ object Parcalayici {
         }
         return o
     }
+
+    /** İçindekiler satırı (toc): düzey 1 en üst. */
+    data class Baslik(val duzey: Int, val baslik: String, val sayfaNo: Int)
+
+    /** Bölüm yolunda en çok bu kadar düzey (en alttakiler) ve bu kadar harf. */
+    const val YOL_DUZEY = 3
+    const val YOL_HARF = 160
+
+    /**
+     * Sayfanın bölüm yolu (1.25.0): içindekiler sırasıyla gezilir; sayfaya kadar (sayfa no ≤ [sayfaNo]) açılan her başlık
+     * kendi düzeyinden alttakileri kapatır. Sonuç en dıştan içe başlıklar ("Kitâbü't-Tahâre", "Bâbü'l-Mesh"); en çok
+     * [YOL_DUZEY] düzey. Başlık metni kitaptan gelir; model yazmaz. İçindekiler yoksa boş.
+     */
+    fun bolumYolu(icindekiler: List<Baslik>, sayfaNo: Int): List<String> {
+        val yigin = ArrayList<Baslik>()
+        for (b in icindekiler) {
+            if (b.sayfaNo > sayfaNo) continue
+            val t = b.baslik.trim()
+            if (t.isEmpty()) continue
+            while (yigin.isNotEmpty() && yigin.last().duzey >= b.duzey) yigin.removeAt(yigin.size - 1)
+            yigin += b.copy(baslik = t)
+        }
+        return yigin.takeLast(YOL_DUZEY).map { it.baslik }
+    }
+
+    /**
+     * Gömmede parçanın başlığı: "Kitap — Bab › Fasıl"; bölüm yolu yoksa sayfa başlığı (1.24 davranışı). Çok uzunsa
+     * dıştaki başlıklar atılır (en içteki kalır).
+     */
+    fun parcaBasligi(kitap: String?, yol: List<String>, sayfaBasligi: String?): String? {
+        var y = yol
+        while (y.size > 1 && y.joinToString(" › ").length > YOL_HARF) y = y.drop(1)
+        val bolum = y.joinToString(" › ").take(YOL_HARF).ifBlank { null } ?: sayfaBasligi?.takeIf { it.isNotBlank() }
+        return listOfNotNull(kitap?.takeIf { it.isNotBlank() }, bolum).joinToString(" — ").ifEmpty { null }
+    }
 }
 
 /**
@@ -203,6 +239,16 @@ interface Gomucu {
 object GemmaIstemleri {
     fun sorgu(metin: String) = "task: search result | query: ${Parcalayici.harekesiz(metin)}"
     fun belge(baslik: String?, metin: String) = "title: ${baslik?.takeIf { it.isNotBlank() } ?: "none"} | text: $metin"
+}
+
+/**
+ * Qwen3-Embedding istem biçimleri (1.25.0, K68; model kartı): sorguda tek satır görev tanımı, belgede istem yok.
+ * Belgenin başlığı (eser — bölüm yolu) ilk satıra yazılır. Harekeler Gemma'daki gibi silinir.
+ */
+object QwenIstemleri {
+    const val GOREV = "Given a question, retrieve passages from Islamic books that answer the question"
+    fun sorgu(metin: String) = "Instruct: $GOREV\nQuery:${Parcalayici.harekesiz(metin)}"
+    fun belge(baslik: String?, metin: String) = baslik?.takeIf { it.isNotBlank() }?.let { "$it\n$metin" } ?: metin
 }
 
 /** Vektör ↔ SQLite BLOB (float32, küçük uçlu; sqlite-vec'in beklediği biçim). */

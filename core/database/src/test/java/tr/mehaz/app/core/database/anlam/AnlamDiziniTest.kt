@@ -64,6 +64,8 @@ class AnlamDiziniTest {
             assertEquals(AnlamDizini.Sonuc.HAZIR, d.calis(g, parti = 3))
             assertEquals(AnlamDizini.Durum(25, 25, 2, 2), d.durum(g.modelOzeti, g.boyut))
             assertEquals(25, parca(vt)) // her sayfa tek parça, aranmayan sayfa yok
+            // 1.25.0: parça başlığı içindekilerden bölüm yolu (uydurma kitapta tek başlık "Başlık").
+            assertEquals(setOf("Birinci — Başlık", "İkinci — Başlık"), g.basliklar)
             assertTrue(d.kusak(g.modelOzeti, g.boyut)!!.etkin)
             // "namaz" kelimesi kitapta yok; uydurma modelde "salat" ile aynı anlam.
             val e = d.ara(g.sorgu("namaz nasıl kılınır"), g.modelOzeti, null, 3)

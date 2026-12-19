@@ -1178,6 +1178,9 @@ private fun KaynakKarti(k: Tahkik.Kaynak, manaVar: Boolean = true, acmaVar: Bool
             )
             k.katman?.let { EtiketCipi(it) }
             SelectionContainer { Text("“${k.alinti}”", style = MaterialTheme.typography.bodyMedium) }
+            // 1.25.0: alıntının hemen önünde/ardında olumsuzluk, istisna ya da şart kelimesi kalmışsa uyarı (kod, model değil).
+            val kesik = remember(k.alinti, k.baglam) { tr.mehaz.app.mim.AlintiDenetimi.kesikUyarisi(k.alinti, k.baglam) }
+            if (kesik != null) Text("⚠ $kesik", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             // 1.24.0: Aç · Kaynakla kopyala · Defterim'e kaydet · Mana (Mana yalnız Arapça alıntıda); şeffaf, ince çerçeveli düğmeler.
             // Lügat maddesinin içinde yeniden Mana yok (kart içinde kart olmasın; denetim 1.22.0).
             val arapca = manaVar && Tahkik.arapcaMi(k.alinti)

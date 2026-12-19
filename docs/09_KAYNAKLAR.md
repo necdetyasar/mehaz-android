@@ -11,6 +11,7 @@ Aralık 2026 araştırmasıdır; sürüm ve commit'ler kullanıldıkları görev
 | Gemma 4 E2B/E4B/12B (Google) | Dil modeli adayı | Apache-2.0 |
 | Qwen3.5 0.8B/2B/4B/9B | Dil modeli adayı | Model kartına bakılır (Apache-2.0 bekleniyor) |
 | EmbeddingGemma 308M | Anlam araması ve Vird hafızası. **Görev 6.3:** kullanıcı ONNX dosyasını + `tokenizer.model`'i Model Merkezi'ne ekler (APK'da yok). **1.13.0 (K52):** ya da GGUF dosyasını (ör. ggml-org/embeddinggemma-300M-GGUF, Q8_0); llama.cpp ile çalışır | Gemma kullanım şartları |
+| Qwen3-Embedding 0.6B (Alibaba Qwen) | **1.25.0 (K68):** ikinci anlam modeli seçeneği; kullanıcı GGUF dosyasını (ör. Qwen/Qwen3-Embedding-0.6B-GGUF, Q8_0) Model ekle ile ekler (APK'da yok, indirme yok). llama.cpp ile son belirteç havuzlaması; istem model kartındaki "Instruct: … Query:" biçimi. Seçilince dizin baştan kurulur; Arama ölçümüyle EmbeddingGemma'yla karşılaştırılır | Apache-2.0 |
 | TranslateGemma 4B (Google, Ocak 2026) | **1.24.0 (K66):** isteğe bağlı **Mana modeli** yuvasına (`llm.tercume`) önerilen model; Arapça → Türkçe kırık mana. Kullanıcı dosyayı (GGUF ya da `.litertlm`) Ayarlar › Kurulum › Model ekle ile ekler, sonra modelin ⋯ menüsünden "Mana için kullan" (APK'da yok, indirme yok); resmî GGUF yok, topluluk dönüşümü (ör. Q4_K_M ~2,5 GB) telefonda denenerek seçilir | Gemma kullanım şartları |
 | ONNX Runtime Android | Anlam, tilavet tanıma. **Görev 6.3'te sabitlendi: 1.28.0** (1.29.0+ Android paketi ağ telemetrisi ve INTERNET izni ekliyor; K49) | MIT (+ ThirdPartyNotices) |
 | sherpa-onnx (github.com/k2-fsa/sherpa-onnx) | Dinleme, konuşma, ses algılama | Apache-2.0 |
@@ -72,6 +73,8 @@ Lisans metinleri APK'ya girer (`app/src/main/assets/lisanslar/apache-2.0.txt`, `
 | Arabic-Islamic-Rag (Ihebdhouibi) | Şamile tabanlı RAG tasarımı; râvi, isnad, ayet-tefsir bağları, Arapça kök sözlüğü (VIZYON) |
 | Shamela Link | Alıntıdan önce sayfayı okuma, cilt/sayfa atıf disiplini |
 | ashira-memory | İlişki odaklı eşlikçi hafızası fikri |
+| takhrij (MIT, v2.5.0) | **1.25.0 (K68):** alıntı denetiminin yöntemi (birebir / normalize / yaklaşık eşleşme, kesik alıntıda olumsuzluk ve istisna uyarısı) Kotlin'de yeniden yazıldı (`AlintiDenetimi.kt`); kod ve Kur'an/hadis verisi alınmadı |
+| dalil (MIT) | **1.25.0 (K68):** RRF ağırlıkları ve aday bütçesi seçeneklerine örnek (Arama ölçümü yöntemleri); kod alınmadı |
 | quran-muaalem | Tecvid hatası tespiti araştırması (VIZYON) |
 
 ## Kullanılmayanlar ve sebebi

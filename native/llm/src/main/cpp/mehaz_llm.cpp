@@ -165,6 +165,10 @@ struct Gomme {
     llama_context *ctx = nullptr;
     common_batch batch;
     int boyut = 0;
+    // 1.25.0 (K68): Qwen3-Embedding — tek yönlü (causal) model; son belirtecin vektörü alınır (LAST havuzlama),
+    // başta bos yok, sonda <|endoftext|> (model kartındaki düzen). EmbeddingGemma yolu değişmez.
+    bool qwen = false;
+    llama_token qwen_son = LLAMA_TOKEN_NULL;
 
     ~Gomme() {
         batch = common_batch();
@@ -175,8 +179,8 @@ struct Gomme {
     std::vector<llama_token> belirtecler(const std::string &metin, int en_cok) const {
         const llama_vocab *vocab = llama_model_get_vocab(model);
         std::vector<llama_token> govde = common_tokenize(vocab, metin, /* add_special */ false, /* parse_special */ false);
-        const llama_token bas = llama_vocab_bos(vocab);
-        const llama_token son = llama_vocab_eos(vocab);
+        const llama_token bas = qwen ? LLAMA_TOKEN_NULL : llama_vocab_bos(vocab);
+        const llama_token son = qwen ? qwen_son : llama_vocab_eos(vocab);
         const int ozel = (bas != LLAMA_TOKEN_NULL ? 1 : 0) + (son != LLAMA_TOKEN_NULL ? 1 : 0);
         const int n = std::max(0, std::min((int) govde.size(), en_cok - ozel));
         std::vector<llama_token> r;
@@ -541,6 +545,15 @@ Java_tr_mehaz_app_llm_YerelMotor_gommeAc(JNIEnv *env, jobject, jstring jyol, jin
         llama_model_params mp = llama_model_default_params();
         g->model = llama_model_load_from_file(yol.c_str(), mp);
         if (!g->model) { LOGE("anlam modeli açılamadı"); delete g; return hata(1); }
+        char mimari[64] = {0};
+        if (llama_model_meta_val_str(g->model, "general.architecture", mimari, sizeof(mimari)) > 0) {
+            g->qwen = std::strcmp(mimari, "qwen3") == 0;
+        }
+        if (g->qwen) {
+            const llama_vocab *vocab = llama_model_get_vocab(g->model);
+            const auto s = common_tokenize(vocab, "<|endoftext|>", false, /* parse_special */ true);
+            g->qwen_son = s.size() == 1 ? s[0] : llama_vocab_eos(vocab);
+        }
         llama_context_params cp = llama_context_default_params();
         cp.n_ctx = GOMME_BATCH;
         cp.n_batch = GOMME_BATCH;
@@ -548,7 +561,8 @@ Java_tr_mehaz_app_llm_YerelMotor_gommeAc(JNIEnv *env, jobject, jstring jyol, jin
         cp.n_seq_max = GOMME_SIRA;
         cp.kv_unified = true;
         cp.embeddings = true;
-        cp.pooling_type = LLAMA_POOLING_TYPE_UNSPECIFIED;  // modelin kendi havuzlaması (EmbeddingGemma: ortalama)
+        // Modelin kendi havuzlaması (EmbeddingGemma: ortalama); Qwen3-Embedding: son belirteç.
+        cp.pooling_type = g->qwen ? LLAMA_POOLING_TYPE_LAST : LLAMA_POOLING_TYPE_UNSPECIFIED;
         cp.n_threads = is_parcacigi;
         cp.n_threads_batch = is_parcacigi;
         g->ctx = llama_init_from_model(g->model, cp);

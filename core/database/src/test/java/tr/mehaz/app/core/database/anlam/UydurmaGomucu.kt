@@ -13,6 +13,8 @@ class UydurmaGomucu(
 ) : Gomucu {
     var belgeSayisi = 0
         private set
+    /** Gömmeye giden başlıklar (bölüm yolu testi). */
+    val basliklar = LinkedHashSet<String?>()
 
     override fun belirtecSay(metin: String): Int = metin.split(' ').count { it.isNotBlank() }
 
@@ -28,6 +30,7 @@ class UydurmaGomucu(
 
     override fun belgeler(parcalar: List<Pair<String?, String>>): List<FloatArray> {
         belgeSayisi += parcalar.size
+        parcalar.forEach { basliklar += it.first }
         return parcalar.map { vektor(it.second) }
     }
 

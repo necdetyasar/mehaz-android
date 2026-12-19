@@ -16,6 +16,7 @@ import java.time.temporal.ChronoUnit
  * ONNX dosyası onu adıyla bulur.
  *
  * 1.13.0 (K52): ya da tek bir EmbeddingGemma `.gguf` dosyası (llama.cpp ile çalışır; belirteçleyici dosyanın içindedir).
+ * 1.25.0 (K68): ya da tek bir Qwen3-Embedding `.gguf` dosyası.
  */
 object AnlamDosyalari {
     const val ROL = "embedding"
@@ -56,11 +57,27 @@ object AnlamDosyalari {
         }
     }
 
+    /**
+     * 1.25.0 (K68): ikinci anlam modeli Qwen3-Embedding. Mimarisi sohbet modeliyle aynıdır ("qwen3"); anlam modeli
+     * olduğu adından anlaşılır (model adında ya da dosya adında "embedding").
+     */
+    const val GGUF_MIMARI_QWEN = "qwen3"
+
+    /** Bu GGUF bir anlam modeli mi (EmbeddingGemma ya da Qwen3-Embedding)? */
+    fun ggufAnlamMi(mimari: String?, modelAdi: String?, dosyaAdi: String?): Boolean = when (mimari) {
+        GGUF_MIMARI -> true
+        GGUF_MIMARI_QWEN -> listOfNotNull(modelAdi, dosyaAdi).any { it.contains("embedding", ignoreCase = true) }
+        else -> false
+    }
+
+    /** Qwen3-Embedding mi (istem kalıbı ve yerel tarafta son belirteç havuzlaması buna göre). */
+    fun qwenMi(mimari: String?): Boolean = mimari == GGUF_MIMARI_QWEN
+
     /** GGUF başlığına göre reddetme sebebi (kullanıcıya gösterilir) ya da null (kabul). */
-    fun ggufRedSebebi(b: GgufBilgisi): String? = when {
+    fun ggufRedSebebi(b: GgufBilgisi, dosyaAdi: String? = null): String? = when {
         b.mimari == null -> "Model dosyasında mimari bilgisi yok; bu dosya kullanılamaz."
-        b.mimari != GGUF_MIMARI ->
-            "Bu GGUF bir EmbeddingGemma anlam modeli değil (mimari: ${b.mimari}). Anlam modeli olarak yalnız EmbeddingGemma GGUF eklenir."
+        !ggufAnlamMi(b.mimari, b.ad, dosyaAdi) ->
+            "Bu GGUF bir anlam modeli değil (mimari: ${b.mimari}). Anlam modeli olarak EmbeddingGemma ya da Qwen3-Embedding GGUF eklenir."
         else -> null
     }
 
