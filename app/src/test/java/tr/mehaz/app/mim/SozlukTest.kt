@@ -50,6 +50,16 @@ class SozlukTest {
         assertEquals(listOf("abdest"), s.eslestir("abdest kaplar").map { it.turkce })
     }
 
+    @Test fun ozgunYazimAyniSirada() {
+        // Arama için ة/ى birleşir; yazım ayarı için özgün yazım (hareke yok, ة korunur) aynı sırada tutulur.
+        val e = s.eslestir("Abdestin farzları").single()
+        assertEquals(e.arapca.size, e.arapcaOzgun.size)
+        assertEquals(Tahkik.yazimNormu("فروض الوضوء"), e.arapcaOzgun.first())
+        val m = Sozluk.oku("ibadet\tnamaz\tnamaz\tالصلاة;صلاة\t").eslestir("namaz").single()
+        assertTrue(m.arapcaOzgun.toString(), m.arapcaOzgun.first().endsWith("ة"))
+        assertTrue(m.arapca.first().endsWith("ه"))
+    }
+
     @Test fun eslesmeYoksaBos() {
         assertTrue(s.eslestir("Bugün hava nasıl?").isEmpty())
         assertTrue(s.eslestir("").isEmpty())

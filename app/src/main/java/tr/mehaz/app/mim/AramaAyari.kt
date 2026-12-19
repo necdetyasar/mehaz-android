@@ -4,30 +4,46 @@ import android.content.Context
 import android.util.Log
 
 /**
- * Sor'un arama yöntemi ayarları (1.24.1, K67): yeni sıralama (dil başına sıra ve kota) ve Arapça arama sözlüğü.
- * İkisi de varsayılan kapalı; Ayarlar › Arama ölçümü'nden açılır ya da ölçümden sonra "En iyisini Sor'da kullan" seçer.
- * Cihazda kalır (kullanıcı tercihi; yedeğe girmez).
+ * Sor'un arama yöntemi ayarı (1.24.1, K67; 1.25.0 yöntem seçimi): [AramaOlcumu.Yontem] — eski sıralama, yeni
+ * sıralama, yeni + sözlük ve ölçümle seçilecek ayarlı biçimleri. Varsayılan eski sıralama; Ayarlar › Arama
+ * ölçümü'nden seçilir ya da ölçümden sonra "En iyisini Sor'da kullan". Cihazda kalır (kullanıcı tercihi; yedeğe girmez).
  */
 object AramaAyari {
     private const val PREFS = "arama_ayari"
+    private const val YONTEM = "yontem"
+    /** 1.24.1 anahtarları (yontem yoksa bunlardan okunur). */
     private const val YENI = "yeni_siralama"
     private const val SOZLUK = "sozluk"
 
-    fun yeni(context: Context): Boolean = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(YENI, false)
-    fun sozluk(context: Context): Boolean = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(SOZLUK, false)
-
-    fun yaz(context: Context, yeni: Boolean, sozluk: Boolean) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(YENI, yeni).putBoolean(SOZLUK, sozluk).apply()
+    fun secili(context: Context): AramaOlcumu.Yontem {
+        val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        AramaOlcumu.Yontem.adla(p.getString(YONTEM, null))?.let { return it }
+        val yeni = p.getBoolean(YENI, false)
+        return when {
+            yeni && p.getBoolean(SOZLUK, false) -> AramaOlcumu.Yontem.SOZLUK
+            yeni -> AramaOlcumu.Yontem.YENI
+            else -> AramaOlcumu.Yontem.ESKI
+        }
     }
 
-    /** Ayarlara göre yöntem. Sözlük yalnız yeni sıralamayla kullanılır. */
-    fun yontem(context: Context): KaynakBulucu.Yontem {
-        val y = yeni(context)
-        return yontem(context, y, y && sozluk(context))
+    fun yaz(context: Context, y: AramaOlcumu.Yontem) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(YONTEM, y.name).apply()
     }
 
-    fun yontem(context: Context, yeni: Boolean, sozluk: Boolean): KaynakBulucu.Yontem =
-        KaynakBulucu.Yontem(yeni, if (yeni && sozluk) sozlukYukle(context) else null)
+    /** Ayara göre yöntem (Sor). */
+    fun yontem(context: Context): KaynakBulucu.Yontem = yontem(context, secili(context))
+
+    /** [ayrinti]: ölçümde kanal izi ve ham anlam araması. */
+    fun yontem(context: Context, y: AramaOlcumu.Yontem, ayrinti: Boolean = false): KaynakBulucu.Yontem =
+        KaynakBulucu.Yontem(
+            yeni = y.yeni,
+            sozluk = if (y.yeni && y.sozluk) sozlukYukle(context) else null,
+            arapcaAday = y.arapcaAday,
+            enCokAday = y.enCokAday,
+            sorguBasina = y.sorguBasina,
+            siralama = y.siralama,
+            ayrinti = ayrinti,
+        )
 
     @Volatile private var onbellek: Sozluk? = null
 

@@ -12,14 +12,23 @@ import tr.mehaz.app.core.database.arama.AramaNormu
  * eşleşmezse kullanılır. "soru" kategorisi (ör. "ne kadar" → مدة) öteki satırlardan sonra gelir.
  */
 class Sozluk private constructor(private val satirlar: List<Satir>) {
-    private class Satir(val sira: Int, val tr: List<List<String>>, val trYazi: List<String>, val ar: List<String>, val temkinli: Boolean, val soru: Boolean)
+    private class Satir(val sira: Int, val tr: List<List<String>>, val trYazi: List<String>, val ar: List<String>, val temkinli: Boolean, val soru: Boolean, val arOzgun: List<String> = ar)
 
     /**
      * Sorudaki bir eşleşme: [turkce] sorudaki terim (sözlükteki yazılış), [arapca] normalize Arapça karşılıklar
      * (sözlük sırasıyla), [bas]/[son] soru kelimelerindeki yeri. [soru]: "soru" kategorisi ("ne kadar", "hükmü
-     * nedir"): aranmaz, yalnız sıralamada ipucu olur.
+     * nedir"): aranmaz, yalnız sıralamada ipucu olur. [arapcaOzgun]: [arapca] ile aynı sırada, özgün yazım
+     * ([Tahkik.yazimNormu]: harekesiz, ة/ى korunur; 1.25.0 yazım ayarı).
      */
-    data class Eslesme(val turkce: String, val arapca: List<String>, val temkinli: Boolean, val bas: Int, val son: Int, val soru: Boolean = false)
+    data class Eslesme(
+        val turkce: String,
+        val arapca: List<String>,
+        val temkinli: Boolean,
+        val bas: Int,
+        val son: Int,
+        val soru: Boolean = false,
+        val arapcaOzgun: List<String> = arapca,
+    )
 
     val boyut: Int get() = satirlar.size
 
@@ -59,7 +68,7 @@ class Sozluk private constructor(private val satirlar: List<Satir>) {
         val secilen = sec(adaylar.filterNot { it.s.temkinli }).ifEmpty { sec(adaylar) }
         return (secilen.filterNot { it.s.soru }.take(enCok) + secilen.filter { it.s.soru }.take(EN_COK_SORU))
             .sortedBy { it.bas }
-            .map { Eslesme(it.s.trYazi[it.v], it.s.ar, it.s.temkinli, it.bas, it.bas + it.boy, it.s.soru) }
+            .map { Eslesme(it.s.trYazi[it.v], it.s.ar, it.s.temkinli, it.bas, it.bas + it.boy, it.s.soru, it.s.arOzgun) }
     }
 
     private fun uyar(qKelime: String, qKok: String, p: String): Boolean {
@@ -106,10 +115,13 @@ class Sozluk private constructor(private val satirlar: List<Satir>) {
                 val gecerli = tr.indices.filter {
                     tr[it].isNotEmpty() && tr[it].any { w -> w.length >= 3 } && (soru || !(tr[it].size == 1 && tr[it][0] in GENEL))
                 }
-                val ar = c[3].split(';').map { AramaNormu.normallestir(it).trim() }.filter { it.isNotEmpty() }.distinct()
-                if (gecerli.isEmpty() || ar.isEmpty()) continue
+                // Normalize karşılık (arama) ve özgün yazım (yazım ayarı) aynı sırada; normalize biçimde tekrar atılır.
+                val arCift = c[3].split(';').map { it.trim() }.filter { it.isNotEmpty() }
+                    .map { AramaNormu.normallestir(it).trim() to Tahkik.yazimNormu(it) }
+                    .filter { it.first.isNotEmpty() }.distinctBy { it.first }
+                if (gecerli.isEmpty() || arCift.isEmpty()) continue
                 val not = c.getOrNull(4).orEmpty()
-                l += Satir(i, gecerli.map { tr[it] }, gecerli.map { trYazi[it] }, ar, not.contains('?'), soru)
+                l += Satir(i, gecerli.map { tr[it] }, gecerli.map { trYazi[it] }, arCift.map { it.first }, not.contains('?'), soru, arCift.map { it.second })
             }
             return Sozluk(l)
         }

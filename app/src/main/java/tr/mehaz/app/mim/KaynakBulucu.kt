@@ -51,6 +51,10 @@ object KaynakBulucu {
         val iz: Iz = Iz(),
         /** Yeni yöntemle mi arandı (sıralama da ona göre). */
         val yeni: Boolean = false,
+        /** 1.25.0: yeni sıralamanın ayarları (yöntemden). */
+        val siralama: Tahkik.SiralamaAyari = Tahkik.SiralamaAyari.VARSAYILAN,
+        /** 1.25.0: kanal izi (yalnız ölçümde, [Yontem.ayrinti]); kaydedilmez. */
+        val kanal: AramaOlcumu.Iz? = null,
     )
 
     /**
@@ -69,8 +73,19 @@ object KaynakBulucu {
     /**
      * Arama yöntemi (1.24.1, K67): [yeni] false 1.24.0 (K65: Arapça eşik ve pencere); true dil başına sıra ve kota,
      * soru türü. [sozluk] verilirse Türkçe terimler Arapçaya çevrilip Arapça kitaplarda aranır (yalnız yeni yöntemde).
+     * 1.25.0: [arapcaAday] Arapça aramadan en çok kanıt, [enCokAday] sıralamaya giden en çok aday, [sorguBasina] bir
+     * kelime aramasından en çok kanıt, [siralama] yeni sıralamanın ayarları; [ayrinti] ölçümde kanal izi ve ham anlam
+     * araması (Sor'da kapalı: ek sorgu yapılmaz).
      */
-    data class Yontem(val yeni: Boolean = false, val sozluk: Sozluk? = null) {
+    data class Yontem(
+        val yeni: Boolean = false,
+        val sozluk: Sozluk? = null,
+        val arapcaAday: Int = ARAPCA_ADAY_YENI,
+        val enCokAday: Int = EN_COK_ADAY,
+        val sorguBasina: Int = SORGU_BASINA,
+        val siralama: Tahkik.SiralamaAyari = Tahkik.SiralamaAyari.VARSAYILAN,
+        val ayrinti: Boolean = false,
+    ) {
         companion object {
             val ESKI = Yontem()
         }
@@ -87,9 +102,9 @@ object KaynakBulucu {
         kitaplar: Collection<String>?,
         eserBilgisi: (String) -> Pair<String, String?>,
         iptal: () -> Boolean = { false },
-        sorguBasina: Int = SORGU_BASINA,
         yontem: Yontem = Yontem.ESKI,
     ): Bulgu {
+        val sorguBasina = yontem.sorguBasina
         val app = context.applicationContext
         var cozum = Tahkik.cozumle(soru, yontem.yeni)
         val anahtar = cozum.zorunlu
@@ -105,6 +120,15 @@ object KaynakBulucu {
         var arapcaKitap = 0
         var enYakinArapca: Double? = null
         var ayirt: Set<String> = emptySet()
+        var kanal: AramaOlcumu.Iz? = null
+        // Ölçüm izi (kitap|sayfa, sırayla): Türkçe kelime ve anlam, Arapça kelime ve anlam, tabanın altında kalan Arapça.
+        val trKelime = ArrayList<String>()
+        val trAnlam = ArrayList<String>()
+        val arKelime = ArrayList<String>()
+        val arAnlam = ArrayList<String>()
+        val esikAlti = ArrayList<String>()
+        fun ekle(l: MutableList<String>, k: Kanit) { val a = AramaOlcumu.anahtar(k.kitap, k.sayfaNo); if (a !in l) l += a }
+        val ozgunHarita = eslesmeler.flatMap { e -> e.arapca.zip(e.arapcaOzgun) }.toMap()
         var hata: Throwable? = null
         val bitti = CountDownLatch(1)
         AramaServisi.sirada {
@@ -136,6 +160,7 @@ object KaynakBulucu {
                     if (listeler.last().any { (k, _) -> k.eslesme != EslesmeTuru.ANLAM }) break
                 }
                 iz = iz.copy(turkceAday = listeler.sumOf { it.size })
+                for (l in listeler) for ((k, _) in l) ekle(if (k.eslesme == EslesmeTuru.ANLAM) trAnlam else trKelime, k)
                 taranan = kapsamSayisi(vt, kitaplar)
                 // K65: Arapça kitaplar ayrıca aranır. Türkçe soru ile Arapça parça arasındaki benzerlik diller arası
                 // olduğu için düşüktür; ortak listede Türkçe parçalar Arapça yeri doldurur. Arapça kendi en iyisine
@@ -144,13 +169,17 @@ object KaynakBulucu {
                 val arapKitaplar = arapcaKitaplar(vt, kitaplar)
                 arapcaKitap = arapKitaplar.size
                 if (yontem.yeni && arapKitaplar.isNotEmpty() && !iptal()) {
-                    val y = arapcaYeni(vt, soru, anahtar, eslesmeler, vektor, kimlik?.first, arapKitaplar, listeler, iptal)
+                    val y = arapcaYeni(vt, anahtar, eslesmeler, vektor, kimlik?.first, arapKitaplar, listeler, iptal, yontem.arapcaAday)
+                    y.kelimeSira.forEach { a -> if (a !in arKelime) arKelime += a }
+                    y.anlamSira.forEach { a -> if (a !in arAnlam) arAnlam += a }
+                    y.tabanAlti.forEach { a -> if (a !in esikAlti) esikAlti += a }
                     if (y.liste.isNotEmpty()) listeler.add(minOf(1, listeler.size), y.liste)
                     enYakinArapca = y.enYakin
                     arapcaTerimler = y.terimler
                     cozum = cozum.copy(
                         arapca = y.satirlar,
                         arapIpucu = (cozum.arapIpucu + eslesmeler.filter { it.soru }.flatMap { it.arapca }).distinct(),
+                        arapcaOzgun = y.terimler.mapNotNull { ozgunHarita[it] }.distinct(),
                     )
                     iz = iz.copy(sozlukAday = y.sozlukAday, arapcaAnlamAday = y.anlamAday, atilanTerim = y.atilan)
                 } else if (vektor != null && kimlik != null && arapKitaplar.isNotEmpty() && !iptal()) {
@@ -168,6 +197,7 @@ object KaynakBulucu {
                     enYakinArapca = enIyi ?: AnlamDizini(vt).ara(vektor, kimlik.first, arapKitaplar, 1).firstOrNull()?.let { 1.0 - it.uzaklik }
                     if (r != null && s0 != null && enIyi != null) {
                         val alt = enIyi - ARAPCA_PENCERE
+                        for (k in kanitlar.sortedByDescending { it.benzerlik ?: 0.0 }) ekle(if ((k.benzerlik ?: 0.0) >= alt) arAnlam else esikAlti, k)
                         val gorulen = listeler.flatten().map { (k, _) -> "${k.kitap}|${k.sayfaNo}" }.toHashSet()
                         val suzulmus = r.kanitlar.mapValues { (_, l) -> l.filter { (it.benzerlik ?: 0.0) >= alt } }
                         val ar = Tahkik.sec(r.kitaplar.map { it.kitap }, suzulmus, enCok = ARAPCA_ADAY)
@@ -184,8 +214,21 @@ object KaynakBulucu {
                 val adaylar = Tahkik.sirayla(
                     listeler,
                     { if (yontem.yeni) "${it.first.kitap}|${it.first.sayfaNo}" else "${it.first.kitap}|${it.first.sayfaNo}|${it.first.alintiBas}" },
-                    EN_COK_ADAY,
+                    yontem.enCokAday,
                 )
+                if (yontem.ayrinti) {
+                    // Ham anlam araması (kanıt kapısından önce): beklenen sayfa anlamca hiç yakın mı?
+                    val ham = if (vektor != null && kimlik != null && !iptal()) hamAnlam(vt, vektor, kimlik.first, kitaplar) else emptyList()
+                    kanal = AramaOlcumu.Iz(
+                        linkedMapOf(
+                            AramaOlcumu.KANAL_TR_KELIME to trKelime.toList(), AramaOlcumu.KANAL_TR_ANLAM to trAnlam.toList(),
+                            AramaOlcumu.KANAL_AR_KELIME to arKelime.toList(), AramaOlcumu.KANAL_AR_ANLAM to arAnlam.toList(),
+                        ),
+                        adaylar.map { (k, _) -> AramaOlcumu.anahtar(k.kitap, k.sayfaNo) }.distinct(),
+                        esikAlti.toList(),
+                        ham,
+                    )
+                }
                 val dil = HashMap<String, String?>()
                 sonuc = adaylar.mapIndexed { i, (k, t) -> kaynak(vt, k, t, i + 1, eserBilgisi, dil) }
                 // Madde 6: "kaç / ne kadar" sorusunda cevabı taşıyan cümle (paragraftan birebir).
@@ -206,6 +249,7 @@ object KaynakBulucu {
         return Bulgu(
             sonuc, eksik, anlamVar = anlamVar, aranan = anahtar, arapcaKitap = arapcaKitap, enYakinArapca = enYakinArapca, ayirt = ayirt,
             arapcaTerimler = arapcaTerimler, cozum = cozum, taranan = taranan, iz = iz, yeni = yontem.yeni,
+            siralama = yontem.siralama, kanal = kanal,
         )
     }
 
@@ -217,7 +261,19 @@ object KaynakBulucu {
         val sozlukAday: Int,
         val anlamAday: Int,
         val atilan: List<String>,
+        /** Ölçüm izi: kelime kanıtları sırayla, anlam kanıtları benzerliğe göre (tabanı geçen), tabanın altında kalanlar. */
+        val kelimeSira: List<String> = emptyList(),
+        val anlamSira: List<String> = emptyList(),
+        val tabanAlti: List<String> = emptyList(),
     )
+
+    /** Ham anlam araması (ölçüm): sorunun vektörüne en yakın [AramaOlcumu.HAM_ADAY] sayfa, kanıt kapısından önce. */
+    private fun hamAnlam(vt: tr.mehaz.app.core.database.Veritabani, vektor: FloatArray, ozet: String, kitaplar: Collection<String>?): List<String> =
+        runCatching {
+            AnlamDizini(vt).ara(vektor, ozet, kitaplar, AramaOlcumu.HAM_ADAY).mapNotNull { e ->
+                vt.tek("SELECT no FROM page WHERE id=?", e.sayfaId) { it.int(0) }?.let { AramaOlcumu.anahtar(e.kitap, it) }
+            }
+        }.getOrDefault(emptyList())
 
     /**
      * Yeni yöntemde Arapça arama (1.24.1, K67). Sözlük eşleşmesi varsa: her satırın kütüphanede geçen (ama Arapça
@@ -228,7 +284,6 @@ object KaynakBulucu {
      */
     private fun arapcaYeni(
         vt: tr.mehaz.app.core.database.Veritabani,
-        soru: String,
         anahtar: List<String>,
         eslesmeler: List<Sozluk.Eslesme>,
         vektor: FloatArray?,
@@ -236,6 +291,7 @@ object KaynakBulucu {
         arapKitaplar: List<String>,
         listeler: List<List<Pair<Kanit, List<String>>>>,
         iptal: () -> Boolean,
+        enCok: Int = ARAPCA_ADAY_YENI,
     ): ArapcaSonuc {
         val arapSet = arapKitaplar.toHashSet()
         val turkceVar = listeler.any { l -> l.any { (k, _) -> k.kitap !in arapSet } }
@@ -280,22 +336,29 @@ object KaynakBulucu {
             val v = vektor.takeIf { vektorlu }
             val r = NakilArama(vt, anlamEsigi = ARAPCA_SIRA_TABAN).ara(s, v, ozet?.takeIf { v != null }, arapKitaplar)
             r.kanitlar.values.flatten().mapNotNull { it.benzerlik }.maxOrNull()?.let { b -> enYakin = maxOf(enYakin ?: b, b) }
-            for (k in Tahkik.sec(r.kitaplar.map { it.kitap }, r.kanitlar, enCok = ARAPCA_ADAY_YENI)) {
+            for (k in Tahkik.sec(r.kitaplar.map { it.kitap }, r.kanitlar, enCok = enCok)) {
                 if (Tahkik.yalnizBaslik(k.alinti, k.bolum)) continue
                 if (k.eslesme == EslesmeTuru.ANLAM) anlamKanit += k to s.terimler else kelimeKanit += k to s.terimler
             }
         }
         // Kelime kanıtı önce; anlam adayı sırayla (benzerliğe göre), Türkçe ve Arapça kelime kanıtı yoksa yüksek tabanla.
         val anlamTaban = if (!turkceVar && kelimeKanit.isEmpty()) ARAPCA_YALNIZ_TABAN else ARAPCA_SIRA_TABAN
-        for ((k, t) in kelimeKanit) if (liste.size < ARAPCA_ADAY_YENI && gorulen.add("${k.kitap}|${k.sayfaNo}")) { liste += k to t; sozlukAday++ }
-        for ((k, t) in anlamKanit.sortedByDescending { it.first.benzerlik ?: 0.0 }) {
-            if (liste.size >= ARAPCA_ADAY_YENI) break
+        for ((k, t) in kelimeKanit) if (liste.size < enCok && gorulen.add("${k.kitap}|${k.sayfaNo}")) { liste += k to t; sozlukAday++ }
+        val anlamSirali = anlamKanit.sortedByDescending { it.first.benzerlik ?: 0.0 }
+        for ((k, t) in anlamSirali) {
+            if (liste.size >= enCok) break
             if ((k.benzerlik ?: 0.0) >= anlamTaban && gorulen.add("${k.kitap}|${k.sayfaNo}")) { liste += k to t; anlamAday++ }
         }
+        val kelimeSira = kelimeKanit.map { (k, _) -> AramaOlcumu.anahtar(k.kitap, k.sayfaNo) }.distinct()
+        val (ustu, alti) = anlamSirali.partition { (k, _) -> (k.benzerlik ?: 0.0) >= anlamTaban }
         if (enYakin == null && vektor != null && ozet != null) {
             enYakin = AnlamDizini(vt).ara(vektor, ozet, arapKitaplar, 1).firstOrNull()?.let { 1.0 - it.uzaklik }
         }
-        return ArapcaSonuc(liste, enYakin, satirlar.flatten(), satirlar, sozlukAday, anlamAday, atilan)
+        return ArapcaSonuc(
+            liste, enYakin, satirlar.flatten(), satirlar, sozlukAday, anlamAday, atilan,
+            kelimeSira, ustu.map { (k, _) -> AramaOlcumu.anahtar(k.kitap, k.sayfaNo) }.distinct(),
+            alti.map { (k, _) -> AramaOlcumu.anahtar(k.kitap, k.sayfaNo) }.distinct(),
+        )
     }
 
     /** Arapça terimin Arapça kitaplardaki sayfa sayısı, [sinir]+1'de kesilir (bütün kütüphane sayılmaz). */
@@ -324,10 +387,10 @@ object KaynakBulucu {
         val yeni = b.yeni
         return when (tur) {
             IstekTuru.TAHRIC -> b.kaynaklar
-            IstekTuru.GORUS -> Tahkik.sirala(b.kaynaklar, c, enCok = GORUS_EN_COK, ayirt = b.ayirt, kitapBasina = 1, dilKotasi = false, yeni = yeni)
-            IstekTuru.TARAMA -> Tahkik.kitapKitap(Tahkik.sirala(b.kaynaklar, c, enCok = TARAMA_EN_COK, ayirt = b.ayirt, kitapBasina = 2, dilKotasi = false, yeni = yeni))
-            IstekTuru.ISTILAH -> Tahkik.sirala(b.kaynaklar, c, ayirt = b.ayirt, oncelik = { IstekTuru.tarifMi(it.baglam ?: it.alinti) }, yeni = yeni)
-            IstekTuru.SORU -> Tahkik.sirala(b.kaynaklar, c, ayirt = b.ayirt, yeni = yeni)
+            IstekTuru.GORUS -> Tahkik.sirala(b.kaynaklar, c, enCok = GORUS_EN_COK, ayirt = b.ayirt, kitapBasina = 1, dilKotasi = false, yeni = yeni, ayar = b.siralama)
+            IstekTuru.TARAMA -> Tahkik.kitapKitap(Tahkik.sirala(b.kaynaklar, c, enCok = TARAMA_EN_COK, ayirt = b.ayirt, kitapBasina = 2, dilKotasi = false, yeni = yeni, ayar = b.siralama))
+            IstekTuru.ISTILAH -> Tahkik.sirala(b.kaynaklar, c, ayirt = b.ayirt, oncelik = { IstekTuru.tarifMi(it.baglam ?: it.alinti) }, yeni = yeni, ayar = b.siralama)
+            IstekTuru.SORU -> Tahkik.sirala(b.kaynaklar, c, ayirt = b.ayirt, yeni = yeni, ayar = b.siralama)
         }
     }
     /** 6.9: görüş karşılaştırmada ve konu taramasında en çok kart. */
@@ -489,7 +552,7 @@ object KaynakBulucu {
     /** K67 yeni yöntem: Arapça anlam adayı için güvenlik tabanı (pencere yok; sıra ve kota belirler). */
     const val ARAPCA_SIRA_TABAN = 0.25
     /** K67: Arapça aramadan alınan en çok kanıt (kelime + anlam). */
-    private const val ARAPCA_ADAY_YENI = 6
+    const val ARAPCA_ADAY_YENI = 6
     /** K67: sözlük terimi Arapça sayfaların en çok bu oranında geçmeli (ör. "عود" gibi çok sık kelimeler atılır). */
     private const val SIK_ORAN = 0.25
     /** K67: bir sözlük satırından en çok terim. */
@@ -500,7 +563,7 @@ object KaynakBulucu {
     private const val SEYREK_ORAN = 0.05
     private const val SEYREK_EN_AZ = 3
     /** Bir sorgudan alınan en çok kanıt (eserler arasında sırayla). */
-    private const val SORGU_BASINA = 9
+    const val SORGU_BASINA = 9
     /** Sıralamaya giden en çok aday (K62: sıralama kodda, ucuz). */
     const val EN_COK_ADAY = 18
     /** Çevre en çok bu kadar harf saklanır (modele giderken pasaj sayısına göre yeniden kırpılır). */
