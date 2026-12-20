@@ -140,10 +140,10 @@ class GeriYukleme(private val vt: Veritabani) {
 
     private fun tamDegistir() {
         // Çocuk tablolardan başlayarak boşalt, sonra ana tablolardan başlayarak yedektekini yaz.
-        for (t in listOf("page_fts", "search_index", "position", "toc", "page", "book", "bookmark", "highlight", "saved_passage", "pref", "chat_message", "chat_thread")) {
+        for (t in listOf("page_fts", "search_index", "position", "toc", "toc_user", "page", "book", "bookmark", "highlight", "saved_passage", "pref", "chat_message", "chat_thread")) {
             vt.calistir("DELETE FROM main.$t")
         }
-        for (t in listOf("book", "page", "toc", "position", "search_index", "bookmark", "highlight", "saved_passage", "pref", "chat_thread", "chat_message")) {
+        for (t in listOf("book", "page", "toc", "toc_user", "position", "search_index", "bookmark", "highlight", "saved_passage", "pref", "chat_thread", "chat_message")) {
             vt.calistir("INSERT INTO main.$t SELECT * FROM y.$t")
         }
         vt.calistir("INSERT INTO main.page_fts(rowid, text) SELECT rowid, text FROM y.page_fts")
@@ -162,6 +162,8 @@ class GeriYukleme(private val vt: Veritabani) {
                ON CONFLICT(book_id) DO UPDATE SET page_no=excluded.page_no, updated_at=excluded.updated_at""",
         )
         vt.calistir("INSERT OR IGNORE INTO main.bookmark SELECT * FROM y.bookmark")
+        // 3.0.0 (K76): kullanıcının İçindekiler başlıkları; yalnız cihazda bulunan kitaplara, kimlik yoksa eklenir.
+        vt.calistir("INSERT OR IGNORE INTO main.toc_user SELECT * FROM y.toc_user WHERE book_id IN (SELECT id FROM main.book)")
         vt.calistir(
             """UPDATE main.highlight SET book_id=s.book_id, page_no=s.page_no, block=s.block, start=s.start, "end"=s."end",
                   color=s.color, quote=s.quote, note=s.note, text_revision=s.text_revision, created_at=s.created_at

@@ -136,6 +136,39 @@ object BelgeMetni {
     private val ARAPCA_BOLUM = Regex("^(?:باب|فصل|كتاب|الباب|الفصل|مقدمة|المقدمة|خاتمة|الخاتمة)(?:\\s.*)?$")
 
     /**
+     * 3.0.0 (K76): Arapça başlık kalıbı, hareke ve tatvil silinmiş metinde; başta parantez/köşeli parantez olabilir,
+     * sonda iki nokta olabilir. Düzey: كتاب = 1, باب/مقدمة/خاتمة = 2, فصل/فرع/مسألة/تنبيه/تتمة = 3.
+     */
+    private val ARAPCA_BASLIK = Regex("^[\\s(\\[«{﴿]*(?:و)?(ال)?(كتاب|باب|فصل|فرع|مسالة|مسألة|تنبيه|تتمة|مقدمة|خاتمة)(?=[\\s:)\\]»}﴾]|$).*")
+    private val HAREKE = Regex("[\\u0610-\\u061A\\u064B-\\u065F\\u0670\\u06D6-\\u06ED\\u0640]")
+
+    /** Hareke ve tatvil silinmiş Arapça; diğer yazılar aynen. */
+    internal fun harekesiz(s: String): String = HAREKE.replace(s, "")
+
+    /** Arapça başlık kelimesine göre İçindekiler düzeyi; başlık değilse null. */
+    internal fun arapcaBaslikDuzeyi(satir: String): Int? {
+        val s = harekesiz(satir.trim())
+        if (s.length < 3 || s.length > 90) return null
+        val m = ARAPCA_BASLIK.matchEntire(s) ?: return null
+        return when (m.groupValues[2]) {
+            "كتاب" -> 1
+            "باب", "مقدمة", "خاتمة" -> 2
+            else -> 3
+        }
+    }
+
+    /** Türkçe bölüm kelimesine göre düzey: kitâbü = 1, bölüm/kısım/bab = 2, fasıl = 3; tanınmazsa 1. */
+    internal fun baslikDuzeyi(baslik: String): Int {
+        arapcaBaslikDuzeyi(baslik)?.let { return it }
+        val k = baslik.trim().lowercase(java.util.Locale.forLanguageTag("tr"))
+        return when {
+            Regex("^(?:[0-9ivxlc]+[.)]?\\s+)?(?:kitâbü|kitabü)\\b").containsMatchIn(k) -> 1
+            Regex("(?:^|\\s)(?:fasıl|fasl)\\b").containsMatchIn(k) -> 3
+            else -> 1
+        }
+    }
+
+    /**
      * Tek satırlık paragraf başlık mı? Kısa (2–80 harf), sonu noktalama değil ve ya tamamı büyük harf
      * (en az 3 harf) ya da "Birinci Bölüm", "Bab", "فصل" gibi bölüm kelimesiyle başlıyor. Uydurma yok:
      * yalnız metindeki satır başlık olarak işaretlenir.
@@ -143,12 +176,14 @@ object BelgeMetni {
     fun baslikMi(satir: String): Boolean {
         val s = satir.trim()
         if (s.length < 2 || s.length > 80) return false
-        if (s.last() in TERIM_SONU) return false
+        if (s.last() in TERIM_SONU && !(s.last() == ':' && arapcaBaslikDuzeyi(s) != null)) return false
         if (s.all { it.isDigit() || it.isWhitespace() || !it.isLetterOrDigit() }) return false
         val harfler = s.filter { it.isLetter() }
         if (harfler.length >= 3 && harfler.all { it.isUpperCase() }) return true
         if (s.length <= 60 && BOLUM_KELIMESI.matches(s)) return true
         if (s.length <= 60 && ARAPCA_BOLUM.matches(s)) return true
+        // 3.0.0 (K76): harekeli ya da parantezli Arapça başlık ("بَابُ الْمِيَاهِ", "(كتاب الطهارة)", "فصل:").
+        if (arapcaBaslikDuzeyi(s) != null) return true
         return false
     }
 
@@ -419,7 +454,10 @@ object BelgeMetni {
                 bosSayfa++
                 notSayfasi(no, BOS_SAYFA_NOTU).copy(baslik = etiket)
             } else {
-                for (b in bloklar) if (b[0] == "h2" && icindekiler.size < 2000) icindekiler += IcindekilerSatiri(1, b[1].replace("\u0001", "").replace("\u0002", "").take(200), no)
+                for (b in bloklar) if (b[0] == "h2" && icindekiler.size < 2000) {
+                    val t = b[1].replace("\u0001", "").replace("\u0002", "").take(200)
+                    icindekiler += IcindekilerSatiri(baslikDuzeyi(t), t, no)
+                }
                 val guven = girdi.ocrGuveni?.getOrNull(i)
                 BelgeSayfasi(no, bloklar, baslik = etiket, ocr = if (guven != null) 1 else 0, ocrGuven = guven?.coerceIn(0, 100))
             }
@@ -428,7 +466,10 @@ object BelgeMetni {
         val yerImleri = girdi.yerImleri.filter { it.sayfaNo in 1..sayfalar.size && it.baslik.isNotBlank() }
             .map { IcindekilerSatiri(it.duzey.coerceIn(1, 3), satirDuzelt(temizle(it.baslik).replace('\n', ' ')).take(200), it.sayfaNo) }
             .take(5000)
-        return PdfSonucu(BelgeIcerigi(sonuc, yerImleri.ifEmpty { icindekiler }), atilanSatir, bosSayfa, okunamayan, yerImleri.isNotEmpty())
+        // 3.0.0 (K76): yer imi yoksa kitabın basılı fihristi (başlık … sayfa); o da yoksa sezilen başlıklar.
+        val fihrist = if (yerImleri.isEmpty()) Fihrist.coz(sayfalar.map { sy -> sy.map { it.metin } }, etiketler) else emptyList()
+        val secilen = yerImleri.ifEmpty { fihrist.ifEmpty { icindekiler } }
+        return PdfSonucu(BelgeIcerigi(sonuc, secilen), atilanSatir, bosSayfa, okunamayan, yerImleri.isNotEmpty())
     }
 
     /** Üst/alt bilgi için bakılan satır sayısı (baştan ve sondan): kısa sayfada 1, 3 satırdan azsa hiç. */

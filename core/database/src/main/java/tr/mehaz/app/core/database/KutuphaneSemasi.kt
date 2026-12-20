@@ -3,7 +3,7 @@ package tr.mehaz.app.core.database
 import java.io.File
 
 /**
- * `library.db` şeması (docs/04_MIMARI/semalar/v1-reader.sql + v2-kitap-bilgisi.sql + v3-arama-dizini.sql + v4-pasaj.sql + v5-arsiv.sql + v6-anlam-dizini.sql + v7-sohbet.sql + v8-sohbet-ayn.sql + v9-kunye-serh.sql + v10-belge-kaynagi.sql + v11-ocr.sql). Metinler belgelerle
+ * `library.db` şeması (docs/04_MIMARI/semalar/v1-reader.sql + v2-kitap-bilgisi.sql + v3-arama-dizini.sql + v4-pasaj.sql + v5-arsiv.sql + v6-anlam-dizini.sql + v7-sohbet.sql + v8-sohbet-ayn.sql + v9-kunye-serh.sql + v10-belge-kaynagi.sql + v11-ocr.sql + v12-kullanici-basligi.sql). Metinler belgelerle
  * birebir aynıdır; birim testi karşılaştırır. Yayımlanmış bir geçiş değiştirilmez; yenisi eklenir.
  */
 object KutuphaneSemasi {
@@ -127,6 +127,13 @@ ALTER TABLE page ADD COLUMN ocr_conf INTEGER CHECK(ocr_conf IS NULL OR ocr_conf 
 ALTER TABLE page ADD COLUMN edited_at INTEGER CHECK(edited_at IS NULL OR edited_at>0);
 """
 
+    /** v12 kullanıcı başlıkları — `semalar/v12-kullanici-basligi.sql` ile aynı (3.0.0, K76). */
+    const val V12 = """-- v12: kullanıcının İçindekiler'e eklediği ve gizlediği başlıklar (3.0.0, K76). Kişisel veridir: yedeğe girer, kitap yenilenince korunur.
+-- hidden=0: kullanıcının eklediği başlık (okuyucuda "Başlık olarak ekle"); hidden=1: aynı sayfa ve başlıktaki otomatik başlık gizlenir.
+CREATE TABLE toc_user(id TEXT PRIMARY KEY,book_id TEXT NOT NULL REFERENCES book(id) ON DELETE CASCADE,page_no INTEGER NOT NULL CHECK(page_no>=1),title TEXT NOT NULL CHECK(length(title) BETWEEN 1 AND 200),level INTEGER NOT NULL DEFAULT 1 CHECK(level BETWEEN 1 AND 3),hidden INTEGER NOT NULL DEFAULT 0 CHECK(hidden IN (0,1)),created_at INTEGER NOT NULL);
+CREATE INDEX toc_user_book ON toc_user(book_id,page_no);
+"""
+
     val GECISLER: List<Gecis> = listOf(
         Gecis(1, "v1 okuyucu şeması") { it.betik(V1) },
         Gecis(2, "kitap bilgisi: ilim dalı ve cilt") { it.betik(V2) },
@@ -139,6 +146,7 @@ ALTER TABLE page ADD COLUMN edited_at INTEGER CHECK(edited_at IS NULL OR edited_
         Gecis(9, "künye ve şerh bağlantısı") { it.betik(V9) },
         Gecis(10, "belge kaynağı ve otomatik ilim dalı") { it.betik(V10) },
         Gecis(11, "OCR ile okunan sayfalar ve düzeltme") { it.betik(V11) },
+        Gecis(12, "kullanıcının İçindekiler başlıkları") { it.betik(V12) },
     )
 
     /**

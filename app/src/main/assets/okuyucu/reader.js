@@ -172,18 +172,31 @@ function openSheet(html,o={},cb){const sh=$('#sheet');sh.innerHTML=html;sh.style
 function closeSheet(){$('#sheet').className='glass';$('#bd').className='';send({t:'sheet',open:false})}
 $('#bd').onclick=closeSheet;
 /* TOC */
-function tocSheet(){const b=cur.b,t=b.toc;if(!t.length){toast('Bu kitapta içindekiler yok');return}
+let TOCED=false;
+function tocSheet(){const b=cur.b,t=b.toc;
  let ci=-1;{let lo=0,hi=t.length-1;while(lo<=hi){const m=(lo+hi)>>1;if(t[m][2]<=cur.n){ci=m;lo=m+1}else hi=m-1}}
  const par=t.map(()=>-1),stk=[];t.forEach((e,i)=>{while(stk.length&&t[stk[stk.length-1]][0]>=e[0])stk.pop();par[i]=stk.length?stk[stk.length-1]:-1;stk.push(i)});
  const kids=t.map((e,i)=>i+1<t.length&&t[i+1][0]>e[0]);
  const open=new Set();for(let i=ci;i>=0;i=par[i])open.add(i);t.forEach((e,i)=>{if(e[0]===1&&!b.rtl)open.add(i)});
- openSheet(`<div class="sh"><h3>İçindekiler</h3><button class="ib" data-close>${ic('x')}</button></div><div class="tfw"><input class="fi" id="tf" placeholder="Başlıklarda ara…" ${b.rtl?'dir="rtl"':''}></div><div class="sb" style="padding-top:0"><div id="tl"></div></div>`,{full:true},()=>{
+ openSheet(`<div class="sh"><h3>İçindekiler</h3><button class="btn2 tced" id="tced">${TOCED?'Bitti':'Düzenle'}</button><button class="ib" data-close>${ic('x')}</button></div><div class="tfw"><input class="fi" id="tf" placeholder="Başlıklarda ara…" ${b.rtl?'dir="rtl"':''}></div><div class="sb" style="padding-top:0"><div id="tl"></div></div>`,{full:true},()=>{
   const L=$('#tl');
-  const row=(i,flat)=>{const e=t[i];return `<div class="tr l${flat?1:Math.min(e[0],5)}${i===ci?' cur':''}" data-i="${i}"><span class="cv ${open.has(i)?'o':''}" data-c="${i}">${!flat&&kids[i]?ic('fwd'):''}</span><button class="tt ${b.rtl?'ar':''}" style="text-align:start;flex:1" data-g="${e[2]}">${esc(e[1])}</button><span class="pp">${e[2]}</span></div>`};
-  const draw=()=>{const q=normQ($('#tf').value);let h='';if(q){const f=[];for(let i=0;i<t.length&&f.length<250;i++)if((b.rtl?normAr:normTr)(t[i][1]).includes(q))f.push(i);h=f.map(i=>row(i,true)).join('')||'<div class="hint">Eşleşen başlık yok.</div>'}else{for(let i=0;i<t.length;i++){let ok=true;for(let p=par[i];p>=0;p=par[p])if(!open.has(p)){ok=false;break}if(ok)h+=row(i)}}L.innerHTML=h;
+  const row=(i,flat)=>{const e=t[i];return `<div class="tr l${flat?1:Math.min(e[0],5)}${i===ci?' cur':''}" data-i="${i}"><span class="cv ${open.has(i)?'o':''}" data-c="${i}">${!flat&&kids[i]?ic('fwd'):''}</span><button class="tt ${b.rtl?'ar':''}" style="text-align:start;flex:1" data-g="${e[2]}">${esc(e[1])}</button><span class="pp">${e[2]}</span>${TOCED?tocEdBtns(i,e):''}</div>`};
+  const draw=()=>{const q=normQ($('#tf').value);let h='';if(q){const f=[];for(let i=0;i<t.length&&f.length<250;i++)if((b.rtl?normAr:normTr)(t[i][1]).includes(q))f.push(i);h=f.map(i=>row(i,true)).join('')||'<div class="hint">Eşleşen başlık yok.</div>'}else{for(let i=0;i<t.length;i++){let ok=true;for(let p=par[i];p>=0;p=par[p])if(!open.has(p)){ok=false;break}if(ok)h+=row(i)}}if(!t.length)h=`<div class="hint">Bu kitapta içindekiler yok. Okurken bir satırı seçip ${ic('list')} ile başlık ekleyebilirsiniz.</div>`;if(TOCED)h+='<button class="btn2" id="tcun" style="width:100%;margin:12px 0 4px">Gizlenen başlıkları geri getir</button>';L.innerHTML=h;tocEdBind(L);
    $$('[data-g]',L).forEach(e=>e.onclick=()=>{closeSheet();gotoPage(+e.dataset.g);cur.jumped=true});
    $$('[data-c]',L).forEach(e=>e.onclick=ev=>{ev.stopPropagation();const i=+e.dataset.c;if(!kids[i])return;open.has(i)?open.delete(i):open.add(i);const st=L.scrollTop,sb=$('.sb',$('#sheet')).scrollTop;draw();$('.sb',$('#sheet')).scrollTop=sb})};
-  draw();$('#tf').oninput=draw;const c=$('.cur',L);if(c)setTimeout(()=>c.scrollIntoView({block:'center'}),30)})}
+  draw();$('#tf').oninput=draw;$('#tced').onclick=()=>{TOCED=!TOCED;tocSheet()};const c=$('.cur',L);if(c)setTimeout(()=>c.scrollIntoView({block:'center'}),30)})}
+function tocEdBtns(i,e){return`<span class="tce">${e[3]?`<button class="ib" data-tren="${i}" aria-label="Yeniden adlandır">${ic('pen')}</button>`:''}<button class="ib" data-tdel="${i}" aria-label="${e[3]?'Sil':'Gizle'}">${ic('trash')}</button></span>`}
+function tocEdBind(L){const b=cur.b,t=b.toc;
+ $$('[data-tdel]',L).forEach(x=>x.onclick=ev=>{ev.stopPropagation();const e=t[+x.dataset.tdel];if(!e)return;tocOp(e[3]?{op:'del',k:e[3]}:{op:'hide',n:e[2],title:e[1]})});
+ $$('[data-tren]',L).forEach(x=>x.onclick=ev=>{ev.stopPropagation();const e=t[+x.dataset.tren];if(!e)return;const r=x.closest('.tr'),tt=$('.tt',r);if(!tt)return;
+  tt.outerHTML=`<input class="fi tri" value="${esc(e[1])}" maxlength="200" ${b.rtl?'dir="rtl"':''}>`;const inp=$('.tri',r);inp.focus();
+  const bit=()=>{inp.onblur=null;const v=inp.value.trim();if(v&&v!==e[1])tocOp({op:'ren',k:e[3],title:v});else tocSheet()};
+  inp.onkeydown=k=>{if(k.key==='Enter'){k.preventDefault();bit()}};inp.onblur=bit});
+ const u=$('#tcun');if(u)u.onclick=()=>tocOp({op:'unhide'})}
+function setToc(t){if(Array.isArray(t))cur.b.toc=t.filter(e=>Array.isArray(e)&&Number.isFinite(e[0])&&typeof e[1]==='string'&&Number.isFinite(e[2]))}
+function tocOp(o){ask({t:'toc',bk:cur.b.id,...o}).then(m=>{setToc(m.toc);tocSheet()}).catch(()=>toast('İçindekiler değiştirilemedi'))}
+function tocAdd(txt){const title=txt.replace(/\s+/g,' ').trim().slice(0,200);try{getSelection().removeAllRanges()}catch(e){}selbar.classList.remove('on');if(!title)return;
+ ask({t:'toc',op:'add',bk:cur.b.id,n:cur.n,title}).then(m=>{setToc(m.toc);toast("İçindekiler'e eklendi")}).catch(()=>toast('Başlık eklenemedi'))}
 /* settings */
 function settingsSheet(inReader){const p=S.prefs;
  const th=[['auto','Otomatik','linear-gradient(135deg,#F6F2E9 50%,#121826 50%)','#888'],['paper','Kâğıt','#F6F2E9','#2A2823'],['sepia','Sepya','#EADDBF','#46382A'],['night','Gece','#121826','#D5DBE6'],['oled','Siyah','#000','#BFC5CF']];
@@ -207,12 +220,13 @@ function doReset(){S={prefs:{...DEF},pos:{},last:null,marks:[],hls:[]};save();ap
 const selbar=$('#selbar');let selT;
 function selInfo(){const s=getSelection();if(!s||s.isCollapsed||!s.rangeCount)return null;const r=s.getRangeAt(0);if(!pageEl.contains(r.commonAncestorContainer))return null;const blk=n=>{n=n.nodeType===3?n.parentElement:n;return n.closest('[data-b]')};const a=blk(r.startContainer),z=blk(r.endContainer);return{r,a,z,text:s.toString()}}
 function offs(el,node,off){const rg=document.createRange();rg.selectNodeContents(el);rg.setEnd(node,off);return rg.toString().length}
-document.addEventListener('selectionchange',()=>{clearTimeout(selT);selT=setTimeout(()=>{if(view!=='reader'){selbar.classList.remove('on');return}const i=selInfo();if(!i||!i.text.trim()){selbar.classList.remove('on');return}const rc=i.r.getBoundingClientRect();selbar.innerHTML=`<button data-a="h1" aria-label="Sarı vurgu"><span class="dot d1"></span></button><button data-a="h2" aria-label="Yeşil vurgu"><span class="dot d2"></span></button><button data-a="h3" aria-label="Pembe vurgu"><span class="dot d3"></span></button><button data-a="note" aria-label="Not ekle">${ic('pen')}</button><button data-a="copy" aria-label="Kopyala">${ic('copy')}</button>`;selbar.classList.add('on');const w=selbar.offsetWidth;let top=rc.top-62;if(top<80)top=rc.bottom+14;top=Math.max(80,Math.min(innerHeight-150,top));selbar.style.top=top+'px';selbar.style.left=Math.max(8,Math.min(innerWidth-w-8,rc.left+rc.width/2-w/2))+'px'},200)});
+document.addEventListener('selectionchange',()=>{clearTimeout(selT);selT=setTimeout(()=>{if(view!=='reader'){selbar.classList.remove('on');return}const i=selInfo();if(!i||!i.text.trim()){selbar.classList.remove('on');return}const rc=i.r.getBoundingClientRect();selbar.innerHTML=`<button data-a="h1" aria-label="Sarı vurgu"><span class="dot d1"></span></button><button data-a="h2" aria-label="Yeşil vurgu"><span class="dot d2"></span></button><button data-a="h3" aria-label="Pembe vurgu"><span class="dot d3"></span></button><button data-a="note" aria-label="Not ekle">${ic('pen')}</button><button data-a="toc" aria-label="Başlık olarak ekle">${ic('list')}</button><button data-a="copy" aria-label="Kopyala">${ic('copy')}</button>`;selbar.classList.add('on');const w=selbar.offsetWidth;let top=rc.top-62;if(top<80)top=rc.bottom+14;top=Math.max(80,Math.min(innerHeight-150,top));selbar.style.top=top+'px';selbar.style.left=Math.max(8,Math.min(innerWidth-w-8,rc.left+rc.width/2-w/2))+'px'},200)});
 selbar.addEventListener('mousedown',e=>e.preventDefault());selbar.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
 /* M7: touchstart engellendiği için dokunmatikte click gelmiyordu. */
 selbar.addEventListener('touchend',e=>{e.preventDefault();e.target.closest('button')?.click()},{passive:false});
 selbar.addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;const a=bt.dataset.a,i=selInfo();if(!i)return;
  if(a==='copy'){copyText(i.text);return}
+ if(a==='toc'){tocAdd(i.text);return}
  if(i.a!==i.z||!i.a){toast('Vurgu için tek paragraf içinde seçim yapın');return}
  const el=i.a,s=offs(el,i.r.startContainer,i.r.startOffset),en=offs(el,i.r.endContainer,i.r.endOffset);if(en<=s)return;
  const h={id:'h'+Date.now(),bk:cur.b.id,n:cur.n,b:+el.dataset.b,s,e:en,c:a==='note'?1:+a[1],t:el.textContent.slice(s,en).slice(0,400),note:'',ts:Date.now()};S.hls.push(h);save();getSelection().removeAllRanges();selbar.classList.remove('on');const st=rS.scrollTop;renderPage().then(()=>{rS.scrollTop=st;if(a==='note')hlSheet(h.id)})});

@@ -261,6 +261,39 @@ class OkuyucuActivity : ComponentActivity() {
                 ozgunSayfaEkrani.launch(OzgunSayfaActivity.niyet(this, kitapId, istek.sayfaNo, istek.duzelt))
             }
             is KopruIstegi.Hata -> Log.e(ETIKET, "Okuyucu hatası: ${istek.mesaj}")
+            is KopruIstegi.Baslik -> baslikIslemi(istek, yanit)
+        }
+    }
+
+    /** İçindekiler'de kullanıcı başlığı (3.0.0, K76): yazıcı iş parçacığında yazılır, güncel liste okuyucuya döner. */
+    private fun baslikIslemi(istek: KopruIstegi.Baslik, yanit: JavaScriptReplyProxy) {
+        if (istek.kitap != kitapId) {
+            yanit.postMessage(Kopru.hataYaniti(istek.id))
+            return
+        }
+        val app = applicationContext
+        KutuphaneDeposu.yazici.execute {
+            val cevap = runCatching {
+                val vt = KutuphaneDeposu.vt(app)
+                val b = tr.mehaz.app.core.database.kitap.KullaniciBasliklari(vt)
+                when (istek.islem) {
+                    "add" -> b.ekle(kitapId, istek.sayfa!!, istek.baslik!!)
+                    "ren" -> b.yenidenAdlandir(kitapId, istek.kimlik!!, istek.baslik!!)
+                    "del" -> b.sil(kitapId, istek.kimlik!!)
+                    "hide" -> b.gizle(kitapId, istek.sayfa!!, istek.baslik!!)
+                    "unhide" -> b.gizlenenleriGeriGetir(kitapId)
+                }
+                val sb = StringBuilder("[")
+                b.birlesik(kitapId).forEachIndexed { i, t ->
+                    if (i > 0) sb.append(',')
+                    sb.append('[').append(t.duzey).append(',').append(tr.mehaz.app.core.database.MiniJson.tirnakla(t.baslik)).append(',').append(t.sayfa)
+                    t.kimlik?.let { sb.append(',').append(tr.mehaz.app.core.database.MiniJson.tirnakla(it)) }
+                    sb.append(']')
+                }
+                Kopru.basliklarYaniti(istek.id, sb.append(']').toString())
+            }.onFailure { Log.e(ETIKET, "İçindekiler başlığı yazılamadı", it) }
+                .getOrElse { Kopru.hataYaniti(istek.id) }
+            ana.post { if (!isDestroyed) yanit.postMessage(cevap) }
         }
     }
 

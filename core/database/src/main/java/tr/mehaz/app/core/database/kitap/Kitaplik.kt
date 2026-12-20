@@ -195,10 +195,13 @@ class Kitaplik(private val vt: Veritabani, private val saat: () -> Long = System
         numaralar.forEachIndexed { i, n -> if (i > 0) sb.append(','); sb.append(n) }
         sb.append("],\"toc\":[")
         var ilk = true
-        vt.sorgu("SELECT level, title, page_no FROM toc WHERE book_id=? ORDER BY ord", id) { s ->
+        // 3.0.0 (K76): otomatik başlıklar (gizlenenler hariç) + kullanıcı başlıkları; kullanıcı başlığının 4. öğesi kimliğidir.
+        for (t in KullaniciBasliklari(vt).birlesik(id)) {
             if (!ilk) sb.append(',')
             ilk = false
-            sb.append('[').append(s.int(0)).append(',').append(MiniJson.tirnakla(s.metin(1) ?: "")).append(',').append(s.int(2)).append(']')
+            sb.append('[').append(t.duzey).append(',').append(MiniJson.tirnakla(t.baslik)).append(',').append(t.sayfa)
+            t.kimlik?.let { sb.append(',').append(MiniJson.tirnakla(it)) }
+            sb.append(']')
         }
         sb.append("],\"ns\":[")
         aranmaz.forEachIndexed { i, n -> if (i > 0) sb.append(','); sb.append(n) }

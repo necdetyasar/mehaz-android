@@ -33,6 +33,44 @@ class KutuphaneSemasiTest {
         assertEquals(belge10, KutuphaneSemasi.V10)
         val belge11 = File(System.getProperty("mehaz.semalar"), "v11-ocr.sql").readText()
         assertEquals(belge11, KutuphaneSemasi.V11)
+        val belge12 = File(System.getProperty("mehaz.semalar"), "v12-kullanici-basligi.sql").readText()
+        assertEquals(belge12, KutuphaneSemasi.V12)
+    }
+
+    /** 2.6.x veritabanı (v11): v12'ye yükseltmeden önce yedek; kitap, İçindekiler ve notlar kalır; kullanıcı başlığı eklenir, kitapla silinir. */
+    @Test fun v11denV12yeYedekliGecisVeKullaniciBasligi() {
+        val dosya = File(klasor.root, "library.db")
+        Veritabani.ac(dosya).use { vt ->
+            GecisYoneticisi.uygula(vt, KutuphaneSemasi.GECISLER.take(11))
+            vt.calistir("INSERT INTO book(id,title,lang,source_sha256,added_at) VALUES('k','K','ar','00',1)")
+            vt.calistir("INSERT INTO toc(book_id,ord,level,title,page_no) VALUES('k',0,1,'باب',3)")
+            vt.calistir("INSERT INTO highlight(id,book_id,page_no,block,start,\"end\",color,quote,note,text_revision,created_at) VALUES('h','k',1,0,0,3,1,'abc','not',1,1)")
+            assertEquals(11, vt.semaSurumu)
+        }
+        KutuphaneSemasi.ac(dosya, File(klasor.root, "yedek")).use { vt ->
+            assertEquals(12, vt.semaSurumu)
+            assertEquals("باب", vt.tek("SELECT title FROM toc") { it.metin(0) })
+            assertEquals("not", vt.tek("SELECT note FROM highlight") { it.metin(0) })
+            vt.calistir("INSERT INTO toc_user(id,book_id,page_no,title,level,hidden,created_at) VALUES('u','k',5,'فصل',2,0,1)")
+            for (sql in listOf(
+                "INSERT INTO toc_user(id,book_id,page_no,title,created_at) VALUES('x','k',0,'a',1)",
+                "INSERT INTO toc_user(id,book_id,page_no,title,created_at) VALUES('x','k',1,'',1)",
+                "INSERT INTO toc_user(id,book_id,page_no,title,level,created_at) VALUES('x','k',1,'a',4,1)",
+                "INSERT INTO toc_user(id,book_id,page_no,title,created_at) VALUES('x','yok',1,'a',1)",
+            )) {
+                try {
+                    vt.calistir(sql)
+                    fail("kabul edilmemeliydi: $sql")
+                } catch (e: SqliteHatasi) {
+                    assertEquals(19, e.birincilKod)
+                }
+            }
+            vt.calistir("DELETE FROM book WHERE id='k'")
+            assertEquals(0, vt.tek("SELECT count(*) FROM toc_user") { it.int(0) })
+        }
+        val yedekler = File(klasor.root, "yedek").listFiles().orEmpty()
+        assertEquals(1, yedekler.size)
+        Veritabani.ac(yedekler[0]).use { y -> assertEquals(11, y.semaSurumu) }
     }
 
     /** 2.5.x veritabanı (v10): v11'e yükseltmeden önce yedek; kitap, sayfa ve notlar aynen kalır; sayfalar dijital. */
@@ -46,7 +84,7 @@ class KutuphaneSemasiTest {
             assertEquals(10, vt.semaSurumu)
         }
         KutuphaneSemasi.ac(dosya, File(klasor.root, "yedek")).use { vt ->
-            assertEquals(11, vt.semaSurumu)
+            assertEquals(KutuphaneSemasi.GECISLER.size, vt.semaSurumu)
             assertEquals("[[\"p\",\"abc\"]]", vt.tek("SELECT blocks FROM page") { it.metin(0) })
             assertEquals(1, vt.tek("SELECT ocr=0 AND ocr_conf IS NULL FROM page") { it.int(0) })
             assertEquals("not", vt.tek("SELECT note FROM highlight") { it.metin(0) })
@@ -405,7 +443,7 @@ class KutuphaneSemasiTest {
         KutuphaneSemasi.ac(File(klasor.root, "library.db"), File(klasor.root, "yedek")).use { vt ->
             assertEquals(KutuphaneSemasi.GECISLER.size, vt.semaSurumu)
             val tablolar = vt.sorgu("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'page_fts%' ORDER BY name") { it.metin(0) }
-            assertEquals(listOf("book", "bookmark", "chat_message", "chat_thread", "highlight", "page", "position", "pref", "saved_passage", "search_index", "sem_chunk", "sem_gen", "sem_index", "toc"), tablolar)
+            assertEquals(listOf("book", "bookmark", "chat_message", "chat_thread", "highlight", "page", "position", "pref", "saved_passage", "search_index", "sem_chunk", "sem_gen", "sem_index", "toc", "toc_user"), tablolar)
             assertEquals(1, vt.tek("SELECT count(*) FROM sqlite_master WHERE name='page_fts'") { it.int(0) })
         }
         // İkinci açılış: şema güncel, yedek gerekmez.

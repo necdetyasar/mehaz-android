@@ -46,6 +46,12 @@ sealed interface KopruIstegi {
 
     /** Okuyucuda yakalanmamış JS hatası (günlüğe yazılır; okuyucu ekranda da bildirir). */
     data class Hata(val mesaj: String) : KopruIstegi
+
+    /**
+     * İçindekiler'de kullanıcı başlığı (3.0.0, K76): [islem] add (sayfa + başlık), ren (kimlik + başlık), del (kimlik),
+     * hide (sayfa + başlık; otomatik başlığı gizler), unhide (gizlenenler geri gelir). Yanıt güncel İçindekiler'dir.
+     */
+    data class Baslik(val id: Int, val kitap: String, val islem: String, val sayfa: Int?, val baslik: String?, val kimlik: String?) : KopruIstegi
 }
 
 object Kopru {
@@ -90,6 +96,22 @@ object Kopru {
                 }
                 val sonraki = tamsayi(m["after"])?.takeIf { it >= -1 } ?: return null
                 KopruIstegi.KitaptaBul(id, kitap, q, tum, sonraki)
+            }
+            "toc" -> {
+                val id = tamsayi(m["id"]) ?: return null
+                val kitap = kimlik(m["bk"]) ?: return null
+                val islem = (m["op"] as? String)?.takeIf { it in setOf("add", "ren", "del", "hide", "unhide") } ?: return null
+                val sayfa = tamsayi(m["n"])?.takeIf { it >= 1 }
+                val baslik = (m["title"] as? String)?.takeIf { it.isNotBlank() && it.length <= 2000 }
+                val k = (m["k"] as? String)?.takeIf { it.startsWith("u:") && it.length in 3..64 }?.removePrefix("u:")
+                val gecerli = when (islem) {
+                    "add", "hide" -> sayfa != null && baslik != null
+                    "ren" -> k != null && baslik != null
+                    "del" -> k != null
+                    else -> true
+                }
+                if (!gecerli) return null
+                KopruIstegi.Baslik(id, kitap, islem, sayfa, baslik, k)
             }
             "copy" -> (m["text"] as? String)
                 ?.takeIf { it.isNotEmpty() && it.length <= EN_BUYUK_KOPYA }
@@ -248,6 +270,9 @@ object Kopru {
     fun sayfaYaniti(id: Int, sayfaJson: String): String = "{\"id\":$id,\"ok\":true,\"page\":$sayfaJson}"
 
     fun hataYaniti(id: Int): String = "{\"id\":$id,\"ok\":false}"
+
+    /** İçindekiler yanıtı (3.0.0, K76): [tocJson] okuyucu meta biçiminde dizi ([[düzey, başlık, sayfa, kimlik?], …]). */
+    fun basliklarYaniti(id: Int, tocJson: String): String = "{\"id\":$id,\"ok\":true,\"toc\":$tocJson}"
 
     const val PANELI_KAPAT = "{\"t\":\"closeSheet\"}"
 

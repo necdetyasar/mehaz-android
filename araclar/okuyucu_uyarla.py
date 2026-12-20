@@ -330,4 +330,37 @@ rep("else if(m.t==='navBack')navBack()};",
     "<span class=\"ocrd\">${FEAT.orig===true?'<button data-orig>Özgün sayfa</button>':''}<button data-fix>${ok?'Düzelt':'Kontrol et'}</button></span></div>`}\n"
     "function reloadPage(){CACHE.clear();if(cur&&cur.b&&!cur.home)renderPage()}")
 
+# M19 (3.0.0, K76): İçindekiler'de kullanıcı başlığı. Seçim çubuğunda "Başlık olarak ekle" ({t:'toc',op:'add',bk,n,title});
+# İçindekiler panelinde "Düzenle": kullanıcı başlığı yeniden adlandırılır/silinir, otomatik başlık gizlenir, gizlenenler geri gelir.
+# Yanıt güncel İçindekiler'dir (kullanıcı başlığının 4. öğesi "u:<kimlik>"). İçindekiler boşsa panel ipucuyla açılır.
+# CSS: reader.css sonundaki "3.0.0 İçindekiler" bölümü.
+rep("""<button data-a="copy" aria-label="Kopyala">${ic('copy')}</button>`;selbar.classList.add('on');""",
+    """<button data-a="toc" aria-label="Başlık olarak ekle">${ic('list')}</button><button data-a="copy" aria-label="Kopyala">${ic('copy')}</button>`;selbar.classList.add('on');""")
+rep(""" if(a==='copy'){copyText(i.text);return}""",""" if(a==='copy'){copyText(i.text);return}
+ if(a==='toc'){tocAdd(i.text);return}""")
+rep("""function tocSheet(){const b=cur.b,t=b.toc;if(!t.length){toast('Bu kitapta içindekiler yok');return}""",
+    """let TOCED=false;
+function tocSheet(){const b=cur.b,t=b.toc;""")
+rep("""openSheet(`<div class="sh"><h3>İçindekiler</h3><button class="ib" data-close>${ic('x')}</button></div>""",
+    """openSheet(`<div class="sh"><h3>İçindekiler</h3><button class="btn2 tced" id="tced">${TOCED?'Bitti':'Düzenle'}</button><button class="ib" data-close>${ic('x')}</button></div>""")
+rep("""<span class="pp">${e[2]}</span></div>`};""","""<span class="pp">${e[2]}</span>${TOCED?tocEdBtns(i,e):''}</div>`};""")
+rep("""if(ok)h+=row(i)}}L.innerHTML=h;""",
+    """if(ok)h+=row(i)}}if(!t.length)h=`<div class="hint">Bu kitapta içindekiler yok. Okurken bir satırı seçip ${ic('list')} ile başlık ekleyebilirsiniz.</div>`;if(TOCED)h+='<button class="btn2" id="tcun" style="width:100%;margin:12px 0 4px">Gizlenen başlıkları geri getir</button>';L.innerHTML=h;tocEdBind(L);""")
+rep("""draw();$('#tf').oninput=draw;""","""draw();$('#tf').oninput=draw;$('#tced').onclick=()=>{TOCED=!TOCED;tocSheet()};""")
+rep("""/* settings */
+function settingsSheet(""","""function tocEdBtns(i,e){return`<span class="tce">${e[3]?`<button class="ib" data-tren="${i}" aria-label="Yeniden adlandır">${ic('pen')}</button>`:''}<button class="ib" data-tdel="${i}" aria-label="${e[3]?'Sil':'Gizle'}">${ic('trash')}</button></span>`}
+function tocEdBind(L){const b=cur.b,t=b.toc;
+ $$('[data-tdel]',L).forEach(x=>x.onclick=ev=>{ev.stopPropagation();const e=t[+x.dataset.tdel];if(!e)return;tocOp(e[3]?{op:'del',k:e[3]}:{op:'hide',n:e[2],title:e[1]})});
+ $$('[data-tren]',L).forEach(x=>x.onclick=ev=>{ev.stopPropagation();const e=t[+x.dataset.tren];if(!e)return;const r=x.closest('.tr'),tt=$('.tt',r);if(!tt)return;
+  tt.outerHTML=`<input class="fi tri" value="${esc(e[1])}" maxlength="200" ${b.rtl?'dir="rtl"':''}>`;const inp=$('.tri',r);inp.focus();
+  const bit=()=>{inp.onblur=null;const v=inp.value.trim();if(v&&v!==e[1])tocOp({op:'ren',k:e[3],title:v});else tocSheet()};
+  inp.onkeydown=k=>{if(k.key==='Enter'){k.preventDefault();bit()}};inp.onblur=bit});
+ const u=$('#tcun');if(u)u.onclick=()=>tocOp({op:'unhide'})}
+function setToc(t){if(Array.isArray(t))cur.b.toc=t.filter(e=>Array.isArray(e)&&Number.isFinite(e[0])&&typeof e[1]==='string'&&Number.isFinite(e[2]))}
+function tocOp(o){ask({t:'toc',bk:cur.b.id,...o}).then(m=>{setToc(m.toc);tocSheet()}).catch(()=>toast('İçindekiler değiştirilemedi'))}
+function tocAdd(txt){const title=txt.replace(/\\s+/g,' ').trim().slice(0,200);try{getSelection().removeAllRanges()}catch(e){}selbar.classList.remove('on');if(!title)return;
+ ask({t:'toc',op:'add',bk:cur.b.id,n:cur.n,title}).then(m=>{setToc(m.toc);toast("İçindekiler'e eklendi")}).catch(()=>toast('Başlık eklenemedi'))}
+/* settings */
+function settingsSheet(""")
+
 open(sys.argv[2],'w').write(out)
