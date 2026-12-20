@@ -2,8 +2,15 @@ package tr.mehaz.app.kutuphane
 
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
+import android.util.Log
+import tr.mehaz.app.core.database.kitap.BelgeMetni
+import tr.mehaz.app.core.database.kitap.IcindekilerSatiri
 import tr.mehaz.app.core.database.kitap.IptalEdildi
 import tr.mehaz.app.core.database.kitap.KitapDosyasiHatasi
+import tr.mehaz.app.core.pdf.PdfAcilamadi
+import tr.mehaz.app.core.pdf.PdfBelgesi
+import tr.mehaz.app.core.pdf.PdfCozucu
+import tr.mehaz.app.core.pdf.PdfParolali
 import java.io.File
 import java.io.IOException
 
@@ -11,33 +18,84 @@ import java.io.IOException
 class SifreliPdf : Exception("Şifreli PDF")
 
 /**
- * PDF'in metin katmanını Android'in kendi PDF motoruyla (PdfRenderer, API 35 metin okuma) sayfa sayfa okur
- * (2.4.0, K73; PLAN 8.1/8.3). Ek kütüphane yok, ağ yok. Taranmış sayfada metin katmanı olmadığından boş metin döner;
- * OCR sonraki pakette. Arapça metnin sırası telefonda denenecek (8.1 denemesi).
+ * PDF'in metin katmanını okur (Paket A2, K74). Asıl yol pdfium + [PdfCozucu]: satırlar geometriden kurulur,
+ * harekeler harfine bağlanır, eski Arapça kodlamalar çözülür, çözülemeyen yazı tipi "okunamadı" işaretlenir;
+ * yer imleri içindekiler, sayfa etiketleri basılı sayfa numarası olur. Yerel kütüphane yüklenemezse (beklenmez)
+ * Android'in kendi PDF motoruna (PdfRenderer, 2.4.0 yolu) düşülür. Ağ yok; taranmış sayfa boş döner (OCR sonra).
  */
 object PdfMetni {
 
-    fun sayfaSayisi(dosya: File): Int = ac(dosya) { it.pageCount }
+    /** Okuma sonucu: kitap biçimine çevrilecek girdi ve rapor için sayılar. */
+    class Okunan(
+        val girdi: BelgeMetni.PdfGirdisi,
+        /** Çözülen (eski kodlamalı) yazı tipi adları. */
+        val cozulenYaziTipi: List<String>,
+        /** Okunamayan yazı tipi adları. */
+        val okunamayanYaziTipi: List<String>,
+        /** Yedek motor kullanıldıysa true (Arapça onarımı ve yer imi yok). */
+        val yedekMotor: Boolean,
+    ) {
+        val sayfaSayisi get() = girdi.sayfalar.size
+        /** Sayfanın düz metni (künye, dil ve boş sayfa sayımı için). */
+        fun sayfaMetni(i: Int) = girdi.sayfalar[i].joinToString("\n") { it.metin }
+    }
 
-    /** Her sayfanın metni (satırlar \n ile). [ilerleme] okunan sayfa sayısıyla çağrılır. */
-    fun oku(dosya: File, iptalMi: () -> Boolean, ilerleme: (okunan: Int, toplam: Int) -> Unit): List<String> = ac(dosya) { r ->
+    fun sayfaSayisi(dosya: File): Int = try {
+        PdfBelgesi.ac(dosya).use { it.sayfaSayisi }
+    } catch (e: LinkageError) {
+        Log.w(ETIKET, "pdfium yüklenemedi; Android PDF motoru kullanılacak", e)
+        renderer(dosya) { it.pageCount }
+    } catch (e: PdfParolali) {
+        throw SifreliPdf()
+    } catch (e: PdfAcilamadi) {
+        throw KitapDosyasiHatasi(e.message ?: "PDF açılamadı.")
+    }
+
+    /** [ilerleme] okunan sayfa sayısıyla çağrılır. */
+    fun oku(dosya: File, iptalMi: () -> Boolean, ilerleme: (okunan: Int, toplam: Int) -> Unit): Okunan {
+        val belge = try {
+            PdfBelgesi.ac(dosya)
+        } catch (e: LinkageError) {
+            Log.w(ETIKET, "pdfium yüklenemedi; Android PDF motoru kullanılacak", e)
+            return yedek(dosya, iptalMi, ilerleme)
+        } catch (e: PdfParolali) {
+            throw SifreliPdf()
+        } catch (e: PdfAcilamadi) {
+            throw KitapDosyasiHatasi(e.message ?: "PDF açılamadı.")
+        }
+        val sonuc = try {
+            belge.use { PdfCozucu(PdfCozucu.kaynak(it)).coz(iptalMi, ilerleme) }
+        } catch (e: InterruptedException) {
+            throw IptalEdildi()
+        }
+        val sayfalar = sonuc.sayfalar.map { s -> s.satirlar.map { BelgeMetni.PdfSatiri(it.metin, it.baslik, it.paragrafBasi) } }
+        val yerImleri = sonuc.icindekiler.map { IcindekilerSatiri(it.duzey, it.baslik, it.sayfa + 1) }
+        val etiketler = sonuc.etiketler?.mapIndexed { i, e -> e ?: (i + 1).toString() }
+        return Okunan(
+            BelgeMetni.PdfGirdisi(sayfalar, yerImleri, etiketler),
+            sonuc.rapor.cozulenYaziTipleri, sonuc.rapor.okunamazYaziTipleri, yedekMotor = false,
+        )
+    }
+
+    /** 2.4.0 yolu: Android'in PDF motoru (satır sınırları kaba, Arapça onarımı yok). */
+    private fun yedek(dosya: File, iptalMi: () -> Boolean, ilerleme: (okunan: Int, toplam: Int) -> Unit): Okunan = renderer(dosya) { r ->
         val toplam = r.pageCount
         val sonuc = ArrayList<String>(toplam)
         for (i in 0 until toplam) {
             if (iptalMi()) throw IptalEdildi()
             val sayfa = r.openPage(i)
             try {
-                val metin = runCatching { sayfa.textContents.joinToString("\n") { it.text } }.getOrDefault("")
-                sonuc += metin
+                sonuc += runCatching { sayfa.textContents.joinToString("\n") { it.text } }.getOrDefault("")
             } finally {
                 sayfa.close()
             }
             if (i % 5 == 4 || i == toplam - 1) ilerleme(i + 1, toplam)
         }
-        sonuc
+        val sayfalar = sonuc.map { m -> BelgeMetni.temizle(m).replace('\u000C', '\n').split('\n').map { BelgeMetni.PdfSatiri(it) } }
+        Okunan(BelgeMetni.PdfGirdisi(sayfalar), emptyList(), emptyList(), yedekMotor = true)
     }
 
-    private fun <T> ac(dosya: File, blok: (PdfRenderer) -> T): T {
+    private fun <T> renderer(dosya: File, blok: (PdfRenderer) -> T): T {
         val pfd = ParcelFileDescriptor.open(dosya, ParcelFileDescriptor.MODE_READ_ONLY)
         try {
             val r = try {
@@ -56,4 +114,6 @@ object PdfMetni {
             pfd.close()
         }
     }
+
+    private const val ETIKET = "MehazPdf"
 }

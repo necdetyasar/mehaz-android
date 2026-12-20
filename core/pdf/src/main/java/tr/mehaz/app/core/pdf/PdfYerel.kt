@@ -22,7 +22,7 @@ internal object PdfYerel {
             System.loadLibrary("mehaz_pdf")
             yukle("libpdfium.so")
         }
-        if (hata != null) throw IllegalStateException("pdfium yüklenemedi: $hata")
+        if (hata != null) throw UnsatisfiedLinkError("pdfium yüklenemedi: $hata")
         hazir = true
     }
 

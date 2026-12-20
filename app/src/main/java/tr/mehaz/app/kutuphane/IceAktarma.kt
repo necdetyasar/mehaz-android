@@ -358,39 +358,59 @@ object IceAktarma {
         a.yaz("tur", "Tür: PDF · ${sayi(toplam)} sayfa", AdimDurumu.TAMAM)
         a.ekle("metin", "Sayfalar okunuyor", AdimDurumu.SURUYOR, "0/${sayi(toplam)}")
         a.ekle("ocr", "Metin katmanı denetlenecek")
+        a.ekle("arapca", "Yazı tipleri denetlenecek")
         a.ekle("duzen", "Paragraflar ve başlıklar düzenlenecek")
         a.ekle("kunye", "Kaynak bilgileri hazırlanacak")
         a.ekle("yaz", "Kütüphaneye yazılacak")
         a.ekle("dizin", "Arama dizinine eklenecek")
         // İlerleme: okuma toplamın yarısı, yazma öbür yarısı.
-        val metinler = PdfMetni.oku(dosya, { iptalIstendi }) { n, t ->
+        val okunan = PdfMetni.oku(dosya, { iptalIstendi }) { n, t ->
             yaz(IceAktarmaDurumu.Aktariliyor(1, 1, ad, n, t * 2))
             a.yaz("metin", "Sayfalar okunuyor", AdimDurumu.SURUYOR, "${sayi(n)}/${sayi(t)}", n.toFloat() / t)
         }
-        a.yaz("metin", "Sayfalar okundu", AdimDurumu.TAMAM, "${sayi(metinler.size)} sayfa")
-        val metinli = metinler.count { m -> m.count { it.isLetterOrDigit() } >= 20 }
+        val n = okunan.sayfaSayisi
+        a.yaz("metin", "Sayfalar okundu", AdimDurumu.TAMAM, "${sayi(n)} sayfa")
+        val metinli = (0 until n).count { i -> okunan.sayfaMetni(i).count { it.isLetterOrDigit() } >= 20 }
         when {
-            metinli == 0 -> {
+            metinli == 0 && okunan.okunamayanYaziTipi.isEmpty() -> {
                 a.yaz("ocr", "Metin katmanı yok", AdimDurumu.HATA, "Taranmış PDF görünüyor. Taranmış sayfalar OCR ile sonraki pakette okunacak.")
                 throw KitapDosyasiHatasi("Bu PDF taranmış görünüyor: sayfalarda seçilebilir metin yok. Taranmış PDF'ler OCR ile sonraki pakette eklenecek.")
             }
-            metinli < metinler.size -> a.yaz(
+            metinli < n -> a.yaz(
                 "ocr", "OCR gerekmedi · bazı sayfalar boş", AdimDurumu.UYARI,
-                "${sayi(metinler.size - metinli)} sayfada metin yok (resim ya da taranmış olabilir); bu sayfalar aramaya girmez.",
+                "${sayi(n - metinli)} sayfada metin yok (resim ya da taranmış olabilir); bu sayfalar aramaya girmez.",
             )
             else -> a.yaz("ocr", "OCR gerekmedi", AdimDurumu.ATLANDI, "Bütün sayfalarda metin var")
         }
-        a.yaz("duzen", "Paragraflar ve başlıklar düzenleniyor", AdimDurumu.SURUYOR)
-        val sonuc = BelgeMetni.pdf(metinler)
         if (iptalIstendi) throw IptalEdildi()
+        a.yaz("duzen", "Paragraflar ve başlıklar düzenleniyor", AdimDurumu.SURUYOR)
+        val sonuc = BelgeMetni.pdf(okunan.girdi)
+        if (iptalIstendi) throw IptalEdildi()
+        when {
+            okunan.yedekMotor -> a.yaz("arapca", "Yazı tipleri denetlenemedi", AdimDurumu.UYARI, "PDF motoru yüklenemedi; Android'in kendi PDF okuyucusu kullanıldı. Arapça sırası bozuk olabilir.")
+            okunan.okunamayanYaziTipi.isNotEmpty() || sonuc.okunamayanParca > 0 -> a.yaz(
+                "arapca", "Bazı yazılar okunamadı", AdimDurumu.UYARI,
+                listOfNotNull(
+                    okunan.cozulenYaziTipi.takeIf { it.isNotEmpty() }?.let { "${sayi(it.size)} eski Arapça yazı tipi çözüldü" },
+                    "${sayi(sonuc.okunamayanParca)} yerde tanınmayan yazı tipi; yerlerine \"OCR bekliyor\" işareti kondu",
+                ).joinToString(" · "),
+            )
+            okunan.cozulenYaziTipi.isNotEmpty() -> a.yaz("arapca", "Eski Arapça yazı tipi çözüldü", AdimDurumu.TAMAM, "${sayi(okunan.cozulenYaziTipi.size)} yazı tipi Unicode'a çevrildi")
+            else -> a.yaz("arapca", "Yazı tipleri düzgün", AdimDurumu.ATLANDI, "Onarım gerekmedi")
+        }
         a.yaz(
             "duzen", "Paragraflar ve başlıklar düzenlendi", AdimDurumu.TAMAM,
             listOfNotNull(
                 sonuc.atilanSatir.takeIf { it > 0 }?.let { "${sayi(it)} üst/alt bilgi ve sayfa no satırı ayıklandı" },
-                if (sonuc.icerik.icindekiler.isNotEmpty()) "${sayi(sonuc.icerik.icindekiler.size)} başlık" else "başlık bulunamadı",
+                when {
+                    sonuc.icindekilerYerImlerinden -> "içindekiler PDF'in yer imlerinden (${sayi(sonuc.icerik.icindekiler.size)})"
+                    sonuc.icerik.icindekiler.isNotEmpty() -> "${sayi(sonuc.icerik.icindekiler.size)} başlık"
+                    else -> "başlık bulunamadı"
+                },
+                if (okunan.girdi.etiketler != null) "basılı sayfa numaraları alındı" else null,
             ).joinToString(" · "),
         )
-        val dil = BelgeMetni.dil(metinler.joinToString("\n"))
+        val dil = BelgeMetni.dil((0 until minOf(n, 200)).joinToString("\n") { okunan.sayfaMetni(it) })
         return kitapYaz(app, sha, ad, "pdf", dil, sonuc.icerik, a, sayfaYariIlerleme = toplam)
     }
 
@@ -426,6 +446,7 @@ object IceAktarma {
         val kitap = BelgeKitabi(
             baslik = kunye.baslik, muellif = kunye.muellif, dil = dil, dal = kunye.dal, dalOtomatik = kunye.dal != null,
             kaynakTuru = kaynakTuru, kaynakAdi = ad, icerik = icerik,
+            metinSurumu = if (kaynakTuru == "pdf") BelgeMetni.PDF_METIN_SURUMU else 1,
         )
         val sonuc = BelgeYazici(KutuphaneDeposu.vt(app)).yaz(kitap, sha, { iptalIstendi }) { n ->
             if (sayfaYariIlerleme != null) {
@@ -439,6 +460,12 @@ object IceAktarma {
             KitapSonucu.Durum.ZATEN_VAR -> {
                 a.yaz("yaz", "Bu dosya zaten kütüphanede", AdimDurumu.UYARI, "${sonuc.baslik} · ${sonuc.aciklama ?: "kopya oluşturulmadı"}")
                 a.yaz("dizin", "Arama dizini değişmedi", AdimDurumu.ATLANDI)
+            }
+            KitapSonucu.Durum.YENILENDI -> {
+                // Aynı PDF eski okuyucuyla eklenmişti: kitap yerinde yenilendi (ad, dal, yer imi, not korunur).
+                a.yaz("kunye", "Kaynak bilgileri korundu", AdimDurumu.ATLANDI, "Kitabın adı, müellifi ve dalı değiştirilmedi")
+                a.yaz("yaz", "Kitap yenilendi", AdimDurumu.TAMAM, "${sonuc.baslik} · ${sayi(sonuc.sayfaSayisi)} sayfa · yer imleri ve notlar korundu; metni değişen vurgular Defterim'de işaretli")
+                a.yaz("dizin", if (dil == "ar") "Araştır'da aranmaz" else "Arama dizini arka planda yenileniyor", if (dil == "ar") AdimDurumu.ATLANDI else AdimDurumu.TAMAM)
             }
             else -> {
                 a.yaz("yaz", "Kütüphaneye eklendi", AdimDurumu.TAMAM, "${sayi(sonuc.sayfaSayisi)} sayfa")

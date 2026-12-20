@@ -18,6 +18,11 @@ data class BelgeKitabi(
     /** Seçilen dosyanın adı (gösterim için). */
     val kaynakAdi: String,
     val icerik: BelgeIcerigi,
+    /**
+     * Dönüştürücünün metin sürümü (book.text_revision). Aynı dosya daha düşük sürümle eklenmişse kitap yerinde
+     * yenilenir (Paket A2: 2.4.0'ın PDF okuyucusuyla eklenenler).
+     */
+    val metinSurumu: Int = 1,
 )
 
 /**
@@ -26,7 +31,11 @@ data class BelgeKitabi(
  *
  * - Kitap tek işlemde yazılır; hata ya da iptalde hiçbir şey kalmaz.
  * - Aynı dosya (SHA-256) daha önce eklenmişse yeni kitap oluşmaz: [KitapSonucu.Durum.ZATEN_VAR].
- * - Kimlik "b-" + özetin ilk 24 hanesi; kitap metni sürümü 1.
+ * - Aynı dosya aynı türde ama eski bir dönüştürücüyle ([BelgeKitabi.metinSurumu] daha düşük) eklenmişse kitap yerinde
+ *   yenilenir ([KitapSonucu.Durum.YENILENDI]): kimlik, ad, müellif, dal, yer imleri, vurgular ve notlar kalır; sayfalar,
+ *   içindekiler ve arama dizini yeniden yazılır. Metin sürümü artar; eski sürümde yapılmış vurgular Defterim'de
+ *   "metin değişti" olarak görünür (silinmez).
+ * - Kimlik "b-" + özetin ilk 24 hanesi.
  */
 class BelgeYazici(private val vt: Veritabani, private val saat: () -> Long = System::currentTimeMillis) {
 
@@ -40,38 +49,66 @@ class BelgeYazici(private val vt: Veritabani, private val saat: () -> Long = Sys
         val id = kimlik(kaynakOzeti)
         val baslik = kitap.baslik.trim().ifEmpty { "Adsız belge" }.take(KitapBilgisi.EN_UZUN_AD)
 
-        val mevcut = vt.tek("SELECT id, title, archived_at IS NOT NULL FROM book WHERE source_sha256=? OR id=? LIMIT 1", kaynakOzeti, id) {
-            Triple(it.metin(0) ?: "", it.metin(1) ?: "", it.int(2) == 1)
+        class Mevcut(val id: String, val baslik: String, val arsivde: Boolean, val tur: String?, val surum: Int, val ozet: String)
+        val mevcut = vt.tek("SELECT id, title, archived_at IS NOT NULL, source_kind, text_revision, source_sha256 FROM book WHERE source_sha256=? OR id=? LIMIT 1", kaynakOzeti, id) {
+            Mevcut(it.metin(0) ?: "", it.metin(1) ?: "", it.int(2) == 1, it.metin(3), it.int(4), it.metin(5) ?: "")
         }
         if (mevcut != null) {
-            val aciklama = if (mevcut.third) "Bu dosya daha önce eklenmiş ve arşivde; Ayarlar › Kütüphane › Arşiv'den rafa alabilirsin."
+            if (mevcut.ozet == kaynakOzeti && mevcut.tur == kitap.kaynakTuru && mevcut.surum < kitap.metinSurumu) {
+                return yenile(mevcut.id, mevcut.baslik, kitap, iptalMi, ilerleme)
+            }
+            val aciklama = if (mevcut.arsivde) "Bu dosya daha önce eklenmiş ve arşivde; Ayarlar › Kütüphane › Arşiv'den rafa alabilirsin."
             else "Bu dosya daha önce eklenmiş; kopya oluşturulmadı."
-            return KitapSonucu(mevcut.first, mevcut.second, sayfalar.size, KitapSonucu.Durum.ZATEN_VAR, aciklama)
+            return KitapSonucu(mevcut.id, mevcut.baslik, sayfalar.size, KitapSonucu.Durum.ZATEN_VAR, aciklama)
         }
         if (iptalMi()) throw IptalEdildi()
         vt.islem {
             vt.calistir(
                 "INSERT INTO book(id,title,title_ar,author,lang,unit,hue,source_sha256,text_revision,added_at,category,source_kind,source_name,category_auto) " +
-                    "VALUES(?,?,NULL,?,?,NULL,NULL,?,1,?,?,?,?,?)",
-                id, baslik, kitap.muellif?.trim()?.takeIf { it.isNotEmpty() }?.take(KitapBilgisi.EN_UZUN_MUELLIF), kitap.dil, kaynakOzeti, saat(),
+                    "VALUES(?,?,NULL,?,?,NULL,NULL,?,?,?,?,?,?,?)",
+                id, baslik, kitap.muellif?.trim()?.takeIf { it.isNotEmpty() }?.take(KitapBilgisi.EN_UZUN_MUELLIF), kitap.dil, kaynakOzeti, kitap.metinSurumu.coerceAtLeast(1), saat(),
                 kitap.dal, kitap.kaynakTuru, kitap.kaynakAdi.take(255).ifEmpty { null }, if (kitap.dal != null && kitap.dalOtomatik) 1 else 0,
             )
-            vt.hazirla("INSERT INTO page(book_id,idx,no,title,blocks,searchable) VALUES(?,?,?,NULL,?,?)").use { ekle ->
-                sayfalar.forEachIndexed { i, s ->
-                    if (i % 50 == 0) {
-                        if (iptalMi()) throw IptalEdildi()
-                        ilerleme(i)
-                    }
-                    ekle.calistir(id, i, s.no, MiniJson.yaz(s.bloklar), if (s.aranabilir) 1 else 0)
-                }
-            }
-            vt.hazirla("INSERT INTO toc(book_id,ord,level,title,page_no) VALUES(?,?,?,?,?)").use { ekle ->
-                kitap.icerik.icindekiler.forEachIndexed { ord, t -> ekle.calistir(id, ord, t.duzey.coerceIn(1, 5), t.baslik, t.sayfaNo) }
-            }
+            sayfalariYaz(id, kitap.icerik, iptalMi, ilerleme)
             if (iptalMi()) throw IptalEdildi()
         }
         ilerleme(sayfalar.size)
         return KitapSonucu(id, baslik, sayfalar.size, KitapSonucu.Durum.EKLENDI)
+    }
+
+    private fun sayfalariYaz(id: String, icerik: BelgeIcerigi, iptalMi: () -> Boolean, ilerleme: (Int) -> Unit) {
+        vt.hazirla("INSERT INTO page(book_id,idx,no,title,blocks,searchable) VALUES(?,?,?,?,?,?)").use { ekle ->
+            icerik.sayfalar.forEachIndexed { i, s ->
+                if (i % 50 == 0) {
+                    if (iptalMi()) throw IptalEdildi()
+                    ilerleme(i)
+                }
+                ekle.calistir(id, i, s.no, s.baslik, MiniJson.yaz(s.bloklar), if (s.aranabilir) 1 else 0)
+            }
+        }
+        vt.hazirla("INSERT INTO toc(book_id,ord,level,title,page_no) VALUES(?,?,?,?,?)").use { ekle ->
+            icerik.icindekiler.forEachIndexed { ord, t -> ekle.calistir(id, ord, t.duzey.coerceIn(1, 5), t.baslik, t.sayfaNo) }
+        }
+    }
+
+    /** Eski dönüştürücüyle eklenmiş kitabın metnini tek işlemde yeniler; kitabın kendisine ve kullanıcı verisine dokunmaz. */
+    private fun yenile(id: String, baslik: String, kitap: BelgeKitabi, iptalMi: () -> Boolean, ilerleme: (Int) -> Unit): KitapSonucu {
+        if (iptalMi()) throw IptalEdildi()
+        vt.islem {
+            // Dizindeki metin sayfa kimliğiyle bağlıdır; sayfalar gitmeden önce silinir (KitapSilme ile aynı sıra).
+            vt.calistir("DELETE FROM page_fts WHERE rowid IN (SELECT id FROM page WHERE book_id=?)", id)
+            vt.calistir("DELETE FROM search_index WHERE book_id=?", id)
+            vt.calistir("DELETE FROM toc WHERE book_id=?", id)
+            vt.calistir("DELETE FROM page WHERE book_id=?", id)
+            sayfalariYaz(id, kitap.icerik, iptalMi, ilerleme)
+            vt.calistir("UPDATE book SET text_revision=? WHERE id=?", kitap.metinSurumu, id)
+            if (iptalMi()) throw IptalEdildi()
+        }
+        ilerleme(kitap.icerik.sayfalar.size)
+        return KitapSonucu(
+            id, baslik, kitap.icerik.sayfalar.size, KitapSonucu.Durum.YENILENDI,
+            "Kitap yeni okuyucuyla yenilendi; yer imleri ve notlar korundu.",
+        )
     }
 
     companion object {

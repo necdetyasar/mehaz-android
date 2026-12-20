@@ -21,6 +21,13 @@ object Licenses {
             "Apache-2.0",
             APACHE,
         ),
+        // Paket A2 (K74): PDF metin katmanı. Lisans dosyası derlemede ikiliyle gelen metinlerden kurulur.
+        LicenseEntry(
+            "PDFium (pdfium-binaries, bblanchon)",
+            "chromium/8206; içinde FreeType, HarfBuzz, ICU, zlib, libjpeg-turbo, OpenJPEG, libpng, Little CMS, AGG, Abseil…",
+            "BSD-3-Clause (PDFium) · MIT (pdfium-binaries) · bileşenlerin kendi lisansları",
+            "lisanslar/pdfium-lisanslari.txt",
+        ),
         LicenseEntry("Google Sans Flex", "google/fonts 021c06b", "OFL-1.1", "lisanslar/google-sans-flex-OFL.txt"),
         LicenseEntry("Amiri", "google/fonts 021c06b", "OFL-1.1", "lisanslar/amiri-OFL.txt"),
         LicenseEntry("Amiri Quran", "google/fonts 021c06b", "OFL-1.1", "lisanslar/amiri-quran-OFL.txt"),

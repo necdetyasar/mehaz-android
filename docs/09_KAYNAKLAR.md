@@ -29,6 +29,8 @@ Aralık 2026 araştırmasıdır; sürüm ve commit'ler kullanıldıkları görev
 | Tilawi Quran ASR | Tilavet tanıma adayı | Kod MIT; model hakları ayrıca |
 | Tesseract + tessdata | OCR | Apache-2.0 |
 | Android PdfRenderer (platform, API 35 metin okuma) | **2.4.0 (K73):** metinli PDF'ten sayfa metni; ek kütüphane değil, Android'in parçası | Android platformu (Apache-2.0) |
+| PDFium — pdfium-binaries (github.com/bblanchon/pdfium-binaries), `chromium/8206` | **2.5.0 (K74, Paket A2):** PDF metin katmanı glif glif (konum, yazı tipi, boyut), yer imleri, sayfa etiketleri. Kendi JNI köprümüzle (`core/pdf`, dlopen); ikili derlemede indirilir, SHA-256 sabit (`core/pdf/build.gradle.kts`), depoya girmez. arm64-v8a ~7 MB (16 KB hizalı). PdfRenderer yalnız yedek yol | PDFium BSD-3-Clause; pdfium-binaries MIT; içine derlenenler: FreeType (FTL/GPLv2 seçimli), HarfBuzz (MIT), ICU (Unicode), zlib, libjpeg-turbo (IJG/BSD), OpenJPEG (BSD-2), libpng, Little CMS (MIT), AGG 2.3, Abseil/Highway/fast_float/simdutf/dragonbox (Apache-2.0/MIT/BSL). Tam metin: uygulamada `lisanslar/pdfium-lisanslari.txt` |
+| Deneme PDF üretimi (yalnız geliştirme): reportlab, arabic-reshaper, python-bidi, pypdf, Playwright/Chromium | `core/pdf/src/test/pdf/uret.py` uydurma PDF'leri üretir; APK'ya ve derlemeye girmez | BSD · MIT · LGPL-3.0 · BSD · Apache-2.0 |
 | Haze (chrisbanes/haze) | Cam bulanıklığı | Apache-2.0 |
 | Media3 (v2.5'te sesli hatırlatma için yeniden), WorkManager, Compose, Material 3 | Android | Apache-2.0 |
 | Google Sans Flex, Amiri, Amiri Quran | Yazı tipleri | OFL |

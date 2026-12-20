@@ -12,7 +12,7 @@ class IptalEdildi : RuntimeException("İptal edildi")
 
 /** Bir kitabın içe aktarma sonucu (rapor satırı). */
 data class KitapSonucu(val id: String, val baslik: String, val sayfaSayisi: Int, val durum: Durum, val aciklama: String? = null) {
-    enum class Durum { EKLENDI, ZATEN_VAR, ATLANDI, HATA, IPTAL }
+    enum class Durum { EKLENDI, ZATEN_VAR, ATLANDI, HATA, IPTAL, YENILENDI }
 }
 
 data class IceAktarmaRaporu(val kitaplar: List<KitapSonucu>, val iptalEdildi: Boolean, val temizlenenOge: Int, val bilinmeyenBlok: Int) {

@@ -56,6 +56,16 @@ val pdfiumIndir by tasks.registering {
             val d = File(kok, "jniLibs/$abi").apply { mkdirs() }
             File(kok, "$ad/lib/libpdfium.so").copyTo(File(d, "libpdfium.so"), overwrite = true)
         }
+        // Lisans metinleri ikiliyle gelen dosyalardan (pdfium ve içine derlenen bileşenler) tek dosyada toplanır;
+        // uygulama içi lisans ekranı bunu gösterir, ikiliyle her zaman aynıdır.
+        val paket = File(kok, "android-arm64")
+        val lisanslar = File(kok, "assets/lisanslar").apply { mkdirs() }
+        val metin = StringBuilder()
+        metin.append("pdfium-binaries (bblanchon) chromium/$pdfiumSurum\n\n").append(File(paket, "LICENSE").readText()).append("\n")
+        File(paket, "licenses").listFiles().orEmpty().sortedBy { it.name }.forEach { f ->
+            metin.append("\n\n======== ").append(f.name).append(" ========\n\n").append(f.readText())
+        }
+        File(lisanslar, "pdfium-lisanslari.txt").writeText(metin.toString())
     }
 }
 
@@ -104,6 +114,7 @@ android {
     }
 
     sourceSets["main"].jniLibs.srcDir(pdfiumKlasoru.map { it.dir("jniLibs") })
+    sourceSets["main"].assets.srcDir(pdfiumKlasoru.map { it.dir("assets") })
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

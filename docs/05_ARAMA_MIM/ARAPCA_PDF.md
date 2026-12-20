@@ -49,3 +49,19 @@ Zorluk: **Zor** (native kod + yeni bağımlılık + Arapça sıralama). Denetçi
 ## 5. Paket B'ye etkisi
 - Arapça OCR adayı sırası: Waraqa int8 (klasik, harekeli) → PaddleOCR Arabic v5 mobile → Tesseract `ara` (yedek). Tesseract'ın hareke başarısı zayıf diye biliniyor (bağımsız ölçüm yok). Seçim Xiaomi 14'te aynı sayfalarla ölçülerek yapılır.
 - Karma sayfa: A2'nin kalite kapısı "okunamadı" dediği bölge OCR'a gider. Sağlam metin iki kez yazılmaz (02 metnindeki şart).
+
+## 6. Uygulanan (2.5.0, K74)
+Kod `core/pdf` modülünde; belgeye/üreticiye özgü ayar yok, her karar belgenin kendi kanıtıyla verilir.
+
+| Parça | Dosya | Ne yapar |
+|---|---|---|
+| pdfium köprüsü | `src/main/cpp/mehaz_pdf_jni.c`, `PdfYerel.kt`, `PdfBelgesi.kt` | Glif başına Unicode, dar/geniş kutu, çıkış noktası, boyut, açı, kalınlık, yazı tipi, üretilmiş/eşleme hatası bayrağı; yer imleri (DFS), sayfa etiketleri |
+| Dil ölçer | `DilOlcer.kt` | Arapça (edat, "ال" başta, işaret yeri; düz ve ters yönde), Latin/Türkçe (çöp karakter oranı, edat) |
+| Kod çözücü | `KodCozucu.kt` | Glif → bayt (1252 / Mac Roman / sembol U+F0xx) → Arapça kod sayfası (1256 / 8859-6 / Mac Arabic); tablolar Java'nın kod sayfalarıyla sınanır |
+| Satır kurucu | `SatirKurucu.kt` | Birim (aynı glif), yineleme ayıklama, hareke bağlama, sütun, taban çizgisi, paragraf, görsel sıra + Bidi, tek harf birleştirme |
+| Çakı | `PdfCozucu.kt` | Yazı tipi kararları (normal / çöz / okunamaz), temiz Türkçe parça muafiyeti, sandviç kuralı, mürekkepli boşluk yuvası, sıralama seçimi, başlık ipucu |
+| Uygulama | `app/.../PdfMetni.kt`, `IceAktarma.kt`, `core/database/.../BelgeMetni.kt`, `BelgeYazici.kt` | Kitap biçimi, okunamadı işareti, İçindekiler (yer imi), "s. X" sayfa başlığı, eski PDF'i yerinde yenileme |
+
+Deneme seti (`core/pdf/src/test/pdf`, `uret.py` ile üretilir; hepsi uydurma metin): Chromium harekeli (mantıksal sıra, ayrı hareke, yer imi), reportlab görsel sıra + sunum biçimleri, elle yazılmış eski kodlamalı PDF'ler (Windows-1256, ters bayt sırası, Mac Arabic; gömülü Type3 yazı tipi, Türkçe ile aynı adlı yazı tipi), bilinmeyen yazı tipi düzeni (okunamadı işareti), iki sütun, sahte kalın, sayfa etiketleri + iç içe yer imleri, düz Türkçe. Ölçü: sıralı kelime eşleşmesi ≥ %97 (Chromium ≥ %93) ve çöp karakter yok.
+
+Bilinen sınırlar: Chromium/skia çok harfli glif kutularını harflere böler; hattat yazı tipinde kelime aralığı yaklaşık kalır (denemede %94). Tanınmayan (eşlemesi bozuk) yazı tipi metni ancak OCR ile gelir (Paket B). Gerçek kitaplarla deneme telefonda.

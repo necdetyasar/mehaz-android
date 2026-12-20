@@ -10,7 +10,7 @@ import java.text.Normalizer
  * Eklenen belgeden üretilen bir sayfa (2.4.0, K73). [bloklar] kitap biçimindeki blok dizisidir
  * (`["p", metin]`, `["h1".."h3", başlık]`, `["r", ""]`); [aranabilir] false ise sayfa aramaya girmez.
  */
-data class BelgeSayfasi(val no: Int, val bloklar: List<List<String>>, val aranabilir: Boolean = true)
+data class BelgeSayfasi(val no: Int, val bloklar: List<List<String>>, val aranabilir: Boolean = true, val baslik: String? = null)
 
 /** Dönüştürülmüş belge: sayfalar ve içindekiler. */
 data class BelgeIcerigi(val sayfalar: List<BelgeSayfasi>, val icindekiler: List<IcindekilerSatiri>) {
@@ -332,11 +332,44 @@ object BelgeMetni {
      * (kelime bölen tire kaldırılır); kısa, büyük harfli ya da "Bölüm" ile başlayan tek satırlar başlık olur.
      * Metni olmayan sayfaya [BOS_SAYFA_NOTU] yazılır ve sayfa aramaya girmez.
      */
-    fun pdf(sayfaMetinleri: List<String>): PdfSonucu {
-        val sayfalar = sayfaMetinleri.map { m -> temizle(m).replace('\u000C', '\n').split('\n').map { satirDuzelt(it) } }
+    fun pdf(sayfaMetinleri: List<String>): PdfSonucu =
+        pdf(PdfGirdisi(sayfaMetinleri.map { m -> temizle(m).replace('\u000C', '\n').split('\n').map { PdfSatiri(it) } }))
+
+    /**
+     * PDF dönüştürücüsünün metin sürümü (book.text_revision): 1 = 2.4.0 (Android PDF motoru), 2 = Paket A2 (pdfium,
+     * satır kurucu, eski kodlama onarımı). Eski sürümle eklenmiş PDF yeniden eklenince yerinde yenilenir.
+     */
+    const val PDF_METIN_SURUMU = 2
+
+    /** PDF okuyucunun bir satırı: [baslik] yazı boyu/kalınlık ipucu, [paragrafBasi] önceki satırla arada boşluk var. */
+    data class PdfSatiri(val metin: String, val baslik: Boolean = false, val paragrafBasi: Boolean = false)
+
+    /**
+     * PDF okuyucunun çıktısı (Paket A2): sayfa satırları, PDF'in yer imleri (varsa içindekiler bunlardan kurulur,
+     * sayfa 1'den) ve basılı sayfa etiketleri (yalnız PDF sırasından farklıysa; her sayfa için bir etiket).
+     */
+    data class PdfGirdisi(
+        val sayfalar: List<List<PdfSatiri>>,
+        val yerImleri: List<IcindekilerSatiri> = emptyList(),
+        val etiketler: List<String>? = null,
+    )
+
+    /** Okunamayan yazı (eski, çözülemeyen yazı tipi) yerine metinde duran işaret; OCR paketi bunu dolduracak. */
+    const val OKUNAMADI_ISARETI = "\u0001[okunamayan yazı · OCR bekliyor]\u0002"
+    private val OKUNAMADI = Regex("\uFFFC(?:[\\s\\p{P}]*\uFFFC)*")
+
+    fun pdf(girdi: PdfGirdisi): PdfSonucu {
+        var okunamayan = 0
+        val sayfalar = girdi.sayfalar.map { satirlar ->
+            satirlar.map { s ->
+                var m = satirDuzelt(temizle(s.metin).replace('\n', ' ').replace('\u000C', ' '))
+                if ('\uFFFC' in m) m = OKUNAMADI.replace(m) { okunamayan++; OKUNAMADI_ISARETI }
+                s.copy(metin = m)
+            }
+        }
         val kenarSayaci = HashMap<String, Int>()
         for (s in sayfalar) {
-            val dolu = s.filter { it.isNotEmpty() }
+            val dolu = s.filter { it.metin.isNotEmpty() }.map { it.metin }
             val k = kenarSayisi(dolu.size)
             val kenar = (dolu.take(k) + dolu.takeLast(k)).filter { it.length <= EN_UZUN_UST_ALT }.map { ustAltAnahtari(it) }.filter { it.length >= 3 }.toSet()
             for (a in kenar) kenarSayaci[a] = (kenarSayaci[a] ?: 0) + 1
@@ -346,35 +379,43 @@ object BelgeMetni {
         // Yalnız sayı olan kenar satırı ancak sayfaların çoğunda varsa sayfa numarası sayılır ve atılır;
         // birkaç sayfada geçen "1453" ya da "(255)" içeriktir, kalır.
         val sayiliSayfa = sayfalar.count { s ->
-            val dolu = s.filter { it.isNotEmpty() }
-            dolu.isNotEmpty() && (SAYFA_NO.matches(dolu.first()) || SAYFA_NO.matches(dolu.last()))
+            val dolu = s.filter { it.metin.isNotEmpty() }
+            dolu.isNotEmpty() && (SAYFA_NO.matches(dolu.first().metin) || SAYFA_NO.matches(dolu.last().metin))
         }
         val sayfaNoAtilir = sayiliSayfa >= esik
         var atilanSatir = 0
         var bosSayfa = 0
         val icindekiler = ArrayList<IcindekilerSatiri>()
+        val etiketler = girdi.etiketler?.takeIf { it.size == sayfalar.size }
         val sonuc = sayfalar.mapIndexed { i, satirlar ->
             val no = i + 1
-            val dolu = satirlar.withIndex().filter { it.value.isNotEmpty() }
+            val dolu = satirlar.withIndex().filter { it.value.metin.isNotEmpty() }
             val k = kenarSayisi(dolu.size)
             val kenarSira = (dolu.take(maxOf(k, 1)) + dolu.takeLast(maxOf(k, 1))).map { it.index }.toSet()
             val tekrarSira = (dolu.take(k) + dolu.takeLast(k)).map { it.index }.toSet()
             val kalan = satirlar.filterIndexed { j, s ->
                 // Yalnız sayfa numarası olan satır her sayfanın ilk/son satırında atılır; tekrar eden üst/alt bilgi kenar satırlarında.
-                val at = (sayfaNoAtilir && j in kenarSira && SAYFA_NO.matches(s)) || (j in tekrarSira && s.length <= EN_UZUN_UST_ALT && ustAltAnahtari(s) in tekrarlar)
+                val m = s.metin
+                val at = (sayfaNoAtilir && j in kenarSira && SAYFA_NO.matches(m)) || (j in tekrarSira && m.length <= EN_UZUN_UST_ALT && ustAltAnahtari(m) in tekrarlar)
                 if (at) atilanSatir++
                 !at
             }
-            val bloklar = pdfParagraflari(kalan)
+            val bloklar = pdfBloklari(kalan)
+            // Basılı sayfa etiketi atıfta görünür ("— Kitap, s. iv"); okuyucu sayfa başlığını buradan alır.
+            val etiket = etiketler?.get(i)?.trim()?.takeIf { it.isNotEmpty() }?.let { "s. ${it.take(40)}" }
             if (bloklar.isEmpty()) {
                 bosSayfa++
-                notSayfasi(no, BOS_SAYFA_NOTU)
+                notSayfasi(no, BOS_SAYFA_NOTU).copy(baslik = etiket)
             } else {
-                for (b in bloklar) if (b[0] == "h2" && icindekiler.size < 2000) icindekiler += IcindekilerSatiri(1, b[1].take(200), no)
-                BelgeSayfasi(no, bloklar)
+                for (b in bloklar) if (b[0] == "h2" && icindekiler.size < 2000) icindekiler += IcindekilerSatiri(1, b[1].replace("\u0001", "").replace("\u0002", "").take(200), no)
+                BelgeSayfasi(no, bloklar, baslik = etiket)
             }
         }
-        return PdfSonucu(BelgeIcerigi(sonuc, icindekiler), atilanSatir, bosSayfa)
+        // PDF'in kendi yer imleri varsa içindekiler onlardır (yazarın/yayıncının yaptığı); yoksa tahmin edilen başlıklar.
+        val yerImleri = girdi.yerImleri.filter { it.sayfaNo in 1..sayfalar.size && it.baslik.isNotBlank() }
+            .map { IcindekilerSatiri(it.duzey.coerceIn(1, 3), satirDuzelt(temizle(it.baslik).replace('\n', ' ')).take(200), it.sayfaNo) }
+            .take(5000)
+        return PdfSonucu(BelgeIcerigi(sonuc, yerImleri.ifEmpty { icindekiler }), atilanSatir, bosSayfa, okunamayan, yerImleri.isNotEmpty())
     }
 
     /** Üst/alt bilgi için bakılan satır sayısı (baştan ve sondan): kısa sayfada 1, 3 satırdan azsa hiç. */
@@ -384,27 +425,50 @@ object BelgeMetni {
         else -> 0
     }
 
-    data class PdfSonucu(val icerik: BelgeIcerigi, val atilanSatir: Int, val bosSayfa: Int)
+    data class PdfSonucu(
+        val icerik: BelgeIcerigi,
+        val atilanSatir: Int,
+        val bosSayfa: Int,
+        val okunamayanParca: Int = 0,
+        val icindekilerYerImlerinden: Boolean = false,
+    )
 
     private val CUMLE_SONU = setOf('.', '!', '?', ':', '…', '"', '”', '»', ')', '؟', '۔')
 
     /** Bir PDF sayfasının satırlarını paragraflara çevirir. */
-    internal fun pdfParagraflari(satirlar: List<String>): List<List<String>> {
-        val uzunlar = satirlar.filter { it.length > 20 }.map { it.length }.sorted()
+    internal fun pdfParagraflari(satirlar: List<String>): List<List<String>> = pdfBloklari(satirlar.map { PdfSatiri(it) })
+
+    /**
+     * Satırları paragraf ve başlık bloklarına çevirir. Okuyucunun ipuçları (yazı boyu/kalınlık → başlık, satır arası
+     * boşluk → paragraf başı) metin kurallarından önce gelir; ipucu yoksa yalnız metin kuralları çalışır.
+     */
+    internal fun pdfBloklari(satirlar: List<PdfSatiri>): List<List<String>> {
+        val uzunlar = satirlar.filter { it.metin.length > 20 }.map { it.metin.length }.sorted()
         val tipik = if (uzunlar.isEmpty()) 0 else uzunlar[uzunlar.size / 2]
         val bloklar = ArrayList<List<String>>()
         val paragraf = ArrayList<String>()
+        var baslikParagrafi = false
         fun bosalt() {
             if (paragraf.isEmpty()) return
-            if (paragraf.size == 1 && baslikMi(paragraf[0])) {
-                bloklar += listOf("h2", paragraf[0])
+            if (baslikParagrafi || (paragraf.size == 1 && baslikMi(paragraf[0]))) {
+                bloklar += listOf("h2", satirlariBirlestir(paragraf))
             } else {
                 bolunmus(satirlariBirlestir(paragraf)).forEach { bloklar += listOf("p", it) }
             }
             paragraf.clear()
+            baslikParagrafi = false
         }
-        for (s in satirlar) {
+        for (satir in satirlar) {
+            val s = satir.metin
             if (s.isEmpty()) { bosalt(); continue }
+            // İpuçlu başlık: büyük/kalın yazı, kısa. Ardışık başlık satırları (iki satıra taşan başlık) birleşir.
+            if (satir.baslik && s.length <= EN_UZUN_BASLIK) {
+                if (!baslikParagrafi || satir.paragrafBasi) bosalt()
+                baslikParagrafi = true
+                paragraf += s
+                continue
+            }
+            if (baslikParagrafi || satir.paragrafBasi) bosalt()
             // Başlık sayılabilecek tek satır kendi paragrafıdır (önceki satır cümle sonuyla bittiyse paragraf kapanır).
             if (baslikMi(s) && (paragraf.isEmpty() || paragraf.last().last() in CUMLE_SONU)) {
                 bosalt()
@@ -419,6 +483,9 @@ object BelgeMetni {
         bosalt()
         return bloklar
     }
+
+    /** İpuçlu başlığın en uzun satırı; daha uzunu gövde yazısıdır (kalın paragraf). */
+    private const val EN_UZUN_BASLIK = 160
 
     // ---------------------------------------------------------------- sayfalama
 

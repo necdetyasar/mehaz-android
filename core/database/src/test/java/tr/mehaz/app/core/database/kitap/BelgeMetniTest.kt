@@ -151,4 +151,43 @@ class BelgeMetniTest {
         assertEquals("Yeni paragraf burada başlıyor ve yine uzunca devam eden bir satır olur.", b[1][1])
         assertEquals(listOf("h2", "BÖLÜM BAŞLIĞI"), b[2])
     }
+
+    // ---------------------------------------------------------------- Paket A2: PDF okuyucu ipuçları
+
+    private fun st(m: String, b: Boolean = false, p: Boolean = false) = BelgeMetni.PdfSatiri(m, b, p)
+
+    @Test fun ipucluBaslikVeParagrafBasi() {
+        val uzun = "Uydurma gövde satırı epeyce uzun bir cümledir ve sayfanın genişliğini doldurur"
+        val sayfa = listOf(
+            st("Birinci kısım", b = true), st("ve iki satıra taşan başlığı", b = true),
+            st(uzun, p = true), st(uzun), st("ilk paragrafın sonu"),
+            st(uzun, p = true), st("ikinci paragraf"),
+        )
+        val r = BelgeMetni.pdf(BelgeMetni.PdfGirdisi(listOf(sayfa)))
+        val b = r.icerik.sayfalar[0].bloklar
+        assertEquals(listOf("h2", "Birinci kısım ve iki satıra taşan başlığı"), b[0])
+        assertEquals("p", b[1][0])
+        assertTrue(b[1][1].endsWith("ilk paragrafın sonu"))
+        assertEquals("$uzun ikinci paragraf", b[2][1])
+        assertEquals(3, b.size)
+        assertEquals(listOf(IcindekilerSatiri(1, "Birinci kısım ve iki satıra taşan başlığı", 1)), r.icerik.icindekiler)
+        assertFalse(r.icindekilerYerImlerinden)
+    }
+
+    @Test fun yerImleriIcindekilerOlurVeEtiketSayfaBasligiOlur() {
+        val sayfalar = (1..3).map { listOf(st("Uydurma sayfa $it metni burada yer alıyor.")) }
+        val yerImleri = listOf(IcindekilerSatiri(1, "  Önsöz ", 1), IcindekilerSatiri(5, "Derin", 3), IcindekilerSatiri(1, "Taşan", 9), IcindekilerSatiri(1, " ", 2))
+        val r = BelgeMetni.pdf(BelgeMetni.PdfGirdisi(sayfalar, yerImleri, listOf("iv", "", "1")))
+        assertEquals(listOf(IcindekilerSatiri(1, "Önsöz", 1), IcindekilerSatiri(3, "Derin", 3)), r.icerik.icindekiler)
+        assertTrue(r.icindekilerYerImlerinden)
+        assertEquals(listOf("s. iv", null, "s. 1"), r.icerik.sayfalar.map { it.baslik })
+        // Sayısı tutmayan etiket listesi yok sayılır.
+        assertEquals(listOf(null, null, null), BelgeMetni.pdf(BelgeMetni.PdfGirdisi(sayfalar, etiketler = listOf("1"))).icerik.sayfalar.map { it.baslik })
+    }
+
+    @Test fun okunamayanYaziIsaretlenir() {
+        val r = BelgeMetni.pdf(BelgeMetni.PdfGirdisi(listOf(listOf(st("Önce \uFFFC \uFFFC, \uFFFC sonra \uFFFC.")))))
+        assertEquals(listOf("p", "Önce ${BelgeMetni.OKUNAMADI_ISARETI} sonra ${BelgeMetni.OKUNAMADI_ISARETI}."), r.icerik.sayfalar[0].bloklar[0])
+        assertEquals(2, r.okunamayanParca)
+    }
 }
