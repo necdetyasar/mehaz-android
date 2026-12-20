@@ -220,11 +220,14 @@ class Kitaplik(private val vt: Veritabani, private val saat: () -> Long = System
         return sb.toString()
     }
 
-    /** `sira` sıradaki sayfa, okuyucunun beklediği biçimde: `[sayfaNo, bloklar]`. Yoksa null. */
+    /** `sira` sıradaki sayfa, okuyucunun beklediği biçimde: `[sayfaNo, bloklar]` (OCR sayfasında `[sayfaNo, bloklar, {o, g}]`). Yoksa null. */
     fun sayfa(id: String, sira: Int): String? {
         if (sira < 0) return null
-        return vt.tek("SELECT no, blocks FROM page WHERE book_id=? AND idx=?", id, sira) { s ->
-            "[" + s.int(0) + "," + (s.metin(1) ?: "[]") + "]"
+        return vt.tek("SELECT no, blocks, ocr, ocr_conf FROM page WHERE book_id=? AND idx=?", id, sira) { s ->
+            // K75: OCR ile okunan sayfada üçüncü öge {"o": 1 kontrol edilmedi | 2 kontrol edildi, "g": güven}.
+            val ocr = s.int(2)
+            val ek = if (ocr > 0) ",{\"o\":$ocr" + (s.intVeyaBos(3)?.let { ",\"g\":$it" } ?: "") + "}" else ""
+            "[" + s.int(0) + "," + (s.metin(1) ?: "[]") + ek + "]"
         }
     }
 

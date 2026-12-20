@@ -128,6 +128,9 @@ android {
             test.systemProperty("mehaz.pdf.kopru", yerelKopru.get().asFile.absolutePath)
             test.systemProperty("mehaz.pdfium", pdfiumKlasoru.get().file("linux-x64/lib/libpdfium.so").asFile.absolutePath)
             test.systemProperty("mehaz.pdf.ornekler", file("src/test/pdf").absolutePath)
+            test.systemProperty("mehaz.ocr.ornekler", file("src/test/ocr").absolutePath)
+            // 2.6.0: telefondaki uygulama yığınına yakın sınır; binlerce sayfalık kitap testi (ArapcaGlifTest) bellek taşmasını yakalar.
+            test.maxHeapSize = "192m"
         }
     }
 }

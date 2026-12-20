@@ -1,0 +1,264 @@
+package tr.mehaz.app.kutuphane
+
+import android.content.Context
+import android.os.SystemClock
+import android.util.Log
+import tr.mehaz.app.core.database.MiniJson
+import tr.mehaz.app.core.database.kitap.BelgeMetni
+import tr.mehaz.app.core.database.kitap.IptalEdildi
+import tr.mehaz.app.core.pdf.OcrDuzeni
+import tr.mehaz.app.core.pdf.PdfBelgesi
+import tr.mehaz.app.core.pdf.PdfCozucu
+import java.io.File
+
+/**
+ * PDF'te metni olmayan sayfaları ve okunamayan yazıyı OCR ile okur (Paket B, K75; BELGE_ISLEME "OCR").
+ *
+ * - Sayfa sayfa çalışır; her sayfanın sonucu önbelleğe yazılır (uygulamanın özel klasörü, dosyanın özetiyle). İş
+ *   yarıda kalırsa (iptal, uygulama kapandı, telefon kapandı) aynı dosya yeniden seçilince okunmuş sayfalar atlanır.
+ *   Kitap eklenince önbellek silinir.
+ * - Taranmış sayfa: sayfanın tamamı okunur. Metin katmanı olan sayfaya dokunulmaz; sağlam metin iki kez yazılmaz.
+ * - Okunamayan yazı (A2'nin "OCR bekliyor" dediği satır): yalnız o satırın bölgesi okunur. Motorun güveni düşükse
+ *   satır olduğu gibi kalır (çöp metin yerine işaret).
+ * - OCR dili kitabın ilk okunan sayfalarındaki yazıdan seçilir (yalnız Türkçe, yalnız Arapça ya da ikisi).
+ * - Sonuç doğrulanmış sayılmaz: sayfa "OCR – kontrol edilmedi" işaretiyle yazılır.
+ */
+object PdfOcr {
+
+    /** Yapılacak iş: tamamı okunacak sayfalar ve bölgesi okunacak satırlar (sayfa, satır sırası). */
+    class Is(val sayfalar: List<Int>, val satirlar: List<Pair<Int, Int>>) {
+        val bos get() = sayfalar.isEmpty() && satirlar.isEmpty()
+        val toplam get() = sayfalar.size + satirlar.size
+    }
+
+    class Sonuc(
+        val girdi: BelgeMetni.PdfGirdisi,
+        /** OCR ile metni gelen sayfa sayısı. */
+        val okunanSayfa: Int,
+        /** OCR'ın okuyup metin bulamadığı sayfa (resim, boş sayfa). */
+        val bosKalan: Int,
+        /** Okunup yerine yazılan / güveni düşük diye işaretli bırakılan satır. */
+        val okunanSatir: Int,
+        val birakilanSatir: Int,
+        /** OCR'lı sayfaların ortalama güveni (0–100). */
+        val ortalamaGuven: Int,
+        /** Önbellekten (önceki yarım işten) gelen iş sayısı. */
+        val onbellekten: Int,
+        val dil: String,
+    )
+
+    /** Tamamı OCR'lanacak sayfa: metin katmanında bundan az harf var. */
+    private const val EN_AZ_HARF = 20
+    /** Okunamayan satır ancak motor bu güvenin üstündeyse yerine yazılır. */
+    private const val SATIR_GUVENI = 50
+    /** Sayfa görüntüsü: 300 nokta/inç; uzun kenar en çok 4200 piksel. */
+    private const val DPI = 300f
+    private const val EN_UZUN_KENAR = 4200f
+
+    fun isler(okunan: PdfMetni.Okunan): Is {
+        val cozum = okunan.cozum ?: return Is(emptyList(), emptyList())
+        val sayfalar = ArrayList<Int>()
+        val satirlar = ArrayList<Pair<Int, Int>>()
+        cozum.sayfalar.forEachIndexed { i, s ->
+            val harf = s.satirlar.sumOf { st -> st.metin.count { it.isLetter() } }
+            val okunamaz = s.satirlar.any { it.okunamazKutu != null }
+            // Metni olmayan ya da yalnız okunamayan yazıdan oluşan sayfanın bütünü okunur; öbür sayfalarda yalnız
+            // okunamayan satırların bölgesi.
+            if (harf < EN_AZ_HARF) sayfalar += i
+            else if (okunamaz) s.satirlar.forEachIndexed { j, st -> if (st.okunamazKutu != null) satirlar += i to j }
+        }
+        return Is(sayfalar, satirlar)
+    }
+
+    /**
+     * İşi yapar. [ilerleme] (yapılan, toplam, kalan saniye tahmini) ile çağrılır. Motor açılamazsa null döner
+     * (çağıran OCR'sız devam eder).
+     */
+    fun calistir(
+        app: Context,
+        dosya: File,
+        sha: String,
+        okunan: PdfMetni.Okunan,
+        yapilacak: Is,
+        iptalMi: () -> Boolean,
+        ilerleme: (yapilan: Int, toplam: Int, kalanSaniye: Int?) -> Unit,
+    ): Sonuc? {
+        val cozum = okunan.cozum ?: return null
+        val onbellek = onbellekKlasoru(app, sha).apply { mkdirs() }
+        val sayfalar = okunan.girdi.sayfalar.map { it.toMutableList() }.toMutableList()
+        val guvenler = arrayOfNulls<Int>(sayfalar.size)
+        var okunanSayfa = 0
+        var bosKalan = 0
+        var okunanSatir = 0
+        var birakilan = 0
+        var onbellekten = 0
+        var yapilan = 0
+        var olculenIs = 0
+        var olculenSure = 0L
+        val toplam = yapilacak.toplam
+
+        fun bildir() {
+            val kalan = if (olculenIs > 0) ((toplam - yapilan) * (olculenSure / olculenIs) / 1000).toInt() else null
+            ilerleme(yapilan, toplam, kalan)
+        }
+
+        PdfBelgesi.ac(dosya).use { belge ->
+            var motor: OcrMotoru? = null
+            try {
+                // 1) Okunamayan satırlar: karışık yazı olabilir, iki dille.
+                if (yapilacak.satirlar.isNotEmpty()) {
+                    motor = OcrMotoru.ac(app, OcrDuzeni.TURKCE_ARAPCA) ?: return null
+                    for ((i, j) in yapilacak.satirlar) {
+                        if (iptalMi()) throw IptalEdildi()
+                        val anahtar = "l${i}_$j"
+                        var sonuc = onbellekOku(onbellek, anahtar)
+                        if (sonuc != null) onbellekten++ else {
+                            val bas = SystemClock.elapsedRealtime()
+                            sonuc = satirOku(belge, motor, cozum.sayfalar[i], j, i)
+                            olculenSure += SystemClock.elapsedRealtime() - bas
+                            olculenIs++
+                            onbellekYaz(onbellek, anahtar, sonuc)
+                        }
+                        val metin = sonuc["m"] as? String ?: ""
+                        val guven = (sonuc["g"] as? Double)?.toInt() ?: 0
+                        if (guven >= SATIR_GUVENI && metin.any { it.isLetter() }) {
+                            val eski = sayfalar[i][j]
+                            sayfalar[i][j] = eski.copy(metin = metin)
+                            guvenler[i] = minOf(guvenler[i] ?: 100, guven)
+                            okunanSatir++
+                        } else {
+                            birakilan++
+                        }
+                        yapilan++
+                        bildir()
+                    }
+                }
+                // 2) Taranmış sayfalar. Dil, ilk okunan sayfalardan seçilir (önbellekte kayıtlıysa o).
+                if (yapilacak.sayfalar.isNotEmpty()) {
+                    val dilDosyasi = File(onbellek, "dil.txt")
+                    var dil = dilDosyasi.takeIf { it.isFile }?.readText()?.trim()?.takeIf { it in DILLER }
+                    val ornekMetin = StringBuilder()
+                    // Kitabın metinli sayfaları da ipucu verir.
+                    val taranmis = yapilacak.sayfalar.toHashSet()
+                    for (k in 0 until minOf(sayfalar.size, 200)) if (k !in taranmis) ornekMetin.append(okunan.sayfaMetni(k)).append('\n')
+                    if (dil == null && ornekMetin.count { it.isLetter() } >= 500) dil = OcrDuzeni.dilSec(ornekMetin.toString())
+                    var ornekSayisi = 0
+                    for (i in yapilacak.sayfalar) {
+                        if (iptalMi()) throw IptalEdildi()
+                        val anahtar = "s$i"
+                        var sonuc = onbellekOku(onbellek, anahtar)
+                        if (sonuc != null) onbellekten++ else {
+                            val istenen = dil ?: OcrDuzeni.TURKCE_ARAPCA
+                            if (motor == null || motor.dil != istenen) {
+                                motor?.close()
+                                motor = OcrMotoru.ac(app, istenen) ?: return null
+                            }
+                            val bas = SystemClock.elapsedRealtime()
+                            sonuc = sayfaOku(belge, motor, i)
+                            olculenSure += SystemClock.elapsedRealtime() - bas
+                            olculenIs++
+                            onbellekYaz(onbellek, anahtar, sonuc)
+                        }
+                        @Suppress("UNCHECKED_CAST")
+                        val satirlar = (sonuc["s"] as? List<Any?>).orEmpty().mapNotNull { o ->
+                            val l = o as? List<*> ?: return@mapNotNull null
+                            BelgeMetni.PdfSatiri(l.getOrNull(0) as? String ?: return@mapNotNull null, l.getOrNull(1) == true, l.getOrNull(2) == true)
+                        }
+                        val guven = (sonuc["g"] as? Double)?.toInt() ?: 0
+                        val ocrHarf = satirlar.sumOf { s -> s.metin.count { it.isLetter() } }
+                        val eskiHarf = sayfalar[i].sumOf { s -> s.metin.count { it.isLetter() } }
+                        // OCR ancak metin katmanından belirgin fazlasını bulduysa sayfanın yerine geçer.
+                        if (ocrHarf >= EN_AZ_HARF && ocrHarf > eskiHarf + EN_AZ_HARF) {
+                            sayfalar[i] = satirlar.toMutableList()
+                            guvenler[i] = guven
+                            okunanSayfa++
+                            if (dil == null && ornekSayisi < 3) ornekMetin.append(satirlar.joinToString("\n") { it.metin }).append('\n')
+                        } else {
+                            bosKalan++
+                        }
+                        // İlk üç sayfadan sonra dil sabitlenir (yalnız Türkçe ya da yalnız Arapça daha hızlı ve isabetli).
+                        if (dil == null && ++ornekSayisi >= 3) {
+                            dil = OcrDuzeni.dilSec(ornekMetin.toString())
+                        }
+                        if (dil != null && !dilDosyasi.isFile) dilDosyasi.writeText(dil)
+                        yapilan++
+                        bildir()
+                    }
+                }
+            } catch (e: OutOfMemoryError) {
+                Log.e(ETIKET, "OCR: bellek yetersiz", e)
+                throw e
+            } finally {
+                motor?.close()
+            }
+        }
+        val ocrlu = guvenler.filterNotNull()
+        val dil = File(onbellek, "dil.txt").takeIf { it.isFile }?.readText()?.trim() ?: OcrDuzeni.TURKCE_ARAPCA
+        return Sonuc(
+            girdi = okunan.girdi.copy(sayfalar = sayfalar, ocrGuveni = guvenler.toList()),
+            okunanSayfa = okunanSayfa, bosKalan = bosKalan, okunanSatir = okunanSatir, birakilanSatir = birakilan,
+            ortalamaGuven = if (ocrlu.isEmpty()) 0 else ocrlu.sum() / ocrlu.size,
+            onbellekten = onbellekten, dil = dil,
+        )
+    }
+
+    private val DILLER = setOf(OcrDuzeni.TURKCE, OcrDuzeni.ARAPCA, OcrDuzeni.TURKCE_ARAPCA)
+
+    private fun olcek(genislik: Float, yukseklik: Float): Float {
+        val o = DPI / 72f
+        val uzun = maxOf(genislik, yukseklik) * o
+        return if (uzun > EN_UZUN_KENAR) o * EN_UZUN_KENAR / uzun else o
+    }
+
+    private fun sayfaOku(belge: PdfBelgesi, motor: OcrMotoru, i: Int): Map<String, Any?> {
+        val (g, y) = belge.boyut(i) ?: return mapOf("g" to 0, "s" to emptyList<Any>())
+        val goruntu = belge.goruntu(i, olcek(g, y)) ?: return mapOf("g" to 0, "s" to emptyList<Any>())
+        val d = OcrDuzeni.duzenle(motor.oku(goruntu))
+        return mapOf("g" to d.guven, "s" to d.satirlar.map { listOf(it.metin, it.baslik, it.paragrafBasi) })
+    }
+
+    private fun satirOku(belge: PdfBelgesi, motor: OcrMotoru, sayfa: PdfCozucu.CozulmusSayfa, j: Int, i: Int): Map<String, Any?> {
+        val k = sayfa.satirlar[j].okunamazKutu ?: return mapOf("g" to 0, "m" to "")
+        val o = olcek(sayfa.genislik, sayfa.yukseklik)
+        val pay = (k.ust - k.alt) * 0.35f
+        val kirp = intArrayOf(
+            ((k.sol - pay) * o).toInt(),
+            ((sayfa.yukseklik - k.ust - pay) * o).toInt(),
+            ((k.sag - k.sol + 2 * pay) * o).toInt() + 1,
+            ((k.ust - k.alt + 2 * pay) * o).toInt() + 1,
+        )
+        val goruntu = belge.goruntu(i, o, kirp) ?: return mapOf("g" to 0, "m" to "")
+        val satirlar = motor.oku(goruntu, tekSatir = true)
+        val metin = OcrDuzeni.temizle(satirlar.joinToString(" ") { it.metin })
+        val guven = if (satirlar.isEmpty()) 0 else satirlar.map { it.guven }.average().toInt()
+        return mapOf("g" to guven, "m" to metin)
+    }
+
+    // ------------------------------------------------------------ önbellek
+
+    fun onbellekKlasoru(app: Context, sha: String) = File(app.filesDir, "ocr-onbellek/${sha.take(32)}")
+
+    /** Kitap eklenince (ya da iş tamamen bırakılınca) önbellek silinir. */
+    fun onbellegiSil(app: Context, sha: String) {
+        onbellekKlasoru(app, sha).deleteRecursively()
+    }
+
+    /** Önbellekte okunmuş iş var mı (İçe aktarma ekranı "kaldığı yerden" der). */
+    fun onbellekSayisi(app: Context, sha: String): Int =
+        onbellekKlasoru(app, sha).listFiles { f -> f.name.endsWith(".json") }?.size ?: 0
+
+    private fun onbellekOku(klasor: File, anahtar: String): Map<String, Any?>? {
+        val f = File(klasor, "$anahtar.json")
+        if (!f.isFile) return null
+        @Suppress("UNCHECKED_CAST")
+        return runCatching { MiniJson.oku(f.readText()) as? Map<String, Any?> }.getOrNull()
+    }
+
+    private fun onbellekYaz(klasor: File, anahtar: String, deger: Map<String, Any?>) {
+        val gecici = File(klasor, "$anahtar.tmp")
+        gecici.writeText(MiniJson.yaz(deger))
+        gecici.renameTo(File(klasor, "$anahtar.json"))
+    }
+
+    private const val ETIKET = "MehazPdfOcr"
+}

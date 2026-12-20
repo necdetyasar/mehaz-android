@@ -17,6 +17,7 @@ typedef void* TPAGE;
 typedef void* BOOKMARK;
 typedef void* DEST;
 typedef void* ACTION;
+typedef void* BITMAP;
 
 static struct {
     int hazir;
@@ -51,6 +52,12 @@ static struct {
     DEST (*ActionGetDest)(DOC, ACTION);
     int (*DestGetPageIndex)(DOC, DEST);
     unsigned long (*GetPageLabel)(DOC, int, void*, unsigned long);
+    BITMAP (*BitmapCreate)(int, int, int);
+    int (*BitmapFillRect)(BITMAP, int, int, int, int, unsigned long);
+    void* (*BitmapGetBuffer)(BITMAP);
+    int (*BitmapGetStride)(BITMAP);
+    void (*BitmapDestroy)(BITMAP);
+    void (*RenderPageBitmap)(BITMAP, PAGE, int, int, int, int, int, int);
 } P;
 
 #define BUL(alan, ad) do { *(void**)(&P.alan) = dlsym(h, ad); if (!P.alan) return ad; } while (0)
@@ -89,6 +96,12 @@ static const char* yukle(const char* yol) {
     BUL(ActionGetDest, "FPDFAction_GetDest");
     BUL(DestGetPageIndex, "FPDFDest_GetDestPageIndex");
     BUL(GetPageLabel, "FPDF_GetPageLabel");
+    BUL(BitmapCreate, "FPDFBitmap_Create");
+    BUL(BitmapFillRect, "FPDFBitmap_FillRect");
+    BUL(BitmapGetBuffer, "FPDFBitmap_GetBuffer");
+    BUL(BitmapGetStride, "FPDFBitmap_GetStride");
+    BUL(BitmapDestroy, "FPDFBitmap_Destroy");
+    BUL(RenderPageBitmap, "FPDF_RenderPageBitmap");
     P.InitLibrary();
     P.hazir = 1;
     return NULL;
@@ -294,4 +307,53 @@ Java_tr_mehaz_app_core_pdf_PdfYerel_yerImleri(JNIEnv* env, jclass c, jlong d) {
     (*env)->SetObjectArrayElement(env, sonuc, 0, basliklar);
     (*env)->SetObjectArrayElement(env, sonuc, 1, js);
     return sonuc;
+}
+
+// Sayfa görüntüsü (Paket B, OCR ve özgün sayfa görünümü): sayfa [olcek] piksel/nokta ile çizilir; yalnız
+// (sol, ust, gen, yuk) piksel dikdörtgeni döner (kırpma). Döner: gri tonlu bayt dizisi (satır satır, gen×yuk) ya da
+// null. Beyaz zemin; açıklamalar (annotation) da çizilir.
+JNIEXPORT jbyteArray JNICALL
+Java_tr_mehaz_app_core_pdf_PdfYerel_goruntu(JNIEnv* env, jclass c, jlong d, jint no, jfloat olcek, jint sol, jint ust, jint gen, jint yuk) {
+    if (gen <= 0 || yuk <= 0 || (long)gen * (long)yuk > 60L * 1000 * 1000) return NULL;
+    PAGE sayfa = P.LoadPage((DOC)(intptr_t)d, no);
+    if (!sayfa) return NULL;
+    int tamG = (int)lroundf(P.GetPageWidthF(sayfa) * olcek);
+    int tamY = (int)lroundf(P.GetPageHeightF(sayfa) * olcek);
+    BITMAP bmp = P.BitmapCreate(gen, yuk, 0);
+    if (!bmp) { P.ClosePage(sayfa); return NULL; }
+    P.BitmapFillRect(bmp, 0, 0, gen, yuk, 0xFFFFFFFFUL);
+    P.RenderPageBitmap(bmp, sayfa, -sol, -ust, tamG, tamY, 0, 0x01);
+    jbyteArray sonuc = NULL;
+    unsigned char* gri = (unsigned char*)malloc((size_t)gen * (size_t)yuk);
+    const unsigned char* tampon = (const unsigned char*)P.BitmapGetBuffer(bmp);
+    int adim = P.BitmapGetStride(bmp);
+    if (gri && tampon) {
+        for (int y = 0; y < yuk; y++) {
+            const unsigned char* r = tampon + (size_t)y * adim;
+            unsigned char* h = gri + (size_t)y * gen;
+            for (int x = 0; x < gen; x++) {
+                // BGRx
+                int b = r[4 * x], g = r[4 * x + 1], k = r[4 * x + 2];
+                h[x] = (unsigned char)((k * 299 + g * 587 + b * 114) / 1000);
+            }
+        }
+        sonuc = (*env)->NewByteArray(env, gen * yuk);
+        if (sonuc) (*env)->SetByteArrayRegion(env, sonuc, 0, gen * yuk, (const jbyte*)gri);
+    }
+    free(gri);
+    P.BitmapDestroy(bmp);
+    P.ClosePage(sayfa);
+    return sonuc;
+}
+
+// Sayfanın nokta cinsinden genişliği ve yüksekliği.
+JNIEXPORT jfloatArray JNICALL
+Java_tr_mehaz_app_core_pdf_PdfYerel_sayfaBoyutu(JNIEnv* env, jclass c, jlong d, jint no) {
+    PAGE sayfa = P.LoadPage((DOC)(intptr_t)d, no);
+    if (!sayfa) return NULL;
+    jfloat v[2] = { P.GetPageWidthF(sayfa), P.GetPageHeightF(sayfa) };
+    P.ClosePage(sayfa);
+    jfloatArray a = (*env)->NewFloatArray(env, 2);
+    if (a) (*env)->SetFloatArrayRegion(env, a, 0, 2, v);
+    return a;
 }

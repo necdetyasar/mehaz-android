@@ -14,6 +14,8 @@ ndk = "27.3.13750724"
 cmake = "3.22.1"
 # pdfium (Paket A2, K74): bblanchon/pdfium-binaries "chromium/<sürüm>"; SHA-256 core/pdf/build.gradle.kts içinde.
 pdfium = "8206"
+# Tesseract OCR (Paket B, K75): Tesseract4Android (Tesseract 5.5.1, Leptonica 1.85.0), çok çekirdekli (OpenMP) sürüm.
+tesseract4android = "4.9.0"
 
 [libraries]
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
@@ -24,6 +26,7 @@ androidx-compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-toolin
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
 haze = { group = "dev.chrisbanes.haze", name = "haze", version.ref = "haze" }
 androidx-webkit = { group = "androidx.webkit", name = "webkit", version.ref = "webkit" }
+tesseract4android = { group = "cz.adaptech.tesseract4android", name = "tesseract4android-openmp", version.ref = "tesseract4android" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 
 [plugins]

@@ -1,0 +1,120 @@
+package tr.mehaz.app.kutuphane
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.os.Handler
+import android.os.IBinder
+import android.os.Looper
+import android.os.PowerManager
+import android.util.Log
+import tr.mehaz.app.MainActivity
+import tr.mehaz.app.R
+
+/**
+ * Uzun kitap ekleme (OCR) sürerken uygulamayı ve işlemciyi ayakta tutan ön plan hizmeti (Paket B, K75). İşi kendisi
+ * yapmaz; [IceAktarma] işçisi çalışırken bildirimde ilerlemeyi gösterir, iş bitince kapanır. Uygulama kapatılırsa
+ * iş yarıda kalır; aynı dosya yeniden seçilince OCR kaldığı yerden sürer (önbellek). Ağ kullanmaz.
+ */
+class IceAktarmaHizmeti : Service() {
+    private val ana = Handler(Looper.getMainLooper())
+    private var kilit: PowerManager.WakeLock? = null
+    private var calisiyor = false
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        try {
+            startForeground(BILDIRIM_NO, bildirim(), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        } catch (t: Throwable) {
+            Log.w(ETIKET, "ön plan hizmeti başlamadı", t)
+            if (!calisiyor) stopSelf()
+            return START_NOT_STICKY
+        }
+        if (!calisiyor) {
+            calisiyor = true
+            kilit = getSystemService(PowerManager::class.java)
+                .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Mehaz:ice-aktarma").apply { setReferenceCounted(false) }
+            ana.post(::denetle)
+        }
+        // Süreç kapanıp yeniden başlarsa iş yoktur; hizmet kendiliğinden yeniden başlamaz.
+        return START_NOT_STICKY
+    }
+
+    private fun denetle() {
+        if (!calisiyor) return
+        if (!IceAktarma.calisiyor) {
+            bitir()
+            return
+        }
+        // Süreli kilit: her denetimde yenilenir; hizmet takılırsa kendiliğinden düşer.
+        kilit?.acquire(KILIT_SURESI)
+        getSystemService(NotificationManager::class.java)?.notify(BILDIRIM_NO, bildirim())
+        ana.postDelayed(::denetle, ARALIK)
+    }
+
+    private fun bitir() {
+        calisiyor = false
+        ana.removeCallbacksAndMessages(null)
+        kilit?.takeIf { it.isHeld }?.release()
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
+
+    override fun onDestroy() {
+        calisiyor = false
+        ana.removeCallbacksAndMessages(null)
+        kilit?.takeIf { it.isHeld }?.release()
+        super.onDestroy()
+    }
+
+    private fun bildirim(): Notification {
+        val nm = getSystemService(NotificationManager::class.java)
+        if (nm.getNotificationChannel(KANAL) == null) {
+            nm.createNotificationChannel(
+                NotificationChannel(KANAL, "Kitap ekleme", NotificationManager.IMPORTANCE_LOW).apply {
+                    description = "Kitap eklenirken (OCR) ilerlemeyi gösterir."
+                    setShowBadge(false)
+                },
+            )
+        }
+        val ac = PendingIntent.getActivity(
+            this, 1, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val (metin, yapilan, toplam) = IceAktarma.bildirimOzeti()
+        return Notification.Builder(this, KANAL)
+            .setSmallIcon(R.drawable.ic_launcher_monochrome)
+            .setContentTitle("Me'haz · kitap ekleniyor")
+            .setContentText(metin)
+            .setStyle(Notification.BigTextStyle().bigText(metin))
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setContentIntent(ac)
+            .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
+            .apply { if (toplam > 0) setProgress(toplam, yapilan.coerceIn(0, toplam), false) }
+            .build()
+    }
+
+    companion object {
+        private const val ETIKET = "MehazIceAktarmaHizmeti"
+        private const val KANAL = "ice-aktarma"
+        private const val BILDIRIM_NO = 62
+        private const val ARALIK = 3_000L
+        private const val KILIT_SURESI = 10 * 60 * 1000L
+
+        fun baslat(context: Context) {
+            try {
+                context.startForegroundService(Intent(context, IceAktarmaHizmeti::class.java))
+            } catch (t: Throwable) {
+                // Android izin vermezse iş yalnız uygulama açıkken sürer.
+                Log.w(ETIKET, "hizmet başlatılamadı; iş uygulama açıkken sürer", t)
+            }
+        }
+    }
+}

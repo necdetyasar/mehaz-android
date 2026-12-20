@@ -9,7 +9,7 @@ import kotlin.math.min
  * Sayfadaki gliflerden okuma sırasında satırlar kurar (Paket A2, K74). PDF üreticisine bakmaz; yalnız geometri ve
  * Unicode kurallarıyla çalışır:
  *  1. Aynı çıkış noktasından çizilen glifler tek çizim birimidir (bir glif → birden çok harf; sırası korunur).
- *  2. Aynı yere ikinci kez çizilmiş birimler (sahte kalın, gölge) atılır.
+ *  2. Aynı yere ikinci kez çizilmiş birimler (sahte kalın, gölge) atılır; kutular neredeyse aynı olmalı.
  *  3. Hareke ve benzeri işaretler, yatayda en çok örtüştüğü harfe bağlanır (kendi satırı/kelimesi sayılmaz).
  *  4. Sayfada boş dikey koridorlar aranır (sütunlar); sütunlar Arapça sayfada sağdan, Latin sayfada soldan okunur.
  *  5. Satırlar taban çizgisinden kurulur; her satır iki yoldan dizilir:
@@ -38,6 +38,10 @@ class SatirKurucu(private val sirala: Siralama = Siralama.GEOMETRI) {
     data class Satir(
         val metin: String, val boyut: Float, val kalin: Boolean, val y: Float, val sol: Float, val sag: Float,
         val arapca: Boolean, val paragrafBasi: Boolean, val okunamaz: Boolean,
+        /** Satırın mürekkep kutusunun altı ve üstü (PDF noktası, y yukarı); harekeler dahil. */
+        val alt: Float = y, val ust: Float = y + boyut,
+        /** Satırda okunamayan yer var mı (OCR bu satırı yeniden okur). */
+        val okunamazVar: Boolean = okunamaz,
     )
 
     private class Birim(val parcalar: MutableList<G>) {
@@ -51,6 +55,8 @@ class SatirKurucu(private val sirala: Siralama = Siralama.GEOMETRI) {
         val sonSira = parcalar.maxOf { it.sira }
         val taban = parcalar.any { !Yazi.isaretMi(it.kod) }
         val okunamaz = parcalar.all { it.okunamaz }
+        val alt get() = min(parcalar.minOf { it.alt }, isaretler.minOfOrNull { it.alt } ?: Float.MAX_VALUE)
+        val ust get() = max(parcalar.maxOf { it.ust }, isaretler.maxOfOrNull { it.ust } ?: -Float.MAX_VALUE)
         val kalin = parcalar.all { it.kalin }
         val arap = parcalar.any { Yazi.arapHarfMi(it.kod) }
         val orta get() = (sol + sag) / 2
@@ -118,9 +124,18 @@ class SatirKurucu(private val sirala: Siralama = Siralama.GEOMETRI) {
                 for (o in izgara[(kx + dx) * 1_000_003L + (ky + dy)] ?: continue) {
                     if (abs(o.y - b.y) > 0.15f * b.boyut || o.anahtar() != b.anahtar()) continue
                     val ortusme = min(o.sag, b.sag) - max(o.sol, b.sol)
+                    val genis = max(max(o.sag - o.sol, b.sag - b.sol), 0.01f)
                     val dar = max(min(o.sag - o.sol, b.sag - b.sol), 0.01f)
                     val ayniNokta = abs(o.x - b.x) <= max(0.08f * b.boyut, 0.3f)
-                    if (ayniNokta || ortusme >= 0.5f * dar) { kopya = true; break@loop }
+                    // 2.6.0: tek harflik birimde yarı örtüşme kopya sayılmaz: Arapçada bitişik iki aynı harf (اللّٰه'daki
+                    // iki lam) yarı yarıya örtüşebilir ve biri siliniyordu ("الله" → "اله"). Tek harfte kutular neredeyse
+                    // aynı olmalı (%80 örtüşme, küçük kayma). Birden çok harfli küme (harf + hareke) aynı içerikle yarı
+                    // örtüşerek ikinci kez çizildiyse (Chromium) kopyadır; gerçek metinde aynı hece üst üste binmez.
+                    val kume = b.parcalar.size > 1
+                    val kopyaMi = ayniNokta ||
+                        (ortusme >= 0.8f * genis && abs(o.x - b.x) <= 0.2f * b.boyut) ||
+                        (kume && ortusme >= 0.5f * dar)
+                    if (kopyaMi) { kopya = true; break@loop }
                 }
             }
             if (!kopya) {
@@ -261,6 +276,8 @@ class SatirKurucu(private val sirala: Siralama = Siralama.GEOMETRI) {
                 sol = s.minOf { it.sol }, sag = s.maxOf { it.sag }, arapca = arap,
                 paragrafBasi = j > 0 && yler[j - 1] - yler[j] > tipik * 1.6f,
                 okunamaz = s.all { it.okunamaz },
+                alt = s.minOf { it.alt }, ust = s.maxOf { it.ust },
+                okunamazVar = s.any { it.okunamaz },
             )
         }
     }

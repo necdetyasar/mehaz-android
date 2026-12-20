@@ -60,6 +60,13 @@ class OkuyucuActivity : ComponentActivity() {
     @Volatile private var kapakRengi: Long? = null
     @Volatile private var cilt: String? = null
     @Volatile private var yazilanKonum: Int? = null
+    /** Kitabın özgün PDF'i cihazda var (Paket B, K75): okuyucu "Özgün sayfa" düğmesini gösterir. */
+    @Volatile private var ozgunSayfa = false
+
+    /** Özgün sayfa / OCR düzeltme ekranı; metin kaydedildiyse okuyucu açık sayfayı yeniden çizer. */
+    private val ozgunSayfaEkrani = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) {
+        if (it.resultCode == RESULT_OK) yanitci?.postMessage(Kopru.YENILE)
+    }
 
     /** Veritabanındaki ayar ve işaretler (Görev 2.4); okunamadıysa null. */
     @Volatile private var kayitliDurum: String? = null
@@ -123,6 +130,11 @@ class OkuyucuActivity : ComponentActivity() {
             metaJson = k.okuyucuMeta(id, tr.mehaz.app.KutuphaneListesi.okuyucuTonu(dal))
             kapakRengi = kayit?.let { tr.mehaz.app.KutuphaneListesi.kapakRengi(it) }
             cilt = kayit?.cilt
+            ozgunSayfa = runCatching {
+                KutuphaneDeposu.yazici.submit<String?> {
+                    KutuphaneDeposu.vt(app).tek("SELECT source_sha256 FROM book WHERE id=? AND source_kind='pdf'", id) { it.metin(0) }
+                }.get()?.let { tr.mehaz.app.kutuphane.OzgunPdf.dosya(app, it) } != null
+            }.getOrDefault(false)
         }
 
         webView = OkuyucuWebView(this)
@@ -200,6 +212,7 @@ class OkuyucuActivity : ComponentActivity() {
                             ustBosluk = ustBosluk,
                             altBosluk = altBosluk,
                             kitaptaAra = true,
+                            ozgunSayfa = ozgunSayfa,
                             aramaTerimleri = aramaTerimleri,
                             defterden = defterden,
                             vurguId = vurguId,
@@ -244,6 +257,9 @@ class OkuyucuActivity : ComponentActivity() {
                 isAppearanceLightNavigationBars = !istek.koyu
             }
             is KopruIstegi.Panel -> Unit // geri tuşu kararını okuyucu verir (K28)
+            is KopruIstegi.OzgunSayfa -> if (istek.kitap == kitapId) {
+                ozgunSayfaEkrani.launch(OzgunSayfaActivity.niyet(this, kitapId, istek.sayfaNo, istek.duzelt))
+            }
             is KopruIstegi.Hata -> Log.e(ETIKET, "Okuyucu hatası: ${istek.mesaj}")
         }
     }

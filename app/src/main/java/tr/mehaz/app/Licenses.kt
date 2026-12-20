@@ -28,6 +28,14 @@ object Licenses {
             "BSD-3-Clause (PDFium) · MIT (pdfium-binaries) · bileşenlerin kendi lisansları",
             "lisanslar/pdfium-lisanslari.txt",
         ),
+        // Paket B (K75): taranmış PDF için OCR. tessdata_best (tur, ara) derlemede indirilir, SHA-256 sabit.
+        LicenseEntry(
+            "Tesseract OCR (Tesseract4Android, adaptech-cz)",
+            "Tesseract4Android 4.9.0 (Tesseract 5.5.1; içinde Leptonica 1.85.0, libjpeg 9f, libpng 1.6.48)",
+            "Apache-2.0 (Tesseract, Tesseract4Android) · Leptonica, libjpeg (IJG), libpng kendi lisanslarıyla",
+            "lisanslar/tesseract-lisanslari.txt",
+        ),
+        LicenseEntry("tessdata_best (tur, ara)", "tesseract-ocr/tessdata_best e12c65a", "Apache-2.0", APACHE),
         LicenseEntry("Google Sans Flex", "google/fonts 021c06b", "OFL-1.1", "lisanslar/google-sans-flex-OFL.txt"),
         LicenseEntry("Amiri", "google/fonts 021c06b", "OFL-1.1", "lisanslar/amiri-OFL.txt"),
         LicenseEntry("Amiri Quran", "google/fonts 021c06b", "OFL-1.1", "lisanslar/amiri-quran-OFL.txt"),

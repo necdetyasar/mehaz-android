@@ -147,12 +147,8 @@ private fun BosDurum(onSec: () -> Unit) {
         { AyarSatiri(MehazIcons.copy, "Metinli PDF", "Sayfalardaki yazı okunur; PDF sayfa numaraları korunur") },
         { AyarSatiri(MehazIcons.edit, "TXT ve Markdown (MD)", "Paragraf ve başlıklarla sayfalara bölünür") },
         { AyarSatiri(MehazIcons.library, "Me'haz kütüphanesi (HTML)", "Kütüphane dosyasındaki bütün kitaplar") },
-        {
-            AyarSatiri(
-                MehazIcons.search, "Taranmış PDF", "Sayfalar OCR ile okunacak",
-                sag = { OnizlemeEtiketi(Surum.V3_5) },
-            )
-        },
+        // Paket B (K75): taranmış sayfalar telefonda OCR ile okunur; metin "OCR – kontrol edilmedi" etiketini taşır.
+        { AyarSatiri(MehazIcons.search, "Taranmış PDF", "Sayfalar telefonda OCR ile okunur (Türkçe, Arapça); uzun kitap birkaç dakika sürer") },
     )
     Button(onClick = onSec, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
         Icon(painterResource(MehazIcons.plus), contentDescription = null, modifier = Modifier.size(18.dp))

@@ -32,6 +32,9 @@ class Glif(
 /** Bir sayfanın glifleri ve yazı tipi adları ([Glif.yaziTipi] bu listede sıradır; -1 bilinmiyor). */
 class HamSayfa(val glifler: List<Glif>, val yaziTipleri: List<String>, val genislik: Float, val yukseklik: Float)
 
+/** Gri tonlu görüntü: [piksel] satır satır, genişlik × yükseklik bayt (0 siyah, 255 beyaz). */
+class GriGoruntu(val piksel: ByteArray, val genislik: Int, val yukseklik: Int)
+
 /** PDF yer imi (İçindekiler). [sayfa] 0'dan başlar; -1 hedefsiz. */
 data class YerImi(val duzey: Int, val baslik: String, val sayfa: Int)
 
@@ -76,6 +79,26 @@ class PdfBelgesi private constructor(private var tutamac: Long) : Closeable {
             val b = basliklar[i]?.replace(Regex("\\s+"), " ")?.trim()
             if (b.isNullOrEmpty()) null else YerImi(sayilar[2 * i], b, sayilar[2 * i + 1])
         }
+    }
+
+    /** Sayfanın nokta cinsinden boyutu (genişlik, yükseklik); açılamazsa null. */
+    fun boyut(no: Int): Pair<Float, Float>? = kilitli { PdfYerel.sayfaBoyutu(tutamac, no)?.let { it[0] to it[1] } }
+
+    /**
+     * Sayfa görüntüsü (OCR ve özgün sayfa görünümü için): [olcek] piksel/nokta; [kirp] verilirse yalnız o piksel
+     * dikdörtgeni (sol, üst, genişlik, yükseklik; sayfanın sol üst köşesinden). Gri tonlu, satır satır.
+     */
+    fun goruntu(no: Int, olcek: Float, kirp: IntArray? = null): GriGoruntu? = kilitli {
+        val (g, y) = PdfYerel.sayfaBoyutu(tutamac, no)?.let { it[0] to it[1] } ?: return@kilitli null
+        val tamG = Math.round(g * olcek)
+        val tamY = Math.round(y * olcek)
+        val k = kirp ?: intArrayOf(0, 0, tamG, tamY)
+        val sol = k[0].coerceIn(0, tamG)
+        val ust = k[1].coerceIn(0, tamY)
+        val gen = k[2].coerceAtMost(tamG - sol)
+        val yuk = k[3].coerceAtMost(tamY - ust)
+        if (gen <= 0 || yuk <= 0) return@kilitli null
+        PdfYerel.goruntu(tutamac, no, olcek, sol, ust, gen, yuk)?.let { GriGoruntu(it, gen, yuk) }
     }
 
     override fun close() {

@@ -277,3 +277,11 @@ textarea.fi{min-height:90px;resize:vertical}
 #sheet .sh{padding-top:6px;touch-action:none}
 #sheet .sh h3{text-align:center;margin-right:42px}
 #sheet .sh>[data-close]{order:-1}
+
+/* Paket B (K75): OCR etiketi ve özgün sayfa bağlantısı */
+.ocrb{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 1em;padding:.55em .8em;border:1px solid var(--line);border-radius:12px;color:var(--ink2);font:13px/1.4 var(--ui);direction:ltr;text-align:left}
+.ocrb .ocrt{font-weight:600}
+.ocrb.ok .ocrt{font-weight:500}
+.ocrb .ocrd{display:flex;gap:6px}
+.ocrb button{font:inherit;font-size:13px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:999px;padding:.3em .8em;cursor:pointer}
+.pno .orl{font:inherit;color:var(--ink2);background:transparent;border:0;padding:0 .2em;text-decoration:underline;cursor:pointer}

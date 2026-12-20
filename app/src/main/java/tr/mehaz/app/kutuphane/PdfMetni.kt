@@ -21,7 +21,7 @@ class SifreliPdf : Exception("Şifreli PDF")
  * PDF'in metin katmanını okur (Paket A2, K74). Asıl yol pdfium + [PdfCozucu]: satırlar geometriden kurulur,
  * harekeler harfine bağlanır, eski Arapça kodlamalar çözülür, çözülemeyen yazı tipi "okunamadı" işaretlenir;
  * yer imleri içindekiler, sayfa etiketleri basılı sayfa numarası olur. Yerel kütüphane yüklenemezse (beklenmez)
- * Android'in kendi PDF motoruna (PdfRenderer, 2.4.0 yolu) düşülür. Ağ yok; taranmış sayfa boş döner (OCR sonra).
+ * Android'in kendi PDF motoruna (PdfRenderer, 2.4.0 yolu) düşülür. Ağ yok; taranmış sayfa boş döner, OCR'ı [PdfOcr] yapar.
  */
 object PdfMetni {
 
@@ -34,6 +34,8 @@ object PdfMetni {
         val okunamayanYaziTipi: List<String>,
         /** Yedek motor kullanıldıysa true (Arapça onarımı ve yer imi yok). */
         val yedekMotor: Boolean,
+        /** pdfium çözümü (satır kutuları ve sayfa boyutları; OCR bunları kullanır). Yedek motorda null. */
+        val cozum: PdfCozucu.Sonuc? = null,
     ) {
         val sayfaSayisi get() = girdi.sayfalar.size
         /** Sayfanın düz metni (künye, dil ve boş sayfa sayımı için). */
@@ -68,14 +70,16 @@ object PdfMetni {
         } catch (e: InterruptedException) {
             throw IptalEdildi()
         }
-        val sayfalar = sonuc.sayfalar.map { s -> s.satirlar.map { BelgeMetni.PdfSatiri(it.metin, it.baslik, it.paragrafBasi) } }
+        val sayfalar = sonuc.sayfalar.map { s -> s.satirlar.map { satiri(it) } }
         val yerImleri = sonuc.icindekiler.map { IcindekilerSatiri(it.duzey, it.baslik, it.sayfa + 1) }
         val etiketler = sonuc.etiketler?.mapIndexed { i, e -> e ?: (i + 1).toString() }
         return Okunan(
             BelgeMetni.PdfGirdisi(sayfalar, yerImleri, etiketler),
-            sonuc.rapor.cozulenYaziTipleri, sonuc.rapor.okunamazYaziTipleri, yedekMotor = false,
+            sonuc.rapor.cozulenYaziTipleri, sonuc.rapor.okunamazYaziTipleri, yedekMotor = false, cozum = sonuc,
         )
     }
+
+    fun satiri(s: PdfCozucu.PdfSatiri) = BelgeMetni.PdfSatiri(s.metin, s.baslik, s.paragrafBasi)
 
     /** 2.4.0 yolu: Android'in PDF motoru (satır sınırları kaba, Arapça onarımı yok). */
     private fun yedek(dosya: File, iptalMi: () -> Boolean, ilerleme: (okunan: Int, toplam: Int) -> Unit): Okunan = renderer(dosya) { r ->

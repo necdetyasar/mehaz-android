@@ -62,9 +62,12 @@ object KitapSilmeIsi {
             val sonuc = try {
                 KutuphaneDeposu.bekleyenleriYaz(app)
                 val s = KitapSilme(KutuphaneDeposu.vt(app))
+                val sha = KutuphaneDeposu.vt(app).tek("SELECT source_sha256 FROM book WHERE id=?", onay.id) { it.metin(0) }
                 if (!s.sil(onay.id, kisiselDeSil)) {
                     Durum.Hata("Kitap bulunamadı; zaten silinmiş olabilir.")
                 } else {
+                    // Saklanan özgün PDF de silinir (K75).
+                    if (sha != null) OzgunPdf.sil(app, sha)
                     // Boşalan yer dosyadan geri verilir; yer yetmezse atlanır (veri yine silinmiştir).
                     val klasor = KutuphaneDeposu.vt(app).dosya?.parentFile ?: app.filesDir
                     runCatching { s.kucult(klasor.usableSpace) }.onFailure { Log.w(ETIKET, "Küçültme yapılamadı", it) }

@@ -116,9 +116,9 @@ object IceAktarma {
             liste.removeAll { it.durum == AdimDurumu.BEKLIYOR }
             gonder()
         }
-        fun iptal() {
+        fun iptal(mesaj: String? = null) {
             val i = liste.indexOfFirst { it.durum == AdimDurumu.SURUYOR }
-            if (i >= 0) liste[i] = liste[i].copy(durum = AdimDurumu.HATA, ayrinti = "İptal edildi; yarım kalan kitap eklenmedi.", oran = null)
+            if (i >= 0) liste[i] = liste[i].copy(durum = AdimDurumu.HATA, ayrinti = mesaj ?: "İptal edildi; yarım kalan kitap eklenmedi.", oran = null)
             liste.removeAll { it.durum == AdimDurumu.BEKLIYOR }
             gonder()
         }
@@ -156,6 +156,17 @@ object IceAktarma {
             IceAktarmaDurumu.IptalEdildiDurum -> { durum = IceAktarmaDurumu.Bos; adimlar = emptyList(); dosyaAdi = null }
             else -> Unit
         }
+    }
+
+    /** Bildirim için kısa ilerleme (metin, yapılan, toplam); yalnız OCR sürerken anlamlı. */
+    @Volatile private var ocrOzeti: Triple<String, Int, Int>? = null
+
+    fun bildirimOzeti(): Triple<String, Int, Int> = ocrOzeti ?: Triple(dosyaAdi ?: "Kitap ekleniyor", 0, 0)
+
+    private fun sureYaz(saniye: Int): String = when {
+        saniye >= 3600 -> "${saniye / 3600} sa ${(saniye % 3600) / 60} dk"
+        saniye >= 60 -> "${(saniye + 30) / 60} dk"
+        else -> "$saniye sn"
     }
 
     private val SAYI = NumberFormat.getIntegerInstance(Locale.forLanguageTag("tr"))
@@ -248,7 +259,7 @@ object IceAktarma {
                 if (rapor.kitaplar.any { it.durum == KitapSonucu.Durum.HATA }) Sistem.olay(app, "ICE_AKTARMA_HATASI")
                 yaz(IceAktarmaDurumu.Bitti(rapor))
             } catch (e: IptalEdildi) {
-                a.iptal()
+                a.iptal(if (ocrOzeti != null) "İptal edildi; kitap eklenmedi. OCR ile okunan sayfalar saklandı: aynı dosyayı yeniden seçince kaldığı yerden sürer." else null)
                 yaz(IceAktarmaDurumu.IptalEdildiDurum)
             } catch (e: SifreliPdf) {
                 Sistem.olay(app, "ICE_AKTARMA_HATASI")
@@ -273,6 +284,7 @@ object IceAktarma {
                 a.hata(m)
                 yaz(IceAktarmaDurumu.Hata(m))
             } finally {
+                ocrOzeti = null
                 gecici.delete()
                 val o = runCatching { KutuphaneDeposu.vt(app).kutuphaneOzeti() }.getOrNull()
                 ana.post { ozet = o }
@@ -357,7 +369,7 @@ object IceAktarma {
         if (toplam <= 0) throw KitapDosyasiHatasi("PDF'te sayfa yok.")
         a.yaz("tur", "Tür: PDF · ${sayi(toplam)} sayfa", AdimDurumu.TAMAM)
         a.ekle("metin", "Sayfalar okunuyor", AdimDurumu.SURUYOR, "0/${sayi(toplam)}")
-        a.ekle("ocr", "Metin katmanı denetlenecek")
+        a.ekle("ocr", "OCR denetlenecek")
         a.ekle("arapca", "Yazı tipleri denetlenecek")
         a.ekle("duzen", "Paragraflar ve başlıklar düzenlenecek")
         a.ekle("kunye", "Kaynak bilgileri hazırlanacak")
@@ -370,21 +382,68 @@ object IceAktarma {
         }
         val n = okunan.sayfaSayisi
         a.yaz("metin", "Sayfalar okundu", AdimDurumu.TAMAM, "${sayi(n)} sayfa")
-        val metinli = (0 until n).count { i -> okunan.sayfaMetni(i).count { it.isLetterOrDigit() } >= 20 }
+        var girdi = okunan.girdi
+        var ocrKullanilamadi = false
+        var ocrSatir = 0
+        val isler = PdfOcr.isler(okunan)
+        val zatenGuncel = KutuphaneDeposu.vt(app).tek(
+            "SELECT 1 FROM book WHERE source_sha256=? AND source_kind='pdf' AND text_revision>=?", sha, BelgeMetni.PDF_METIN_SURUMU,
+        ) { true } ?: false
         when {
-            metinli == 0 && okunan.okunamayanYaziTipi.isEmpty() -> {
-                a.yaz("ocr", "Metin katmanı yok", AdimDurumu.HATA, "Taranmış PDF görünüyor. Taranmış sayfalar OCR ile sonraki pakette okunacak.")
-                throw KitapDosyasiHatasi("Bu PDF taranmış görünüyor: sayfalarda seçilebilir metin yok. Taranmış PDF'ler OCR ile sonraki pakette eklenecek.")
+            isler.bos -> a.yaz("ocr", "OCR gerekmedi", AdimDurumu.ATLANDI, "Bütün sayfalarda metin var")
+            zatenGuncel -> a.yaz("ocr", "OCR atlandı", AdimDurumu.ATLANDI, "Bu dosya zaten kütüphanede")
+            okunan.yedekMotor -> {
+                ocrKullanilamadi = true
+                a.yaz("ocr", "OCR yapılamadı", AdimDurumu.UYARI, "PDF motoru yüklenemedi; metni olmayan sayfalar boş kalır.")
             }
-            metinli < n -> a.yaz(
-                "ocr", "OCR gerekmedi · bazı sayfalar boş", AdimDurumu.UYARI,
-                "${sayi(n - metinli)} sayfada metin yok (resim ya da taranmış olabilir); bu sayfalar aramaya girmez.",
+            else -> {
+                val onceden = PdfOcr.onbellekSayisi(app, sha)
+                val ne = listOfNotNull(
+                    isler.sayfalar.size.takeIf { it > 0 }?.let { "${sayi(it)} taranmış sayfa" },
+                    isler.satirlar.size.takeIf { it > 0 }?.let { "${sayi(it)} okunamayan satır" },
+                ).joinToString(" · ")
+                a.yaz("ocr", "OCR · $ne", AdimDurumu.SURUYOR, if (onceden > 0) "Önceki yarım işten ${sayi(onceden)} parça hazır; kaldığı yerden sürüyor" else "Başlıyor…", 0f)
+                ocrOzeti = Triple("OCR · $ne", 0, isler.toplam)
+                IceAktarmaHizmeti.baslat(app)
+                val bas = android.os.SystemClock.elapsedRealtime()
+                val sonuc = PdfOcr.calistir(app, dosya, sha, okunan, isler, { iptalIstendi }) { yapilan, toplamIs, kalan ->
+                    val sure = kalan?.let { " · yaklaşık ${sureYaz(it)} kaldı" }.orEmpty()
+                    ocrOzeti = Triple("OCR · ${sayi(yapilan)}/${sayi(toplamIs)}$sure", yapilan, toplamIs)
+                    yaz(IceAktarmaDurumu.Aktariliyor(1, 1, ad, yapilan, toplamIs))
+                    a.yaz("ocr", "OCR · $ne", AdimDurumu.SURUYOR, "${sayi(yapilan)}/${sayi(toplamIs)}$sure", yapilan.toFloat() / toplamIs.coerceAtLeast(1))
+                }
+                if (sonuc == null) {
+                    ocrKullanilamadi = true
+                    a.yaz("ocr", "OCR yapılamadı", AdimDurumu.UYARI, "OCR motoru açılamadı; metni olmayan sayfalar boş kalır. Kitap yine eklenir.")
+                } else {
+                    girdi = sonuc.girdi
+                    ocrSatir = sonuc.okunanSatir
+                    val saniye = ((android.os.SystemClock.elapsedRealtime() - bas) / 1000).toInt()
+                    val ayrinti = listOfNotNull(
+                        sonuc.okunanSayfa.takeIf { it > 0 }?.let { "${sayi(it)} sayfa okundu" },
+                        sonuc.bosKalan.takeIf { it > 0 }?.let { "${sayi(it)} sayfada yazı bulunamadı" },
+                        sonuc.okunanSatir.takeIf { it > 0 }?.let { "${sayi(it)} satır okundu" },
+                        sonuc.birakilanSatir.takeIf { it > 0 }?.let { "${sayi(it)} satır okunamadı (işaretli kaldı)" },
+                        if (sonuc.okunanSayfa + sonuc.okunanSatir > 0) "ortalama güven %${sonuc.ortalamaGuven}" else null,
+                        "dil: " + when (sonuc.dil) { "tur" -> "Türkçe"; "ara" -> "Arapça"; else -> "Türkçe + Arapça" },
+                        if (saniye >= 5) sureYaz(saniye) else null,
+                        "OCR – kontrol edilmedi",
+                    ).joinToString(" · ")
+                    val uyari = sonuc.okunanSayfa + sonuc.okunanSatir == 0 || sonuc.ortalamaGuven in 1..59
+                    a.yaz("ocr", if (sonuc.okunanSayfa + sonuc.okunanSatir > 0) "OCR tamamlandı" else "OCR yazı bulamadı", if (uyari) AdimDurumu.UYARI else AdimDurumu.TAMAM, ayrinti)
+                }
+            }
+        }
+        val metinli = (0 until n).count { i -> girdi.sayfalar[i].sumOf { s -> s.metin.count { it.isLetterOrDigit() } } >= 20 }
+        if (metinli == 0 && okunan.okunamayanYaziTipi.isEmpty()) {
+            throw KitapDosyasiHatasi(
+                if (ocrKullanilamadi) "Bu PDF taranmış görünüyor ve OCR yapılamadı; kitap eklenmedi."
+                else "PDF'in hiçbir sayfasında okunabilir yazı bulunamadı (resim ya da boş sayfalar olabilir); kitap eklenmedi.",
             )
-            else -> a.yaz("ocr", "OCR gerekmedi", AdimDurumu.ATLANDI, "Bütün sayfalarda metin var")
         }
         if (iptalIstendi) throw IptalEdildi()
         a.yaz("duzen", "Paragraflar ve başlıklar düzenleniyor", AdimDurumu.SURUYOR)
-        val sonuc = BelgeMetni.pdf(okunan.girdi)
+        val sonuc = BelgeMetni.pdf(girdi)
         if (iptalIstendi) throw IptalEdildi()
         when {
             okunan.yedekMotor -> a.yaz("arapca", "Yazı tipleri denetlenemedi", AdimDurumu.UYARI, "PDF motoru yüklenemedi; Android'in kendi PDF okuyucusu kullanıldı. Arapça sırası bozuk olabilir.")
@@ -392,8 +451,11 @@ object IceAktarma {
                 "arapca", "Bazı yazılar okunamadı", AdimDurumu.UYARI,
                 listOfNotNull(
                     okunan.cozulenYaziTipi.takeIf { it.isNotEmpty() }?.let { "${sayi(it.size)} eski Arapça yazı tipi çözüldü" },
-                    if (sonuc.okunamayanParca > 0) "${sayi(sonuc.okunamayanParca)} yerde tanınmayan yazı tipi; yerlerine \"OCR bekliyor\" işareti kondu"
-                    else "${sayi(okunan.okunamayanYaziTipi.size)} yazı tipi tanınmadı (bu kitapta metni yok)",
+                    when {
+                        sonuc.okunamayanParca > 0 -> "${sayi(sonuc.okunamayanParca)} yerde tanınmayan yazı tipi; yerlerine \"OCR bekliyor\" işareti kondu"
+                        ocrSatir > 0 -> "${sayi(okunan.okunamayanYaziTipi.size)} yazı tipi tanınmadı; yazıları OCR ile okundu"
+                        else -> "${sayi(okunan.okunamayanYaziTipi.size)} yazı tipi tanınmadı (bu kitapta metni yok)"
+                    },
                 ).joinToString(" · "),
             )
             okunan.cozulenYaziTipi.isNotEmpty() -> a.yaz("arapca", "Eski Arapça yazı tipi çözüldü", AdimDurumu.TAMAM, "${sayi(okunan.cozulenYaziTipi.size)} yazı tipi Unicode'a çevrildi")
@@ -411,10 +473,20 @@ object IceAktarma {
                 if (okunan.girdi.etiketler != null) "basılı sayfa numaraları alındı" else null,
             ).joinToString(" · "),
         )
-        val dil = BelgeMetni.dil((0 until minOf(n, 200)).joinToString("\n") { okunan.sayfaMetni(it) })
+        val dil = BelgeMetni.dil((0 until minOf(n, 200)).joinToString("\n") { k -> girdi.sayfalar[k].joinToString("\n") { it.metin } })
         // Yedek motorla (PdfRenderer) okunan kitap 2.4.0 metniyle aynıdır: sürüm 1 kalır, pdfium dönünce yenilenebilir.
-        val surum = if (okunan.yedekMotor) 1 else BelgeMetni.PDF_METIN_SURUMU
-        return kitapYaz(app, sha, ad, "pdf", dil, sonuc.icerik, a, sayfaYariIlerleme = toplam, metinSurumu = surum)
+        // OCR yapılamadıysa sürüm 2 (A2) kalır: OCR çalışınca aynı dosya yeniden eklenip yenilenebilir.
+        val surum = when {
+            okunan.yedekMotor -> 1
+            ocrKullanilamadi -> 2
+            else -> BelgeMetni.PDF_METIN_SURUMU
+        }
+        val rapor = kitapYaz(app, sha, ad, "pdf", dil, sonuc.icerik, a, sayfaYariIlerleme = toplam, metinSurumu = surum)
+        // Kitap yazıldı (ya da zaten vardı): OCR önbelleği silinir; özgün PDF "Özgün sayfa" görünümü için saklanır.
+        PdfOcr.onbellegiSil(app, sha)
+        val k = rapor.kitaplar.firstOrNull()
+        if (k != null && k.durum != KitapSonucu.Durum.HATA) OzgunPdf.sakla(app, sha, dosya)
+        return rapor
     }
 
     // ---------------------------------------------------------------- ortak: künye ve yazma

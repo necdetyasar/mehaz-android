@@ -25,6 +25,7 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
+        android:largeHeap="true"
         android:theme="@style/Theme.Mehaz">
         <activity
             android:name=".MainActivity"
@@ -42,6 +43,11 @@
             android:windowSoftInputMode="adjustResize"
             android:launchMode="singleTop"
             android:exported="false" />
+        <!-- Özgün PDF sayfası ve OCR kontrolü (Paket B, K75); okuyucunun üstünde açılır. -->
+        <activity
+            android:name=".okuyucu.OzgunSayfaActivity"
+            android:windowSoftInputMode="adjustResize"
+            android:exported="false" />
         <service
             android:name=".dizin.DizinHizmeti"
             android:exported="false"
@@ -49,6 +55,15 @@
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Telefondaki kitaplardan yerel arama dizini hazırlama (ağ kullanılmaz)" />
+        </service>
+        <!-- Paket B (K75): uzun kitap ekleme (OCR) sürerken bildirim ve uyanık kalma; ağ yok. -->
+        <service
+            android:name=".kutuphane.IceAktarmaHizmeti"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Telefona eklenen kitabın taranmış sayfalarını yerel OCR ile okuma (ağ kullanılmaz)" />
         </service>
         <receiver
             android:name=".dizin.DizinAlicisi"

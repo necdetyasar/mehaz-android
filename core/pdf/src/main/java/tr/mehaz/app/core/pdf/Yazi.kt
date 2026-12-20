@@ -29,6 +29,19 @@ internal object Yazi {
     /** Yön denetim ve görünmez karakterleri (ZWNJ/ZWJ korunur; Farsçada anlamlıdır). */
     fun gorunmezMi(c: Int) = c in 0x200E..0x200F || c in 0x202A..0x202E || c in 0x2066..0x2069 || c == 0x200B || c == 0xFEFF || c == 0x00AD
 
+    /**
+     * Yalnız hareke taşıyan sunum biçimi (ﱣ şedde+üstün elif, ﹼ tek başına şedde, ﹽ tatvilli şedde…) → hareke(ler).
+     * NFKC bu biçimleri "boşluk + hareke" ya da "tatvil + hareke" yapar; boşluk kelimeyi böler, harekeyi boşa
+     * düşürür (ekranda kutu ya da noktalı daire, sonraki harf ayrık görünür: "الل ّٰه"). Harf değilse null.
+     */
+    fun isaretBicimi(c: Int): IntArray? {
+        if (c !in 0xFB50..0xFDEF && c !in 0xFE70..0xFEFF) return null
+        val n = Normalizer.normalize(String(Character.toChars(c)), Normalizer.Form.NFKC)
+        val kalan = n.codePoints().filter { it != 0x20 && it != 0x0640 }.toArray()
+        if (kalan.isEmpty() || kalan.size == n.codePointCount(0, n.length) || !kalan.all { isaretMi(it) }) return null
+        return kalan
+    }
+
     private val AYNA = mapOf(
         '(' to ')', ')' to '(', '[' to ']', ']' to '[', '{' to '}', '}' to '{', '<' to '>', '>' to '<',
         '«' to '»', '»' to '«', '‹' to '›', '›' to '‹', '﴾' to '﴿', '﴿' to '﴾',
@@ -48,7 +61,10 @@ internal object Yazi {
             val c = s.codePointAt(i)
             i += Character.charCount(c)
             if (gorunmezMi(c)) continue
-            if ((c in 0xFB50..0xFDEF) || (c in 0xFE70..0xFEFF)) {
+            val isaret = isaretBicimi(c)
+            if (isaret != null) {
+                for (k in isaret) sb.appendCodePoint(k)
+            } else if ((c in 0xFB50..0xFDEF) || (c in 0xFE70..0xFEFF)) {
                 sb.append(Normalizer.normalize(String(Character.toChars(c)), Normalizer.Form.NFKC))
             } else {
                 sb.appendCodePoint(c)

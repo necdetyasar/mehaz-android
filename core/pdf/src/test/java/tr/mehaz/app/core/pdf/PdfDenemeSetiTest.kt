@@ -127,6 +127,42 @@ class PdfDenemeSetiTest {
         assertTrue(satirlar.none { it.baslik })
     }
 
+    /** Sayfa görüntüsü (OCR ve özgün sayfa görünümü): boyut ölçeğe uyar, mürekkep vardır, kırpma doğru yeri verir. */
+    @Test fun sayfaGoruntusuVeKirpma() {
+        PdfBelgesi.ac(File(klasor, "turkce_duz.pdf")).use { b ->
+            val (g, y) = b.boyut(0)!!
+            val tam = b.goruntu(0, 2f)!!
+            assertEquals(Math.round(g * 2), tam.genislik)
+            assertEquals(Math.round(y * 2), tam.yukseklik)
+            assertEquals(tam.genislik * tam.yukseklik, tam.piksel.size)
+            val koyu = tam.piksel.count { (it.toInt() and 0xFF) < 100 }
+            assertTrue("$koyu", koyu > 1000)
+            // Kırpma: aynı bölge tam görüntüden alınanla aynı pikselleri verir.
+            val k = b.goruntu(0, 2f, intArrayOf(40, 60, 300, 120))!!
+            assertEquals(300, k.genislik)
+            assertEquals(120, k.yukseklik)
+            var fark = 0
+            for (yy in 0 until 120) for (xx in 0 until 300) {
+                val a = tam.piksel[(60 + yy) * tam.genislik + 40 + xx].toInt() and 0xFF
+                val c = k.piksel[yy * 300 + xx].toInt() and 0xFF
+                if (kotlin.math.abs(a - c) > 8) fark++
+            }
+            assertTrue("$fark", fark < 300 * 120 / 100)
+        }
+    }
+
+    /** Okunamayan yazı tipinin satırı kutusuyla gelir (OCR o bölgeyi okur); düzgün satırda kutu yoktur. */
+    @Test fun okunamayanSatirKutusu() {
+        val s = coz("eski_bilinmeyen")
+        val kutulu = s.sayfalar.flatMap { it.satirlar }.filter { it.okunamazKutu != null }
+        assertTrue(kutulu.isNotEmpty())
+        assertTrue(kutulu.all { it.metin.contains(Yazi.OKUNAMADI) })
+        val p = s.sayfalar[0]
+        assertTrue(p.genislik > 0 && p.yukseklik > 0)
+        for (k in kutulu.map { it.okunamazKutu!! }) assertTrue(k.sol < k.sag && k.alt < k.ust && k.ust <= p.yukseklik + 1)
+        assertTrue(coz("turkce_duz").sayfalar.flatMap { it.satirlar }.none { it.okunamazKutu != null })
+    }
+
     @Test fun parolasizBozukDosya() {
         val f = File.createTempFile("bozuk", ".pdf").apply { writeText("%PDF-1.4 bozuk") }
         var hata: Exception? = null

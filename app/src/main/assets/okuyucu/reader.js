@@ -87,13 +87,14 @@ function blockHTML(bl,bi,hls,rx){const[ty,raw]=bl;if(ty==='H')return raw.replace
  const inner=spans(pl.t,rs),a=`data-b="${bi}"`;
  if(ty==='p')return`<p ${a}>${inner}</p>`;if(ty==='q')return`<p class="q" ${a}>${inner}</p>`;
  return`<h3 class="h ${ty==='h'?'h2':ty}" ${a}>${inner}</h3>`}
-async function renderPage(){const b=cur.b,pi=cur.pi;selbar.classList.remove('on');try{getSelection().removeAllRanges()}catch(e){}const pg=await getPage(b,pi);if(cur.pi!==pi||cur.b!==b||cur.home)return;if(!pg){toast('Sayfa açılamadı');if(!cur.n)showHome();return}const[n,rawBlocks]=pg;const blocks=expand(rawBlocks);cur.n=n;
+async function renderPage(){const b=cur.b,pi=cur.pi;selbar.classList.remove('on');try{getSelection().removeAllRanges()}catch(e){}const pg=await getPage(b,pi);if(cur.pi!==pi||cur.b!==b||cur.home)return;if(!pg){toast('Sayfa açılamadı');if(!cur.n)showHome();return}const[n,rawBlocks,ex]=pg;const blocks=expand(rawBlocks);cur.n=n;
  const hls=S.hls.filter(h=>h.bk===b.id&&h.n===n);
- let html=blocks.map((bl,i)=>blockHTML(bl,i,hls,CTX.rx)).join('');
+ let html=ocrBanner(ex)+blocks.map((bl,i)=>blockHTML(bl,i,hls,CTX.rx)).join('');
  const prev=pi>0,next=pi<b.nums.length-1,ar=b.rtl;
- html+=`<div class="pnav"><button id="pp" ${prev?'':'disabled'}>${ar?'الصفحة السابقة':(b.unit?'‹ Önceki '+b.unit:'‹ Önceki sayfa')}</button><button id="pn2" ${next?'':'disabled'}>${ar?'الصفحة التالية':(b.unit?'Sonraki '+b.unit+' ›':'Sonraki sayfa ›')}</button></div><div class="pno">— ${n} —</div>`;
+ html+=`<div class="pnav"><button id="pp" ${prev?'':'disabled'}>${ar?'الصفحة السابقة':(b.unit?'‹ Önceki '+b.unit:'‹ Önceki sayfa')}</button><button id="pn2" ${next?'':'disabled'}>${ar?'الصفحة التالية':(b.unit?'Sonraki '+b.unit+' ›':'Sonraki sayfa ›')}</button></div><div class="pno">— ${n} —${FEAT.orig===true&&!(isObj(ex)&&ex.o)?' · <button class="orl" data-orig>Özgün sayfa</button>':''}</div>`;
  pageEl.className=b.rtl?'ar':'';pageEl.dir=b.rtl?'rtl':'ltr';pageEl.innerHTML=html;$$('[data-hx]',pageEl).forEach(el=>decorateH(el,hls,CTX.rx));
  $('#pp').onclick=()=>turn(-1);$('#pn2').onclick=()=>turn(1);
+ $$('[data-orig]',pageEl).forEach(e=>e.onclick=()=>send({t:'orig',bk:b.id,n}));$$('[data-fix]',pageEl).forEach(e=>e.onclick=()=>send({t:'fix',bk:b.id,n}));
  S.pos[b.id]=n;S.last=b.id;save();updBars();
  const sm=$$('.sm',pageEl);setPill(sm);
  if(CTX.rx&&sm.length){CTX.k=0;sm[0].classList.add('cur');rS.scrollTop=Math.max(0,sm[0].offsetTop-180)}else rS.scrollTop=0;
@@ -269,7 +270,10 @@ const isObj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 /* Uygulamadan gelen her mesaj doğrulanır. */
 BR.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(!isObj(m))return;
  if(typeof m.id==='number'){const p=PEND.get(m.id);if(p){PEND.delete(m.id);m.ok===true?p.res(m):p.rej(m)}return}
- if(m.t==='closeSheet')closeSheet();else if(m.t==='reset')doReset();else if(m.t==='sa')setSa(m);else if(m.t==='close')leave();else if(m.t==='navBack')navBack()};
+ if(m.t==='closeSheet')closeSheet();else if(m.t==='reset')doReset();else if(m.t==='sa')setSa(m);else if(m.t==='close')leave();else if(m.t==='navBack')navBack();else if(m.t==='reload')reloadPage()};
+/* Paket B (K75): OCR ile okunan sayfanın etiketi; düzeltme sonrası sayfa yeniden okunur. */
+function ocrBanner(ex){if(!isObj(ex)||(ex.o!==1&&ex.o!==2))return'';const ok=ex.o===2,g=typeof ex.g==='number'?` · güven %${Math.round(ex.g)}`:'';return`<div class="ocrb${ok?' ok':''}" dir="ltr"><span class="ocrt">${ok?'OCR · kontrol edildi':'OCR – kontrol edilmedi'}${g}</span><span class="ocrd">${FEAT.orig===true?'<button data-orig>Özgün sayfa</button>':''}<button data-fix>${ok?'Düzelt':'Kontrol et'}</button></span></div>`}
+function reloadPage(){CACHE.clear();if(cur&&cur.b&&!cur.home)renderPage()}
 function fail(){document.body.insertAdjacentHTML('afterbegin','<p style="padding:20px;position:relative;z-index:99">Okuyucu açılamadı.</p>')}
 ask({t:'init'}).then(m=>{if(!Array.isArray(m.meta)){fail();return}META=m.meta;BOOKS=META.map((x,i)=>({...x,i,rtl:x.lang==='ar'}));BY=Object.fromEntries(BOOKS.map(b=>[b.id,b]));
  FEAT=isObj(m.features)?m.features:{};KAPAK=isObj(m.cover)?m.cover:{};$('#rsearch').style.display=FEAT.search===true?'':'none';

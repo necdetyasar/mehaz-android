@@ -29,8 +29,16 @@ class PdfCozucu(private val kaynak: Kaynak) {
         object Okunamaz : Karar()
     }
 
-    data class PdfSatiri(val metin: String, val baslik: Boolean, val paragrafBasi: Boolean)
-    data class CozulmusSayfa(val satirlar: List<PdfSatiri>, val okunamazParca: Int, val arapSatir: Int)
+    /** Satır kutusu (PDF noktası, y yukarı). */
+    data class Kutu(val sol: Float, val alt: Float, val sag: Float, val ust: Float)
+
+    /** [okunamazKutu]: satırda okunamayan yer varsa satırın kutusu (OCR o bölgeyi okur); yoksa null. */
+    data class PdfSatiri(val metin: String, val baslik: Boolean, val paragrafBasi: Boolean, val okunamazKutu: Kutu? = null)
+    data class CozulmusSayfa(
+        val satirlar: List<PdfSatiri>, val okunamazParca: Int, val arapSatir: Int,
+        /** Sayfanın nokta cinsinden genişliği ve yüksekliği (görüntü kırpmak için). */
+        val genislik: Float = 0f, val yukseklik: Float = 0f,
+    )
 
     data class Rapor(
         val siralama: SatirKurucu.Siralama,
@@ -59,17 +67,22 @@ class PdfCozucu(private val kaynak: Kaynak) {
         siralama = siralamaSec(ornekler.map { it.second })
         val ornekHazir = ornekler.toMap()
         val ham = ArrayList<List<SatirKurucu.Satir>>(toplam)
+        val olculer = ArrayList<Pair<Float, Float>>(toplam)
         for (i in 0 until toplam) {
             if (iptalMi()) throw InterruptedException()
             val s = ornekHazir[i] ?: kaynak.sayfa(i)
             ham += sayfaSatirlari(s, siralama)
+            olculer += s.genislik to s.yukseklik
             if (i % 5 == 4 || i == toplam - 1) ilerleme(i + 1, toplam)
         }
-        // Gövde yazı boyutu: bütün satırların harf ağırlıklı ortancası.
-        val boyutlar = ham.flatten().filter { !it.okunamaz }.flatMap { s -> List(minOf(s.metin.length, 200)) { s.boyut } }.sorted()
-        val govde = if (boyutlar.isEmpty()) 0f else boyutlar[boyutlar.size / 2]
-        val kalinOrani = ham.flatten().let { l -> if (l.isEmpty()) 0.0 else l.count { it.kalin }.toDouble() / l.size }
-        val sayfalar = ham.map { satirlar ->
+        // Gövde yazı boyutu: bütün satırların harf ağırlıklı ortancası. 2.6.0: binlerce sayfalık kitapta her harf için
+        // ayrı sayı tutmak belleği bitiriyordu (2.433 sayfalık PDF'te "Bellek yetersiz"); 0,1 noktalık sayım tablosuyla.
+        val govde = agirlikliOrtanca(ham)
+        var satirSayisi = 0
+        var kalinSayisi = 0
+        for (l in ham) for (s in l) { satirSayisi++; if (s.kalin) kalinSayisi++ }
+        val kalinOrani = if (satirSayisi == 0) 0.0 else kalinSayisi.toDouble() / satirSayisi
+        val sayfalar = ham.mapIndexed { sayfaNo, satirlar ->
             var okunamaz = 0
             val donusmus = satirlar.mapIndexed { i, s ->
                 okunamaz += s.metin.count { it == Yazi.OKUNAMADI }
@@ -82,9 +95,10 @@ class PdfCozucu(private val kaynak: Kaynak) {
                 val kalinBaslik = s.kalin && kalinOrani < 0.5 && s.metin.length in 2..90 && tekBasina
                 // Harfi olmayan satır (okunamadı işareti, yalnız noktalama/rakam) başlık olmaz.
                 val harfli = s.metin.any { Character.isLetter(it) }
-                PdfSatiri(s.metin, kisa && (buyuk || kalinBaslik) && !s.okunamaz && harfli, s.paragrafBasi)
+                val kutu = if (s.okunamazVar && s.sag > s.sol) Kutu(s.sol, s.alt, s.sag, s.ust) else null
+                PdfSatiri(s.metin, kisa && (buyuk || kalinBaslik) && !s.okunamaz && harfli, s.paragrafBasi, kutu)
             }
-            CozulmusSayfa(donusmus, okunamaz, satirlar.count { it.arapca })
+            CozulmusSayfa(donusmus, okunamaz, satirlar.count { it.arapca }, olculer[sayfaNo].first, olculer[sayfaNo].second)
         }
         val etiketler = (0 until toplam).map { runCatching { kaynak.etiket(it) }.getOrNull() }
         val anlamli = etiketler.withIndex().any { (i, e) -> e != null && e != (i + 1).toString() }
@@ -97,6 +111,28 @@ class PdfCozucu(private val kaynak: Kaynak) {
                 kararlar.filterValues { it is Karar.Okunamaz }.keys.sorted(),
             ),
         )
+    }
+
+    /** Satır boyutlarının harf sayısıyla ağırlıklı ortancası (satır başına en çok 200 harf sayılır). */
+    private fun agirlikliOrtanca(ham: List<List<SatirKurucu.Satir>>): Float {
+        val sayim = java.util.TreeMap<Int, Long>()
+        var toplam = 0L
+        for (l in ham) for (s in l) {
+            if (s.okunamaz) continue
+            val w = minOf(s.metin.length, 200).toLong()
+            if (w == 0L) continue
+            sayim.merge(Math.round(s.boyut * 10f), w, Long::plus)
+            toplam += w
+        }
+        if (toplam == 0L) return 0f
+        // Eski yöntemle aynı eleman: sıralı listede toplam/2 sıradaki (0'dan sayarak) değer.
+        val hedef = toplam / 2
+        var birikim = 0L
+        for ((k, w) in sayim) {
+            birikim += w
+            if (birikim > hedef) return k / 10f
+        }
+        return sayim.lastKey() / 10f
     }
 
     // ------------------------------------------------------------ yazı tipi kararları
@@ -234,6 +270,12 @@ class PdfCozucu(private val kaynak: Kaynak) {
             }
             if (Yazi.bosluk(kod)) {
                 duz += SatirKurucu.G(0x20, g.sol, g.sag, g.alt, g.ust, g.x, g.y, g.boyut, g.sira, kalin, false, bosluk = true, genisSol = g.genisSol, genisSag = g.genisSag)
+                continue
+            }
+            // Yalnız hareke olan sunum biçimi (ﱣ, ﹼ…) harf gibi ayrı birim olmasın: harekeleri harfine bağlanır.
+            val isaret = if (okunamaz) null else Yazi.isaretBicimi(kod)
+            if (isaret != null) {
+                for (m in isaret) duz += SatirKurucu.G(m, g.sol, g.sag, g.alt, g.ust, g.x, g.y, g.boyut, g.sira, kalin, false, genisSol = g.genisSol, genisSag = g.genisSag)
                 continue
             }
             duz += SatirKurucu.G(kod, g.sol, g.sag, g.alt, g.ust, g.x, g.y, g.boyut, g.sira, kalin, okunamaz, genisSol = g.genisSol, genisSag = g.genisSag)

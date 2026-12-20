@@ -77,13 +77,13 @@ class BelgeYazici(private val vt: Veritabani, private val saat: () -> Long = Sys
     }
 
     private fun sayfalariYaz(id: String, icerik: BelgeIcerigi, iptalMi: () -> Boolean, ilerleme: (Int) -> Unit) {
-        vt.hazirla("INSERT INTO page(book_id,idx,no,title,blocks,searchable) VALUES(?,?,?,?,?,?)").use { ekle ->
+        vt.hazirla("INSERT INTO page(book_id,idx,no,title,blocks,searchable,ocr,ocr_conf) VALUES(?,?,?,?,?,?,?,?)").use { ekle ->
             icerik.sayfalar.forEachIndexed { i, s ->
                 if (i % 50 == 0) {
                     if (iptalMi()) throw IptalEdildi()
                     ilerleme(i)
                 }
-                ekle.calistir(id, i, s.no, s.baslik, MiniJson.yaz(s.bloklar), if (s.aranabilir) 1 else 0)
+                ekle.calistir(id, i, s.no, s.baslik, MiniJson.yaz(s.bloklar), if (s.aranabilir) 1 else 0, s.ocr, s.ocrGuven)
             }
         }
         vt.hazirla("INSERT INTO toc(book_id,ord,level,title,page_no) VALUES(?,?,?,?,?)").use { ekle ->
@@ -95,12 +95,24 @@ class BelgeYazici(private val vt: Veritabani, private val saat: () -> Long = Sys
     private fun yenile(id: String, baslik: String, kitap: BelgeKitabi, iptalMi: () -> Boolean, ilerleme: (Int) -> Unit): KitapSonucu {
         if (iptalMi()) throw IptalEdildi()
         vt.islem {
+            // Kullanıcının düzelttiği ya da özgün sayfayla kontrol ettiği sayfalar (K75) kullanıcı verisidir: yenilenen
+            // kitapta aynı sıradaki sayfaya olduğu gibi geri yazılır.
+            class Korunan(val sira: Int, val bloklar: String, val ocr: Int, val guven: Int?, val duzeltme: Long?)
+            val korunan = vt.sorgu("SELECT idx, blocks, ocr, ocr_conf, edited_at FROM page WHERE book_id=? AND (edited_at IS NOT NULL OR ocr=2)", id) {
+                Korunan(it.int(0), it.metin(1) ?: "[]", it.int(2), it.intVeyaBos(3), it.longVeyaBos(4))
+            }
             // Dizindeki metin sayfa kimliğiyle bağlıdır; sayfalar gitmeden önce silinir (KitapSilme ile aynı sıra).
             vt.calistir("DELETE FROM page_fts WHERE rowid IN (SELECT id FROM page WHERE book_id=?)", id)
             vt.calistir("DELETE FROM search_index WHERE book_id=?", id)
             vt.calistir("DELETE FROM toc WHERE book_id=?", id)
             vt.calistir("DELETE FROM page WHERE book_id=?", id)
             sayfalariYaz(id, kitap.icerik, iptalMi, ilerleme)
+            for (k in korunan) {
+                vt.calistir(
+                    "UPDATE page SET blocks=?, ocr=?, ocr_conf=?, edited_at=?, searchable=1 WHERE book_id=? AND idx=?",
+                    k.bloklar, k.ocr, k.guven, k.duzeltme, id, k.sira,
+                )
+            }
             vt.calistir("UPDATE book SET text_revision=? WHERE id=?", kitap.metinSurumu, id)
             if (iptalMi()) throw IptalEdildi()
         }

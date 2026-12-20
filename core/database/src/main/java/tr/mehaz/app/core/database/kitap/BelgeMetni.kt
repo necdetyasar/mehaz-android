@@ -10,7 +10,16 @@ import java.text.Normalizer
  * Eklenen belgeden üretilen bir sayfa (2.4.0, K73). [bloklar] kitap biçimindeki blok dizisidir
  * (`["p", metin]`, `["h1".."h3", başlık]`, `["r", ""]`); [aranabilir] false ise sayfa aramaya girmez.
  */
-data class BelgeSayfasi(val no: Int, val bloklar: List<List<String>>, val aranabilir: Boolean = true, val baslik: String? = null)
+data class BelgeSayfasi(
+    val no: Int,
+    val bloklar: List<List<String>>,
+    val aranabilir: Boolean = true,
+    val baslik: String? = null,
+    /** 0 dijital metin; 1 sayfada OCR ile okunmuş, kontrol edilmemiş metin var (K75). */
+    val ocr: Int = 0,
+    /** OCR güveni (0–100); OCR yoksa null. */
+    val ocrGuven: Int? = null,
+)
 
 /** Dönüştürülmüş belge: sayfalar ve içindekiler. */
 data class BelgeIcerigi(val sayfalar: List<BelgeSayfasi>, val icindekiler: List<IcindekilerSatiri>) {
@@ -35,7 +44,7 @@ object BelgeMetni {
      * Metni olmayan PDF sayfasındaki not. Kitap metni değil, uygulamanın notudur: künye bloğu ("M") olarak yazılır;
      * okuyucuda künye biçiminde görünür, aramaya, vurguya ve alıntıya girmez; sayfa da aramaya girmez.
      */
-    const val BOS_SAYFA_NOTU = "Bu PDF sayfasında seçilebilir metin yok (resim ya da taranmış sayfa olabilir). Taranmış sayfalar OCR ile sonraki sürümde okunacak."
+    const val BOS_SAYFA_NOTU = "Bu PDF sayfasında okunabilir metin bulunamadı (resim, süsleme ya da boş sayfa olabilir). Özgün sayfayı açıp görebilirsin."
     /** Metin dosyasında sayfa ayracı (\f) ile oluşmuş boş sayfanın notu. */
     const val BOS_METIN_SAYFASI = "Bu sayfa özgün dosyada boş."
 
@@ -337,9 +346,10 @@ object BelgeMetni {
 
     /**
      * PDF dönüştürücüsünün metin sürümü (book.text_revision): 1 = 2.4.0 (Android PDF motoru), 2 = Paket A2 (pdfium,
-     * satır kurucu, eski kodlama onarımı). Eski sürümle eklenmiş PDF yeniden eklenince yerinde yenilenir.
+     * satır kurucu, eski kodlama onarımı); 3 = Paket B (taranmış sayfa ve okunamayan yazı OCR ile). Eski sürümle eklenmiş
+     * PDF yeniden eklenince yerinde yenilenir; kullanıcının düzelttiği ya da kontrol ettiği sayfalar korunur.
      */
-    const val PDF_METIN_SURUMU = 2
+    const val PDF_METIN_SURUMU = 3
 
     /** PDF okuyucunun bir satırı: [baslik] yazı boyu/kalınlık ipucu, [paragrafBasi] önceki satırla arada boşluk var. */
     data class PdfSatiri(val metin: String, val baslik: Boolean = false, val paragrafBasi: Boolean = false)
@@ -352,6 +362,8 @@ object BelgeMetni {
         val sayfalar: List<List<PdfSatiri>>,
         val yerImleri: List<IcindekilerSatiri> = emptyList(),
         val etiketler: List<String>? = null,
+        /** Sayfa başına OCR güveni (Paket B, K75): null olmayan sayfada OCR ile okunmuş metin vardır. */
+        val ocrGuveni: List<Int?>? = null,
     )
 
     /** Okunamayan yazı (eski, çözülemeyen yazı tipi) yerine metinde duran işaret; OCR paketi bunu dolduracak. */
@@ -408,7 +420,8 @@ object BelgeMetni {
                 notSayfasi(no, BOS_SAYFA_NOTU).copy(baslik = etiket)
             } else {
                 for (b in bloklar) if (b[0] == "h2" && icindekiler.size < 2000) icindekiler += IcindekilerSatiri(1, b[1].replace("\u0001", "").replace("\u0002", "").take(200), no)
-                BelgeSayfasi(no, bloklar, baslik = etiket)
+                val guven = girdi.ocrGuveni?.getOrNull(i)
+                BelgeSayfasi(no, bloklar, baslik = etiket, ocr = if (guven != null) 1 else 0, ocrGuven = guven?.coerceIn(0, 100))
             }
         }
         // PDF'in kendi yer imleri varsa içindekiler onlardır (yazarın/yayıncının yaptığı); yoksa tahmin edilen başlıklar.

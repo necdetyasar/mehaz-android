@@ -3,7 +3,7 @@ package tr.mehaz.app.core.database
 import java.io.File
 
 /**
- * `library.db` şeması (docs/04_MIMARI/semalar/v1-reader.sql + v2-kitap-bilgisi.sql + v3-arama-dizini.sql + v4-pasaj.sql + v5-arsiv.sql + v6-anlam-dizini.sql + v7-sohbet.sql + v8-sohbet-ayn.sql + v9-kunye-serh.sql + v10-belge-kaynagi.sql). Metinler belgelerle
+ * `library.db` şeması (docs/04_MIMARI/semalar/v1-reader.sql + v2-kitap-bilgisi.sql + v3-arama-dizini.sql + v4-pasaj.sql + v5-arsiv.sql + v6-anlam-dizini.sql + v7-sohbet.sql + v8-sohbet-ayn.sql + v9-kunye-serh.sql + v10-belge-kaynagi.sql + v11-ocr.sql). Metinler belgelerle
  * birebir aynıdır; birim testi karşılaştırır. Yayımlanmış bir geçiş değiştirilmez; yenisi eklenir.
  */
 object KutuphaneSemasi {
@@ -115,6 +115,18 @@ ALTER TABLE book ADD COLUMN source_name TEXT CHECK(source_name IS NULL OR length
 ALTER TABLE book ADD COLUMN category_auto INTEGER NOT NULL DEFAULT 0 CHECK(category_auto IN (0,1));
 """
 
+    /** v11 OCR ile okunan sayfalar — `semalar/v11-ocr.sql` ile aynı (2.6.0, K75). */
+    const val V11 = """-- v11: OCR ile okunan sayfalar ve kullanıcı düzeltmesi (2.6.0, K75). Kitap metnine dokunulmaz; yalnız sütun eklenir, mevcut sayfalar 0 (dijital) kalır.
+-- ocr: 0 = metin PDF'in kendi metin katmanından (dijital); 1 = sayfanın tamamı ya da bir kısmı OCR ile okundu, kontrol edilmedi
+-- ("OCR – kontrol edilmedi"); 2 = kullanıcı özgün sayfayla karşılaştırıp kontrol etti. Metin düzeltilince onay kalkar (1).
+-- ocr_conf: OCR motorunun sayfa için harf ağırlıklı ortalama güveni (0–100); NULL = OCR yok.
+-- edited_at: kullanıcı sayfa metnini düzeltti (epoch ms); NULL = düzeltilmedi. Kitap yeniden okunup yenilenirken düzeltilmiş ya da
+-- kontrol edilmiş sayfa olduğu gibi korunur (kullanıcı verisi).
+ALTER TABLE page ADD COLUMN ocr INTEGER NOT NULL DEFAULT 0 CHECK(ocr IN (0,1,2));
+ALTER TABLE page ADD COLUMN ocr_conf INTEGER CHECK(ocr_conf IS NULL OR ocr_conf BETWEEN 0 AND 100);
+ALTER TABLE page ADD COLUMN edited_at INTEGER CHECK(edited_at IS NULL OR edited_at>0);
+"""
+
     val GECISLER: List<Gecis> = listOf(
         Gecis(1, "v1 okuyucu şeması") { it.betik(V1) },
         Gecis(2, "kitap bilgisi: ilim dalı ve cilt") { it.betik(V2) },
@@ -126,6 +138,7 @@ ALTER TABLE book ADD COLUMN category_auto INTEGER NOT NULL DEFAULT 0 CHECK(categ
         Gecis(8, "Ayn sohbetleri (sohbet kipine 'ayn')") { it.betik(V8) },
         Gecis(9, "künye ve şerh bağlantısı") { it.betik(V9) },
         Gecis(10, "belge kaynağı ve otomatik ilim dalı") { it.betik(V10) },
+        Gecis(11, "OCR ile okunan sayfalar ve düzeltme") { it.betik(V11) },
     )
 
     /**

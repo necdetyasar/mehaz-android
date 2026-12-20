@@ -20,6 +20,8 @@ class KopruTest {
         assertEquals(KopruIstegi.Tema(false), Kopru.cozumle("""{"t":"theme","dark":false}"""))
         assertEquals(KopruIstegi.Panel(true), Kopru.cozumle("""{"t":"sheet","open":true}"""))
         assertEquals(KopruIstegi.Hata("x is not defined"), Kopru.cozumle("""{"t":"error","msg":"x is not defined"}"""))
+        assertEquals(KopruIstegi.OzgunSayfa("ornektr", 4, false), Kopru.cozumle("""{"t":"orig","bk":"ornektr","n":4}"""))
+        assertEquals(KopruIstegi.OzgunSayfa("ornektr", 4, true), Kopru.cozumle("""{"t":"fix","bk":"ornektr","n":4}"""))
     }
 
     @Test
@@ -64,7 +66,7 @@ class KopruTest {
         assertEquals(true, m["ok"])
         assertEquals(mapOf("bk" to "a", "n" to null), m["open"])
         assertEquals(mapOf("top" to 24.0, "bottom" to 16.0), m["sa"])
-        assertEquals(mapOf("search" to false), m["features"])
+        assertEquals(mapOf("search" to false, "orig" to false), m["features"])
         assertNull(m["state"])
     }
 
@@ -73,7 +75,7 @@ class KopruTest {
     fun initReplyCarriesSearchTermsOnlyWithPage() {
         val m = MiniJson.oku(Kopru.baslatYaniti(1, "[]", null, "a", 12, 0, 0, true, listOf("kuran i kerim", "الصلاه"))) as Map<*, *>
         assertEquals(mapOf("bk" to "a", "n" to 12.0, "q" to listOf("kuran i kerim", "الصلاه")), m["open"])
-        assertEquals(mapOf("search" to true), m["features"])
+        assertEquals(mapOf("search" to true, "orig" to false), m["features"])
         // Sayfa yoksa terim gönderilmez.
         val m2 = MiniJson.oku(Kopru.baslatYaniti(1, "[]", null, "a", null, 0, 0, true, listOf("kuran"))) as Map<*, *>
         assertEquals(mapOf("bk" to "a", "n" to null), m2["open"])

@@ -273,6 +273,8 @@ Oku: `docs/05_ARAMA_MIM/BELGE_ISLEME.md`
 > **2.4.0 (K73), Paket A:** 8.1 (PdfRenderer API 35 ile metin; Türkçe/Arapça sıra telefonda denenecek), 8.2 (TXT ve MD; İçe aktarma ekranı ✓ adım listesiyle) ve 8.3 (metinli PDF → kitap biçimi) birlikte yapıldı; otomatik künye ve ilim dalı, şema v10. Kullanıcı onayıyla paket paket ilerlenir: **B** = 9.1–9.3 OCR + 8.4 özgün sayfa; **C** = ikinci OCR motoru, EPUB/DOCX, fotoğraf.
 >
 > **2.5.0 (K74), Paket A2:** 8.1 yeniden: PDF metni pdfium ile glif glif okunur, satırlar geometriden kurulur (hareke, sütun, görsel sıra), eski Arapça kodlamalar belge kanıtıyla çözülür, çözülemeyen yazı "OCR bekliyor" işaretlenir; İçindekiler PDF yer imlerinden, basılı sayfa numarası etiketlerden; 2.4.0 ile eklenmiş PDF yeniden eklenince yerinde yenilenir. Ayrıntı `docs/05_ARAMA_MIM/ARAPCA_PDF.md` §6. Sıradaki: Paket B.
+>
+> **2.6.0 (K75), Paket B:** 9.1–9.3 ve 8.4 birlikte: taranmış sayfa ve okunamayan satır telefonda Tesseract ile okunur (Türkçe, Arapça), kaldığı yerden sürer; sayfada "OCR – kontrol edilmedi" şeridi, **Özgün sayfa** ekranı, **Kontrol et / Düzelt** (şema v11). Okuyucu yerleşimi telefonda kullanıcı onayına sunuldu. Sıradaki: Paket C (kullanıcı onayıyla).
 
 ### 8.1 PDF denemesi · Tek seferde · Zor
 Kullanıcıdan Türkçe ve Arapça metinli birer PDF istenir. `PdfRenderer` metni doğru sırada veriyor mu, konum bilgisi, içindekiler; değilse lisansı uygun kütüphane. Sonuç KARARLAR'a.

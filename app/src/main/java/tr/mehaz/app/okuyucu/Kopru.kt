@@ -41,6 +41,9 @@ sealed interface KopruIstegi {
 
     data class Panel(val acik: Boolean) : KopruIstegi
 
+    /** Paket B (K75): sayfanın özgün PDF görüntüsü ([duzelt] ise OCR metnini kontrol/düzeltme ekranı). */
+    data class OzgunSayfa(val kitap: String, val sayfaNo: Int, val duzelt: Boolean) : KopruIstegi
+
     /** Okuyucuda yakalanmamış JS hatası (günlüğe yazılır; okuyucu ekranda da bildirir). */
     data class Hata(val mesaj: String) : KopruIstegi
 }
@@ -96,6 +99,11 @@ object Kopru {
             "theme" -> (m["dark"] as? Boolean)?.let { KopruIstegi.Tema(it) }
             "sheet" -> (m["open"] as? Boolean)?.let { KopruIstegi.Panel(it) }
             "error" -> (m["msg"] as? String)?.let { KopruIstegi.Hata(it.take(500)) }
+            "orig", "fix" -> {
+                val kitap = kimlik(m["bk"]) ?: return null
+                val n = tamsayi(m["n"]) ?: return null
+                KopruIstegi.OzgunSayfa(kitap, n, m["t"] == "fix")
+            }
             else -> null
         }
     }
@@ -162,6 +170,7 @@ object Kopru {
         ustBosluk: Int,
         altBosluk: Int,
         kitaptaAra: Boolean,
+        ozgunSayfa: Boolean = false,
         aramaTerimleri: List<String>? = null,
         defterden: Boolean = false,
         vurguId: String? = null,
@@ -182,7 +191,7 @@ object Kopru {
         }
         append('}')
         append(",\"sa\":{\"top\":").append(ustBosluk).append(",\"bottom\":").append(altBosluk).append('}')
-        append(",\"features\":{\"search\":").append(kitaptaAra).append('}')
+        append(",\"features\":{\"search\":").append(kitaptaAra).append(",\"orig\":").append(ozgunSayfa).append('}')
         // 1.7.0: kapak Kütüphane'deki gibi ilim dalının renginde; cilt bilgisi kapağın içinde.
         append(",\"cover\":{\"bg\":").append(kapakRengi?.let { MiniJson.tirnakla("#%06X".format(it and 0xFFFFFF)) } ?: "null")
         append(",\"vol\":").append(cilt?.take(80)?.let { MiniJson.tirnakla(it) } ?: "null").append("}}")
@@ -240,6 +249,9 @@ object Kopru {
     fun hataYaniti(id: Int): String = "{\"id\":$id,\"ok\":false}"
 
     const val PANELI_KAPAT = "{\"t\":\"closeSheet\"}"
+
+    /** Sayfa metni değişti (OCR düzeltmesi): okuyucu önbelleğini boşaltıp açık sayfayı yeniden okur. */
+    const val YENILE = "{\"t\":\"reload\"}"
     const val SIFIRLA = "{\"t\":\"reset\"}"
 
     /** Okuyucu bekleyen kaydı gönderir, sonra "back" yollar. */
