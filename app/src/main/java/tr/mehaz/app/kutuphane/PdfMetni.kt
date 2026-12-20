@@ -54,7 +54,11 @@ object PdfMetni {
     }
 
     /** [ilerleme] okunan sayfa sayısıyla çağrılır. */
-    fun oku(dosya: File, iptalMi: () -> Boolean, ilerleme: (okunan: Int, toplam: Int) -> Unit): Okunan {
+    /** [ogretmen]: Arapça yazı tiplerini OCR ile denetleyip gerekirse glif tablosu öğrenmek için (Görev 11.4). */
+    fun oku(
+        dosya: File, iptalMi: () -> Boolean, ilerleme: (okunan: Int, toplam: Int) -> Unit,
+        ogretmen: ((PdfBelgesi) -> tr.mehaz.app.core.pdf.Ogretmen)? = null,
+    ): Okunan {
         val belge = try {
             PdfBelgesi.ac(dosya)
         } catch (e: LinkageError) {
@@ -66,7 +70,14 @@ object PdfMetni {
             throw KitapDosyasiHatasi(e.message ?: "PDF açılamadı.")
         }
         val sonuc = try {
-            belge.use { PdfCozucu(PdfCozucu.kaynak(it)).coz(iptalMi, ilerleme) }
+            belge.use { b ->
+                val og = ogretmen?.invoke(b)
+                try {
+                    PdfCozucu(PdfCozucu.kaynak(b), og).coz(iptalMi, ilerleme)
+                } finally {
+                    (og as? java.io.Closeable)?.close()
+                }
+            }
         } catch (e: InterruptedException) {
             throw IptalEdildi()
         }

@@ -9,6 +9,7 @@ import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import tr.mehaz.app.core.pdf.PdfCozucu
 import tr.mehaz.app.core.database.kitap.BelgeIcerigi
 import tr.mehaz.app.core.database.kitap.BelgeKitabi
 import tr.mehaz.app.core.database.kitap.BelgeMetni
@@ -409,10 +410,20 @@ object IceAktarma {
         a.ekle("yaz", "Kütüphaneye yazılacak")
         a.ekle("dizin", "Arama dizinine eklenecek")
         // İlerleme: okuma toplamın yarısı, yazma öbür yarısı.
-        val okunan = PdfMetni.oku(dosya, { iptalIstendi }) { n, t ->
-            yaz(IceAktarmaDurumu.Aktariliyor(1, 1, ad, n, t * 2))
-            a.yaz("metin", "Sayfalar okunuyor", AdimDurumu.SURUYOR, "${sayi(n)}/${sayi(t)}", n.toFloat() / t)
-        }
+        var ogretmen: YaziTipiOgretmeni? = null
+        val okunan = PdfMetni.oku(
+            dosya, { iptalIstendi },
+            { n, t ->
+                yaz(IceAktarmaDurumu.Aktariliyor(1, 1, ad, n, t * 2))
+                a.yaz("metin", "Sayfalar okunuyor", AdimDurumu.SURUYOR, "${sayi(n)}/${sayi(t)}", n.toFloat() / t)
+            },
+            ogretmen = { b ->
+                // Görev 11.4: Arapça yazı tipi varsa birkaç örnek sayfa OCR ile okunur, PDF'in harfleri sınanır.
+                YaziTipiOgretmeni(app, b) { k ->
+                    a.yaz("arapca", "Yazı tipleri denetleniyor (OCR ile örnek sayfa)", AdimDurumu.SURUYOR, "${sayi(k)}/${PdfCozucu.OGRENME_SAYFA}", k.toFloat() / PdfCozucu.OGRENME_SAYFA)
+                }.also { ogretmen = it }
+            },
+        )
         val n = okunan.sayfaSayisi
         a.yaz("metin", "Sayfalar okundu", AdimDurumu.TAMAM, "${sayi(n)} sayfa")
         var girdi = okunan.girdi
@@ -480,11 +491,16 @@ object IceAktarma {
         a.yaz("duzen", "Paragraflar ve başlıklar düzenleniyor", AdimDurumu.SURUYOR)
         val sonuc = BelgeMetni.pdf(girdi)
         if (iptalIstendi) throw IptalEdildi()
+        val ogrenilen = okunan.cozum?.rapor?.ogrenilenYaziTipleri.orEmpty()
+        val sinanan = ogretmen?.okunanSayfa ?: 0
+        okunan.cozum?.rapor?.ogrenmeKaydi?.forEach { Log.i(ETIKET, "Yazı tipi öğrenme: $it") }
+        val ogrenmeNotu = ogrenilen.takeIf { it.isNotEmpty() }?.let { "${sayi(it.size)} yazı tipinin harfleri örnek sayfalarla öğrenildi" }
         when {
             okunan.yedekMotor -> a.yaz("arapca", "Yazı tipleri denetlenemedi", AdimDurumu.UYARI, "PDF motoru yüklenemedi; Android'in kendi PDF okuyucusu kullanıldı. Arapça sırası bozuk olabilir.")
             okunan.okunamayanYaziTipi.isNotEmpty() || sonuc.okunamayanParca > 0 -> a.yaz(
                 "arapca", "Bazı yazılar okunamadı", AdimDurumu.UYARI,
                 listOfNotNull(
+                    ogrenmeNotu,
                     okunan.cozulenYaziTipi.takeIf { it.isNotEmpty() }?.let { "${sayi(it.size)} eski Arapça yazı tipi çözüldü" },
                     when {
                         sonuc.okunamayanParca > 0 -> "${sayi(sonuc.okunamayanParca)} yerde tanınmayan yazı tipi; yerlerine \"OCR bekliyor\" işareti kondu"
@@ -493,7 +509,9 @@ object IceAktarma {
                     },
                 ).joinToString(" · "),
             )
+            ogrenilen.isNotEmpty() -> a.yaz("arapca", "Yazı tipi öğrenildi", AdimDurumu.TAMAM, "$ogrenmeNotu (OCR ile ${sayi(sinanan)} örnek sayfa)")
             okunan.cozulenYaziTipi.isNotEmpty() -> a.yaz("arapca", "Eski Arapça yazı tipi çözüldü", AdimDurumu.TAMAM, "${sayi(okunan.cozulenYaziTipi.size)} yazı tipi Unicode'a çevrildi")
+            sinanan > 0 -> a.yaz("arapca", "Yazı tipleri düzgün", AdimDurumu.TAMAM, "PDF'in harfleri OCR ile ${sayi(sinanan)} örnek sayfada sınandı")
             else -> a.yaz("arapca", "Yazı tipleri düzgün", AdimDurumu.ATLANDI, "Onarım gerekmedi")
         }
         a.yaz(

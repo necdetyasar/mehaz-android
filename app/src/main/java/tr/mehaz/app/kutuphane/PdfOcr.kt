@@ -84,6 +84,7 @@ object PdfOcr {
         ilerleme: (yapilan: Int, toplam: Int, kalanSaniye: Int?) -> Unit,
     ): Sonuc? {
         val cozum = okunan.cozum ?: return null
+        eskiOnbellekleriSil(app, sha)
         val onbellek = onbellekKlasoru(app, sha).apply { mkdirs() }
         val sayfalar = okunan.girdi.sayfalar.map { it.toMutableList() }.toMutableList()
         val guvenler = arrayOfNulls<Int>(sayfalar.size)
@@ -316,12 +317,20 @@ object PdfOcr {
     }
 
     fun onbellekKlasoru(app: Context, sha: String) =
-        // "o2": 3.0.0 OCR motorları (Waraqa); 2.6.0'ın Tesseract ile okuduğu bozuk Arapça önbellekten gelmesin.
-        File(app.filesDir, "ocr-onbellek/${sha.take(32)}-v${tr.mehaz.app.core.database.kitap.BelgeMetni.PDF_METIN_SURUMU}-o2")
+        // Klasör metin sürümünü taşır (3.0.0: v4, Waraqa); 2.6.0'ın Tesseract ile okuduğu bozuk Arapça önbellekten gelmesin.
+        File(app.filesDir, "ocr-onbellek/${sha.take(32)}-v${tr.mehaz.app.core.database.kitap.BelgeMetni.PDF_METIN_SURUMU}")
 
     /** Kitap eklenince (ya da iş tamamen bırakılınca) önbellek silinir. */
     fun onbellegiSil(app: Context, sha: String) {
         onbellekKlasoru(app, sha).deleteRecursively()
+        eskiOnbellekleriSil(app, sha)
+    }
+
+    /** Aynı dosyanın eski sürümlü önbelleği (2.6.0'dan kalan) yer kaplamasın. */
+    fun eskiOnbellekleriSil(app: Context, sha: String) {
+        val guncel = onbellekKlasoru(app, sha).name
+        File(app.filesDir, "ocr-onbellek").listFiles { f -> f.name.startsWith(sha.take(32) + "-") && f.name != guncel }
+            ?.forEach { it.deleteRecursively() }
     }
 
     /** Önbellekte okunmuş iş var mı (İçe aktarma ekranı "kaldığı yerden" der). */
