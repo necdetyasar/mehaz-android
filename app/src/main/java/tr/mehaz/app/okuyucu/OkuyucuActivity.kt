@@ -304,7 +304,7 @@ class OkuyucuActivity : ComponentActivity() {
                         kismi = ozet.kismi,
                         terimler = s.terimler,
                         sonuclar = bulgular.map { b ->
-                            Kopru.BulSonucu(b.sayfaNo, b.sira, b.bolum, b.pasaj.metin, b.pasaj.vurgular, b.pasaj.basKesik, b.pasaj.sonKesik)
+                            Kopru.BulSonucu(b.sayfaNo, b.sira, if (b.ocr == 1) listOfNotNull("OCR – kontrol edilmedi", b.bolum).joinToString(" · ") else b.bolum, b.pasaj.metin, b.pasaj.vurgular, b.pasaj.basKesik, b.pasaj.sonKesik)
                         },
                         devami = bulgular.size == BUL_ADET,
                     )

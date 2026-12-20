@@ -314,7 +314,7 @@ Java_tr_mehaz_app_core_pdf_PdfYerel_yerImleri(JNIEnv* env, jclass c, jlong d) {
 // null. Beyaz zemin; açıklamalar (annotation) da çizilir.
 JNIEXPORT jbyteArray JNICALL
 Java_tr_mehaz_app_core_pdf_PdfYerel_goruntu(JNIEnv* env, jclass c, jlong d, jint no, jfloat olcek, jint sol, jint ust, jint gen, jint yuk) {
-    if (gen <= 0 || yuk <= 0 || (long)gen * (long)yuk > 60L * 1000 * 1000) return NULL;
+    if (gen <= 0 || yuk <= 0 || (long)gen * (long)yuk > 25L * 1000 * 1000) return NULL; // 2.6.0: ~100 MB BGRx sınırı
     PAGE sayfa = P.LoadPage((DOC)(intptr_t)d, no);
     if (!sayfa) return NULL;
     int tamG = (int)lroundf(P.GetPageWidthF(sayfa) * olcek);

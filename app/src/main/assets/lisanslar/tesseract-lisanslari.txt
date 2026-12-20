@@ -1,7 +1,8 @@
-Tesseract OCR (Paket B, K75) — Tesseract4Android 4.9.0 içinde derlenmiş bileşenler ve tessdata_best dil verisi
+Tesseract OCR (Paket B, K75) — Tesseract4Android 4.9.0 içinde derlenmiş bileşenler ve tessdata_fast dil verisi
 
 Tesseract4Android (adaptech-cz) ve Tesseract OCR 5.5.1: Apache License 2.0 (metni: apache-2.0.txt).
-tessdata_best (tesseract-ocr/tessdata_best, tur.traineddata ve ara.traineddata): Apache License 2.0.
+tessdata_fast (tesseract-ocr/tessdata_fast, tur.traineddata ve ara.traineddata): Apache License 2.0.
+OpenMP çalışma zamanı (LLVM libomp, Android NDK ile derlenmiş): Apache License 2.0 with LLVM Exceptions.
 
 ======== Leptonica 1.85.0 ========
 

@@ -8,7 +8,7 @@ import kotlin.math.sin
  * kendi kanıtıyla karar verir:
  *  1. Örnek sayfalardan her yazı tipinin metni toplanır ve [DilOlcer] ile sınanır:
  *     düzgün → olduğu gibi; Latin yuvalarına gömülmüş eski Arapça → [KodCozucu] yollarından en iyisiyle çözülür;
- *     hiçbir yol tutmuyorsa → "okunamadı" (çöp metin yerine yer tutucu; OCR sonraki pakette).
+ *     hiçbir yol tutmuyorsa → "okunamadı" (çöp metin yerine yer tutucu; satırın kutusu OCR ile okunur, K75).
  *  2. Arapça satırların hangi sırayla kurulacağı (çizim sırası / geometri) yine örnek sayfalarda ölçülerek seçilir.
  *  3. Her sayfa [SatirKurucu] ile satırlara, başlık ipuçlarıyla birlikte çevrilir. İçindekiler PDF yer imlerinden,
  *     basılı sayfa numaraları sayfa etiketlerinden gelir.
@@ -125,7 +125,7 @@ class PdfCozucu(private val kaynak: Kaynak) {
             toplam += w
         }
         if (toplam == 0L) return 0f
-        // Eski yöntemle aynı eleman: sıralı listede toplam/2 sıradaki (0'dan sayarak) değer.
+        // Eski yöntemle aynı sıradaki eleman (toplam/2, 0'dan), 0,1 nokta hassasiyetle.
         val hedef = toplam / 2
         var birikim = 0L
         for ((k, w) in sayim) {

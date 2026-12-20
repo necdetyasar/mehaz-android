@@ -72,6 +72,15 @@ class OcrDuzeniTest {
         assertTrue(s.satirlar.drop(1).none { it.baslik })
     }
 
+    @Test fun ikiSutunMotorSirasiylaKalir() {
+        // Motor (PSM_AUTO) blok blok verir: önce sağ sütun, sonra sol sütun. Satırlar üst kenara göre dizilmez.
+        val sag = (0 until 4).map { OcrSatiri("قال المصنف رحمه الله سطر $it", 90f, 800, 100 + it * 60, 1500, 145 + it * 60, it == 0) }
+        val sol = (0 until 4).map { OcrSatiri("وهذا هو القول الذي عليه سطر $it", 90f, 50, 100 + it * 60, 750, 145 + it * 60, it == 0) }
+        val s = OcrDuzeni.duzenle(sag + sol)
+        assertEquals((sag + sol).map { it.metin }, s.satirlar.map { it.metin })
+        assertTrue(s.satirlar[4].paragrafBasi) // ikinci sütun yeni paragrafla başlar
+    }
+
     @Test fun dilSecimi() {
         assertEquals(OcrDuzeni.TURKCE, OcrDuzeni.dilSec("Temizlik bahsinde önce suyun kısımları anlatılır."))
         assertEquals(OcrDuzeni.ARAPCA, OcrDuzeni.dilSec("قال المصنف رحمه الله لا يجوز رفع الحدث"))

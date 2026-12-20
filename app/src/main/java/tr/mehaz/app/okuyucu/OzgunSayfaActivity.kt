@@ -199,7 +199,7 @@ private fun OzgunSayfaEkrani(kitap: String, no: Int, duzeltAcik: Boolean, onKapa
                 if (a.ocr != null) {
                     if (metinAcik) {
                         Box(Modifier.fillMaxWidth().weight(1f)) {
-                            Duzeltme(kitap, no, a.ocr, onKaydedildi = { kaydedildi = true; onKapat(true) })
+                            Duzeltme(kitap, no, a.ocr, ozgunVar = a.goruntu != null, onKaydedildi = { kaydedildi = true; onKapat(true) })
                         }
                     } else {
                         TextButton(onClick = { metinAcik = true }, modifier = Modifier.padding(8.dp)) {
@@ -260,12 +260,12 @@ private fun SayfaGoruntusu(a: Acilis) {
 }
 
 @Composable
-private fun Duzeltme(kitap: String, no: Int, sayfa: SayfaDuzeltme.OcrSayfasi, onKaydedildi: () -> Unit) {
+private fun Duzeltme(kitap: String, no: Int, sayfa: SayfaDuzeltme.OcrSayfasi, ozgunVar: Boolean, onKaydedildi: () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val app = context.applicationContext
     val kapsam = rememberCoroutineScope()
     var metin by remember { mutableStateOf(sayfa.metin) }
-    var kontrol by remember { mutableStateOf(sayfa.ocr == 2) }
+    var kontrol by remember { mutableStateOf(sayfa.ocr == 2 && ozgunVar) }
     var mesaj by remember { mutableStateOf<String?>(null) }
     var yaziliyor by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 6.dp)) {
@@ -285,12 +285,23 @@ private fun Duzeltme(kitap: String, no: Int, sayfa: SayfaDuzeltme.OcrSayfasi, on
             textStyle = MaterialTheme.typography.bodyMedium.copy(fontSize = 16.sp),
             supportingText = { Text("Paragraflar boş satırla ayrılır; başlık satırı \"## \" ile başlar.") },
         )
-        Row(
-            Modifier.fillMaxWidth().clickable { kontrol = !kontrol },
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Checkbox(checked = kontrol, onCheckedChange = { kontrol = it })
-            Text("Özgün sayfayla karşılaştırdım · kontrol edildi", style = MaterialTheme.typography.bodyMedium)
+        // "Kontrol edildi" yalnız özgün sayfa gerçekten görünürken işaretlenebilir (CLAUDE.md, BELGE_ISLEME "OCR").
+        // Özgün sayfa yoksa metin yine düzeltilebilir; sayfa "kontrol edilmedi" kalır.
+        if (ozgunVar) {
+            Row(
+                Modifier.fillMaxWidth().clickable { kontrol = !kontrol },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Checkbox(checked = kontrol, onCheckedChange = { kontrol = it })
+                Text("Özgün sayfayla karşılaştırdım · kontrol edildi", style = MaterialTheme.typography.bodyMedium)
+            }
+        } else {
+            Text(
+                "Özgün sayfa görünmediği için \"kontrol edildi\" işaretlenemez; düzeltme kaydedilir, sayfa \"OCR – kontrol edilmedi\" kalır.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(vertical = 6.dp),
+            )
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
             mesaj?.let {
@@ -305,7 +316,7 @@ private fun Duzeltme(kitap: String, no: Int, sayfa: SayfaDuzeltme.OcrSayfasi, on
                         val sonuc = withContext(Dispatchers.IO) {
                             runCatching {
                                 KutuphaneDeposu.yazici.submit<SayfaDuzeltme.Sonuc> {
-                                    SayfaDuzeltme(KutuphaneDeposu.vt(app)).kaydet(kitap, no, metin.takeIf { it != sayfa.metin }, kontrol)
+                                    SayfaDuzeltme(KutuphaneDeposu.vt(app)).kaydet(kitap, no, metin.takeIf { it != sayfa.metin }, if (ozgunVar) kontrol else sayfa.ocr == 2 && metin == sayfa.metin)
                                 }.get()
                             }
                         }

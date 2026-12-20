@@ -307,12 +307,27 @@ $('#rsearch').onclick=()=>bulSheet();""")
 rep(""" /* Görev 3.2 (K31): Araştır sonucundan açıldıysa""",""" if(cur.bulTan&&!cur.home){cur.bulTan=false;bulSheet();return}
  /* Görev 3.2 (K31): Araştır sonucundan açıldıysa""")
 
-# M17 (1.24.0, K66): Arapça seçimde seçim çubuğunda "Mana"; seçim (en çok 600 harf) uygulamaya {t:'mana',bk,n,text} ile gider.
-rep("""<button data-a="copy" aria-label="Kopyala">${ic('copy')}</button>`;selbar.classList.add('on');""",
-"""<button data-a="copy" aria-label="Kopyala">${ic('copy')}</button>`+(/[\\u0621-\\u064A\\u0671-\\u06D3]/.test(i.text)?'<button data-a="mana" class="tx" aria-label="Mana">Mana</button>':'');selbar.classList.add('on');""")
-rep(""" if(a==='copy'){copyText(i.text);return}""",
-""" if(a==='copy'){copyText(i.text);return}
- /* 1.24.0: seçilen Arapça metnin Manası uygulamada (Mim tercümesi · kaynak değil); seçim 600 harfle sınırlı. */
- if(a==='mana'){const t=i.text.trim();if(t.length>600){toast('Mana için en çok 600 harf seç.',2400);return}send({t:'mana',bk:cur.b.id,n:cur.n,text:t});getSelection().removeAllRanges();selbar.classList.remove('on');return}""")
+# M17 (Mana) K70 ile kaldırıldı.
+
+# M18 (2.6.0, K75): OCR'lı sayfada "OCR – kontrol edilmedi" şeridi, "Özgün sayfa" ve "Kontrol et/Düzelt"
+# ({t:'orig'|'fix',bk,n}); düzeltmeden sonra uygulamanın "reload" mesajı sayfayı yeniden okur. CSS: reader.css sonundaki "Paket B" bölümü.
+rep("const[n,rawBlocks]=pg;const blocks=expand(rawBlocks);cur.n=n;",
+    "const[n,rawBlocks,ex]=pg;const blocks=expand(rawBlocks);cur.n=n;")
+rep(" let html=blocks.map((bl,i)=>blockHTML(bl,i,hls,CTX.rx)).join('');",
+    " let html=ocrBanner(ex)+blocks.map((bl,i)=>blockHTML(bl,i,hls,CTX.rx)).join('');")
+rep("<div class=\"pno\">— ${n} —</div>`;",
+    "<div class=\"pno\">— ${n} —${FEAT.orig===true&&!(isObj(ex)&&ex.o)?' · <button class=\"orl\" data-orig>Özgün sayfa</button>':''}</div>`;")
+rep(" $('#pp').onclick=()=>turn(-1);$('#pn2').onclick=()=>turn(1);",
+    " $('#pp').onclick=()=>turn(-1);$('#pn2').onclick=()=>turn(1);\n"
+    " $$('[data-orig]',pageEl).forEach(e=>e.onclick=()=>send({t:'orig',bk:b.id,n}));"
+    "$$('[data-fix]',pageEl).forEach(e=>e.onclick=()=>send({t:'fix',bk:b.id,n}));")
+rep("else if(m.t==='navBack')navBack()};",
+    "else if(m.t==='navBack')navBack();else if(m.t==='reload')reloadPage()};\n"
+    "/* Paket B (K75): OCR ile okunan sayfanın etiketi; düzeltme sonrası sayfa yeniden okunur. */\n"
+    "function ocrBanner(ex){if(!isObj(ex)||(ex.o!==1&&ex.o!==2))return'';const ok=ex.o===2,"
+    "g=typeof ex.g==='number'?` · güven %${Math.round(ex.g)}`:'';"
+    "return`<div class=\"ocrb${ok?' ok':''}\" dir=\"ltr\"><span class=\"ocrt\">${ok?'OCR · kontrol edildi':'OCR – kontrol edilmedi'}${g}</span>"
+    "<span class=\"ocrd\">${FEAT.orig===true?'<button data-orig>Özgün sayfa</button>':''}<button data-fix>${ok?'Düzelt':'Kontrol et'}</button></span></div>`}\n"
+    "function reloadPage(){CACHE.clear();if(cur&&cur.b&&!cur.home)renderPage()}")
 
 open(sys.argv[2],'w').write(out)

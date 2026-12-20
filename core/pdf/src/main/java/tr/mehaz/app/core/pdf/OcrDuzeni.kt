@@ -55,7 +55,9 @@ object OcrDuzeni {
                 o !== s && o.yukseklik >= govde * 0.8f && dikeyMesafe(s, o) < govde * 0.6f && yataydaOrtusur(s, o)
             }
             !yapisik && s.guven >= 65f
-        }.sortedBy { it.ust }
+        }
+        // Sıra motorun okuma sırasıdır (blok blok: sütunlar, metin–hâşiye). Yalnız üst kenara göre dizmek iki sütunlu
+        // sayfada satırları iç içe geçirirdi (denetçi, K75). Yeni blok motorun paragraf işaretiyle başlar.
         val araliklar = kalan.zipWithNext { a, b -> b.ust - a.ust }.filter { it > 0 }.sorted()
         val tipik = if (araliklar.isEmpty()) govde * 1.5f else araliklar[araliklar.size / 2].toFloat()
         val satirlar = kalan.mapIndexed { i, s ->

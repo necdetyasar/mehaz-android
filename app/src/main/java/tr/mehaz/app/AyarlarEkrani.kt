@@ -500,7 +500,7 @@ internal fun KutuphaneAyarSayfasi(arsivSayisi: Int, onArsiv: () -> Unit, onKitap
             )
         },
         {
-            // K73: çalışan İçe aktarma ekranı (önizleme kalktı); taranmış PDF (OCR) orada önizleme olarak durur.
+            // K73: çalışan İçe aktarma ekranı; K75: taranmış PDF (OCR) de orada çalışır.
             AyarSatiri(
                 MehazIcons.copy, "İçe aktarma", "PDF, TXT, MD ve kütüphane dosyası",
                 onClick = onKitapEkle,

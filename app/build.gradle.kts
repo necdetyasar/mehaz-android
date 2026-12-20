@@ -80,12 +80,12 @@ kotlin {
     jvmToolchain(17)
 }
 
-// OCR dil verisi (Paket B, K75): tesseract-ocr/tessdata_best, sabit commit ve SHA-256. Dosyalar depoya girmez;
+// OCR dil verisi (Paket B, K75): tesseract-ocr/tessdata_fast, sabit commit ve SHA-256. Dosyalar depoya girmez;
 // derlemede indirilir, özet tutmazsa derleme durur, APK varlıklarına (assets/tessdata) konur.
-val tessdataCommit = "e12c65a915945e4c28e237a9b52bc4a8f39a0cec"
+val tessdataCommit = "87416418657359cb625c412a48b6e1d6d41c29bd"
 val tessdataDosyalari = mapOf(
-    "tur.traineddata" to "e0c3338dc17503dc7d335a507c9ae01b2b46cfd07561171e1e1ac55d85e8e438",
-    "ara.traineddata" to "ab9d157d8e38ca00e7e39c7d5363a5239e053f5b0dbdb3167dde9d8124335896",
+    "tur.traineddata" to "7393381111e1152420fc4092cb44eef4237580d21b92bf30d7d221aad192c6b7",
+    "ara.traineddata" to "e3206d3dc87fd50c24a0fb9f01838615911d25168f4e64415244b67d2bb3e729",
 )
 val tessdataKlasoru = layout.buildDirectory.dir("tessdata")
 
@@ -99,7 +99,7 @@ val tessdataIndir by tasks.registering {
         for ((ad, ozet) in tessdataDosyalari) {
             val f = File(d, ad)
             if (f.isFile && ozetAl(f) == ozet) continue
-            val url = "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/$tessdataCommit/$ad"
+            val url = "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/$tessdataCommit/$ad"
             var deneme = 0
             while (true) {
                 try {

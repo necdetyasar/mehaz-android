@@ -316,6 +316,8 @@ private fun SonucSatiri(
                     modifier = Modifier.weight(1f),
                     text = listOfNotNull(
                         "${k.birim ?: "s."} ${b.sayfaNo}",
+                        // K75: kontrol edilmemiş OCR metni etiketini taşır (CLAUDE.md).
+                        if (b.ocr == 1) "OCR – kontrol edilmedi" else null,
                         b.bolum?.let { if (it.length > 40) it.take(39) + "…" else it },
                         if (kip == AramaNormu.Kip.TAM_IFADE && p.gecis > 1) "${p.gecis}${if (p.gecis >= tr.mehaz.app.core.database.arama.Pasaj.EN_COK_GECIS) "+" else ""} geçiş" else null,
                     ).joinToString(" · "),

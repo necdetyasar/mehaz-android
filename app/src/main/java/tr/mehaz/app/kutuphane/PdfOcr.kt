@@ -107,7 +107,7 @@ object PdfOcr {
             try {
                 // 1) Okunamayan satırlar: karışık yazı olabilir, iki dille.
                 if (yapilacak.satirlar.isNotEmpty()) {
-                    motor = OcrMotoru.ac(app, OcrDuzeni.TURKCE_ARAPCA) ?: return null
+                    motor = OcrMotoru.ac(app, OcrDuzeni.TURKCE_ARAPCA)?.also { calisan(it) } ?: return null
                     for ((i, j) in yapilacak.satirlar) {
                         if (iptalMi()) throw IptalEdildi()
                         val anahtar = "l${i}_$j"
@@ -115,12 +115,14 @@ object PdfOcr {
                         if (sonuc != null) onbellekten++ else {
                             val bas = SystemClock.elapsedRealtime()
                             sonuc = satirOku(belge, motor, cozum.sayfalar[i], j, i)
+                            // İptal tanımayı yarıda kestiyse yarım sonuç önbelleğe yazılmaz.
+                            if (iptalMi()) throw IptalEdildi()
                             olculenSure += SystemClock.elapsedRealtime() - bas
                             olculenIs++
                             onbellekYaz(onbellek, anahtar, sonuc)
                         }
                         val metin = sonuc["m"] as? String ?: ""
-                        val guven = (sonuc["g"] as? Double)?.toInt() ?: 0
+                        val guven = (sonuc["g"] as? Number)?.toInt() ?: 0
                         if (guven >= SATIR_GUVENI && metin.any { it.isLetter() }) {
                             val eski = sayfalar[i][j]
                             sayfalar[i][j] = eski.copy(metin = metin)
@@ -150,11 +152,13 @@ object PdfOcr {
                         if (sonuc != null) onbellekten++ else {
                             val istenen = dil ?: OcrDuzeni.TURKCE_ARAPCA
                             if (motor == null || motor.dil != istenen) {
+                                calisan(null)
                                 motor?.close()
-                                motor = OcrMotoru.ac(app, istenen) ?: return null
+                                motor = OcrMotoru.ac(app, istenen)?.also { calisan(it) } ?: return null
                             }
                             val bas = SystemClock.elapsedRealtime()
                             sonuc = sayfaOku(belge, motor, i)
+                            if (iptalMi()) throw IptalEdildi()
                             olculenSure += SystemClock.elapsedRealtime() - bas
                             olculenIs++
                             onbellekYaz(onbellek, anahtar, sonuc)
@@ -164,7 +168,7 @@ object PdfOcr {
                             val l = o as? List<*> ?: return@mapNotNull null
                             BelgeMetni.PdfSatiri(l.getOrNull(0) as? String ?: return@mapNotNull null, l.getOrNull(1) == true, l.getOrNull(2) == true)
                         }
-                        val guven = (sonuc["g"] as? Double)?.toInt() ?: 0
+                        val guven = (sonuc["g"] as? Number)?.toInt() ?: 0
                         val ocrHarf = satirlar.sumOf { s -> s.metin.count { it.isLetter() } }
                         val eskiHarf = sayfalar[i].sumOf { s -> s.metin.count { it.isLetter() } }
                         // OCR ancak metin katmanından belirgin fazlasını bulduysa sayfanın yerine geçer.
@@ -189,6 +193,7 @@ object PdfOcr {
                 Log.e(ETIKET, "OCR: bellek yetersiz", e)
                 throw e
             } finally {
+                calisan(null)
                 motor?.close()
             }
         }
@@ -236,7 +241,18 @@ object PdfOcr {
 
     // ------------------------------------------------------------ önbellek
 
-    fun onbellekKlasoru(app: Context, sha: String) = File(app.filesDir, "ocr-onbellek/${sha.take(32)}")
+    /** Önbellek dosya özetine ve metin sürümüne bağlıdır: satır kurucu değişince eski satır sıraları kullanılmaz. */
+    /** Şu an tanıma yapan motor; iptal edilince [durdur] onu sayfanın ortasında keser. */
+    private var calisanMotor: OcrMotoru? = null
+    private val motorKilidi = Any()
+
+    private fun calisan(m: OcrMotoru?) = synchronized(motorKilidi) { calisanMotor = m }
+
+    /** İçe aktarma iptal edildi: süren tanıma beklenmeden kesilir (sayfa başına onlarca saniye sürebilir). */
+    fun durdur() = synchronized(motorKilidi) { calisanMotor?.durdur() }
+
+    fun onbellekKlasoru(app: Context, sha: String) =
+        File(app.filesDir, "ocr-onbellek/${sha.take(32)}-v${tr.mehaz.app.core.database.kitap.BelgeMetni.PDF_METIN_SURUMU}")
 
     /** Kitap eklenince (ya da iş tamamen bırakılınca) önbellek silinir. */
     fun onbellegiSil(app: Context, sha: String) {

@@ -101,6 +101,8 @@ class LafizArama(private val vt: Veritabani) {
         val sayfaNo: Int,
         val bolum: String?,
         val pasaj: Pasaj,
+        /** Sayfa OCR ile okundu (K75): 1 kontrol edilmedi, 2 kontrol edildi, 0 dijital metin. */
+        val ocr: Int = 0,
     )
 
     /** [kitaplar] null ise bütün kitaplar (arşivdekiler hariç). */
@@ -132,12 +134,12 @@ class LafizArama(private val vt: Veritabani) {
     fun bulgular(s: LafizSorgusu, kitap: String, sonraki: Int, adet: Int): List<Bulgu> {
         require(adet > 0)
         val (kosul, degerler) = kosul(s)
-        data class Ham(val sira: Int, val no: Int, val baslik: String?, val bloklar: String)
+        data class Ham(val sira: Int, val no: Int, val baslik: String?, val bloklar: String, val ocr: Int)
         val hamlar = vt.sorgu(
-            """SELECT p.idx, p.no, p.title, p.blocks FROM page_fts f JOIN page p ON p.id=f.rowid
+            """SELECT p.idx, p.no, p.title, p.blocks, p.ocr FROM page_fts f JOIN page p ON p.id=f.rowid
                WHERE $kosul AND p.book_id=? AND p.idx>? ORDER BY p.idx LIMIT ?""",
             *(degerler + listOf(kitap, sonraki, adet)).toTypedArray(),
-        ) { Ham(it.int(0), it.int(1), it.metin(2), it.metin(3) ?: "[]") }
+        ) { Ham(it.int(0), it.int(1), it.metin(2), it.metin(3) ?: "[]", it.int(4)) }
         val arapca = vt.tek("SELECT lang FROM book WHERE id=?", kitap) { it.metin(0) } == "ar"
         return hamlar.map { h ->
             Bulgu(
@@ -146,6 +148,7 @@ class LafizArama(private val vt: Veritabani) {
                 sayfaNo = h.no,
                 bolum = h.baslik ?: bolum(kitap, h.no),
                 pasaj = Pasaj.olustur(SayfaMetni.cikar(h.bloklar), s, arapca),
+                ocr = h.ocr,
             )
         }
     }

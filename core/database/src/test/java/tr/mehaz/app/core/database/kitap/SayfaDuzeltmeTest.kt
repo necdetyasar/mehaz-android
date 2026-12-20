@@ -9,6 +9,7 @@ import org.junit.rules.TemporaryFolder
 import tr.mehaz.app.core.database.KutuphaneSemasi
 import tr.mehaz.app.core.database.Veritabani
 import tr.mehaz.app.core.database.arama.AramaDizini
+import tr.mehaz.app.core.database.arama.AramaNormu
 import tr.mehaz.app.core.database.arama.SayfaMetni
 import java.io.File
 
@@ -90,6 +91,10 @@ class SayfaDuzeltmeTest {
             assertTrue(fts, fts.contains("dogru") || fts.contains("doğru"))
             assertEquals(3, v.tek("SELECT count(*) FROM page_fts") { it.int(0) })
             assertTrue(AramaDizini(v).durum().hazir)
+            // Arama sonucu OCR durumunu taşır (ekranda "OCR – kontrol edilmedi"); dijital sayfada 0.
+            val q = tr.mehaz.app.core.database.arama.LafizSorgusu.olustur("sayfa", AramaNormu.Kip.TUM_KELIMELER)!!
+            val bulgular = tr.mehaz.app.core.database.arama.LafizArama(v).bulgular(q, r.id, -1, 10)
+            assertEquals(listOf(1 to 0, 2 to 1, 3 to 1), bulgular.map { it.sayfaNo to it.ocr })
             // Boş metin kaydedilmez.
             assertEquals(SayfaDuzeltme.Sonuc.BOS_METIN, d.kaydet(r.id, 2, "  \n\n ", false))
         }

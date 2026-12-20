@@ -9,7 +9,7 @@ import java.io.File
 import java.io.Closeable
 
 /**
- * Tesseract OCR motoru (Paket B, K75): Tesseract4Android 4.9.0 + tessdata_best (Türkçe, Arapça). Ağ yok; dil verisi
+ * Tesseract OCR motoru (Paket B, K75): Tesseract4Android 4.9.0 + tessdata_fast (Türkçe, Arapça). Ağ yok; dil verisi
  * APK'nın içindedir (assets/tessdata) ve ilk kullanımda uygulamanın özel klasörüne kopyalanır (motor dosya yolu ister).
  * Motor yalnız sayfadaki yazıyı okur; metin üretmez, çıktısı "OCR – kontrol edilmedi" sayılır.
  * İş parçacığı güvenli değildir: tek iş parçacığında kullanılır, işi bitince [close].
@@ -81,8 +81,8 @@ class OcrMotoru private constructor(private val api: TessBaseAPI, val dil: Strin
             }
         }
 
-        /** Dil verisinin kimliği (tessdata_best commit'i, app/build.gradle.kts ile aynı); değişince yeniden kopyalanır. */
-        private const val VERI_KIMLIGI = "tessdata_best e12c65a915945e4c28e237a9b52bc4a8f39a0cec"
+        /** Dil verisinin kimliği (tessdata_fast commit'i, app/build.gradle.kts ile aynı); değişince yeniden kopyalanır. */
+        private const val VERI_KIMLIGI = "tessdata_fast 87416418657359cb625c412a48b6e1d6d41c29bd"
 
         /** Varlıklardaki dil dosyalarını kopyalar; yarım kopya .tmp ile, tamamlanma işaret dosyasıyla anlaşılır. */
         @Synchronized

@@ -137,6 +137,7 @@ object IceAktarma {
 
     fun iptal() {
         iptalIstendi = true
+        PdfOcr.durdur()
     }
 
     /** Kitap Ekle ekranından çıkınca (Görev 4.2c): başarılı sonuçlar kaybolur, eklenemeyenler kalır. */
@@ -435,7 +436,8 @@ object IceAktarma {
             }
         }
         val metinli = (0 until n).count { i -> girdi.sayfalar[i].sumOf { s -> s.metin.count { it.isLetterOrDigit() } } >= 20 }
-        if (metinli == 0 && okunan.okunamayanYaziTipi.isEmpty()) {
+        // Zaten kütüphanedeki taranmış PDF'te OCR atlandığı için metin yoktur; hata değil, "zaten var" sonucuna gidilir.
+        if (metinli == 0 && okunan.okunamayanYaziTipi.isEmpty() && !zatenGuncel) {
             throw KitapDosyasiHatasi(
                 if (ocrKullanilamadi) "Bu PDF taranmış görünüyor ve OCR yapılamadı; kitap eklenmedi."
                 else "PDF'in hiçbir sayfasında okunabilir yazı bulunamadı (resim ya da boş sayfalar olabilir); kitap eklenmedi.",
@@ -483,9 +485,12 @@ object IceAktarma {
         }
         val rapor = kitapYaz(app, sha, ad, "pdf", dil, sonuc.icerik, a, sayfaYariIlerleme = toplam, metinSurumu = surum)
         // Kitap yazıldı (ya da zaten vardı): OCR önbelleği silinir; özgün PDF "Özgün sayfa" görünümü için saklanır.
-        PdfOcr.onbellegiSil(app, sha)
+        // Yazılamadıysa önbellek kalır: aynı dosya yeniden seçilince OCR emeği kaybolmaz.
         val k = rapor.kitaplar.firstOrNull()
-        if (k != null && k.durum != KitapSonucu.Durum.HATA) OzgunPdf.sakla(app, sha, dosya)
+        if (k != null && k.durum != KitapSonucu.Durum.HATA) {
+            PdfOcr.onbellegiSil(app, sha)
+            OzgunPdf.sakla(app, sha, dosya)
+        }
         return rapor
     }
 
