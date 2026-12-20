@@ -3,7 +3,7 @@
 - Tarih: 11 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Vird birleşik plan)
 - Kod: 2.4.0 — K73 Paket A: TXT, Markdown ve metinli PDF ekleme; yeni İçe aktarma ekranı (✓ adım listesi); otomatik künye ve ilim dalı; şema v10. Önceki: 2.3.0 — K72: Claude düzeni (tek renk simgeler, gruplu satırlar, açılır menüler, gri zemin, geniş alt çubuk, Yazı tipi ayarı).
-- Sıradaki (19.12.2026): **2.4.0 telefonda denenecek** (kullanıcı kendi kitaplarıyla: bir Türkçe metinli PDF, bir Arapça metinli PDF, bir TXT, bir MD; bir de taranmış PDF ile ret iletisi). Onaydan sonra Paket B: OCR (9.1–9.3) + özgün PDF sayfası (8.4); Tesseract4Android bağımlılığı o pakette.
+- Sıradaki (20.12.2026): 2.4.0 telefonda denendi: Türkçe PDF, TXT, MD ve diğer maddeler sorunsuz; **Arapça PDF bozuk** (Türkçe PDF içindeki eski yazı tipli Arapça çöp karakter, Şâmile PDF'inde harekeli satırlar dağınık, İçindekiler yok). Araştırma ve deneme: `docs/05_ARAMA_MIM/ARAPCA_PDF.md`. Önerilen **Paket A2 (Arapça PDF onarımı: pdfium köprüsü + satır kurucu + kalite kapısı + yer imi İçindekiler)** kullanıcı onayını bekliyor; Paket B ondan sonra.
 - Son onaylanan görev: 6.4 (13.12.2026, telefonda 1.11.1: Nakil Tam ifade ve Tüm kelimeler; 6.3 ve 1.10.0 düzeltmeleri de onaylandı)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
@@ -15,6 +15,12 @@
 
 ## Görev günlüğü
 (Her görev sonunda: tarih · görev · yapılan · test sonucu · açık kalan · telefonda onay durumu)
+
+### 20.12.2026 · 2.4.0 telefon sonucu ve Arapça PDF araştırması
+- Kullanıcı: Türkçe PDF iyi, ancak içindeki Arapça dualar `äÛ ¤¡ Ü£Ûa` gibi çıkıyor; Arapça (Şâmile) PDF'te harekeli sayfalar dağınık, İçindekiler gelmedi; TXT ve MD sorunsuz; kalan maddeler (künye, otomatik dal, taranmış PDF reddi, kopya, durum çubuğu) beklendiği gibi.
+- Tanı: iki ayrı sorun. (A) eski, Unicode olmayan Arapça yazı tipi: metin katmanı yanlış, okuyucu değiştirerek düzelmez. (B) harekeler ayrı glif: PdfRenderer satır kurucusu dağıtıyor; yer imleri API'de yok.
+- Deneme (geçici klasörde, depoya girmedi): uydurma harekeli PDF'te pdfium düz metni telefondaki bozulmayı tekrarladı; PDFBox 2.0.27 harf kaybetti; pdfium harf verisi + Kotlin satır kurucu (`java.text.Bidi`) satır, hareke, kelime, sayı ve parantez sırasını doğru kurdu. pdfium-binaries 161.0.8206 Android arm64 incelendi: MIT, 16 KB hizalı, ~3,5 MB sıkıştırılmış; yer imi, sayfa etiketi ve eşleme hatası bayrağı var.
+- Kod değişikliği yok. Öneri ve kaynaklar `docs/05_ARAMA_MIM/ARAPCA_PDF.md`. Paket A2 onay bekliyor.
 
 ### 19.12.2026 · 2.4.0 (K73) · Paket A: TXT, MD ve metinli PDF
 - Kullanıcı 2.3.0'ı telefonda denedi ("güzel olmuş"); OCR planını onayladı: üç paket (A/B/C), OCR K70 dışında, denemeler kullanıcının kendi kitaplarıyla APK üzerinden.
