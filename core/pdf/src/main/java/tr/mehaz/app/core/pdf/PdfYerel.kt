@@ -32,5 +32,5 @@ internal object PdfYerel {
     @JvmStatic external fun sayfaSayisi(belge: Long): Int
     @JvmStatic external fun glifler(belge: Long, sayfa: Int): Array<Any?>?
     @JvmStatic external fun sayfaEtiketi(belge: Long, sayfa: Int): String?
-    @JvmStatic external fun yerImleri(belge: Long): Array<Any?>
+    @JvmStatic external fun yerImleri(belge: Long): Array<Any?>?
 }

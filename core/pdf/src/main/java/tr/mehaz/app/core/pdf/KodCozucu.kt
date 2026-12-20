@@ -37,7 +37,8 @@ object KodCozucu {
     /** Kaynak kod sayfasının bölünmez boşluk yuvasındaki baytın hedefteki karşılığı (yuvaya harf konmuşsa). */
     fun bosYuva(yol: Yol): Int {
         if (yol.kaynak == Kaynak.SEMBOL) return -1
-        // Her iki kaynakta da yuvanın Unicode karşılığı U+00A0'dır (Mac Roman 0xCA, 1252 0xA0).
+        // Yuvanın Unicode karşılığı her iki kaynakta U+00A0'dır (Mac Roman 0xCA, 1252 0xA0). 1252'de bayt 0xA0
+        // hedef tablolarda da bölünmez boşluk olduğundan sonuç pratikte hep -1'dir; harf yalnız Mac Roman 0xCA'dan çıkar.
         return coz(0xA0, yol).takeIf { it > 0 && it != 0x20 && it != 0xA0 } ?: -1
     }
 

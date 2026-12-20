@@ -392,7 +392,8 @@ object IceAktarma {
                 "arapca", "Bazı yazılar okunamadı", AdimDurumu.UYARI,
                 listOfNotNull(
                     okunan.cozulenYaziTipi.takeIf { it.isNotEmpty() }?.let { "${sayi(it.size)} eski Arapça yazı tipi çözüldü" },
-                    "${sayi(sonuc.okunamayanParca)} yerde tanınmayan yazı tipi; yerlerine \"OCR bekliyor\" işareti kondu",
+                    if (sonuc.okunamayanParca > 0) "${sayi(sonuc.okunamayanParca)} yerde tanınmayan yazı tipi; yerlerine \"OCR bekliyor\" işareti kondu"
+                    else "${sayi(okunan.okunamayanYaziTipi.size)} yazı tipi tanınmadı (bu kitapta metni yok)",
                 ).joinToString(" · "),
             )
             okunan.cozulenYaziTipi.isNotEmpty() -> a.yaz("arapca", "Eski Arapça yazı tipi çözüldü", AdimDurumu.TAMAM, "${sayi(okunan.cozulenYaziTipi.size)} yazı tipi Unicode'a çevrildi")
@@ -411,7 +412,9 @@ object IceAktarma {
             ).joinToString(" · "),
         )
         val dil = BelgeMetni.dil((0 until minOf(n, 200)).joinToString("\n") { okunan.sayfaMetni(it) })
-        return kitapYaz(app, sha, ad, "pdf", dil, sonuc.icerik, a, sayfaYariIlerleme = toplam)
+        // Yedek motorla (PdfRenderer) okunan kitap 2.4.0 metniyle aynıdır: sürüm 1 kalır, pdfium dönünce yenilenebilir.
+        val surum = if (okunan.yedekMotor) 1 else BelgeMetni.PDF_METIN_SURUMU
+        return kitapYaz(app, sha, ad, "pdf", dil, sonuc.icerik, a, sayfaYariIlerleme = toplam, metinSurumu = surum)
     }
 
     // ---------------------------------------------------------------- ortak: künye ve yazma
@@ -425,6 +428,7 @@ object IceAktarma {
         icerik: BelgeIcerigi,
         a: Adimlar,
         sayfaYariIlerleme: Int? = null,
+        metinSurumu: Int = 1,
     ): IceAktarmaRaporu {
         val kunye = KunyeTahmini.tahmin(ad, icerik.ilkBaslik, icerik.icindekiler.map { it.baslik })
         val dalAdi = kunye.dal?.let { dalAdi(it) }
@@ -446,7 +450,7 @@ object IceAktarma {
         val kitap = BelgeKitabi(
             baslik = kunye.baslik, muellif = kunye.muellif, dil = dil, dal = kunye.dal, dalOtomatik = kunye.dal != null,
             kaynakTuru = kaynakTuru, kaynakAdi = ad, icerik = icerik,
-            metinSurumu = if (kaynakTuru == "pdf") BelgeMetni.PDF_METIN_SURUMU else 1,
+            metinSurumu = metinSurumu,
         )
         val sonuc = BelgeYazici(KutuphaneDeposu.vt(app)).yaz(kitap, sha, { iptalIstendi }) { n ->
             if (sayfaYariIlerleme != null) {
@@ -466,6 +470,8 @@ object IceAktarma {
                 a.yaz("kunye", "Kaynak bilgileri korundu", AdimDurumu.ATLANDI, "Kitabın adı, müellifi ve dalı değiştirilmedi")
                 a.yaz("yaz", "Kitap yenilendi", AdimDurumu.TAMAM, "${sonuc.baslik} · ${sayi(sonuc.sayfaSayisi)} sayfa · yer imleri ve notlar korundu; metni değişen vurgular Defterim'de işaretli")
                 a.yaz("dizin", if (dil == "ar") "Araştır'da aranmaz" else "Arama dizini arka planda yenileniyor", if (dil == "ar") AdimDurumu.ATLANDI else AdimDurumu.TAMAM)
+                // "Kitabı aç" kartı: künye kartı kitabın kayıtlı bilgilerini gösterir (tahmin değil).
+                ana.post { eklenen = EklenenBelge(sonuc.id, sonuc.baslik, null, null, false, null, dil, kaynakTuru) }
             }
             else -> {
                 a.yaz("yaz", "Kütüphaneye eklendi", AdimDurumu.TAMAM, "${sayi(sonuc.sayfaSayisi)} sayfa")

@@ -351,7 +351,8 @@ class SatirKurucu(private val sirala: Siralama = Siralama.GEOMETRI) {
             val tabanlar = (bas until son).flatMap { k -> gorsel[k].parcalar.filter { Character.isLetter(it.kod) } }
             if (tabanlar.size == 1 && Yazi.arapHarfMi(tabanlar[0].kod)) {
                 // Görsel sıra soldan sağa; sağdan sola yazıda sonraki kelime soldadır (bas sınırı), önceki sağdadır (son).
-                val onek = tabanlar[0].kod in ONEK
+                val temel = java.text.Normalizer.normalize(String(Character.toChars(tabanlar[0].kod)), java.text.Normalizer.Form.NFKC).codePointAt(0)
+                val onek = temel in ONEK // sunum biçimi (ﻭ U+FEED) temel harfe katlanarak
                 val ilk = if (onek) bas else son
                 val ikinci = if (onek) son else bas
                 when {

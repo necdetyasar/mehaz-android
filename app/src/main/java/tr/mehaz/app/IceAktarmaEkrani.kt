@@ -82,6 +82,7 @@ internal fun ColumnScope.KitapEkleSayfasi(onBack: () -> Unit, onOku: (String) ->
         when {
             suruyor -> "Kitap ekleniyor"
             durum is IceAktarmaDurumu.Bitti && durum.rapor.eklenenKitap > 0 -> "Kitap eklendi"
+            durum is IceAktarmaDurumu.Bitti && durum.rapor.yenilenenKitap > 0 -> "Kitap yenilendi"
             else -> "İçe aktarma"
         },
         onBack,
@@ -193,6 +194,7 @@ private fun IlerlemeKarti(durum: IceAktarmaDurumu, dosyaAdi: String?) {
                             is IceAktarmaDurumu.Bitti -> when {
                                 durum.rapor.iptalEdildi -> "İptal edildi · ${sayiYaz(durum.rapor.eklenenKitap)} kitap eklendi"
                                 durum.rapor.eklenenKitap > 0 -> "Eklendi"
+                                durum.rapor.yenilenenKitap > 0 -> "Yenilendi"
                                 else -> "Yeni kitap eklenmedi"
                             }
                             is IceAktarmaDurumu.Hata -> "Eklenemedi"

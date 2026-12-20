@@ -43,6 +43,8 @@ class PdfDenemeSetiTest {
         assertTrue("$ad: sıralı kelime oranı ${"%.3f".format(oran)} < $esik\n--- çıktı ---\n$c", oran >= esik)
         // Çöp karakter (eski kodlama sızıntısı) kalmamalı.
         assertFalse("$ad: bozuk karakter kaldı\n$c", c.any { DilOlcer.copMu(it.code) })
+        // Okunabilir belgede "okunamadı" işareti olmamalı (çözülemeyen noktalama, rakam da sayılır).
+        if ("<okunamadi>" !in beklenen(ad)) assertFalse("$ad: okunamadı işareti var\n$c", c.contains(Yazi.OKUNAMADI))
         return c
     }
 
@@ -77,6 +79,16 @@ class PdfDenemeSetiTest {
     @Test fun eskiWindows1256Ters() { olc("eski_cp1256_ters") }
 
     @Test fun eskiMacArabic() { olc("eski_mac") }
+
+    /** Yazı boyu metin matrisinde (/F 1 Tf + 12 0 0 12 Tm): boyut ve aralık eşikleri yine doğru ölçülmeli. */
+    @Test fun olcekliMetinMatrisi() { olc("eski_mac_olcekli") }
+
+    /** Arapça harfli Türkçe (Osmanlıca): Arapça edat listesi tutmasa da metin okunamaz sayılmaz. */
+    @Test fun osmanlicaOkunamazSayilmaz() {
+        val s = coz("osmanlica")
+        olc("osmanlica")
+        assertTrue(s.rapor.okunamazYaziTipleri.toString(), s.rapor.okunamazYaziTipleri.isEmpty())
+    }
 
     @Test fun bilinmeyenYaziTipiOkunamazIsaretlenir() {
         val s = coz("eski_bilinmeyen")

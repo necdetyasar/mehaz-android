@@ -68,7 +68,7 @@ class PdfBelgesi private constructor(private var tutamac: Long) : Closeable {
     fun etiket(no: Int): String? = kilitli { PdfYerel.sayfaEtiketi(tutamac, no)?.trim()?.takeIf { it.isNotEmpty() } }
 
     fun yerImleri(): List<YerImi> = kilitli {
-        val s = PdfYerel.yerImleri(tutamac)
+        val s = PdfYerel.yerImleri(tutamac) ?: return@kilitli emptyList()
         @Suppress("UNCHECKED_CAST")
         val basliklar = s[0] as Array<String?>
         val sayilar = s[1] as IntArray

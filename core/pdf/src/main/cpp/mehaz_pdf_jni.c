@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdint.h>
+#include <math.h>
 
 typedef void* DOC;
 typedef void* PAGE;
@@ -41,6 +42,7 @@ static struct {
     int (*IsGenerated)(TPAGE, int);
     int (*HasUnicodeMapError)(TPAGE, int);
     int (*GetLooseCharBox)(TPAGE, int, float*);
+    int (*GetMatrix)(TPAGE, int, float*);
     BOOKMARK (*BmFirstChild)(DOC, BOOKMARK);
     BOOKMARK (*BmNextSibling)(DOC, BOOKMARK);
     unsigned long (*BmGetTitle)(BOOKMARK, void*, unsigned long);
@@ -78,6 +80,7 @@ static const char* yukle(const char* yol) {
     BUL(IsGenerated, "FPDFText_IsGenerated");
     BUL(HasUnicodeMapError, "FPDFText_HasUnicodeMapError");
     BUL(GetLooseCharBox, "FPDFText_GetLooseCharBox");
+    BUL(GetMatrix, "FPDFText_GetMatrix");
     BUL(BmFirstChild, "FPDFBookmark_GetFirstChild");
     BUL(BmNextSibling, "FPDFBookmark_GetNextSibling");
     BUL(BmGetTitle, "FPDFBookmark_GetTitle");
@@ -139,6 +142,7 @@ Java_tr_mehaz_app_core_pdf_PdfYerel_glifler(JNIEnv* env, jclass c, jlong d, jint
     int n = tp ? P.CountChars(tp) : 0;
     if (n < 0) n = 0;
     float* v = (float*)malloc(sizeof(float) * ALAN * (n > 0 ? n : 1));
+    if (!v) { if (tp) P.TextClosePage(tp); P.ClosePage(sayfa); return NULL; }
     // Yazı tipi adları sayfa içinde tekilleştirilir (en çok 64; fazlası "?" sayılır).
     char adlar[64][96];
     int adSayisi = 0;
@@ -159,7 +163,15 @@ Java_tr_mehaz_app_core_pdf_PdfYerel_glifler(JNIEnv* env, jclass c, jlong d, jint
         g[0] = (float)P.GetUnicode(tp, i);
         g[1] = (float)l; g[2] = (float)r; g[3] = (float)b; g[4] = (float)t;
         g[5] = (float)ox; g[6] = (float)oy;
-        g[7] = (float)P.GetFontSize(tp, i);
+        // Etkin yazı boyu: Tf boyu × metin matrisinin ölçeği ("/F 1 Tf 11 0 0 11 Tm" biçiminde Tf boyu 1'dir).
+        float m[6] = { 1, 0, 0, 1, 0, 0 };
+        double olcek = 1.0;
+        if (P.GetMatrix(tp, i, m)) {
+            double det = (double)m[0] * m[3] - (double)m[1] * m[2];
+            if (det < 0) det = -det;
+            if (det > 1e-12) olcek = sqrt(det);
+        }
+        g[7] = (float)(P.GetFontSize(tp, i) * olcek);
         g[8] = P.GetCharAngle(tp, i);
         g[9] = (float)P.GetFontWeight(tp, i);
         g[10] = (float)((P.IsGenerated(tp, i) == 1 ? 1 : 0) | (P.HasUnicodeMapError(tp, i) == 1 ? 2 : 0));
@@ -171,6 +183,7 @@ Java_tr_mehaz_app_core_pdf_PdfYerel_glifler(JNIEnv* env, jclass c, jlong d, jint
         g[13] = gk[0]; g[14] = gk[2];
     }
     jfloatArray jv = (*env)->NewFloatArray(env, ALAN * n);
+    if (!jv) { free(v); if (tp) P.TextClosePage(tp); P.ClosePage(sayfa); return NULL; } // OutOfMemoryError bekliyor
     if (n > 0) (*env)->SetFloatArrayRegion(env, jv, 0, ALAN * n, v);
     free(v);
     jclass strSinif = (*env)->FindClass(env, "java/lang/String");
@@ -197,6 +210,7 @@ static jstring utf16(JNIEnv* env, const unsigned char* buf, unsigned long bayt) 
     if (bayt < 2) return NULL;
     jsize n = (jsize)(bayt / 2);
     jchar* k = (jchar*)malloc(sizeof(jchar) * n);
+    if (!k) return NULL;
     for (jsize i = 0; i < n; i++) k[i] = (jchar)(buf[2 * i] | (buf[2 * i + 1] << 8));
     while (n > 0 && k[n - 1] == 0) n--;
     jstring s = (*env)->NewString(env, k, n);
@@ -209,6 +223,7 @@ Java_tr_mehaz_app_core_pdf_PdfYerel_sayfaEtiketi(JNIEnv* env, jclass c, jlong d,
     unsigned long n = P.GetPageLabel((DOC)(intptr_t)d, no, NULL, 0);
     if (n <= 2 || n > 1024) return NULL;
     unsigned char* buf = (unsigned char*)malloc(n);
+    if (!buf) return NULL;
     P.GetPageLabel((DOC)(intptr_t)d, no, buf, n);
     jstring s = utf16(env, buf, n);
     free(buf);
@@ -228,9 +243,11 @@ static void gez(JNIEnv* env, DOC d, BOOKMARK ust, int duzey, YerImi* liste, int*
         jstring baslik = NULL;
         if (n > 2 && n < 4096) {
             unsigned char* buf = (unsigned char*)malloc(n);
-            P.BmGetTitle(b, buf, n);
-            baslik = utf16(env, buf, n);
-            free(buf);
+            if (buf) {
+                P.BmGetTitle(b, buf, n);
+                baslik = utf16(env, buf, n);
+                free(buf);
+            }
         }
         DEST hedef = P.BmGetDest(d, b);
         if (!hedef) { ACTION a = P.BmGetAction(b); if (a) hedef = P.ActionGetDest(d, a); }
@@ -247,13 +264,19 @@ static void gez(JNIEnv* env, DOC d, BOOKMARK ust, int duzey, YerImi* liste, int*
 JNIEXPORT jobjectArray JNICALL
 Java_tr_mehaz_app_core_pdf_PdfYerel_yerImleri(JNIEnv* env, jclass c, jlong d) {
     YerImi* liste = (YerImi*)calloc(EN_COK_YER_IMI, sizeof(YerImi));
+    if (!liste) return NULL;
     int adet = 0;
-    // Yerel referans sınırı aşılmasın diye başlıklar küresel olmayan ama sınırlı sayıda tutulur.
-    (*env)->EnsureLocalCapacity(env, EN_COK_YER_IMI + 16);
+    // Yerel referans sınırı aşılmasın diye başlıklar sınırlı sayıda tutulur; yer ayrılamazsa yer imi verilmez.
+    if ((*env)->EnsureLocalCapacity(env, EN_COK_YER_IMI + 16) != 0) { free(liste); return NULL; }
     gez(env, (DOC)(intptr_t)d, NULL, 1, liste, &adet, 0);
     jclass strSinif = (*env)->FindClass(env, "java/lang/String");
     jobjectArray basliklar = (*env)->NewObjectArray(env, adet, strSinif, NULL);
     jint* sayilar = (jint*)malloc(sizeof(jint) * 2 * (adet > 0 ? adet : 1));
+    if (!basliklar || !sayilar) {
+        for (int i = 0; i < adet; i++) if (liste[i].baslik) (*env)->DeleteLocalRef(env, liste[i].baslik);
+        free(sayilar); free(liste);
+        return NULL;
+    }
     for (int i = 0; i < adet; i++) {
         if (liste[i].baslik) {
             (*env)->SetObjectArrayElement(env, basliklar, i, liste[i].baslik);

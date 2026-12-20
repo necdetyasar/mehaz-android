@@ -111,18 +111,47 @@ def gorsel():
     yaz("gorsel_sira", "\n".join(AR + ["وفي سنة ٩٧٧ هـ (أي ١٥٦٩م) توفي المصنف.", TR[2]]))
 
 
+# 3b) Osmanlıca (Unicode Arapça harfli Türkçe): Arapça edat listesi tutmaz, yine de düzgün metindir.
+OSM = [
+    "بو كتابده طهارت ونماز بحثلری مفصل صورتده بیان اولنمشدر",
+    "مؤلف حضرتلری هر مسئله یی دلیللریله برابر ذكر ایدوب",
+    "اختلاف اولان یرلرده مذهبلرك قوللرینی آیری آیری كوستورمشدر",
+    "اوقویانلر ایچون كوزل بر رهبر اولسون دیو بو اثری یازمشدر",
+    "عبادتك شرطلری وركنلری بو فصلده تفصیل اوزره بیان اولنور",
+    "صو ایله آبدست آلمق وغسل ایتمك احكامی دخی بوراده كچر",
+    "هر بابك صوكنده خلاصه ومهم نقطه لر ایری اولارق یازلمشدر",
+]
+
+
+def osmanlica():
+    import arabic_reshaper
+    from bidi.algorithm import get_display
+    c = canvas.Canvas(os.path.join(BURA, "osmanlica.pdf"), pagesize=A5)
+    y = 540
+    c.setFont("Amiri", 14)
+    for s in OSM:
+        c.drawRightString(390, y, get_display(arabic_reshaper.reshape(s)))
+        y -= 30
+    c.save()
+    yaz("osmanlica", "\n".join(OSM))
+
+
 # 4-6) Eski kodlamalar: Türkçe gövde + Latin yuvalarına gömülmüş Arapça. Eski dizgi programları gibi PDF elle
 # yazılır: tek yazı tipi, ham baytlar, ToUnicode yok. Türkçe harfler /Differences ile glif adından gelir.
 TR_FARK = {"Ş": 0x80, "ş": 0x81, "Ğ": 0x82, "ğ": 0x83, "ı": 0x84, "İ": 0x85}
 
 
-def ham_pdf(yol, satirlar):
-    """satirlar: (yazı tipi 'T' ya da 'A', bayt dizisi, x, y, boyut) listesi."""
+def ham_pdf(yol, satirlar, olcekli=False):
+    """satirlar: (yazı tipi 'T' ya da 'A', bayt dizisi, x, y, boyut) listesi. olcekli: yayınevi programları gibi
+    "/F 1 Tf" + boyu metin matrisinde (Tm) verir."""
     def esc(b):
         return b.replace(b"\\", b"\\\\").replace(b"(", b"\\(").replace(b")", b"\\)")
     akis = b"BT\n"
     for yt, b, x, y, boy in satirlar:
-        akis += b"/%s %d Tf 1 0 0 1 %.1f %.1f Tm (" % (yt.encode(), boy, x, y) + esc(b) + b") Tj\n"
+        if olcekli:
+            akis += b"/%s 1 Tf %d 0 0 %d %.1f %.1f Tm (" % (yt.encode(), boy, boy, x, y) + esc(b) + b") Tj\n"
+        else:
+            akis += b"/%s %d Tf 1 0 0 1 %.1f %.1f Tm (" % (yt.encode(), boy, x, y) + esc(b) + b") Tj\n"
     akis += b"ET\n"
     fark = b"[128 /Scedilla /scedilla /Gbreve /gbreve /dotlessi /Idotaccent]"
     nesneler = [
@@ -150,7 +179,7 @@ def yaz_ham(yol, nesneler):
     open(yol, "wb").write(out)
 
 
-def eski(ad, kodlama, encoding_adi, ters=False, bilinmeyen=False):
+def eski(ad, kodlama, encoding_adi, ters=False, bilinmeyen=False, olcekli=False):
     rnd = random.Random(7)
     sifre = list(range(0xA1, 0x100))
     rnd.shuffle(sifre)
@@ -177,7 +206,7 @@ def eski(ad, kodlama, encoding_adi, ters=False, bilinmeyen=False):
             satirlar.append(("A", b, 30, y, 12))
             beklenen.append("<okunamadi>" if bilinmeyen else a)
             y -= 26
-    nes = ham_pdf(None, satirlar)
+    nes = ham_pdf(None, satirlar, olcekli)
     # Arapça yazı tipi gömülü Type3: her yuvada mürekkepli bir glif vardır (eski yazı tiplerinde olduğu gibi boşluk
     # yuvaları dahil); glif adları kaynak kod sayfasının Latin karşılığıdır, yani PDF Arapçayı Latin harf diye bildirir.
     kaynak = {"WinAnsiEncoding": "cp1252", "MacRomanEncoding": "mac_roman"}[encoding_adi]
@@ -263,5 +292,7 @@ if __name__ == "__main__":
     eski("eski_cp1256_ters", "cp1256", "WinAnsiEncoding", ters=True)
     eski("eski_mac", "mac_arabic", "MacRomanEncoding")
     eski("eski_bilinmeyen", "cp1256", "WinAnsiEncoding", bilinmeyen=True)
+    eski("eski_mac_olcekli", "mac_arabic", "MacRomanEncoding", olcekli=True)
+    osmanlica()
     sahte_kalin(); etiketli(); turkce()
     print("tamam")

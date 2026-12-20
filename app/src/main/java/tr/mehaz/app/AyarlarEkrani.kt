@@ -478,7 +478,7 @@ internal fun KutuphaneAyarSayfasi(arsivSayisi: Int, onArsiv: () -> Unit, onKitap
     // Son eklemenin sonucu: sayfadan çıkılsa da eklenemeyenler ve sebepleri buradan açılır.
     val sonEkleme: String? = when (durum) {
         is IceAktarmaDurumu.Bitti -> durum.rapor.kitaplar
-            .count { it.durum != KitapSonucu.Durum.EKLENDI && it.durum != KitapSonucu.Durum.ZATEN_VAR && it.durum != KitapSonucu.Durum.IPTAL }
+            .count { it.durum != KitapSonucu.Durum.EKLENDI && it.durum != KitapSonucu.Durum.ZATEN_VAR && it.durum != KitapSonucu.Durum.IPTAL && it.durum != KitapSonucu.Durum.YENILENDI }
             .takeIf { it > 0 }?.let { "${sayiYaz(it)} kitap eklenemedi" }
         is IceAktarmaDurumu.Hata -> "Eklenemedi"
         IceAktarmaDurumu.IptalEdildiDurum -> "İptal edildi"
@@ -715,10 +715,11 @@ internal fun KitapRaporu(rapor: tr.mehaz.app.core.database.kitap.IceAktarmaRapor
     CardColumn {
         val bosluk = Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.XS.dp)
         satirlar.forEach { k ->
-            val basarili = k.durum == KitapSonucu.Durum.EKLENDI || k.durum == KitapSonucu.Durum.ZATEN_VAR
+            val basarili = k.durum == KitapSonucu.Durum.EKLENDI || k.durum == KitapSonucu.Durum.ZATEN_VAR || k.durum == KitapSonucu.Durum.YENILENDI
             val ek = when (k.durum) {
                 KitapSonucu.Durum.EKLENDI -> "${sayiYaz(k.sayfaSayisi)} sayfa"
                 KitapSonucu.Durum.ZATEN_VAR -> "zaten vardı"
+                KitapSonucu.Durum.YENILENDI -> "yenilendi · ${sayiYaz(k.sayfaSayisi)} sayfa"
                 else -> k.aciklama ?: "eklenemedi"
             }
             SonucSatiri("${k.baslik} · $ek", basarili, modifier = bosluk)

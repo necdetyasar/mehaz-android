@@ -18,6 +18,8 @@ data class KitapSonucu(val id: String, val baslik: String, val sayfaSayisi: Int,
 data class IceAktarmaRaporu(val kitaplar: List<KitapSonucu>, val iptalEdildi: Boolean, val temizlenenOge: Int, val bilinmeyenBlok: Int) {
     val eklenenKitap: Int get() = kitaplar.count { it.durum == KitapSonucu.Durum.EKLENDI }
     val eklenenSayfa: Int get() = kitaplar.filter { it.durum == KitapSonucu.Durum.EKLENDI }.sumOf { it.sayfaSayisi }
+    /** Eski dönüştürücüyle eklenmiş olup yerinde yenilenen kitaplar (Paket A2). */
+    val yenilenenKitap: Int get() = kitaplar.count { it.durum == KitapSonucu.Durum.YENILENDI }
 }
 
 /** İlerleme: [islenenSayfa] / [toplamSayfa], şu an işlenen kitap. */

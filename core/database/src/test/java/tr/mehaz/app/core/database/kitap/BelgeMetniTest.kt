@@ -190,4 +190,10 @@ class BelgeMetniTest {
         assertEquals(listOf("p", "Önce ${BelgeMetni.OKUNAMADI_ISARETI} sonra ${BelgeMetni.OKUNAMADI_ISARETI}."), r.icerik.sayfalar[0].bloklar[0])
         assertEquals(2, r.okunamayanParca)
     }
+
+    @Test fun uzunIpucluBaslikParagrafOlur() {
+        val kalin = (1..5).map { st("Kalın dizilmiş metnin $it. satırı burada uzunca sürüp gidiyor", b = true) }
+        val b = BelgeMetni.pdf(BelgeMetni.PdfGirdisi(listOf(kalin))).icerik.sayfalar[0].bloklar
+        assertEquals(listOf("p"), b.map { it[0] })
+    }
 }

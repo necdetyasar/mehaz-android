@@ -46,14 +46,16 @@ class PdfCozucu(private val kaynak: Kaynak) {
         val rapor: Rapor,
     )
 
-    private var kararlar: Map<String, Karar> = emptyMap()
+    /** Yazı tipi anahtarı → karar. Örnek sayfalarda görülmeyen yazı tipi ilk göründüğü sayfada karara bağlanır. */
+    private val kararlar = HashMap<String, Karar>()
     private var siralama = SatirKurucu.Siralama.GEOMETRI
 
     fun coz(iptalMi: () -> Boolean = { false }, ilerleme: (okunan: Int, toplam: Int) -> Unit = { _, _ -> }): Sonuc {
         val toplam = kaynak.sayfaSayisi
         val ornekler = ornekSayfalar(toplam).map { it to kaynak.sayfa(it) }
         if (iptalMi()) throw InterruptedException()
-        kararlar = yaziTipiKararlari(ornekler.map { it.second })
+        kararlar.clear()
+        kararlar.putAll(yaziTipiKararlari(ornekler.map { it.second }))
         siralama = siralamaSec(ornekler.map { it.second })
         val ornekHazir = ornekler.toMap()
         val ham = ArrayList<List<SatirKurucu.Satir>>(toplam)
@@ -69,12 +71,18 @@ class PdfCozucu(private val kaynak: Kaynak) {
         val kalinOrani = ham.flatten().let { l -> if (l.isEmpty()) 0.0 else l.count { it.kalin }.toDouble() / l.size }
         val sayfalar = ham.map { satirlar ->
             var okunamaz = 0
-            val donusmus = satirlar.map { s ->
+            val donusmus = satirlar.mapIndexed { i, s ->
                 okunamaz += s.metin.count { it == Yazi.OKUNAMADI }
                 val kisa = s.metin.length in 2..150
                 val buyuk = govde > 0 && s.boyut >= govde * 1.18f
-                val kalinBaslik = s.kalin && kalinOrani < 0.5 && s.metin.length in 2..90
-                PdfSatiri(s.metin, kisa && (buyuk || kalinBaslik) && !s.okunamaz, s.paragrafBasi)
+                // Kalınlıkla başlık: yalnız kendi başına duran kısa satır (önünde aralık var, ardından kalın satır
+                // gelmiyor ya da aralık var). Kalın dizilmiş Arapça metin paragrafı başlık sayılmaz.
+                val sonraki = satirlar.getOrNull(i + 1)
+                val tekBasina = (s.paragrafBasi || i == 0) && (sonraki == null || sonraki.paragrafBasi || !sonraki.kalin)
+                val kalinBaslik = s.kalin && kalinOrani < 0.5 && s.metin.length in 2..90 && tekBasina
+                // Harfi olmayan satır (okunamadı işareti, yalnız noktalama/rakam) başlık olmaz.
+                val harfli = s.metin.any { Character.isLetter(it) }
+                PdfSatiri(s.metin, kisa && (buyuk || kalinBaslik) && !s.okunamaz && harfli, s.paragrafBasi)
             }
             CozulmusSayfa(donusmus, okunamaz, satirlar.count { it.arapca })
         }
@@ -95,20 +103,39 @@ class PdfCozucu(private val kaynak: Kaynak) {
 
     private class YaziTipiOrnegi { val kodlar = ArrayList<Int>(); var toplam = 0; var eslemeHatasi = 0 }
 
-    internal fun yaziTipiKararlari(ornekler: List<HamSayfa>): Map<String, Karar> {
+    internal fun yaziTipiKararlari(ornekler: List<HamSayfa>): Map<String, Karar> = topla(ornekler).mapValues { (ad, o) -> karar(ad, o) }
+
+    private fun topla(ornekler: List<HamSayfa>): Map<String, YaziTipiOrnegi> {
         val toplanan = HashMap<String, YaziTipiOrnegi>()
         for (s in ornekler) {
             val latin = temizLatin(s)
             for (g in s.glifler.sortedBy { it.sira }) {
                 if (g.kod <= 0x0D && g.kod != 0x09 || g.sira in latin) continue
-                val ad = s.yaziTipleri.getOrNull(g.yaziTipi) ?: ""
+                val ad = anahtar(s, g)
                 val o = toplanan.getOrPut(ad) { YaziTipiOrnegi() }
                 o.toplam++
                 if (g.eslemeHatasi) o.eslemeHatasi++
                 if (o.kodlar.size < 40_000) o.kodlar += if (Yazi.bosluk(g.kod)) 0x20 else g.kod
             }
         }
-        return toplanan.mapValues { (ad, o) -> karar(ad, o) }
+        return toplanan
+    }
+
+    /**
+     * Kararın anahtarı: yazı tipi adı, alt küme öneki ("ABCDEF+") atılmış. Bölüm bölüm üretilip birleştirilmiş
+     * PDF'te aynı yazı tipinin her bölümde farklı öneki olur; karar yine paylaşılır.
+     */
+    private fun anahtar(s: HamSayfa, g: Glif): String = (s.yaziTipleri.getOrNull(g.yaziTipi) ?: "").replace(ONEK, "")
+
+    /** Örnek sayfalarda hiç görülmemiş yazı tipi (ör. yalnız birkaç sayfadaki dua yazısı) bu sayfanın metniyle sınanır. */
+    private fun eksikKararlar(s: HamSayfa) {
+        if (s.glifler.all { anahtar(s, it) in kararlar }) return
+        for ((ad, o) in topla(listOf(s))) {
+            if (ad in kararlar) continue
+            val k = karar(ad, o)
+            // Az metinle "normal" kararı kesin değildir: sonraki sayfada yeniden sınanır.
+            if (k != Karar.Normal || o.kodlar.size >= 40) kararlar[ad] = k
+        }
     }
 
     private fun karar(ad: String, o: YaziTipiOrnegi): Karar {
@@ -118,8 +145,11 @@ class PdfCozucu(private val kaynak: Kaynak) {
         val eslemeOrani = if (o.toplam == 0) 0.0 else o.eslemeHatasi.toDouble() / o.toplam
         if (harfler.size >= 40 && arapHarf * 2 >= harfler.size) {
             // Unicode Arapça ama harf eşlemesi yanlış olabilir: hiçbir yönde Arapça kuralına uymuyorsa okunamaz.
+            // Edat listesi Arapçaya göredir; Osmanlıca, Farsça, Urduca metinde düşük çıkar. Bu yüzden yalnız eşleme
+            // hatası da yüksekse okunamaz denir.
             val o2 = DilOlcer.arapca(metin)
-            return if (o2.kelime >= 40 && (o2.duz + o2.ters).toDouble() / o2.kelime < 0.02) Karar.Okunamaz else Karar.Normal
+            val tutmuyor = o2.kelime >= 40 && (o2.duz + o2.ters).toDouble() / o2.kelime < 0.02
+            return if (tutmuyor && eslemeOrani >= 0.3) Karar.Okunamaz else Karar.Normal
         }
         val latin = DilOlcer.latin(metin)
         val semboller = o.kodlar.count { it in 0xF000..0xF0FF }
@@ -127,7 +157,8 @@ class PdfCozucu(private val kaynak: Kaynak) {
         if (!supheli || o.kodlar.size < 15) return Karar.Normal
         // Eski kodlama yolları: en düzgün Arapça veren seçilir; yeterince düzgün değilse çözülmez.
         val dizi = o.kodlar.toIntArray()
-        var enIyi: Pair<KodCozucu.Yol, DilOlcer.ArapOlcum>? = null
+        class Aday(val yol: KodCozucu.Yol, val oran: Double, val bozuk: Int)
+        var enIyi: Aday? = null
         for (yol in KodCozucu.YOLLAR) {
             val c = KodCozucu.cozDizi(dizi, yol)
             val bozuk = c.count { it == '\uFFFD' }
@@ -136,10 +167,11 @@ class PdfCozucu(private val kaynak: Kaynak) {
             val olc = DilOlcer.arapca(c)
             if (!olc.arapcaGibi) continue
             val oran = (olc.duz + olc.ters).toDouble() / olc.kelime
-            val enIyiOran = enIyi?.let { (it.second.duz + it.second.ters).toDouble() / it.second.kelime } ?: -1.0
-            if (oran > enIyiOran) enIyi = Pair(yol, olc)
+            // Harf bölgesi aynı kod sayfalarında (ISO-8859-6 / Mac Arabic) puan eşit çıkar: çözülemeyen glifi az olan
+            // (noktalama ve rakamı da çözen) yol seçilir.
+            if (enIyi == null || oran > enIyi.oran + 0.005 || (oran > enIyi.oran - 0.005 && bozuk < enIyi.bozuk)) enIyi = Aday(yol, oran, bozuk)
         }
-        if (enIyi != null) return Karar.Coz(enIyi.first)
+        if (enIyi != null) return Karar.Coz(enIyi.yol)
         val anlamsiz = latin.cop >= 0.2 || eslemeOrani >= 0.5 || (semboller * 3 >= o.kodlar.size && latin.edat < 0.02)
         return if (anlamsiz && o.kodlar.size >= 30) Karar.Okunamaz else Karar.Normal
     }
@@ -171,13 +203,14 @@ class PdfCozucu(private val kaynak: Kaynak) {
     internal fun sayfaSatirlari(s: HamSayfa, yol: SatirKurucu.Siralama): List<SatirKurucu.Satir> {
         val duz = ArrayList<SatirKurucu.G>(s.glifler.size)
         val donuk = ArrayList<Glif>()
+        eksikKararlar(s)
         val komsuYol = komsuCozumleri(s)
         val latin = temizLatin(s)
         for (g in s.glifler) {
             if (g.kod == 0 || g.kod == 0x0D || g.kod == 0x0A || g.kod == 0xFFFE || g.kod == 0xFFFF) continue
             if (abs(sin(g.aci.toDouble())) > 0.1) { donuk += g; continue }
             val ad = s.yaziTipleri.getOrNull(g.yaziTipi) ?: ""
-            val k = if (g.sira in latin) Karar.Normal else komsuYol[g.sira]?.let { Karar.Coz(it) } ?: kararlar[ad] ?: Karar.Normal
+            val k = if (g.sira in latin) Karar.Normal else komsuYol[g.sira]?.let { Karar.Coz(it) } ?: kararlar[anahtar(s, g)] ?: Karar.Normal
             val kalin = g.kalinlik >= 600 || ad.contains("Bold", true) || ad.contains("Black", true) || ad.contains("Heavy", true)
             // pdfium'un tahmin ettiği boşluklar atılır: kelime aralığını satır kurucu kendi ölçer.
             if (g.uretilmis) continue
@@ -195,7 +228,8 @@ class PdfCozucu(private val kaynak: Kaynak) {
                     val c = if (Yazi.bosluk(g.kod) && murekkep) KodCozucu.bosYuva(k.yol).takeIf { it > 0 } ?: KodCozucu.coz(g.kod, k.yol) else KodCozucu.coz(g.kod, k.yol)
                     if (c < 0) okunamaz = true else kod = c
                 }
-                Karar.Okunamaz -> if (!(g.kod in 0x21..0x7E && !Character.isLetter(g.kod))) okunamaz = true
+                // Tanınmayan yazı tipinde rakam ve simge de güvenilmez (uydurma sayı gibi görünür): hepsi işaretlenir.
+                Karar.Okunamaz -> okunamaz = true
                 Karar.Normal -> if (g.kod in 0xE000..0xF8FF || g.kod == 0xFFFD || g.eslemeHatasi && g.kod !in 0x20..0x7E && !Character.isLetter(g.kod)) continue
             }
             if (Yazi.bosluk(kod)) {
@@ -222,10 +256,10 @@ class PdfCozucu(private val kaynak: Kaynak) {
     private fun komsuCozumleri(s: HamSayfa): Map<Int, KodCozucu.Yol> {
         val sonuc = HashMap<Int, KodCozucu.Yol>()
         val sirali = s.glifler.filter { it.kod > 0x20 && !it.uretilmis }.sortedBy { it.sira }
-        fun yolu(g: Glif) = (kararlar[s.yaziTipleri.getOrNull(g.yaziTipi) ?: ""] as? Karar.Coz)?.yol
+        fun yolu(g: Glif) = (kararlar[anahtar(s, g)] as? Karar.Coz)?.yol
         for (i in 1 until sirali.size - 1) {
             val g = sirali[i]
-            if (yolu(g) != null || kararlar[s.yaziTipleri.getOrNull(g.yaziTipi) ?: ""] == Karar.Okunamaz) continue
+            if (yolu(g) != null || kararlar[anahtar(s, g)] == Karar.Okunamaz) continue
             val once = yolu(sirali[i - 1]) ?: continue
             val sonra = yolu(sirali[i + 1]) ?: continue
             if (once != sonra || abs(sirali[i - 1].y - g.y) > g.boyut || abs(sirali[i + 1].y - g.y) > g.boyut) continue
@@ -281,6 +315,7 @@ class PdfCozucu(private val kaynak: Kaynak) {
 
     companion object {
         const val ORNEK_SAYFA = 40
+        private val ONEK = Regex("^[A-Z]{6}\\+")
 
         /** pdfium belgesini kaynak olarak sarar. */
         fun kaynak(b: PdfBelgesi): Kaynak = object : Kaynak {

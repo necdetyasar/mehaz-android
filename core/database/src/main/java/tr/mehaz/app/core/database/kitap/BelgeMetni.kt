@@ -450,10 +450,13 @@ object BelgeMetni {
         var baslikParagrafi = false
         fun bosalt() {
             if (paragraf.isEmpty()) return
-            if (baslikParagrafi || (paragraf.size == 1 && baslikMi(paragraf[0]))) {
-                bloklar += listOf("h2", satirlariBirlestir(paragraf))
+            val birlesik = satirlariBirlestir(paragraf)
+            // İpuçlu başlık en çok 3 satır / 200 harf; daha uzunu (kalın ya da büyük dizilmiş metin) paragraftır.
+            val ipucluBaslik = baslikParagrafi && paragraf.size <= 3 && birlesik.length <= 200
+            if (ipucluBaslik || (paragraf.size == 1 && baslikMi(paragraf[0]))) {
+                bloklar += listOf("h2", birlesik)
             } else {
-                bolunmus(satirlariBirlestir(paragraf)).forEach { bloklar += listOf("p", it) }
+                bolunmus(birlesik).forEach { bloklar += listOf("p", it) }
             }
             paragraf.clear()
             baslikParagrafi = false

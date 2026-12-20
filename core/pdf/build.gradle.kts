@@ -91,7 +91,7 @@ val yerelKopruDerle by tasks.registering(Exec::class) {
         "-I${javaEvi.resolve("include")}", "-I${javaEvi.resolve("include/linux")}",
         "-o", yerelKopru.get().asFile.absolutePath,
         cpp.resolve("mehaz_pdf_jni.c").absolutePath,
-        "-ldl",
+        "-ldl", "-lm",
     )
 }
 

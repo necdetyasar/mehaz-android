@@ -2,8 +2,8 @@
 
 - Tarih: 11 Aralık 2026
 - Paket: MEHAZ_NIHAI_PAKET_v3 (Me'haz + Hıfz/Vird birleşik plan)
-- Kod: 2.4.0 — K73 Paket A: TXT, Markdown ve metinli PDF ekleme; yeni İçe aktarma ekranı (✓ adım listesi); otomatik künye ve ilim dalı; şema v10. Önceki: 2.3.0 — K72: Claude düzeni (tek renk simgeler, gruplu satırlar, açılır menüler, gri zemin, geniş alt çubuk, Yazı tipi ayarı).
-- Sıradaki (20.12.2026): 2.4.0 telefonda denendi: Türkçe PDF, TXT, MD ve diğer maddeler sorunsuz; **Arapça PDF bozuk** (Türkçe PDF içindeki eski yazı tipli Arapça çöp karakter, Şâmile PDF'inde harekeli satırlar dağınık, İçindekiler yok). Araştırma ve deneme: `docs/05_ARAMA_MIM/ARAPCA_PDF.md`. Önerilen **Paket A2 (Arapça PDF onarımı: pdfium köprüsü + satır kurucu + kalite kapısı + yer imi İçindekiler)** kullanıcı onayını bekliyor; Paket B ondan sonra.
+- Kod: 2.5.0 — K74 Paket A2: PDF'ler pdfium ile glif glif okunur; satırlar geometriden kurulur (hareke, sütun, görsel sıra); eski Arapça yazı tipleri belge kanıtıyla çözülür, çözülemeyen yazı "OCR bekliyor" işaretlenir; İçindekiler PDF yer imlerinden, basılı sayfa numarası etiketlerden; 2.4.0 ile eklenmiş PDF yeniden eklenince yerinde yenilenir. Önceki: 2.4.0 — K73 Paket A (TXT, MD, metinli PDF).
+- Sıradaki (20.12.2026): 2.5.0 telefonda denenecek (Arapça PDF'ler, Türkçe içindeki eski yazı tipli Arapça, Şâmile PDF'i, yer imi/İçindekiler, eski PDF'i yeniden ekleyip yenileme). Onaydan sonra Paket B (taranmış PDF için OCR).
 - Son onaylanan görev: 6.4 (13.12.2026, telefonda 1.11.1: Nakil Tam ifade ve Tüm kelimeler; 6.3 ve 1.10.0 düzeltmeleri de onaylandı)
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM (minSdk 35 uyumlu; 10.12.2026 teyit)
 
@@ -15,6 +15,15 @@
 
 ## Görev günlüğü
 (Her görev sonunda: tarih · görev · yapılan · test sonucu · açık kalan · telefonda onay durumu)
+
+### 20.12.2026 · 2.5.0 (K74) · Paket A2: her biçimden PDF için genel okuyucu
+- Kullanıcı: "Paket A2'ye başla … biçimlere değil araca odaklan … İsviçre çakısı gibi … birkaç PDF'e göre hazırlama". Kullanıcının PDF'leri kullanılmadı; bütün kurallar belgenin kendi kanıtıyla karar verir, deneme seti uydurma.
+- Yapılan (core:pdf, yeni modül): pdfium-binaries chromium/8206 (SHA-256 sabit, derlemede indirilir, depoya girmez) + kendi JNI köprümüz; `PdfCozucu` yazı tipi kararları (normal / eski kodlama 9 yol / okunamaz), aynı yazı tipindeki temiz Türkçe parça muaf, mürekkepli boşluk yuvası harf, sandviç kuralı; `SatirKurucu` (aynı glifin harfleri, yineleme ayıklama, hareke bağlama, sütun, taban çizgisi, paragraf, görsel sıra + Bidi, Arapçada tek harf birleştirme); `KodCozucu`, `DilOlcer`, `Yazi`.
+- Yapılan (uygulama): `PdfMetni` pdfium yolu (yüklenemezse PdfRenderer yedek); İçe aktarmada yeni adım "Yazı tipleri" (çözüldü / okunamadı / düzgün); `BelgeMetni.PdfGirdisi` başlık ve paragraf ipuçları, "[okunamayan yazı · OCR bekliyor]" işareti (kalın), İçindekiler yer imlerinden, basılı sayfa etiketi "s. X" sayfa başlığı (atıf ve okuyucu üst satırı); `BelgeYazici` eski PDF'i yerinde yeniler (metin sürümü 2; kimlik, ad, dal, yer imi, vurgu, not korunur; dizin yeniden kurulur). Şema değişmedi. Lisans: pdfium ve bileşenleri (lisans ekranı, 09_KAYNAKLAR). Debug APK sınırı 72 MB (iki ABI), release 50 MB.
+- Test: geçici JVM projesinde gerçek pdfium ile `PdfDenemeSetiTest` (12) ve `CakiParcalariTest` (4) geçti; bu turda Mac Arabic tablosunda 0xC0 baytının karşılığı U+274A yerine U+066D olarak düzeltildi. CI 50581689657 (67753ad) başarılı: derleme, core:pdf testleri (gerçek pdfium), core:database testleri (yeni: ipuçlu başlık, yer imi İçindekiler, etiket, okunamadı işareti, eski PDF yenileme), lint, 16 KiB, INTERNET kontrolü, imzalı release APK. Önceki çalışma 50580859672 yalnız debug APK 60 MB sınırında düşmüştü (61,9 MB).
+- Denetçi (bağımsız inceleme) bulguları ve düzeltmeler: Osmanlıca/Farsça/Urduca metin "okunamaz" sayılıyordu (artık yalnız eşleme hatası da yüksekse); örnek 40 sayfada görülmeyen yazı tipleri karar almıyordu ve alt küme önekleri (ABCDEF+) farklı parçaları ayırıyordu (artık her sayfada eksik karar tamamlanır, önek atılır); Mac Arabic belgede ISO yolu seçilip noktalama kayboluyordu (eşitlikte bozuk harfi az olan yol); yazı boyu metin matrisini hesaba katmıyordu (JNI'de boy × matris ölçeği); "Kitap yenilendi" arayüzde hata gibi görünüyordu; sunum biçimli و öneki; okunamadı satırları ve uzun kalın Arapça paragraflar başlık oluyordu; okunamaz yazı tipindeki rakamlar metne sızıyordu; yedek motorla okunan PDF sürüm 2 yazıyordu; JNI bellek kontrolleri; "0 yerde" iletisi. Deneme setine Osmanlıca ve ölçekli metin matrisli PDF eklendi.
+- Test (düzeltmelerden sonra, geçici JVM projelerinde): `PdfDenemeSetiTest` 14/14, `CakiParcalariTest` 4/4 (gerçek pdfium); core:database 202/202 (yerel SQLite).
+- Bilinen sınır: Chromium/skia'nın çok harfli gliflerinde kelime aralığı yaklaşık (uydurma denemede %94 kelime doğru); tanınmayan yazı tipi metni ancak OCR ile (Paket B). **Telefonda denenmedi.**
 
 ### 20.12.2026 · 2.4.0 telefon sonucu ve Arapça PDF araştırması
 - Kullanıcı: Türkçe PDF iyi, ancak içindeki Arapça dualar `äÛ ¤¡ Ü£Ûa` gibi çıkıyor; Arapça (Şâmile) PDF'te harekeli sayfalar dağınık, İçindekiler gelmedi; TXT ve MD sorunsuz; kalan maddeler (künye, otomatik dal, taranmış PDF reddi, kopya, durum çubuğu) beklendiği gibi.
