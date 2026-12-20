@@ -140,6 +140,29 @@ object IceAktarma {
         PdfOcr.durdur()
     }
 
+    /** OCR sürüyor: "Duraklat" gösterilir (okunan sayfalar saklanır, [surdur] kaldığı yerden devam eder). */
+    val ocrSuruyor: Boolean get() = calisiyor && ocrAdimda
+    private var ocrAdimda by mutableStateOf(false)
+    /** Duraklatılan dosya; [surdur] aynı dosyayı yeniden başlatır (OCR önbelleği okunmuş sayfaları atlar). */
+    var duraklatilan: Uri? by mutableStateOf(null)
+        private set
+    @Volatile private var duraklatIstendi = false
+
+    fun duraklat() {
+        duraklatIstendi = true
+        iptal()
+    }
+
+    /** Duraklatılan eklemeyi sürdürür; dosyaya artık erişilemiyorsa false (kullanıcı dosyayı yeniden seçer). */
+    fun surdur(context: Context): Boolean {
+        val u = duraklatilan ?: return false
+        val erisilir = runCatching { context.contentResolver.openInputStream(u)?.use { true } ?: false }.getOrDefault(false)
+        duraklatilan = null
+        if (!erisilir) return false
+        baslat(context, u)
+        return true
+    }
+
     /** Kitap Ekle ekranından çıkınca (Görev 4.2c): başarılı sonuçlar kaybolur, eklenemeyenler kalır. */
     fun basarililariKaldir() {
         when (val d = durum) {
@@ -154,7 +177,7 @@ object IceAktarma {
                     durum = IceAktarmaDurumu.Bitti(d.rapor.copy(kitaplar = kalan, temizlenenOge = 0, bilinmeyenBlok = 0))
                 }
             }
-            IceAktarmaDurumu.IptalEdildiDurum -> { durum = IceAktarmaDurumu.Bos; adimlar = emptyList(); dosyaAdi = null }
+            IceAktarmaDurumu.IptalEdildiDurum -> if (duraklatilan == null) { durum = IceAktarmaDurumu.Bos; adimlar = emptyList(); dosyaAdi = null }
             else -> Unit
         }
     }
@@ -211,6 +234,8 @@ object IceAktarma {
         }
         val app = context.applicationContext
         iptalIstendi = false
+        duraklatIstendi = false
+        duraklatilan = null
         durum = IceAktarmaDurumu.Kopyalaniyor(0, null)
         adimlar = emptyList()
         eklenen = null
@@ -260,7 +285,13 @@ object IceAktarma {
                 if (rapor.kitaplar.any { it.durum == KitapSonucu.Durum.HATA }) Sistem.olay(app, "ICE_AKTARMA_HATASI")
                 yaz(IceAktarmaDurumu.Bitti(rapor))
             } catch (e: IptalEdildi) {
-                a.iptal(if (ocrOzeti != null) "İptal edildi; kitap eklenmedi. OCR ile okunan sayfalar saklandı: aynı dosyayı yeniden seçince kaldığı yerden sürer." else null)
+                val ocrVardi = ocrOzeti != null
+                if (duraklatIstendi && ocrVardi) {
+                    a.iptal("Duraklatıldı. OCR ile okunan sayfalar saklandı; Sürdür'e basınca kaldığı yerden devam eder.")
+                    ana.post { duraklatilan = uri }
+                } else {
+                    a.iptal(if (ocrVardi) "İptal edildi; kitap eklenmedi. OCR ile okunan sayfalar saklandı: aynı dosyayı yeniden seçince kaldığı yerden sürer." else null)
+                }
                 yaz(IceAktarmaDurumu.IptalEdildiDurum)
             } catch (e: SifreliPdf) {
                 Sistem.olay(app, "ICE_AKTARMA_HATASI")
@@ -286,6 +317,7 @@ object IceAktarma {
                 yaz(IceAktarmaDurumu.Hata(m))
             } finally {
                 ocrOzeti = null
+                ana.post { ocrAdimda = false }
                 gecici.delete()
                 val o = runCatching { KutuphaneDeposu.vt(app).kutuphaneOzeti() }.getOrNull()
                 ana.post { ozet = o }
@@ -405,6 +437,7 @@ object IceAktarma {
                 ).joinToString(" · ")
                 a.yaz("ocr", "OCR · $ne", AdimDurumu.SURUYOR, if (onceden > 0) "Önceki yarım işten ${sayi(onceden)} parça hazır; kaldığı yerden sürüyor" else "Başlıyor…", 0f)
                 ocrOzeti = Triple("OCR · $ne", 0, isler.toplam)
+                ana.post { ocrAdimda = true }
                 IceAktarmaHizmeti.baslat(app)
                 val bas = android.os.SystemClock.elapsedRealtime()
                 val sonuc = PdfOcr.calistir(app, dosya, sha, okunan, isler, { iptalIstendi }) { yapilan, toplamIs, kalan ->

@@ -26,6 +26,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -115,7 +116,22 @@ internal fun ColumnScope.KitapEkleSayfasi(onBack: () -> Unit, onOku: (String) ->
     }
 
     when {
-        suruyor -> OutlinedButton(onClick = { IceAktarma.iptal() }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("İptal") }
+        suruyor -> {
+            // 11.3e: uzun OCR duraklatılabilir; okunan sayfalar saklanır, Sürdür kaldığı yerden devam eder.
+            if (IceAktarma.ocrSuruyor) {
+                Button(onClick = { IceAktarma.duraklat() }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Duraklat") }
+            }
+            OutlinedButton(onClick = { IceAktarma.iptal() }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("İptal") }
+        }
+        durum == IceAktarmaDurumu.IptalEdildiDurum && IceAktarma.duraklatilan != null -> {
+            var erisilemedi by remember { mutableStateOf(false) }
+            Button(
+                onClick = { erisilemedi = !IceAktarma.surdur(context) },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            ) { Text("Sürdür") }
+            if (erisilemedi) Not("Dosyaya artık erişilemiyor; aynı dosyayı yeniden seçin, okunan sayfalar atlanır.", Modifier.padding(horizontal = MehazTokens.Space.XS.dp))
+            OutlinedButton(onClick = { secici.launch(KITAP_TURLERI) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Dosyayı yeniden seç") }
+        }
         durum is IceAktarmaDurumu.Hata || durum == IceAktarmaDurumu.IptalEdildiDurum -> {
             Button(onClick = { secici.launch(KITAP_TURLERI) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Başka dosya seç") }
             OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Kütüphaneye dön") }
