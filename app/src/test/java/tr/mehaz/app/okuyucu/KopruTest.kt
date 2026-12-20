@@ -68,6 +68,9 @@ class KopruTest {
         assertEquals(mapOf("top" to 24.0, "bottom" to 16.0), m["sa"])
         assertEquals(mapOf("search" to false, "orig" to false), m["features"])
         assertNull(m["state"])
+        // Paket B (K75): özgün PDF cihazdaysa okuyucu "Özgün sayfa" düğmesini gösterir.
+        val o = MiniJson.oku(Kopru.baslatYaniti(1, "[]", null, "a", null, 0, 0, false, ozgunSayfa = true)) as Map<*, *>
+        assertEquals(mapOf("search" to false, "orig" to true), o["features"])
     }
 
     /** Görev 3.2: Araştır sonucundan açılış; terimler okuyucuya gider, uygun olmayan terim atılır. */

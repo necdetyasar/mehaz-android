@@ -170,12 +170,13 @@ object Kopru {
         ustBosluk: Int,
         altBosluk: Int,
         kitaptaAra: Boolean,
-        ozgunSayfa: Boolean = false,
         aramaTerimleri: List<String>? = null,
         defterden: Boolean = false,
         vurguId: String? = null,
         kapakRengi: Long? = null,
         cilt: String? = null,
+        /** Paket B (K75): kitabın özgün PDF'i cihazda; okuyucu "Özgün sayfa" düğmesini gösterir. */
+        ozgunSayfa: Boolean = false,
     ): String = buildString {
         append("{\"id\":").append(id).append(",\"ok\":true")
         append(",\"meta\":").append(metaJson)
