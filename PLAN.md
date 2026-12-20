@@ -291,6 +291,22 @@ Oku: `docs/05_ARAMA_MIM/BELGE_ISLEME.md` (OCR)
 ### 9.2 Sayfa sayfa OCR, kaldığı yerden · Parçalı · Zor
 ### 9.3 "OCR – kontrol edilmedi" etiketi ve düzeltme · Tek seferde · Standart
 
+## Aşama 11 — Son sürüm 3.0.0 (K76)
+Oku: `docs/arastirma/05_OCR_ARAPCA_ARAMA.md` (§4–5, nihai plan). Kullanıcı onayı 20.12.2026: kalan her şey tek sürümde, bölüm bölüm; model dosyaları APK'ya girmez.
+
+### 11.1 Arapça arama · Tek seferde · Zor
+Araştır ve okuyucuda Arapça Tam ifade / Tüm kelimeler; Dil: Hepsi · Türkçe · Arapça; ﷲ = الله (normalizasyon sürüm 2, dizin arka planda yenilenir); sağdan sola pasaj.
+### 11.2 İçindekiler · Tek seferde · Zor
+Yer imi → OCR başlığı → basılı fihrist → büyük/kalın satır → başlık kalıbı (باب، فصل، كتاب، مسألة, Bab, Fasıl); okuyucuda "Başlık olarak ekle", İçindekiler'de düzenle/sil (şema v12, yedeğe girer).
+### 11.3 OCR motorları · Parçalı · Zor
+a) Waraqa (ONNX Runtime + PP-OCRv5 satır bulucu, Arapça varsayılan) · b) Nuqta 0.8B (llama.cpp + mtmd, kullanıcı ekler, hassas) · c) motor seçimi satır/sayfa bazında, Tesseract Türkçe · d) Ayarlar › Kütüphane › OCR (model ekle, örnek sayfa dene, Hız/Hassasiyet) · e) duraklat / sürdür.
+### 11.4 Metinli Arapça PDF: yazı tipi öğrenme · Tek seferde · Zor
+Örnek sayfaların OCR'ı ile glif → harf tablosu, ayrılmış sayfalarda sınama; tutmazsa sayfa OCR'ı. Bozuk metin sessizce yazılmaz.
+### 11.5 Yeni biçimler · Tek seferde · Standart
+EPUB, DOCX, OpenITI mARkdown, fotoğraf/galeri, kamera (sistem uygulaması, izin yok), parolalı PDF.
+### 11.6 Küçük eksikler ve kapanış · Tek seferde · Standart
+Kopyada ve Defterim'de OCR etiketi, döndürülmüş sayfa kırpması, yalnız okunamayan kısmın OCR'ı, özgün PDF'i yeniden bağlama, kitap dili elle; lisanslar, belgeler, denetçi, imzalı APK.
+
 ## Aşama 10 — Ezber kontrolü (K42 ile iptal)
 Kullanıcı kararıyla plandan çıkarıldı.
 

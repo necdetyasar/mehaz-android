@@ -134,8 +134,8 @@ private enum class AraSayfasi { KAPSAM, MUELLIF, ESER }
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AraSecenekleri(ara: AraState) {
-    // 2.0.0 (K69): arama yalnız Türkçe kitaplarda; Arapça kitaplar seçeneklerde görünmez.
-    val kitaplar = (Kitaplar.liste as? KitapListesi.Hazir)?.kitaplar.orEmpty().filter { it.dil != "ar" }
+    // 3.0.0 (K76): Arapça kitaplar yeniden aramada; Dil satırı süzgeçte.
+    val kitaplar = (Kitaplar.liste as? KitapListesi.Hazir)?.kitaplar.orEmpty()
     var sayfa by rememberSaveable { mutableStateOf<AraSayfasi?>(null) }
     BackHandler(enabled = sayfa != null) { sayfa = null }
     val geri = { sayfa = null }
@@ -207,6 +207,22 @@ private fun AraSecenekleri(ara: AraState) {
                 },
                 ara.kip,
                 { ara.kip = it },
+            )
+        }
+    }
+    SecenekAyraci()
+    // 3.0.0 (K76): Dil — Hepsi · Türkçe · Arapça (kitabın dili; Karma kitap ikisinde de aranır).
+    androidx.compose.foundation.layout.Box {
+        var dilAcik by remember { mutableStateOf(false) }
+        val dilSecimi = DilSecimi.of(s.diller)
+        SecenekSatiri("Dil", dilSecimi.ad, onClick = { dilAcik = true })
+        androidx.compose.foundation.layout.Box(Modifier.align(Alignment.TopEnd)) {
+            SecimMenusu(
+                dilAcik,
+                { dilAcik = false },
+                DilSecimi.entries.map { Secenek(it, it.ad, aciklama = it.aciklama) },
+                dilSecimi,
+                { ara.suzgec = ara.suzgec.copy(diller = it.diller) },
             )
         }
     }

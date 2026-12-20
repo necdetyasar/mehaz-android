@@ -106,8 +106,8 @@ class AraState {
             return
         }
         val hepsi = when (val l = Kitaplar.liste) {
-            // K69: arama yalnız Türkçe kitaplarda (Arapça kitaplar okunur, aranmaz).
-            is KitapListesi.Hazir -> l.kitaplar.filter { it.dil != "ar" }
+            // 3.0.0 (K76): Türkçe ve Arapça kitaplarda; dil seçimi süzgeçte.
+            is KitapListesi.Hazir -> l.kitaplar
             is KitapListesi.Hata -> {
                 AramaServisi.birak()
                 sonuc = AramaSonucu.Uyari(l.mesaj)
@@ -119,14 +119,9 @@ class AraState {
                 return
             }
         }
-        suzgec = suzgec.copy(diller = emptySet())
         if (hepsi.isEmpty()) {
             AramaServisi.birak()
-            val arapcaVar = (Kitaplar.liste as? KitapListesi.Hazir)?.kitaplar.orEmpty().isNotEmpty()
-            sonuc = AramaSonucu.Uyari(
-                if (arapcaVar) "Kütüphanede Türkçe kitap yok. Arama Türkçe kitaplarda yapılır; Arapça kitaplar Kütüphane'den okunur."
-                else "Kütüphanede kitap yok. Ayarlar › Kütüphane › Kitap ekle'den kitap dosyanı ekle.",
-            )
+            sonuc = AramaSonucu.Uyari("Kütüphanede kitap yok. Ayarlar › Kütüphane › Kitap ekle'den kitap dosyanı ekle.")
             return
         }
         // Arşivdeki kitapta aranmaz (Görev 4.5): okuyucudaki "Kitapta ara" arşivdeki kitaptan geldiyse sebebi yazılır.

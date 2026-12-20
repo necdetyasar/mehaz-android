@@ -125,6 +125,36 @@ class LafizAramaTest {
         }
     }
 
+    /** 3.0.0 (K76): Arapça hadis metni Tam ifade ve Tüm kelimelerle; lafzatullahın üç yazımı (اللَّه، ٱللَّه، ﷲ) aynıdır. */
+    @Test fun arapcaHadisVeLafzatullah() {
+        val hadis = listOf(
+            UydurmaKutuphane.Kitap(
+                id = "hadis", baslik = "Hadis", nums = listOf(1, 2, 3), ch = 3, lang = "ar",
+                sayfa = { no ->
+                    when (no) {
+                        1 -> listOf(listOf("p", "قَالَ رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ: إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ"))
+                        2 -> listOf(listOf("p", "قال رسول \uFDF2 في الصلاة"))
+                        else -> listOf(listOf("p", "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ"))
+                    }
+                },
+            ),
+        )
+        val f = klasor.newFile().also { it.writeText(UydurmaKutuphane.html(hadis)) }
+        val ozet = MessageDigest.getInstance("SHA-256").digest(f.readBytes()).joinToString("") { "%02x".format(it) }
+        KutuphaneSemasi.ac(File(klasor.root, "hadis.db"), File(klasor.root, "yedek2")).use { vt ->
+            IceAktarici(vt).aktar(f, ozet)
+            assertEquals(AramaDizini.Sonuc.HAZIR, AramaDizini(vt).calis())
+            val a = LafizArama(vt)
+            fun sayfalar(q: String, kip: AramaNormu.Kip = tam) = a.bulgular(sorgu(q, kip), "hadis", -1, 10).map { it.sayfaNo }
+            assertEquals(listOf(1), sayfalar("انما الاعمال بالنيات"))
+            assertEquals(listOf(1), sayfalar("إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ"))
+            assertEquals(listOf(1), sayfalar("بالنيات الاعمال", tum))
+            assertEquals(listOf(1, 2), sayfalar("رسول الله"))
+            assertEquals(listOf(1, 2, 3), sayfalar("الله"))
+            assertEquals(listOf(3), sayfalar("بسم الله الرحمن الرحيم"))
+        }
+    }
+
     @Test fun kapsamSeciliKitaplar() {
         hazir().use { vt ->
             val a = LafizArama(vt)

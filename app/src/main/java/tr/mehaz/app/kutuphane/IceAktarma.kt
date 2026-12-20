@@ -546,17 +546,14 @@ object IceAktarma {
                 // Aynı PDF eski okuyucuyla eklenmişti: kitap yerinde yenilendi (ad, dal, yer imi, not korunur).
                 a.yaz("kunye", "Kaynak bilgileri korundu", AdimDurumu.ATLANDI, "Kitabın adı, müellifi ve dalı değiştirilmedi")
                 a.yaz("yaz", "Kitap yenilendi", AdimDurumu.TAMAM, "${sonuc.baslik} · ${sayi(sonuc.sayfaSayisi)} sayfa · yer imleri ve notlar korundu; metni değişen vurgular Defterim'de işaretli")
-                a.yaz("dizin", if (dil == "ar") "Araştır'da aranmaz" else "Arama dizini arka planda yenileniyor", if (dil == "ar") AdimDurumu.ATLANDI else AdimDurumu.TAMAM)
+                a.yaz("dizin", "Arama dizini arka planda yenileniyor", AdimDurumu.TAMAM)
                 // "Kitabı aç" kartı: künye kartı kitabın kayıtlı bilgilerini gösterir (tahmin değil).
                 ana.post { eklenen = EklenenBelge(sonuc.id, sonuc.baslik, null, null, false, null, dil, kaynakTuru) }
             }
             else -> {
                 a.yaz("yaz", "Kütüphaneye eklendi", AdimDurumu.TAMAM, "${sayi(sonuc.sayfaSayisi)} sayfa")
-                if (dil == "ar") {
-                    a.yaz("dizin", "Araştır'da aranmaz", AdimDurumu.ATLANDI, "Arama şimdilik yalnız Türkçe kitaplarda; kitap okuyucuda açılır ve kitap içi aramayla aranır.")
-                } else {
-                    a.yaz("dizin", "Arama dizini arka planda hazırlanıyor", AdimDurumu.TAMAM, "Bitince kitap Araştır'da aranabilir olur.")
-                }
+                // 3.0.0 (K76): Arapça kitaplar da Araştır'da aranır.
+                a.yaz("dizin", "Arama dizini arka planda hazırlanıyor", AdimDurumu.TAMAM, "Bitince kitap Araştır'da aranabilir olur.")
                 ana.post {
                     eklenen = EklenenBelge(sonuc.id, sonuc.baslik, kunye.muellif, kunye.dal, kunye.dal != null, kunye.dalOnerisi, dil, kaynakTuru)
                 }

@@ -67,7 +67,7 @@ import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
 
 /**
- * Araştır (2.0.0, K69): yalnız kelime araması (Lafız: tam ifade / tüm kelimeler), Türkçe kitaplarda. Yapay zekâ yok.
+ * Araştır (2.0.0, K69; 3.0.0 K76): yalnız kelime araması (Lafız: tam ifade / tüm kelimeler), Türkçe ve Arapça kitaplarda. Yapay zekâ yok.
  *
  * - Arama yokken: Me'haz logosu, altında adı, hemen altında arama kutusu; üçü birlikte ekranın ortasında (biraz
  *   yukarıda). Klavye açılınca grup klavyenin üstünde kalan alanın ortasına kayar; alt çubuk gizlenir ([MehazApp]).

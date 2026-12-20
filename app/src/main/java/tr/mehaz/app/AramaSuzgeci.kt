@@ -64,3 +64,15 @@ data class AramaSuzgeci(
         private fun kisalt(s: String) = if (s.length > 24) s.take(23) + "…" else s
     }
 }
+
+/** Araştır › Dil (3.0.0, K76): kitabın diline göre; boş küme = hepsi. */
+enum class DilSecimi(val ad: String, val aciklama: String, val diller: Set<String>) {
+    HEPSI("Hepsi", "Türkçe ve Arapça kitaplarda", emptySet()),
+    TURKCE("Türkçe", "Yalnız Türkçe kitaplarda", setOf("tr")),
+    ARAPCA("Arapça", "Yalnız Arapça kitaplarda", setOf("ar")),
+    ;
+
+    companion object {
+        fun of(diller: Set<String>): DilSecimi = entries.firstOrNull { it.diller == diller } ?: HEPSI
+    }
+}
