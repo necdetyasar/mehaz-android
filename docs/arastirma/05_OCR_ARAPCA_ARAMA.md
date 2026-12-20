@@ -1,6 +1,6 @@
 # Araştırma 05 — Arapça OCR, bozuk Arapça PDF, Arapça arama ve son sürüm planı
 
-Tarih: 20.12.2026 · Durum: **öneri, kullanıcı onayı bekliyor** (onaylanınca PLAN.md ve KARARLAR'a K76 olarak işlenir).
+Tarih: 20.12.2026 · Durum: **nihai plan, kullanıcı onayı bekliyor** (onaylanınca PLAN.md ve KARARLAR'a K76 olarak işlenir).
 
 ## 1. Telefondaki sorun (2.6.0, kullanıcı bildirimi)
 1. **Metinli Arapça PDF:** Arapça harfler başka karakterlere dönüşüyor, lafzatullah bozuluyor.
@@ -68,58 +68,125 @@ Klasik eserlerin büyük kısmı Şâmile ve OpenITI'de Unicode metin olarak var
   - Okuyucuda "Kitapta ara" kutusunun Arapça yazımı kabul etmesi
   - Lafzatullah biçimlerini (ﷲ, ٱللَّه, الله) aynı saymak
 
-## 4. Son sürüm planı (önerilen: 3.0.0, tek APK)
-Kullanıcı isteği: kalan her şey tek seferde planlanır ve tek nihai APK üretilir. Öneri tek sürüm, ama içeride sırayla doğrulanan bölümler halinde:
+## 4. Ek araştırma: Waraqa (K73'teki ilk aday)
+Kaynak: https://github.com/ieasybooks/waraqa (Apache-2.0), Rust uyarlaması https://github.com/ieasybooks/waraqa-rs. Rakamlar yazarların kendi ölçümleri.
+- **Ne:** Yalnız basılı Arapça (modern ve klasik/turâs) için satır okuyucu. 11,8 M parametre, ONNX, girdi yüksekliği 64 px. Tek seferde tahmin eder (CTC), metin üretmez. Bu yüzden döngüye girmez, uydurmaz. Hareke, ﷺ ve ﴾﴿ korunur.
+- **Boyut:** 24,3 MB (FP16) ya da 14,4 MB (INT8). Sayfa için ayrıca PP-OCRv5 satır bulucu gerekir (DBNet, 4,8 MB, Apache-2.0).
+- **Hız (masaüstü CPU):** Satır başına ≈ 80 ms tek çekirdek, sayfa başına 1–3 sn. Telefonda ölçülmedi; tahminim sayfa başına birkaç saniye.
+- **Klasik kitap (Al-Ghayah, 50 sayfa) harf hatası:** Waraqa %1,07 · Nuqta 0.8B %0,63 · Tesseract %6,90.
+- **Basılı KITAB setleri:** Waraqa %2,22 · Nuqta 0.8B %3,03 · Tesseract %16,74.
+- **Zayıf olduğu yerler:** Eski/antika baskı, el yazması, tablolar. Bunlarda Nuqta belirgin iyi (%17,8'e karşı %39,9).
+- Android'den söz edilmiyor. ONNX Runtime Android ile çalışır; Me'haz'da 1.9.0–2.0.0 arasında kullanılmıştı.
 
-**A. Arapça OCR motoru (Nuqta)**
-- llama.cpp + mtmd yeniden eklenir: sabit commit, ince JNI, yalnız arm64; CPU, Adreno GPU (OpenCL) denenir.
-- Ayarlar › Kütüphane › **OCR modeli**: kullanıcı GGUF ve görüntü dosyasını telefondan seçer (indirme yok). Özet doğrulanır, "Örnek sayfa dene" ile hız ve sonuç gösterilir.
-- Model yoksa Arapça taranmış sayfa için açık uyarı verilir: "Arapça OCR modeli ekleyin". Bozuk Arapça metin yazılmaz.
-- Türkçe Tesseract'ta kalır; `tur` için "best" verisi alınır (boyut izin verirse).
-- Şerit şerit okuma, döngü koruması, Tesseract ile çakışma denetimi, güven puanı, ön plan hizmeti, kaldığı yerden devam.
+**Sonuç: üç motor, her biri en iyi olduğu yerde.**
+- **Tesseract:** Türkçe.
+- **Waraqa:** Arapça varsayılan. Hızlı, uydurmaz, bütün kitap için uygun.
+- **Nuqta 0.8B:** Arapça "hassas" mod. Zor ve eski baskı ile Waraqa'nın emin olmadığı sayfalar için; bir de kullanıcı istediğinde.
 
-**B. Metinli Arapça PDF: yazı tipi öğrenme** (3.2). Eski 9 yollu kod çözücü ilk deneme olarak kalır. Öğrenilen tablo kitapla saklanır; yeniden eklemede yerinde yenileme ile yer imleri ve notlar korunur.
+PaddleOCR yalnız satır bulucu olarak alınır, okuyucu olarak alınmaz.
 
-**C. Arapça arama**
-- Araştır ve okuyucuda Arapça arama (3.4).
-- Dil seçeneği.
-- Arapça pasaj düzgün sağdan sola.
+## 5. Nihai plan — 3.0.0 (tek sürüm, tek APK)
+Kullanıcı onayı (20.12.2026): Nuqta kabul. Model dosyaları APK'ya girmez, kullanıcı indirip ekler. Kalan her şey tek seferde.
 
-**D. İçindekiler**
-- Sırayla: yer imleri → OCR/model başlıkları → basılı fihrist sayfasının okunması (başlık … sayfa no; basılı sayfa etiketiyle eşleşir) → büyük/kalın satır.
-- Okuyucuda seçimle "Başlık olarak ekle" ve İçindekiler'de düzenle/sil. Kişisel veri sayılır, yedeğe girer.
+İş tek sürümde ama bölüm bölüm yapılır. Her bölüm CI'da derlenir ve test edilir. Sonda denetçi incelemesi ve imzalı APK.
 
-**E. Paket C'nin kalanları**
-- EPUB, DOCX, OpenITI mARkdown (sayfa işaretli) ekleme
-- Fotoğraf / galeri / kamera ile sayfa ekleme (sistem kamerası; izin istenmez)
-- Parolalı PDF
-- Eklemeyi duraklat/sürdür
+### Bölüm 1 — OCR motorları
+1. **Tesseract (Türkçe):** Kalır. `tur` için "best" verisi alınır, APK sınırı izin verirse.
+2. **Waraqa (Arapça, varsayılan):**
+   - ONNX Runtime (sabit sürüm) + PP-OCRv5 satır bulucu + Waraqa INT8 satır okuyucu + BiDi sıralama, Kotlin'de.
+   - Model dosyaları (≈ 19 MB): APK 50 MB sınırını aşmazsa APK'ya girer, aşarsa kullanıcı ekler.
+3. **Nuqta 0.8B (Arapça, hassas):**
+   - llama.cpp + mtmd: sabit commit, ince JNI, arm64, CPU; Adreno GPU denenir.
+   - Kullanıcı GGUF ve görüntü dosyasını (≈ 765 MB) ekler.
+   - Şerit şerit okuma, döngü koruması, açgözlü çözüm.
+4. **Motor seçimi** satır ve sayfa bazında:
+   - Türkçe → Tesseract.
+   - Arapça → Waraqa.
+   - Güveni düşük satır ya da sayfa → Nuqta (varsa).
+   - Karma sayfada satır dili ayrı ayrı belirlenir.
+   - Okuyucuda "Bu sayfayı hassas oku".
+5. **Ayarlar › Kütüphane › OCR ekranı:**
+   - Motorların durumu.
+   - Model ekle: dosya seç, özet doğrulaması.
+   - "Örnek sayfa dene": iki motor yan yana; süre ve sonuç gösterilir.
+   - Hız / Hassasiyet tercihi.
+   - Model yoksa açık uyarı. Bozuk Arapça asla sessizce yazılmaz.
+6. **Arka planda çalışma:**
+   - Ön plan hizmeti ve bildirim.
+   - Kaldığı yerden sürer; **duraklat / sürdür**.
+   - Isınma ya da düşük pil durumunda yavaşlar.
 
-**F. Açık küçük işler**
-- Kopyalanan metinde ve Defterim'de OCR etiketi
-- Döndürülmüş sayfada kırpma
-- Yedekten dönen kitabın özgün PDF'i
-- Kitap dilini elle seçme
-- Satırın tamamı yerine yalnız okunamayan kısmın OCR'ı
+### Bölüm 2 — Metinli PDF'te doğru Arapça
+1. Her yazı tipi için kalite kapısı. Örnek sayfalarda metin katmanı OCR ile karşılaştırılır; uyuyorsa metin katmanı kullanılır.
+2. Uymuyorsa **yazı tipi öğrenme:**
+   - OCR'lanan örnek sayfalardan glif → harf tablosu çıkarılır. Lafzatullah, lam-elif ve harekeler dahil.
+   - Tablo ayrılmış sayfalarda sınanır.
+   - Tutarsa bütün kitap tabloyla çözülür. Tutmayan sayfa tam OCR'a gider.
+3. Sınanmamış metin "OCR – kontrol edilmedi" sayılır.
+4. Daha önce eklenmiş bozuk kitaplar, aynı dosya yeniden seçilince yerinde yenilenir. Yer imleri, vurgular ve notlar kalır.
 
-**G. Kapanış**
-- Belgeler (PLAN, URUN, REHBER, KAYNAKLAR, lisans ekranı)
-- Denetçi incelemesi
-- İmzalı APK
-- Telefonda tek kontrol listesi
+### Bölüm 3 — Arapça arama (Araştır ve okuyucu)
+1. Arapça kitaplar aramaya döner (K69'daki süzgeç kalkar).
+2. Arama seçeneklerinde **Dil:** Hepsi · Türkçe · Arapça.
+3. Tam ifade ve Tüm kelimeler Arapçada da çalışır:
+   - Hareke, tatvil, elif, yâ ve tâ marbûta farkı yok sayılır.
+   - ﷲ / ٱللَّه / الله aynı sayılır.
+   - Normalizasyon sürümü artar; dizin arka planda yeniden kurulur, öncesinde yedek alınır.
+4. Sonuç pasajı ve boyama sağdan sola düzgün gösterilir.
+5. Okuyucuda "Kitapta ara" Arapçayı kabul eder.
+6. OCR'lı sayfalar etiketli görünür.
 
-Ölçüt (telefonda, kullanıcının kitaplarıyla):
-- Lafzatullah ve harekeler doğru.
-- Metinli Arapça PDF'te rastgele 5 sayfada harf hatası %1'in altında.
-- Taranmış Arapça sayfada okunur metin, Tesseract'tan belirgin iyi.
-- Arapça hadis metni yazınca ilgili sayfa ilk sonuçlarda.
+### Bölüm 4 — İçindekiler
+1. Başlıklar şu sırayla aranır:
+   - PDF'in yer imleri
+   - OCR'ın bulduğu başlıklar
+   - basılı fihrist sayfası (başlık … sayfa; basılı sayfa etiketiyle eşleşir)
+   - büyük/kalın satırlar
+   - "Bab, Fasıl, كتاب, باب, فصل, مسألة" ile başlayan satırlar
+2. Okuyucuda seçimle **"Başlık olarak ekle"**. İçindekiler'de düzenle ve sil. Kişisel veri sayılır, yedeğe girer.
+3. Şema v12: geçiş + test + öncesinde yedek.
 
-## 5. Kullanıcı kararı gereken konular
-1. Nuqta (dil modeli tabanlı OCR) K70'e rağmen kabul mü? Yalnız okur, sohbet etmez, çıktısı "kontrol edilmedi" etiketli.
-2. Model dosyası (≈ 765 MB) APK'da değil. Kullanıcı bilgisayardan ya da telefondan indirip uygulamaya seçer. Uygun mu?
-3. Tek sürüm mü, yoksa önce kısa bir "Nuqta telefonda hız ve kalite denemesi" APK'sı, sonra son sürüm mü? Öneri: ikincisi, çünkü hız ölçülmeden tek seferde bitirme riski yüksek.
+### Bölüm 5 — Yeni biçimler (Paket C)
+1. **EPUB:** Şâmile'den çevrilmiş EPUB'lar dahil; varsa sayfa işaretleri korunur.
+2. **DOCX.**
+3. **OpenITI mARkdown:** `PageV01P005` işaretleri basılı cilt/sayfa olur.
+4. **Fotoğraf ve galeri:** Çoklu seçilen görüntüler sayfa sırasıyla bir kitap olur.
+5. **Kamera:** Telefonun kendi kamera uygulaması kullanılır, CAMERA izni istenmez. Çekilen sayfalar mevcut kitaba eklenebilir.
+6. **Parolalı PDF:** Parola sorulur, saklanmaz.
+
+### Bölüm 6 — Kalan küçük eksikler
+1. "Kaynakla kopyala" ve Defterim kayıtlarında "OCR – kontrol edilmedi" etiketi.
+2. Döndürülmüş ya da kaydırılmış sayfada satır kırpması.
+3. Okunamayan satırın tamamı yerine yalnız okunamayan kısmının OCR'ı.
+4. Yedekten dönen kitabın özgün PDF'i: aynı dosya yeniden seçilince bağlanır; yoksa "özgün dosya yok" notu çıkar.
+5. Kitap bilgisinde dil elle seçilebilir (Türkçe · Arapça · Karma).
+
+### Bölüm 7 — Kapanış
+- Lisanslar `docs/09_KAYNAKLAR.md`'ye ve uygulama içi lisans ekranına yazılır: ONNX Runtime (MIT), Waraqa (Apache-2.0), PP-OCRv5 (Apache-2.0), llama.cpp (MIT), Nuqta (Apache-2.0).
+- Belgeler güncellenir: PLAN (Aşama 11), K76, URUN, REHBER, STATUS.
+- Denetçi incelemesi, imzalı APK, telefonda tek kontrol listesi.
+
+### Alınmayanlar
+- PaddleOCR'ın okuyucusu: Waraqa ve Nuqta daha iyi; yalnız satır bulucusu alınır.
+- İnternetten OCR ya da model indirme: INTERNET izni yok.
+- Mim, Vird, Sor ve sohbet: K70 geçerli.
+- `docs/VIZYON.md` maddeleri.
+- GPL lisanslı Android tarayıcı kodu (mhatem5351/waraqa): kopyalanmaz.
+
+### Riskler (açıkça)
+- Waraqa ve Nuqta'nın telefondaki hızı ölçülmedi. Ölçüm "Örnek sayfa dene" ekranında yapılır.
+- Bazı PDF'lerde yazı tipi öğrenme tutmayabilir; o sayfalar OCR ile gelir.
+- Bu sürüm büyük. CI derler ve test eder, ama asıl doğrulama telefonda kullanıcının kitaplarıyla yapılır.
+
+### Telefonda ölçüt
+1. Metinli Arapça PDF'te lafzatullah ve harekeler doğru; rastgele 5 sayfada harf hatası %1'in altında.
+2. Taranmış ya da fotoğraf Arapça sayfa okunur; "Örnek sayfa dene" ile sayfa başına süre görülür.
+3. Arapça hadis metni yazınca ilgili sayfa Araştır'da ve okuyucuda bulunur; Türkçe arama eskisi gibi.
+4. İçindekiler Arapça kitapta görünür.
+5. EPUB, DOCX ve fotoğraf eklenir.
 
 ## Kaynaklar
+- Waraqa: https://github.com/ieasybooks/waraqa · https://github.com/ieasybooks/waraqa-rs
 - Nuqta OCR: https://github.com/SalahAlHaismawi/nuqta-ocr · https://salahalhaismawi.github.io/nuqta-ocr/ · https://huggingface.co/SalahALHaismawi/Nuqta-Arabic-OCR-0.8B · https://arxiv.org/pdf/2612.03484
 - KITAB-Bench: https://github.com/mbzuai-oryx/KITAB-Bench · https://arxiv.org/pdf/2502.14949
 - QARI-OCR: https://huggingface.co/papers/2506.02295
