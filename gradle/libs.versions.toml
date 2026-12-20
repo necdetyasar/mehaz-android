@@ -12,6 +12,8 @@ webkit = "1.14.0"
 # Paketli SQLite (Görev 2.2a): NDK ve CMake sürümleri sabit. SQLite kaynağı depoda (core/database/src/main/cpp/sqlite).
 ndk = "27.3.13750724"
 cmake = "3.22.1"
+# pdfium (Paket A2, K74): bblanchon/pdfium-binaries "chromium/<sürüm>"; SHA-256 core/pdf/build.gradle.kts içinde.
+pdfium = "8206"
 
 [libraries]
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
