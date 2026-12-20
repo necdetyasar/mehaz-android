@@ -42,8 +42,8 @@ object PdfMetni {
         fun sayfaMetni(i: Int) = girdi.sayfalar[i].joinToString("\n") { it.metin }
     }
 
-    fun sayfaSayisi(dosya: File): Int = try {
-        PdfBelgesi.ac(dosya).use { it.sayfaSayisi }
+    fun sayfaSayisi(dosya: File, parola: String? = null): Int = try {
+        PdfBelgesi.ac(dosya, parola).use { it.sayfaSayisi }
     } catch (e: LinkageError) {
         Log.w(ETIKET, "pdfium yüklenemedi; Android PDF motoru kullanılacak", e)
         renderer(dosya) { it.pageCount }
@@ -58,9 +58,11 @@ object PdfMetni {
     fun oku(
         dosya: File, iptalMi: () -> Boolean, ilerleme: (okunan: Int, toplam: Int) -> Unit,
         ogretmen: ((PdfBelgesi) -> tr.mehaz.app.core.pdf.Ogretmen)? = null,
+        /** Parolalı PDF'in parolası (Görev 11.5); yalnız bu okumada kullanılır, saklanmaz. */
+        parola: String? = null,
     ): Okunan {
         val belge = try {
-            PdfBelgesi.ac(dosya)
+            PdfBelgesi.ac(dosya, parola)
         } catch (e: LinkageError) {
             Log.w(ETIKET, "pdfium yüklenemedi; Android PDF motoru kullanılacak", e)
             return yedek(dosya, iptalMi, ilerleme)

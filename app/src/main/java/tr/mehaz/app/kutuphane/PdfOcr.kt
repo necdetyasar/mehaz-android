@@ -81,6 +81,7 @@ object PdfOcr {
         okunan: PdfMetni.Okunan,
         yapilacak: Is,
         iptalMi: () -> Boolean,
+        parola: String? = null,
         ilerleme: (yapilan: Int, toplam: Int, kalanSaniye: Int?) -> Unit,
     ): Sonuc? {
         val cozum = okunan.cozum ?: return null
@@ -103,7 +104,7 @@ object PdfOcr {
             ilerleme(yapilan, toplam, kalan)
         }
 
-        PdfBelgesi.ac(dosya).use { belge ->
+        PdfBelgesi.ac(dosya, parola).use { belge ->
             var motor: OcrOkuyucu? = null
             var nuqta: tr.mehaz.app.nuqta.Nuqta? = null
             var nuqtaDenendi = false

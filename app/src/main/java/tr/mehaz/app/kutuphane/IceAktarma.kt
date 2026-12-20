@@ -10,6 +10,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import tr.mehaz.app.core.pdf.PdfCozucu
+import tr.mehaz.app.core.pdf.OcrDuzeni
+import tr.mehaz.app.core.database.kitap.Bicimler
 import tr.mehaz.app.core.database.kitap.BelgeIcerigi
 import tr.mehaz.app.core.database.kitap.BelgeKitabi
 import tr.mehaz.app.core.database.kitap.BelgeMetni
@@ -62,6 +64,11 @@ enum class DosyaTuru(val ad: String) {
     PDF("PDF"),
     TXT("Düz metin (TXT)"),
     MD("Markdown (MD)"),
+    // 3.0.0 (K76, Görev 11.5)
+    EPUB("EPUB"),
+    DOCX("Word (DOCX)"),
+    OPENITI("OpenITI mARkdown"),
+    GORSEL("Fotoğraf"),
 }
 
 /**
@@ -203,29 +210,22 @@ object IceAktarma {
         else -> "${sayi(bayt)} bayt"
     }
 
-    /** Dosyanın türü: önce içerik imzası (%PDF), sonra adın uzantısı, sonra MIME; tanınmazsa null. */
-    internal fun turBul(ilkBaytlar: ByteArray, ad: String?, mime: String?): DosyaTuru? {
-        if (ilkBaytlar.size >= 5 && String(ilkBaytlar, 0, 5, Charsets.ISO_8859_1) == "%PDF-") return DosyaTuru.PDF
-        val uzanti = ad?.substringAfterLast('.', "")?.lowercase(Locale.ROOT).orEmpty()
-        when (uzanti) {
-            "pdf" -> return DosyaTuru.PDF
-            "html", "htm" -> return DosyaTuru.MEHAZ
-            "md", "markdown" -> return DosyaTuru.MD
-            "txt", "text" -> return DosyaTuru.TXT
-        }
-        when (mime?.lowercase(Locale.ROOT)) {
-            "application/pdf" -> return DosyaTuru.PDF
-            "text/html" -> return DosyaTuru.MEHAZ
-            "text/markdown", "text/x-markdown" -> return DosyaTuru.MD
-            "text/plain" -> return DosyaTuru.TXT
-        }
-        val bas = String(ilkBaytlar, Charsets.ISO_8859_1).trimStart().lowercase(Locale.ROOT)
-        if (bas.startsWith("<!doctype html") || bas.startsWith("<html")) return DosyaTuru.MEHAZ
-        return null
+    /** Dosyanın türü ([DosyaTanima]); tanınmazsa null. */
+    internal fun turBul(ilkBaytlar: ByteArray, ad: String?, mime: String?): DosyaTuru? = DosyaTanima.bul(ilkBaytlar, ad, mime)
+
+    /** Parolalı PDF: parola sorulan dosya (Görev 11.5). Parola hiçbir yere yazılmaz, yalnız o eklemede kullanılır. */
+    var parolaBekleyen: Uri? by mutableStateOf(null)
+        private set
+
+    /** Parola sorulan PDF'i verilen parolayla yeniden ekler. */
+    fun parolayla(context: Context, parola: String) {
+        val u = parolaBekleyen ?: return
+        baslat(context, u, parola)
     }
 
-    fun baslat(context: Context, uri: Uri) {
+    fun baslat(context: Context, uri: Uri, parola: String? = null) {
         if (calisiyor) return
+        parolaBekleyen = null
         if (GeriYuklemeIsi.calisiyor) {
             val m = "Yedekten geri yükleme sürüyor; bitince yeniden deneyin."
             adimlar = listOf(Adim("hata", "Eklenemedi", AdimDurumu.HATA, m))
@@ -275,12 +275,14 @@ object IceAktarma {
                 val ilk = ByteArray(64)
                 val okunan = gecici.inputStream().use { it.read(ilk) }.coerceAtLeast(0)
                 val tur = turBul(ilk.copyOf(okunan), ad, mime)
-                    ?: throw KitapDosyasiHatasi("Bu dosya türü henüz eklenemiyor. Şimdilik PDF, TXT, MD ve Me'haz kütüphane dosyası (HTML) eklenebilir.")
+                    ?: throw KitapDosyasiHatasi("Bu dosya türü eklenemiyor. Eklenebilenler: PDF, EPUB, Word (DOCX), TXT, MD, OpenITI, fotoğraf (JPEG, PNG, WebP, HEIC) ve Me'haz kütüphane dosyası (HTML).")
                 yaz(IceAktarmaDurumu.Taraniyor)
                 val rapor = when (tur) {
                     DosyaTuru.MEHAZ -> mehaz(app, gecici, sha, a)
                     DosyaTuru.TXT, DosyaTuru.MD -> metin(app, gecici, sha, ad ?: "Adsız.txt", tur, a)
-                    DosyaTuru.PDF -> pdf(app, gecici, sha, ad ?: "Adsız.pdf", a)
+                    DosyaTuru.PDF -> pdf(app, gecici, sha, ad ?: "Adsız.pdf", a, parola)
+                    DosyaTuru.EPUB, DosyaTuru.DOCX, DosyaTuru.OPENITI -> bicim(app, gecici, sha, ad ?: "Adsız", tur, a)
+                    DosyaTuru.GORSEL -> gorsel(app, listOf(gecici), sha, ad ?: "Fotoğraf", a)
                 }
                 if (rapor.eklenenKitap > 0) Sistem.olay(app, "KITAP_EKLENDI", mapOf("kitap" to rapor.eklenenKitap.toLong(), "sayfa" to rapor.eklenenSayfa.toLong()))
                 if (rapor.kitaplar.any { it.durum == KitapSonucu.Durum.HATA }) Sistem.olay(app, "ICE_AKTARMA_HATASI")
@@ -295,8 +297,9 @@ object IceAktarma {
                 }
                 yaz(IceAktarmaDurumu.IptalEdildiDurum)
             } catch (e: SifreliPdf) {
-                Sistem.olay(app, "ICE_AKTARMA_HATASI")
-                val m = "Bu PDF parolayla korunuyor. Parolalı PDF desteği sonraki sürümde; şimdilik parolasız bir kopyasını ekleyin."
+                ana.post { parolaBekleyen = uri }
+                val m = if (parola == null) "Bu PDF parolayla korunuyor. Parolayı yazıp Aç'a basın; parola saklanmaz."
+                else "Parola tutmadı. Yeniden deneyin."
                 a.hata(m)
                 yaz(IceAktarmaDurumu.Hata(m))
             } catch (e: KitapDosyasiHatasi) {
@@ -396,10 +399,169 @@ object IceAktarma {
         return kitapYaz(app, sha, ad, if (tur == DosyaTuru.MD) "md" else "txt", dil, icerik, a)
     }
 
+    // ---------------------------------------------------------------- EPUB, DOCX, OpenITI (Görev 11.5)
+
+    private fun bicim(app: Context, dosya: File, sha: String, ad: String, tur: DosyaTuru, a: Adimlar): IceAktarmaRaporu {
+        a.ekle("tur", "Tür: ${tur.ad}", AdimDurumu.SURUYOR)
+        a.ekle("duzen", "Sayfalara bölünecek")
+        a.ekle("kunye", "Kaynak bilgileri hazırlanacak")
+        a.ekle("yaz", "Kütüphaneye yazılacak")
+        a.ekle("dizin", "Arama dizinine eklenecek")
+        val md = when (tur) {
+            DosyaTuru.EPUB -> Bicimler.epubMd(dosya)
+            DosyaTuru.DOCX -> Bicimler.docxMd(dosya)
+            else -> {
+                if (dosya.length() > EN_BUYUK_METIN) throw KitapDosyasiHatasi("Metin dosyası çok büyük (en çok 20 MB). Dosyayı bölüp ayrı ayrı ekleyin.")
+                Bicimler.openItiMd(BelgeMetni.coz(dosya.readBytes()).metin)
+            }
+        }
+        if (iptalIstendi) throw IptalEdildi()
+        if (md.none { it.isLetter() }) throw KitapDosyasiHatasi("Dosyada okunabilir metin yok.")
+        a.yaz("tur", "Tür: ${tur.ad}", AdimDurumu.TAMAM, "${sayi(md.length)} harf")
+        a.yaz("duzen", "Sayfalara bölünüyor", AdimDurumu.SURUYOR)
+        val icerik = BelgeMetni.md(md)
+        if (icerik.sayfalar.isEmpty()) throw KitapDosyasiHatasi("Dosyada okunabilir metin yok.")
+        a.yaz(
+            "duzen", "Sayfalara bölündü", AdimDurumu.TAMAM,
+            "${sayi(icerik.sayfalar.size)} sayfa" + if (icerik.icindekiler.isNotEmpty()) " · ${sayi(icerik.icindekiler.size)} başlık" else " · başlık bulunamadı",
+        )
+        // Kaynak türü: Markdown'a çevrildiği için "md" (şemadaki izinli türler: txt, md, pdf).
+        return kitapYaz(app, sha, ad, "md", BelgeMetni.dil(md), icerik, a)
+    }
+
+    // ---------------------------------------------------------------- Fotoğraf (Görev 11.5)
+
+    /** Birden çok fotoğrafı (galeri ya da kamera) tek kitap olarak ekler: her fotoğraf bir sayfa, OCR ile okunur. */
+    fun baslatGorseller(context: Context, uriler: List<Uri>) {
+        if (uriler.isEmpty()) return
+        if (uriler.size == 1) { baslat(context, uriler[0]); return }
+        if (calisiyor) return
+        if (GeriYuklemeIsi.calisiyor) {
+            val m = "Yedekten geri yükleme sürüyor; bitince yeniden deneyin."
+            adimlar = listOf(Adim("hata", "Eklenemedi", AdimDurumu.HATA, m))
+            eklenen = null
+            durum = IceAktarmaDurumu.Hata(m)
+            return
+        }
+        val app = context.applicationContext
+        iptalIstendi = false
+        duraklatIstendi = false
+        duraklatilan = null
+        parolaBekleyen = null
+        durum = IceAktarmaDurumu.Kopyalaniyor(0, null)
+        adimlar = emptyList()
+        eklenen = null
+        dosyaAdi = "${uriler.size} fotoğraf"
+        isci.execute {
+            val klasor = File(app.cacheDir, "ice-aktarma")
+            val dosyalar = ArrayList<File>()
+            val a = Adimlar()
+            try {
+                klasor.mkdirs()
+                a.ekle("dosya", "Fotoğraflar kopyalanıyor", AdimDurumu.SURUYOR, "0/${uriler.size}")
+                val ozetler = StringBuilder()
+                var ilkAd: String? = null
+                for ((i, u) in uriler.withIndex()) {
+                    if (iptalIstendi) throw IptalEdildi()
+                    var ad: String? = null
+                    app.contentResolver.query(u, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst() && !c.isNull(0)) ad = c.getString(0) }
+                    if (ilkAd == null) ilkAd = ad
+                    val f = File(klasor, "gorsel-$i.bin")
+                    val sha = app.contentResolver.openInputStream(u)?.use { IceAktarici.kopyalaVeOzetle(it, f, { iptalIstendi }) {} }
+                        ?: throw java.io.IOException("Fotoğraf açılamadı")
+                    dosyalar += f
+                    val ilk = ByteArray(64)
+                    val n = f.inputStream().use { it.read(ilk) }.coerceAtLeast(0)
+                    if (turBul(ilk.copyOf(n), ad, runCatching { app.contentResolver.getType(u) }.getOrNull()) != DosyaTuru.GORSEL) {
+                        throw KitapDosyasiHatasi("Birden çok dosya yalnız fotoğraf olarak eklenebilir; \"${ad ?: "dosya ${i + 1}"}\" fotoğraf değil.")
+                    }
+                    ozetler.append(sha).append('\n')
+                    a.yaz("dosya", "Fotoğraflar kopyalanıyor", AdimDurumu.SURUYOR, "${i + 1}/${uriler.size}", (i + 1f) / uriler.size)
+                }
+                a.yaz("dosya", "Fotoğraflar kopyalandı", AdimDurumu.TAMAM, "${sayi(uriler.size)} fotoğraf")
+                // Kitabın özeti: fotoğrafların özetlerinin sırayla özeti (aynı fotoğraflar aynı sırayla → aynı kitap).
+                val sha = java.security.MessageDigest.getInstance("SHA-256").digest(ozetler.toString().toByteArray())
+                    .joinToString("") { "%02x".format(it) }
+                yaz(IceAktarmaDurumu.Taraniyor)
+                val ad = ilkAd?.substringBeforeLast('.')?.let { "$it ve ${uriler.size - 1} fotoğraf" } ?: "Fotoğraflar"
+                val rapor = gorsel(app, dosyalar, sha, ad, a)
+                if (rapor.eklenenKitap > 0) Sistem.olay(app, "KITAP_EKLENDI", mapOf("kitap" to rapor.eklenenKitap.toLong(), "sayfa" to rapor.eklenenSayfa.toLong()))
+                yaz(IceAktarmaDurumu.Bitti(rapor))
+            } catch (e: IptalEdildi) {
+                a.iptal()
+                yaz(IceAktarmaDurumu.IptalEdildiDurum)
+            } catch (e: KitapDosyasiHatasi) {
+                Sistem.olay(app, "ICE_AKTARMA_HATASI")
+                val m = e.message ?: "Fotoğraflar okunamadı."
+                a.hata(m)
+                yaz(IceAktarmaDurumu.Hata(m))
+            } catch (e: Throwable) {
+                Log.e(ETIKET, "Fotoğraf ekleme hatası", e)
+                Sistem.olay(app, "ICE_AKTARMA_HATASI")
+                val m = if (e is OutOfMemoryError) "Bellek yetersiz kaldı; daha az fotoğrafla deneyin." else "Beklenmeyen bir sorun oldu, ekleme durdu."
+                a.hata(m)
+                yaz(IceAktarmaDurumu.Hata(m))
+            } finally {
+                ocrOzeti = null
+                dosyalar.forEach { it.delete() }
+                val o = runCatching { KutuphaneDeposu.vt(app).kutuphaneOzeti() }.getOrNull()
+                ana.post { ozet = o }
+                Kitaplar.yenile(app)
+                tr.mehaz.app.dizin.Dizinler.degisti(app)
+            }
+        }
+    }
+
+    /** Fotoğrafları OCR ile okuyup kitap yazar (her fotoğraf bir sayfa; metin "OCR – kontrol edilmedi"). */
+    private fun gorsel(app: Context, dosyalar: List<File>, sha: String, ad: String, a: Adimlar): IceAktarmaRaporu {
+        a.yaz("tur", "Tür: Fotoğraf · ${sayi(dosyalar.size)} sayfa", AdimDurumu.TAMAM)
+        a.ekle("ocr", "OCR ile okunacak", AdimDurumu.SURUYOR, "Motor açılıyor")
+        a.ekle("duzen", "Paragraflar ve başlıklar düzenlenecek")
+        a.ekle("kunye", "Kaynak bilgileri hazırlanacak")
+        a.ekle("yaz", "Kütüphaneye yazılacak")
+        a.ekle("dizin", "Arama dizinine eklenecek")
+        IceAktarmaHizmeti.baslat(app)
+        val motor = OcrOkuyucu.ac(app, OcrDuzeni.TURKCE_ARAPCA)
+            ?: throw KitapDosyasiHatasi("OCR motoru açılamadı; fotoğraflar okunamadı.")
+        val sayfalar = ArrayList<List<BelgeMetni.PdfSatiri>>()
+        val guvenler = ArrayList<Int?>()
+        val bas = android.os.SystemClock.elapsedRealtime()
+        motor.use { m ->
+            for ((i, f) in dosyalar.withIndex()) {
+                if (iptalIstendi) throw IptalEdildi()
+                ocrOzeti = Triple("OCR · ${sayi(i)}/${sayi(dosyalar.size)}", i, dosyalar.size)
+                a.yaz("ocr", "OCR ile okunuyor", AdimDurumu.SURUYOR, "${sayi(i)}/${sayi(dosyalar.size)} fotoğraf", i.toFloat() / dosyalar.size)
+                yaz(IceAktarmaDurumu.Aktariliyor(1, 1, ad, i, dosyalar.size * 2))
+                val g = try {
+                    Gorsel.gri(f)
+                } catch (e: Exception) {
+                    throw KitapDosyasiHatasi("${i + 1}. fotoğraf açılamadı (bozuk ya da desteklenmeyen biçim).")
+                }
+                val d = OcrDuzeni.duzenle(m.oku(g))
+                sayfalar += d.satirlar.map { BelgeMetni.PdfSatiri(it.metin, it.baslik, it.paragrafBasi) }
+                guvenler += d.guven
+            }
+        }
+        val okunan = sayfalar.count { s -> s.sumOf { l -> l.metin.count { it.isLetterOrDigit() } } >= 20 }
+        if (okunan == 0) throw KitapDosyasiHatasi("Fotoğraflarda okunabilir yazı bulunamadı; kitap eklenmedi.")
+        val ortalama = guvenler.filterNotNull().filter { it > 0 }.let { if (it.isEmpty()) 0 else it.sum() / it.size }
+        val saniye = ((android.os.SystemClock.elapsedRealtime() - bas) / 1000).toInt()
+        a.yaz(
+            "ocr", "OCR tamamlandı", if (ortalama in 1..59) AdimDurumu.UYARI else AdimDurumu.TAMAM,
+            listOfNotNull("${sayi(okunan)}/${sayi(dosyalar.size)} sayfada yazı bulundu", "ortalama güven %$ortalama", if (saniye >= 5) sureYaz(saniye) else null, "OCR – kontrol edilmedi").joinToString(" · "),
+        )
+        a.yaz("duzen", "Paragraflar ve başlıklar düzenleniyor", AdimDurumu.SURUYOR)
+        val sonuc = BelgeMetni.pdf(BelgeMetni.PdfGirdisi(sayfalar, ocrGuveni = guvenler.map { it ?: 0 }))
+        a.yaz("duzen", "Paragraflar ve başlıklar düzenlendi", AdimDurumu.TAMAM, if (sonuc.icerik.icindekiler.isNotEmpty()) "${sayi(sonuc.icerik.icindekiler.size)} başlık" else "başlık bulunamadı")
+        val dil = BelgeMetni.dil(sayfalar.joinToString("\n") { s -> s.joinToString("\n") { it.metin } })
+        // Kaynak türü "pdf": OCR'lı sayfa düzeni taranmış PDF'inkiyle aynıdır (şemadaki izinli türler: txt, md, pdf).
+        return kitapYaz(app, sha, ad, "pdf", dil, sonuc.icerik, a, sayfaYariIlerleme = dosyalar.size, metinSurumu = BelgeMetni.PDF_METIN_SURUMU)
+    }
+
     // ---------------------------------------------------------------- PDF
 
-    private fun pdf(app: Context, dosya: File, sha: String, ad: String, a: Adimlar): IceAktarmaRaporu {
-        val toplam = PdfMetni.sayfaSayisi(dosya)
+    private fun pdf(app: Context, dosya: File, sha: String, ad: String, a: Adimlar, parola: String? = null): IceAktarmaRaporu {
+        val toplam = PdfMetni.sayfaSayisi(dosya, parola)
         if (toplam <= 0) throw KitapDosyasiHatasi("PDF'te sayfa yok.")
         a.yaz("tur", "Tür: PDF · ${sayi(toplam)} sayfa", AdimDurumu.TAMAM)
         a.ekle("metin", "Sayfalar okunuyor", AdimDurumu.SURUYOR, "0/${sayi(toplam)}")
@@ -413,7 +575,9 @@ object IceAktarma {
         var ogretmen: YaziTipiOgretmeni? = null
         val okunan = PdfMetni.oku(
             dosya, { iptalIstendi },
-            { n, t ->
+            parola = parola,
+            ilerleme = 
+{ n, t ->
                 yaz(IceAktarmaDurumu.Aktariliyor(1, 1, ad, n, t * 2))
                 a.yaz("metin", "Sayfalar okunuyor", AdimDurumu.SURUYOR, "${sayi(n)}/${sayi(t)}", n.toFloat() / t)
             },
@@ -451,7 +615,7 @@ object IceAktarma {
                 ana.post { ocrAdimda = true }
                 IceAktarmaHizmeti.baslat(app)
                 val bas = android.os.SystemClock.elapsedRealtime()
-                val sonuc = PdfOcr.calistir(app, dosya, sha, okunan, isler, { iptalIstendi }) { yapilan, toplamIs, kalan ->
+                val sonuc = PdfOcr.calistir(app, dosya, sha, okunan, isler, { iptalIstendi }, parola) { yapilan, toplamIs, kalan ->
                     val sure = kalan?.let { " · yaklaşık ${sureYaz(it)} kaldı" }.orEmpty()
                     ocrOzeti = Triple("OCR · ${sayi(yapilan)}/${sayi(toplamIs)}$sure", yapilan, toplamIs)
                     yaz(IceAktarmaDurumu.Aktariliyor(1, 1, ad, yapilan, toplamIs))
@@ -540,7 +704,8 @@ object IceAktarma {
         val k = rapor.kitaplar.firstOrNull()
         if (k != null && k.durum != KitapSonucu.Durum.HATA) {
             PdfOcr.onbellegiSil(app, sha)
-            OzgunPdf.sakla(app, sha, dosya)
+            // Parolalı PDF'in özgün sayfası her açılışta parola isterdi; parola saklanmadığı için özgün dosya da saklanmaz.
+            if (parola == null) OzgunPdf.sakla(app, sha, dosya)
         }
         return rapor
     }

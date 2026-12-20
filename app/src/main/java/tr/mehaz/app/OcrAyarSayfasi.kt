@@ -219,29 +219,7 @@ private fun dene(context: Context, uri: Uri, motor: DenemeMotoru, piksel: Int): 
     return metin to "${motor.ad} · ${sn} sn$ek"
 }
 
-/** Görüntüyü gri tonlamaya çevirir; çok büyükse uzun kenarı 4200 piksele indirilir. */
-private fun griOku(context: Context, uri: Uri): GriGoruntu {
-    val kaynak = ImageDecoder.createSource(context.contentResolver, uri)
-    val bmp = ImageDecoder.decodeBitmap(kaynak) { d, info, _ ->
-        d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-        val uzun = maxOf(info.size.width, info.size.height)
-        if (uzun > 4200) {
-            val o = 4200f / uzun
-            d.setTargetSize((info.size.width * o).toInt(), (info.size.height * o).toInt())
-        }
-    }.copy(Bitmap.Config.ARGB_8888, false)
-    val w = bmp.width
-    val h = bmp.height
-    val p = IntArray(w * h)
-    bmp.getPixels(p, 0, w, 0, 0, w, h)
-    bmp.recycle()
-    val out = ByteArray(w * h)
-    for (i in p.indices) {
-        val c = p[i]
-        out[i] = ((((c shr 16) and 255) * 299 + ((c shr 8) and 255) * 587 + (c and 255) * 114) / 1000).toByte()
-    }
-    return GriGoruntu(out, w, h)
-}
+private fun griOku(context: Context, uri: Uri): GriGoruntu = tr.mehaz.app.kutuphane.Gorsel.gri(context, uri)
 
 private fun boyutYaz(bayt: Long): String = when {
     bayt >= 1L shl 30 -> "%.1f GB".format(bayt / (1L shl 30).toDouble())

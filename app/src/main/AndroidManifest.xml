@@ -73,6 +73,16 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+        <!-- Görev 11.5: kamerayla sayfa çekimi; kamera uygulamasına yalnız çekilen dosya için geçici yazma izni. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="tr.mehaz.app.dosyalar"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/dosya_yollari" />
+        </provider>
     </application>
 
 </manifest>

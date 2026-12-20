@@ -1,7 +1,13 @@
 package tr.mehaz.app
 
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import tr.mehaz.app.kutuphane.Kamera
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -54,7 +60,10 @@ import tr.mehaz.app.kutuphane.IceAktarmaDurumu
 import tr.mehaz.app.kutuphane.Kitaplar
 
 /** Dosya seçicide gösterilen türler (K73): PDF, TXT, MD, Me'haz kütüphanesi (HTML); tanınmayan uzantılar için hepsi. */
-internal val KITAP_TURLERI = arrayOf("application/pdf", "text/plain", "text/markdown", "text/html", "application/octet-stream", "*/*")
+internal val KITAP_TURLERI = arrayOf(
+    "application/pdf", "application/epub+zip", "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "text/plain", "text/markdown", "text/html", "image/*", "application/octet-stream", "*/*",
+)
 
 /**
  * İçe aktarma (Kitap ekle) ekranı (2.4.0, K73): dosya seçilir, işlem adım adım ✓ listesiyle izlenir, sonunda
@@ -68,6 +77,23 @@ internal fun ColumnScope.KitapEkleSayfasi(onBack: () -> Unit, onOku: (String) ->
     DisposableEffect(Unit) { onDispose { IceAktarma.basarililariKaldir() } }
     val secici = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) IceAktarma.baslat(context, uri)
+    }
+    // Görev 11.5: galeriden fotoğraflar (sistem fotoğraf seçicisi; izin gerekmez) ve kamera (sistemin kamera uygulaması;
+    // uygulama CAMERA izni istemez). Her fotoğraf bir sayfa olur, OCR ile okunur.
+    val galeri = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(200)) { uriler ->
+        if (uriler.isNotEmpty()) IceAktarma.baslatGorseller(context, uriler)
+    }
+    var cekilenler by rememberSaveable { mutableStateOf(listOf<String>()) }
+    var bekleyenCekim by rememberSaveable { mutableStateOf<String?>(null) }
+    val kamera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { tamam ->
+        val u = bekleyenCekim
+        bekleyenCekim = null
+        if (tamam && u != null) cekilenler = cekilenler + u
+    }
+    fun cek() {
+        val u = Kamera.yeniDosya(context, ilk = cekilenler.isEmpty())
+        bekleyenCekim = u.toString()
+        runCatching { kamera.launch(u) }.onFailure { bekleyenCekim = null }
     }
     val eklenen = IceAktarma.eklenen
 
@@ -89,8 +115,26 @@ internal fun ColumnScope.KitapEkleSayfasi(onBack: () -> Unit, onOku: (String) ->
         onBack,
     )
 
+    if (cekilenler.isNotEmpty() && !suruyor) {
+        KameraOturumu(
+            sayi = cekilenler.size,
+            onDaha = { cek() },
+            onEkle = {
+                val l = cekilenler.map { android.net.Uri.parse(it) }
+                cekilenler = emptyList()
+                IceAktarma.baslatGorseller(context, l)
+            },
+            onVazgec = { cekilenler = emptyList(); Kamera.temizle(context) },
+        )
+        return
+    }
+
     if (durum == IceAktarmaDurumu.Bos) {
-        BosDurum { secici.launch(KITAP_TURLERI) }
+        BosDurum(
+            onSec = { secici.launch(KITAP_TURLERI) },
+            onGaleri = { galeri.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+            onKamera = { cek() },
+        )
         return
     }
 
@@ -123,6 +167,26 @@ internal fun ColumnScope.KitapEkleSayfasi(onBack: () -> Unit, onOku: (String) ->
             }
             OutlinedButton(onClick = { IceAktarma.iptal() }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("İptal") }
         }
+        durum is IceAktarmaDurumu.Hata && IceAktarma.parolaBekleyen != null -> {
+            // Parolalı PDF: parola yalnız bu ekleme için kullanılır; hiçbir yere yazılmaz.
+            var parola by remember { mutableStateOf("") }
+            OutlinedTextField(
+                value = parola,
+                onValueChange = { parola = it },
+                label = { Text("PDF parolası") },
+                singleLine = true,
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Button(
+                onClick = { val p = parola; parola = ""; IceAktarma.parolayla(context, p) },
+                enabled = parola.isNotEmpty(),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            ) { Text("Aç") }
+            Not("Parola saklanmaz. Parolalı PDF'in özgün sayfa görünümü de saklanmaz.", Modifier.padding(horizontal = MehazTokens.Space.XS.dp))
+            OutlinedButton(onClick = { secici.launch(KITAP_TURLERI) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Başka dosya seç") }
+        }
         durum == IceAktarmaDurumu.IptalEdildiDurum && IceAktarma.duraklatilan != null -> {
             var erisilemedi by remember { mutableStateOf(false) }
             Button(
@@ -150,8 +214,22 @@ internal fun ColumnScope.KitapEkleSayfasi(onBack: () -> Unit, onOku: (String) ->
 }
 
 /** Henüz dosya seçilmedi: ne eklenebilir, ne geliyor. */
+/** Kamerayla sayfa sayfa çekim: her çekimden sonra "bir sayfa daha" ya da "kitap olarak ekle". */
 @Composable
-private fun BosDurum(onSec: () -> Unit) {
+private fun KameraOturumu(sayi: Int, onDaha: () -> Unit, onEkle: () -> Unit, onVazgec: () -> Unit) {
+    Text(
+        "$sayi sayfa çekildi. Sayfaları sırayla çekin; bitince kitap olarak ekleyin. Fotoğraflar yalnız telefonda kalır.",
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = MehazTokens.Space.XS.dp),
+    )
+    Button(onClick = onDaha, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Bir sayfa daha çek") }
+    OutlinedButton(onClick = onEkle, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Kitap olarak ekle ($sayi sayfa)") }
+    OutlinedButton(onClick = onVazgec, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Vazgeç") }
+}
+
+@Composable
+private fun BosDurum(onSec: () -> Unit, onGaleri: () -> Unit, onKamera: () -> Unit) {
     Text(
         "Bir dosya seç; kitap telefona kopyalanır, sayfalara bölünür ve kütüphaneye eklenir. Hiçbir şey internete gönderilmez.",
         style = MaterialTheme.typography.bodyMedium,
@@ -162,6 +240,9 @@ private fun BosDurum(onSec: () -> Unit) {
     AyarGrubu(
         { AyarSatiri(MehazIcons.copy, "Metinli PDF", "Sayfalardaki yazı okunur; PDF sayfa numaraları korunur") },
         { AyarSatiri(MehazIcons.edit, "TXT ve Markdown (MD)", "Paragraf ve başlıklarla sayfalara bölünür") },
+        { AyarSatiri(MehazIcons.library, "EPUB ve Word (DOCX)", "Bölüm başlıkları İçindekiler olur (kopya korumalı EPUB eklenemez)") },
+        { AyarSatiri(MehazIcons.library, "OpenITI mARkdown", "Klasik Arapça metin külliyatının dosyaları; başlık düzeyleri korunur") },
+        { AyarSatiri(MehazIcons.search, "Fotoğraf", "Galeriden ya da kamerayla; her fotoğraf bir sayfa, OCR ile okunur") },
         { AyarSatiri(MehazIcons.library, "Me'haz kütüphanesi (HTML)", "Kütüphane dosyasındaki bütün kitaplar") },
         // Paket B (K75): taranmış sayfalar telefonda OCR ile okunur; metin "OCR – kontrol edilmedi" etiketini taşır.
         { AyarSatiri(MehazIcons.search, "Taranmış PDF", "Sayfalar telefonda OCR ile okunur (Türkçe, Arapça); uzun kitap birkaç dakika sürer") },
@@ -170,6 +251,10 @@ private fun BosDurum(onSec: () -> Unit) {
         Icon(painterResource(MehazIcons.plus), contentDescription = null, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(MehazTokens.Space.S.dp))
         Text("Dosya seç")
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp), modifier = Modifier.fillMaxWidth()) {
+        OutlinedButton(onClick = onGaleri, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Fotoğraflardan") }
+        OutlinedButton(onClick = onKamera, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Kamerayla çek") }
     }
     Not(
         "Eser adı ve müellif dosya adından, ilim dalı başlıktaki kelimelerden kendiliğinden önerilir; sonradan değiştirebilirsin.",
