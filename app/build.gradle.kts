@@ -10,13 +10,15 @@ plugins {
 android {
     namespace = "tr.mehaz.app"
     compileSdk = 36
+    // Yerel kütüphanelerin hata ayıklama bilgisi bu NDK'nın strip aracıyla atılır (yoksa llama.cpp ~60 MB büyür).
+    ndkVersion = libs.versions.ndk.get()
 
     defaultConfig {
         applicationId = "tr.mehaz.app"
         minSdk = 35
         targetSdk = 36
-        versionCode = 92
-        versionName = "2.6.0"
+        versionCode = 100
+        versionName = "3.0.0"
 
         ndk {
             // Telefon: yalnız arm64-v8a (K70: release APK küçük kalsın). Emülatör için debug'a x86_64 eklenir.
@@ -68,6 +70,12 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+
+    // 3.0.0 (K76): ONNX Runtime ve llama.cpp kütüphaneleri büyük; APK içinde sıkıştırılmış dursunlar (indirme ve
+    // telefona aktarma boyutu yarıya iner). Kurulumda sistem açar.
+    packaging {
+        jniLibs { useLegacyPackaging = true }
     }
 
     lint {
@@ -128,13 +136,53 @@ fun ozetAl(f: File): String {
     return md.digest().joinToString("") { "%02x".format(it) }
 }
 
+// Arapça OCR modelleri (3.0.0, K76): Waraqa v1 INT8 satır okuyucu + PP-OCRv5 DBNet satır bulucu (Apache-2.0,
+// ieasybooks-org/waraqa). Sabit sürüm (v1) ve SHA-256 (waraqa-rs models.rs ile aynı). Dosyalar depoya girmez;
+// derlemede indirilir, özet tutmazsa derleme durur, APK varlıklarına (assets/waraqa) konur.
+val waraqaDosyalari = mapOf(
+    "models/v1-int8.onnx" to "37acb6288f5d557b0dbf16cbd864baa7aedd6cd10e630fbf8f4f2b5ce5b9f8a6",
+    "book/lines.onnx" to "6e58ad7b36ebe196f8dfabc26bb5a47e2dde247d8aba0c084149a00ef67af85e",
+)
+val waraqaKlasoru = layout.buildDirectory.dir("waraqa")
+
+val waraqaIndir by tasks.registering {
+    val hedef = waraqaKlasoru
+    inputs.property("ozetler", waraqaDosyalari)
+    outputs.dir(hedef)
+    doLast {
+        val d = File(hedef.get().asFile, "assets/waraqa").apply { mkdirs() }
+        for ((yol, ozet) in waraqaDosyalari) {
+            val f = File(d, yol.substringAfterLast('/'))
+            if (f.isFile && ozetAl(f) == ozet) continue
+            val url = "https://huggingface.co/ieasybooks-org/waraqa/resolve/v1/$yol"
+            var deneme = 0
+            while (true) {
+                try {
+                    URI(url).toURL().openStream().use { g -> f.outputStream().use { g.copyTo(it) } }
+                    break
+                } catch (e: Exception) {
+                    if (++deneme >= 4) throw e
+                    Thread.sleep(3000L * deneme)
+                }
+            }
+            val bulunan = ozetAl(f)
+            if (bulunan != ozet) {
+                f.delete()
+                throw GradleException("$yol özeti tutmadı: $bulunan (beklenen $ozet)")
+            }
+        }
+    }
+}
+
 android.sourceSets.getByName("main").assets.srcDir(tessdataKlasoru.map { it.dir("assets") })
-tasks.named("preBuild") { dependsOn(tessdataIndir) }
+android.sourceSets.getByName("main").assets.srcDir(waraqaKlasoru.map { it.dir("assets") })
+tasks.named("preBuild") { dependsOn(tessdataIndir, waraqaIndir) }
 
 dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":core:database"))
     implementation(project(":core:pdf"))
+    implementation(project(":native:nuqta"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

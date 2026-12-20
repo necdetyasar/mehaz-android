@@ -1,0 +1,4 @@
+[submodule "native/nuqta/llama.cpp"]
+	path = native/nuqta/llama.cpp
+	url = https://github.com/ggml-org/llama.cpp.git
+	shallow = true

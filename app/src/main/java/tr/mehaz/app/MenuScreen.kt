@@ -65,6 +65,7 @@ enum class MenuSayfa(val title: String) {
     VERILER("Veriler"),
     HAKKINDA("Hakkında"),
     KITAP_EKLE("Kitap ekle"),
+    OCR("OCR"),
     ARSIV("Arşiv"),
     YEDEKLEME("Yedekleme"),
     TEMIZLIK("Temizlik"),
@@ -127,7 +128,9 @@ fun MenuScreen(
                         arsivSayisi = liste?.arsiv?.size ?: 0,
                         onArsiv = { ac(MenuSayfa.ARSIV) },
                         onKitapEkle = { ac(MenuSayfa.KITAP_EKLE) },
+                        onOcr = { ac(MenuSayfa.OCR) },
                     )
+                    MenuSayfa.OCR -> OcrAyarSayfasi()
                     MenuSayfa.VERILER -> VerilerSayfasi(ac)
                     MenuSayfa.YEDEKLEME -> YedekKarti()
                     MenuSayfa.TEMIZLIK -> TemizlikSayfasi()

@@ -6,7 +6,6 @@ import com.googlecode.tesseract.android.TessBaseAPI
 import tr.mehaz.app.core.pdf.GriGoruntu
 import tr.mehaz.app.core.pdf.OcrSatiri
 import java.io.File
-import java.io.Closeable
 
 /**
  * Tesseract OCR motoru (Paket B, K75): Tesseract4Android 4.9.0 + tessdata_fast (Türkçe, Arapça). Ağ yok; dil verisi
@@ -14,13 +13,15 @@ import java.io.Closeable
  * Motor yalnız sayfadaki yazıyı okur; metin üretmez, çıktısı "OCR – kontrol edilmedi" sayılır.
  * İş parçacığı güvenli değildir: tek iş parçacığında kullanılır, işi bitince [close].
  */
-class OcrMotoru private constructor(private val api: TessBaseAPI, val dil: String) : Closeable {
+class OcrMotoru private constructor(private val api: TessBaseAPI, override val dil: String) : OcrOkuyucu {
+
+    override val motorAdi = "tesseract"
 
     /**
      * Görüntüdeki satırlar. [tekSatir]: görüntü tek bir satırdır (okunamayan satırın kırpılmış bölgesi).
      * Döner: satırlar (metin, güven, kutu, paragraf başı).
      */
-    fun oku(g: GriGoruntu, tekSatir: Boolean = false): List<OcrSatiri> {
+    override fun oku(g: GriGoruntu, tekSatir: Boolean): List<OcrSatiri> {
         api.setPageSegMode(if (tekSatir) TessBaseAPI.PageSegMode.PSM_SINGLE_LINE else TessBaseAPI.PageSegMode.PSM_AUTO)
         api.setImage(g.piksel, g.genislik, g.yukseklik, 1, g.genislik)
         // Tanıma getHOCRText ile çalıştırılır ([durdur] yalnız bu yolla keser); sonuçlar yineleyiciden satır satır okunur.
@@ -47,7 +48,7 @@ class OcrMotoru private constructor(private val api: TessBaseAPI, val dil: Strin
     }
 
     /** Sürmekte olan tanımayı keser (başka iş parçacığından çağrılabilir). */
-    fun durdur() = runCatching { api.stop() }.let { }
+    override fun durdur() = runCatching { api.stop() }.let { }
 
     override fun close() = api.recycle()
 

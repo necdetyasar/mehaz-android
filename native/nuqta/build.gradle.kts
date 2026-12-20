@@ -1,0 +1,61 @@
+plugins {
+    alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.android)
+}
+
+// Nuqta Arapça OCR (3.0.0, K76): llama.cpp + mtmd (görüntülü model). llama.cpp kaynağı alt modüldür
+// (native/nuqta/llama.cpp), commit sabit: Nuqta GGUF dosyalarının denendiği 5aeac37a (Ekim 2026).
+// Model dosyaları APK'ya girmez; kullanıcı Ayarlar › Kütüphane › OCR'dan ekler.
+android {
+    namespace = "tr.mehaz.app.nuqta"
+    compileSdk = 36
+    ndkVersion = libs.versions.ndk.get()
+
+    defaultConfig {
+        minSdk = 35
+        ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
+        externalNativeBuild {
+            cmake {
+                // Hata ayıklama APK'sında da hızlı çalışsın: yerel kod her zaman Release derlenir.
+                arguments += "-DCMAKE_BUILD_TYPE=Release"
+                arguments += "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON"
+                arguments += "-DBUILD_SHARED_LIBS=ON"
+                arguments += "-DANDROID_STL=c++_shared"
+                arguments += "-DLLAMA_BUILD_COMMON=OFF"
+                arguments += "-DLLAMA_BUILD_MTMD=ON"
+                arguments += "-DLLAMA_BUILD_TESTS=OFF"
+                arguments += "-DLLAMA_BUILD_TOOLS=OFF"
+                arguments += "-DLLAMA_BUILD_EXAMPLES=OFF"
+                arguments += "-DLLAMA_BUILD_SERVER=OFF"
+                arguments += "-DLLAMA_OPENSSL=OFF"
+                arguments += "-DLLAMA_CURL=OFF"
+                // Görüntü dışı (video/ffmpeg alt süreci) yok.
+                arguments += "-DLLAMA_SUBPROCESS=OFF"
+                arguments += "-DMTMD_VIDEO=OFF"
+                arguments += "-DGGML_NATIVE=OFF"
+                arguments += "-DGGML_LLAMAFILE=OFF"
+            }
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = libs.versions.cmake.get()
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+kotlin {
+    jvmToolchain(17)
+}
+
+dependencies {
+    implementation(project(":core:pdf"))
+    testImplementation(libs.junit)
+}

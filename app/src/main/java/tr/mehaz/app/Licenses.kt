@@ -36,6 +36,26 @@ object Licenses {
             "lisanslar/tesseract-lisanslari.txt",
         ),
         LicenseEntry("tessdata_fast (tur, ara)", "tesseract-ocr/tessdata_fast 8741641", "Apache-2.0", APACHE),
+        // 3.0.0 (K76): Arapça OCR. Waraqa modelleri derlemede indirilir (SHA-256 sabit); Nuqta dosyalarını kullanıcı ekler.
+        LicenseEntry("ONNX Runtime (Microsoft)", "onnxruntime-android 1.28.0", "MIT", "lisanslar/onnxruntime-MIT.txt"),
+        LicenseEntry(
+            "Waraqa (ieasybooks-org/waraqa)",
+            "v1: satır okuyucu v1-int8.onnx, satır bulucu lines.onnx (PP-OCRv5 DBNet tabanlı); kod waraqa-rs'den Kotlin'e uyarlandı",
+            "Apache-2.0 (Waraqa, PaddleOCR PP-OCRv5)",
+            APACHE,
+        ),
+        LicenseEntry(
+            "llama.cpp (ggml-org) — Nuqta motoru için",
+            "5aeac37 (ggml, mtmd; içinde nlohmann/json, stb_image, miniaudio, KleidiAI v1.31.0)",
+            "MIT · bileşenlerin kendi lisansları",
+            "lisanslar/llama-cpp-MIT.txt",
+        ),
+        LicenseEntry(
+            "Nuqta Arabic OCR (köprü kodu nuqta-ocr'den uyarlandı)",
+            "Model APK'da değildir; kullanıcı ekler (0.8B GGUF Q4_K_M / Q8_0 + mmproj)",
+            "Apache-2.0",
+            APACHE,
+        ),
         LicenseEntry("Google Sans Flex", "google/fonts 021c06b", "OFL-1.1", "lisanslar/google-sans-flex-OFL.txt"),
         LicenseEntry("Amiri", "google/fonts 021c06b", "OFL-1.1", "lisanslar/amiri-OFL.txt"),
         LicenseEntry("Amiri Quran", "google/fonts 021c06b", "OFL-1.1", "lisanslar/amiri-quran-OFL.txt"),

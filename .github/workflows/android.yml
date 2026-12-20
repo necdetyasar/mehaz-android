@@ -14,6 +14,9 @@ jobs:
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
+        with:
+          # K76: Nuqta için llama.cpp alt modülü (sabit commit).
+          submodules: true
 
       - uses: actions/setup-java@v4
         with:
@@ -145,9 +148,9 @@ jobs:
           cd app/build/outputs/apk/release
           sha256sum app-release.apk | tee SHA256SUMS.txt
           BOYUT=$(stat -c %s app-release.apk)
-          # K70: uygulama sade; release APK 50 MB'ı geçerse bir fazlalık girmiştir.
-          if [ "$BOYUT" -gt 52428800 ]; then
-            echo "::error::Release APK $((BOYUT / 1048576)) MB; sınır 50 MB."
+          # K70: uygulama sade. K76: Waraqa (ONNX Runtime ~10 MB + modeller ~14 MB) ve llama.cpp (~5 MB) → sınır 75 MB.
+          if [ "$BOYUT" -gt 78643200 ]; then
+            echo "::error::Release APK $((BOYUT / 1048576)) MB; sınır 75 MB."
             exit 1
           fi
           {

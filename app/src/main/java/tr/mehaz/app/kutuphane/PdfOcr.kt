@@ -103,11 +103,13 @@ object PdfOcr {
         }
 
         PdfBelgesi.ac(dosya).use { belge ->
-            var motor: OcrMotoru? = null
+            var motor: OcrOkuyucu? = null
+            var nuqta: tr.mehaz.app.nuqta.Nuqta? = null
+            var nuqtaDenendi = false
             try {
                 // 1) Okunamayan satırlar: karışık yazı olabilir, iki dille.
                 if (yapilacak.satirlar.isNotEmpty()) {
-                    motor = OcrMotoru.ac(app, OcrDuzeni.TURKCE_ARAPCA)?.also { calisan(it) } ?: return null
+                    motor = OcrOkuyucu.ac(app, OcrDuzeni.TURKCE_ARAPCA)?.also { calisan(it) } ?: return null
                     for ((i, j) in yapilacak.satirlar) {
                         if (iptalMi()) throw IptalEdildi()
                         val anahtar = "l${i}_$j"
@@ -154,10 +156,24 @@ object PdfOcr {
                             if (motor == null || motor.dil != istenen) {
                                 calisan(null)
                                 motor?.close()
-                                motor = OcrMotoru.ac(app, istenen)?.also { calisan(it) } ?: return null
+                                motor = OcrOkuyucu.ac(app, istenen)?.also { calisan(it) } ?: return null
                             }
                             val bas = SystemClock.elapsedRealtime()
                             sonuc = sayfaOku(belge, motor, i)
+                            // 3.0.0 (K76): Arapça sayfa, ayara göre Nuqta ile yeniden okunur (hassas okuma).
+                            if (hassasGerekir(app, motor, sonuc)) {
+                                if (nuqta == null && !nuqtaDenendi) {
+                                    nuqtaDenendi = true
+                                    nuqta = NuqtaMotoru.ac(app)
+                                    calisanNuqta = nuqta
+                                }
+                                val nq = nuqta
+                                if (nq != null) {
+                                    val yeni = nuqtaOku(belge, nq, i, OcrAyarlari.boy(app).piksel, sonuc)
+                                    if (iptalMi()) throw IptalEdildi()
+                                    if (yeni != null) sonuc = yeni
+                                }
+                            }
                             if (iptalMi()) throw IptalEdildi()
                             olculenSure += SystemClock.elapsedRealtime() - bas
                             olculenIs++
@@ -195,6 +211,8 @@ object PdfOcr {
             } finally {
                 calisan(null)
                 motor?.close()
+                calisanNuqta = null
+                nuqta?.close()
             }
         }
         val ocrlu = guvenler.filterNotNull()
@@ -215,14 +233,14 @@ object PdfOcr {
         return if (uzun > EN_UZUN_KENAR) o * EN_UZUN_KENAR / uzun else o
     }
 
-    private fun sayfaOku(belge: PdfBelgesi, motor: OcrMotoru, i: Int): Map<String, Any?> {
+    private fun sayfaOku(belge: PdfBelgesi, motor: OcrOkuyucu, i: Int): Map<String, Any?> {
         val (g, y) = belge.boyut(i) ?: return mapOf("g" to 0, "s" to emptyList<Any>())
         val goruntu = belge.goruntu(i, olcek(g, y)) ?: return mapOf("g" to 0, "s" to emptyList<Any>())
         val d = OcrDuzeni.duzenle(motor.oku(goruntu))
         return mapOf("g" to d.guven, "s" to d.satirlar.map { listOf(it.metin, it.baslik, it.paragrafBasi) })
     }
 
-    private fun satirOku(belge: PdfBelgesi, motor: OcrMotoru, sayfa: PdfCozucu.CozulmusSayfa, j: Int, i: Int): Map<String, Any?> {
+    private fun satirOku(belge: PdfBelgesi, motor: OcrOkuyucu, sayfa: PdfCozucu.CozulmusSayfa, j: Int, i: Int): Map<String, Any?> {
         val k = sayfa.satirlar[j].okunamazKutu ?: return mapOf("g" to 0, "m" to "")
         val o = olcek(sayfa.genislik, sayfa.yukseklik)
         val pay = (k.ust - k.alt) * 0.35f
@@ -243,16 +261,63 @@ object PdfOcr {
 
     /** Önbellek dosya özetine ve metin sürümüne bağlıdır: satır kurucu değişince eski satır sıraları kullanılmaz. */
     /** Şu an tanıma yapan motor; iptal edilince [durdur] onu sayfanın ortasında keser. */
-    private var calisanMotor: OcrMotoru? = null
+    private var calisanMotor: OcrOkuyucu? = null
     private val motorKilidi = Any()
 
-    private fun calisan(m: OcrMotoru?) = synchronized(motorKilidi) { calisanMotor = m }
+    private fun calisan(m: OcrOkuyucu?) = synchronized(motorKilidi) { calisanMotor = m }
 
     /** İçe aktarma iptal edildi: süren tanıma beklenmeden kesilir (sayfa başına onlarca saniye sürebilir). */
-    fun durdur() = synchronized(motorKilidi) { calisanMotor?.durdur() }
+    fun durdur() = synchronized(motorKilidi) {
+        calisanMotor?.durdur()
+        calisanNuqta?.durdur()
+    }
+
+    @Volatile private var calisanNuqta: tr.mehaz.app.nuqta.Nuqta? = null
+
+    /** Waraqa'nın bu güvenin altında okuduğu Arapça sayfa "emin olunmayan" sayılır. */
+    private const val SUPHELI_GUVEN = 85
+
+    /**
+     * Sayfa Nuqta ile yeniden okunsun mu: yalnız Arapça okuyan motor (Waraqa) çalıştıysa, sayfanın bütün satırları
+     * Arapça ise (Nuqta Türkçe okumaz) ve ayar izin veriyorsa.
+     */
+    private fun hassasGerekir(app: Context, motor: OcrOkuyucu, sonuc: Map<String, Any?>): Boolean {
+        if (motor.motorAdi == "tesseract") return false
+        val kip = OcrAyarlari.hassasKip(app)
+        if (kip == OcrAyarlari.HassasKip.KAPALI || NuqtaMotoru.kurulu(app) == null) return false
+        @Suppress("UNCHECKED_CAST")
+        val satirlar = (sonuc["s"] as? List<Any?>).orEmpty().mapNotNull { (it as? List<*>)?.getOrNull(0) as? String }
+        if (satirlar.any { tr.mehaz.app.core.pdf.waraqa.KarmaKarar.latinSatirMi(it) }) return false
+        val harf = satirlar.sumOf { s -> s.count { it.isLetter() } }
+        val guven = (sonuc["g"] as? Number)?.toInt() ?: 0
+        return kip == OcrAyarlari.HassasKip.HEPSI || guven < SUPHELI_GUVEN || harf < EN_AZ_HARF
+    }
+
+    /**
+     * Sayfayı Nuqta ile okur. Döngüye giren ya da boş dönen okuma alınmaz (Waraqa'nınki kalır). Nuqta güven puanı
+     * vermez; sayfanın güveni Waraqa'nınki olarak kalır, "nq" işareti hangi motorun yazdığını kaydeder.
+     */
+    private fun nuqtaOku(belge: PdfBelgesi, nq: tr.mehaz.app.nuqta.Nuqta, i: Int, piksel: Int, waraqa: Map<String, Any?>): Map<String, Any?>? {
+        val (g, y) = belge.boyut(i) ?: return null
+        val goruntu = belge.goruntu(i, olcek(g, y)) ?: return null
+        val r = try {
+            nq.oku(goruntu, piksel)
+        } catch (e: Exception) {
+            Log.w(ETIKET, "Nuqta sayfa ${i + 1} okunamadı", e)
+            return null
+        }
+        if (r.dongu || r.metin.count { it.isLetter() } < EN_AZ_HARF) return null
+        val satirlar = r.metin.split('\n').map { OcrDuzeni.temizle(it) }.filter { s -> s.any { it.isLetter() } }
+        return mapOf(
+            "g" to waraqa["g"],
+            "s" to satirlar.mapIndexed { k, s -> listOf(s, false, k == 0) },
+            "nq" to true,
+        )
+    }
 
     fun onbellekKlasoru(app: Context, sha: String) =
-        File(app.filesDir, "ocr-onbellek/${sha.take(32)}-v${tr.mehaz.app.core.database.kitap.BelgeMetni.PDF_METIN_SURUMU}")
+        // "o2": 3.0.0 OCR motorları (Waraqa); 2.6.0'ın Tesseract ile okuduğu bozuk Arapça önbellekten gelmesin.
+        File(app.filesDir, "ocr-onbellek/${sha.take(32)}-v${tr.mehaz.app.core.database.kitap.BelgeMetni.PDF_METIN_SURUMU}-o2")
 
     /** Kitap eklenince (ya da iş tamamen bırakılınca) önbellek silinir. */
     fun onbellegiSil(app: Context, sha: String) {

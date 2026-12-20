@@ -142,5 +142,7 @@ kotlin {
 }
 
 dependencies {
+    // Waraqa Arapça OCR (3.0.0, K76): yalnız ONNX Runtime Java API'si.
+    implementation(libs.onnxruntime.android)
     testImplementation(libs.junit)
 }

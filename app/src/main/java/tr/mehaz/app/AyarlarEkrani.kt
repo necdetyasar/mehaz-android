@@ -437,7 +437,7 @@ private fun SayiKutusu(sayi: String, etiket: String, modifier: Modifier) {
 
 /** Ayarlar › Kütüphane: sayılar, "Kitap ekle", Arşiv, İçe aktarma, Arama dizini. */
 @Composable
-internal fun KutuphaneAyarSayfasi(arsivSayisi: Int, onArsiv: () -> Unit, onKitapEkle: () -> Unit) {
+internal fun KutuphaneAyarSayfasi(arsivSayisi: Int, onArsiv: () -> Unit, onKitapEkle: () -> Unit, onOcr: () -> Unit) {
     val context = LocalContext.current
     val ozet = IceAktarma.ozet
     LaunchedEffect(Unit) {
@@ -505,6 +505,10 @@ internal fun KutuphaneAyarSayfasi(arsivSayisi: Int, onArsiv: () -> Unit, onKitap
                 MehazIcons.copy, "İçe aktarma", "PDF, TXT, MD ve kütüphane dosyası",
                 onClick = onKitapEkle,
             )
+        },
+        {
+            // 3.0.0 (K76): OCR motorları, Nuqta dosyaları, örnek sayfa denemesi.
+            AyarSatiri(MehazIcons.research, "OCR", "Taranmış sayfa okuma: Türkçe, Arapça, hassas okuma", onClick = onOcr)
         },
         {
             Column {

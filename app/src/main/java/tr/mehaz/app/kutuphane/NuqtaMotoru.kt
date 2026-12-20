@@ -1,0 +1,117 @@
+package tr.mehaz.app.kutuphane
+
+import android.content.Context
+import android.net.Uri
+import android.util.Log
+import tr.mehaz.app.core.pdf.nuqta.NuqtaBoyut
+import tr.mehaz.app.nuqta.Nuqta
+import java.io.File
+import java.security.MessageDigest
+
+/** OCR ayarları (3.0.0, K76): Ayarlar › Kütüphane › OCR. */
+object OcrAyarlari {
+    /** Nuqta (hassas okuma) hangi Arapça sayfalarda çalışsın. */
+    enum class HassasKip(val ad: String, val aciklama: String) {
+        KAPALI("Kapalı", "Arapça sayfalar yalnız Waraqa ile okunur"),
+        SUPHELI("Emin olunmayan sayfalarda", "Waraqa'nın emin olmadığı sayfa Nuqta ile yeniden okunur"),
+        HEPSI("Bütün Arapça sayfalarda", "Her Arapça sayfa Nuqta ile okunur (çok yavaş)"),
+    }
+
+    enum class Boy(val ad: String, val aciklama: String, val piksel: Int) {
+        HASSAS("Hassas", "2,4 MP: en doğru, daha yavaş", NuqtaBoyut.HASSAS),
+        HIZLI("Hızlı", "1,2 MP: yaklaşık iki kat hızlı, birkaç kelime daha fazla hata", NuqtaBoyut.HIZLI),
+    }
+
+    private fun p(c: Context) = c.applicationContext.getSharedPreferences("ocr", Context.MODE_PRIVATE)
+
+    fun hassasKip(c: Context): HassasKip =
+        runCatching { HassasKip.valueOf(p(c).getString("hassas", null) ?: "") }.getOrDefault(HassasKip.SUPHELI)
+
+    fun hassasKip(c: Context, k: HassasKip) = p(c).edit().putString("hassas", k.name).apply()
+
+    fun boy(c: Context): Boy = runCatching { Boy.valueOf(p(c).getString("boy", null) ?: "") }.getOrDefault(Boy.HIZLI)
+
+    fun boy(c: Context, b: Boy) = p(c).edit().putString("boy", b.name).apply()
+}
+
+/**
+ * Nuqta model dosyalarının yeri ve açılışı. Dosyalar kullanıcının indirip eklediği GGUF dosyalarıdır (APK'da yok,
+ * ağ yok); eklenirken SHA-256 özeti Hugging Face'teki değerle karşılaştırılır, tutmayan dosya alınmaz.
+ */
+object NuqtaMotoru {
+    private const val ETIKET = "MehazNuqta"
+
+    fun klasor(c: Context) = File(c.filesDir, "nuqta")
+
+    private fun dosya(c: Context, d: Nuqta.Dosya) = File(klasor(c), d.ad)
+
+    /** Kurulu model (Q4 ya da Q8) ve görüntü dosyası; ikisi de yoksa null. */
+    fun kurulu(c: Context): Pair<File, File>? {
+        val mmproj = dosya(c, Nuqta.Dosya.MMPROJ).takeIf { it.isFile } ?: return null
+        val model = listOf(Nuqta.Dosya.Q4, Nuqta.Dosya.Q8).map { dosya(c, it) }.firstOrNull { it.isFile } ?: return null
+        return model to mmproj
+    }
+
+    fun eksikler(c: Context): List<String> = buildList {
+        if (listOf(Nuqta.Dosya.Q4, Nuqta.Dosya.Q8).none { dosya(c, it).isFile }) add(Nuqta.Dosya.Q4.ad)
+        if (!dosya(c, Nuqta.Dosya.MMPROJ).isFile) add(Nuqta.Dosya.MMPROJ.ad)
+    }
+
+    fun boyut(c: Context): Long = klasor(c).listFiles()?.sumOf { it.length() } ?: 0L
+
+    fun kaldir(c: Context) { klasor(c).deleteRecursively() }
+
+    class EklemeHatasi(mesaj: String) : Exception(mesaj)
+
+    /**
+     * Seçilen dosyayı uygulamanın klasörüne kopyalar; kopyalarken özeti hesaplar. Döner: hangi dosya olduğu.
+     * [ilerleme] (kopyalanan, toplam bayt).
+     */
+    fun ekle(c: Context, uri: Uri, ilerleme: (Long, Long) -> Unit): Nuqta.Dosya {
+        val k = klasor(c).apply { mkdirs() }
+        val toplam = c.contentResolver.openAssetFileDescriptor(uri, "r")?.use { it.length } ?: -1L
+        val tahmin = Nuqta.boyutaGore(toplam)
+            ?: throw EklemeHatasi("Bu dosya Nuqta dosyalarından biri değil (boyutu tutmadı). Gerekenler: ${Nuqta.Dosya.Q4.ad} ve ${Nuqta.Dosya.MMPROJ.ad}.")
+        if (k.usableSpace < toplam + 200L * 1024 * 1024) throw EklemeHatasi("Telefonda yer yetmiyor.")
+        val gecici = File(k, "${tahmin.ad}.tmp")
+        val md = MessageDigest.getInstance("SHA-256")
+        try {
+            c.contentResolver.openInputStream(uri)?.use { g ->
+                gecici.outputStream().use { o ->
+                    val t = ByteArray(1 shl 20)
+                    var say = 0L
+                    while (true) {
+                        val n = g.read(t)
+                        if (n < 0) break
+                        md.update(t, 0, n)
+                        o.write(t, 0, n)
+                        say += n
+                        ilerleme(say, toplam)
+                    }
+                }
+            } ?: throw EklemeHatasi("Dosya açılamadı.")
+            val ozet = md.digest().joinToString("") { "%02x".format(it) }
+            if (ozet != tahmin.ozet) throw EklemeHatasi("Dosya bozuk ya da farklı bir sürüm (özet tutmadı). Hugging Face'ten yeniden indirin.")
+            val hedef = File(k, tahmin.ad)
+            hedef.delete()
+            if (!gecici.renameTo(hedef)) throw EklemeHatasi("Dosya yerine konamadı.")
+            // Q4 ile Q8 birlikte durmasın (ikisi de yüzlerce MB).
+            if (tahmin == Nuqta.Dosya.Q4) File(k, Nuqta.Dosya.Q8.ad).delete()
+            if (tahmin == Nuqta.Dosya.Q8) File(k, Nuqta.Dosya.Q4.ad).delete()
+            return tahmin
+        } finally {
+            gecici.delete()
+        }
+    }
+
+    fun ac(c: Context): Nuqta? {
+        val (model, mmproj) = kurulu(c) ?: return null
+        return try {
+            val isSayisi = Runtime.getRuntime().availableProcessors().coerceIn(2, 6)
+            Nuqta.ac(model, mmproj, isSayisi, c.applicationInfo.nativeLibraryDir)
+        } catch (e: Throwable) {
+            Log.e(ETIKET, "Nuqta açılamadı", e)
+            null
+        }
+    }
+}
