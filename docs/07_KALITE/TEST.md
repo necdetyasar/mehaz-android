@@ -17,7 +17,7 @@ Her aşamada yalnız o aşamada var olan özelliklerin testleri uygulanır. Her 
 ## Yedek ve sistem (Aşama 4)
 Tam geri yükleme; yanlış özet; eski sürüm; yarıda kesilme; izin yok; az depolama; notlar + konum + ayarlar geri geliyor. Temizlik korunan veriye dokunmuyor, kazanılan bayt doğru. Günlükte kişisel metin yok. Hata kuralları modelsiz çalışıyor; onarım önizleme–onay–geri alma.
 
-## Hıfz ve hatırlatma (Aşama 5) — `docs/06_HIFZ_VIRD/senaryolar.json`
+## Ezber ve hatırlatma (Vird, Aşama 7) — `docs/06_HIFZ_VIRD/senaryolar.json`
 | Kimlik | Beklenen |
 |---|---|
 | T02 | Oturum başlat/bitir, uygulamayı öldür/aç: kayıt korunur; aynı olay iki kez aynı etkiyi üretmez |
@@ -51,12 +51,6 @@ Tam geri yükleme; yanlış özet; eski sürüm; yarıda kesilme; izin yok; az d
 | T19 | 20 Türkçe cümle dinleme (kelime hata oranı ≤ %25 başlangıç hedefi) ve konuşma ölçümü; 20 diyalog, 20 kişiselleştirme; başarısız motor kapalı kalır |
 | T-VIRD | Dinî soru MİM'e gider, kaynak kartı görünür; ayet konuşma modeliyle okunmaz; kilit ekranında kişisel içerik yok |
 
-## Ezber kontrolü (Aşama 10)
-| Kimlik | Beklenen |
-|---|---|
-| T23 | Erken durma OKUNMADI; tekrar ve düzeltme hata sayılmaz; belirsizlik doğru etiketlenir |
-| T-ASR | En az 100 insan etiketli gerçek ayet okuması (farklı tempo, sessizlik/gürültü, doğru ve bilerek yanlış). Doğru kelimede yanlış uyarı ≤ %2, hata kesinliği ≥ %90, yakalama ≥ %80 (öneri). Belirsiz/çekimser ayrı raporlanır. **Hoca doğrulaması.** Geçmezse otomatik uyarı kapalı. |
-| T25 | Tanıma sonucu FSRS değerlendirmesi üretmez; kullanıcının kararı korunur |
 
 ## Görsel ve erişilebilirlik
 320/360/600/840dp; dikey/yatay; açık/koyu/sepya; okuyucunun 5 teması; yazı ölçeği 1.0/1.3/2.0; TalkBack sırası, dokunma hedefi, kontrast, hareket azaltma, sağdan sola. Onaylı ekran görüntüleri altın test; farklar elle incelenir, kendiliğinden üzerine yazılmaz. Cam açık/kapalı kaydırma testi.

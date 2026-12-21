@@ -1,7 +1,8 @@
 # Me'haz — çalışma kuralları (Claude Code)
 
 Bu depo **Me'haz** Android uygulamasıdır: çevrimdışı İslami ilimler kütüphanesi. Dört sekme: **Araştır** (Türkçe kitaplarda kelime araması) · **Kütüphane** · **Defterim** · **Ayarlar**.
-Yapay zekâ (MİM, Vird, Sor, yerel modeller) K70 ile koddan tamamen çıkarıldı; dönerse ayrı kararla, sıfırdan. Sıradaki büyük iş OCR ve PDF/TXT ekleme.
+3.0.0 ile kitap ekleme, OCR ve arama bitti. Sıradaki ve tek kalan iş **Mim** ve **Vird**'dir (K77): kodu 2.1.0'da silindi (K70), kuralları ve özellikleri belgelerdedir. 3.0.0'da varmış gibi anlatma.
+**Tek dal `main`:** yeni dal açma, işi `main`'e gönder (K77). Göndermeden önce `git pull --ff-only`.
 Kullanıcı yazılımcı değildir, telefondan çalışır, Türkçe yazışır.
 
 ## Her görevde
@@ -39,13 +40,14 @@ Dur ve kullanıcıya sor. Öncelik sırası: `PLAN.md` > `docs/03_OKUYUCU` (okuy
 | `STATUS.md` | Nerede kaldık |
 | `REHBER.md` | Kullanıcı için ekran ekran özellik özeti (kod için kaynak değil) |
 | `docs/01_URUN` | Ürün, gezinme, ekranlar, adlandırma |
-| `docs/02_TASARIM` | Tasarım sistemi, tokenlar, logo, Compose başlangıcı |
+| `docs/02_TASARIM` | Tasarım sistemi, tokenlar, logo |
 | `docs/03_OKUYUCU` | Okuyucu şartnamesi, kitap biçimi, Android uyarlaması |
 | `docs/04_MIMARI` | Modüller, veri, güvenlik, şemalar |
-| `docs/05_ARAMA_MIM` | Arama, belge işleme, MİM, yerel modeller |
-| `docs/06_HIFZ_VIRD` | Hıfz algoritması, hatırlatma, Vird, hafıza |
+| `docs/05_ARAMA_MIM` | Arama, belge işleme; Mim (kurallar, modeller, `EKRANLAR_MIM_VIRD.md`) |
+| `docs/06_HIFZ_VIRD` | Vird: ezber takibi, hatırlatma, hafıza |
+| `docs/arastirma` | OCR araştırması; Mim için anlam araması notları ve Türkçe–Arapça sözlük |
 | `docs/07_KALITE` | Derleme, test, performans, riskler |
 | `docs/08_KARARLAR.md` | Karar kaydı |
 | `docs/09_KAYNAKLAR.md` | Dış projeler, modeller, lisanslar |
-| `docs/VIZYON.md` | Uzak hedefler — bir görev açıkça istemedikçe okuma |
+| `docs/VIZYON.md` | Mim ve Vird için uzak hedefler — bir görev açıkça istemedikçe okuma |
 | `referans/okuyucu` | Çalışan okuyucu kodu (birebir kaynak) |

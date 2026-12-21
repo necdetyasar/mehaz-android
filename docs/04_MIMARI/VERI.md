@@ -3,8 +3,8 @@
 ## Veritabanları
 | Dosya | İçerik | Şema |
 |---|---|---|
-| `library.db` | Kitaplar, sayfalar, içindekiler, arama dizini, konum, işaretler, ayarlar; v2.0'da anlam dizini ve MİM sohbetleri | `semalar/v1-reader.sql` (v1), `semalar/v2-kitap-bilgisi.sql` (ilim dalı, cilt; Görev 2.3), `semalar/core-draft.sql` (v3.0 hedefi) |
-| `hifz.db` | Kur'an metni, ezber birimleri, tekrar kartları ve kayıtları, plan, oturum, hatırlatma, olaylar, Vird hafızası | `semalar/hifz.sql` |
+| `library.db` | Kitaplar, sayfalar, içindekiler, arama dizini, konum, işaretler, ayarlar; v2.0'da anlam dizini ve MİM sohbetleri | `semalar/v1-reader.sql` (v1), `semalar/v2-kitap-bilgisi.sql` (ilim dalı, cilt; Görev 2.3), … `semalar/v12-kullanici-basligi.sql` (v12, 3.0.0) |
+| `hifz.db` (3.0.0'da yok; Vird taslağı) | Kur'an metni, ezber birimleri, tekrar kartları ve kayıtları, plan, oturum, hatırlatma, olaylar, Vird hafızası | `semalar/hifz.sql` |
 
 İkisi de aynı paketli SQLite ile açılır. Veritabanları arası yabancı anahtar yoktur; bağlar uygulama katmanında doğrulanır. Dini kaynak metni ile kişisel hafıza aynı tabloda tutulmaz.
 

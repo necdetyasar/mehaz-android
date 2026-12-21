@@ -1,11 +1,5 @@
-# Vizyon — uzak hedefler
+# Vizyon — Mim ve Vird için uzak hedefler
 Bu belge bir görev açıkça istemedikçe okunmaz. Buradaki hiçbir şey PLAN.md'ye eklenmeden yapılmaz; her madde ayrı görev ve kullanıcı onayı gerektirir.
-
-## Kitap biçimleri
-EPUB, DOCX; resim (JPG/PNG/TIFF); klasör ve alt klasör tarama; kamera ve "paylaş" ile ekleme; çok cilt ve baskı ilişkileri; eski DOC yalnız doğrulanmış güvenli dönüştürücüyle.
-
-## Okuyucu
-Özgün/dijital/OCR sekmeleri. (Kırık mana, metin-şerh yan yana ve seçim çubuğundan Mim'e soru PLAN.md Görev 6.7'ye taşındı, K48.)
 
 ## İlmî araçlar (Araştır altında, yeni ana sekme açmadan)
 - Kur'an ve meal: ayet kimliği, tefsir çapraz bağları; Kur'an'da kök araması (kelime kök sözlüğü; lisanslı veri).
@@ -17,7 +11,7 @@ EPUB, DOCX; resim (JPG/PNG/TIFF); klasör ve alt klasör tarama; kamera ve "payl
 - Araştırma masası: çok adımlı alt sorgular, dosya, kaynakça, dışa aktarma (Markdown/PDF/DOCX).
 - Aday veri: Arabic-Islamic-Rag projesindeki râvi, isnad, ayet-tefsir bağları ve kök sözlüğü (lisans incelemesiyle).
 
-## Hıfz
+## Ezber
 - Müteşabih ayet çiftleri (elle seçilmiş liste, kullanıcı düzeltir).
 - Mushaf sayfası görünümü (baskı eşlemesi ve lisanslı sayfa verisi).
 - Tecvid geri bildirimi (quran-muaalem, FastConformer-Quran tecvid başı) — hoca doğrulaması şart.
@@ -26,6 +20,3 @@ EPUB, DOCX; resim (JPG/PNG/TIFF); klasör ve alt klasör tarama; kamera ve "payl
 ## Vird
 - Gemma 4'ün dahili ses girişi llama.cpp'de çalışırsa ayrı dinleme modelinin kaldırılması.
 - Büyük RAM'li cihazda zengin hafıza çıkarımı ve ilişki hafızası.
-
-## Sistem
-İsteğe bağlı biyometrik kilit; şifreli yedek (test edilmiş anahtar kurtarma tasarımıyla); tablet için iki bölmeli düzen.

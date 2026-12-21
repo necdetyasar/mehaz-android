@@ -21,11 +21,9 @@ object MehazIcons {
     /** MİM harfi (kullanıcının logosu, K42 T.1 rev.); tek renk maske, temaya göre boyanır. */
     @DrawableRes val mimHarf = R.drawable.mehaz_mim_harf
     @DrawableRes val library = R.drawable.ic_mehaz_library
-    @DrawableRes val menu = R.drawable.ic_mehaz_menu
     @DrawableRes val filter = R.drawable.ic_mehaz_filter
     @DrawableRes val sort = R.drawable.ic_mehaz_sort
     @DrawableRes val chevronRight = R.drawable.ic_mehaz_chevron_right
-    @DrawableRes val back = R.drawable.ic_mehaz_back
     @DrawableRes val close = R.drawable.ic_mehaz_close
     @DrawableRes val check = R.drawable.ic_mehaz_check
     @DrawableRes val notebook = R.drawable.ic_mehaz_notebook
@@ -34,11 +32,9 @@ object MehazIcons {
     @DrawableRes val pulse = R.drawable.ic_mehaz_pulse
     @DrawableRes val info = R.drawable.ic_mehaz_info
     @DrawableRes val plus = R.drawable.ic_mehaz_plus
-    @DrawableRes val more = R.drawable.ic_mehaz_more
     @DrawableRes val arrowUp = R.drawable.ic_mehaz_arrow_up
     @DrawableRes val bookmark = R.drawable.ic_mehaz_bookmark
     @DrawableRes val bookmarkFilled = R.drawable.ic_mehaz_bookmark_filled
-    @DrawableRes val pin = R.drawable.ic_mehaz_pin
     @DrawableRes val edit = R.drawable.ic_mehaz_edit
     @DrawableRes val trash = R.drawable.ic_mehaz_trash
     @DrawableRes val refresh = R.drawable.ic_mehaz_refresh

@@ -32,7 +32,18 @@ minSdk 35, hedef/derleme SDK ve NDK kararlı sürümde sabit; yerel kütüphanel
 - Bir feature modülü başka bir feature'ın içine bağlanmaz; ortak arayüzle konuşur.
 - Modüller ihtiyaç doğdukça açılır; boş modül açılmaz. Görev 0.1 yalnız `:app` kurar.
 
-## Modüller (nihai hedef)
+## Bugünkü modüller (3.0.0)
+| Modül | Sorumluluk |
+|---|---|
+| app | Ekranlar, gezinme, okuyucu, içe aktarma, OCR işi, yedek, manifest |
+| core:database | Paketli SQLite (FTS5), şema ve geçişler, arama, kitap biçimleri, yedek, sistem kaydı |
+| core:designsystem | Tokenlar, tema, simgeler, cam, kapak |
+| core:pdf | pdfium ile PDF metni, yazı tipi öğrenme, Waraqa OCR |
+| native:nuqta | İsteğe bağlı Nuqta OCR (llama.cpp) |
+
+Aşağıdaki katman ve modül hedefi 3.0.0'da bu ayrıntıda açılmadı; Mim ve Vird eklenirken yol gösterir, boş modül açılmaz.
+
+## Modüller (hedef)
 | Modül | Sorumluluk |
 |---|---|
 | core:contracts | Kimlikler, SourceRef, hata kodları, olay tipleri |

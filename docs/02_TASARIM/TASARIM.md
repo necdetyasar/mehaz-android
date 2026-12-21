@@ -21,7 +21,7 @@ Google Sans Flex (arayüz), Amiri (Arapça metin), Amiri Quran (Kur'an ve Arapç
 
 ## 4. Simgeler ve alt çubuk
 - Tek aile, çizgisel 24dp vektör, çizgi ~1.75–2dp, yuvarlak uç. Emoji yok. Aynı işlev her yerde aynı simge; farklı işlevler farklı.
-- Alt çubuk: Araştır büyüteç (K27; `brand/ic_mehaz_research.xml` MİM kipi için saklı); Hıfz açık mushaf/rahle (tasarım aşamasında önerilir); Kütüphane iki dik bir eğik kitap; Menü iki yatay çizgi (üst uzun, alt kısa).
+- Alt çubuk: Araştır büyüteç, Kütüphane iki dik bir eğik kitap, Defterim not defteri, Ayarlar; seçilince dolu simge.
 - Diğerleri: Defterim not defteri-kalem, Görünüm palet, Yönetim kaydırıcılar, Sistem nabız, Hakkında bilgi, Vird ses dalgası, Model işlemci, Kitap ekle dosya-artı, OCR taranmış metin, yedek veritabanı-ok, yer imi, filtre, geçmiş, hata.
 - Alt çubuk: yüzen hap, 56dp (yalnız simge, K33; 12.12.2026 inceltildi), kenarlardan 12dp; 4 veya 5 eşit hücre; seçili hücrede opak kapsül, yatay kayarak geçer. Klavye, okuyucu ve tam ekran panellerde gizlenir. İçeriğin alt boşluğu çubuk yüksekliği + güvenli alandan büyüktür.
 - Logo: `brand/` klasöründeki biçim korunur; açık/koyu sürümler oradadır.
@@ -53,4 +53,4 @@ Google Sans Flex (arayüz), Amiri (Arapça metin), Amiri Quran (Kur'an ve Arapç
 Normal metinde 4.5:1 kontrast; renk tek gösterge değil (simge + yazı). TalkBack sırası, seçili/devre dışı/yükleniyor durumları, içerik açıklamaları. Döndürme ve tema değişiminde durum korunur. Güvenli alanlar, klavye, kenar hareketleri.
 
 ## 9. Onay süreci
-Ekranlar önce uygulamanın içinde "Örnek" etiketli veriyle yapılır (Görev 1.3), kullanıcı telefonda onaylar. Onaylanan ekran görüntüleri görsel karşılaştırma (golden) testi olur. Ayrı bir "UI Lab" uygulaması yoktur. `native-kit-starter/` derlenmemiş başlangıç kodudur; Görev 1.1'de gerçek SDK ile derlenip tamamlanır.
+Ekranlar önce uygulamanın içinde "Örnek" etiketli veriyle yapılır (Görev 1.3), kullanıcı telefonda onaylar. Onaylanan ekran görüntüleri görsel karşılaştırma (golden) testi olur. Ayrı bir "UI Lab" uygulaması yoktur.

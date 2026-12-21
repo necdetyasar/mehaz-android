@@ -1,11 +1,11 @@
 # Derleme, imza, performans, riskler
 
 ## Derleme
-- Özel depo `mehaz-android`; uygulama kimliği `tr.mehaz.app`. Gradle (Kotlin DSL, version catalog), AGP, Kotlin, SDK, NDK, CMake sürümleri sabit. minSdk 35.
+- Depo `mehaz-android`, tek dal `main`; uygulama kimliği `tr.mehaz.app`. Gradle (Kotlin DSL, version catalog), AGP, Kotlin, SDK, NDK, CMake sürümleri sabit. minSdk 35.
 - ABI: arm64-v8a (test için x86_64). Yerel kütüphaneler 16 KiB hizalı.
 - **GitHub Actions** her gönderimde: derleme, birim test, lint, birleştirilmiş manifestte INTERNET izni kontrolü (varsa başarısız), indirilebilir APK. Release APK imzalı ve SHA-256 özetli.
 - Claude Code bulut oturumunda derleme denenir (Görev 0.1). Android SDK/NDK o ortamda yoksa derlemenin tek kaynağı Actions'tır; sonuçlar Actions günlüğünden okunur.
-- **llama.cpp (K70, 2.1.0):** `native/llm` modülü ve llama.cpp alt modülü kaldırıldı; derleme alt modül istemez.
+- **llama.cpp (K76):** yalnız Nuqta OCR için, alt modül `native/nuqta/llama.cpp` (`git submodule update --init`).
 - `referans/` APK'ya olduğu gibi girmez; okuyucu dosyaları Görev 2.1'de `app` varlıklarına uyarlanır.
 
 ## İmza
@@ -13,16 +13,10 @@
 - `versionCode` her sürümde artar.
 - Mağaza yayını yok. Google'ın geliştirici doğrulaması yandan yüklemeyi de kapsayacak şekilde yayılıyor; paket adı ve imza ücretsiz sınırlı dağıtım hesabıyla kaydedilmeli (şartlar kayıt sırasında kontrol edilir).
 
-### Kurulum (Görev 0.2, telefondan, bir kez)
-Anahtar GitHub Actions'ta oluşturulur (`.github/workflows/imza-anahtari-olustur.yml`). Dosya PKCS12 biçimindedir ve şifreyle korunur; şifresiz hâli hiçbir yere yazılmaz, şifre günlüğe basılmaz.
-1. **Şifre:** En az 16 karakterlik bir şifre belirleyin. İki ayrı yere yazın (ör. şifre yöneticisi + kâğıt).
-2. **Secret 1:** GitHub > depo > Settings > Secrets and variables > Actions > New repository secret. Ad: `MEHAZ_KEYSTORE_PASSWORD`, değer: şifre.
-3. **Anahtarı oluştur:** Actions > "İmza anahtarı oluştur (tek sefer)" > Run workflow. Bitince sayfanın altındaki `mehaz-imza-anahtari` dosyasını indirin.
-4. **Yedek:** İndirilen zip'i (içinde `mehaz-imza.p12`) iki ayrı yere koyun (ör. Google Drive + bilgisayar/USB veya e-postanızdaki taslak). Şifreyi zip'in yanına yazmayın.
-5. **Secret 2:** Zip'teki `MEHAZ_KEYSTORE_BASE64.txt` dosyasının tüm metnini kopyalayıp `MEHAZ_KEYSTORE_BASE64` adıyla yeni secret olarak ekleyin.
-6. **Temizlik:** Actions'taki o çalışmayı silin (dosya 1 gün sonra kendiliğinden silinir).
+### Kurulum
+Anahtar 10.12.2026'da oluşturuldu ve GitHub Secrets'ta kayıtlıdır (`MEHAZ_KEYSTORE_BASE64`, `MEHAZ_KEYSTORE_PASSWORD`). Yeniden oluşturulmaz: yeni anahtarla imzalanan APK eskisinin üzerine kurulamaz.
 
-Sonrasında her gönderimde `mehaz-release-apk` (imzalı) üretilir. Sertifikanın SHA-256 parmak izi `imza/sertifika-sha256.txt` içinde kayıtlıdır (gizli değildir); CI farklı anahtarla imzalanmış release APK'yı reddeder. Anahtar oluşturma işi, `MEHAZ_KEYSTORE_BASE64` zaten varsa çalışmaz.
+Sonrasında her gönderimde `mehaz-release-apk` (imzalı) üretilir. Sertifikanın SHA-256 parmak izi `imza/sertifika-sha256.txt` içinde kayıtlıdır (gizli değildir); CI farklı anahtarla imzalanmış release APK'yı reddeder.
 
 ## Teslim
 Kurulabilir APK, SHA-256, CI sonucu, bilinen sınırlar, üçüncü taraf lisans bildirimi (Hakkında ekranı).
@@ -39,7 +33,3 @@ Kurulabilir APK, SHA-256, CI sonucu, bilinen sınırlar, üçüncü taraf lisans
 - Küçük modellerin Türkçe ve Arapça kalitesi telefonda ölçülmedi; MİM çoğu zaman özgün pasaj gösterebilir.
 - Türkçe konuşma modelleri telefonda denenmedi; doğallık garanti değil.
 - Arapça PDF'lerde metin katmanı ters/kopuk olabilir; tarihî Arapça ve Osmanlıca OCR kalitesi belirsiz.
-- Okuyucu WebView davranışları (cam, seçim, güvenli alan) telefonda denenmedi (Görev 2.1).
-- Yazı tipi dosyaları referansta alt kümedir; tam resmî dosyalar eklenmeli.
-- Tasarım başlangıç kodu ve şemalar Android'de derlenmedi.
-- FastConformer-Quran lisansı kâr amacını yasaklıyor; uygulama ücretli olursa çıkarılmalı.

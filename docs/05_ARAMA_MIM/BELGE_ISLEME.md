@@ -1,5 +1,5 @@
 # Belge işleme (v3.0): TXT, PDF, OCR, tasnif
-v1'de tek kitap kaynağı `Kütüphane.html`'dir (`docs/03_OKUYUCU/KITAP_BICIMI.md`). Bu belge sonraki aşamalar içindir. Eklenen her kitap sonunda **aynı kitap biçimine** dönüştürülür; böylece tek okuyucu kalır.
+v1'de tek kitap kaynağı `Kütüphane.html`'dir (`docs/03_OKUYUCU/KITAP_BICIMI.md`). Bu belge 2.4.0–3.0.0'da uygulanan kitap eklemenin ilk şartnamesidir; uygulanan kararlar K73–K76'dadır. Eklenen her kitap sonunda **aynı kitap biçimine** dönüştürülür; böylece tek okuyucu kalır.
 
 ## Akış
 Kullanıcı yalnız dosya seçer, önerilen bilgileri gerekirse düzeltir, başlatır.
@@ -44,6 +44,3 @@ Kullanıcı yalnız dosya seçer, önerilen bilgileri gerekirse düzeltir, başl
 - Aynı özet = aynı dosya; aynı eserin farklı baskısı otomatik birleştirilmez.
 - `veri/taxonomy.json`: 12 ana dal ve alt dallar (K24); düzenlenebilir, çoklu atama; kapak rengi birincil daldan.
 - Kullanıcının ataması güncellemeyle ezilmez.
-
-## Ortak kitap biçimi (ileri hedef)
-Uzun vadede `docs/04_MIMARI/semalar/core-draft.sql` ve `mdf-manifest.schema.json`: eser, baskı, cilt, belge, birim (fiziksel sayfa), metin sürümü, blok, pasaj, kalite kontrolü. Özgün dosya asla değişmez. Bu geçiş Aşama 8'de, v1 kitapları korunarak yapılır.
