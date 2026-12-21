@@ -1,7 +1,7 @@
 # Durum
 
 - Tarih: 21 Aralık 2026
-- Sürüm: **3.0.1 (101)** (K78, metinli PDF okuma düzeltmesi). Telefonda kurulu olan: 3.0.0 (100), `d75e8d5`.
+- Sürüm: **3.0.1 (101)** (K78, metinli PDF okuma düzeltmesi). APK: `44d1dc5`, CI 50921203427 başarılı (derleme, bütün testler, lint, imza), SHA-256 `8f28ff3d48ab56f0ea40548ae2141467d7af61a5432b5f72c44f33b86c6a822c`. Telefonda kurulu olan: 3.0.0 (100), `d75e8d5`.
 - Dal: yalnız `main` (K77).
 - **Sıradaki: Mim, sonra Vird** (`PLAN.md` Aşama 6–7). Önce 3.0.0'ın düzenine göre plan hazırlanıp kullanıcıya onaylatılacak.
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM
@@ -23,7 +23,7 @@
 - Kullanıcı: "Evet, PDF okuma hatasını düzelt, yeni APK hazırla".
 - Yapılan: `SatirKurucu` (kelime arası, harf sırası, hareke bağlama, ayraç yönü, yanlış kopya silme), `PdfCozucu` (satır sonu tiresi U+0002), `BelgeMetni` (ara söz tiresi; PDF metin sürümü 5).
 - Ölçüm (kullanıcının kitaplarından 10'ar sayfa, bilgisayarda gerçek pdfium; öğrenme ve OCR kapalı), birebir aynı kelime: Türkçe %98,22 → %99,92; Arapça harekeli %54,75 → %98,04, harekesiz %93,92 → %99,2, yalnız harfler %99,29 → %100. İki kitabın tamamı (Arapça 2.433 sayfa): "الحمتاج" 3.256 → 0. Ölçüm karşılaştırması bu oturumda yazılan ayrı bir çıkarıcıyladır, elle okuma değildir.
-- Test (yerel JVM): core:pdf 47 test (Waraqa ONNX testi hariç) ve BelgeMetniTest 18 test geçti; yeni 6 PDF testi eski kodda düşüyor. Yeni örnek `karma_bosluk.pdf` uydurma metin. Tam derleme ve öbür testler GitHub Actions'ta.
+- Test (yerel JVM): core:pdf 47 test (Waraqa ONNX testi hariç) ve BelgeMetniTest 18 test geçti; yeni 6 PDF testi eski kodda düşüyor. Yeni örnek `karma_bosluk.pdf` uydurma metin. Tam derleme ve bütün testler CI 50921203427'de geçti.
 - **Telefonda denenmedi.** Yazı tipi öğrenme ile birlikte davranış yalnız telefonda görülür.
 
 ### 21.12.2026 · Temizlik (K77)
