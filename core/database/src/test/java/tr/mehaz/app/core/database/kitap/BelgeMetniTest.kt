@@ -136,6 +136,12 @@ class BelgeMetniTest {
         assertEquals(0, r.atilanSatir)
     }
 
+    /** 3.0.1: satır sonunda kapanan ara söz tiresi kelime bölmez. */
+    @Test fun araSozTiresiKelimeyiBirlestirmez() {
+        assertEquals("Uydurma söz -vakte uyarak- burada sürer", BelgeMetni.satirlariBirlestir(listOf("Uydurma söz -vakte uyarak-", "burada sürer")))
+        assertEquals("Uydurma keli -ara söz- ve kelimeyi böler", BelgeMetni.satirlariBirlestir(listOf("Uydurma keli -ara söz- ve keli-", "meyi böler")))
+    }
+
     @Test fun pdfTireVeParagrafSonu() {
         val satirlar = listOf(
             "Uydurma bir paragrafın ilk satırı burada uzunca devam ediyor ve keli-",

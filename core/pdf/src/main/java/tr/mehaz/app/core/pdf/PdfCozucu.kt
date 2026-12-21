@@ -302,7 +302,9 @@ class PdfCozucu(private val kaynak: Kaynak, private val ogretmen: Ogretmen? = nu
                 duz += SatirKurucu.G(0x20, g.sol, g.sag, g.alt, g.ust, g.x, g.y, g.boyut, g.sira, kalin, false, bosluk = true, genisSol = g.genisSol, genisSag = g.genisSag)
                 continue
             }
-            var kod = g.kod
+            // pdfium satır sonunda kelime bölen tireyi U+0002 olarak verir (3.0.1): tire atılırsa kelimenin iki yarısı
+            // birleşemez ("ar-" + "kasından"). Yalnız mürekkebi olan ve tanınan yazı tipindeki kod tiredir.
+            var kod = if (g.kod == SATIR_SONU_TIRESI && k == Karar.Normal && g.sag - g.sol > 0.05f * g.boyut) '-'.code else g.kod
             var okunamaz = false
             when (k) {
                 is Karar.Coz -> {
@@ -544,6 +546,8 @@ class PdfCozucu(private val kaynak: Kaynak, private val ogretmen: Ogretmen? = nu
 
     companion object {
         const val ORNEK_SAYFA = 40
+        /** pdfium'un satır sonu tiresi için verdiği kod. */
+        const val SATIR_SONU_TIRESI = 0x02
         /** Öğrenme için OCR'la okunan en çok sayfa (Waraqa ile telefonda sayfa başına birkaç saniye). */
         const val OGRENME_SAYFA = 9
         /** Bu hata oranının altındaki metin katmanı iyi sayılır (OCR'ın kendi hatası da bu paya girer). */

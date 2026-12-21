@@ -239,6 +239,10 @@ object BelgeMetni {
     }
 
     private val TIRE_SONU = Regex("\\p{L}-$")
+    /** Ara söz tiresiyle açılıp satır sonunda kapanan parça ("-vakte hürmeten-"): sondaki tire kelime bölmez (3.0.1). */
+    private val ARA_SOZ_SONU = Regex("(?:^|\\s)-\\p{L}[^-]*\\p{L}-$")
+
+    private fun satirSonu(sb: CharSequence): CharSequence = sb.subSequence(maxOf(0, sb.length - 120), sb.length)
 
     /** Satırları tek paragrafta birleştirir; satır sonunda kelime bölen tireyi ("keli-" + "me") kaldırır. */
     internal fun satirlariBirlestir(satirlar: List<String>): String {
@@ -246,7 +250,7 @@ object BelgeMetni {
         for (s in satirlar) {
             if (sb.isEmpty()) { sb.append(s); continue }
             val sonraki = s.firstOrNull()
-            if (TIRE_SONU.containsMatchIn(sb) && sonraki != null && sonraki.isLowerCase()) {
+            if (TIRE_SONU.containsMatchIn(sb) && !ARA_SOZ_SONU.containsMatchIn(satirSonu(sb)) && sonraki != null && sonraki.isLowerCase()) {
                 sb.setLength(sb.length - 1)
                 sb.append(s)
             } else {
@@ -382,10 +386,11 @@ object BelgeMetni {
     /**
      * PDF dönüştürücüsünün metin sürümü (book.text_revision): 1 = 2.4.0 (Android PDF motoru), 2 = Paket A2 (pdfium,
      * satır kurucu, eski kodlama onarımı); 3 = Paket B (taranmış sayfa ve okunamayan yazı OCR ile); 4 = 3.0.0 (K76: Arapça
-     * için Waraqa, yazı tipi öğrenme, döndürülmüş sayfa, yalnız okunamayan parçanın OCR'ı). Eski sürümle eklenmiş
+     * için Waraqa, yazı tipi öğrenme, döndürülmüş sayfa, yalnız okunamayan parçanın OCR'ı); 5 = 3.0.1 (K78: kelime
+     * araları, Arapça harf/hareke/ayraç sırası, satır sonu tiresi). Eski sürümle eklenmiş
      * PDF yeniden eklenince yerinde yenilenir; kullanıcının düzelttiği ya da kontrol ettiği sayfalar korunur.
      */
-    const val PDF_METIN_SURUMU = 4
+    const val PDF_METIN_SURUMU = 5
 
     /** PDF okuyucunun bir satırı: [baslik] yazı boyu/kalınlık ipucu, [paragrafBasi] önceki satırla arada boşluk var. */
     data class PdfSatiri(val metin: String, val baslik: Boolean = false, val paragrafBasi: Boolean = false)

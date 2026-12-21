@@ -127,6 +127,20 @@ class PdfDenemeSetiTest {
         assertTrue(satirlar.none { it.baslik })
     }
 
+    /** 3.0.1: boşluk karakteriyle kaydırmayı karışık kullanan üretici ve satır sonu tiresi (pdfium U+0002 verir). */
+    @Test fun karmaBoslukVeSatirSonuTiresi() {
+        val satirlar = coz("karma_bosluk").sayfalar[0].satirlar.map { it.metin }
+        assertEquals(
+            listOf(
+                "Bu denemede kelimelerin arası bazen boşlukla, bazen de ar-",
+                "kasından gelen kaydırma ile açılır; ikisi de aynı okunur.",
+                "1) Birinci madde kısa yazıldı, ikincisi ondan uzundur.",
+                "B Ö L Ü M sözü harfleri aralıklı dizilmiş olsa da bozulmaz.",
+            ),
+            satirlar,
+        )
+    }
+
     /** Sayfa görüntüsü (OCR ve özgün sayfa görünümü): boyut ölçeğe uyar, mürekkep vardır, kırpma doğru yeri verir. */
     @Test fun sayfaGoruntusuVeKirpma() {
         PdfBelgesi.ac(File(klasor, "turkce_duz.pdf")).use { b ->

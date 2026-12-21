@@ -312,6 +312,26 @@ def donuk_kaydirilmis():
             yaz(ad, f.read())
 
 
+# 10) 3.0.1 (K78): kelime arası bazen boşluk karakteri, bazen yalnız kaydırma (Word); satır sonunda kelime bölen tire.
+def karma_bosluk():
+    c = canvas.Canvas(os.path.join(BURA, "karma_bosluk.pdf"), pagesize=A5)
+    satirlar = ["Bu denemede| kelimelerin arası bazen| boşlukla, bazen de ar-",
+                "kasından gelen| kaydırma ile açılır; ikisi de| aynı okunur.",
+                "1)| Birinci madde kısa| yazıldı, ikincisi ondan| uzundur.",
+                "B Ö L Ü M sözü| harfleri aralıklı| dizilmiş olsa da bozulmaz."]
+    y = 540
+    for s in satirlar:
+        t = c.beginText(30, y); t.setFont("TrSerif", 11)
+        for i, p in enumerate(s.split("|")):
+            if i: # boşluk karakteri yerine kalem kaydırılır
+                p = p[1:]; t.setTextOrigin(x + 0.27 * 11, y)
+            t.textOut(p)
+            x = t.getX()
+        c.drawText(t); y -= 16
+    c.save()
+    yaz("karma_bosluk", "\n".join(satirlar).replace("|", "").replace("ar-\nkasından", "arkasından"))
+
+
 if __name__ == "__main__":
     chromium(); iki_sutun(); gorsel()
     eski("eski_cp1256", "cp1256", "WinAnsiEncoding")
@@ -320,5 +340,5 @@ if __name__ == "__main__":
     eski("eski_bilinmeyen", "cp1256", "WinAnsiEncoding", bilinmeyen=True)
     eski("eski_mac_olcekli", "mac_arabic", "MacRomanEncoding", olcekli=True)
     osmanlica()
-    sahte_kalin(); etiketli(); turkce(); donuk_kaydirilmis()
+    sahte_kalin(); etiketli(); turkce(); donuk_kaydirilmis(); karma_bosluk()
     print("tamam")

@@ -22,6 +22,11 @@ class SatirKurucu(private val sirala: Siralama = Siralama.GEOMETRI) {
     enum class Siralama { CIZIM, GEOMETRI }
 
     private companion object {
+        /** Sayfada bundan az çelişkili hareke varsa geometrinin bağları sorgulanmaz. */
+        const val EN_AZ_CELISKI = 5
+        const val SEDDE = 0x0651
+        /** Latin yazıda kelime arası (gövde oranı): harf arası açıklık bunun altındadır, dar yaslanmış boşluk üstünde. */
+        const val LATIN_ARALIK = 0.2f
         /** Sonraki kelimeye bitişik yazılan tek harfler: و ف ب ل ك ve harf-i tarif elifi (ا أ إ). */
         val ONEK = setOf(0x0648, 0x0641, 0x0628, 0x0644, 0x0643, 0x0627, 0x0623, 0x0625)
     }
@@ -67,7 +72,10 @@ class SatirKurucu(private val sirala: Siralama = Siralama.GEOMETRI) {
         val orta get() = (sol + sag) / 2
         /** Yazıdaki yer (ilerleme genişliği); kelime arası ve görsel sıra bundan ölçülür. */
         // Birden çok harfli glifte pdfium geniş kutuyu dar kutuya indirger; glifin yeri çıkış noktasından başlar.
-        val gsol = if (parcalar.size > 1) min(parcalar.minOf { it.genisSol }, (parcalar.filter { !Yazi.isaretMi(it.kod) }.ifEmpty { parcalar }).minOf { it.x }) else parcalar[0].genisSol
+        // Tek harfte de öyledir (3.0.1): pdfium geniş kutuyu mürekkeple birleştirir; kuyruğu sola taşan ر ve و kelime
+        // aralığını olduğundan dar gösterir ("صار إليه" → "صارإليه").
+        val gsol = if (parcalar.size > 1) min(parcalar.minOf { it.genisSol }, (parcalar.filter { !Yazi.isaretMi(it.kod) }.ifEmpty { parcalar }).minOf { it.x })
+        else parcalar[0].let { if (it.x > it.genisSol && it.x - it.genisSol < 0.3f * it.boyut) it.x else it.genisSol }
         val gsag = parcalar.maxOf { it.genisSag }.let { if (it - gsol < 0.05f * boyut) sag.coerceAtLeast(gsol) else it }
         val gorta get() = (gsol + gsag) / 2
         val arapIsaret = parcalar.any { Yazi.arapMi(it.kod) }
@@ -131,7 +139,9 @@ class SatirKurucu(private val sirala: Siralama = Siralama.GEOMETRI) {
                     val ortusme = min(o.sag, b.sag) - max(o.sol, b.sol)
                     val genis = max(max(o.sag - o.sol, b.sag - b.sol), 0.01f)
                     val dar = max(min(o.sag - o.sol, b.sag - b.sol), 0.01f)
-                    val ayniNokta = abs(o.x - b.x) <= max(0.08f * b.boyut, 0.3f)
+                    // Aynı çıkış noktası tek başına yetmez (3.0.1): kaydırılarak çizilen hareke komşu harfin harekesiyle aynı
+                    // noktadan başlayıp başka yere basılabilir ("وَأَ" → "وأَ"); kutular da örtüşmeli.
+                    val ayniNokta = abs(o.x - b.x) <= max(0.08f * b.boyut, 0.3f) && ortusme >= 0.5f * min(o.sag - o.sol, b.sag - b.sol)
                     // 2.6.0: tek harflik birimde yarı örtüşme kopya sayılmaz: Arapçada bitişik iki aynı harf (اللّٰه'daki
                     // iki lam) yarı yarıya örtüşebilir ve biri siliniyordu ("الله" → "اله"). Tek harfte kutular neredeyse
                     // aynı olmalı (%80 örtüşme, küçük kayma). Birden çok harfli küme (harf + hareke) aynı içerikle yarı
@@ -152,10 +162,114 @@ class SatirKurucu(private val sirala: Siralama = Siralama.GEOMETRI) {
         // 3) Yalnız işaretten oluşan birimler taban harfe bağlanır.
         val tabanlar = tekil.filter { it.taban }
         if (tabanlar.isEmpty()) return emptyList()
+        isaretleriBagla(tekil.filter { !it.taban }, tabanlar)
+
+        // 4) Sütunlar.
+        val boyutlar = tabanlar.map { it.boyut }.sorted()
+        val govdeBoyut = boyutlar[boyutlar.size / 2]
+        val arapSayfa = tabanlar.count { it.arap } * 2 > tabanlar.size
+        val sutunlar = sutunlaraBol(tabanlar, govdeBoyut, arapSayfa)
+
+        val dizilen = ArrayList<Pair<Satir, Dizilis>>()
+        for (sutun in sutunlar) dizilen += satirlar(sutun, bosluklar, govdeBoyut)
+        // Ayraç yönü (3.0.1): satırın kendi kanıtı; kanıtsız satırda sayfanın geri kalanı.
+        val sayfaKaniti = dizilen.sumOf { it.second.aynaKaniti }
+        return dizilen.map { (satir, d) ->
+            val kanit = if (d.aynaKaniti != 0) d.aynaKaniti else sayfaKaniti
+            satir.copy(metin = if (kanit < 0) d.aynasiz else d.metin)
+        }
+    }
+
+    /**
+     * Yalnız işaretten oluşan birimleri taban harfe bağlar. Asıl yol geometridir (en çok örtüştüğü harf). Dar harfte
+     * hareke komşu harfin üstüne taşar ve ona bağlanırdı ("وَيُسَنُّ" → "وَيسَُنُّ"). Bir harfte iki hareke olamayacağı için
+     * geometrinin yanlışı sayfadan ölçülür: çizim sırası (işaret kendi harfinden hemen sonra ya da hemen önce çizilir)
+     * bu çelişkiyi en az yarıya indiriyorsa o kullanılır; indirmiyorsa geometri kalır (3.0.1).
+     */
+    private fun isaretleriBagla(isaretler: List<Birim>, tabanlar: List<Birim>) {
+        if (isaretler.isEmpty()) return
+        val geo = geometriyleBagla(isaretler, tabanlar)
+        val geoCelisen = celisenHareke(isaretler, geo)
+        var secilen = geo
+        if (geoCelisen >= EN_AZ_CELISKI) {
+            val siraya = tabanlar.sortedBy { it.sira }
+            val aday = listOf(true, false).map { onceki -> sirayaGoreBagla(isaretler, siraya, geo, onceki) }
+                .minByOrNull { celisenHareke(isaretler, it) }!!
+            if (celisenHareke(isaretler, aday) * 2 <= geoCelisen) secilen = aday
+        }
+        for ((i, m) in isaretler.withIndex()) secilen[i].isaretler.addAll(m.parcalar)
+    }
+
+    /** Üzerinde birden çok hareke (tenvin, üstün, ötre, esre, sükûn) toplanan harflerdeki fazla hareke sayısı. */
+    private fun celisenHareke(isaretler: List<Birim>, baglar: List<Birim>): Int {
+        val sayi = java.util.IdentityHashMap<Birim, Int>()
+        for ((i, m) in isaretler.withIndex()) {
+            val n = m.parcalar.count { harekeMi(it.kod) }
+            // Birden çok harfli birimde (lam-elif, ﷲ) harf başına bir hareke olabilir.
+            if (n > 0 && baglar[i].parcalar.count { !Yazi.isaretMi(it.kod) } == 1) sayi.merge(baglar[i], n, Int::plus)
+        }
+        return sayi.values.sumOf { it - 1 }
+    }
+
+    /** Çizim sırasındaki önceki ya da sonraki harf; o harf işaretin yanında değilse örtüştüğü boş harf, o da yoksa geometrininki. */
+    private fun sirayaGoreBagla(isaretler: List<Birim>, siraya: List<Birim>, geo: List<Birim>, onceki: Boolean): List<Birim> {
+        val siralar = IntArray(siraya.size) { siraya[it].sira }
+        val sonuc = arrayOfNulls<Birim>(isaretler.size)
+        val harekeli = java.util.IdentityHashMap<Birim, Boolean>()
+        val seddeli = java.util.IdentityHashMap<Birim, Boolean>()
+        fun yaz(i: Int, t: Birim) {
+            sonuc[i] = t
+            if (isaretler[i].parcalar.any { harekeMi(it.kod) }) harekeli[t] = true
+            if (isaretler[i].parcalar.any { it.kod == SEDDE }) seddeli[t] = true
+        }
+        for ((i, m) in isaretler.withIndex()) {
+            val yer = java.util.Arrays.binarySearch(siralar, m.sira).let { if (it < 0) -it - 1 else it }
+            val t = siraya.getOrNull(if (onceki) yer - 1 else yer)
+            val yakin = t != null && t.arap == m.arapIsaret &&
+                abs(t.y - m.y) <= 0.02f * max(t.boyut, m.boyut) &&
+                max(t.sol, m.sol) - min(t.sag, m.sag) <= 0.25f * max(t.boyut, m.boyut)
+            if (yakin) yaz(i, t!!)
+        }
+        // Taban çizgisinden kaydırılmış işaret (şedde ya da hemze üstündeki hareke, "فِي"nin esresi) sırasının dışında
+        // çizilebilir: hemen önceki/sonraki harfle örtüşüyorsa ona, yoksa örtüştüğü harekesiz harfe bağlanır (önce
+        // şeddesi harekesiz kalmış harf). Tek adayı olan işaretler önce yerleşir.
+        val solaGore = SolaGore(siraya.sortedBy { it.sol })
+        val kalan = isaretler.indices.filter { sonuc[it] == null }
+            .map { i -> i to if (isaretler[i].parcalar.none { harekeMi(it.kod) }) emptyList() else solaGore.ortusenler(isaretler[i]) }
+            .sortedBy { (_, l) -> l.count { harekeli[it] != true } }
+        for ((i, l) in kalan) {
+            val m = isaretler[i]
+            val bosta = l.filter { harekeli[it] != true }
+            val komsu = bosta.filter { if (onceki) m.sira - it.sonSira in 1..2 else it.sira - m.sira in 1..2 }
+            val sedde = bosta.filter { seddeli[it] == true }
+            val adaylar = komsu.ifEmpty { sedde.ifEmpty { bosta } }
+            yaz(i, adaylar.maxByOrNull { min(it.sag, m.sag) - max(it.sol, m.sol) } ?: geo[i])
+        }
+        return sonuc.map { it!! }
+    }
+
+    private fun harekeMi(c: Int) = c in 0x064B..0x0650 || c == 0x0652
+
+    /** Bir işaretle yatayda örtüşen, aynı satırdaki harfleri bulur (soldan sıralı dizi üzerinde). */
+    private inner class SolaGore(val dizi: List<Birim>) {
+        private val sollar = FloatArray(dizi.size) { dizi[it].sol }
+        private val enGenis = dizi.maxOfOrNull { it.sag - it.sol } ?: 0f
+        fun ortusenler(m: Birim): List<Birim> {
+            val l = ArrayList<Birim>()
+            var i = altSinir(sollar, m.sol - enGenis)
+            while (i < dizi.size && dizi[i].sol < m.sag) {
+                val t = dizi[i++]
+                if (t.sag > m.sol && t.arap == m.arapIsaret && abs(t.y - m.y) <= 0.6f * max(t.boyut, m.boyut)) l += t
+            }
+            return l
+        }
+    }
+
+    private fun geometriyleBagla(isaretler: List<Birim>, tabanlar: List<Birim>): List<Birim> {
         val solaGore = tabanlar.sortedBy { it.sol }
         val sollar = FloatArray(solaGore.size) { solaGore[it].sol }
         val enGenis = tabanlar.maxOf { it.sag - it.sol }
-        for (m in tekil.filter { !it.taban }) {
+        return isaretler.map { m ->
             val ms = m.sol; val mg = m.sag
             val arapIsareti = m.arapIsaret
             val bas = altSinir(sollar, ms - enGenis - m.boyut)
@@ -178,18 +292,8 @@ class SatirKurucu(private val sirala: Siralama = Siralama.GEOMETRI) {
                 val toplam = puan + yaziUyumsuz + min(siraFarki, 50.0) * 0.001
                 if (toplam < enPuan) { enPuan = toplam; en = t }
             }
-            (en ?: tabanlar.minByOrNull { abs(it.sira - m.sira) })?.isaretler?.addAll(m.parcalar)
+            en ?: tabanlar.minByOrNull { abs(it.sira - m.sira) }!!
         }
-
-        // 4) Sütunlar.
-        val boyutlar = tabanlar.map { it.boyut }.sorted()
-        val govdeBoyut = boyutlar[boyutlar.size / 2]
-        val arapSayfa = tabanlar.count { it.arap } * 2 > tabanlar.size
-        val sutunlar = sutunlaraBol(tabanlar, govdeBoyut, arapSayfa)
-
-        val sonuc = ArrayList<Satir>()
-        for (sutun in sutunlar) sonuc += satirlar(sutun, bosluklar, govdeBoyut)
-        return sonuc
     }
 
     private fun altSinir(a: FloatArray, v: Float): Int {
@@ -252,7 +356,7 @@ class SatirKurucu(private val sirala: Siralama = Siralama.GEOMETRI) {
         return listOfNotNull(ustte.ifEmpty { null }) + sirali + listOfNotNull(altta.ifEmpty { null })
     }
 
-    private fun satirlar(birimler: List<Birim>, bosluklar: List<G>, govde: Float): List<Satir> {
+    private fun satirlar(birimler: List<Birim>, bosluklar: List<G>, govde: Float): List<Pair<Satir, Dizilis>> {
         // Taban çizgileri: en çok birimin paylaştığı y değerleri önce seçilir; yakınındaki (hemze, lafzatullah, üs
         // gibi dikey kaydırılmış) birimler ona katılır. Böylece kayık bir glif kendi satırını açmaz.
         val sayac = HashMap<Int, Int>()
@@ -274,17 +378,17 @@ class SatirKurucu(private val sirala: Siralama = Siralama.GEOMETRI) {
         val tipik = araliklar.filter { it > 0 }.sorted().let { if (it.isEmpty()) govde * 1.3f else it[it.size / 2] }
         return sira.mapIndexed { j, i ->
             val s = satirlar[i]
-            val (metin, arap) = diz(s, bosluklar)
+            val dizilis = diz(s, bosluklar)
             val boyut = s.map { it.boyut }.sorted()[s.size / 2]
             Satir(
-                metin = metin, boyut = boyut, kalin = s.count { it.kalin } * 10 >= s.size * 9, y = yler[j],
-                sol = s.minOf { it.sol }, sag = s.maxOf { it.sag }, arapca = arap,
+                metin = dizilis.metin, boyut = boyut, kalin = s.count { it.kalin } * 10 >= s.size * 9, y = yler[j],
+                sol = s.minOf { it.sol }, sag = s.maxOf { it.sag }, arapca = dizilis.arapca,
                 paragrafBasi = j > 0 && yler[j - 1] - yler[j] > tipik * 1.6f,
                 okunamaz = s.all { it.okunamaz },
                 alt = s.minOf { it.alt }, ust = s.maxOf { it.ust },
                 okunamazVar = s.any { it.okunamaz },
                 okunamazParca = okunamazParca(s),
-            )
+            ) to dizilis
         }
     }
 
@@ -301,12 +405,24 @@ class SatirKurucu(private val sirala: Siralama = Siralama.GEOMETRI) {
     }
 
     /** Bir satırın birimlerini metne çevirir; seçilen sıralama yolunu uygular. */
-    private fun diz(s: List<Birim>, bosluklar: List<G>): Pair<String, Boolean> {
+    private fun diz(s: List<Birim>, bosluklar: List<G>): Dizilis {
         val arap = s.count { it.arap } * 2 > s.size
         val araplik = s.any { it.arap }
-        val ham = if (sirala == Siralama.CIZIM && araplik) cizimSirasi(s, bosluklar) else geometri(s, bosluklar, arap)
-        return Pair(Yazi.sonHal(okunamazlariBirlestir(ham)), arap)
+        fun son(ham: String) = Yazi.sonHal(okunamazlariBirlestir(ham))
+        if (sirala == Siralama.CIZIM && araplik) return son(cizimSirasi(s, bosluklar)).let { Dizilis(it, it, 0, arap) }
+        val (aynali, aynasiz) = geometri(s, bosluklar, arap)
+        val a = son(aynali)
+        if (aynali == aynasiz) return Dizilis(a, a, 0, arap)
+        val b = son(aynasiz)
+        return Dizilis(a, b, AyracYonu.puan(a) - AyracYonu.puan(b), arap)
     }
+
+    /**
+     * Satırın metni iki ayraç yönüyle. pdfium sağdan sola saydığı parçada ayraçları kendisi çevirir, soldan sağa
+     * saydığında çevirmez ve hangisini yaptığını bildirmez; yeniden çevirmek "(١)" yerine ")١(" yazar.
+     * [aynaKaniti] artıysa [metin] (çevrilmiş), eksiyse [aynasiz] doğrudur; 0 kanıt yok.
+     */
+    private class Dizilis(val metin: String, val aynasiz: String, val aynaKaniti: Int, val arapca: Boolean)
 
     private fun okunamazlariBirlestir(s: String): String =
         s.replace(Regex("${Yazi.OKUNAMADI}(?:[\\s\\p{P}]*${Yazi.OKUNAMADI})+"), Yazi.OKUNAMADI.toString())
@@ -331,11 +447,13 @@ class SatirKurucu(private val sirala: Siralama = Siralama.GEOMETRI) {
     }
 
     /**
-     * Yol B: geometri. Birimler ilerleme kutusunun ortasına göre soldan sağa dizilir; aralarında gövdenin 0,15'inden
+     * Yol B: geometri. Birimler çıkış noktasına göre soldan sağa dizilir; aralarında gövdenin 0,15'inden
      * geniş boşluk ya da genişliği olan gerçek boşluk karakteri varsa kelime arasıdır. Sonra çift yön algoritması.
      */
-    private fun geometri(s: List<Birim>, bosluklar: List<G>, arapSatir: Boolean): String {
-        val gorsel = s.sortedWith(compareBy<Birim>({ it.gorta }, { it.sira }))
+    private fun geometri(s: List<Birim>, bosluklar: List<G>, arapSatir: Boolean): Pair<String, String> {
+        // Kalem soldan sağa ilerler: sıra çıkış noktasınındır. Kutunun ortası üst üste binen harflerde yanıltır
+        // (م altına uzanan ح: "المحتاج" → "الحمتاج", 3.0.1).
+        val gorsel = s.sortedWith(compareBy<Birim>({ it.x }, { it.gorta }, { it.sira }))
         val boyut = gorsel.map { it.boyut }.sorted()[gorsel.size / 2]
         val ust = s.maxOf { it.y } + 0.4f * boyut
         val alt = s.minOf { it.y } - 0.4f * boyut
@@ -359,14 +477,21 @@ class SatirKurucu(private val sirala: Siralama = Siralama.GEOMETRI) {
         val genis = (1 until gorsel.size).filter { aralik[it] > 0.15f * boyut }
         val boslukYazan = araBosluklar.isNotEmpty() && genis.count { bosVar[it] } * 2 >= genis.size
         val esik = if (boslukYazan) 0.6f * boyut else 0.15f * boyut
-        val sinir = BooleanArray(gorsel.size) { i -> i > 0 && (aralik[i] > esik || bosVar[i]) }
+        // Latin yazıda harfler arasında doğal açıklık olmaz: sayfanın geri kalanında boşluk yazan üretici de (Word) bir
+        // kelime arasını yalnız kaydırmayla bırakabilir ("iyi bilir" → "iyibilir", 3.0.1). Harfleri aralıklı dizilmiş
+        // satırda (B Ö L Ü M) eşik satırın kendi harf aralığından başlar.
+        val latinCift = { i: Int -> !gorsel[i].arap && !gorsel[i - 1].arap }
+        val latinAralik = (1 until gorsel.size).filter { latinCift(it) && !bosVar[it] }.map { max(aralik[it], 0f) }.sorted()
+        val harfAraligi = if (latinAralik.isEmpty()) 0f else latinAralik[latinAralik.size / 2]
+        val latinEsik = min(esik, LATIN_ARALIK * boyut + harfAraligi)
+        val sinir = BooleanArray(gorsel.size) { i -> i > 0 && (aralik[i] > (if (latinCift(i)) latinEsik else esik) || bosVar[i]) }
         if (arapSatir) tekHarfleriBagla(gorsel, sinir, bosVar, aralik, boyut)
         val parcalar = ArrayList<String>()
         for ((i, u) in gorsel.withIndex()) {
             if (sinir[i]) parcalar += " "
             parcalar += u.metin()
         }
-        if (parcalar.none { p -> p.any { Yazi.arapHarfMi(it.code) } }) return parcalar.joinToString("")
+        if (parcalar.none { p -> p.any { Yazi.arapHarfMi(it.code) } }) return parcalar.joinToString("").let { it to it }
         return cevir(parcalar, arapSatir)
     }
 
@@ -400,7 +525,7 @@ class SatirKurucu(private val sirala: Siralama = Siralama.GEOMETRI) {
     }
 
     /** Görsel sıradaki parçaları mantıksal sıraya çevirir (temsilî karakterlerle seviye; tek seviyeli koşular ters). */
-    private fun cevir(parcalar: List<String>, arapSatir: Boolean): String {
+    private fun cevir(parcalar: List<String>, arapSatir: Boolean): Pair<String, String> {
         val temsil = StringBuilder()
         for (p in parcalar) {
             val c = p.firstOrNull { !Yazi.isaretMi(it.code) } ?: 'ب'
@@ -408,8 +533,34 @@ class SatirKurucu(private val sirala: Siralama = Siralama.GEOMETRI) {
         }
         val bidi = Bidi(temsil.toString(), if (arapSatir) Bidi.DIRECTION_RIGHT_TO_LEFT else Bidi.DIRECTION_LEFT_TO_RIGHT)
         val seviye = ByteArray(parcalar.size) { bidi.getLevelAt(it).toByte() }
-        val dizi: Array<Any> = Array(parcalar.size) { i -> if (seviye[i].toInt() and 1 == 1) Yazi.aynala(parcalar[i]) else parcalar[i] }
-        Bidi.reorderVisually(seviye, 0, dizi, 0, dizi.size)
-        return dizi.joinToString("") { it as String }
+        fun kur(ayna: Boolean): String {
+            val dizi: Array<Any> = Array(parcalar.size) { i -> if (ayna && seviye[i].toInt() and 1 == 1) Yazi.aynala(parcalar[i]) else parcalar[i] }
+            Bidi.reorderVisually(seviye, 0, dizi, 0, dizi.size)
+            return dizi.joinToString("") { it as String }
+        }
+        return kur(true) to kur(false)
+    }
+}
+
+/** Mantıksal sıradaki metinde ayraçların doğru yönde olup olmadığını puanlar (3.0.1). */
+internal object AyracYonu {
+    private const val ACAN = "([{«‹﴾"
+    private const val KAPAYAN = ")]}»›﴿"
+
+    /** Açan ayracın önü boş ardı dolu, kapayanın önü dolu ardı boş olur; eşleşen her çift de kanıttır. */
+    fun puan(s: String): Int {
+        var puan = 0
+        val yigin = ArrayDeque<Int>()
+        for ((i, c) in s.withIndex()) {
+            val a = ACAN.indexOf(c)
+            val k = KAPAYAN.indexOf(c)
+            if (a < 0 && k < 0) continue
+            val once = s.getOrNull(i - 1)?.isWhitespace() ?: true
+            val sonra = s.getOrNull(i + 1)?.isWhitespace() ?: true
+            if (once != sonra) puan += if (once == (a >= 0)) 2 else -2
+            if (a >= 0) yigin.addLast(a)
+            else if (yigin.lastOrNull() == k) { yigin.removeLast(); puan++ }
+        }
+        return puan
     }
 }

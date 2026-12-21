@@ -1,6 +1,6 @@
 # Me'haz
 
-Kişisel, çevrimdışı İslami ilimler kütüphanesi — Android (`tr.mehaz.app`), sürüm 3.0.0.
+Kişisel, çevrimdışı İslami ilimler kütüphanesi — Android (`tr.mehaz.app`), sürüm 3.0.1.
 
 - **Araştır:** Kitaplarda Türkçe ve Arapça kelime araması.
 - **Kütüphane:** İlim dallarına göre raflar, tek tip kapaklar, okuyucu. PDF (taranmış dahil, telefonda OCR), fotoğraf, EPUB, DOCX, TXT, MD ve OpenITI ekleme.
