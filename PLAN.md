@@ -292,7 +292,7 @@ Oku: `docs/05_ARAMA_MIM/BELGE_ISLEME.md` (OCR)
 ### 9.3 "OCR – kontrol edilmedi" etiketi ve düzeltme · Tek seferde · Standart
 
 ## Aşama 11 — Son sürüm 3.0.0 (K76)
-Oku: `docs/arastirma/05_OCR_ARAPCA_ARAMA.md` (§4–5, nihai plan). Kullanıcı onayı 20.12.2026: kalan her şey tek sürümde, bölüm bölüm; model dosyaları APK'ya girmez.
+Oku: `docs/arastirma/05_OCR_ARAPCA_ARAMA.md` (§4–5, nihai plan). Kullanıcı onayı 20.12.2026: kalan her şey tek sürümde, bölüm bölüm; Nuqta model dosyaları APK'ya girmez (kullanıcı ekler). Waraqa'nın küçük modelleri (~19 MB) derlemede indirilip APK'ya gömülür, depoya girmez (K76, `docs/09_KAYNAKLAR.md`).
 > **3.0.0 (21.12.2026):** 11.1–11.6 kodlandı ve bilgisayarda test edildi (STATUS); telefonda deneme ve kullanıcı onayı bekliyor.
 
 ### 11.1 Arapça arama · Tek seferde · Zor

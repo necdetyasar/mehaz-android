@@ -154,14 +154,12 @@ class Kitaplik(private val vt: Veritabani, private val saat: () -> Long = System
         bilgi.hata()?.let { throw IllegalArgumentException(it) }
         require(bilgi.serhEttigi != id) { "Kitap kendisinin şerhi olamaz." }
         val b = bilgi.duzenlenmis()
-        if (b.dil != null) {
-            // Dil değişince okuyucu yönü ve Araştır süzgeci değişir; kitap metni ve arama dizini değişmez.
-            if (vt.calistir("UPDATE book SET lang=?, lang_mixed=? WHERE id=?", b.dil, if (b.karma) 1 else 0, id) != 1) return false
-        }
+        // Tek UPDATE (11.6): dil verilmezse (null) değişmez. Dil değişince okuyucu yönü ve Araştır süzgeci değişir;
+        // kitap metni ve arama dizini değişmez. Kullanıcı bilgiyi kaydedince dal onaylanmış sayılır (K73).
         return vt.calistir(
-            // Kullanıcı bilgiyi kaydedince dal onaylanmış sayılır (K73): otomatik işareti kalkar.
-            "UPDATE book SET title=?, author=?, category=?, volume=?, edition=?, commentary_of=?, category_auto=0 WHERE id=?",
-            b.baslik, b.muellif, b.dal, b.cilt, b.baski, b.serhEttigi, id,
+            "UPDATE book SET title=?, author=?, category=?, volume=?, edition=?, commentary_of=?, category_auto=0, " +
+                "lang=coalesce(?, lang), lang_mixed=coalesce(?, lang_mixed) WHERE id=?",
+            b.baslik, b.muellif, b.dal, b.cilt, b.baski, b.serhEttigi, b.dil, b.dil?.let { if (b.karma) 1 else 0 }, id,
         ) == 1
     }
 

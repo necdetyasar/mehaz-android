@@ -25,7 +25,7 @@ class GeriYuklemeMetniTest {
             GeriYuklemeMetni.satirlar(p, ayarDegisecek = false),
         )
         assertEquals(
-            listOf("Yedekte olmayan 1 kitap silinecek: Fetvalar.", "Yedekte olmayan 2 kişisel kayıt (yer imi, vurgu, not, pasaj, sohbet) silinecek."),
+            listOf("Yedekte olmayan 1 kitap silinecek: Fetvalar.", "Yedekte olmayan 2 kişisel kayıt (yer imi, vurgu, not, pasaj, sohbet, İçindekiler başlığı) silinecek."),
             GeriYuklemeMetni.uyarilar(p),
         )
     }

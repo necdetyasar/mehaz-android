@@ -50,6 +50,11 @@ Arayüzde bu adlar kullanılır. Kısa, anlaşılır; uygun yerde dinî/ilmî te
 | Vird (K42) | **Ezber defteri · Hatırlatmalar · Hafızam** | Ezber Mushaf'tan yapılır; defter yalnız takip eder |
 | Tekrar türü | **Yeni Ders · Yakın Tekrar · Eski Tekrar** | Ezber defterinde; Sabak · Sabki · Manzil karşılığı |
 | Kalite etiketi | **OCR – kontrol edilmedi** | Taranmış ve okunup onaylanmamış metin |
+| Araştır süzgeci (K76) | **Dil: Hepsi · Türkçe · Arapça** | Kitabın diline göre; "Karma" kitap Türkçe ve Arapça'da da çıkar |
+| Kitap bilgisi (K76, 11.6) | **Dil: Türkçe · Arapça · Karma** | Bilgileri düzenle; Karma soldan sağa okunur |
+| Okuyucu (K76) | **Başlık olarak ekle** (seçim çubuğu) · İçindekiler **Düzenle / Bitti** · **Gizlenen başlıkları geri getir** | Kullanıcı başlığı yedeğe girer |
+| Ayarlar › Kütüphane › OCR (K76) | **Hassas okuma (Nuqta 0.8B)** · *Kapalı · Emin olunmayan sayfalarda · Bütün Arapça sayfalarda* · **Örnek sayfa dene** | Nuqta dosyalarını kullanıcı ekler; Waraqa Arapça varsayılan, Tesseract Türkçe |
+| İçe aktarma (K76) | **Fotoğraflardan · Kamerayla çek · Duraklat · Sürdür** | Kamera sistem uygulamasıyla, izin istemez |
 | Kaynak etiketi | **Kütüphane kaynağı değil** | Model bilgisi |
 | Kaynak etiketi (K57, K59, K66) | **Sor · N kaynaktan · Kaynak bulunamadı** | Kütüphaneden kanıtlı kartlar; hepsi veritabanından |
 | Kaynak kartı (K57, K63, K66) | **Aç · Kaynakla kopyala · Defterim'e kaydet · Mana** (bağ varsa **Metni aç · Şerhini aç**) | Kartın şeffaf hap düğmeleri. Aç: okuyucuda alıntı boyalı, oraya kayar. Mana yalnız Arapça alıntıda ("Mim tercümesi · kaynak değil"); Mana satırındaki kelimeye dokununca **Lügat**. Bul sonuçlarında da Aç · Kaynakla kopyala |

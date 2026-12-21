@@ -32,7 +32,7 @@ class PdfCozucu(private val kaynak: Kaynak, private val ogretmen: Ogretmen? = nu
         data class Coz(val yol: KodCozucu.Yol) : Karar()
         object Okunamaz : Karar()
         /** Öğrenilmiş tablo (Görev 11.4): kod → karşılık ("" atılır). Tabloda olmayan kod [yedek] kararla okunur. */
-        data class Tablo(val tablo: Map<Int, String>, val yedek: Karar) : Karar()
+        data class Tablo(val tablo: Map<Int, String>, val yedek: Karar, val hata: Double = 0.0) : Karar()
     }
 
     /** Satır kutusu (PDF noktası, y yukarı). */
@@ -51,6 +51,11 @@ class PdfCozucu(private val kaynak: Kaynak, private val ogretmen: Ogretmen? = nu
         val satirlar: List<PdfSatiri>, val okunamazParca: Int, val arapSatir: Int,
         /** Sayfanın nokta cinsinden genişliği ve yüksekliği (görüntü kırpmak için). */
         val genislik: Float = 0f, val yukseklik: Float = 0f,
+        /**
+         * 3.0.0 (11.6, denetçi): sayfada OCR'dan öğrenilmiş yazı tipi tablosuyla çözülen harf varsa güven (0–100,
+         * tablonun ayrılmış sayfalardaki doğruluğu). Bu metin OCR türevidir: sayfa "OCR – kontrol edilmedi" yazılır.
+         */
+        val ogrenmeGuveni: Int? = null,
     )
 
     data class Rapor(
@@ -91,10 +96,12 @@ class PdfCozucu(private val kaynak: Kaynak, private val ogretmen: Ogretmen? = nu
         val ornekHazir = ornekler.toMap()
         val ham = ArrayList<List<SatirKurucu.Satir>>(toplam)
         val olculer = ArrayList<Pair<Float, Float>>(toplam)
+        val tabloHatalari = ArrayList<Double>(toplam)
         for (i in 0 until toplam) {
             if (iptalMi()) throw InterruptedException()
             val s = ornekHazir[i] ?: kaynak.sayfa(i)
             ham += sayfaSatirlari(s, siralama)
+            tabloHatalari += sayfaTabloHatasi
             olculer += s.genislik to s.yukseklik
             if (i % 5 == 4 || i == toplam - 1) ilerleme(i + 1, toplam)
         }
@@ -123,7 +130,11 @@ class PdfCozucu(private val kaynak: Kaynak, private val ogretmen: Ogretmen? = nu
                     ?.let { (a, b) -> Kutu(a, s.alt, b, s.ust) }
                 PdfSatiri(s.metin, kisa && (buyuk || kalinBaslik) && !s.okunamaz && harfli, s.paragrafBasi, kutu, parca)
             }
-            CozulmusSayfa(donusmus, okunamaz, satirlar.count { it.arapca }, olculer[sayfaNo].first, olculer[sayfaNo].second)
+            val th = tabloHatalari[sayfaNo]
+            CozulmusSayfa(
+                donusmus, okunamaz, satirlar.count { it.arapca }, olculer[sayfaNo].first, olculer[sayfaNo].second,
+                ogrenmeGuveni = if (th < 0) null else Math.round((1.0 - th) * 100).toInt().coerceIn(0, 100),
+            )
         }
         val etiketler = (0 until toplam).map { runCatching { kaynak.etiket(it) }.getOrNull() }
         val anlamli = etiketler.withIndex().any { (i, e) -> e != null && e != (i + 1).toString() }
@@ -263,7 +274,11 @@ class PdfCozucu(private val kaynak: Kaynak, private val ogretmen: Ogretmen? = nu
 
     // ------------------------------------------------------------ sayfa
 
+    /** Son [sayfaSatirlari] çağrısında tabloyla çözülen yazı tiplerinin en büyük sınama hatası; tablo yoksa -1. */
+    private var sayfaTabloHatasi = -1.0
+
     internal fun sayfaSatirlari(s: HamSayfa, yol: SatirKurucu.Siralama): List<SatirKurucu.Satir> {
+        sayfaTabloHatasi = -1.0
         val duz = ArrayList<SatirKurucu.G>(s.glifler.size)
         val donuk = ArrayList<Glif>()
         eksikKararlar(s)
@@ -278,7 +293,10 @@ class PdfCozucu(private val kaynak: Kaynak, private val ogretmen: Ogretmen? = nu
             // pdfium'un tahmin ettiği boşluklar atılır: kelime aralığını satır kurucu kendi ölçer.
             if (g.uretilmis) continue
             if (k is Karar.Tablo) {
-                if (tabloGlifi(g, k, kalin, duz)) continue
+                if (tabloGlifi(g, k, kalin, duz)) {
+                    if (!Yazi.bosluk(g.kod)) sayfaTabloHatasi = maxOf(sayfaTabloHatasi, k.hata)
+                    continue
+                }
             }
             if (k !is Karar.Coz && k !is Karar.Tablo && Yazi.bosluk(g.kod)) {
                 duz += SatirKurucu.G(0x20, g.sol, g.sag, g.alt, g.ust, g.x, g.y, g.boyut, g.sira, kalin, false, bosluk = true, genisSol = g.genisSol, genisSag = g.genisSag)
@@ -447,7 +465,7 @@ class PdfCozucu(private val kaynak: Kaynak, private val ogretmen: Ogretmen? = nu
             val tablo = tablolar[ad]
             val yeni: Karar = when {
                 olc.mevcutHata <= IYI && olc.tabloHata >= olc.mevcutHata - 0.003 -> eski
-                tablo != null && olc.tabloKapsam >= 0.3 && olc.tabloHata <= KABUL && olc.tabloHata < olc.mevcutHata -> Karar.Tablo(tablo, if (ad in guvenilmez) Karar.Okunamaz else eski)
+                tablo != null && olc.tabloKapsam >= 0.3 && olc.tabloHata <= KABUL && olc.tabloHata < olc.mevcutHata -> Karar.Tablo(tablo, if (ad in guvenilmez) Karar.Okunamaz else eski, olc.tabloHata)
                 olc.mevcutHata <= KABUL -> eski
                 else -> Karar.Okunamaz
             }

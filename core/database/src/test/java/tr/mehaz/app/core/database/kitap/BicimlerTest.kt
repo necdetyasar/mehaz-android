@@ -64,6 +64,17 @@ class BicimlerTest {
         }
     }
 
+    /** Denetçi (11.6): yazı tipi gizlemesiyle gerçek şifreleme aynı dosyada; EPUB 3 içindekiler gezinmesi metne girmez. */
+    @Test fun drmKarisikVeNavAtilir() {
+        val gizleme = """<EncryptedData xmlns="http://www.w3.org/2001/04/xmlenc#"><EncryptionMethod Algorithm="http://www.idpf.org/2008/embedding"/><CipherData><CipherReference URI="f.otf"/></CipherData></EncryptedData>"""
+        val gercek = """<EncryptedData xmlns="http://www.w3.org/2001/04/xmlenc#"><EncryptionMethod Algorithm="http://www.w3.org/2001/04/xmlenc#aes128-cbc"/><CipherData><CipherReference URI="b.xhtml"/></CipherData></EncryptedData>"""
+        assertFalse(Bicimler.drmVar("<encryption>$gizleme</encryption>"))
+        assertTrue(Bicimler.drmVar("<encryption>$gizleme$gercek</encryption>"))
+        val md = Bicimler.htmlMd("""<html><body><nav epub:type="toc"><ol><li>Bölüm listesi</li></ol></nav><p>Asıl metin</p></body></html>""")
+        assertFalse(md, md.contains("Bölüm listesi"))
+        assertTrue(md, md.contains("Asıl metin"))
+    }
+
     @Test fun docxBaslikVeParagraf() {
         val f = zip(
             mapOf(

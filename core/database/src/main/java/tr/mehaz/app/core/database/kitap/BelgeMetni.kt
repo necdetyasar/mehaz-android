@@ -398,7 +398,7 @@ object BelgeMetni {
         val sayfalar: List<List<PdfSatiri>>,
         val yerImleri: List<IcindekilerSatiri> = emptyList(),
         val etiketler: List<String>? = null,
-        /** Sayfa başına OCR güveni (Paket B, K75): null olmayan sayfada OCR ile okunmuş metin vardır. */
+        /** Sayfa başına OCR güveni (Paket B, K75): null olmayan sayfada OCR ile okunmuş metin vardır; eksi değer = OCR'lı, güveni bilinmiyor (Nuqta). */
         val ocrGuveni: List<Int?>? = null,
     )
 
@@ -460,7 +460,7 @@ object BelgeMetni {
                     icindekiler += IcindekilerSatiri(baslikDuzeyi(t), t, no)
                 }
                 val guven = girdi.ocrGuveni?.getOrNull(i)
-                BelgeSayfasi(no, bloklar, baslik = etiket, ocr = if (guven != null) 1 else 0, ocrGuven = guven?.coerceIn(0, 100))
+                BelgeSayfasi(no, bloklar, baslik = etiket, ocr = if (guven != null) 1 else 0, ocrGuven = guven?.takeIf { it >= 0 }?.coerceIn(0, 100))
             }
         }
         // PDF'in kendi yer imleri varsa içindekiler onlardır (yazarın/yayıncının yaptığı); yoksa tahmin edilen başlıklar.

@@ -44,6 +44,7 @@ object GeriYuklemeMetni {
         degisim("Vurgular ve notlar", p.vurgu)?.let { l += it }
         degisim("Pasajlar", p.pasaj)?.let { l += it }
         degisim("Eski sohbetler", p.sohbet)?.let { l += it }
+        degisim("İçindekiler başlıkları", p.baslik)?.let { l += it }
         degisim("Okuma ayarları", p.ayar)?.let { l += it }
         if (ayarDegisecek) l += "Görünüm ayarları yedektekiyle değişecek."
         if (p.degisiklikYok && !ayarDegisecek) {
@@ -69,8 +70,8 @@ object GeriYuklemeMetni {
         if (p.kapsam == YedekKapsami.TAM && p.yedek.sayfa < p.mevcut.sayfa) {
             l += "Kitap sayfaları ${sayi(p.mevcut.sayfa)} → ${sayi(p.yedek.sayfa)} olacak."
         }
-        val kisiselKayip = p.yerImi.silinecek + p.vurgu.silinecek + p.pasaj.silinecek + p.sohbet.silinecek
-        if (kisiselKayip > 0) l += "Yedekte olmayan ${sayi(kisiselKayip)} kişisel kayıt (yer imi, vurgu, not, pasaj, sohbet) silinecek."
+        val kisiselKayip = p.yerImi.silinecek + p.vurgu.silinecek + p.pasaj.silinecek + p.sohbet.silinecek + p.baslik.silinecek
+        if (kisiselKayip > 0) l += "Yedekte olmayan ${sayi(kisiselKayip)} kişisel kayıt (yer imi, vurgu, not, pasaj, sohbet, İçindekiler başlığı) silinecek."
         if (p.kapsam == YedekKapsami.TAM && p.sohbet.degisecek > 0) {
             l += "${sayi(p.sohbet.degisecek)} eski sohbet yedekteki hâline döner; yedekten sonra yazılan mesajları gider."
         }

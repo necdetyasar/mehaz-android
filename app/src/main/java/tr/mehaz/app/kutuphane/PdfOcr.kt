@@ -51,6 +51,8 @@ object PdfOcr {
     private const val EN_AZ_HARF = 20
     /** Metin katmanında çözülemeyen yazının yer tutucusu (core:pdf Yazi.OKUNAMADI). */
     private const val OKUNAMADI = '\uFFFC'
+    /** OCR'lı ama güven puanı olmayan sayfa (Nuqta): BelgeMetni bunu ocr=1, ocr_conf boş yazar. */
+    const val GUVEN_YOK = -1
     /** Okunamayan satır ancak motor bu güvenin üstündeyse yerine yazılır. */
     private const val SATIR_GUVENI = 50
     /** Sayfa görüntüsü: 300 nokta/inç; uzun kenar en çok 4200 piksel. */
@@ -89,8 +91,10 @@ object PdfOcr {
         val cozum = okunan.cozum ?: return null
         eskiOnbellekleriSil(app, sha)
         val onbellek = onbellekKlasoru(app, sha).apply { mkdirs() }
+        satirImzasiniDenetle(onbellek, cozum, yapilacak)
         val sayfalar = okunan.girdi.sayfalar.map { it.toMutableList() }.toMutableList()
-        val guvenler = arrayOfNulls<Int>(sayfalar.size)
+        // Öğrenilmiş yazı tipi tablosuyla çözülen sayfalar zaten OCR türevidir (11.6): güvenleri korunur.
+        val guvenler = Array(sayfalar.size) { okunan.girdi.ocrGuveni?.getOrNull(it) }
         var okunanSayfa = 0
         var bosKalan = 0
         var okunanSatir = 0
@@ -133,7 +137,7 @@ object PdfOcr {
                             val eski = sayfalar[i][j]
                             val parcaMi = sonuc["p"] == true && eski.metin.count { it == OKUNAMADI } == 1
                             sayfalar[i][j] = eski.copy(metin = if (parcaMi) parcaYerlestir(eski.metin, metin) else metin)
-                            guvenler[i] = minOf(guvenler[i] ?: 100, guven)
+                            guvenler[i] = guvenler[i].let { g -> if (g == GUVEN_YOK) g else minOf(g ?: 100, guven) }
                             okunanSatir++
                         } else {
                             birakilan++
@@ -195,7 +199,8 @@ object PdfOcr {
                         // OCR ancak metin katmanından belirgin fazlasını bulduysa sayfanın yerine geçer.
                         if (ocrHarf >= EN_AZ_HARF && ocrHarf > eskiHarf + EN_AZ_HARF) {
                             sayfalar[i] = satirlar.toMutableList()
-                            guvenler[i] = guven
+                            // Nuqta güven puanı vermez: sayfa OCR'lı yazılır ama güveni gösterilmez (GUVEN_YOK).
+                            guvenler[i] = if (sonuc["nq"] == true) GUVEN_YOK else guven
                             okunanSayfa++
                             if (dil == null && ornekSayisi < 3) ornekMetin.append(satirlar.joinToString("\n") { it.metin }).append('\n')
                         } else {
@@ -220,7 +225,7 @@ object PdfOcr {
                 nuqta?.close()
             }
         }
-        val ocrlu = guvenler.filterNotNull()
+        val ocrlu = guvenler.filterNotNull().filter { it >= 0 }
         val dil = File(onbellek, "dil.txt").takeIf { it.isFile }?.readText()?.trim() ?: OcrDuzeni.TURKCE_ARAPCA
         return Sonuc(
             girdi = okunan.girdi.copy(sayfalar = sayfalar, ocrGuveni = guvenler.toList()),
@@ -309,7 +314,7 @@ object PdfOcr {
 
     /**
      * Sayfayı Nuqta ile okur. Döngüye giren ya da boş dönen okuma alınmaz (Waraqa'nınki kalır). Nuqta güven puanı
-     * vermez; sayfanın güveni Waraqa'nınki olarak kalır, "nq" işareti hangi motorun yazdığını kaydeder.
+     * vermez: "nq" işaretli sayfanın güveni gösterilmez (Waraqa'nın puanı Nuqta'nın metnine ait değildir).
      */
     private fun nuqtaOku(belge: PdfBelgesi, nq: tr.mehaz.app.nuqta.Nuqta, i: Int, piksel: Int, waraqa: Map<String, Any?>): Map<String, Any?>? {
         val (g, y) = belge.boyut(i) ?: return null
@@ -327,6 +332,23 @@ object PdfOcr {
             "s" to satirlar.mapIndexed { k, s -> listOf(s, false, k == 0) },
             "nq" to true,
         )
+    }
+
+    /**
+     * Satır önbelleği ("l{sayfa}_{satır}") satır sırasına bağlıdır. İki çalışma arasında satırlar değiştiyse (ör. yazı
+     * tipi öğrenme bir kez yapılamadı, sonra yapıldı) eski satır sonuçları yanlış satıra düşmesin diye silinir
+     * (denetçi, 11.6). Sayfa sonuçları ("s{sayfa}") görüntüden okunduğu için kalır.
+     */
+    private fun satirImzasiniDenetle(onbellek: File, cozum: PdfCozucu.Sonuc, yapilacak: Is) {
+        val md = java.security.MessageDigest.getInstance("SHA-256")
+        for ((i, j) in yapilacak.satirlar) md.update("$i:$j:${cozum.sayfalar[i].satirlar[j].metin}\n".toByteArray())
+        val imza = md.digest().joinToString("") { "%02x".format(it) }
+        val dosya = File(onbellek, "satir-imzasi.txt")
+        val eski = dosya.takeIf { it.isFile }?.readText()?.trim()
+        if (eski != imza) {
+            onbellek.listFiles()?.filter { it.name.startsWith("l") }?.forEach { it.delete() }
+            dosya.writeText(imza)
+        }
     }
 
     fun onbellekKlasoru(app: Context, sha: String) =

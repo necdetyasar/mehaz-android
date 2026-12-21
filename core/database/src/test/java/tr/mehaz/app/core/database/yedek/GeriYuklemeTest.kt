@@ -143,6 +143,43 @@ class GeriYuklemeTest {
         }
     }
 
+    /** 3.0.0 (K76, denetçi): kullanıcının İçindekiler başlıkları deneme gösteriminde sayılır, kişiselde eklenir, tamda aynen gelir. */
+    @Test fun kullaniciBasliklariYedektenDoner() {
+        val (dosyaA, a) = yeniVt("ba")
+        val (acikK, acikT) = a.use {
+            kitaplar(a, "k1", "k2")
+            a.calistir("INSERT INTO toc_user(id,book_id,page_no,title,level,hidden,created_at) VALUES('u1','k1',5,'Fasıl',2,0,1)")
+            a.calistir("INSERT INTO toc_user(id,book_id,page_no,title,level,hidden,created_at) VALUES('u2','k2',1,'Giriş',1,1,1)")
+            yedekle(dosyaA, YedekKapsami.KISISEL, "bk") to yedekle(dosyaA, YedekKapsami.TAM, "bt")
+        }
+        // Kişisel: yalnız başlıkları eksik cihaz; tek fark başlık olsa da geri yükleme yapılabilir.
+        val (_, c) = yeniVt("bc")
+        c.use {
+            kitaplar(c, "k1")
+            val g = GeriYukleme(c)
+            g.hazirla(acikK.vt)
+            val p = g.plan(acikK.vt, YedekKapsami.KISISEL)
+            assertEquals(GeriYukleme.Degisim(1, 0, 0), p.baslik) // k2 kütüphanede yok
+            assertFalse(p.degisiklikYok)
+            g.uygula(acikK.vt, YedekKapsami.KISISEL, File(klasor.root, "onceki/bc.db"), p)
+            assertEquals(listOf("u1"), c.sorgu("SELECT id FROM toc_user") { it.metin(0) })
+            assertEquals(GeriYukleme.Degisim(0, 0, 0), g.plan(acikK.vt, YedekKapsami.KISISEL).baslik)
+        }
+        // Tam: cihazdaki fazla başlık silinecek, değişen yedektekine döner; deneme gösterimi bunu sayar.
+        val (_, d) = yeniVt("bd")
+        d.use {
+            kitaplar(d, "k1", "k2")
+            d.calistir("INSERT INTO toc_user(id,book_id,page_no,title,level,hidden,created_at) VALUES('u1','k1',5,'Değişti',2,0,1)")
+            d.calistir("INSERT INTO toc_user(id,book_id,page_no,title,level,hidden,created_at) VALUES('u9','k1',7,'Yerel',1,0,1)")
+            val g = GeriYukleme(d)
+            g.hazirla(acikT.vt)
+            val p = g.plan(acikT.vt, YedekKapsami.TAM)
+            assertEquals(GeriYukleme.Degisim(1, 1, 1), p.baslik)
+            g.uygula(acikT.vt, YedekKapsami.TAM, File(klasor.root, "onceki/bd.db"), p)
+            assertEquals(listOf("u1" to "Fasıl", "u2" to "Giriş"), d.sorgu("SELECT id, title FROM toc_user ORDER BY id") { (it.metin(0) ?: "") to (it.metin(1) ?: "") })
+        }
+    }
+
     /** Mim sohbetleri (v7) yedeğe girer; tamda aynen gelir, kişiselde birleşir (farklıysa yedekteki). */
     @Test fun sohbetGecmisiYedeklenirVeGeriGelir() {
         val (dosyaA, a) = yeniVt("sa")

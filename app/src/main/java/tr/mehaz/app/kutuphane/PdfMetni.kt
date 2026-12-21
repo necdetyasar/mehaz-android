@@ -87,7 +87,8 @@ object PdfMetni {
         val yerImleri = sonuc.icindekiler.map { IcindekilerSatiri(it.duzey, it.baslik, it.sayfa + 1) }
         val etiketler = sonuc.etiketler?.mapIndexed { i, e -> e ?: (i + 1).toString() }
         return Okunan(
-            BelgeMetni.PdfGirdisi(sayfalar, yerImleri, etiketler),
+            // 3.0.0 (11.6): öğrenilmiş yazı tipi tablosuyla çözülen sayfa OCR türevidir: "OCR – kontrol edilmedi".
+            BelgeMetni.PdfGirdisi(sayfalar, yerImleri, etiketler, ocrGuveni = sonuc.sayfalar.map { it.ogrenmeGuveni }.takeIf { l -> l.any { it != null } }),
             sonuc.rapor.cozulenYaziTipleri, sonuc.rapor.okunamazYaziTipleri, yedekMotor = false, cozum = sonuc,
         )
     }

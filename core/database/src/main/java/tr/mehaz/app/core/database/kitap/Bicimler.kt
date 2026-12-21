@@ -70,14 +70,16 @@ object Bicimler {
 
     // ------------------------------------------------------------ HTML (EPUB)
 
-    private val ATILAN = Regex("<(head|script|style|svg|math|nav[^>]*epub:type=\"toc\")[^>]*>.*?</\\1\\s*>", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE))
+    private val ATILAN = Regex("<(head|script|style|svg|math)\\b[^>]*>.*?</\\1\\s*>", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE))
+    /** EPUB 3 içindekiler gezinmesi metne karışmasın (denetçi, 11.6). */
+    private val NAV_TOC = Regex("<nav\\b[^>]*epub:type=\"toc\"[^>]*>.*?</nav\\s*>", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE))
     private val YORUM = Regex("<!--.*?-->", RegexOption.DOT_MATCHES_ALL)
     private val ETIKET = Regex("<(/?)([a-zA-Z][a-zA-Z0-9:]*)([^>]*)>")
     private val BLOK = setOf("p", "div", "li", "blockquote", "tr", "section", "article", "aside", "dd", "dt", "pre", "table", "ul", "ol", "figure", "figcaption", "body", "footer", "header", "hr")
 
     /** XHTML gövdesini Markdown'a çevirir. */
     internal fun htmlMd(html: String): String {
-        val temiz = ATILAN.replace(YORUM.replace(html, ""), " ")
+        val temiz = ATILAN.replace(NAV_TOC.replace(YORUM.replace(html, ""), " "), " ")
         val sb = StringBuilder()
         val paragraf = StringBuilder()
         var baslik = 0
@@ -129,12 +131,22 @@ object Bicimler {
     private fun nitelik(etiket: String, ad: String): String? =
         Regex("\\b$ad\\s*=\\s*(\"([^\"]*)\"|'([^']*)')").find(etiket)?.let { it.groupValues[2].ifEmpty { it.groupValues[3] } }
 
+    /**
+     * encryption.xml'de yazı tipi gizleme (IDPF, Adobe) dışında şifrelenmiş öğe var mı. Her EncryptedData ayrı
+     * değerlendirilir: yazı tipi gizlemesiyle gerçek şifreleme aynı dosyada olabilir (denetçi, 11.6).
+     */
+    internal fun drmVar(sifre: String): Boolean {
+        val gizleme = Regex("http://www\\.idpf\\.org/2008/embedding|http://ns\\.adobe\\.com/pdf/enc#RC")
+        val ogeler = Regex("<(?:\\w+:)?EncryptedData\\b.*?</(?:\\w+:)?EncryptedData\\s*>", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE))
+            .findAll(sifre).map { it.value }.toList()
+        if (ogeler.isEmpty()) return Regex("<(?:\\w+:)?EncryptedData\\b", RegexOption.IGNORE_CASE).containsMatchIn(sifre)
+        return ogeler.any { !gizleme.containsMatchIn(it) }
+    }
+
     /** EPUB → Markdown. DRM'li (şifreli içerikli) EPUB eklenemez. */
     fun epubMd(dosya: File): String = zip(dosya).use { z ->
         val sifre = z.oku("META-INF/encryption.xml")
-        if (sifre != null && Regex("<(enc:)?EncryptedData", RegexOption.IGNORE_CASE).containsMatchIn(sifre) &&
-            !Regex("http://www\\.idpf\\.org/2008/embedding|http://ns\\.adobe\\.com/pdf/enc#RC").containsMatchIn(sifre)
-        ) throw KitapDosyasiHatasi("Bu EPUB kopya korumalı (DRM); eklenemez.")
+        if (sifre != null && drmVar(sifre)) throw KitapDosyasiHatasi("Bu EPUB kopya korumalı (DRM); eklenemez.")
         val kap = z.oku("META-INF/container.xml") ?: throw KitapDosyasiHatasi("EPUB bozuk: container.xml yok.")
         val opfYol = Regex("<rootfile[^>]*>").findAll(kap).mapNotNull { nitelik(it.value, "full-path") }.firstOrNull()
             ?: throw KitapDosyasiHatasi("EPUB bozuk: içerik listesi bulunamadı.")

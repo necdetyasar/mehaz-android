@@ -46,9 +46,11 @@ class GeriYukleme(private val vt: Veritabani) {
         val gerekenYer: Long,
         /** Mim sohbetleri (v7); birim sohbettir, mesajları sohbetle birlikte gelir. */
         val sohbet: Degisim = Degisim(0, 0, 0),
+        /** Kullanıcının İçindekiler başlıkları (v12, 3.0.0). */
+        val baslik: Degisim = Degisim(0, 0, 0),
     ) {
         val degisiklikYok: Boolean
-            get() = listOf(kitap, konum, yerImi, vurgu, pasaj, ayar, sohbet).all { it.bos }
+            get() = listOf(kitap, konum, yerImi, vurgu, pasaj, ayar, sohbet, baslik).all { it.bos }
     }
 
     /** Yedek kopyasını güncel şemaya yükseltir (kopyada; özgün yedek dosyasına dokunulmaz). */
@@ -100,6 +102,7 @@ class GeriYukleme(private val vt: Veritabani) {
                 pasaj = tablo("saved_passage", "m.id=s.id").copy(degisecek = n(PASAJ_FARKLI)),
                 ayar = tablo("pref", "m.key=s.key").copy(degisecek = n(AYAR_FARKLI)),
                 sohbet = tablo("chat_thread", "m.id=s.id").copy(degisecek = n(SOHBET_FARKLI)),
+                baslik = tablo("toc_user", "m.id=s.id").copy(degisecek = n(BASLIK_FARKLI)),
                 gidecekKitaplar = vt.sorgu("SELECT title FROM main.book m WHERE NOT EXISTS (SELECT 1 FROM y.book s WHERE s.id=m.id) ORDER BY title") { it.metin(0) ?: "" },
                 eksikKitaplar = emptyList(),
                 gerekenYer = gereken,
@@ -120,6 +123,10 @@ class GeriYukleme(private val vt: Veritabani) {
             ),
             ayar = Degisim(n("SELECT count(*) FROM y.pref s WHERE NOT EXISTS (SELECT 1 FROM main.pref m WHERE m.key=s.key)"), n(AYAR_FARKLI), 0),
             sohbet = Degisim(n("SELECT count(*) FROM y.chat_thread s WHERE NOT EXISTS (SELECT 1 FROM main.chat_thread m WHERE m.id=s.id)"), n(SOHBET_FARKLI_BIRLESTIRME), 0),
+            baslik = Degisim(
+                n("SELECT count(*) FROM y.toc_user s WHERE s.book_id IN (SELECT id FROM main.book) AND NOT EXISTS (SELECT 1 FROM main.toc_user m WHERE m.id=s.id)"),
+                0, 0,
+            ),
             gidecekKitaplar = emptyList(),
             eksikKitaplar = vt.sorgu("SELECT title FROM y.book s WHERE NOT EXISTS (SELECT 1 FROM main.book m WHERE m.id=s.id) ORDER BY title") { it.metin(0) ?: "" },
             gerekenYer = gereken,
@@ -253,6 +260,8 @@ class GeriYukleme(private val vt: Veritabani) {
             "main.book.title IS NOT s.title OR main.book.lang IS NOT s.lang OR main.book.lang_mixed IS NOT s.lang_mixed OR main.book.title_ar IS NOT s.title_ar OR main.book.author IS NOT s.author OR main.book.category IS NOT s.category OR main.book.volume IS NOT s.volume OR main.book.edition IS NOT s.edition OR main.book.commentary_of IS NOT s.commentary_of OR main.book.archived_at IS NOT s.archived_at"
         const val KITAP_FARKLI =
             "SELECT count(*) FROM main.book m JOIN y.book s ON s.id=m.id WHERE m.title IS NOT s.title OR m.lang IS NOT s.lang OR m.lang_mixed IS NOT s.lang_mixed OR m.title_ar IS NOT s.title_ar OR m.author IS NOT s.author OR m.category IS NOT s.category OR m.volume IS NOT s.volume OR m.edition IS NOT s.edition OR m.commentary_of IS NOT s.commentary_of OR m.archived_at IS NOT s.archived_at"
+        const val BASLIK_FARKLI =
+            "SELECT count(*) FROM main.toc_user m JOIN y.toc_user s ON s.id=m.id WHERE m.book_id IS NOT s.book_id OR m.page_no<>s.page_no OR m.title IS NOT s.title OR m.level<>s.level OR m.hidden<>s.hidden"
         const val KONUM_FARKLI =
             "SELECT count(*) FROM main.position m JOIN y.position s ON s.book_id=m.book_id WHERE m.page_no<>s.page_no"
         const val VURGU_FARKLI =

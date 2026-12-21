@@ -86,6 +86,6 @@ class KullaniciBasliklari(private val vt: Veritabani) {
     companion object {
         /** Satır sonu ve fazla boşluk tek boşluk, kalın imleri silinir, en çok 200 harf. */
         fun temiz(s: String): String =
-            s.replace("\u0001", "").replace("\u0002", "").replace(Regex("\\s+"), " ").trim().take(200).trim()
+            s.replace("\u0001", "").replace("\u0002", "").replace(Regex("\\s+"), " ").trim().let { t -> if (t.codePointCount(0, t.length) > 200) t.substring(0, t.offsetByCodePoints(0, 200)) else t }.trim()
     }
 }
