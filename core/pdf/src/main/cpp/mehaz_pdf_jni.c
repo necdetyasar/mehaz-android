@@ -58,6 +58,7 @@ static struct {
     int (*BitmapGetStride)(BITMAP);
     void (*BitmapDestroy)(BITMAP);
     void (*RenderPageBitmap)(BITMAP, PAGE, int, int, int, int, int, int);
+    int (*PageToDevice)(PAGE, int, int, int, int, int, double, double, int*, int*);
 } P;
 
 #define BUL(alan, ad) do { *(void**)(&P.alan) = dlsym(h, ad); if (!P.alan) return ad; } while (0)
@@ -102,6 +103,7 @@ static const char* yukle(const char* yol) {
     BUL(BitmapGetStride, "FPDFBitmap_GetStride");
     BUL(BitmapDestroy, "FPDFBitmap_Destroy");
     BUL(RenderPageBitmap, "FPDF_RenderPageBitmap");
+    BUL(PageToDevice, "FPDF_PageToDevice");
     P.InitLibrary();
     P.hazir = 1;
     return NULL;
@@ -144,6 +146,39 @@ Java_tr_mehaz_app_core_pdf_PdfYerel_sayfaSayisi(JNIEnv* env, jclass c, jlong d) 
 
 #define ALAN 15
 
+// Sayfa uzayından görünen sayfaya (nokta, y yukarı, sol alt 0) dönüşüm: pdfium'un çizimde kullandığı dönüşüm
+// (FPDF_PageToDevice) üç noktada ölçülür. X = M0*x + M2*y + M4, Y = M1*x + M3*y + M5. Ölçülemezse birim dönüşüm.
+static void gorunurDonusum(PAGE sayfa, float gen, float yuk, double* M) {
+    const double K = 1000.0, U = 1000.0;
+    int g = (int)lround(gen * K), y = (int)lround(yuk * K);
+    int x0, y0, x1, y1, x2, y2;
+    if (g > 0 && y > 0
+        && P.PageToDevice(sayfa, 0, 0, g, y, 0, 0.0, 0.0, &x0, &y0)
+        && P.PageToDevice(sayfa, 0, 0, g, y, 0, U, 0.0, &x1, &y1)
+        && P.PageToDevice(sayfa, 0, 0, g, y, 0, 0.0, U, &x2, &y2)) {
+        // Aygıtta y aşağı; görünen sayfada y yukarı: Y = yuk - py.
+        M[0] = (x1 - x0) / (U * K); M[1] = -(y1 - y0) / (U * K);
+        M[2] = (x2 - x0) / (U * K); M[3] = -(y2 - y0) / (U * K);
+        M[4] = x0 / K;              M[5] = yuk - y0 / K;
+    } else {
+        M[0] = 1; M[1] = 0; M[2] = 0; M[3] = 1; M[4] = 0; M[5] = 0;
+    }
+}
+
+// Kutunun (sol, alt, sağ, üst) dört köşesini çevirir; çıktı: sol, sağ, alt, üst (glif alanlarının sırası).
+static void cevirKutu(const double* M, double l, double b, double r, double t, float* o) {
+    double xs[4] = { l, r, l, r }, ys[4] = { b, b, t, t };
+    double x0 = 1e30, x1 = -1e30, y0 = 1e30, y1 = -1e30;
+    for (int k = 0; k < 4; k++) {
+        double X = M[0] * xs[k] + M[2] * ys[k] + M[4], Y = M[1] * xs[k] + M[3] * ys[k] + M[5];
+        if (X < x0) x0 = X;
+        if (X > x1) x1 = X;
+        if (Y < y0) y0 = Y;
+        if (Y > y1) y1 = Y;
+    }
+    o[0] = (float)x0; o[1] = (float)x1; o[2] = (float)y0; o[3] = (float)y1;
+}
+
 // Bir sayfanın glifleri. Döner: Object[3] = { float[] veri (glif başına ALAN değer), String[] yazı tipleri,
 // float[2] sayfa genişliği/yüksekliği }. Glif alanları PdfBelgesi.Glif ile aynı sıradadır.
 JNIEXPORT jobjectArray JNICALL
@@ -152,6 +187,10 @@ Java_tr_mehaz_app_core_pdf_PdfYerel_glifler(JNIEnv* env, jclass c, jlong d, jint
     if (!sayfa) return NULL;
     TPAGE tp = P.TextLoadPage(sayfa);
     float boyut[2] = { P.GetPageWidthF(sayfa), P.GetPageHeightF(sayfa) };
+    // 3.0.0 (11.6): glif koordinatları sayfanın görünen yönüne çevrilir (nokta, y yukarı, sol alt köşe 0).
+    // Sayfa döndürülmüşse (/Rotate) ya da kırpma kutusu kaydırılmışsa satır kurucu ve OCR kırpması da doğru çalışır.
+    double M[6];
+    gorunurDonusum(sayfa, boyut[0], boyut[1], M);
     int n = tp ? P.CountChars(tp) : 0;
     if (n < 0) n = 0;
     float* v = (float*)malloc(sizeof(float) * ALAN * (n > 0 ? n : 1));
@@ -174,8 +213,8 @@ Java_tr_mehaz_app_core_pdf_PdfYerel_glifler(JNIEnv* env, jclass c, jlong d, jint
         }
         float* g = v + (size_t)i * ALAN;
         g[0] = (float)P.GetUnicode(tp, i);
-        g[1] = (float)l; g[2] = (float)r; g[3] = (float)b; g[4] = (float)t;
-        g[5] = (float)ox; g[6] = (float)oy;
+        cevirKutu(M, l, b, r, t, g + 1);
+        g[5] = (float)(M[0] * ox + M[2] * oy + M[4]); g[6] = (float)(M[1] * ox + M[3] * oy + M[5]);
         // Etkin yazı boyu: Tf boyu × metin matrisinin ölçeği ("/F 1 Tf 11 0 0 11 Tm" biçiminde Tf boyu 1'dir).
         float m[6] = { 1, 0, 0, 1, 0, 0 };
         double olcek = 1.0;
@@ -185,7 +224,7 @@ Java_tr_mehaz_app_core_pdf_PdfYerel_glifler(JNIEnv* env, jclass c, jlong d, jint
             if (det > 1e-12) olcek = sqrt(det);
         }
         g[7] = (float)(P.GetFontSize(tp, i) * olcek);
-        g[8] = P.GetCharAngle(tp, i);
+        g[8] = P.GetCharAngle(tp, i) + (float)atan2(M[1], M[0]);
         g[9] = (float)P.GetFontWeight(tp, i);
         g[10] = (float)((P.IsGenerated(tp, i) == 1 ? 1 : 0) | (P.HasUnicodeMapError(tp, i) == 1 ? 2 : 0));
         g[11] = (float)adNo;
@@ -193,7 +232,9 @@ Java_tr_mehaz_app_core_pdf_PdfYerel_glifler(JNIEnv* env, jclass c, jlong d, jint
         // Geniş kutu (FS_RECTF: sol, üst, sağ, alt): yatayda çıkış noktasından ilerleme genişliğine kadar.
         float gk[4] = { (float)l, (float)t, (float)r, (float)b };
         P.GetLooseCharBox(tp, i, gk);
-        g[13] = gk[0]; g[14] = gk[2];
+        float gc[4];
+        cevirKutu(M, gk[0], gk[3], gk[2], gk[1], gc);
+        g[13] = gc[0]; g[14] = gc[1];
     }
     jfloatArray jv = (*env)->NewFloatArray(env, ALAN * n);
     if (!jv) { free(v); if (tp) P.TextClosePage(tp); P.ClosePage(sayfa); return NULL; } // OutOfMemoryError bekliyor
@@ -357,3 +398,4 @@ Java_tr_mehaz_app_core_pdf_PdfYerel_sayfaBoyutu(JNIEnv* env, jclass c, jlong d, 
     if (a) (*env)->SetFloatArrayRegion(env, a, 0, 2, v);
     return a;
 }
+

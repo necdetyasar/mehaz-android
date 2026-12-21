@@ -63,10 +63,15 @@ fun KitapDuzenleme(k: KitapKaydi, onBitti: () -> Unit) {
     var dal by rememberSaveable(k.id) { mutableStateOf(k.dal) }
     var baski by rememberSaveable(k.id) { mutableStateOf(k.baski ?: "") }
     var serhEttigi by rememberSaveable(k.id) { mutableStateOf(k.serhEttigi) }
+    // 3.0.0 (11.6): kitap dili elle: "tr", "ar" ya da "karma" (Türkçe metin, Arapça süzgecinde de).
+    var dil by rememberSaveable(k.id) { mutableStateOf(if (k.karma) "karma" else k.dil) }
     var hata by rememberSaveable(k.id) { mutableStateOf<String?>(null) }
     var kaydediliyor by rememberSaveable(k.id) { mutableStateOf(false) }
 
-    val bilgi = KitapBilgisi(ad, muellif, dal, cilt, baski, serhEttigi)
+    val bilgi = KitapBilgisi(
+        ad, muellif, dal, cilt, baski, serhEttigi,
+        dil = if (dil == "karma") "tr" else dil, karma = dil == "karma",
+    )
     val onizleme = k.copy(baslik = ad.trim().ifEmpty { k.baslik }, muellif = muellif.trim().ifEmpty { null }, cilt = cilt.trim().ifEmpty { null }, dal = dal)
 
     SubpageHeader("Bilgileri düzenle", onBack = onBitti)
@@ -136,6 +141,25 @@ fun KitapDuzenleme(k: KitapKaydi, onBitti: () -> Unit) {
                 )
             }
         }
+    }
+
+    SectionTitle("Dil")
+    Text(
+        "Okuyucunun yönünü ve Araştır'daki Dil süzgecini belirler. Kitabın metni değişmez.",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
+        listOf("tr" to "Türkçe", "ar" to "Arapça", "karma" to "Karma").forEach { (deger, ad) ->
+            FilterChip(selected = dil == deger, onClick = { dil = deger }, label = { Text(ad) })
+        }
+    }
+    if (dil == "karma") {
+        Text(
+            "Karma: metin soldan sağa okunur; kitap Araştır'da hem Türkçe hem Arapça süzgecinde çıkar.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 
     SectionTitle("İlim dalı")

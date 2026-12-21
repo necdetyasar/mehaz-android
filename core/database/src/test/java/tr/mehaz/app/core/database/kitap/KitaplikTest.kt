@@ -171,6 +171,27 @@ class KitaplikTest {
         }
     }
 
+    /** 3.0.0 (11.6): kitap dili elle; Karma "tr" kalır ve işaretlenir; dil verilmezse değişmez; metin değişmez. */
+    @Test fun dilElleSecilir() {
+        val (vt, k) = hazir()
+        vt.use {
+            val once = k.sayfa("bir", 3)
+            val ilkDil = k.kitap("bir")!!.dil
+            assertTrue(k.bilgiGuncelle("bir", KitapBilgisi("Birinci", null, null, null)))
+            assertEquals(ilkDil, k.kitap("bir")!!.dil)
+            assertTrue(k.bilgiGuncelle("bir", KitapBilgisi("Birinci", null, null, null, dil = "ar")))
+            assertEquals("ar", k.kitap("bir")!!.dil)
+            assertFalse(k.kitap("bir")!!.karma)
+            assertEquals("ar", ((MiniJson.oku(k.okuyucuMeta("bir")!!) as List<*>)[0] as Map<*, *>)["lang"])
+            assertTrue(k.bilgiGuncelle("bir", KitapBilgisi("Birinci", null, null, null, dil = "tr", karma = true)))
+            assertEquals("tr", k.kitap("bir")!!.dil)
+            assertTrue(k.kitap("bir")!!.karma)
+            assertTrue(k.bilgiGuncelle("bir", KitapBilgisi("Birinci", null, null, null, dil = "tr")))
+            assertFalse(k.kitap("bir")!!.karma)
+            assertEquals(once, k.sayfa("bir", 3))
+        }
+    }
+
     /** 1.24.0 (K66): baskı ve elle girilen şerh bağı; iki yönlü okunur, kitap metni değişmez, bağ kaldırılabilir. */
     @Test fun baskiVeSerhBagi() {
         val (vt, k) = hazir()
@@ -207,6 +228,9 @@ class KitaplikTest {
                 KitapBilgisi("Ad", null, null, null, baski = "x".repeat(121)),
                 KitapBilgisi("Ad", null, null, null, serhEttigi = "../iki"),
                 KitapBilgisi("Ad", null, null, null, serhEttigi = "bir"),
+                KitapBilgisi("Ad", null, null, null, dil = "fa"),
+                KitapBilgisi("Ad", null, null, null, dil = "ar", karma = true),
+                KitapBilgisi("Ad", null, null, null, karma = true),
             )
             for (b in gecersiz) {
                 try {

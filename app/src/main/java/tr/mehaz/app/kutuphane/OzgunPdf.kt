@@ -7,7 +7,8 @@ import java.io.File
 /**
  * Eklenen PDF'in özgün dosyası (Paket B, K75; PLAN 8.4 "Özgün PDF sayfası görünümü"). OCR'lı sayfayı özgün
  * görüntüsüyle karşılaştırmak için uygulamanın özel klasöründe saklanır (dosya özetiyle adlandırılır); kitap
- * silinince silinir. Yedeğe girmez (kitap dosyası); yedekten dönen kitapta özgün sayfa, PDF yeniden eklenince gelir.
+ * silinince silinir. Yedeğe girmez (kitap dosyası); yedekten dönen kitapta özgün sayfa, aynı PDF yeniden seçilince bağlanır
+ * (3.0.0, 11.6: kitap güncelse yeniden okunmaz, yalnız dosya saklanır; okuyucu o zamana dek "Özgün dosya yok" der).
  */
 object OzgunPdf {
     private const val ETIKET = "MehazOzgunPdf"

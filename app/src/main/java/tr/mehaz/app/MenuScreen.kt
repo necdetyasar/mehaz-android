@@ -620,6 +620,14 @@ private fun DefterKarti(k: Defter.Kayit, bolum: DefterBolumu, eserAdiyla: Boolea
                     else -> Text(k.bolum?.takeIf { it.isNotBlank() } ?: "Sayfa ${k.sayfa}", style = MaterialTheme.typography.bodyLarge)
                 }
             }
+            if (k.ocrKontrolsuz) {
+                Text(
+                    "OCR – kontrol edilmedi",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(top = MehazTokens.Space.S.dp),
+                )
+            }
             if (k.konumBelirsiz) {
                 Text(
                     "Konum belirsiz: kitabın metni veya sayfası değişmiş. Kayıt korunuyor; sayfa yaklaşık yerde açılır.",

@@ -62,6 +62,7 @@ class OkuyucuActivity : ComponentActivity() {
     @Volatile private var yazilanKonum: Int? = null
     /** Kitabın özgün PDF'i cihazda var (Paket B, K75): okuyucu "Özgün sayfa" düğmesini gösterir. */
     @Volatile private var ozgunSayfa = false
+    @Volatile private var ozgunYok = false
 
     /** Özgün sayfa / OCR düzeltme ekranı; metin kaydedildiyse okuyucu açık sayfayı yeniden çizer. */
     private val ozgunSayfaEkrani = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) {
@@ -130,11 +131,16 @@ class OkuyucuActivity : ComponentActivity() {
             metaJson = k.okuyucuMeta(id, tr.mehaz.app.KutuphaneListesi.okuyucuTonu(dal))
             kapakRengi = kayit?.let { tr.mehaz.app.KutuphaneListesi.kapakRengi(it) }
             cilt = kayit?.cilt
-            ozgunSayfa = runCatching {
+            // 3.0.0 (11.6): fotoğraflardan oluşan kitap da 'pdf' türüyle yazılır; onun özgün PDF'i hiç olmaz.
+            val pdfSha = runCatching {
                 KutuphaneDeposu.yazici.submit<String?> {
-                    KutuphaneDeposu.vt(app).tek("SELECT source_sha256 FROM book WHERE id=? AND source_kind='pdf'", id) { it.metin(0) }
-                }.get()?.let { tr.mehaz.app.kutuphane.OzgunPdf.dosya(app, it) } != null
-            }.getOrDefault(false)
+                    KutuphaneDeposu.vt(app).tek(
+                        "SELECT source_sha256 FROM book WHERE id=? AND source_kind='pdf' AND lower(coalesce(source_name,'')) LIKE '%.pdf'", id,
+                    ) { it.metin(0) }
+                }.get()
+            }.getOrNull()
+            ozgunSayfa = pdfSha?.let { tr.mehaz.app.kutuphane.OzgunPdf.dosya(app, it) } != null
+            ozgunYok = pdfSha != null && !ozgunSayfa
         }
 
         webView = OkuyucuWebView(this)
@@ -213,6 +219,7 @@ class OkuyucuActivity : ComponentActivity() {
                             altBosluk = altBosluk,
                             kitaptaAra = true,
                             ozgunSayfa = ozgunSayfa,
+                            ozgunYok = ozgunYok,
                             aramaTerimleri = aramaTerimleri,
                             defterden = defterden,
                             vurguId = vurguId,

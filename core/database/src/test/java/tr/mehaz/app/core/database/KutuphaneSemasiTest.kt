@@ -65,6 +65,15 @@ class KutuphaneSemasiTest {
                     assertEquals(19, e.birincilKod)
                 }
             }
+            // 11.6: kitap dili "Karma" sütunu; eski kitaplarda 0, yalnız 0/1.
+            assertEquals(0, vt.tek("SELECT lang_mixed FROM book WHERE id='k'") { it.int(0) })
+            vt.calistir("UPDATE book SET lang='tr', lang_mixed=1 WHERE id='k'")
+            try {
+                vt.calistir("UPDATE book SET lang_mixed=2 WHERE id='k'")
+                fail("lang_mixed=2 kabul edilmemeliydi")
+            } catch (e: SqliteHatasi) {
+                assertEquals(19, e.birincilKod)
+            }
             vt.calistir("DELETE FROM book WHERE id='k'")
             assertEquals(0, vt.tek("SELECT count(*) FROM toc_user") { it.int(0) })
         }

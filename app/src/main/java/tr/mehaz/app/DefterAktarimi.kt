@@ -81,6 +81,7 @@ object DefterAktarimi {
             renkAdi(k.renk).takeIf { k.tur == Defter.Tur.VURGU && it.isNotEmpty() }?.let { "$it vurgu" },
             java.text.SimpleDateFormat("d MMM yyyy", tr).apply { timeZone = zamanDilimi }.format(java.util.Date(k.zaman)),
             if (k.konumBelirsiz) "konum belirsiz" else null,
+            if (k.ocrKontrolsuz) "OCR – kontrol edilmedi" else null,
         ).joinToString(" · ")
         if (md) {
             if (k.tur != Defter.Tur.YER_IMI) append('\n')

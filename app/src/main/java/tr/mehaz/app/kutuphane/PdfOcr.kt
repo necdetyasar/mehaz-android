@@ -49,6 +49,8 @@ object PdfOcr {
 
     /** Tamamı OCR'lanacak sayfa: metin katmanında bundan az harf var. */
     private const val EN_AZ_HARF = 20
+    /** Metin katmanında çözülemeyen yazının yer tutucusu (core:pdf Yazi.OKUNAMADI). */
+    private const val OKUNAMADI = '\uFFFC'
     /** Okunamayan satır ancak motor bu güvenin üstündeyse yerine yazılır. */
     private const val SATIR_GUVENI = 50
     /** Sayfa görüntüsü: 300 nokta/inç; uzun kenar en çok 4200 piksel. */
@@ -129,7 +131,8 @@ object PdfOcr {
                         val guven = (sonuc["g"] as? Number)?.toInt() ?: 0
                         if (guven >= SATIR_GUVENI && metin.any { it.isLetter() }) {
                             val eski = sayfalar[i][j]
-                            sayfalar[i][j] = eski.copy(metin = metin)
+                            val parcaMi = sonuc["p"] == true && eski.metin.count { it == OKUNAMADI } == 1
+                            sayfalar[i][j] = eski.copy(metin = if (parcaMi) parcaYerlestir(eski.metin, metin) else metin)
                             guvenler[i] = minOf(guvenler[i] ?: 100, guven)
                             okunanSatir++
                         } else {
@@ -242,21 +245,30 @@ object PdfOcr {
         return mapOf("g" to d.guven, "s" to d.satirlar.map { listOf(it.metin, it.baslik, it.paragrafBasi) })
     }
 
+    /** Parçanın OCR'ını satırdaki tek "okunamadı" işaretinin yerine yazar (3.0.0, 11.6). */
+    internal fun parcaYerlestir(satir: String, ocr: String): String =
+        satir.replace(OKUNAMADI.toString(), ocr.replace('\n', ' ').trim()).replace(Regex(" {2,}"), " ").trim()
+
     private fun satirOku(belge: PdfBelgesi, motor: OcrOkuyucu, sayfa: PdfCozucu.CozulmusSayfa, j: Int, i: Int): Map<String, Any?> {
-        val k = sayfa.satirlar[j].okunamazKutu ?: return mapOf("g" to 0, "m" to "")
+        val st = sayfa.satirlar[j]
+        // 3.0.0 (11.6): okunamayan yer tek parçaysa yalnız o parça okunur ("p": parça), satırın geri kalanı korunur.
+        val parca = st.okunamazParca
+        val k = parca ?: st.okunamazKutu ?: return mapOf("g" to 0, "m" to "")
         val o = olcek(sayfa.genislik, sayfa.yukseklik)
         val pay = (k.ust - k.alt) * 0.35f
+        // Parçada yan pay dar tutulur: komşu kelimenin harfleri okunmasın.
+        val yanPay = if (parca != null) (k.ust - k.alt) * 0.12f else pay
         val kirp = intArrayOf(
-            ((k.sol - pay) * o).toInt(),
+            ((k.sol - yanPay) * o).toInt(),
             ((sayfa.yukseklik - k.ust - pay) * o).toInt(),
-            ((k.sag - k.sol + 2 * pay) * o).toInt() + 1,
+            ((k.sag - k.sol + 2 * yanPay) * o).toInt() + 1,
             ((k.ust - k.alt + 2 * pay) * o).toInt() + 1,
         )
         val goruntu = belge.goruntu(i, o, kirp) ?: return mapOf("g" to 0, "m" to "")
         val satirlar = motor.oku(goruntu, tekSatir = true)
         val metin = OcrDuzeni.temizle(satirlar.joinToString(" ") { it.metin })
         val guven = if (satirlar.isEmpty()) 0 else satirlar.map { it.guven }.average().toInt()
-        return mapOf("g" to guven, "m" to metin)
+        return mapOf("g" to guven, "m" to metin, "p" to (parca != null))
     }
 
     // ------------------------------------------------------------ önbellek

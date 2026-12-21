@@ -87,7 +87,7 @@ function blockHTML(bl,bi,hls,rx){const[ty,raw]=bl;if(ty==='H')return raw.replace
  const inner=spans(pl.t,rs),a=`data-b="${bi}"`;
  if(ty==='p')return`<p ${a}>${inner}</p>`;if(ty==='q')return`<p class="q" ${a}>${inner}</p>`;
  return`<h3 class="h ${ty==='h'?'h2':ty}" ${a}>${inner}</h3>`}
-async function renderPage(){const b=cur.b,pi=cur.pi;selbar.classList.remove('on');try{getSelection().removeAllRanges()}catch(e){}const pg=await getPage(b,pi);if(cur.pi!==pi||cur.b!==b||cur.home)return;if(!pg){toast('Sayfa açılamadı');if(!cur.n)showHome();return}const[n,rawBlocks,ex]=pg;const blocks=expand(rawBlocks);cur.n=n;
+async function renderPage(){const b=cur.b,pi=cur.pi;selbar.classList.remove('on');try{getSelection().removeAllRanges()}catch(e){}const pg=await getPage(b,pi);if(cur.pi!==pi||cur.b!==b||cur.home)return;if(!pg){toast('Sayfa açılamadı');if(!cur.n)showHome();return}const[n,rawBlocks,ex]=pg;const blocks=expand(rawBlocks);cur.n=n;cur.ex=ex;
  const hls=S.hls.filter(h=>h.bk===b.id&&h.n===n);
  let html=ocrBanner(ex)+blocks.map((bl,i)=>blockHTML(bl,i,hls,CTX.rx)).join('');
  const prev=pi>0,next=pi<b.nums.length-1,ar=b.rtl;
@@ -230,9 +230,11 @@ selbar.addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)r
  if(i.a!==i.z||!i.a){toast('Vurgu için tek paragraf içinde seçim yapın');return}
  const el=i.a,s=offs(el,i.r.startContainer,i.r.startOffset),en=offs(el,i.r.endContainer,i.r.endOffset);if(en<=s)return;
  const h={id:'h'+Date.now(),bk:cur.b.id,n:cur.n,b:+el.dataset.b,s,e:en,c:a==='note'?1:+a[1],t:el.textContent.slice(s,en).slice(0,400),note:'',ts:Date.now()};S.hls.push(h);save();getSelection().removeAllRanges();selbar.classList.remove('on');const st=rS.scrollTop;renderPage().then(()=>{rS.scrollTop=st;if(a==='note')hlSheet(h.id)})});
-function cite(){return cur.b.at?`— ${cur.b.title}, ${cur.b.at[cur.n-1]}`:`— ${cur.b.title}, s. ${cur.n}`}
-async function copyText(t){t=t.trim();if(S.prefs.cite)t+='\n'+cite();send({t:'copy',text:t});toast('Kopyalandı'+(S.prefs.cite?' (kaynakla)':''));selbar.classList.remove('on')}
-document.addEventListener('copy',e=>{if(view!=='reader'||!S.prefs.cite)return;const i=selInfo();if(!i)return;e.clipboardData.setData('text/plain',i.text.trim()+'\n'+cite());e.preventDefault()});
+const OCRK='OCR – kontrol edilmedi',ocrK=()=>isObj(cur.ex)&&cur.ex.o===1;
+function cite(){return(cur.b.at?`— ${cur.b.title}, ${cur.b.at[cur.n-1]}`:`— ${cur.b.title}, s. ${cur.n}`)+(ocrK()?' · '+OCRK:'')}
+function kuyruk(){return S.prefs.cite?'\n'+cite():(ocrK()?`\n(${OCRK})`:'')}
+async function copyText(t){t=t.trim()+kuyruk();send({t:'copy',text:t});toast('Kopyalandı'+(S.prefs.cite?' (kaynakla)':''));selbar.classList.remove('on')}
+document.addEventListener('copy',e=>{if(view!=='reader'||!(S.prefs.cite||ocrK()))return;const i=selInfo();if(!i)return;e.clipboardData.setData('text/plain',i.text.trim()+kuyruk());e.preventDefault()});
 function hlSheet(id){const h=S.hls.find(x=>x.id===id);if(!h)return;const b=BY[h.bk];
  openSheet(`<div class="sh"><h3>Vurgu</h3><button class="ib" data-close>${ic('x')}</button></div><div class="sb"><div class="pv"><div class="${b.rtl?'t2':'t1'}" style="max-height:120px;overflow:auto;font-size:${b.rtl?'22px':'15px'}">${esc(h.t)}</div></div><div class="chips" style="gap:12px">${[1,2,3].map(c=>`<button class="chip ${h.c===c?'on':''}" data-c="${c}"><span class="dot d${c}" style="margin:0 6px 0 0"></span>${['Sarı','Yeşil','Pembe'][c-1]}</button>`).join('')}</div><textarea class="fi" id="hn" placeholder="Not ekle…">${esc(h.note||'')}</textarea><div style="display:flex;gap:10px"><button class="btn2" id="hd" style="flex:1">Sil</button><button class="btn" id="hs" style="flex:2">Kaydet</button></div></div>`,{},()=>{let col=h.c;$$('[data-c]',$('#sheet')).forEach(e=>e.onclick=()=>{col=+e.dataset.c;$$('[data-c]',$('#sheet')).forEach(x=>x.classList.toggle('on',x===e))});
   $('#hs').onclick=()=>{h.c=col;h.note=$('#hn').value.trim();save();closeSheet();if(cur&&cur.b.id===h.bk)renderPage()};
@@ -286,7 +288,7 @@ BR.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(!isObj(m))ret
  if(typeof m.id==='number'){const p=PEND.get(m.id);if(p){PEND.delete(m.id);m.ok===true?p.res(m):p.rej(m)}return}
  if(m.t==='closeSheet')closeSheet();else if(m.t==='reset')doReset();else if(m.t==='sa')setSa(m);else if(m.t==='close')leave();else if(m.t==='navBack')navBack();else if(m.t==='reload')reloadPage()};
 /* Paket B (K75): OCR ile okunan sayfanın etiketi; düzeltme sonrası sayfa yeniden okunur. */
-function ocrBanner(ex){if(!isObj(ex)||(ex.o!==1&&ex.o!==2))return'';const ok=ex.o===2,g=typeof ex.g==='number'?` · güven %${Math.round(ex.g)}`:'';return`<div class="ocrb${ok?' ok':''}" dir="ltr"><span class="ocrt">${ok?'OCR · kontrol edildi':'OCR – kontrol edilmedi'}${g}</span><span class="ocrd">${FEAT.orig===true?'<button data-orig>Özgün sayfa</button>':''}<button data-fix>${ok?'Düzelt':'Kontrol et'}</button></span></div>`}
+function ocrBanner(ex){if(!isObj(ex)||(ex.o!==1&&ex.o!==2))return'';const ok=ex.o===2,g=typeof ex.g==='number'?` · güven %${Math.round(ex.g)}`:'';return`<div class="ocrb${ok?' ok':''}" dir="ltr"><span class="ocrt">${ok?'OCR · kontrol edildi':'OCR – kontrol edilmedi'}${g}</span><span class="ocrd">${FEAT.orig===true?'<button data-orig>Özgün sayfa</button>':FEAT.origNone===true?'<span class="ocrn">Özgün dosya yok · PDF yeniden eklenince bağlanır</span>':''}<button data-fix>${ok?'Düzelt':'Kontrol et'}</button></span></div>`}
 function reloadPage(){CACHE.clear();if(cur&&cur.b&&!cur.home)renderPage()}
 function fail(){document.body.insertAdjacentHTML('afterbegin','<p style="padding:20px;position:relative;z-index:99">Okuyucu açılamadı.</p>')}
 ask({t:'init'}).then(m=>{if(!Array.isArray(m.meta)){fail();return}META=m.meta;BOOKS=META.map((x,i)=>({...x,i,rtl:x.lang==='ar'}));BY=Object.fromEntries(BOOKS.map(b=>[b.id,b]));

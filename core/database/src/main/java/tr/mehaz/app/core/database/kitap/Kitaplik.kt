@@ -36,6 +36,8 @@ data class KitapKaydi(
     val dalOtomatik: Boolean = false,
     /** Kitabın üretildiği dosya türü: "txt", "md", "pdf"; Kütüphane.html'den geldiyse null (K73). */
     val kaynakTuru: String? = null,
+    /** Kullanıcı dili "Karma" seçti (3.0.0, 11.6): [dil] "tr", Araştır'da Arapça süzgecinde de görünür. */
+    val karma: Boolean = false,
 ) {
     /** Okunan kısım yüzdesi (son okunan sayfa dahil); hiç açılmadıysa null. */
     val yuzde: Int?
@@ -50,6 +52,9 @@ data class KitapBilgisi(
     val cilt: String?,
     val baski: String? = null,
     val serhEttigi: String? = null,
+    /** 3.0.0 (11.6): kitabın dili elle: "tr", "ar"; null = değişmez. [karma] yalnız "tr" ile. */
+    val dil: String? = null,
+    val karma: Boolean = false,
 ) {
     /** Geçersizse sade Türkçe sebep; geçerliyse null. */
     fun hata(): String? = when {
@@ -60,6 +65,8 @@ data class KitapBilgisi(
         (baski?.trim()?.length ?: 0) > EN_UZUN_BASKI -> "Baskı bilgisi en çok $EN_UZUN_BASKI harf olabilir."
         serhEttigi != null && !KIMLIK.matches(serhEttigi) -> "Şerh ettiği kitap geçersiz."
         dal != null && !DAL.matches(dal) -> "İlim dalı geçersiz."
+        dil != null && dil !in setOf("tr", "ar") -> "Dil geçersiz."
+        karma && dil != "tr" -> "Karma dil yalnız Türkçe metinle seçilir."
         listOfNotNull(baslik, muellif, cilt, baski).any { s -> s.any { it.isISOControl() } } -> "Satır sonu ve görünmez karakter kullanılamaz."
         else -> null
     }
@@ -72,6 +79,8 @@ data class KitapBilgisi(
         cilt = cilt?.trim()?.takeIf { it.isNotEmpty() },
         baski = baski?.trim()?.takeIf { it.isNotEmpty() },
         serhEttigi = serhEttigi,
+        dil = dil,
+        karma = karma,
     )
 
     companion object {
@@ -99,7 +108,7 @@ class Kitaplik(private val vt: Veritabani, private val saat: () -> Long = System
                (SELECT max(no) FROM page p WHERE p.book_id=b.id),
                b.added_at, pos.page_no,
                (SELECT idx FROM page p WHERE p.book_id=b.id AND p.no=pos.page_no),
-               pos.updated_at, b.archived_at, b.edition, b.commentary_of, b.category_auto, b.source_kind
+               pos.updated_at, b.archived_at, b.edition, b.commentary_of, b.category_auto, b.source_kind, b.lang_mixed
         FROM book b LEFT JOIN position pos ON pos.book_id=b.id
     """.trimIndent()
 
@@ -125,6 +134,7 @@ class Kitaplik(private val vt: Veritabani, private val saat: () -> Long = System
         serhEttigi = s.metin(17),
         dalOtomatik = s.int(18) == 1,
         kaynakTuru = s.metin(19),
+        karma = s.int(20) == 1,
     )
 
     /** Bütün kitaplar, eklenme sırasıyla. */
@@ -144,6 +154,10 @@ class Kitaplik(private val vt: Veritabani, private val saat: () -> Long = System
         bilgi.hata()?.let { throw IllegalArgumentException(it) }
         require(bilgi.serhEttigi != id) { "Kitap kendisinin şerhi olamaz." }
         val b = bilgi.duzenlenmis()
+        if (b.dil != null) {
+            // Dil değişince okuyucu yönü ve Araştır süzgeci değişir; kitap metni ve arama dizini değişmez.
+            if (vt.calistir("UPDATE book SET lang=?, lang_mixed=? WHERE id=?", b.dil, if (b.karma) 1 else 0, id) != 1) return false
+        }
         return vt.calistir(
             // Kullanıcı bilgiyi kaydedince dal onaylanmış sayılır (K73): otomatik işareti kalkar.
             "UPDATE book SET title=?, author=?, category=?, volume=?, edition=?, commentary_of=?, category_auto=0 WHERE id=?",

@@ -286,6 +286,32 @@ def turkce():
     yaz("turkce_duz", "Temizlik bahsinde önce suyun kısımları anlatılır. Mutlak su, hiçbir kaydı olmaksızın su denilen sudur ve onunla abdest alınır.\nMüellif bu konuda farklı görüşleri karşılaştırmış, delillerini tek tek zikretmiştir. Öğle ve ikindi namazları da ayrıca anlatılmıştır.")
 
 
+def donuk_kaydirilmis():
+    """3.0.0 (11.6): aynı Türkçe sayfa (a) içerik yan yatırılıp /Rotate 90 ile düz gösterilir, (b) kırpma kutusu
+    kaydırılmıştır (sol alt köşe 0 değil). Görünen sayfa ve beklenen metin turkce_duz ile aynıdır."""
+    from pypdf import PdfReader, PdfWriter, Transformation
+    from pypdf.generic import RectangleObject
+    kaynak = os.path.join(BURA, "turkce_duz.pdf")
+    w = PdfWriter(clone_from=kaynak)
+    s = w.pages[0]
+    gen, yuk = float(s.mediabox.width), float(s.mediabox.height)
+    # İçerik saat yönünün tersine 90° döner (sayfa uzayında yan yatar); /Rotate 90 (saat yönünde) görünümde düzeltir.
+    s.add_transformation(Transformation(ctm=(0, 1, -1, 0, yuk, 0)))
+    s.mediabox = RectangleObject([0, 0, yuk, gen])
+    s.cropbox = RectangleObject([0, 0, yuk, gen])
+    s.rotate(90)
+    w.write(os.path.join(BURA, "donuk.pdf"))
+    w = PdfWriter(clone_from=kaynak)
+    s = w.pages[0]
+    s.add_transformation(Transformation().translate(57, 83))
+    s.mediabox = RectangleObject([57, 83, 57 + gen, 83 + yuk])
+    s.cropbox = RectangleObject([57, 83, 57 + gen, 83 + yuk])
+    w.write(os.path.join(BURA, "kaydirilmis.pdf"))
+    for ad in ("donuk", "kaydirilmis"):
+        with open(os.path.join(BURA, "turkce_duz.txt"), encoding="utf-8") as f:
+            yaz(ad, f.read())
+
+
 if __name__ == "__main__":
     chromium(); iki_sutun(); gorsel()
     eski("eski_cp1256", "cp1256", "WinAnsiEncoding")
@@ -294,5 +320,5 @@ if __name__ == "__main__":
     eski("eski_bilinmeyen", "cp1256", "WinAnsiEncoding", bilinmeyen=True)
     eski("eski_mac_olcekli", "mac_arabic", "MacRomanEncoding", olcekli=True)
     osmanlica()
-    sahte_kalin(); etiketli(); turkce()
+    sahte_kalin(); etiketli(); turkce(); donuk_kaydirilmis()
     print("tamam")

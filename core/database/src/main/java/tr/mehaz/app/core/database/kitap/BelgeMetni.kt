@@ -382,7 +382,7 @@ object BelgeMetni {
     /**
      * PDF dönüştürücüsünün metin sürümü (book.text_revision): 1 = 2.4.0 (Android PDF motoru), 2 = Paket A2 (pdfium,
      * satır kurucu, eski kodlama onarımı); 3 = Paket B (taranmış sayfa ve okunamayan yazı OCR ile); 4 = 3.0.0 (K76: Arapça
-     * için Waraqa, yazı tipi öğrenme). Eski sürümle eklenmiş
+     * için Waraqa, yazı tipi öğrenme, döndürülmüş sayfa, yalnız okunamayan parçanın OCR'ı). Eski sürümle eklenmiş
      * PDF yeniden eklenince yerinde yenilenir; kullanıcının düzelttiği ya da kontrol ettiği sayfalar korunur.
      */
     const val PDF_METIN_SURUMU = 4

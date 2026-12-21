@@ -363,4 +363,19 @@ function tocAdd(txt){const title=txt.replace(/\\s+/g,' ').trim().slice(0,200);tr
 /* settings */
 function settingsSheet(""")
 
+# M20 (3.0.0, K76): kontrol edilmemiş OCR sayfasından kopyalanan metin "OCR – kontrol edilmedi" notunu taşır
+# (kaynak satırının sonunda; kaynak eklenmiyorsa ayrı satırda). Sayfa kontrol edilince not kalkar.
+rep("""const[n,rawBlocks,ex]=pg;const blocks=expand(rawBlocks);cur.n=n;""","""const[n,rawBlocks,ex]=pg;const blocks=expand(rawBlocks);cur.n=n;cur.ex=ex;""")
+rep("""function cite(){return cur.b.at?`— ${cur.b.title}, ${cur.b.at[cur.n-1]}`:`— ${cur.b.title}, s. ${cur.n}`}""",
+    """const OCRK='OCR – kontrol edilmedi',ocrK=()=>isObj(cur.ex)&&cur.ex.o===1;
+function cite(){return(cur.b.at?`— ${cur.b.title}, ${cur.b.at[cur.n-1]}`:`— ${cur.b.title}, s. ${cur.n}`)+(ocrK()?' · '+OCRK:'')}
+function kuyruk(){return S.prefs.cite?'\\n'+cite():(ocrK()?`\\n(${OCRK})`:'')}""")
+rep("""async function copyText(t){t=t.trim();if(S.prefs.cite)t+='\\n'+cite();""","""async function copyText(t){t=t.trim()+kuyruk();""")
+rep("""document.addEventListener('copy',e=>{if(view!=='reader'||!S.prefs.cite)return;const i=selInfo();if(!i)return;e.clipboardData.setData('text/plain',i.text.trim()+'\\n'+cite());""",
+    """document.addEventListener('copy',e=>{if(view!=='reader'||!(S.prefs.cite||ocrK()))return;const i=selInfo();if(!i)return;e.clipboardData.setData('text/plain',i.text.trim()+kuyruk());""")
+
+# M20b: özgün PDF'i cihazda olmayan PDF kitabında (yedekten dönen kitap; FEAT.origNone) şeritte not çıkar.
+rep("""<span class=\"ocrd\">${FEAT.orig===true?'<button data-orig>Özgün sayfa</button>':''}""",
+    """<span class=\"ocrd\">${FEAT.orig===true?'<button data-orig>Özgün sayfa</button>':FEAT.origNone===true?'<span class=\"ocrn\">Özgün dosya yok · PDF yeniden eklenince bağlanır</span>':''}""")
+
 open(sys.argv[2],'w').write(out)

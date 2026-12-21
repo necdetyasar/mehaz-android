@@ -199,6 +199,8 @@ object Kopru {
         cilt: String? = null,
         /** Paket B (K75): kitabın özgün PDF'i cihazda; okuyucu "Özgün sayfa" düğmesini gösterir. */
         ozgunSayfa: Boolean = false,
+        /** 3.0.0 (11.6): PDF kitabı ama özgün dosya cihazda yok (yedekten dönmüş); OCR şeridinde not çıkar. */
+        ozgunYok: Boolean = false,
     ): String = buildString {
         append("{\"id\":").append(id).append(",\"ok\":true")
         append(",\"meta\":").append(metaJson)
@@ -214,7 +216,8 @@ object Kopru {
         }
         append('}')
         append(",\"sa\":{\"top\":").append(ustBosluk).append(",\"bottom\":").append(altBosluk).append('}')
-        append(",\"features\":{\"search\":").append(kitaptaAra).append(",\"orig\":").append(ozgunSayfa).append('}')
+        append(",\"features\":{\"search\":").append(kitaptaAra).append(",\"orig\":").append(ozgunSayfa)
+            .append(",\"origNone\":").append(ozgunYok).append('}')
         // 1.7.0: kapak Kütüphane'deki gibi ilim dalının renginde; cilt bilgisi kapağın içinde.
         append(",\"cover\":{\"bg\":").append(kapakRengi?.let { MiniJson.tirnakla("#%06X".format(it and 0xFFFFFF)) } ?: "null")
         append(",\"vol\":").append(cilt?.take(80)?.let { MiniJson.tirnakla(it) } ?: "null").append("}}")

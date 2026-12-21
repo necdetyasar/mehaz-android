@@ -293,6 +293,7 @@ Oku: `docs/05_ARAMA_MIM/BELGE_ISLEME.md` (OCR)
 
 ## Aşama 11 — Son sürüm 3.0.0 (K76)
 Oku: `docs/arastirma/05_OCR_ARAPCA_ARAMA.md` (§4–5, nihai plan). Kullanıcı onayı 20.12.2026: kalan her şey tek sürümde, bölüm bölüm; model dosyaları APK'ya girmez.
+> **3.0.0 (21.12.2026):** 11.1–11.6 kodlandı ve bilgisayarda test edildi (STATUS); telefonda deneme ve kullanıcı onayı bekliyor.
 
 ### 11.1 Arapça arama · Tek seferde · Zor
 Araştır ve okuyucuda Arapça Tam ifade / Tüm kelimeler; Dil: Hepsi · Türkçe · Arapça; ﷲ = الله (normalizasyon sürüm 2, dizin arka planda yenilenir); sağdan sola pasaj.

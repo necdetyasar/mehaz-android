@@ -16,7 +16,7 @@ data class AramaSuzgeci(
     fun uyar(k: KitapKaydi): Boolean =
         (muellifler.isEmpty() || muellifAnahtari(k) in muellifler) &&
             (eserler.isEmpty() || k.id in eserler) &&
-            (diller.isEmpty() || k.dil in diller)
+            (diller.isEmpty() || k.dil in diller || (k.karma && "ar" in diller))
 
     fun uygula(kitaplar: List<KitapKaydi>): List<KitapKaydi> = if (bos) kitaplar else kitaplar.filter(::uyar)
 

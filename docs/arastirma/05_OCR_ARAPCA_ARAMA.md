@@ -172,6 +172,11 @@ Kullanıcı onayı (20.12.2026): Nuqta kabul. Model dosyaları APK'ya girmez, ku
 - Mim, Vird, Sor ve sohbet: K70 geçerli.
 - `docs/VIZYON.md` maddeleri.
 - GPL lisanslı Android tarayıcı kodu (mhatem5351/waraqa): kopyalanmaz.
+- Kullanıcının 21.12.2026'da sorduğu araçlar:
+  - **EasyOCR** (CRAFT + CRNN): Arapça okuyucusu Waraqa'dan zayıf, CRAFT satır bulucusu PP-OCRv5'ten ağır ve yavaş. Waraqa'nın yapamadığı bir şeyi yapmıyor.
+  - **Surya**: kodu GPL-3.0, model ağırlıkları kısıtlı lisanslı; PyTorch ve yüksek bellek ister. Telefona gömülemez.
+  - **Qari-OCR / Ain**: Nuqta gibi Qwen2-VL tabanlı görüntü-dil modelleri (2B–7B). Nuqta 0.8B aynı yolu daha küçük boyutla veriyor. Qari'nin 2B GGUF'u ileride "hassas okuma" için ikinci model olabilir; telefonda hız ölçülmeden önerilmez.
+  - **Kraken**: tarihî yazma ve Osmanlıca için akademik sistem; Python/PyTorch, Android'e taşınması ayrı ve büyük bir iş. Matbu Arapçada Waraqa yeterli; el yazması ileride ayrı kararla.
 
 ### Riskler (açıkça)
 - Waraqa ve Nuqta'nın telefondaki hızı ölçülmedi. Ölçüm "Örnek sayfa dene" ekranında yapılır.

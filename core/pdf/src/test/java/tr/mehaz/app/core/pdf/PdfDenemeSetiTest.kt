@@ -170,4 +170,29 @@ class PdfDenemeSetiTest {
         assertNotNull(hata)
         f.delete()
     }
+
+    /**
+     * 3.0.0 (11.6): döndürülmüş (/Rotate 90, içerik yan yatık) ve kırpma kutusu kaydırılmış sayfa, görünen sayfayla
+     * aynı metni ve aynı glif kutularını verir: satırlar doğru kurulur, OCR kırpması doğru yeri keser.
+     */
+    @Test fun donukVeKaydirilmisSayfa() {
+        val duz = PdfBelgesi.ac(File(klasor, "turkce_duz.pdf")).use { it.sayfa(0) }
+        for (ad in listOf("donuk", "kaydirilmis")) {
+            olc(ad)
+            val h = PdfBelgesi.ac(File(klasor, "$ad.pdf")).use { it.sayfa(0) }
+            assertEquals(ad, duz.genislik, h.genislik, 0.01f)
+            assertEquals(ad, duz.yukseklik, h.yukseklik, 0.01f)
+            assertEquals(ad, duz.glifler.size, h.glifler.size)
+            duz.glifler.zip(h.glifler).forEach { (a, b) ->
+                assertEquals(ad, a.kod, b.kod)
+                // pdfium'un kendi eklediği boşluk ve satır sonunun kutusu ölçü değildir.
+                if (a.uretilmis) return@forEach
+                listOf(a.sol to b.sol, a.sag to b.sag, a.alt to b.alt, a.ust to b.ust, a.x to b.x, a.y to b.y,
+                    a.genisSol to b.genisSol, a.genisSag to b.genisSag).forEachIndexed { k, (x, y) ->
+                    assertEquals("$ad ${a.kod.toChar()} alan $k", x, y, 0.05f)
+                }
+                assertEquals(ad, 0.0, kotlin.math.sin(b.aci.toDouble()), 0.01)
+            }
+        }
+    }
 }

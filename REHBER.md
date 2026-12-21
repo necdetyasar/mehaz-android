@@ -84,6 +84,9 @@ Kitapların raflarda.
 - **Kapaklar:** Bütün kitaplar aynı boy ve tasarımda (2:3). Rengi ilim dalından gelir; üzerinde eser adı, müellif, varsa cilt numarası yazar. Sen yalnız bilgileri girersin ya da önerilenleri onaylarsın; kapak kendiliğinden oluşur. Bilgiyi değiştirirsen kapak da değişir.
 - Kapağa dokun: kitap kaldığın yerden açılır. Uzun bas: kitap bilgileri, düzenle, arşivle.
 - Ara, filtrele, sırala.
+- **Kitap ekle (3.0.0):** Ayarlar › Kütüphane › İçe aktarma. PDF (metinli, taranmış, parolalı), EPUB, Word (DOCX), TXT, MD, OpenITI; **Fotoğraflardan** ya da **Kamerayla çek** (her fotoğraf bir sayfa). Taranmış sayfa ve fotoğraf telefonda OCR ile okunur: Türkçe Tesseract, Arapça Waraqa; istersen Nuqta modelini kendin ekleyip "hassas okuma" açarsın (Ayarlar › Kütüphane › OCR). Uzun OCR'ı **Duraklat**, sonra **Sürdür**. Arapça PDF'in harfleri bozuksa uygulama birkaç örnek sayfayı OCR ile okuyup yazı tipini öğrenir; tutmazsa o yazılar OCR'a gider.
+- **Bilgileri düzenle › Dil:** Türkçe · Arapça · Karma (Türkçe metinde çok Arapça varsa; Araştır'da iki dil süzgecinde de çıkar).
+- Yedekten dönen PDF kitabında özgün sayfa için aynı PDF'i yeniden seç; kitap baştan okunmaz, yalnız dosya bağlanır.
 
 ## 6. Okuyucu
 Eski `Kütüphane.html` okuyucunun birebir aynısı; aynı kod kullanılıyor.
@@ -93,7 +96,8 @@ Eski `Kütüphane.html` okuyucunun birebir aynısı; aynı kod kullanılıyor.
 - Kaydırarak sayfa çevirme; Arapça kitapta sağdan sola.
 - **Okuma ayarları:** 5 tema (Otomatik, Kâğıt, Sepya, Gece, Siyah), Türkçe ve Arapça için ayrı yazı boyutu, satır aralığı, yazı kalınlığı, kenar boşluğu, hizalama, kaydırma yönü, kopyalarken kaynak ekleme, ekran açık kalsın.
 - **Metin seçince:** sarı/yeşil/pembe vurgu, not, kaynaklı kopyala ("— Kitap adı, s. 45"); v2.0'dan sonra "MİM'e sor".
-- İçindekiler, dipnotlar, ilgili yazılar, kitapta arama ("3 / 17" ile eşleşmeler arası gezinme).
+- İçindekiler, dipnotlar, ilgili yazılar, kitapta arama ("3 / 17" ile eşleşmeler arası gezinme). 3.0.0: seçtiğin satırı **Başlık olarak ekle**; İçindekiler › **Düzenle** ile başlık adlandır, sil ya da gizle.
+- OCR ile okunmuş sayfanın üstünde **OCR – kontrol edilmedi**; böyle sayfadan kopyaladığın metin ve Defterim kaydı da bu notu taşır.
 - Kapatıp açınca aynı sayfadan devam.
 
 ## 7. Defterim ve Ayarlar

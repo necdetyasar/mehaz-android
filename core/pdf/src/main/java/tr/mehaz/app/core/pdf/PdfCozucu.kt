@@ -38,8 +38,15 @@ class PdfCozucu(private val kaynak: Kaynak, private val ogretmen: Ogretmen? = nu
     /** Satır kutusu (PDF noktası, y yukarı). */
     data class Kutu(val sol: Float, val alt: Float, val sag: Float, val ust: Float)
 
-    /** [okunamazKutu]: satırda okunamayan yer varsa satırın kutusu (OCR o bölgeyi okur); yoksa null. */
-    data class PdfSatiri(val metin: String, val baslik: Boolean, val paragrafBasi: Boolean, val okunamazKutu: Kutu? = null)
+    /**
+     * [okunamazKutu]: satırda okunamayan yer varsa satırın kutusu (OCR o bölgeyi okur); yoksa null.
+     * [okunamazParca] (3.0.0, 11.6): okunamayan yer tek parçaysa ve metinde tek "okunamadı" işareti varsa yalnız o
+     * parçanın kutusu; OCR'ın okuduğu yalnız işaretin yerine yazılır, satırın okunabilen kısmı korunur.
+     */
+    data class PdfSatiri(
+        val metin: String, val baslik: Boolean, val paragrafBasi: Boolean, val okunamazKutu: Kutu? = null,
+        val okunamazParca: Kutu? = null,
+    )
     data class CozulmusSayfa(
         val satirlar: List<PdfSatiri>, val okunamazParca: Int, val arapSatir: Int,
         /** Sayfanın nokta cinsinden genişliği ve yüksekliği (görüntü kırpmak için). */
@@ -112,7 +119,9 @@ class PdfCozucu(private val kaynak: Kaynak, private val ogretmen: Ogretmen? = nu
                 // Harfi olmayan satır (okunamadı işareti, yalnız noktalama/rakam) başlık olmaz.
                 val harfli = s.metin.any { Character.isLetter(it) }
                 val kutu = if (s.okunamazVar && s.sag > s.sol) Kutu(s.sol, s.alt, s.sag, s.ust) else null
-                PdfSatiri(s.metin, kisa && (buyuk || kalinBaslik) && !s.okunamaz && harfli, s.paragrafBasi, kutu)
+                val parca = s.okunamazParca?.takeIf { (a, b) -> kutu != null && b > a && s.metin.count { it == Yazi.OKUNAMADI } == 1 }
+                    ?.let { (a, b) -> Kutu(a, s.alt, b, s.ust) }
+                PdfSatiri(s.metin, kisa && (buyuk || kalinBaslik) && !s.okunamaz && harfli, s.paragrafBasi, kutu, parca)
             }
             CozulmusSayfa(donusmus, okunamaz, satirlar.count { it.arapca }, olculer[sayfaNo].first, olculer[sayfaNo].second)
         }

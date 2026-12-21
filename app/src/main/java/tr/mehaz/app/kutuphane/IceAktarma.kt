@@ -564,6 +564,7 @@ object IceAktarma {
         val toplam = PdfMetni.sayfaSayisi(dosya, parola)
         if (toplam <= 0) throw KitapDosyasiHatasi("PDF'te sayfa yok.")
         a.yaz("tur", "Tür: PDF · ${sayi(toplam)} sayfa", AdimDurumu.TAMAM)
+        ozgunuBagla(app, dosya, sha, a, parola)?.let { return it }
         a.ekle("metin", "Sayfalar okunuyor", AdimDurumu.SURUYOR, "0/${sayi(toplam)}")
         a.ekle("ocr", "OCR denetlenecek")
         a.ekle("arapca", "Yazı tipleri denetlenecek")
@@ -708,6 +709,32 @@ object IceAktarma {
             if (parola == null) OzgunPdf.sakla(app, sha, dosya)
         }
         return rapor
+    }
+
+    /**
+     * 3.0.0 (11.6): bu PDF kütüphanede güncel metinle zaten varsa (ör. yedekten dönen kitap) yeniden okunmaz, OCR
+     * yapılmaz: yalnız özgün dosya "Özgün sayfa" görünümü için bağlanır. Kitap yoksa ya da eski sürümle eklenmişse
+     * null (normal ekleme ya da yerinde yenileme sürer).
+     */
+    private fun ozgunuBagla(app: Context, dosya: File, sha: String, a: Adimlar, parola: String?): IceAktarmaRaporu? {
+        class Var(val id: String, val baslik: String, val surum: Int)
+        val v = KutuphaneDeposu.vt(app).tek(
+            "SELECT id, title, text_revision FROM book WHERE source_sha256=? AND source_kind='pdf' LIMIT 1", sha,
+        ) { Var(it.metin(0) ?: "", it.metin(1) ?: "", it.int(2)) } ?: return null
+        if (v.surum < BelgeMetni.PDF_METIN_SURUMU) return null
+        val oncedenVar = OzgunPdf.dosya(app, sha) != null
+        if (parola == null) OzgunPdf.sakla(app, sha, dosya)
+        val bagli = OzgunPdf.dosya(app, sha) != null
+        listOf("metin", "ocr", "arapca", "duzen", "kunye").forEach { a.yaz(it, "Gerekmedi", AdimDurumu.ATLANDI) }
+        when {
+            oncedenVar -> a.yaz("yaz", "Bu dosya zaten kütüphanede", AdimDurumu.UYARI, "${v.baslik} · kopya oluşturulmadı; özgün dosya zaten bağlı")
+            bagli -> a.yaz("yaz", "Özgün dosya bağlandı", AdimDurumu.TAMAM, "${v.baslik} · okuyucuda \"Özgün sayfa\" artık açılır; kitabın metni, notları ve vurguları değişmedi")
+            parola != null -> a.yaz("yaz", "Bu dosya zaten kütüphanede", AdimDurumu.UYARI, "${v.baslik} · parolalı PDF'in özgün dosyası saklanmaz")
+            else -> a.yaz("yaz", "Bu dosya zaten kütüphanede", AdimDurumu.UYARI, "${v.baslik} · özgün dosya bağlanamadı (telefonda yer az olabilir)")
+        }
+        a.yaz("dizin", "Arama dizini değişmedi", AdimDurumu.ATLANDI)
+        val sonuc = KitapSonucu(v.id, v.baslik, 0, KitapSonucu.Durum.ZATEN_VAR, if (bagli && !oncedenVar) "Özgün dosya bağlandı." else "Bu dosya daha önce eklenmiş; kopya oluşturulmadı.")
+        return IceAktarmaRaporu(listOf(sonuc), false, 0, 0)
     }
 
     // ---------------------------------------------------------------- ortak: künye ve yazma

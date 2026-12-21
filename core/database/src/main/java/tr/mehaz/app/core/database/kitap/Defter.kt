@@ -34,30 +34,34 @@ class Defter(private val vt: Veritabani) {
         val isaretler: List<IntRange> = emptyList(),
         /** Pasajı bulan normalize arama terimleri (okuyucuda boyanır). */
         val terimler: List<String> = emptyList(),
+        /** Kaydın sayfası OCR ile okunmuş ve henüz kontrol edilmemiş: "OCR – kontrol edilmedi" gösterilir. */
+        val ocrKontrolsuz: Boolean = false,
     )
 
     fun yerImleri(): List<Kayit> = vt.sorgu(
         """SELECT m.id, m.book_id, b.title, b.author, b.category, m.page_no, m.created_at,
                   (SELECT t.title FROM toc t WHERE t.book_id=m.book_id AND t.page_no<=m.page_no ORDER BY t.page_no DESC, t.ord DESC LIMIT 1),
-                  b.id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM page p WHERE p.book_id=m.book_id AND p.no=m.page_no)
+                  b.id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM page p WHERE p.book_id=m.book_id AND p.no=m.page_no),
+                  EXISTS(SELECT 1 FROM page p WHERE p.book_id=m.book_id AND p.no=m.page_no AND p.ocr=1)
            FROM bookmark m LEFT JOIN book b ON b.id=m.book_id
            ORDER BY m.created_at DESC, m.id""",
     ) { s ->
         Kayit(
             Tur.YER_IMI, s.metin(0) ?: "", s.metin(1) ?: "", s.metin(2), s.metin(3), s.metin(4), s.int(5),
-            s.metin(7), 0, "", "", s.long(6), konumBelirsiz = s.int(8) == 1,
+            s.metin(7), 0, "", "", s.long(6), konumBelirsiz = s.int(8) == 1, ocrKontrolsuz = s.int(9) == 1,
         )
     }
 
     fun vurgular(): List<Kayit> = vt.sorgu(
         """SELECT h.id, h.book_id, b.title, b.author, b.category, h.page_no, h.color, h.quote, h.note, h.created_at,
-                  b.id IS NOT NULL AND (h.text_revision<>b.text_revision OR NOT EXISTS(SELECT 1 FROM page p WHERE p.book_id=h.book_id AND p.no=h.page_no))
+                  b.id IS NOT NULL AND (h.text_revision<>b.text_revision OR NOT EXISTS(SELECT 1 FROM page p WHERE p.book_id=h.book_id AND p.no=h.page_no)),
+                  EXISTS(SELECT 1 FROM page p WHERE p.book_id=h.book_id AND p.no=h.page_no AND p.ocr=1)
            FROM highlight h LEFT JOIN book b ON b.id=h.book_id
            ORDER BY h.created_at DESC, h.id""",
     ) { s ->
         Kayit(
             Tur.VURGU, s.metin(0) ?: "", s.metin(1) ?: "", s.metin(2), s.metin(3), s.metin(4), s.int(5),
-            null, s.int(6), s.metin(7) ?: "", s.metin(8) ?: "", s.long(9), konumBelirsiz = s.int(10) == 1,
+            null, s.int(6), s.metin(7) ?: "", s.metin(8) ?: "", s.long(9), konumBelirsiz = s.int(10) == 1, ocrKontrolsuz = s.int(11) == 1,
         )
     }
 
@@ -65,14 +69,15 @@ class Defter(private val vt: Veritabani) {
     fun pasajlar(): List<Kayit> = vt.sorgu(
         """SELECT a.id, a.book_id, b.title, b.author, b.category, a.page_no, a.quote, a.marks, a.terms, a.created_at,
                   (SELECT t.title FROM toc t WHERE t.book_id=a.book_id AND t.page_no<=a.page_no ORDER BY t.page_no DESC, t.ord DESC LIMIT 1),
-                  b.id IS NOT NULL AND (a.text_revision<>b.text_revision OR NOT EXISTS(SELECT 1 FROM page p WHERE p.book_id=a.book_id AND p.no=a.page_no))
+                  b.id IS NOT NULL AND (a.text_revision<>b.text_revision OR NOT EXISTS(SELECT 1 FROM page p WHERE p.book_id=a.book_id AND p.no=a.page_no)),
+                  EXISTS(SELECT 1 FROM page p WHERE p.book_id=a.book_id AND p.no=a.page_no AND p.ocr=1)
            FROM saved_passage a LEFT JOIN book b ON b.id=a.book_id
            ORDER BY a.created_at DESC, a.id""",
     ) { s ->
         val alinti = s.metin(6) ?: ""
         Kayit(
             Tur.PASAJ, s.metin(0) ?: "", s.metin(1) ?: "", s.metin(2), s.metin(3), s.metin(4), s.int(5),
-            s.metin(10), 0, alinti, "", s.long(9), konumBelirsiz = s.int(11) == 1,
+            s.metin(10), 0, alinti, "", s.long(9), konumBelirsiz = s.int(11) == 1, ocrKontrolsuz = s.int(12) == 1,
             isaretler = isaretleriOku(s.metin(7) ?: "", alinti.length),
             terimler = (s.metin(8) ?: "").split('\n').filter { terimGecerli(it) }.take(EN_COK_TERIM),
         )

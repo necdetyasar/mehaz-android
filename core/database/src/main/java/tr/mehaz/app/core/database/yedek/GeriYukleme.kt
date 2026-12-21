@@ -67,6 +67,16 @@ class GeriYukleme(private val vt: Veritabani) {
                 )
             }
         }
+        // 3.0.0 (11.6): v12'den eski yedekte kitap dili elle değiştirilemezdi; cihazda elle seçilmiş dil ve "Karma"
+        // işareti eski yedekle geri alınmasın diye kopyaya cihazdakiler yazılır.
+        if (onceki in 1 until DIL_SURUMU) {
+            ekli(yedekVt) {
+                vt.calistir(
+                    """UPDATE y.book SET lang=coalesce((SELECT m.lang FROM main.book m WHERE m.id=book.id), lang),
+                       lang_mixed=coalesce((SELECT m.lang_mixed FROM main.book m WHERE m.id=book.id), lang_mixed)""",
+                )
+            }
+        }
     }
 
     fun plan(yedekVt: File, kapsam: YedekKapsami): Plan = ekli(yedekVt) {
@@ -153,7 +163,7 @@ class GeriYukleme(private val vt: Veritabani) {
         vt.calistir(
             // K73: dal değişiyorsa "otomatik" işareti yedektekinden gelir; değişmiyorsa cihazdaki kalır.
             """UPDATE main.book SET category_auto=CASE WHEN main.book.category IS s.category THEN main.book.category_auto ELSE s.category_auto END,
-                  title=s.title, title_ar=s.title_ar, author=s.author, category=s.category, volume=s.volume, edition=s.edition, commentary_of=s.commentary_of, archived_at=s.archived_at
+                  title=s.title, title_ar=s.title_ar, author=s.author, lang=s.lang, lang_mixed=s.lang_mixed, category=s.category, volume=s.volume, edition=s.edition, commentary_of=s.commentary_of, archived_at=s.archived_at
                FROM y.book s WHERE main.book.id=s.id AND ($KITAP_FARK_KOSULU)""",
         )
         vt.calistir(
@@ -237,10 +247,12 @@ class GeriYukleme(private val vt: Veritabani) {
     private companion object {
         /** Baskı ve şerh bağının geldiği şema (v9). */
         const val BASKI_SURUMU = 9
+        /** Kitap dilinin elle seçilebildiği şema (v12, 3.0.0). */
+        const val DIL_SURUMU = 12
         const val KITAP_FARK_KOSULU =
-            "main.book.title IS NOT s.title OR main.book.title_ar IS NOT s.title_ar OR main.book.author IS NOT s.author OR main.book.category IS NOT s.category OR main.book.volume IS NOT s.volume OR main.book.edition IS NOT s.edition OR main.book.commentary_of IS NOT s.commentary_of OR main.book.archived_at IS NOT s.archived_at"
+            "main.book.title IS NOT s.title OR main.book.lang IS NOT s.lang OR main.book.lang_mixed IS NOT s.lang_mixed OR main.book.title_ar IS NOT s.title_ar OR main.book.author IS NOT s.author OR main.book.category IS NOT s.category OR main.book.volume IS NOT s.volume OR main.book.edition IS NOT s.edition OR main.book.commentary_of IS NOT s.commentary_of OR main.book.archived_at IS NOT s.archived_at"
         const val KITAP_FARKLI =
-            "SELECT count(*) FROM main.book m JOIN y.book s ON s.id=m.id WHERE m.title IS NOT s.title OR m.title_ar IS NOT s.title_ar OR m.author IS NOT s.author OR m.category IS NOT s.category OR m.volume IS NOT s.volume OR m.edition IS NOT s.edition OR m.commentary_of IS NOT s.commentary_of OR m.archived_at IS NOT s.archived_at"
+            "SELECT count(*) FROM main.book m JOIN y.book s ON s.id=m.id WHERE m.title IS NOT s.title OR m.lang IS NOT s.lang OR m.lang_mixed IS NOT s.lang_mixed OR m.title_ar IS NOT s.title_ar OR m.author IS NOT s.author OR m.category IS NOT s.category OR m.volume IS NOT s.volume OR m.edition IS NOT s.edition OR m.commentary_of IS NOT s.commentary_of OR m.archived_at IS NOT s.archived_at"
         const val KONUM_FARKLI =
             "SELECT count(*) FROM main.position m JOIN y.position s ON s.book_id=m.book_id WHERE m.page_no<>s.page_no"
         const val VURGU_FARKLI =

@@ -42,6 +42,11 @@ class SatirKurucu(private val sirala: Siralama = Siralama.GEOMETRI) {
         val alt: Float = y, val ust: Float = y + boyut,
         /** Satırda okunamayan yer var mı (OCR bu satırı yeniden okur). */
         val okunamazVar: Boolean = okunamaz,
+        /**
+         * 3.0.0 (11.6): satırdaki okunamayan yer tek parçaysa onun yatay aralığı (sol, sağ; nokta). OCR satırın
+         * tamamı yerine yalnız bu parçayı okur. Birden çok parça varsa ya da satırın tamamı okunamıyorsa null.
+         */
+        val okunamazParca: Pair<Float, Float>? = null,
     )
 
     private class Birim(val parcalar: MutableList<G>) {
@@ -278,8 +283,21 @@ class SatirKurucu(private val sirala: Siralama = Siralama.GEOMETRI) {
                 okunamaz = s.all { it.okunamaz },
                 alt = s.minOf { it.alt }, ust = s.maxOf { it.ust },
                 okunamazVar = s.any { it.okunamaz },
+                okunamazParca = okunamazParca(s),
             )
         }
+    }
+
+    /** Okunamayan birimler, aralarına okunabilir birim girmeden tek öbek oluşturuyorsa öbeğin yatay aralığı. */
+    private fun okunamazParca(s: List<Birim>): Pair<Float, Float>? {
+        if (s.none { it.okunamaz } || s.all { it.okunamaz }) return null
+        // Yarı okunabilir birim (bir kısmı çözülemeyen çok harfli glif) parçayı belirsiz kılar: satırın tamamı okunur.
+        if (s.any { !it.okunamaz && it.parcalar.any { g -> g.okunamaz } }) return null
+        val sirali = s.sortedBy { it.orta }
+        val ilk = sirali.indexOfFirst { it.okunamaz }
+        val son = sirali.indexOfLast { it.okunamaz }
+        if ((ilk..son).any { !sirali[it].okunamaz }) return null
+        return sirali.subList(ilk, son + 1).let { o -> o.minOf { it.sol } to o.maxOf { it.sag } }
     }
 
     /** Bir satırın birimlerini metne çevirir; seçilen sıralama yolunu uygular. */

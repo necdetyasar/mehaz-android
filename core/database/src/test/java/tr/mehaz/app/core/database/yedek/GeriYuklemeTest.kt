@@ -265,6 +265,37 @@ class GeriYuklemeTest {
         }
     }
 
+    /** 3.0.0 (11.6): v11 yedek elle seçilmiş dili ("Karma") geri almaz; v12 yedekteki dil uygulanır. */
+    @Test fun eskiYedekElleSecilenDiliSilmez() {
+        val eski = File(klasor.root, "v11/library.db")
+        Veritabani.ac(eski).use { v ->
+            GecisYoneticisi.uygula(v, KutuphaneSemasi.GECISLER.take(11))
+            v.calistir("INSERT INTO book(id,title,lang,source_sha256,added_at) VALUES('k1','Kitap k1','tr','00',1)")
+        }
+        val acik = yedekle(eski, YedekKapsami.KISISEL, "v11")
+        assertEquals(11, acik.manifest.sema)
+        val (cf, c) = yeniVt("c12")
+        c.use {
+            kitaplar(c, "k1")
+            c.calistir("UPDATE book SET lang='tr', lang_mixed=1 WHERE id='k1'")
+            val g = GeriYukleme(c)
+            g.hazirla(acik.vt)
+            g.uygula(acik.vt, YedekKapsami.KISISEL, File(klasor.root, "onceki/v11.db"))
+            assertEquals(1, c.tek("SELECT lang_mixed FROM book WHERE id='k1'") { it.int(0) })
+        }
+        // v12 yedek: yedekteki dil uygulanır.
+        val acik12 = yedekle(cf.also { Veritabani.ac(it).use { v -> v.calistir("UPDATE book SET lang='ar', lang_mixed=0 WHERE id='k1'") } }, YedekKapsami.KISISEL, "v12")
+        val (_, d) = yeniVt("d12")
+        d.use {
+            kitaplar(d, "k1")
+            val g = GeriYukleme(d)
+            g.hazirla(acik12.vt)
+            g.uygula(acik12.vt, YedekKapsami.KISISEL, File(klasor.root, "onceki/v12.db"))
+            assertEquals("ar", d.tek("SELECT lang FROM book WHERE id='k1'") { it.metin(0) })
+            assertEquals(0, d.tek("SELECT lang_mixed FROM book WHERE id='k1'") { it.int(0) })
+        }
+    }
+
     /** K73: v9 yedek v10 cihaza; dal aynıysa cihazdaki "otomatik" işareti kalır, farklıysa yedektekinden (v9'da 0) gelir. Belge kaynağı silinmez. */
     @Test fun v9YedekOtomatikDalIsaretiniVeKaynagiKorur() {
         val eski = File(klasor.root, "v9b/library.db")
