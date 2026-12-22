@@ -1,7 +1,7 @@
 # Durum
 
 - Tarih: 23 Aralık 2026
-- Sürüm: **3.3.1-deneme (108)** (K85: yalnız bildirim denemesi; ezber defteri henüz yok). APK: derleniyor.
+- Sürüm: **3.3.1-deneme (108)** (K85: yalnız bildirim denemesi; ezber defteri henüz yok). APK: `06a460d`, CI 51184523647 başarılı (derleme, bütün testler, lint, imza), SHA-256 `8509d636b07c761288a968fc5ca7b06b8a4b3528de1f4f1711a63d54c542527e`. Bildirim denemesi telefonda henüz yapılmadı.
 - Önceki sürüm: 3.3.0 (107) (K84: Konuş ve hafıza; şema v15). APK: `14beb71`, CI 51177749704 başarılı (derleme, bütün testler, lint, imza), SHA-256 `1a4df138148dae64641dfd0d5c6f10fa0b8906400e4ccfa88acc65a91c0c02da`.
 - Ondan önceki: 3.2.1 (106) (K83: Sor'da "bulunamadı", kopyaların birleşmesi, Mana ilerlemesi, ekran düzeltmeleri). APK: `8d85a40`, CI 51168064153 başarılı (derleme, bütün testler, lint, imza), SHA-256 `9bf72e148211328ed183bfc529360c20d10c026055cc301d93a4ceb8169e336d`.
 - Ondan önceki: 3.2.0 (105) (K82: okuyucuda Mana, Sor'da ilgisizleri ayırma). APK: `f2cc9bd`, CI 51150919871 başarılı (derleme, bütün testler, lint, imza), SHA-256 `bacadb16ea4e1171b4eaafa6731f293c34be379f6872d8f3dddf6761c27fde03`. Telefonda kurulu ve denendi.
