@@ -116,6 +116,7 @@ object YedekIsi {
                 if (okunan != ozet) throw YedekHatasi("Kaydedilen dosya doğrulanamadı (özet tutmuyor). Başka bir klasör deneyin.")
                 basarili = true
                 Sistem.olay(app, "YEDEK_ALINDI", mapOf("kb" to zip.length() / 1024, "tam" to if (kapsam == YedekKapsami.TAM) 1L else 0L))
+                ana.post { YedekHatirlatma.alindi(app, kapsam) }
                 yaz(YedekDurumu.Bitti(manifest, zip.length()))
             } catch (e: IptalEdildi) {
                 yaz(YedekDurumu.Iptal)

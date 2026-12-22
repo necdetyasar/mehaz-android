@@ -40,6 +40,7 @@ import tr.mehaz.app.core.designsystem.MehazTokens
 import tr.mehaz.app.kutuphane.GeriYuklemeDurumu
 import tr.mehaz.app.kutuphane.GeriYuklemeIsi
 import tr.mehaz.app.kutuphane.YedekDurumu
+import tr.mehaz.app.kutuphane.YedekHatirlatma
 import tr.mehaz.app.kutuphane.YedekIsi
 
 private val TR = java.util.Locale.forLanguageTag("tr")
@@ -97,14 +98,14 @@ fun YedekKarti() {
         )
     })
     Text(
-        if (kapsam == YedekKapsami.KISISEL) "Notlar, vurgular, yer imleri, pasajlar, son sayfalar ve ayarlar. Kitap sayfaları girmez."
+        if (kapsam == YedekKapsami.KISISEL) "Notlar, vurgular, yer imleri, pasajlar, düzelttiğin ve kontrol ettiğin sayfalar, son sayfalar ve ayarlar. Öbür kitap sayfaları girmez."
         else "Bunlara ek olarak bütün kitaplar ve arama dizini.",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(horizontal = MehazTokens.Space.L.dp),
     )
     Text(
-        "Yedek tek bir .zip dosyasıdır; telefonda veya bir bellek kartında saklayabilirsin. Geri yüklemeden önce ne değişeceği gösterilir.",
+        YedekHatirlatma.ozet(context) + ". Yedek tek bir .zip dosyasıdır; telefonun dışında da bir kopyasını sakla. Orijinal dosyalar (PDF, fotoğraf) yedeğe girmez. Geri yüklemeden önce ne değişeceği gösterilir.",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(horizontal = MehazTokens.Space.L.dp),
@@ -160,6 +161,27 @@ fun YedekKarti() {
         }
     }
     if (geri is GeriYuklemeDurumu.Onizleme) DenemeGosterimiPaneli(geri)
+}
+
+/** Defterim'in üstünde: 30 gündür yedek alınmadı (3.0.3, K80). */
+@Composable
+internal fun YedekHatirlatmaKarti(onYedek: () -> Unit) {
+    val context = LocalContext.current
+    if (!YedekHatirlatma.kartGoster(context)) return
+    CardColumn {
+        Column(Modifier.padding(horizontal = MehazTokens.Space.L.dp), verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.XS.dp)) {
+            Text("30 gündür yedek almadın", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Notların ve işaretlerin yalnız bu telefonda. Telefon bozulursa ya da uygulama silinirse kaybolur.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row {
+                TextButton(onClick = onYedek) { Text("Yedek al") }
+                TextButton(onClick = { YedekHatirlatma.ertele(context) }) { Text("Sonra") }
+            }
+        }
+    }
 }
 
 /** Deneme gösterimi: henüz hiçbir şey değişmedi; "Geri yükle" ayrı onay ister. */

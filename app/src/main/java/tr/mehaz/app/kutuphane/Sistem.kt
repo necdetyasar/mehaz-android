@@ -1,6 +1,7 @@
 package tr.mehaz.app.kutuphane
 
 import android.app.ActivityManager
+import android.app.ApplicationExitInfo
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -85,9 +86,56 @@ object Sistem {
         }
 
     /** Olay yazar (arka planda). Yalnız kod defterindeki kodlar ve sayılar; metin yazılmaz. */
-    fun olay(context: Context, kod: String, sayilar: Map<String, Long> = emptyMap()) {
+    fun olay(context: Context, kod: String, sayilar: Map<String, Long> = emptyMap(), hata: Throwable? = null) {
         val app = context.applicationContext
-        isci.execute { runCatching { kayit(app).yaz(kod, sayilar) }.onFailure { Log.w(ETIKET, "Kayıt yazılamadı", it) } }
+        // Hatadan yalnız türü ve uygulama kodundaki yeri alınır; iletisi (dosya adı taşıyabilir) alınmaz.
+        val iz = hata?.let { SistemKaydi.cokmeIzi(it) }?.takeIf { it.isNotBlank() }
+        isci.execute { runCatching { kayit(app).yaz(kod, sayilar, iz) }.onFailure { Log.w(ETIKET, "Kayıt yazılamadı", it) } }
+    }
+
+    /**
+     * Açılışta: Android'in tuttuğu son kapanma sebeplerinden (donma, yerel kod çökmesi, bellek yetmemesi) henüz
+     * kaydedilmeyenler, kendi zamanlarıyla yazılır (3.0.3). Kotlin çökmesini [cokmeyiKaydet] zaten yazar.
+     */
+    fun kapanmalariKaydet(context: Context) {
+        val app = context.applicationContext
+        isci.execute {
+            runCatching {
+                val p = app.getSharedPreferences("sistem", Context.MODE_PRIVATE)
+                val son = p.getLong("son_kapanma", 0L)
+                val l = app.getSystemService(ActivityManager::class.java).getHistoricalProcessExitReasons(app.packageName, 0, 20)
+                for (k in l.filter { it.timestamp > son }.sortedBy { it.timestamp }) {
+                    val onde = k.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND_SERVICE
+                    val kod = when (k.reason) {
+                        ApplicationExitInfo.REASON_ANR -> "UYGULAMA_DONDU"
+                        ApplicationExitInfo.REASON_CRASH_NATIVE -> "YEREL_KOD_COKMESI"
+                        // Arkada boş dururken bellekten atılması olağandır; yalnız açıkken ya da iş sürerken yazılır.
+                        ApplicationExitInfo.REASON_LOW_MEMORY -> if (onde) "BELLEK_BITTI" else null
+                        ApplicationExitInfo.REASON_SIGNALED -> if (onde && k.status == 9) "BELLEK_BITTI" else null
+                        else -> null
+                    } ?: continue
+                    kayit(app).yaz(
+                        kod,
+                        mapOf(
+                            "bellek_mb" to maxOf(k.rss, k.pss) / 1024,
+                            "onde" to if (k.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE) 1L else 0L,
+                            "sinyal" to k.status.toLong(),
+                        ),
+                        zaman = k.timestamp,
+                    )
+                }
+                l.maxOfOrNull { it.timestamp }?.let { p.edit().putLong("son_kapanma", maxOf(it, son)).apply() }
+            }.onFailure { Log.w(ETIKET, "Kapanma sebepleri okunamadı", it) }
+        }
+    }
+
+    /** Bütün kayıtları siler (Hatalar ve kayıtlar › Kayıtları temizle). */
+    fun kayitlariTemizle(context: Context) {
+        val app = context.applicationContext
+        isci.execute {
+            runCatching { kayit(app).temizle() }
+            ana.post { yenile(app) }
+        }
     }
 
     /** Çökme anında, aynı iş parçacığında (uygulama kapanmadan) yazılır. */

@@ -3,6 +3,8 @@ package tr.mehaz.app
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -33,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import tr.mehaz.app.core.database.sistem.GuvenliIslem
 import tr.mehaz.app.core.database.sistem.KayitTuru
+import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
 import tr.mehaz.app.kutuphane.Sistem
 import tr.mehaz.app.kutuphane.Sistem.mb
@@ -140,9 +143,6 @@ fun SistemSayfasi() {
     }
     AyarGrubuListe(cihaz) { (e, v) -> DegerSatiri(e, v) }
 
-    KayitlarKarti(ozet)
-
-
     if (dizinOnayi) {
         AlertDialog(
             onDismissRequest = { dizinOnayi = false },
@@ -232,39 +232,93 @@ internal fun TemizlikKarti(ozet: Sistem.Ozet, islem: Sistem.Islem) {
     }
 }
 
+/** Ayarlar › Veriler › Hatalar ve kayıtlar (3.0.3, K80): son 14 günün olayları; dokununca ayrıntı ve Kopyala. */
 @Composable
-private fun KayitlarKarti(ozet: Sistem.Ozet) {
+internal fun KayitlarSayfasi() {
     val context = LocalContext.current
+    LaunchedEffect(Unit) { Sistem.yenile(context) }
+    val ozet = Sistem.ozet
+    val islem = Sistem.islem
     var hepsi by rememberSaveable { mutableStateOf(false) }
+    var secili by remember { mutableStateOf<tr.mehaz.app.core.database.sistem.KayitOlayi?>(null) }
+    var temizle by remember { mutableStateOf(false) }
     val disari = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
         if (uri != null) Sistem.disaAktar(context, uri)
     }
     val bicim = remember { java.text.SimpleDateFormat("d MMM HH:mm", java.util.Locale.forLanguageTag("tr")) }
-
-    AyarBasligi("Tanılama")
-    CardColumn {
-        if (ozet.kayitlar.isEmpty()) Kucuk("Henüz kayıt yok.")
-        val gorunen = if (hepsi) ozet.kayitlar else ozet.kayitlar.take(8)
-        gorunen.forEach { o ->
-            val t = o.tanim ?: return@forEach
-            Row(bosluk.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                SonucSatiri(t.baslik, basarili = t.tur == KayitTuru.ISLEM, modifier = Modifier.weight(1f))
-                Text(bicim.format(java.util.Date(o.zaman)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-        if (ozet.kayitlar.size > 8) {
-            TextButton(onClick = { hepsi = !hepsi }, modifier = Modifier.padding(horizontal = MehazTokens.Space.S.dp)) {
-                Text(if (hepsi) "Daha az göster" else "Tümünü göster (${ozet.kayitlar.size})")
-            }
-        }
-        if (ozet.kayitlar.isNotEmpty()) {
-            Row(bosluk) {
-                OutlinedButton(onClick = {
-                    val gun = java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.ROOT).format(java.util.Date())
-                    disari.launch("mehaz-sistem-kaydi-$gun.txt")
-                }, modifier = Modifier.fillMaxWidth()) { Text("Kayıtları dışa aktar") }
-            }
-        }
-        Kucuk("14 gün saklanır. Kitap adı, not, arama ve dosya yolu yazılmaz.")
+    if (islem is Sistem.Islem.Bitti) SonucSatiri(islem.yazi, islem.basarili)
+    if (ozet == null) {
+        Kucuk("Okunuyor…", Modifier)
+        return
     }
+    val hatalar = ozet.kayitlar.filter { it.tanim?.tur == KayitTuru.HATA }
+    val gorunen = if (hepsi) ozet.kayitlar else hatalar
+    AyarGrubu({
+        AcilirSecim(
+            "Göster", hepsi,
+            listOf(Secenek(false, "Yalnız hatalar (${sayiYaz(hatalar.size)})"), Secenek(true, "Bütün kayıtlar (${sayiYaz(ozet.kayitlar.size)})")),
+            { hepsi = it },
+            icon = MehazIcons.filter,
+        )
+    })
+    if (gorunen.isEmpty()) {
+        SonucSatiri(if (hepsi) "Henüz kayıt yok" else "Son 14 günde hata yok", basarili = true, modifier = bosluk)
+    } else {
+        AyarGrubuListe(gorunen.take(200)) { o ->
+            AyarSatiri(
+                if (o.tanim?.tur == KayitTuru.HATA) MehazIcons.close else MehazIcons.check,
+                o.tanim?.baslik ?: o.kod,
+                (listOf(bicim.format(java.util.Date(o.zaman))) + o.ayrintilar().filter { it.first == "Adım" || it.first == "Dosya türü" }.map { it.second }).joinToString(" · "),
+                onClick = { secili = o },
+            )
+        }
+    }
+    Kucuk("Bir satıra dokununca ayrıntısı açılır; \"Kopyala\" ile sohbete yapıştırabilirsin. 14 gün saklanır. Kitap adı, not, arama ve dosya yolu yazılmaz.")
+    if (ozet.kayitlar.isNotEmpty()) {
+        OutlinedButton(onClick = {
+            val gun = java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.ROOT).format(java.util.Date())
+            disari.launch("mehaz-sistem-kaydi-$gun.txt")
+        }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Bütün kayıtları dosyaya kaydet") }
+        TextButton(onClick = { temizle = true }, modifier = Modifier.fillMaxWidth()) { Text("Kayıtları temizle") }
+    }
+
+    secili?.let { o ->
+        val metin = remember(o) { kayitMetni(o) }
+        AlertDialog(
+            onDismissRequest = { secili = null },
+            title = { Text(o.tanim?.baslik ?: o.kod) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
+                    o.tanim?.let { Text(it.aciklama) }
+                    Text(metin, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    panoyaKopyala(context, "Me'haz kaydı", metin)
+                    android.widget.Toast.makeText(context, "Kopyalandı", android.widget.Toast.LENGTH_SHORT).show()
+                    secili = null
+                }) { Text("Kopyala") }
+            },
+            dismissButton = { TextButton(onClick = { secili = null }) { Text("Kapat") } },
+        )
+    }
+    if (temizle) {
+        AlertDialog(
+            onDismissRequest = { temizle = false },
+            title = { Text("Kayıtlar silinsin mi?") },
+            text = { Text("Yalnız hata ve işlem kayıtları silinir; kitaplar ve notlar kalır.") },
+            confirmButton = { TextButton(onClick = { temizle = false; Sistem.kayitlariTemizle(context) }) { Text("Temizle") } },
+            dismissButton = { TextButton(onClick = { temizle = false }) { Text("Vazgeç") } },
+        )
+    }
+}
+
+/** Kopyalanan ayrıntı: sürüm, zaman, kod, sayılar, hata türü ve kodun yeri. Kişisel bilgi yoktur. */
+private fun kayitMetni(o: tr.mehaz.app.core.database.sistem.KayitOlayi): String = buildString {
+    append("Me'haz ").append(BuildConfig.VERSION_NAME).append(" · Android ").append(android.os.Build.VERSION.RELEASE).append('\n')
+    append(java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.ROOT).format(java.util.Date(o.zaman))).append('\n')
+    append("Kod: ").append(o.kod)
+    o.ayrintilar().forEach { (ad, deger) -> append('\n').append(ad).append(": ").append(deger) }
+    o.iz?.let { append('\n').append(it) }
 }
