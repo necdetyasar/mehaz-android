@@ -1,7 +1,7 @@
 # Durum
 
 - Tarih: 22 Aralık 2026
-- Sürüm: **3.2.0 (105)** (K82: okuyucuda Mana, Sor'da ilgisizleri ayırma). APK: derleme bekleniyor.
+- Sürüm: **3.2.0 (105)** (K82: okuyucuda Mana, Sor'da ilgisizleri ayırma). APK: `f2cc9bd`, CI 51150919871 başarılı (derleme, bütün testler, lint, imza), SHA-256 `bacadb16ea4e1171b4eaafa6731f293c34be379f6872d8f3dddf6761c27fde03`.
 - Önceki sürüm: 3.1.0 (104) (K81: Mim'in esnek model altyapısı, Sor, karşılaştırma ekranı). APK: `33eba5c`, CI 51126115175 başarılı (derleme, bütün testler, lint, imza), SHA-256 `0063f532d6988b94ea0a3a8f6fe7761c6af4640c16b9f2b8d452d5e16b0f4283`. Telefonda kurulu ve denendi.
 - Ondan önceki: 3.0.3 (103) (K80: orijinal dosyalar, kontrol takibi, sırayla ve paylaşarak ekleme, hata kayıtları). APK: `d63e91c`, CI 51060223554 başarılı (derleme, bütün testler, lint, imza), SHA-256 `b8d737ae815fd0302c7b1d28dd7431f3480e5b042111a2bccea413b7414d0000`. Telefonda kurulu ve denendi.
 - Dal: yalnız `main` (K77).
@@ -33,7 +33,7 @@
 - Kullanıcı 3.1.0'ı denedi: "sonuçlar gayet iyi görünüyor… şimdi 3.2.0 A geçebilirsin"; ardından Sor'da "deneme" yazınca 20 ilgisiz sonuç geldiğini bildirdi, ikisinin birlikte yapılmasını istedi.
 - Yapılan: `KirikMana` (harf harf hizalama), `ManaServisi`, `ManaKarti`, okuyucu M22; `Ilgililik`, `IlgiSiniri`, `sondalar.json`. Şema değişmedi.
 - Ölçüm (sunucuda, birkaç metin): Mana istem denemesi 14 metin, seçilen istemde hüküm ters dönmedi; uygulamanın kodu gerçek motorla 11 metinde çalıştı, Arapça 11/11 birebir, metin başına 13–26 sn. Sor süzgeci önerilen modelle: doğru yer 63/63 korundu, ilgisiz yazılarda toplam sonuç 520'den 34'e indi.
-- Test: yerelde veritabanı testleri ve Mim testleri geçti; okuyucu masaüstü tarayıcıda denendi. CI: bekleniyor.
+- Test: yerelde veritabanı testleri ve Mim testleri geçti; okuyucu masaüstü tarayıcıda denendi. Derleme, bütün birim testler, lint, INTERNET ve imza denetimi CI 51150919871'de geçti. APK bu ortamda açılmadı.
 - Açık: telefonda denenmedi. Bağımsız denetçi çalıştırılmadı.
 
 ### 22.12.2026 · 3.1.0 (K81) · Esnek model altyapısı, Sor, karşılaştırma
