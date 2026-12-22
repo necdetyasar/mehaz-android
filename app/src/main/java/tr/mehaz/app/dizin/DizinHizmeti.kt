@@ -133,7 +133,7 @@ class DizinHizmeti : Service() {
         val (metin, hazir, toplam) = Dizinler.ozet(AramaDizinleyici.durum, AnlamDizinleyici.durum)
         return Notification.Builder(this, KANAL)
             .setSmallIcon(R.drawable.ic_launcher_monochrome)
-            .setContentTitle("Me'haz · dizin hazırlanıyor")
+            .setContentTitle(Dizinler.baslik(AramaDizinleyici.durum, AnlamDizinleyici.durum))
             .setContentText(metin)
             .setStyle(Notification.BigTextStyle().bigText(metin))
             .setOngoing(true)

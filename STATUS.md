@@ -1,17 +1,19 @@
 # Durum
 
 - Tarih: 22 Aralık 2026
-- Sürüm: **3.2.0 (105)** (K82: okuyucuda Mana, Sor'da ilgisizleri ayırma). APK: `f2cc9bd`, CI 51150919871 başarılı (derleme, bütün testler, lint, imza), SHA-256 `bacadb16ea4e1171b4eaafa6731f293c34be379f6872d8f3dddf6761c27fde03`.
-- Önceki sürüm: 3.1.0 (104) (K81: Mim'in esnek model altyapısı, Sor, karşılaştırma ekranı). APK: `33eba5c`, CI 51126115175 başarılı (derleme, bütün testler, lint, imza), SHA-256 `0063f532d6988b94ea0a3a8f6fe7761c6af4640c16b9f2b8d452d5e16b0f4283`. Telefonda kurulu ve denendi.
+- Sürüm: **3.2.1 (106)** (K83: Sor'da "bulunamadı", kopyaların birleşmesi, Mana ilerlemesi, ekran düzeltmeleri). APK: derleniyor.
+- Önceki sürüm: 3.2.0 (105) (K82: okuyucuda Mana, Sor'da ilgisizleri ayırma). APK: `f2cc9bd`, CI 51150919871 başarılı (derleme, bütün testler, lint, imza), SHA-256 `bacadb16ea4e1171b4eaafa6731f293c34be379f6872d8f3dddf6761c27fde03`. Telefonda kurulu ve denendi.
+- Ondan önceki: 3.1.0 (104) (K81: Mim'in esnek model altyapısı, Sor, karşılaştırma ekranı). APK: `33eba5c`, CI 51126115175 başarılı (derleme, bütün testler, lint, imza), SHA-256 `0063f532d6988b94ea0a3a8f6fe7761c6af4640c16b9f2b8d452d5e16b0f4283`. Telefonda kurulu ve denendi.
 - Ondan önceki: 3.0.3 (103) (K80: orijinal dosyalar, kontrol takibi, sırayla ve paylaşarak ekleme, hata kayıtları). APK: `d63e91c`, CI 51060223554 başarılı (derleme, bütün testler, lint, imza), SHA-256 `b8d737ae815fd0302c7b1d28dd7431f3480e5b042111a2bccea413b7414d0000`. Telefonda kurulu ve denendi.
 - Dal: yalnız `main` (K77).
-- **Sıradaki:** 3.2.0 telefonda denenip onaylanınca Konuş (3.3.0; `PLAN.md` 7.1). Onaysız başlanmaz.
+- **Sıradaki:** 3.2.1 telefonda denenip onaylanınca Konuş ve hafıza (3.3.0), sonra ezber defteri ve hatırlatma (3.3.1). Onaysız başlanmaz.
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM
 
 ## Açık kalanlar
-- **3.2.0 telefonda denenmedi:** Mana kartı yalnız derlendi, görüntüsüne bakılmadı; mananın telefondaki süresi ölçülmedi.
+- **3.2.1 telefonda denenmedi:** Mana kartı ve ayar ekranları yalnız derlendi, görüntüsüne bakılmadı; okuyucu paneli masaüstü tarayıcıda görüldü.
 - **Mana yanılır:** sunucudaki denemede "سؤر" (artık) "pislik" diye, "ملء فيه" ve yolcunun cuması cümlesi yanlış çevrildi; "لا … إلا" kalıbında hüküm bazen bulanık. Ayetler ayrıca tanınmaz, mealleri kitaptan getirilmez.
-- **Sor süzgeci kusursuz değil:** önerilen modelle 26 ilgisiz yazıdan 11'i hiç, kalanı çoğunlukla 1–3 yer verdi (öncesi hep 20). Dil modeli yokken daha zayıf bir modelde doğru yerler de elenebiliyor (58'den 36); "Yine de göster" düğmesi bunun içindir.
+- **Sor kapısı kusursuz değil** (sunucuda, 946 kısa metin): 27 ilgisiz yazıdan 19'una "bulunamadı" dedi; kalanlarda kelimeler gerçekten metinde geçiyordu ("deneme") ya da çeviri başka anlam verdi ("masa" → المائدة). 84 iyi sorudan 3'üne yanlışlıkla "bulunamadı" dedi (yazım ya da çeviri tutmadı); düğme bunun içindir. Kapı kelime dizini bitmeden çalışmaz. Karşılaştırma ekranı kapıyı kullanmaz.
+- Pil düşüşünün (22.12, taramayla aynı saatlerde) sebebi ölçülmedi.
 - 3.1.0'ın hızı, belleği ve ısınması ölçülmedi; küçük ve büyük model karşılaştırması telefonda yapılmadı.
 - Modeller yalnız GGUF; ONNX desteği Dinleme ve Ses ile 3.4.0'da. Bağımsız denetçi çalıştırılmadı.
 - 3.0.3'ün telefon denemesi madde madde kaydedilmedi.
@@ -24,7 +26,7 @@
 ## Kullanıcıdan beklenenler
 - 3.1.0 için: EmbeddingGemma Q8_0 (334 MB) ve isteğe bağlı Gemma 4 E4B Q4_0 (4,6 GB) dosyaları (adresler `REHBER.md`).
 - Kendi sorularıyla deneme ve ilgili / ilgisiz işaretleri.
-- Ezber defterinin başlangıç bilgisi: mevcut ezber ve günlük düzen (3.3.0, Görev 7.1).
+- Ezber defterinin başlangıç bilgisi: mevcut ezber ve günlük düzen (3.3.1, Görev 7.1b).
 
 ## Görev günlüğü
 (Her görev sonunda: tarih · görev · yapılan · test sonucu · açık kalan · telefonda onay durumu. 3.0.0'dan önceki günlük git geçmişindedir: `git show 3ef4ef9:STATUS.md`.)

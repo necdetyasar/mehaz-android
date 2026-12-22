@@ -98,7 +98,8 @@ class MimTest {
         val yer = 10L shl 30
         assertNull(TaramaKurali.beklemeSebebi(0, 80, false, false, yer))
         assertNotNull(TaramaKurali.beklemeSebebi(3, 80, true, false, yer))
-        assertNotNull(TaramaKurali.beklemeSebebi(0, 10, false, false, yer))
+        assertNotNull(TaramaKurali.beklemeSebebi(0, 30, false, false, yer))
+        assertNull(TaramaKurali.beklemeSebebi(0, 31, false, false, yer))
         assertNull(TaramaKurali.beklemeSebebi(0, 10, true, true, yer))
         assertNotNull(TaramaKurali.beklemeSebebi(0, 80, false, true, yer))
         assertNotNull(TaramaKurali.beklemeSebebi(0, 80, true, false, 1L shl 20))

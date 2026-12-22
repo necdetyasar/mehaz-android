@@ -394,4 +394,13 @@ rep(""" if(a==='toc'){tocAdd(i.text);return}
  if(a==='toc'){tocAdd(i.text);return}
 """)
 
+# M23 (3.2.1, K83): tema adı uygulamaya da gider (Mana kartı okuyucunun rengini alır); paneldeki asıl düğme ve seçili
+# hap kitabın kapak renginde; Sor'dan açılan yerin beşer kelimelik parçaları tek boya olur.
+rep("""send({t:'theme',dark:th==='night'||th==='oled'})""","""send({t:'theme',dark:th==='night'||th==='oled',name:th})""")
+rep("""function openSheet(html,o={},cb){const sh=$('#sheet');sh.innerHTML=html;""","""function openSheet(html,o={},cb){const sh=$('#sheet');sh.innerHTML=html;if(cur)sh.style.setProperty('--cv',kapakRengi(cur.b));""")
+rep(""" const sm=$$('.sm',pageEl);setPill(sm);""",""" if(CTX.rx&&CTX.rx.parca)smBirlestir();const sm=$$('.sm',pageEl);setPill(sm);""")
+rep("""function setPill(sm){""","""function smBirlestir(){let on=null;for(const e of $$('.sm',pageEl)){const t=on&&on.nextSibling;if(t&&t.nodeType===3&&!/[\\p{L}\\p{N}]/u.test(t.data)&&t.nextSibling===e){on.append(t);on.append(...e.childNodes);on.classList.add('uzun');e.replaceWith()}else on=e}}
+function setPill(sm){""")
+rep("""const rx=mkRx(q);openBook(b,o.n,{rx});""","""const rx=mkRx(q);rx.parca=q.length>1&&q.every(x=>x.includes(' '));openBook(b,o.n,{rx});""")
+
 open(sys.argv[2],'w').write(out)

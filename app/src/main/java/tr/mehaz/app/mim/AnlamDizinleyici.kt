@@ -189,10 +189,13 @@ object AnlamDizinleyici {
 
 /** Taramanın saf kuralları (testte denenir). */
 internal object TaramaKurali {
+    /** Şarjda değilken tarama bu yüzdede durur (3.2.1, K83: 15'ten 30'a). */
+    const val EN_AZ_PIL = 30
+
     fun beklemeSebebi(isi: Int, pil: Int, sarjda: Boolean, tasarruf: Boolean, bosYer: Long): String? = when {
         bosYer < 300L * 1024 * 1024 -> "Telefonda yer az; biraz yer aç"
         isi >= PowerManager.THERMAL_STATUS_SEVERE -> "Telefon ısındı, soğuyunca sürecek"
-        !sarjda && pil in 0..15 -> "Pil az, şarja takınca sürecek"
+        !sarjda && pil in 0..EN_AZ_PIL -> "Pil %$EN_AZ_PIL'un altında, şarja takınca sürecek"
         !sarjda && tasarruf -> "Pil tasarrufu açık, şarja takınca sürecek"
         else -> null
     }

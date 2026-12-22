@@ -43,11 +43,17 @@ object Dizinler {
         else -> Triple("Dizin hazırlanıyor…", 0, 0)
     }
 
+    /** Bildirim başlığı: iki ayrı iş karışmasın (3.2.1, K83). */
+    fun baslik(arama: DizinDurumu, tarama: TaramaDurumu): String = when {
+        arama !is DizinDurumu.Hazirlaniyor && (tarama is TaramaDurumu.Suruyor || tarama is TaramaDurumu.Bekliyor) -> "Sor için kitaplar taranıyor"
+        else -> "Arama dizini hazırlanıyor"
+    }
+
     /** İki işin birlikte bildirimi: önce kelime dizini, o bitince kitap taraması gösterilir. */
     fun ozet(arama: DizinDurumu, tarama: TaramaDurumu): Triple<String, Int, Int> = when {
         arama is DizinDurumu.Hazirlaniyor -> ozet(arama)
         tarama is TaramaDurumu.Suruyor -> Triple(
-            "Kitaplar anlam araması için taranıyor: ${sayi(tarama.hazir)} / ${sayi(tarama.toplam)} sayfa", tarama.hazir, tarama.toplam,
+            "${sayi(tarama.hazir)} / ${sayi(tarama.toplam)} sayfa · %${tarama.hazir * 100L / tarama.toplam.coerceAtLeast(1)}", tarama.hazir, tarama.toplam,
         )
         tarama is TaramaDurumu.Bekliyor -> Triple("Tarama bekliyor: ${tarama.sebep}", tarama.hazir, tarama.toplam)
         else -> ozet(arama)

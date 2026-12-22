@@ -3,9 +3,11 @@ package tr.mehaz.app
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -23,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import tr.mehaz.app.core.designsystem.LocalMehazColors
 import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
 import tr.mehaz.app.kutuphane.KitapListesi
@@ -163,15 +166,29 @@ private fun Cubuk(oran: Float?) {
     if (oran == null) LinearProgressIndicator(m) else LinearProgressIndicator(progress = { oran }, modifier = m)
 }
 
+/** Dosya adı satır sonunda kelimenin ortasından bölünmesin: "-" ve "_" boşluk olur. Kayıttaki ad değişmez. */
+internal fun modelAdi(ad: String): String = ad.replace('_', ' ').replace(Regex("(?<=[\\p{L}\\d])-(?=[\\p{L}\\d])"), " ")
+
+/** Modelin durumu (3.2.1, K83): etkin yeşil, etkin değil kırmızı; açık renk, yuvarlak zemin. */
+@Composable
+private fun EtkinRozeti(etkin: Boolean) {
+    val renk = if (etkin) LocalMehazColors.current.success else MaterialTheme.colorScheme.error
+    Text(
+        if (etkin) "Etkin" else "Etkin değil",
+        style = MaterialTheme.typography.labelLarge, color = renk, maxLines = 1, softWrap = false,
+        modifier = Modifier.background(renk.copy(alpha = 0.14f), RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 6.dp),
+    )
+}
+
 @Composable
 private fun ModelSatiri(k: ModelKaydi, secili: Boolean, onSec: () -> Unit, onTarif: () -> Unit, onKaldir: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
     Box {
         AyarSatiri(
-            MehazIcons.mim, k.ad,
+            MehazIcons.mim, modelAdi(k.ad),
             alt = listOfNotNull(Modeller.boyutYaz(k.bayt), k.aciklama.ifBlank { k.mimari }, k.uyari).joinToString(" · "),
-            deger = if (secili) "Kullanılıyor" else null,
             onClick = { menu = true },
+            sag = { EtkinRozeti(secili) },
         )
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
             if (!secili) DropdownMenuItem(text = { Text("Bunu kullan") }, onClick = { menu = false; onSec() })
@@ -181,21 +198,22 @@ private fun ModelSatiri(k: ModelKaydi, secili: Boolean, onSec: () -> Unit, onTar
     }
 }
 
+/** Sor taramasının satırı; [ad] verilirse (Ayarlar › Kütüphane) başlık odur, durum altta yazar. */
 @Composable
-private fun TaramaSatiri(d: TaramaDurumu) {
+internal fun TaramaSatiri(d: TaramaDurumu, ad: String? = null) {
     val context = LocalContext.current
     fun sayfa(h: Int, t: Int) = "${sayiYaz(h)} / ${sayiYaz(t)} sayfa · %${yuzde(h, t)}"
     val durdur: @Composable () -> Unit = { TextButton(onClick = { AnlamDizinleyici.durdur(context) }) { Text("Durdur") } }
     val devam: @Composable () -> Unit = { TextButton(onClick = { AnlamDizinleyici.surdur(context) }) { Text("Devam") } }
+    @Composable fun satir(durum: String, alt: String?, sag: (@Composable () -> Unit)? = null, simge: Int = MehazIcons.pulse) =
+        AyarSatiri(simge, ad ?: durum, alt = if (ad == null) alt else listOfNotNull(durum, alt).joinToString(" · "), sag = sag)
     when (d) {
-        TaramaDurumu.Yok -> AyarSatiri(MehazIcons.pulse, "Hazırlanıyor…")
-        is TaramaDurumu.Suruyor -> AyarSatiri(
-            MehazIcons.pulse, "Taranıyor", alt = sayfa(d.hazir, d.toplam) + (d.kalanDakika?.let { " · yaklaşık ${sureYaz(it)}" } ?: "") + "\n${d.model}", sag = durdur,
-        )
-        is TaramaDurumu.Bekliyor -> AyarSatiri(MehazIcons.pulse, d.sebep, alt = sayfa(d.hazir, d.toplam), sag = durdur)
-        is TaramaDurumu.Durduruldu -> AyarSatiri(MehazIcons.pulse, "Durduruldu", alt = sayfa(d.hazir, d.toplam), sag = devam)
-        is TaramaDurumu.Hazir -> AyarSatiri(MehazIcons.check, "Hazır", alt = "${sayiYaz(d.kitap)} kitap · ${sayiYaz(d.sayfa)} sayfa tarandı")
-        is TaramaDurumu.Hata -> AyarSatiri(MehazIcons.pulse, "Tarama durdu", alt = d.mesaj, sag = devam)
+        TaramaDurumu.Yok -> satir("Hazırlanıyor…", null)
+        is TaramaDurumu.Suruyor -> satir("Taranıyor", sayfa(d.hazir, d.toplam) + (d.kalanDakika?.let { " · yaklaşık ${sureYaz(it)}" } ?: "") + "\n${d.model}", durdur)
+        is TaramaDurumu.Bekliyor -> satir(d.sebep, sayfa(d.hazir, d.toplam), durdur)
+        is TaramaDurumu.Durduruldu -> satir("Durduruldu", sayfa(d.hazir, d.toplam), devam)
+        is TaramaDurumu.Hazir -> satir("Hazır", "${sayiYaz(d.kitap)} kitap · ${sayiYaz(d.sayfa)} sayfa tarandı", simge = MehazIcons.check)
+        is TaramaDurumu.Hata -> satir("Tarama durdu", d.mesaj, devam)
     }
 }
 

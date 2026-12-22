@@ -50,11 +50,13 @@ object Ilgililik {
     private fun ayir(metin: String) = AramaNormu.normallestir(metin).split(' ').filter { it.isNotEmpty() }
 
     /** Arapça kelimenin başındaki "ال" ve ona bitişen harf atılır. */
-    private fun yalin(k: String): String = if (!arapca(k)) k else ON_EK.replace(k, "").ifEmpty { k }
+    internal fun yalin(k: String): String = if (!arapca(k)) k else ON_EK.replace(k, "").ifEmpty { k }
 
-    private fun arapca(k: String) = Character.UnicodeScript.of(k[0].code) == Character.UnicodeScript.ARABIC
+    internal fun arapca(k: String) = Character.UnicodeScript.of(k[0].code) == Character.UnicodeScript.ARABIC
 
-    private val ON_EK = Regex("^(وال|فال|بال|كال|لل|ال)")
+    internal fun durak(k: String) = k in DURAK
+
+    private val ON_EK = Regex("^(وال|فال|بال|كال|ولل|لل|ال)")
 
     private val DURAK: Set<String> = (
         "nedir ne neler nelerdir nasıl nasıldır kaç kaçtır hangi hangisi hangileri neden niçin niye kim kimdir kime kimlere midir mıdır mudur müdür mi mı mu mü " +

@@ -14,8 +14,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -26,8 +27,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -36,7 +40,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import tr.mehaz.app.core.database.anlam.AnlamDizini
+import tr.mehaz.app.core.designsystem.LocalMehazColors
 import tr.mehaz.app.core.designsystem.MehazFonts
+import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
 import tr.mehaz.app.kutuphane.KitapListesi
 import tr.mehaz.app.kutuphane.Kitaplar
@@ -65,6 +71,7 @@ internal fun ManaKarti(d: ManaServisi.Durum, altBosluk: Int, onYeniden: () -> Un
                 }
                 TextButton(onClick = onKapat) { Text("Kapat") }
             }
+            ManaIlerlemesi(d, Modifier.padding(start = yatay, end = yatay, bottom = MehazTokens.Space.S.dp))
             Column(
                 Modifier.verticalScroll(rememberScrollState()).padding(start = yatay, end = yatay, bottom = MehazTokens.Space.L.dp),
                 verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp),
@@ -74,29 +81,7 @@ internal fun ManaKarti(d: ManaServisi.Durum, altBosluk: Int, onYeniden: () -> Un
                 if (!d.sayfadaVar) Text("Seçim, sayfanın kayıtlı metniyle harfi harfine eşleşmedi.", style = kucuk, color = c.onSurfaceVariant)
                 SelectionContainer {
                     Column(verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
-                        Baslik("Kırık mana")
-                        for (p in d.parcalar) {
-                            val s = p.satirlar
-                            if (s.isNullOrEmpty()) {
-                                Arapca(p.arapca, Modifier.fillMaxWidth())
-                                if (s != null) Text("Bu kısım ibarelere ayrılamadı; toplu manasına bak.", style = kucuk, color = c.onSurfaceVariant)
-                            } else {
-                                s.forEach { KirikSatir(it) }
-                            }
-                        }
-                        val toplu = d.parcalar.mapNotNull { it.toplu }
-                        if (toplu.isNotEmpty()) {
-                            Baslik("Toplu mana")
-                            Text(toplu.joinToString(" "), style = MaterialTheme.typography.bodyLarge)
-                            if (KirikMana.istisnaVar(d.metin)) Text("Metinde istisna (إلا) var; hükmü kırık manayla karşılaştır.", style = kucuk, color = c.error)
-                        }
-                    }
-                }
-                d.asama?.let {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
-                        Spacer(Modifier.width(MehazTokens.Space.S.dp))
-                        Text(it, style = kucuk, color = c.onSurfaceVariant)
+                        d.parcalar.forEachIndexed { i, p -> Kisim(i, p, d) }
                     }
                 }
                 d.not?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
@@ -106,6 +91,50 @@ internal fun ManaKarti(d: ManaServisi.Durum, altBosluk: Int, onYeniden: () -> Un
                 }
             }
         }
+    }
+}
+
+/** Kartın üstünde sabit: kaç kısımdan kaçı bitti; bitince "Tamamlandı" (3.2.1, K83). */
+@Composable
+private fun ManaIlerlemesi(d: ManaServisi.Durum, modifier: Modifier) {
+    val n = d.parcalar.size
+    val bitti = d.asama == null && d.biten == n
+    val yazi = MaterialTheme.typography.bodyMedium
+    Column(modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.XS.dp)) {
+        if (bitti) {
+            val yesil = LocalMehazColors.current.success
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(painterResource(MehazIcons.check), contentDescription = null, tint = yesil, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(MehazTokens.Space.S.dp))
+                Text(if (n > 1) "Tamamlandı · $n kısım" else "Tamamlandı", style = yazi, color = yesil, fontWeight = FontWeight.SemiBold)
+            }
+        } else {
+            Text(listOfNotNull(if (n > 1) "${d.biten} / $n kısım bitti" else null, d.asama ?: "Yarım kaldı").joinToString(" · "), style = yazi)
+            LinearProgressIndicator(progress = { d.ilerleme }, modifier = Modifier.fillMaxWidth())
+        }
+    }
+}
+
+/** Seçimin bir kısmı: kırık mana, hemen altında o kısmın toplu manası. */
+@Composable
+private fun Kisim(i: Int, p: ManaServisi.Parca, d: ManaServisi.Durum) {
+    val c = MaterialTheme.colorScheme
+    val kucuk = MaterialTheme.typography.bodySmall
+    val cok = d.parcalar.size > 1
+    val sirada = p.toplu == null && d.asama != null && i > d.parcalar.indexOfFirst { it.satirlar == null }
+    if (cok) Baslik("${i + 1}. kısım" + if (sirada) " · sırada" else "")
+    val s = p.satirlar
+    if (s.isNullOrEmpty()) {
+        Arapca(p.arapca, Modifier.fillMaxWidth())
+        if (s != null) Text("Bu kısım ibarelere ayrılamadı; toplu manasına bak.", style = kucuk, color = c.onSurfaceVariant)
+    } else {
+        if (!cok) Baslik("Kırık mana")
+        s.forEach { KirikSatir(it) }
+    }
+    p.toplu?.let {
+        if (cok) Text("Toplu mana", style = MaterialTheme.typography.labelMedium, color = c.onSurfaceVariant) else Baslik("Toplu mana")
+        Text(it, style = MaterialTheme.typography.bodyLarge)
+        if (KirikMana.istisnaVar(p.arapca)) Text("Metinde istisna (إلا) var; hükmü kırık manayla karşılaştır.", style = kucuk, color = c.error)
     }
 }
 

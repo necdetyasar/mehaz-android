@@ -42,14 +42,23 @@ Telefonda: birkaç kitapla tarama hızı, Sor'un isabeti, çeviri süresi, ısı
 
 Telefonda: mananın doğruluğu ve süresi, uzun seçim, "deneme" gibi ilgisiz kelimeler.
 
+### 6.3 Düzeltmeler (3.2.1, K83)
+- Sor'da kelime kapısı ("bulunamadı"), kopyaların birleşmesi; Mana'da kısım kısım ilerleme ve "Tamamlandı"; bildirim ve Kütüphane sayfasında iki ayrı iş; Etkin / Etkin değil; okuyucuda panel düğmeleri, üst boşluk, tek boya.
+
+Telefonda: olmayan kelime, var olan kısa kelime, uzun Mana, bildirimin kapanması.
+
 ## Aşama 7 — Mim: Konuş ve Ses (K81)
 Bu aşamanın her görevinde oku: `docs/06_HIFZ_VIRD/VIRD.md`.
 
 ### 7.1 Konuş ve hafıza (3.3.0) · Parçalı · Zor
-Oku: `docs/06_HIFZ_VIRD/HAFIZA.md`, `docs/06_HIFZ_VIRD/HATIRLATMA.md`
+Oku: `docs/06_HIFZ_VIRD/HAFIZA.md`
 - Kullanıcıyı konuştukça tanıyan arkadaş; ton yumuşak · dengeli · sert (hakaret yok); canı sıkılınca somut öneri. Dinî soru Sor'a gider. Kriz sözlerinde önceden yazılmış sabit metin.
-- Hafıza telefonda bir defterdir: görülür, düzeltilir, silinir (OpenAmika yöntemi; sözler olduğu gibi saklanır).
-- Ezber defteri, tekrar günleri, bildirim ve hatırlatma (önce Xiaomi'de alarm denemesi).
+- Hafıza telefonda bir defterdir: "Hatırlayayım mı?" ile yazılır, **Hafızam** sayfasında görülür, düzeltilir, silinir (OpenAmika yöntemi; sözler olduğu gibi saklanır).
+- Konuşmalar telefonda saklanır; tek tek ya da toplu silinir (K83).
+
+### 7.1b Ezber defteri ve hatırlatma (3.3.1) · Parçalı · Zor
+Oku: `docs/06_HIFZ_VIRD/HATIRLATMA.md`
+- Önce Xiaomi'de alarm denemesi. Ezber defteri (yeni ders, yakın tekrar, eski tekrar), tekrar günleri, bildirim (günde en çok 3, 22:00–07:00 sessiz); Konuş defteri ve verilen sözleri bilir.
 
 ### 7.2 Ses (3.4.0) · Parçalı · Zor
 - Dinleme (konuşmadan yazıya) ve birkaç konuşma sesi; modeller yine dosyadan, ONNX desteği bu sürümde. Kur'an ayeti sentetik sesle okunmaz.

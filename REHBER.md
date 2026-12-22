@@ -50,7 +50,7 @@ Eski `Kütüphane.html` okuyucunun birebir aynısı; aynı kod kullanılıyor.
 ## Mim (3.2.0)
 Araştır'da **+** düğmesinde üç seçenek var:
 - **Bul:** yazdığın kelimeyi arar (eskisi gibi).
-- **Sor:** sorunu yazarsın, kitaplarında anlamca en yakın yerleri gösterir; Türkçe ve Arapça kitaplardan ayrı ayrı. Cevap yazmaz; soruyla ilgisiz yerleri göstermez (altta düğmeyle yine de açabilirsin). Yere dokununca kitap o sayfada, yeri boyalı açılır. **İlgili / İlgisiz** ile işaretleyebilirsin.
+- **Sor:** sorunu yazarsın, kitaplarında anlamca en yakın yerleri gösterir; Türkçe ve Arapça kitaplardan ayrı ayrı. Cevap yazmaz. Yazdığın kelime kitaplarında yoksa "bulunamadı" der (altta düğmeyle yine de en yakın yerleri açabilirsin). Yere dokununca kitap o sayfada, yeri boyalı açılır. **İlgili / İlgisiz** ile işaretleyebilirsin.
 - **Konuş:** 3.3.0'da gelecek.
 
 ### İlk kurulum
@@ -62,7 +62,7 @@ Araştır'da **+** düğmesinde üç seçenek var:
 Eklenen dosya uygulamaya kopyalanır; indirdiğin kopyayı silebilirsin. Başka bir model denemek için onu da ekle, **Modelleri karşılaştır**'da aynı soruyu ikisine sor.
 
 ### Mana
-Okurken Arapça bir yeri seç, çıkan çubukta **Mana**'ya dokun. Alttan açılan kartta üstte **kırık mana** (ibare ibare), altında **toplu mana**, en altta kitaplarındaki yakın yerler çıkar. Dil modeli gerekir. Arapça hep kitaptaki metindir; manayı model yazar, yanılabilir. Bir seferde birkaç cümle seç; uzun yer daha çok bekletir.
+Okurken Arapça bir yeri seç, çıkan çubukta **Mana**'ya dokun. Alttan açılan kartta **kırık mana** (ibare ibare) ve altında **toplu mana**, en altta kitaplarındaki yakın yerler çıkar. Dil modeli gerekir. Arapça hep kitaptaki metindir; manayı model yazar, yanılabilir. Bir seferde birkaç cümle seç; uzun yer kısımlara bölünür; üstteki çubuk kaç kısmın bittiğini, sonunda "Tamamlandı"yı gösterir.
 
 ### Sırada
 Konuş (3.3.0: seni tanıyan arkadaş, ezber takibi, hatırlatma), Ses (3.4.0). Her biri önceki telefonda onaylanınca yapılır. Ayetler yapay sesle okunmaz.

@@ -26,7 +26,10 @@ class DizinlerTest {
     fun taramaKelimeDizinindenSonraGorunur() {
         val t = TaramaDurumu.Suruyor("model", 100, 2000, null)
         assertEquals("Arama dizini: 1 / 2 sayfa", Dizinler.ozet(DizinDurumu.Hazirlaniyor(1, 2), t).first)
-        assertEquals(Triple("Kitaplar anlam araması için taranıyor: 100 / 2.000 sayfa", 100, 2000), Dizinler.ozet(DizinDurumu.Hazir(5), t))
+        assertEquals(Triple("100 / 2.000 sayfa · %5", 100, 2000), Dizinler.ozet(DizinDurumu.Hazir(5), t))
+        // Kelime dizini bitmişken süren iş "dizin" diye görünmez (3.2.1).
+        assertEquals("Sor için kitaplar taranıyor", Dizinler.baslik(DizinDurumu.Hazir(5), t))
+        assertEquals("Arama dizini hazırlanıyor", Dizinler.baslik(DizinDurumu.Hazirlaniyor(1, 2), t))
         assertEquals("Tarama bekliyor: Pil az", Dizinler.ozet(DizinDurumu.Hazir(5), TaramaDurumu.Bekliyor("Pil az", 1, 2)).first)
     }
 }

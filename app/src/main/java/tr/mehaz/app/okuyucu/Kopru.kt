@@ -42,7 +42,7 @@ sealed interface KopruIstegi {
 
     data class EkranAcik(val acik: Boolean) : KopruIstegi
 
-    data class Tema(val koyu: Boolean) : KopruIstegi
+    data class Tema(val koyu: Boolean, val ad: String? = null) : KopruIstegi
 
     data class Panel(val acik: Boolean) : KopruIstegi
 
@@ -133,7 +133,7 @@ object Kopru {
             }
             "confirmReset" -> KopruIstegi.SifirlamaOnayi
             "wake" -> (m["on"] as? Boolean)?.let { KopruIstegi.EkranAcik(it) }
-            "theme" -> (m["dark"] as? Boolean)?.let { KopruIstegi.Tema(it) }
+            "theme" -> (m["dark"] as? Boolean)?.let { KopruIstegi.Tema(it, m["name"] as? String) }
             "sheet" -> (m["open"] as? Boolean)?.let { KopruIstegi.Panel(it) }
             "error" -> (m["msg"] as? String)?.let { KopruIstegi.Hata(it.take(500)) }
             "orig", "fix" -> {

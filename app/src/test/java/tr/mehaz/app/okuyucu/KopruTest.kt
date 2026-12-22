@@ -18,6 +18,7 @@ class KopruTest {
         assertEquals(KopruIstegi.Paylas("metin\n— Kitap, s. 3"), Kopru.cozumle("""{"t":"share","text":"metin\n— Kitap, s. 3"}"""))
         assertEquals(KopruIstegi.SifirlamaOnayi, Kopru.cozumle("""{"t":"confirmReset"}"""))
         assertEquals(KopruIstegi.EkranAcik(true), Kopru.cozumle("""{"t":"wake","on":true}"""))
+        assertEquals(KopruIstegi.Tema(false, "sepia"), Kopru.cozumle("""{"t":"theme","dark":false,"name":"sepia"}"""))
         assertEquals(KopruIstegi.Tema(false), Kopru.cozumle("""{"t":"theme","dark":false}"""))
         assertEquals(KopruIstegi.Panel(true), Kopru.cozumle("""{"t":"sheet","open":true}"""))
         assertEquals(KopruIstegi.Hata("x is not defined"), Kopru.cozumle("""{"t":"error","msg":"x is not defined"}"""))

@@ -518,9 +518,10 @@ internal fun KutuphaneAyarSayfasi(arsivSayisi: Int, onArsiv: () -> Unit, onKitap
             AyarSatiri(MehazIcons.research, "OCR", "Taranmış sayfaları okuma: Türkçe ve Arapça", onClick = onOcr)
         },
         {
+            // 3.2.1 (K83): Bul'un kelime dizini ile Sor'un taraması ayrı işlerdir, ayrı satırda görünür.
             Column {
                 AyarSatiri(
-                    MehazIcons.search, "Arama dizini",
+                    MehazIcons.search, "Arama dizini (Bul)",
                     when (d) {
                         is DizinDurumu.Hazir -> "${sayiYaz(d.toplamSayfa)} sayfa aranabilir"
                         is DizinDurumu.Hazirlaniyor -> "Hazırlanıyor · ${sayiYaz(d.hazirSayfa)} / ${sayiYaz(d.toplamSayfa)} sayfa"
@@ -548,6 +549,7 @@ internal fun KutuphaneAyarSayfasi(arsivSayisi: Int, onArsiv: () -> Unit, onKitap
                 }
             }
         },
+        *(if (tr.mehaz.app.mim.AnlamDizinleyici.durum == tr.mehaz.app.mim.TaramaDurumu.Yok) emptyArray() else arrayOf<@Composable () -> Unit>({ TaramaSatiri(tr.mehaz.app.mim.AnlamDizinleyici.durum, "Kitap taraması (Sor)") })),
     )
     Not("Kitap eklenince kelime dizini kendiliğinden hazırlanır. Kitap silmek için: Kütüphane'de kapağa uzun bas › Kitabı sil.", Modifier.padding(horizontal = MehazTokens.Space.L.dp))
 }

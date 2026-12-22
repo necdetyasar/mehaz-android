@@ -6,7 +6,10 @@ import android.os.Looper
 import android.util.Log
 import tr.mehaz.app.SorDuzeni
 import tr.mehaz.app.core.database.anlam.AnlamDizini
+import tr.mehaz.app.core.database.anlam.AyniMetin
 import tr.mehaz.app.core.database.anlam.Ilgililik
+import tr.mehaz.app.core.database.anlam.KelimeEsi
+import tr.mehaz.app.core.database.anlam.KelimeKapisi
 import tr.mehaz.app.core.database.anlam.Parcalayici
 import tr.mehaz.app.core.database.anlam.Vektor
 import tr.mehaz.app.kutuphane.AramaServisi
@@ -38,6 +41,12 @@ data class SorSonucu(
     val dahaVar: Boolean,
     /** Soruyla ilgisiz görüldüğü için gösterilmeyen yer (3.2.0, K82). */
     val elenen: Int = 0,
+    /** Sorunun kelimeleri kitaplarda geçmiyor (3.2.1, K83): sonuç gösterilmez, "bulunamadı" denir. */
+    val bulunamadi: Boolean = false,
+    /** Kitaplarda geçmeyen kelimeler (soru yine de aranmış olsa da). */
+    val eksik: List<String> = emptyList(),
+    /** Aynı metnin başka kitaplardaki kopyaları; anahtar gösterilen yerin (kitap, sıra)'sı. */
+    val kopyalar: Map<Pair<String, Int>, List<AnlamDizini.Yer>> = emptyMap(),
 )
 
 /**
@@ -48,6 +57,8 @@ data class SorSonucu(
 object SorServisi {
     const val ADIM = 10
     private const val EN_COK = 100
+    /** Kısa yazıda, içinde kelimenin geçtiği yerler bu kadar en yakın yerin arasından seçilir. */
+    private const val KISA_HAVUZ = 200
     private const val CEVIRI_BELIRTEC = 80
 
     sealed interface Yanit {
@@ -144,24 +155,38 @@ object SorServisi {
     private fun ara(app: Context, i: Is): SorSonucu {
         val dizin = AnlamDizini(KutuphaneDeposu.arama(app))
         val v = i.vektor!!
-        val sinir = if (i.hepsi) null else IlgiSiniri.al(app, i.model, dizin)
         val arapca = (i.ceviri as? Ceviri.Hazir)?.metin
+        val d = dizin.durum(i.model.id, i.kapsam)
+        // Önce kapı (3.2.1, K83): kelime kitaplarda yoksa "en yakın" yerler hiç aranmaz. Karar kodun, modelin değil.
+        val kapi = if (i.hepsi) null else KelimeKapisi(KutuphaneDeposu.arama(app)).bak(i.soru, arapca, i.kapsam)
+        if (kapi?.gecti == false) {
+            return SorSonucu(i.soru, i.model.id, emptyList(), i.ceviri, d.hazirKitap, d.toplamKitap, dahaVar = false, bulunamadi = true, eksik = kapi.eksik)
+        }
+        val kelimeli = kapi?.takeIf { it.kisa }
+        val sinir = if (i.hepsi || kelimeli != null) null else IlgiSiniri.al(app, i.model, dizin)
         val bicim = if (arapca != null) Ilgililik.Bicim.IKISI else if (Parcalayici.dil(i.soru) == "ar") Ilgililik.Bicim.AR else Ilgililik.Bicim.TR
         var elenen = 0
         var dahaVar = false
         val l = listOf("tr", "ar").associateWith { dil ->
             if (dil !in i.diller) return@associateWith emptyList()
-            val ham = dizin.ara(i.model.id, v, dil, i.kapsam, i.adet)
-            val s = IlgiSuzgeci.suz(ham, i.soru, arapca, sinir?.al(bicim, dil))
-            elenen += s.elenen
-            // Son grupta ilgili yer kalmadıysa arkası daha da uzaktır.
-            if (ham.size == i.adet && s.kalan.any { it in ham.takeLast(ADIM) }) dahaVar = true
-            s.kalan
+            // Aynı eser birkaç kitap olarak yüklüyse kopyalar listeyi doldurmasın diye fazlası istenir, sonra birleştirilir.
+            val havuz = if (kelimeli != null) KISA_HAVUZ else i.adet * 3
+            val ham = dizin.ara(i.model.id, v, dil, i.kapsam, havuz)
+            val kalan = if (kelimeli != null) {
+                // Bir iki kelimelik yazıda gösterilen her yerde kelimenin kendisi geçer ve boyanır.
+                ham.mapNotNull { y -> KelimeEsi.yerler(kelimeli.kelimeler, y.metin).takeIf { it.isNotEmpty() }?.let { r -> y.copy(bulgu = y.bulgu.copy(pasaj = y.bulgu.pasaj.copy(vurgular = r))) } }
+            } else {
+                IlgiSuzgeci.suz(ham, i.soru, arapca, sinir?.al(bicim, dil)).also { elenen += it.elenen }.kalan
+            }
+            val tek = AyniMetin.birlestir(kalan)
+            if (tek.size > i.adet || (kelimeli == null && ham.size == havuz && kalan.any { it in ham.takeLast(ADIM) })) dahaVar = true
+            tek.take(i.adet)
         }
-        val d = dizin.durum(i.model.id, i.kapsam)
+        val yerler = SorDuzeni.birlestir(l.getValue("tr").map { it.first }, l.getValue("ar").map { it.first })
         return SorSonucu(
-            i.soru, i.model.id, SorDuzeni.birlestir(l.getValue("tr"), l.getValue("ar")), i.ceviri,
-            d.hazirKitap, d.toplamKitap, dahaVar = i.adet < EN_COK && dahaVar, elenen = elenen,
+            i.soru, i.model.id, yerler, i.ceviri, d.hazirKitap, d.toplamKitap, dahaVar = i.adet < EN_COK && dahaVar, elenen = elenen,
+            eksik = kapi?.eksik.orEmpty(),
+            kopyalar = l.values.flatten().filter { it.second.isNotEmpty() }.associate { (y, k) -> (y.bulgu.kitap to y.bulgu.sira) to k },
         )
     }
 

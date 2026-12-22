@@ -5,6 +5,7 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import tr.mehaz.app.core.database.anlam.AnlamDizini
+import tr.mehaz.app.core.database.anlam.AyniMetin
 import tr.mehaz.app.core.database.anlam.Ilgililik
 import tr.mehaz.app.core.database.arama.SayfaMetni
 import tr.mehaz.app.kutuphane.AramaServisi
@@ -35,7 +36,12 @@ object ManaServisi {
         val asama: String? = "Hazırlanıyor",
         /** Bitiş sebebi başarı değilse. */
         val not: String? = null,
-    )
+    ) {
+        val biten: Int get() = parcalar.count { it.toplu != null && it.satirlar != null }
+
+        /** Her kısım iki iştir: toplu ve kırık mana. */
+        val ilerleme: Float get() = if (parcalar.isEmpty()) 0f else parcalar.sumOf { (if (it.toplu != null) 1 else 0) + (if (it.satirlar != null) 1 else 0) } / (2f * parcalar.size)
+    }
 
     const val EN_COK_HARF = 400
     private const val YAKIN = 4
@@ -82,13 +88,12 @@ object ManaServisi {
                 if (no != nesil.get()) return@execute
                 try {
                     for (i in d.parcalar.indices) {
-                        val kac = if (d.parcalar.size > 1) " (${i + 1}/${d.parcalar.size})" else ""
                         fun parca(f: (Parca) -> Parca) = d.parcalar.mapIndexed { j, p -> if (j == i) f(p) else p }
                         val arapca = d.parcalar[i].arapca
-                        gonder(d.copy(asama = "Toplu mana yazılıyor$kac"))
+                        gonder(d.copy(asama = "Toplu mana yazılıyor"))
                         val toplu = MimIstemleri.manayiDenetle(yaz(app, dil, MimIstemleri.topluMana(arapca), TOPLU_BELIRTEC, no))
                             ?: throw ModelHatasi("Bu model bu metne Türkçe mana veremedi. Daha kısa bir yer seçmeyi ya da başka bir Dil modelini dene.")
-                        gonder(d.copy(parcalar = parca { it.copy(toplu = toplu) }, asama = "Kırık mana yazılıyor$kac"))
+                        gonder(d.copy(parcalar = parca { it.copy(toplu = toplu) }, asama = "Kırık mana yazılıyor"))
                         val satirlar = KirikMana.hizala(arapca, yaz(app, dil, MimIstemleri.kirikMana(arapca, toplu), KIRIK_BELIRTEC, no))
                         gonder(d.copy(parcalar = parca { it.copy(satirlar = satirlar.orEmpty()) }))
                     }
@@ -134,8 +139,10 @@ object ManaServisi {
         val sinir = IlgiSiniri.al(app, model, dizin) ?: return emptyList()
         val v = Motorlar.soruVektoru(app, model, metin)
         return listOf("tr", "ar").flatMap { dil ->
-            val ham = dizin.ara(model.id, v, dil, null, YAKIN).filter { it.bulgu.kitap != kitap || it.bulgu.sayfaNo != sayfaNo }
-            IlgiSuzgeci.suz(ham, metin, null, sinir.al(Ilgililik.Bicim.AR, dil)).kalan.take(YAKIN / 2)
+            // Seçilen metnin kendisi başka kitapta (kopyada) da olabilir; o ve birbirinin kopyaları gösterilmez.
+            val ham = dizin.ara(model.id, v, dil, null, YAKIN * 5)
+                .filter { (it.bulgu.kitap != kitap || it.bulgu.sayfaNo != sayfaNo) && !AyniMetin.mi(metin, it.metin) }
+            AyniMetin.birlestir(IlgiSuzgeci.suz(ham, metin, null, sinir.al(Ilgililik.Bicim.AR, dil)).kalan).map { it.first }.take(YAKIN / 2)
         }
     }
 

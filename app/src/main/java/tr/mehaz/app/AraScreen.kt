@@ -92,7 +92,12 @@ fun BulSonuclari(
                 kip = h?.sorgu?.kip,
                 onAc = { b -> onOpenBulgu(b.kitap, b.sayfaNo, terimler(b)) },
                 onDevam = { state.devam(context, it) },
-                altEk = { b -> (sonuc as? AramaSonucu.Anlam)?.let { IlgiliIsareti(it.sor.modelId, it.sor.soru, b) } },
+                altEk = { b ->
+                    (sonuc as? AramaSonucu.Anlam)?.let {
+                        KopyaYerler(it, b) { y, metin -> onOpenBulgu(y.kitap, y.sayfaNo, Parcalayici.boyamaTerimleri(metin)) }
+                        IlgiliIsareti(it.sor.modelId, it.sor.soru, b)
+                    }
+                },
             )
         }
         if (sonuc is AramaSonucu.Anlam) item(key = "son") { SorSonu(sonuc, state.dahaYukleniyor) { state.dahaFazla(context) } }

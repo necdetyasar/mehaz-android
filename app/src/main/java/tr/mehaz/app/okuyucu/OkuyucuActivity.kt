@@ -21,7 +21,7 @@ import androidx.webkit.WebViewFeature
 import java.io.File
 import tr.mehaz.app.core.database.kitap.Kitaplik
 import tr.mehaz.app.core.designsystem.MehazTheme
-import tr.mehaz.app.core.designsystem.resolve
+import tr.mehaz.app.core.designsystem.ResolvedTheme
 import tr.mehaz.app.kutuphane.KutuphaneDeposu
 import tr.mehaz.app.mim.ManaServisi
 import java.util.concurrent.Executors
@@ -90,6 +90,7 @@ class OkuyucuActivity : ComponentActivity() {
     private var yanitsizGeri = 0
     private var mana: ManaServisi.Durum? by androidx.compose.runtime.mutableStateOf(null)
     private var sonMana: KopruIstegi.Mana? = null
+    private var manaTema by androidx.compose.runtime.mutableStateOf(ResolvedTheme.LIGHT)
     private var manaGorunumu: androidx.compose.ui.platform.ComposeView? = null
     private var ustBosluk = 0
     private var altBosluk = 0
@@ -271,9 +272,13 @@ class OkuyucuActivity : ComponentActivity() {
             } else {
                 window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             }
-            is KopruIstegi.Tema -> WindowCompat.getInsetsController(window, webView).apply {
-                isAppearanceLightStatusBars = !istek.koyu
-                isAppearanceLightNavigationBars = !istek.koyu
+            is KopruIstegi.Tema -> {
+                WindowCompat.getInsetsController(window, webView).apply {
+                    isAppearanceLightStatusBars = !istek.koyu
+                    isAppearanceLightNavigationBars = !istek.koyu
+                }
+                // Mana kartı okuyucunun rengindedir (3.2.1, K83).
+                manaTema = if (istek.koyu) ResolvedTheme.DARK else if (istek.ad == "sepia") ResolvedTheme.SEPIA else ResolvedTheme.LIGHT
             }
             is KopruIstegi.Panel -> Unit // geri tuşu kararını okuyucu verir (K28)
             is KopruIstegi.OzgunSayfa -> if (istek.kitap == kitapId) {
@@ -371,10 +376,9 @@ class OkuyucuActivity : ComponentActivity() {
     private fun manaAc(istek: KopruIstegi.Mana) {
         sonMana = istek
         if (manaGorunumu == null) {
-            val tema = tr.mehaz.app.AppearancePreferences(applicationContext).loadTheme()
             manaGorunumu = androidx.compose.ui.platform.ComposeView(this).also { v ->
                 v.setContent {
-                    MehazTheme(tema.resolve(systemDark = androidx.compose.foundation.isSystemInDarkTheme())) {
+                    MehazTheme(manaTema) {
                         mana?.let { d -> ManaKarti(d, altBosluk, onYeniden = { sonMana?.let(::manaAc) }, onDurdur = ::manaDurdur, onKapat = ::manaKapat) }
                     }
                 }

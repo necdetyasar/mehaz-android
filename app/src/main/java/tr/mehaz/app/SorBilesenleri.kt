@@ -4,6 +4,7 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,6 +20,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -66,11 +71,19 @@ internal fun SorBasligi(s: AramaSonucu.Anlam, yeniVar: Boolean, onYeni: () -> Un
     val r = s.sor
     Column(verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.XS.dp)) {
         Text(
-            if (r.yerler.isEmpty() && r.ceviri == Ceviri.Suruyor) "Türkçesiyle ilgili bir yer bulunamadı; Arapçasıyla da bakılıyor."
-            else if (r.yerler.isEmpty()) "Aranan kitaplarda bununla ilgili bir yer bulunamadı."
-            else "En yakın ${r.yerler.size} yer · Mim yanılabilir, yerini kitaptan kontrol et",
-            style = MaterialTheme.typography.bodyMedium, color = gri,
+            when {
+                r.bulunamadi && r.ceviri == Ceviri.Suruyor -> "“${r.soru}” Türkçe yazılışıyla bulunamadı; Arapçasına da bakılıyor."
+                r.bulunamadi -> "“${r.soru}” kitaplarında bulunamadı."
+                r.yerler.isEmpty() && r.ceviri == Ceviri.Suruyor -> "Türkçesiyle ilgili bir yer bulunamadı; Arapçasıyla da bakılıyor."
+                r.yerler.isEmpty() -> "Aranan kitaplarda bununla ilgili bir yer bulunamadı."
+                else -> "En yakın ${r.yerler.size} yer · Mim yanılabilir, yerini kitaptan kontrol et"
+            },
+            style = if (r.bulunamadi) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium,
+            color = if (r.bulunamadi) MaterialTheme.colorScheme.onSurface else gri,
         )
+        if (!r.bulunamadi && r.yerler.isNotEmpty() && r.eksik.isNotEmpty() && r.ceviri !is Ceviri.Hazir) {
+            Text("Kitaplarında geçmeyen: ${r.eksik.joinToString(", ")}", style = kucuk, color = gri)
+        }
         if (r.tarananKitap < r.toplamKitap) {
             Text("${r.toplamKitap} kitaptan ${r.tarananKitap} tanesi tarandı; kalanlar tarandıkça sonuçlar tamamlanır.", style = kucuk, color = gri)
         }
@@ -81,7 +94,7 @@ internal fun SorBasligi(s: AramaSonucu.Anlam, yeniVar: Boolean, onYeni: () -> Un
                 Spacer(Modifier.width(MehazTokens.Space.S.dp))
                 Text("Soru Arapçaya çevriliyor, sonuçlar yenilenecek", style = kucuk, color = gri)
             }
-            Ceviri.ModelYok -> Text("Yalnız Türkçe soruyla arandı. Dil modeli eklersen Arapça kitaplarda da daha iyi bulur.", style = kucuk, color = gri)
+            Ceviri.ModelYok -> if (r.bulunamadi) Text("Yalnız Türkçe yazılışına bakıldı. Dil modeli eklersen Arapçasına da bakılır.", style = kucuk, color = gri) else Text("Yalnız Türkçe soruyla arandı. Dil modeli eklersen Arapça kitaplarda da daha iyi bulur.", style = kucuk, color = gri)
             Ceviri.Olmadi -> Text("Soru Arapçaya çevrilemedi; yalnız Türkçesiyle arandı.", style = kucuk, color = gri)
             is Ceviri.Hazir -> {
                 Text("Aramada kullanılan Arapça soru (modelin çevirisi):", style = kucuk, color = gri)
@@ -103,9 +116,29 @@ internal fun SorSonu(s: AramaSonucu.Anlam, yukleniyor: Boolean, onDaha: () -> Un
 /** İlgisiz görülen yerler gizlidir; süzgeç yanılmış olabilir diye istenince açılır (3.2.0, K82). */
 @Composable
 internal fun ElenenYerler(s: AramaSonucu.Anlam, yukleniyor: Boolean, onGoster: () -> Unit) {
-    if (s.sor.dahaVar || s.sor.elenen == 0 || s.sor.ceviri == Ceviri.Suruyor) return
+    if (s.sor.dahaVar || (s.sor.elenen == 0 && !s.sor.bulunamadi) || s.sor.ceviri == Ceviri.Suruyor) return
     TextButton(onClick = onGoster, enabled = !yukleniyor, modifier = Modifier.fillMaxWidth()) {
         Text(if (s.sor.yerler.isEmpty()) "Yine de en yakın yerleri göster" else "Daha az ilgili yerleri de göster", textAlign = TextAlign.Center)
+    }
+}
+
+/** Aynı metin başka kitaplarda da varsa tek satırda söylenir; dokununca o kitaplar açılır (3.2.1, K83). */
+@Composable
+internal fun KopyaYerler(s: AramaSonucu.Anlam, b: LafizArama.Bulgu, onAc: (LafizArama.Bulgu, String) -> Unit) {
+    val k = s.sor.kopyalar[b.kitap to b.sira] ?: return
+    var acik by remember(s, b.kitap, b.sira) { mutableStateOf(false) }
+    TextButton(onClick = { acik = !acik }, contentPadding = PaddingValues(horizontal = MehazTokens.Space.XS.dp)) {
+        Text(if (acik) "Kitapları gizle" else "${k.size} kitapta daha var")
+    }
+    if (acik) k.forEach { y ->
+        val kitap = s.kitaplar.firstOrNull { it.id == y.bulgu.kitap } ?: return@forEach
+        Text(
+            listOfNotNull(kitap.baslik, kitap.cilt, "${kitap.birim ?: "s."} ${y.bulgu.sayfaNo}").joinToString(" · "),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.fillMaxWidth().heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)
+                .clickable(role = Role.Button, onClickLabel = "Kitapta bu sayfayı aç") { onAc(y.bulgu, y.metin) }
+                .padding(MehazTokens.Space.XS.dp),
+        )
     }
 }
 
