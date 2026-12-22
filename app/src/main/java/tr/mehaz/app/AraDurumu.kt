@@ -22,11 +22,14 @@ enum class LafizKipi(val label: String, val kip: AramaNormu.Kip) {
     TUM("Tüm kelimeler", AramaNormu.Kip.TUM_KELIMELER),
 }
 
-/** Araştır'ın kipleri (3.1.0, K81): Bul kelimeyi, Sor anlamı arar. Konuş ayrı ekrandır, 3.3.0'da gelir. */
+/** Araştır'ın kipleri (3.1.0, K81): Bul kelimeyi, Sor anlamı arar. Konuş ayrı ekrandır ([KonusSayfasi]). */
 enum class AraModu(val ad: String, val aciklama: String) {
     BUL("Bul", "Yazdığın kelimeyi kitaplarda arar"),
     SOR("Sor", "Sorunu yaz, ilgili yerleri kitaplarında bulur"),
 }
+
+/** Konuş ekranının sayfaları (3.3.0, K84). */
+enum class KonusSayfasi { SOHBET, GECMIS, HAFIZAM }
 
 /** Araştır'daki son aramanın durumu. */
 sealed interface AramaSonucu {
@@ -62,6 +65,9 @@ class AraState {
     var gonderildi by mutableStateOf(false)
     var kip by mutableStateOf(LafizKipi.TAM)
     var mod by mutableStateOf(AraModu.BUL)
+
+    /** Konuş açıksa sayfası; null: Bul ya da Sor. */
+    var konus by mutableStateOf<KonusSayfasi?>(null)
 
     /** Sor: Arapça soruyla yenilenmiş, gösterilmeyi bekleyen sonuç (kullanıcı listede aşağıdaysa kendiliğinden değişmez). */
     var bekleyen by mutableStateOf<AramaSonucu.Anlam?>(null)
@@ -310,7 +316,17 @@ class AraState {
     }
 
     /** Okuyucudaki "Kitapta ara": kapsam yalnız o kitap, başlangıç ekranı. */
+    /** Konuş'taki dinî soru: aynı yazıyla Sor'da aranır. */
+    fun sordaAra(context: Context, soru: String) {
+        konus = null
+        kapat()
+        mod = AraModu.SOR
+        sorgu = soru
+        ara(context)
+    }
+
     fun kitaptaAra(kitap: String) {
+        konus = null
         kapat()
         mod = AraModu.BUL
         kitaplar = setOf(kitap)

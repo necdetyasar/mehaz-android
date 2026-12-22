@@ -2,6 +2,11 @@ package tr.mehaz.app.motor
 
 import java.io.File
 
+/** Yazılan metnin parçaları, tam UTF-8. Yerel kod çağırır (adı değişmesin: proguard-rules.pro). false: yazmayı bırak. */
+fun interface Akis {
+    fun parca(b: ByteArray): Boolean
+}
+
 /** Yerel motorun (llama.cpp) ince yüzü; yalnız [AnlamModeli] ve [DilModeli] kullanır. */
 internal object ModelYerel {
     private var hazir = false
@@ -24,7 +29,7 @@ internal object ModelYerel {
     external fun boyut(t: Long): Int
     external fun kunye(t: Long): ByteArray
     external fun vektor(t: Long, metinler: Array<ByteArray>): FloatArray?
-    external fun yaz(t: Long, roller: IntArray, metinler: Array<ByteArray>, enCok: Int, sicaklik: Float, tohum: Int, hata: IntArray): ByteArray?
+    external fun yaz(t: Long, roller: IntArray, metinler: Array<ByteArray>, enCok: Int, sicaklik: Float, tohum: Int, akis: Akis?, hata: IntArray): ByteArray?
 }
 
 /** Kullanıcıya gösterilebilir açıklamalı hata. [durduruldu]: hata değil, istek üzerine kesildi. */
@@ -100,13 +105,13 @@ class DilModeli private constructor(t: Long) : AcikModel(t) {
     enum class Rol { SISTEM, KULLANICI, MODEL }
     data class Mesaj(val rol: Rol, val metin: String)
 
-    /** [sicaklik] 0: aynı soruya hep aynı cevap. */
-    fun yaz(mesajlar: List<Mesaj>, enCok: Int, sicaklik: Float = 0f, tohum: Int = -1): String = kullan { t ->
+    /** [sicaklik] 0: aynı soruya hep aynı cevap. [akis]: yazıldıkça gelen parçalar. [enCok] 0: metin yalnız işlenir, yazılmaz. */
+    fun yaz(mesajlar: List<Mesaj>, enCok: Int, sicaklik: Float = 0f, tohum: Int = -1, akis: Akis? = null): String = kullan { t ->
         require(mesajlar.lastOrNull()?.rol == Rol.KULLANICI) { "son mesaj kullanıcının olmalı" }
         val hata = IntArray(1)
         val b = ModelYerel.yaz(
             t, IntArray(mesajlar.size) { mesajlar[it].rol.ordinal }, Array(mesajlar.size) { mesajlar[it].metin.toByteArray() },
-            enCok, sicaklik, tohum, hata,
+            enCok, sicaklik, tohum, akis, hata,
         ) ?: throw when (hata[0]) {
             1 -> ModelHatasi("Metin modelin alabileceğinden uzun.")
             3 -> ModelHatasi("Durduruldu.", durduruldu = true)

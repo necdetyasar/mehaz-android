@@ -5,15 +5,16 @@
 - İnternetsiz, reklamsız, hesapsız. Kitap, not, sohbet, hafıza ve model telefonda kalır.
 - 3.0.0: **Kütüphane ve okuyucu**, kelime araması, Defterim, OCR'lı kitap ekleme.
 - 3.1.0 (K81): **Mim** (ميم) — Sor: kitaplarda anlamca arama. 
-- 3.2.0 (K82): okuyucuda **Mana** (kırık ve toplu mana). Sırada Konuş (3.3.0), Ses (3.4.0).
+- 3.2.0 (K82): okuyucuda **Mana** (kırık ve toplu mana). 
+- 3.3.0 (K84): **Konuş** ve hafıza. Sırada ezber defteri ve hatırlatma (3.3.1), Ses (3.4.0).
 - Donanım: asgari 12 GB RAM (referans Xiaomi 14). Sabit bellek bütçesi yoktur; daha güçlü cihazda daha büyük model kod değişmeden çalışır.
 
 ## Mim'in kipleri (K81)
 | | Bul | Sor | Konuş (3.3.0) |
 |---|---|---|---|
-| İş | Yazılan kelimeyi arar | Soruya anlamca yakın yerleri bulur | Arkadaşlık, ezber takibi, hatırlatma |
-| Model | Yok | Anlam; isteğe bağlı Dil | Dil, Anlam, sonra ses |
-| Yazdığı | Yok | Cevap yazmaz, yer gösterir | Sohbet; "Kütüphane kaynağı değil" |
+| İş | Yazılan kelimeyi arar | Soruya anlamca yakın yerleri bulur | Arkadaşlık, hafıza; 3.3.1'de ezber takibi ve hatırlatma |
+| Model | Yok | Anlam; isteğe bağlı Dil | Dil, sonra ses |
+| Yazdığı | Yok | Cevap yazmaz, yer gösterir | Sohbet; "Söyledikleri kaynak değildir" |
 | Kişisel hafıza | Yok | Yok (yalnız ilgili / ilgisiz işaretleri, telefonda) | Var; görülür, düzeltilir, silinir |
 | Dinî soru | — | Kitaptaki yerleri gösterir | Sor'a yollar |
 
@@ -32,7 +33,9 @@ Arayüzde bu adlar kullanılır. Mim'in ekran adları: `docs/05_ARAMA_MIM/EKRANL
 | Yer | Ad | Anlamı |
 |---|---|---|
 | Alt çubuk (K60, K70) | **Araştır · Kütüphane · Defterim · Ayarlar** | Yalnız simge |
-| Araştır, + paneli (K81) | **Bul · Sor · Konuş** | Bul: kelime araması, yapay zekâ yok. Sor: anlam araması. Konuş: önizleme |
+| Araştır, + paneli (K81) | **Bul · Sor · Konuş** | Bul: kelime araması, yapay zekâ yok. Sor: anlam araması. Konuş: sohbet |
+| Konuş (K84) | **Yumuşak · Dengeli · Sert**, **Konuşmalar**, **Hafızam** | Ton; kayıtlı konuşmalar; Mim'in kullanıcı hakkında bildikleri |
+| Hafızam (K84) | **Hedeflerim · Verdiğim sözler · Sevdiklerim · Zorlandıklarım · Beni tanı** | Yalnız kullanıcının onayladığı kendi sözleri |
 | Araştır › Bul (K69) | **Tam ifade · Tüm kelimeler** | Eşleşme |
 | Okuyucu, Arapça seçim (K82) | **Mana** → **Kırık mana · Toplu mana · Kitaplarındaki yakın yerler** | Modelin yazdığı kaynak değildir |
 | Defterim | **Notlar · Vurgular · Yer İmleri · Pasajlar** | Alt çubukta kendi sekmesi (K60) |

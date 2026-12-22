@@ -7,7 +7,7 @@ import tr.mehaz.app.motor.DilModeli.Rol
 /** Mim'in dört model yeri (3.1.0, K81). Her yere, o işi yapan herhangi bir model takılabilir. */
 enum class ModelRolu(val anahtar: String, val ad: String, val aciklama: String) {
     ANLAM("anlam", "Anlam", "Sorunun anlamca yakın olduğu yerleri bulur"),
-    DIL("dil", "Dil", "Türkçe soruyu Arapçaya çevirir, okuyucuda seçtiğin Arapçaya mana verir"),
+    DIL("dil", "Dil", "Konuş'ta seninle konuşur, okuyucuda mana verir, soruyu Arapçaya çevirir"),
     DINLEME("dinleme", "Dinleme", "Konuşmanı yazıya çevirir"),
     SES("ses", "Ses", "Yazıyı sesli okur"),
     ;
@@ -31,7 +31,7 @@ data class ModelTarifi(
     /** Bir parçadaki en çok belirteç (Anlam). */
     val enCok: Int = 512,
     /** Konuşma penceresi (Dil). */
-    val baglam: Int = 2048,
+    val baglam: Int = 4096,
     /** Arapçaya çeviri için sistem metni; null ise [MimIstemleri.CEVIRI]. */
     val ceviri: String? = null,
 ) {
@@ -97,7 +97,7 @@ data class ModelKaydi(
 ) {
     fun json(): String = MiniJson.yaz(
         linkedMapOf(
-            "surum" to 1, "id" to id, "rol" to rol.anahtar, "motor" to "llama.cpp", "ad" to ad, "dosyaAdi" to dosyaAdi, "bayt" to bayt,
+            "surum" to 2, "id" to id, "rol" to rol.anahtar, "motor" to "llama.cpp", "ad" to ad, "dosyaAdi" to dosyaAdi, "bayt" to bayt,
             "mimari" to mimari, "aciklama" to aciklama, "boyut" to boyut, "uyari" to uyari, "tarif" to tarif.harita(),
         ),
     )
@@ -108,9 +108,11 @@ data class ModelKaydi(
             fun y(a: String) = m[a] as? String ?: ""
             val id = y("id")
             require(id.length == 64 && id.all { it in '0'..'9' || it in 'a'..'f' }) { "kimlik" }
+            // 3.3.0: Konuş için pencere büyüdü; önceki sürümün yazdığı varsayılan (2048) yenisine geçer.
+            val tarif = ModelTarifi.oku(m["tarif"] as Map<*, *>).let { if ((m["surum"] as? Double) == 1.0 && it.baglam == 2048) it.copy(baglam = ModelTarifi().baglam) else it }
             return ModelKaydi(
                 id, requireNotNull(ModelRolu.of(m["rol"])), y("ad"), y("dosyaAdi"), (m["bayt"] as Double).toLong(), y("mimari"), y("aciklama"),
-                (m["boyut"] as Double).toInt(), ModelTarifi.oku(m["tarif"] as Map<*, *>), m["uyari"] as? String,
+                (m["boyut"] as Double).toInt(), tarif, m["uyari"] as? String,
             )
         }
     }

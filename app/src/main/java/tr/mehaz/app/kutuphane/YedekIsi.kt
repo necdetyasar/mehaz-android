@@ -67,7 +67,7 @@ object YedekIsi {
         return db.length() + File(db.path + "-wal").length()
     }
 
-    fun baslat(context: Context, kapsam: YedekKapsami, uri: Uri) {
+    fun baslat(context: Context, kapsam: YedekKapsami, uri: Uri, hafiza: Boolean = false) {
         if (calisiyor) return
         if (GeriYuklemeIsi.calisiyor) {
             durum = YedekDurumu.Hata("Yedekten geri yükleme sürüyor; bitince yeniden deneyin.")
@@ -99,6 +99,7 @@ object YedekIsi {
                     calisma = calisma,
                     hedef = zip,
                     iptal = { iptalIstendi },
+                    hafiza = hafiza,
                 ) { i -> yaz(YedekDurumu.Calisiyor(i.asama, i.islenen, i.toplam)) }
                 val ozet = zip.inputStream().use { Yedek.ozetle(it, null) }
                 // Seçilen yere kopyala, sonra oradan yeniden okuyup karşılaştır.

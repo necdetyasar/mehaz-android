@@ -51,7 +51,11 @@ Eski `Kütüphane.html` okuyucunun birebir aynısı; aynı kod kullanılıyor.
 Araştır'da **+** düğmesinde üç seçenek var:
 - **Bul:** yazdığın kelimeyi arar (eskisi gibi).
 - **Sor:** sorunu yazarsın, kitaplarında anlamca en yakın yerleri gösterir; Türkçe ve Arapça kitaplardan ayrı ayrı. Cevap yazmaz. Yazdığın kelime kitaplarında yoksa "bulunamadı" der (altta düğmeyle yine de en yakın yerleri açabilirsin). Yere dokununca kitap o sayfada, yeri boyalı açılır. **İlgili / İlgisiz** ile işaretleyebilirsin.
-- **Konuş:** 3.3.0'da gelecek.
+- **Konuş:** seninle dertleşen arkadaş (Dil modeli gerekir). Üstten tonunu seçersin: Yumuşak, Dengeli, Sert; "bana sert ol" diye de yazabilirsin.
+  - Söylediğin önemli bir şeyi "Bunu hatırlayayım mı?" diye sorar; **Hatırla** demezsen yazmaz. "Bunu hatırla: …" yazarsan sormadan yazar. Hepsi **Hafızam**'da (defter simgesi): düzeltir, siler ya da "Hepsini unut" dersin.
+  - Dinî soruyu cevaplamaz, **Sor'da ara** düğmesini çıkarır.
+  - Konuşmalar telefonda saklanır (saat simgesi); tek tek ya da toplu silinir. Hafızam yedeğe yalnız Yedekleme'de seçersen girer.
+  - Söz verdiysen ("yarın çalışacağım") vakti geçince Konuş'u açtığında "Yaptın mı?" diye sorar. Bildirim göndermez.
 
 ### İlk kurulum
 1. Tarayıcıda `huggingface.co/ggml-org/embeddinggemma-300M-GGUF` sayfasından `embeddinggemma-300M-Q8_0.gguf` (334 MB) dosyasını indir.
@@ -65,4 +69,4 @@ Eklenen dosya uygulamaya kopyalanır; indirdiğin kopyayı silebilirsin. Başka 
 Okurken Arapça bir yeri seç, çıkan çubukta **Mana**'ya dokun. Alttan açılan kartta **kırık mana** (ibare ibare) ve altında **toplu mana**, en altta kitaplarındaki yakın yerler çıkar. Dil modeli gerekir. Arapça hep kitaptaki metindir; manayı model yazar, yanılabilir. Bir seferde birkaç cümle seç; uzun yer kısımlara bölünür; üstteki çubuk kaç kısmın bittiğini, sonunda "Tamamlandı"yı gösterir.
 
 ### Sırada
-Konuş (3.3.0: seni tanıyan arkadaş, ezber takibi, hatırlatma), Ses (3.4.0). Her biri önceki telefonda onaylanınca yapılır. Ayetler yapay sesle okunmaz.
+Ezber defteri ve hatırlatma (3.3.1), Ses (3.4.0). Her biri önceki telefonda onaylanınca yapılır. Ayetler yapay sesle okunmaz.

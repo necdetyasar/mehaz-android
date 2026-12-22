@@ -51,9 +51,11 @@ class GeriYukleme(private val vt: Veritabani) {
         val baslik: Degisim = Degisim(0, 0, 0),
         /** Kullanıcının düzelttiği ya da kontrol ettiği sayfalar (v13, 3.0.3). */
         val duzeltme: Degisim = Degisim(0, 0, 0),
+        /** Mim'in hafızası (v15, 3.3.0): iki kapsamda da yalnız eklenir; cihazdaki silinmez ve değişmez. */
+        val hafiza: Degisim = Degisim(0, 0, 0),
     ) {
         val degisiklikYok: Boolean
-            get() = listOf(kitap, konum, yerImi, vurgu, pasaj, ayar, sohbet, baslik, duzeltme).all { it.bos }
+            get() = listOf(kitap, konum, yerImi, vurgu, pasaj, ayar, sohbet, baslik, duzeltme, hafiza).all { it.bos }
     }
 
     /** Yedek kopyasını güncel şemaya yükseltir (kopyada; özgün yedek dosyasına dokunulmaz). */
@@ -107,6 +109,7 @@ class GeriYukleme(private val vt: Veritabani) {
                 sohbet = tablo("chat_thread", "m.id=s.id").copy(degisecek = n(SOHBET_FARKLI)),
                 baslik = tablo("toc_user", "m.id=s.id").copy(degisecek = n(BASLIK_FARKLI)),
                 duzeltme = tablo("page_edit", "m.book_id=s.book_id AND m.page_no=s.page_no").copy(degisecek = n(DUZELTME_FARKLI)),
+                hafiza = Degisim(n(HAFIZA_YENI), 0, 0),
                 gidecekKitaplar = vt.sorgu("SELECT title FROM main.book m WHERE NOT EXISTS (SELECT 1 FROM y.book s WHERE s.id=m.id) ORDER BY title") { it.metin(0) ?: "" },
                 eksikKitaplar = emptyList(),
                 gerekenYer = gereken,
@@ -135,6 +138,7 @@ class GeriYukleme(private val vt: Veritabani) {
                 n("SELECT count(*) FROM y.page_edit s WHERE NOT EXISTS (SELECT 1 FROM main.page_edit m WHERE m.book_id=s.book_id AND m.page_no=s.page_no)"),
                 n("$DUZELTME_FARKLI AND s.updated_at>m.updated_at"), 0,
             ),
+            hafiza = Degisim(n(HAFIZA_YENI), 0, 0),
             gidecekKitaplar = emptyList(),
             eksikKitaplar = vt.sorgu("SELECT title FROM y.book s WHERE NOT EXISTS (SELECT 1 FROM main.book m WHERE m.id=s.id) ORDER BY title") { it.metin(0) ?: "" },
             gerekenYer = gereken,
@@ -156,6 +160,7 @@ class GeriYukleme(private val vt: Veritabani) {
         ekli(yedekVt) {
             vt.islem {
                 if (kapsam == YedekKapsami.TAM) tamDegistir() else { birlestir(); SayfaDuzeltme.saklananlariUygula(vt) }
+                vt.calistir("INSERT OR IGNORE INTO main.memory SELECT * FROM y.memory")
                 val ihlal = vt.sorgu("PRAGMA main.foreign_key_check") { it.metin(0) }
                 if (ihlal.isNotEmpty()) throw YedekHatasi("Yedek uygulanamadı: kayıtlar birbirini tutmuyor. Hiçbir veri değişmedi.")
             }
@@ -265,12 +270,14 @@ class GeriYukleme(private val vt: Veritabani) {
             pasaj = n("SELECT count(*) FROM $sema.saved_passage"),
             sohbet = n("SELECT count(*) FROM $sema.chat_thread"),
             duzeltme = n("SELECT count(*) FROM $sema.page_edit"),
+            hafiza = n("SELECT count(*) FROM $sema.memory"),
         )
     }
 
     private companion object {
         /** Baskı ve şerh bağının geldiği şema (v9). */
         const val BASKI_SURUMU = 9
+        const val HAFIZA_YENI = "SELECT count(*) FROM y.memory s WHERE NOT EXISTS (SELECT 1 FROM main.memory m WHERE m.id=s.id)"
         /** Kitap dilinin elle seçilebildiği şema (v12, 3.0.0). */
         const val DIL_SURUMU = 12
         const val KITAP_FARK_KOSULU =

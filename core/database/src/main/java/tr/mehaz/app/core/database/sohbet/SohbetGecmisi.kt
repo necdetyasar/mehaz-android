@@ -116,6 +116,11 @@ class SohbetGecmisi(private val vt: Veritabani) {
         Mesaj(id, sohbetId, sira, rol, kip, kirpik, durum, etiket, model, kaynaklar, zaman)
     }
 
+    /** Mesajın kartını (etiket ve kart verisi) değiştirir; konuşma sırası değişmez (3.3.0). */
+    fun isaretle(mesajId: String, etiket: String, kaynaklar: String) {
+        vt.calistir("UPDATE chat_message SET label=?, sources=? WHERE id=?", etiket, kaynaklar, mesajId)
+    }
+
     /** Mesajın metnini ve durumunu değiştirir ("Devam et": yarım cevabın sonuna eklenen devam). Yoksa false. */
     fun guncelle(mesajId: String, metin: String, durum: Durum, zaman: Long = System.currentTimeMillis()): Boolean = vt.islem {
         val sohbetId = vt.tek("SELECT thread_id FROM chat_message WHERE id=?", mesajId) { it.metin(0) } ?: return@islem false

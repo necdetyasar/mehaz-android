@@ -1,16 +1,19 @@
 # Durum
 
 - Tarih: 22 Aralık 2026
-- Sürüm: **3.2.1 (106)** (K83: Sor'da "bulunamadı", kopyaların birleşmesi, Mana ilerlemesi, ekran düzeltmeleri). APK: `8d85a40`, CI 51168064153 başarılı (derleme, bütün testler, lint, imza), SHA-256 `9bf72e148211328ed183bfc529360c20d10c026055cc301d93a4ceb8169e336d`.
-- Önceki sürüm: 3.2.0 (105) (K82: okuyucuda Mana, Sor'da ilgisizleri ayırma). APK: `f2cc9bd`, CI 51150919871 başarılı (derleme, bütün testler, lint, imza), SHA-256 `bacadb16ea4e1171b4eaafa6731f293c34be379f6872d8f3dddf6761c27fde03`. Telefonda kurulu ve denendi.
+- Sürüm: **3.3.0 (107)** (K84: Konuş ve hafıza; şema v15). APK: derleniyor.
+- Önceki sürüm: 3.2.1 (106) (K83: Sor'da "bulunamadı", kopyaların birleşmesi, Mana ilerlemesi, ekran düzeltmeleri). APK: `8d85a40`, CI 51168064153 başarılı (derleme, bütün testler, lint, imza), SHA-256 `9bf72e148211328ed183bfc529360c20d10c026055cc301d93a4ceb8169e336d`.
+- Ondan önceki: 3.2.0 (105) (K82: okuyucuda Mana, Sor'da ilgisizleri ayırma). APK: `f2cc9bd`, CI 51150919871 başarılı (derleme, bütün testler, lint, imza), SHA-256 `bacadb16ea4e1171b4eaafa6731f293c34be379f6872d8f3dddf6761c27fde03`. Telefonda kurulu ve denendi.
 - Ondan önceki: 3.1.0 (104) (K81: Mim'in esnek model altyapısı, Sor, karşılaştırma ekranı). APK: `33eba5c`, CI 51126115175 başarılı (derleme, bütün testler, lint, imza), SHA-256 `0063f532d6988b94ea0a3a8f6fe7761c6af4640c16b9f2b8d452d5e16b0f4283`. Telefonda kurulu ve denendi.
 - Ondan önceki: 3.0.3 (103) (K80: orijinal dosyalar, kontrol takibi, sırayla ve paylaşarak ekleme, hata kayıtları). APK: `d63e91c`, CI 51060223554 başarılı (derleme, bütün testler, lint, imza), SHA-256 `b8d737ae815fd0302c7b1d28dd7431f3480e5b042111a2bccea413b7414d0000`. Telefonda kurulu ve denendi.
 - Dal: yalnız `main` (K77).
-- **Sıradaki:** 3.2.1 telefonda denenip onaylanınca Konuş ve hafıza (3.3.0), sonra ezber defteri ve hatırlatma (3.3.1). Onaysız başlanmaz.
+- **Sıradaki:** 3.3.0 telefonda denenip onaylanınca ezber defteri ve hatırlatma (3.3.1). Onaysız başlanmaz.
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM
 
 ## Açık kalanlar
-- **3.2.1 telefonda denenmedi:** Mana kartı ve ayar ekranları yalnız derlendi, görüntüsüne bakılmadı; okuyucu paneli masaüstü tarayıcıda görüldü.
+- **3.3.0 telefonda denenmedi:** ekran yalnız derlendi. Motor, kurallar ve akan cevap sunucuda gerçek Gemma 4 E4B ile iki konuşmada (18 mesaj) denendi; telefondaki hız, ısınma ve bellek (pencere 4096) ölçülmedi.
+- **Konuş kusursuz değil:** model yasaklandığı hâlde bir kez müzik önerdi, bazen konuyu kaçırıyor; dinî soru kuralı kelime listesine dayanır, listede olmayan soruda son engel modelin `[SOR]` demesi ve sızıntı süzgecidir. Ağır söz metinleri kullanıcı onayı bekliyor.
+- 3.2.1'i kullanıcı kurup denedi (22.12), madde madde sonuç yazmadı.
 - **Mana yanılır:** sunucudaki denemede "سؤر" (artık) "pislik" diye, "ملء فيه" ve yolcunun cuması cümlesi yanlış çevrildi; "لا … إلا" kalıbında hüküm bazen bulanık. Ayetler ayrıca tanınmaz, mealleri kitaptan getirilmez.
 - **Sor kapısı kusursuz değil** (sunucuda, 946 kısa metin): 27 ilgisiz yazıdan 19'una "bulunamadı" dedi; kalanlarda kelimeler gerçekten metinde geçiyordu ("deneme") ya da çeviri başka anlam verdi ("masa" → المائدة). 84 iyi sorudan 3'üne yanlışlıkla "bulunamadı" dedi (yazım ya da çeviri tutmadı); düğme bunun içindir. Kapı kelime dizini bitmeden çalışmaz. Karşılaştırma ekranı kapıyı kullanmaz.
 - Pil düşüşünün (22.12, taramayla aynı saatlerde) sebebi ölçülmedi.

@@ -72,7 +72,7 @@ internal fun MimAyarSayfasi(onDeneme: () -> Unit) {
 
     for (rol in listOf(ModelRolu.ANLAM, ModelRolu.DIL)) {
         AyarBasligi(rol.ad)
-        Not(rol.aciklama + if (rol == ModelRolu.ANLAM) " (Sor için gerekli)" else " (isteğe bağlı; Arapça kitaplarda daha iyi sonuç)")
+        Not(rol.aciklama + if (rol == ModelRolu.ANLAM) " (Sor için gerekli)" else " (Konuş ve Mana için gerekli; Sor'da isteğe bağlı)")
         val modeller = Modeller.liste.orEmpty().filter { it.rol == rol }
         val ekleme = Modeller.ekleme
         val satirlar = modeller.map<ModelKaydi, @Composable () -> Unit> { k ->
@@ -142,7 +142,7 @@ internal fun MimAyarSayfasi(onDeneme: () -> Unit) {
             }),
         ).toTypedArray(),
     )
-    Not("Modeller telefonda çalışır; uygulama internete çıkmaz. Sor cevap yazmaz, yalnız kitaplarındaki yerleri gösterir.")
+    Not("Modeller telefonda çalışır; uygulama internete çıkmaz. Sor cevap yazmaz, yalnız kitaplarındaki yerleri gösterir. Konuş'un söyledikleri kaynak değildir.")
 
     kaldirilacak?.let { k ->
         AlertDialog(

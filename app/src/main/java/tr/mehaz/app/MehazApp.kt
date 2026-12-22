@@ -110,6 +110,8 @@ fun MehazApp(
     // K60: her ayar sayfasında geri hareketi sol üstteki yuvarlak okla aynıdır (bir önceki sayfa).
     val subpageBack: (() -> Unit)? = when {
         destination == MainDestination.AYARLAR && menu.sayfa != null -> { { menu.geri() } }
+        // 3.3.0 (K84): Konuş'ta geri önce konuşmaya, sonra Araştır'a döner.
+        destination == MainDestination.ARASTIR && ara.konus != null -> { { ara.konus = if (ara.konus == KonusSayfasi.SOHBET) null else KonusSayfasi.SOHBET } }
         // 2.0.0 (K69): Araştır'da geri, açık sonuçları kapatır (kutudaki yazı kalır).
         destination == MainDestination.ARASTIR && ara.gonderildi -> { { ara.kapat() } }
         destination == MainDestination.KUTUPHANE && kutuphane.duzenle != null && Kitaplar.kitap(kutuphane.duzenle!!) != null -> { { kutuphane.duzenle = null } }
@@ -140,7 +142,7 @@ fun MehazApp(
     val keyboardOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     // K60: alt çubuk her sekmede; klavye açıkken ve Araştır'ın çekmecesi açıkken gizlenir. Okuyucu ayrı ekrandır (tam ekran).
     // K70: Araştır'da sonuçlar açıkken de alt çubuk gizlenir (kutu üstte, geri oku solunda).
-    val dockVisible = !keyboardOpen && !(destination == MainDestination.ARASTIR && ara.gonderildi)
+    val dockVisible = !keyboardOpen && !(destination == MainDestination.ARASTIR && (ara.gonderildi || ara.konus != null))
 
     CompositionLocalProvider(
         LocalMehazGlass provides glass,
@@ -170,7 +172,16 @@ fun MehazApp(
                 ) { target ->
                     stateHolder.SaveableStateProvider(target.route) {
                         when (target) {
-                            MainDestination.ARASTIR -> AramaEkrani(
+                            MainDestination.ARASTIR -> if (ara.konus != null) KonusEkrani(
+                                padding = contentPadding,
+                                ara = ara,
+                                onSecenekler = { openPanel(Panel.AraSecenekleri) },
+                                onMimAyari = {
+                                    ara.konus = null
+                                    menu.sifirla(); menu.git(MenuSayfa.MIM)
+                                    current = MainDestination.AYARLAR.route
+                                },
+                            ) else AramaEkrani(
                                 padding = contentPadding,
                                 ara = ara,
                                 altBosluk = if (dockVisible) ALT_CUBUK else 0.dp,

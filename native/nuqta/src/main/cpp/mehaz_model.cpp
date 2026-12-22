@@ -280,10 +280,11 @@ Java_tr_mehaz_app_motor_ModelYerel_vektor(JNIEnv * env, jobject, jlong t, jobjec
 
 // Sohbet: roller 0 sistem · 1 kullanıcı · 2 model; son mesaj kullanıcınındır. Düşünme kipi kapalı.
 // sicaklik 0 ise hep en olası kelime (aynı soruya aynı cevap). Kullanıcı metnindeki özel işaretler komut sayılmaz.
+// akis (null olabilir): her tam UTF-8 parçada çağrılır, false dönerse yazma durur (3).
 // Dönüş: UTF-8 metin · null: hata, kodu hata[0]'da: 1 sığmadı · 2 işleme · 3 durduruldu · 4 şablon
 JNIEXPORT jbyteArray JNICALL
 Java_tr_mehaz_app_motor_ModelYerel_yaz(JNIEnv * env, jobject, jlong t, jintArray jroller, jobjectArray jmetinler, jint en_cok,
-                                       jfloat sicaklik, jint tohum, jintArray jhata) {
+                                       jfloat sicaklik, jint tohum, jobject akis, jintArray jhata) {
     Model * m = tut(t);
     auto hata = [&](jint kod) -> jbyteArray { hata_yaz(env, jhata, kod); return nullptr; };
     try {
@@ -337,13 +338,31 @@ Java_tr_mehaz_app_motor_ModelYerel_yaz(JNIEnv * env, jobject, jlong t, jintArray
         sp.seed = tohum >= 0 ? (uint32_t) tohum : LLAMA_DEFAULT_SEED;
         common_sampler_ptr ornek(common_sampler_init(m->model, sp));
         if (!ornek) return hata(2);
+        jmethodID parca = nullptr;
+        if (akis) {
+            jclass sinif = env->GetObjectClass(akis);
+            parca = env->GetMethodID(sinif, "parca", "([B)Z");
+            env->DeleteLocalRef(sinif);
+            if (!parca) return nullptr;  // Java hatası yukarı gider
+        }
         std::string metin;
+        size_t giden = 0;
         for (int i = 0; i < en_cok && (int) m->bellekte.size() + BAGLAM_PAYI < m->baglam; i++) {
             if (m->dur.load()) return hata(3);
             const llama_token x = common_sampler_sample(ornek.get(), m->ctx, -1);
             common_sampler_accept(ornek.get(), x, true);
             if (llama_vocab_is_eog(vocab, x)) break;
             metin += common_token_to_piece(m->ctx, x, /* special */ false);
+            const size_t tam = parca ? tam_utf8(metin) : 0;
+            if (tam > giden) {
+                jbyteArray a = bayt(env, metin.substr(giden, tam - giden));
+                if (!a) return nullptr;
+                const bool surdur = env->CallBooleanMethod(akis, parca, a) == JNI_TRUE;
+                env->DeleteLocalRef(a);
+                if (env->ExceptionCheck()) return nullptr;
+                giden = tam;
+                if (!surdur) return hata(3);
+            }
             r = isle(m, &x, 1);
             if (r != 0) return hata(r == -3 ? 3 : 2);
         }

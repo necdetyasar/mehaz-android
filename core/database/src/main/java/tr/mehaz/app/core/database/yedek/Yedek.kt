@@ -36,6 +36,8 @@ data class YedekSayilari(
     val sohbet: Int = 0,
     /** Kullanıcının düzelttiği ya da kontrol ettiği sayfalar (v13). Eski manifestte yoktur; 0 sayılır. */
     val duzeltme: Int = 0,
+    /** Mim'in hafızası (v15); yalnız kullanıcı seçtiyse yedektedir. */
+    val hafiza: Int = 0,
 )
 
 data class YedekDosyasi(val yol: String, val boyut: Long, val sha256: String)
@@ -64,7 +66,7 @@ data class YedekManifesti(
             "sayilar" to linkedMapOf(
                 "kitap" to sayilar.kitap, "sayfa" to sayilar.sayfa, "konum" to sayilar.konum,
                 "yer_imi" to sayilar.yerImi, "vurgu" to sayilar.vurgu, "not" to sayilar.not, "pasaj" to sayilar.pasaj,
-                "sohbet" to sayilar.sohbet, "duzeltme" to sayilar.duzeltme,
+                "sohbet" to sayilar.sohbet, "duzeltme" to sayilar.duzeltme, "hafiza" to sayilar.hafiza,
             ),
             "dosyalar" to dosyalar.map { linkedMapOf("yol" to it.yol, "boyut" to it.boyut, "sha256" to it.sha256) },
         ),
@@ -96,7 +98,8 @@ object Yedek {
 
     /**
      * [kaynak] veritabanının yedeğini [hedef] ZIP dosyasına yazar. [calisma] geçici dosyalar içindir; iş bitince
-     * boşaltılır. [ayarlarJson] bir JSON nesnesi olmalıdır. Hata olursa [hedef] oluşmaz.
+     * boşaltılır. [ayarlarJson] bir JSON nesnesi olmalıdır. [hafiza]: Mim'in hafızası da girsin mi (kullanıcı seçer,
+     * varsayılan hayır). Hata olursa [hedef] oluşmaz.
      */
     fun al(
         kaynak: File,
@@ -107,6 +110,7 @@ object Yedek {
         hedef: File,
         iptal: () -> Boolean = { false },
         zaman: Long = System.currentTimeMillis(),
+        hafiza: Boolean = false,
         ilerleme: (YedekIlerlemesi) -> Unit = {},
     ): YedekManifesti {
         require(MiniJson.oku(ayarlarJson) is Map<*, *>) { "ayarlar bir JSON nesnesi olmalı" }
@@ -125,19 +129,23 @@ object Yedek {
             val sema: Int
             val sayilar: YedekSayilari
             var anlamSilindi = false
+            var sikistir = false
             val vt: File
             Veritabani.ac(anlik).use { s ->
                 sema = s.semaSurumu
                 if (sema < 1 || sema > KutuphaneSemasi.GECISLER.size) throw YedekHatasi("Veritabanı sürümü tanınmadı ($sema).")
+                val hafizaSilindi = !hafiza && say(s).hafiza > 0
+                if (hafizaSilindi) s.calistir("DELETE FROM memory")
                 sayilar = say(s)
                 // Anlam dizini (Görev 6.3) hiçbir yedeğe girmez: modele bağlı türetilmiş veridir, yer kaplar, yeniden kurulur.
                 anlamSilindi = s.tek("SELECT 1 FROM sqlite_master WHERE name='sem_gen'") { 1 } != null &&
                     (s.tek("SELECT count(*) FROM sem_gen") { it.int(0) } ?: 0) > 0
                 if (anlamSilindi) s.calistir("DELETE FROM sem_gen")
+                sikistir = anlamSilindi || hafizaSilindi
                 if (kapsam == YedekKapsami.KISISEL) s.islem { KITAP_ICERIGI.forEach { t -> s.calistir("DELETE FROM $t") } }
                 butunluk(s)
             }
-            if (kapsam == YedekKapsami.KISISEL || anlamSilindi) {
+            if (kapsam == YedekKapsami.KISISEL || sikistir) {
                 // Silinen sayfaların yerini geri vermek için sıkıştırılmış ikinci kopya.
                 vt = File(calisma, "sikisik.db")
                 Veritabani.ac(anlik).use { it.yedekle(vt) }
@@ -322,7 +330,7 @@ object Yedek {
         val s = m["sayilar"] as? Map<*, *> ?: throw YedekHatasi("Yedek bozuk: sayılar yok.")
         fun say(k: String) = tamsayi(s[k])?.takeIf { it >= 0 } ?: throw YedekHatasi("Yedek bozuk: sayılar okunamadı.")
         val sohbet = if (s.containsKey("sohbet")) say("sohbet") else 0
-        val sayilar = YedekSayilari(say("kitap"), say("sayfa"), say("konum"), say("yer_imi"), say("vurgu"), say("not"), say("pasaj"), sohbet, if (s.containsKey("duzeltme")) say("duzeltme") else 0)
+        val sayilar = YedekSayilari(say("kitap"), say("sayfa"), say("konum"), say("yer_imi"), say("vurgu"), say("not"), say("pasaj"), sohbet, if (s.containsKey("duzeltme")) say("duzeltme") else 0, if (s.containsKey("hafiza")) say("hafiza") else 0)
         val dosyalar = (m["dosyalar"] as? List<*>)?.map { o ->
             val d = o as? Map<*, *> ?: throw YedekHatasi("Yedek bozuk: dosya listesi okunamadı.")
             val yol = d["yol"] as? String ?: throw YedekHatasi("Yedek bozuk: dosya yolu yok.")
@@ -358,6 +366,7 @@ object Yedek {
             pasaj = pasaj,
             sohbet = sohbet,
             duzeltme = if (varMi("page_edit")) n("SELECT count(*) FROM page_edit") else 0,
+            hafiza = if (varMi("memory")) n("SELECT count(*) FROM memory") else 0,
         )
     }
 

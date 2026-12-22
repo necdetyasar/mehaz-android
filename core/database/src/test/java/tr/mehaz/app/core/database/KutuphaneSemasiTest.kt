@@ -39,6 +39,24 @@ class KutuphaneSemasiTest {
         assertEquals(belge13, KutuphaneSemasi.V13)
         val belge14 = File(System.getProperty("mehaz.semalar"), "v14-anlam-dili.sql").readText()
         assertEquals(belge14, KutuphaneSemasi.V14)
+        assertEquals(File(System.getProperty("mehaz.semalar"), "v15-hafiza.sql").readText(), KutuphaneSemasi.V15)
+    }
+
+    /** 3.2.1 veritabanı (v14): v15'e yükseltmeden önce yedek; sohbet ve notlar kalır, hafıza boş başlar. */
+    @Test fun v14tenV15eHafizaEklenirVeriKalir() {
+        val dosya = File(klasor.root, "library.db")
+        Veritabani.ac(dosya).use { vt ->
+            GecisYoneticisi.uygula(vt, KutuphaneSemasi.GECISLER.take(14))
+            vt.calistir("INSERT INTO bookmark(id,book_id,page_no,created_at) VALUES('b','k',1,1)")
+            vt.calistir("INSERT INTO chat_thread(id,title,kip,created_at,updated_at) VALUES('s','S','sohbet',1,1)")
+        }
+        KutuphaneSemasi.ac(dosya, File(klasor.root, "yedek")).use { vt ->
+            assertEquals(15, vt.semaSurumu)
+            assertEquals(1, vt.tek("SELECT count(*) FROM bookmark") { it.int(0) })
+            assertEquals(1, vt.tek("SELECT count(*) FROM chat_thread") { it.int(0) })
+            assertEquals(0, vt.tek("SELECT count(*) FROM memory") { it.int(0) })
+        }
+        assertEquals(1, File(klasor.root, "yedek").listFiles().orEmpty().size)
     }
 
     /** 3.0.3 veritabanı (v13): v14'e yükseltmeden önce yedek; yalnız eski anlam verisi silinir, kitap ve notlar kalır. */
@@ -53,7 +71,7 @@ class KutuphaneSemasiTest {
             vt.calistir("INSERT INTO sem_chunk(gen,page_id,ord,start,\"end\",text_sha256,embedding) VALUES(1,7,0,0,5,'x',?)", ByteArray(8))
         }
         KutuphaneSemasi.ac(dosya, File(klasor.root, "yedek")).use { vt ->
-            assertEquals(14, vt.semaSurumu)
+            assertEquals(KutuphaneSemasi.GECISLER.size, vt.semaSurumu)
             assertEquals(0, vt.tek("SELECT count(*) FROM sem_chunk") { it.int(0) })
             assertEquals(1, vt.tek("SELECT count(*) FROM page") { it.int(0) })
             assertEquals(1, vt.tek("SELECT count(*) FROM bookmark") { it.int(0) })
@@ -499,7 +517,7 @@ class KutuphaneSemasiTest {
         KutuphaneSemasi.ac(File(klasor.root, "library.db"), File(klasor.root, "yedek")).use { vt ->
             assertEquals(KutuphaneSemasi.GECISLER.size, vt.semaSurumu)
             val tablolar = vt.sorgu("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'page_fts%' ORDER BY name") { it.metin(0) }
-            assertEquals(listOf("book", "bookmark", "chat_message", "chat_thread", "highlight", "page", "page_edit", "position", "pref", "saved_passage", "search_index", "sem_chunk", "sem_gen", "sem_index", "toc", "toc_user"), tablolar)
+            assertEquals(listOf("book", "bookmark", "chat_message", "chat_thread", "highlight", "memory", "page", "page_edit", "position", "pref", "saved_passage", "search_index", "sem_chunk", "sem_gen", "sem_index", "toc", "toc_user"), tablolar)
             assertEquals(1, vt.tek("SELECT count(*) FROM sqlite_master WHERE name='page_fts'") { it.int(0) })
         }
         // İkinci açılış: şema güncel, yedek gerekmez.

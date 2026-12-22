@@ -27,7 +27,7 @@ niyet:
 ```
 - Mikrofon ve hoparlör aynı anda açık tutulmaz. Kullanıcı konuşmaya başlamak için önce oynatmayı keser (düğme).
 - Model yoksa: Vird hazır metinlerle ve Hıfz verisiyle çalışır; sohbet "Model gerekli" der.
-- Sohbet metni varsayılan saklanmaz; kullanıcı isterse süre seçer. Ses kaydı geçicidir.
+- Konuşmalar telefonda saklanır, tek tek ya da toplu silinir (K83, K84). Ses kaydı geçicidir.
 
 ## Üç katmanlı düşünme (OpenAmika yaklaşımı)
 1. **Hızlı cevap:** kısa, hazır veya küçük bağlamlı; anında.

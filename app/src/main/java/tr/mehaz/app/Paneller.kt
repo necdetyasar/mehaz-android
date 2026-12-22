@@ -209,12 +209,18 @@ private fun AraSecenekleri(ara: AraState, onKapat: () -> Unit) {
 
     val s = ara.suzgec
     val baglam = LocalContext.current
-    // 3.1.0 (K81): kipler. Konuş 3.3.0'da gelir; şimdi yalnız önizleme etiketi.
+    // 3.1.0 (K81), 3.3.0 (K84): kipler. Konuş ayrı ekrandır; açıkken arama seçenekleri görünmez.
     Column(Modifier.selectableGroup()) {
-        KipSatiri(tr.mehaz.app.core.designsystem.MehazIcons.search, AraModu.BUL.ad, AraModu.BUL.aciklama, ara.mod == AraModu.BUL) { ara.modSec(baglam, AraModu.BUL); onKapat() }
-        KipSatiri(tr.mehaz.app.core.designsystem.MehazIcons.mim, AraModu.SOR.ad, AraModu.SOR.aciklama, ara.mod == AraModu.SOR) { ara.modSec(baglam, AraModu.SOR); onKapat() }
-        KipSatiri(tr.mehaz.app.core.designsystem.MehazIcons.mim, "Konuş", "Seni tanıyan, dertleşip yol gösteren arkadaş", false, Surum.V3_3) { gelecekUyarisi(baglam, Surum.V3_3) }
+        for (m in AraModu.entries) KipSatiri(
+            if (m == AraModu.BUL) tr.mehaz.app.core.designsystem.MehazIcons.search else tr.mehaz.app.core.designsystem.MehazIcons.mim,
+            m.ad, m.aciklama, ara.konus == null && ara.mod == m,
+        ) { ara.konus = null; ara.modSec(baglam, m); onKapat() }
+        KipSatiri(tr.mehaz.app.core.designsystem.MehazIcons.mim, "Konuş", "Seni tanıyan, dertleşip yol gösteren arkadaş", ara.konus != null) {
+            ara.konus = KonusSayfasi.SOHBET
+            onKapat()
+        }
     }
+    if (ara.konus != null) return
     SecenekGrubu("Arama")
     // K72: Eşleşme Claude tipi açılır menüyle (ayrı sayfa değil). Sor anlamca aradığı için onda yok.
     if (ara.mod == AraModu.BUL) androidx.compose.foundation.layout.Box {
@@ -292,7 +298,7 @@ private fun AraSecenekleri(ara: AraState, onKapat: () -> Unit) {
 
 /** + panelinin kip satırı: simge, ad, tek cümle; seçili olan ✓ ile, gelmemiş olan önizleme etiketiyle. */
 @Composable
-private fun KipSatiri(@androidx.annotation.DrawableRes simge: Int, ad: String, aciklama: String, secili: Boolean, surum: Surum? = null, onSec: () -> Unit) {
+private fun KipSatiri(@androidx.annotation.DrawableRes simge: Int, ad: String, aciklama: String, secili: Boolean, onSec: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -308,7 +314,6 @@ private fun KipSatiri(@androidx.annotation.DrawableRes simge: Int, ad: String, a
             Text(ad, style = MaterialTheme.typography.bodyLarge, color = renk)
             Text(aciklama, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        if (surum != null) OnizlemeEtiketi(surum)
         if (secili) {
             androidx.compose.material3.Icon(
                 androidx.compose.ui.res.painterResource(tr.mehaz.app.core.designsystem.MehazIcons.check), contentDescription = null,

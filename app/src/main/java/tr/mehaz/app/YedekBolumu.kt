@@ -63,8 +63,9 @@ fun YedekKarti() {
     val geri = GeriYuklemeIsi.durum
     var kapsamAdi by rememberSaveable { mutableStateOf(YedekKapsami.KISISEL.name) }
     val kapsam = YedekKapsami.valueOf(kapsamAdi)
+    var hafiza by rememberSaveable { mutableStateOf(false) }
     val kaydet = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
-        if (uri != null) YedekIsi.baslat(context, kapsam, uri)
+        if (uri != null) YedekIsi.baslat(context, kapsam, uri, hafiza)
     }
     val sec = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) GeriYuklemeIsi.ac(context, uri)
@@ -96,9 +97,16 @@ fun YedekKarti() {
             icon = tr.mehaz.app.core.designsystem.MehazIcons.refresh,
             etkin = yedek !is YedekDurumu.Calisiyor,
         )
+    }, {
+        // 3.3.0 (K84): Mim'in hafızası yedeğe yalnız kullanıcı seçerse girer.
+        AyarSatiri(
+            tr.mehaz.app.core.designsystem.MehazIcons.mim, "Hafızam da girsin", alt = "Mim'in hatırladığı sözlerin",
+            onClick = if (yedek is YedekDurumu.Calisiyor) null else ({ hafiza = !hafiza }),
+            sag = { androidx.compose.material3.Switch(checked = hafiza, onCheckedChange = null) },
+        )
     })
     Text(
-        if (kapsam == YedekKapsami.KISISEL) "Notlar, vurgular, yer imleri, pasajlar, düzelttiğin ve kontrol ettiğin sayfalar, son sayfalar ve ayarlar. Öbür kitap sayfaları girmez."
+        if (kapsam == YedekKapsami.KISISEL) "Notlar, vurgular, yer imleri, pasajlar, Mim ile konuşmaların, düzelttiğin ve kontrol ettiğin sayfalar, son sayfalar ve ayarlar. Öbür kitap sayfaları girmez."
         else "Bunlara ek olarak bütün kitaplar ve arama dizini.",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,

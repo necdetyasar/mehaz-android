@@ -13,7 +13,8 @@ Aşama sırası ve kapsamın **tek yetkili belgesi** budur. Kullanım: Claude Co
 | Orijinal dosyalar, kontrol takibi, birden çok kitap ve paylaşarak ekleme, Hatalar ve kayıtlar, yedek hatırlatması, metin olarak kaydetme (K80) | Bitti (3.0.3); telefonda denendi |
 | **Mim** (K81): esnek model altyapısı, **Sor**, deneme ekranı | Bitti (3.1.0); telefonda denendi |
 | Mim: **Mana** ve Sor'da ilgisizleri ayırma (K82) | Kodlandı (3.2.0); telefonda onay bekliyor |
-| Mim: **Konuş** ve hafıza (3.3.0) · **Ses** (3.4.0) | Yapılacak; sırayla, her biri telefonda onaylanınca |
+| Mim: **Konuş** ve hafıza (3.3.0) | Kodlandı (K84), telefon denemesi bekliyor |
+| Mim: ezber defteri ve hatırlatma (3.3.1) · **Ses** (3.4.0) | Yapılacak; sırayla, her biri telefonda onaylanınca |
 
 Biten aşamaların (0–5, T, 8, 9, 11) eski kartları git geçmişindedir (`3ef4ef9`, `PLAN.md`). Koddaki "Görev 2.4", "Görev 8.4" gibi atıflar o kartlaradır.
 
