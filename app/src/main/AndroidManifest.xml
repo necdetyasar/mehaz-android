@@ -16,6 +16,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Hatırlatmanın tam vaktinde gelmesi (3.3.1, K85). Android 14+ kendiliğinden vermez; kullanıcı ayarlardan açar, açmazsa izinsiz alarm kullanılır. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
     <application
         android:name=".MehazUygulamasi"
@@ -93,6 +95,15 @@
         </service>
         <receiver
             android:name=".dizin.DizinAlicisi"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+        <!-- Hatırlatma (3.3.1, K85): alarmın varışı, bildirim düğmeleri, telefon açılınca yeniden kurma. -->
+        <receiver
+            android:name=".hatirlatma.HatirlatmaAlicisi"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

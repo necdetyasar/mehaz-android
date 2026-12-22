@@ -64,6 +64,7 @@ enum class MenuSayfa(val title: String) {
     KUTUPHANE("Kütüphane"),
     MIM("Mim"),
     MIM_DENEME("Modelleri karşılaştır"),
+    BILDIRIM_DENEME("Bildirim denemesi"),
     VERILER("Veriler"),
     HAKKINDA("Hakkında"),
     KITAP_EKLE("Kitap ekle"),
@@ -136,8 +137,9 @@ fun MenuScreen(
                         onOrijinal = { ac(MenuSayfa.ORIJINALLER) },
                     )
                     MenuSayfa.OCR -> OcrAyarSayfasi()
-                    MenuSayfa.MIM -> MimAyarSayfasi(onDeneme = { ac(MenuSayfa.MIM_DENEME) })
+                    MenuSayfa.MIM -> MimAyarSayfasi(onDeneme = { ac(MenuSayfa.MIM_DENEME) }, onBildirim = { ac(MenuSayfa.BILDIRIM_DENEME) })
                     MenuSayfa.MIM_DENEME -> MimDenemeSayfasi()
+                    MenuSayfa.BILDIRIM_DENEME -> BildirimDenemeSayfasi()
                     MenuSayfa.ORIJINALLER -> OrijinalDosyalarSayfasi()
                     MenuSayfa.KAYITLAR -> KayitlarSayfasi()
                     MenuSayfa.VERILER -> VerilerSayfasi(ac)

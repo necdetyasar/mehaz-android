@@ -42,7 +42,7 @@ import tr.mehaz.app.mim.TaramaDurumu
  * uygulama hiçbir şey indirmez.
  */
 @Composable
-internal fun MimAyarSayfasi(onDeneme: () -> Unit) {
+internal fun MimAyarSayfasi(onDeneme: () -> Unit, onBildirim: () -> Unit) {
     val context = LocalContext.current
     LaunchedEffect(Unit) {
         Modeller.yukle(context)
@@ -135,6 +135,7 @@ internal fun MimAyarSayfasi(onDeneme: () -> Unit) {
     AyarGrubu(
         *listOfNotNull<@Composable () -> Unit>(
             { AyarSatiri(MehazIcons.sliders, "Modelleri karşılaştır", alt = "Aynı soruyu iki modele sor, sonuçları yan yana gör", onClick = onDeneme) },
+            { AyarSatiri(MehazIcons.history, "Bildirim denemesi", alt = "Hatırlatmalar bu telefonda vaktinde geliyor mu", onClick = onBildirim) },
             if (iyi + kotu == 0) null else ({
                 AyarSatiri(MehazIcons.check, "İşaretlerin", alt = "$iyi ilgili · $kotu ilgisiz", sag = {
                     TextButton(onClick = { SonucIsaretleri.hepsiniSil(context) }) { Text("Sil") }
