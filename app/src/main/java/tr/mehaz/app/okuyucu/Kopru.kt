@@ -32,6 +32,8 @@ sealed interface KopruIstegi {
 
     data class Kopyala(val metin: String) : KopruIstegi
 
+    /** Seçilen metin kaynağıyla başka uygulamaya gönderilir (3.0.3, K80); kullanıcı uygulamayı kendisi seçer. */
+    data class Paylas(val metin: String) : KopruIstegi
 
     data object SifirlamaOnayi : KopruIstegi
 
@@ -116,6 +118,9 @@ object Kopru {
             "copy" -> (m["text"] as? String)
                 ?.takeIf { it.isNotEmpty() && it.length <= EN_BUYUK_KOPYA }
                 ?.let { KopruIstegi.Kopyala(it) }
+            "share" -> (m["text"] as? String)
+                ?.takeIf { it.isNotBlank() && it.length <= EN_BUYUK_KOPYA }
+                ?.let { KopruIstegi.Paylas(it) }
             "confirmReset" -> KopruIstegi.SifirlamaOnayi
             "wake" -> (m["on"] as? Boolean)?.let { KopruIstegi.EkranAcik(it) }
             "theme" -> (m["dark"] as? Boolean)?.let { KopruIstegi.Tema(it) }

@@ -15,6 +15,7 @@ class KopruTest {
         assertEquals("navBack", (MiniJson.oku(Kopru.GERI_TUSU) as Map<*, *>)["t"])
         assertEquals(KopruIstegi.KitaptaAra("ornekar"), Kopru.cozumle("""{"t":"search","bk":"ornekar"}"""))
         assertEquals(KopruIstegi.Kopyala("metin\n— Kitap, s. 3"), Kopru.cozumle("""{"t":"copy","text":"metin\n— Kitap, s. 3"}"""))
+        assertEquals(KopruIstegi.Paylas("metin\n— Kitap, s. 3"), Kopru.cozumle("""{"t":"share","text":"metin\n— Kitap, s. 3"}"""))
         assertEquals(KopruIstegi.SifirlamaOnayi, Kopru.cozumle("""{"t":"confirmReset"}"""))
         assertEquals(KopruIstegi.EkranAcik(true), Kopru.cozumle("""{"t":"wake","on":true}"""))
         assertEquals(KopruIstegi.Tema(false), Kopru.cozumle("""{"t":"theme","dark":false}"""))
@@ -35,6 +36,7 @@ class KopruTest {
             """{"t":"init"}""",
             """{"t":"wake","on":"evet"}""",
             """{"t":"copy","text":""}""",
+            """{"t":"share","text":" "}""",
             """{"t":"save","state":{"prefs":{},"kod":"x"}}""",
             """{"t":"save","state":{"pos":{"a":"1"}}}""",
             """{"t":"save","state":{"marks":[1]}}""",

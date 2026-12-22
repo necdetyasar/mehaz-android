@@ -131,15 +131,15 @@ class OkuyucuActivity : ComponentActivity() {
             metaJson = k.okuyucuMeta(id, tr.mehaz.app.KutuphaneListesi.okuyucuTonu(dal))
             kapakRengi = kayit?.let { tr.mehaz.app.KutuphaneListesi.kapakRengi(it) }
             cilt = kayit?.cilt
-            // 3.0.0 (11.6): fotoğraflardan oluşan kitap da 'pdf' türüyle yazılır; onun özgün PDF'i hiç olmaz.
+            // 3.0.3 (K80): PDF ve fotoğraf kitaplarının (ikisi de 'pdf' türüyle yazılır) saklanan orijinali.
             val pdfSha = runCatching {
                 KutuphaneDeposu.yazici.submit<String?> {
                     KutuphaneDeposu.vt(app).tek(
-                        "SELECT source_sha256 FROM book WHERE id=? AND source_kind='pdf' AND lower(coalesce(source_name,'')) LIKE '%.pdf'", id,
+                        "SELECT source_sha256 FROM book WHERE id=? AND source_kind='pdf'", id,
                     ) { it.metin(0) }
                 }.get()
             }.getOrNull()
-            ozgunSayfa = pdfSha?.let { tr.mehaz.app.kutuphane.OzgunPdf.dosya(app, it) } != null
+            ozgunSayfa = tr.mehaz.app.kutuphane.OzgunDosya.bul(app, pdfSha)?.sayfali == true
             ozgunYok = pdfSha != null && !ozgunSayfa
         }
 
@@ -253,6 +253,11 @@ class OkuyucuActivity : ComponentActivity() {
             }
             is KopruIstegi.KitaptaBul -> kitaptaBul(istek, yanit)
             is KopruIstegi.Kopyala -> tr.mehaz.app.panoyaKopyala(this, "Me'haz", istek.metin)
+            is KopruIstegi.Paylas -> {
+                val i = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, istek.metin)
+                runCatching { startActivity(Intent.createChooser(i, "Alıntıyı paylaş")) }
+                    .onFailure { Log.w(ETIKET, "Alıntı paylaşılamadı", it) }
+            }
             KopruIstegi.SifirlamaOnayi -> sifirlamaSor()
             is KopruIstegi.EkranAcik -> if (istek.acik) {
                 window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
