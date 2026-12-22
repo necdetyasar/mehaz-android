@@ -3,9 +3,9 @@ plugins {
     alias(libs.plugins.kotlin.android)
 }
 
-// Nuqta Arapça OCR (3.0.0, K76): llama.cpp + mtmd (görüntülü model). llama.cpp kaynağı alt modüldür
+// Yerel modeller: Nuqta Arapça OCR (3.0.0, K76; llama.cpp + mtmd) ve modelden bağımsız Anlam/Dil motoru (3.1.0, K81). llama.cpp kaynağı alt modüldür
 // (native/nuqta/llama.cpp), commit sabit: Nuqta GGUF dosyalarının denendiği 5aeac37a (Ekim 2026).
-// Model dosyaları APK'ya girmez; kullanıcı Ayarlar › Kütüphane › OCR'dan ekler.
+// Model dosyaları APK'ya girmez; kullanıcı ekler (Ayarlar › Kütüphane › OCR ve Ayarlar › Mim).
 android {
     namespace = "tr.mehaz.app.nuqta"
     compileSdk = 36
@@ -21,7 +21,9 @@ android {
                 arguments += "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON"
                 arguments += "-DBUILD_SHARED_LIBS=ON"
                 arguments += "-DANDROID_STL=c++_shared"
-                arguments += "-DLLAMA_BUILD_COMMON=OFF"
+                // 3.1.0 (K81): sohbet şablonları (jinja) için ortak kütüphane; ağ kısmı kullanılmaz, INTERNET izni yoktur.
+                arguments += "-DLLAMA_BUILD_COMMON=ON"
+                arguments += "-DLLAMA_BUILD_APP=OFF"
                 arguments += "-DLLAMA_BUILD_MTMD=ON"
                 arguments += "-DLLAMA_BUILD_TESTS=OFF"
                 arguments += "-DLLAMA_BUILD_TOOLS=OFF"

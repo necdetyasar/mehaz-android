@@ -115,6 +115,8 @@ object NuqtaMotoru {
     private fun ac(c: Context): Nuqta? {
         val (model, mmproj) = kurulu(c) ?: return null
         return try {
+            // Nuqta için bellek açılsın: kullanılmayan Mim modelleri kapanır.
+            tr.mehaz.app.mim.Motorlar.bostakileriKapat()
             val isSayisi = Runtime.getRuntime().availableProcessors().coerceIn(2, 6)
             Nuqta.ac(model, mmproj, isSayisi, c.applicationInfo.nativeLibraryDir)
         } catch (e: Throwable) {

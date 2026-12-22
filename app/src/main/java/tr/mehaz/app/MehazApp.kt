@@ -178,6 +178,10 @@ fun MehazApp(
                                 onSecenekler = { openPanel(Panel.AraSecenekleri) },
                                 // Sonuç okuyucuda o sayfada, eşleşmeler boyalı açılır; geri ile sonuçlara dönülür.
                                 onOpenBulgu = { kitap, sayfa, terimler -> OkuyucuActivity.ac(context, kitap, sayfa, terimler) },
+                                onMimAyari = {
+                                    menu.sifirla(); menu.git(MenuSayfa.MIM)
+                                    current = MainDestination.AYARLAR.route
+                                },
                             )
                             MainDestination.KUTUPHANE -> KutuphaneScreen(
                                 padding = contentPadding,

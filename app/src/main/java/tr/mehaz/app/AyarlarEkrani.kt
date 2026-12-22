@@ -283,6 +283,7 @@ internal fun AyarlarKok(onAc: (MenuSayfa) -> Unit) {
     AyarGrubu(
         { AyarSatiri(MehazIcons.palette, "Görünüm", onClick = { onAc(MenuSayfa.GORUNUM) }) },
         { AyarSatiri(MehazIcons.library, "Kütüphane", onClick = { onAc(MenuSayfa.KUTUPHANE) }) },
+        { AyarSatiri(MehazIcons.mim, "Mim", onClick = { onAc(MenuSayfa.MIM) }) },
         {
             AyarSatiri(
                 MehazIcons.sliders, "Veriler",

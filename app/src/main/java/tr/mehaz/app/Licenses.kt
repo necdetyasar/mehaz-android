@@ -13,7 +13,7 @@ object Licenses {
         LicenseEntry("Haze (chrisbanes/haze)", "1.7.1", "Apache-2.0", APACHE),
         LicenseEntry("AndroidX WebKit", "1.14.0", "Apache-2.0", APACHE),
         LicenseEntry("SQLite", "3.54.1 (FTS5; uygulamayla derlenir)", "Kamu malı", "lisanslar/sqlite-kamu-mali.txt"),
-        // Eski anlam verisinin okunabilmesi için SQLite ile birlikte derlenir.
+        // Sor'un anlam araması (3.1.0, K81); SQLite ile birlikte derlenir.
         LicenseEntry("sqlite-vec", "v0.1.9 (SQLite ile birlikte derlenir)", "MIT veya Apache-2.0", "lisanslar/sqlite-vec-MIT.txt"),
         LicenseEntry(
             "Diğer AndroidX ve Kotlin bileşenleri",
@@ -45,8 +45,8 @@ object Licenses {
             APACHE,
         ),
         LicenseEntry(
-            "llama.cpp (ggml-org) — Nuqta motoru için",
-            "5aeac37 (ggml, mtmd; içinde nlohmann/json, stb_image, miniaudio, KleidiAI v1.31.0)",
+            "llama.cpp (ggml-org) — Mim ve Nuqta motoru için",
+            "5aeac37 (ggml, llama-common, mtmd; içinde nlohmann/json, cpp-httplib, subprocess.h, stb_image, miniaudio, KleidiAI v1.31.0)",
             "MIT · bileşenlerin kendi lisansları",
             "lisanslar/llama-cpp-MIT.txt",
         ),

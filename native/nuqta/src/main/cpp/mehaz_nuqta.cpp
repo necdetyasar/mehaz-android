@@ -114,8 +114,11 @@ bool load(const std::string & model_path, const std::string & mmproj_path, int n
     g_dur.store(false);
     static bool backends = false;
     if (!backends) {
-        if (!backend_dir.empty()) ggml_backend_load_all_from_path(backend_dir.c_str());
-        else ggml_backend_load_all();
+        // Model motoru (mehaz_model) arka ucu daha önce yüklemişse ikinci kez yüklenmez.
+        if (ggml_backend_reg_count() == 0) {
+            if (!backend_dir.empty()) ggml_backend_load_all_from_path(backend_dir.c_str());
+            else ggml_backend_load_all();
+        }
         llama_backend_init();
         backends = true;
     }

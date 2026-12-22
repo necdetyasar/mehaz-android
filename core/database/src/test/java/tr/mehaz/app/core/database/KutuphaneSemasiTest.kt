@@ -37,6 +37,35 @@ class KutuphaneSemasiTest {
         assertEquals(belge12, KutuphaneSemasi.V12)
         val belge13 = File(System.getProperty("mehaz.semalar"), "v13-sayfa-duzeltmesi.sql").readText()
         assertEquals(belge13, KutuphaneSemasi.V13)
+        val belge14 = File(System.getProperty("mehaz.semalar"), "v14-anlam-dili.sql").readText()
+        assertEquals(belge14, KutuphaneSemasi.V14)
+    }
+
+    /** 3.0.3 veritabanı (v13): v14'e yükseltmeden önce yedek; yalnız eski anlam verisi silinir, kitap ve notlar kalır. */
+    @Test fun v13tenV14eEskiAnlamVerisiGiderKitaplarKalir() {
+        val dosya = File(klasor.root, "library.db")
+        Veritabani.ac(dosya).use { vt ->
+            GecisYoneticisi.uygula(vt, KutuphaneSemasi.GECISLER.take(13))
+            vt.calistir("INSERT INTO book(id,title,lang,source_sha256,added_at) VALUES('k','K','tr','00',1)")
+            vt.calistir("INSERT INTO page(id,book_id,idx,no,blocks) VALUES(7,'k',0,1,'[]')")
+            vt.calistir("INSERT INTO bookmark(id,book_id,page_no,created_at) VALUES('b','k',1,1)")
+            vt.calistir("INSERT INTO sem_gen(id,model_sha256,dim,norm_version,chunk_version,state,created_at) VALUES(1,?,2,1,3,'active',1)", "a".repeat(64))
+            vt.calistir("INSERT INTO sem_chunk(gen,page_id,ord,start,\"end\",text_sha256,embedding) VALUES(1,7,0,0,5,'x',?)", ByteArray(8))
+        }
+        KutuphaneSemasi.ac(dosya, File(klasor.root, "yedek")).use { vt ->
+            assertEquals(14, vt.semaSurumu)
+            assertEquals(0, vt.tek("SELECT count(*) FROM sem_chunk") { it.int(0) })
+            assertEquals(1, vt.tek("SELECT count(*) FROM page") { it.int(0) })
+            assertEquals(1, vt.tek("SELECT count(*) FROM bookmark") { it.int(0) })
+            try {
+                vt.calistir("INSERT INTO sem_gen(id,model_sha256,dim,norm_version,chunk_version,state,created_at) VALUES(1,?,2,1,4,'active',1)", "a".repeat(64))
+                vt.calistir("INSERT INTO sem_chunk(gen,page_id,ord,start,\"end\",text_sha256,embedding,lang) VALUES(1,7,0,0,5,'',?,'fr')", ByteArray(2))
+                fail("dil kısıtı çalışmadı")
+            } catch (e: SqliteHatasi) {
+                assertEquals(19, e.birincilKod)
+            }
+        }
+        assertEquals(1, File(klasor.root, "yedek").listFiles().orEmpty().size)
     }
 
     /** 3.0.2 veritabanı (v12): v13'e yükseltmeden önce yedek; düzeltilmiş ve kontrol edilmiş sayfalar ayrıca saklanır. */
@@ -48,7 +77,7 @@ class KutuphaneSemasiTest {
             vt.calistir("INSERT INTO page(book_id,idx,no,blocks,ocr,ocr_conf,edited_at) VALUES('k',0,1,'[1]',0,NULL,NULL),('k',1,2,'[2]',1,80,NULL),('k',2,3,'[3]',1,70,55),('k',3,4,'[4]',2,90,NULL)")
         }
         KutuphaneSemasi.ac(dosya, File(klasor.root, "yedek")).use { vt ->
-            assertEquals(13, vt.semaSurumu)
+            assertEquals(KutuphaneSemasi.GECISLER.size, vt.semaSurumu)
             assertEquals(listOf("3|[3]|1|55", "4|[4]|2|null"), vt.sorgu("SELECT page_no,blocks,ocr,edited_at FROM page_edit ORDER BY page_no") { "${it.int(0)}|${it.metin(1)}|${it.int(2)}|${it.metin(3)}" })
             assertEquals(4, vt.tek("SELECT count(*) FROM page") { it.int(0) })
         }

@@ -5,17 +5,21 @@ import android.content.Context
 import android.content.Intent
 import tr.mehaz.app.kutuphane.AramaDizinleyici
 import tr.mehaz.app.kutuphane.DizinDurumu
+import tr.mehaz.app.mim.AnlamDizinleyici
+import tr.mehaz.app.mim.TaramaDurumu
 
 /**
  * Dizin işlerinin tek kapısı: kelime (arama) dizinleyicisini başlatır; yapılacak iş varsa dizinleyici onu arka planda
  * sürdüren [DizinHizmeti]'ni açar. Kitap eklenince, silinince, geri yüklenince ve uygulama açılınca çağrılır.
- * 2.1.0 (K70): anlam dizini ve yapay zekâ kaldırıldı; kelime dizini kendiliğinden kurulur.
+ * Kelime dizini kendiliğinden kurulur; anlam dizini yalnız kullanıcı bir Anlam modeli eklediyse (3.1.0, K81).
  */
 object Dizinler {
     private fun ayar(context: Context) = context.applicationContext.getSharedPreferences("dizin", Context.MODE_PRIVATE)
 
     fun baslat(context: Context) {
         AramaDizinleyici.baslat(context.applicationContext)
+        // 3.1.0 (K81): Anlam modeli seçiliyse kitaplar anlam araması için de taranır; model yoksa hemen biter.
+        AnlamDizinleyici.baslat(context.applicationContext)
     }
 
     /** Kitap eklendi, silindi ya da yedek geri yüklendi: eksik sayfalar dizinlenir. */
@@ -37,6 +41,16 @@ object Dizinler {
             arama.hazirSayfa, arama.toplamSayfa,
         )
         else -> Triple("Dizin hazırlanıyor…", 0, 0)
+    }
+
+    /** İki işin birlikte bildirimi: önce kelime dizini, o bitince kitap taraması gösterilir. */
+    fun ozet(arama: DizinDurumu, tarama: TaramaDurumu): Triple<String, Int, Int> = when {
+        arama is DizinDurumu.Hazirlaniyor -> ozet(arama)
+        tarama is TaramaDurumu.Suruyor -> Triple(
+            "Kitaplar anlam araması için taranıyor: ${sayi(tarama.hazir)} / ${sayi(tarama.toplam)} sayfa", tarama.hazir, tarama.toplam,
+        )
+        tarama is TaramaDurumu.Bekliyor -> Triple("Tarama bekliyor: ${tarama.sebep}", tarama.hazir, tarama.toplam)
+        else -> ozet(arama)
     }
 }
 

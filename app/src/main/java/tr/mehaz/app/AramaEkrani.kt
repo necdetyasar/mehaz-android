@@ -67,7 +67,9 @@ import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
 
 /**
- * Araştır (2.0.0, K69; 3.0.0 K76): yalnız kelime araması (Lafız: tam ifade / tüm kelimeler), Türkçe ve Arapça kitaplarda. Yapay zekâ yok.
+ * Araştır (2.0.0, K69; 3.0.0 K76): Bul: kelime araması (Lafız: tam ifade / tüm kelimeler), Türkçe ve Arapça kitaplarda; yapay zekâ kullanmaz.
+ *
+ * 3.1.0 (K81): + panelinde Bul · Sor · Konuş. Sor aynı kutuyu ve aynı sonuç düzenini kullanır, anlamca arar (Mim).
  *
  * - Arama yokken: Me'haz logosu, altında adı, hemen altında arama kutusu; üçü birlikte ekranın ortasında (biraz
  *   yukarıda). Klavye açılınca grup klavyenin üstünde kalan alanın ortasına kayar; alt çubuk gizlenir ([MehazApp]).
@@ -86,6 +88,7 @@ fun AramaEkrani(
     panelAcik: Boolean,
     onSecenekler: () -> Unit,
     onOpenBulgu: (kitap: String, sayfaNo: Int, terimler: List<String>) -> Unit,
+    onMimAyari: () -> Unit,
 ) {
     val context = LocalContext.current
     val klavye = LocalSoftwareKeyboardController.current
@@ -167,18 +170,25 @@ fun AramaEkrani(
                 Spacer(Modifier.width(MehazTokens.Space.S.dp))
                 kutu(Modifier.weight(1f), false)
             }
-            BulSonuclari(ara, Modifier.weight(1f).fillMaxWidth(), onOpenBulgu)
+            BulSonuclari(ara, Modifier.weight(1f).fillMaxWidth(), onOpenBulgu, onMimAyari)
         } else {
             Spacer(Modifier.weight(1f))
-            Image(
-                painter = painterResource(if (LocalMehazColors.current.isDark) MehazIcons.markDark else MehazIcons.markLight),
-                contentDescription = null,
-                modifier = Modifier.size(width = 64.dp, height = 72.dp),
-            )
+            val sorMu = ara.mod == AraModu.SOR
+            if (sorMu) {
+                Icon(painterResource(MehazIcons.mimHarf), contentDescription = null, tint = MaterialTheme.colorScheme.onBackground, modifier = Modifier.size(72.dp))
+            } else {
+                Image(
+                    painter = painterResource(if (LocalMehazColors.current.isDark) MehazIcons.markDark else MehazIcons.markLight),
+                    contentDescription = null,
+                    modifier = Modifier.size(width = 64.dp, height = 72.dp),
+                )
+            }
             Spacer(Modifier.height(MehazTokens.Space.L.dp))
             Text("Me'haz", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onBackground)
+            if (sorMu) Text("(Mim)", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(MehazTokens.Space.XL.dp))
             kutu(Modifier, odakli || ara.sorgu.isNotEmpty())
+            if (sorMu) SorHazirligi(onMimAyari)
             Spacer(Modifier.weight(1.25f))
         }
     }
@@ -209,13 +219,14 @@ private fun AramaKutusu(
             onValueChange = { ara.sorgu = it.replace('\n', ' ') },
             textStyle = MaterialTheme.typography.bodyLarge.copy(color = renkler.onSurface),
             cursorBrush = SolidColor(renkler.primary),
-            singleLine = true,
+            singleLine = ara.mod == AraModu.BUL || !genis,
+            maxLines = if (ara.mod == AraModu.BUL || !genis) 1 else 4,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { onGonder() }),
             modifier = mod,
             decorationBox = { ic ->
                 Box(contentAlignment = Alignment.CenterStart) {
-                    if (ara.sorgu.isEmpty()) Text("Kelime veya ifade", style = MaterialTheme.typography.bodyLarge, color = renkler.onSurfaceVariant)
+                    if (ara.sorgu.isEmpty()) Text(if (ara.mod == AraModu.SOR) "Sorunu yaz" else "Kelime veya ifade", style = MaterialTheme.typography.bodyLarge, color = renkler.onSurfaceVariant)
                     ic()
                 }
             },

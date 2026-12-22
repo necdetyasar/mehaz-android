@@ -58,10 +58,12 @@ import tr.mehaz.app.core.designsystem.MehazCover
 import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
 
-/** Ayarlar sekmesinin sayfaları (K71): kökte Görünüm · Kütüphane · Veriler · Hakkında; diğerleri alt sayfa. */
+/** Ayarlar sekmesinin sayfaları (K71): kökte Görünüm · Kütüphane · Mim · Veriler · Hakkında; diğerleri alt sayfa. */
 enum class MenuSayfa(val title: String) {
     GORUNUM("Görünüm"),
     KUTUPHANE("Kütüphane"),
+    MIM("Mim"),
+    MIM_DENEME("Modelleri karşılaştır"),
     VERILER("Veriler"),
     HAKKINDA("Hakkında"),
     KITAP_EKLE("Kitap ekle"),
@@ -134,6 +136,8 @@ fun MenuScreen(
                         onOrijinal = { ac(MenuSayfa.ORIJINALLER) },
                     )
                     MenuSayfa.OCR -> OcrAyarSayfasi()
+                    MenuSayfa.MIM -> MimAyarSayfasi(onDeneme = { ac(MenuSayfa.MIM_DENEME) })
+                    MenuSayfa.MIM_DENEME -> MimDenemeSayfasi()
                     MenuSayfa.ORIJINALLER -> OrijinalDosyalarSayfasi()
                     MenuSayfa.KAYITLAR -> KayitlarSayfasi()
                     MenuSayfa.VERILER -> VerilerSayfasi(ac)

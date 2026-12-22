@@ -23,6 +23,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextDirection
+import tr.mehaz.app.core.database.anlam.Parcalayici
 import tr.mehaz.app.core.database.arama.AramaNormu
 import tr.mehaz.app.core.database.arama.LafizArama
 import tr.mehaz.app.kutuphane.AramaDizinleyici
@@ -57,12 +58,19 @@ fun BulSonuclari(
     state: AraState,
     modifier: Modifier,
     onOpenBulgu: (kitap: String, sayfaNo: Int, terimler: List<String>) -> Unit,
+    onMimAyari: () -> Unit,
 ) {
     val context = LocalContext.current
     val sonuc = state.sonuc
-    val satirlar = (sonuc as? AramaSonucu.Hazir)?.let {
-        SonucDuzeni.satirlar(it.gruplar, state.bulgular, state.yukleniyor.keys, it.ozet.eksikKitaplar)
-    }.orEmpty()
+    val satirlar = when (sonuc) {
+        is AramaSonucu.Hazir -> SonucDuzeni.satirlar(sonuc.gruplar, state.bulgular, state.yukleniyor.keys, sonuc.ozet.eksikKitaplar)
+        is AramaSonucu.Anlam -> SonucDuzeni.satirlar(sonuc.gruplar, state.bulgular, emptySet())
+        else -> emptyList()
+    }
+    // Sor: okuyucuda boyanacak yer, bulunan parçanın kendisidir.
+    val parcalar = remember(sonuc) {
+        (sonuc as? AramaSonucu.Anlam)?.sor?.yerler?.associate { (it.bulgu.kitap to it.bulgu.sira) to Parcalayici.boyamaTerimleri(it.metin) }.orEmpty()
+    }
     LazyColumn(
         state = state.liste,
         modifier = modifier,
@@ -70,29 +78,33 @@ fun BulSonuclari(
     ) {
         item(key = "kutu") {
             Column(verticalArrangement = Arrangement.spacedBy(MehazTokens.Layout.CARD_GAP.dp)) {
-                SonucDurumu(sonuc, onYenidenAra = { state.ara(context) }, onSuzgeciKaldir = { state.suzgeciKaldir(context) })
+                SonucDurumu(sonuc, onYenidenAra = { state.ara(context) }, onSuzgeciKaldir = { state.suzgeciKaldir(context) }, onMimAyari = onMimAyari)
+                if (sonuc is AramaSonucu.Anlam) SorBasligi(sonuc, state.bekleyen != null, state::bekleyeniGoster)
                 Spacer(Modifier.height(MehazTokens.Space.XS.dp))
             }
         }
         items(satirlar, key = { it.anahtar }, contentType = { it::class }) { satir ->
-            val h = sonuc as AramaSonucu.Hazir
+            val h = sonuc as? AramaSonucu.Hazir
+            val terimler: (LafizArama.Bulgu) -> List<String> = { b -> h?.sorgu?.terimler ?: parcalar[b.kitap to b.sira].orEmpty() }
             SonucSatiri(
                 satir,
-                terimler = h.sorgu.terimler,
-                kip = h.sorgu.kip,
-                onAc = { b -> onOpenBulgu(b.kitap, b.sayfaNo, h.sorgu.terimler) },
+                terimler = terimler,
+                kip = h?.sorgu?.kip,
+                onAc = { b -> onOpenBulgu(b.kitap, b.sayfaNo, terimler(b)) },
                 onDevam = { state.devam(context, it) },
+                altEk = { b -> (sonuc as? AramaSonucu.Anlam)?.let { IlgiliIsareti(it.sor.modelId, it.sor.soru, b) } },
             )
         }
+        if (sonuc is AramaSonucu.Anlam) item(key = "son") { SorSonu(sonuc, state.dahaYukleniyor) { state.dahaFazla(context) } }
     }
 }
 
 /** Sonuç başlığı: sayı, kısmî uyarı, boş sonuç sebebi, arama sürüyor. */
 @Composable
-private fun SonucDurumu(sonuc: AramaSonucu, onYenidenAra: () -> Unit, onSuzgeciKaldir: () -> Unit) {
+private fun SonucDurumu(sonuc: AramaSonucu, onYenidenAra: () -> Unit, onSuzgeciKaldir: () -> Unit, onMimAyari: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     when (sonuc) {
-        AramaSonucu.Yok -> Unit
+        AramaSonucu.Yok, is AramaSonucu.Anlam -> Unit
         AramaSonucu.Calisiyor -> Row(verticalAlignment = Alignment.CenterVertically) {
             CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
             Spacer(Modifier.width(MehazTokens.Space.M.dp))
@@ -101,6 +113,7 @@ private fun SonucDurumu(sonuc: AramaSonucu, onYenidenAra: () -> Unit, onSuzgeciK
         is AramaSonucu.Uyari -> Column {
             Text(sonuc.mesaj, style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant)
             if (sonuc.suzgeciKaldir) TextButton(onClick = onSuzgeciKaldir) { Text("Süzgeci kaldır") }
+            if (sonuc.mimAyari) TextButton(onClick = onMimAyari) { Text("Mim ayarlarını aç") }
         }
         is AramaSonucu.Hazir -> {
             val o = sonuc.ozet
@@ -189,10 +202,12 @@ private fun KartParcasi(ust: Boolean, alt: Boolean, content: @Composable () -> U
 @Composable
 private fun SonucSatiri(
     satir: SonucDuzeni.Satir,
-    terimler: List<String>,
-    kip: AramaNormu.Kip,
+    terimler: (LafizArama.Bulgu) -> List<String>,
+    /** null: Sor (anlam araması; kelime sayısı gösterilmez, parça bütün görünür). */
+    kip: AramaNormu.Kip?,
     onAc: (LafizArama.Bulgu) -> Unit,
     onDevam: (String) -> Unit,
+    altEk: @Composable (LafizArama.Bulgu) -> Unit = {},
 ) {
     val colors = MaterialTheme.colorScheme
     val extra = LocalMehazColors.current
@@ -245,7 +260,8 @@ private fun SonucSatiri(
             val b = satir.bulgu
             val p = b.pasaj
             val k = satir.eser.kitap
-            val arapca = k.dil == "ar"
+            // Sor: karma kitapta parçanın kendi dili belirler.
+            val arapca = if (kip == null) Parcalayici.dil(p.metin) == "ar" else k.dil == "ar"
             // Görev 4.1: pasajı Defterim'e kaydet / kaldır (gösterilen kesit olduğu gibi kaydedilir).
             val context = androidx.compose.ui.platform.LocalContext.current
             val (alinti, isaretler) = DefterListesi.pasajAlintisi(p)
@@ -285,7 +301,7 @@ private fun SonucSatiri(
                         if (kayitli != null) {
                             tr.mehaz.app.kutuphane.Defterim.sil(context, tr.mehaz.app.kutuphane.Defterim.Silme.PASAJ, kayitli, bitti)
                         } else {
-                            tr.mehaz.app.kutuphane.Defterim.pasajKaydet(context, k.id, b.sayfaNo, alinti, isaretler, terimler, bitti)
+                            tr.mehaz.app.kutuphane.Defterim.pasajKaydet(context, k.id, b.sayfaNo, alinti, isaretler, terimler(b), bitti)
                         }
                     },
                 ) {
@@ -310,9 +326,10 @@ private fun SonucSatiri(
                     },
                     style = (if (arapca) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium)
                         .copy(textDirection = if (arapca) TextDirection.Rtl else TextDirection.Content),
-                    maxLines = 4,
+                    maxLines = if (kip == null) 8 else 4,
                     overflow = TextOverflow.Ellipsis,
                 )
+                altEk(b)
             }
         }
         is SonucDuzeni.Satir.Devami -> KartParcasi(ust = false, alt = false) {

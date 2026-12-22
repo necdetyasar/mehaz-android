@@ -146,6 +146,13 @@ CREATE TABLE page_edit(book_id TEXT NOT NULL,page_no INTEGER NOT NULL,blocks TEX
 INSERT INTO page_edit(book_id,page_no,blocks,ocr,ocr_conf,edited_at,updated_at) SELECT book_id,no,blocks,ocr,ocr_conf,edited_at,coalesce(edited_at,1) FROM page WHERE ocr>0 AND (edited_at IS NOT NULL OR ocr=2);
 """
 
+    /** v14 anlam dizininde parça dili — `semalar/v14-anlam-dili.sql` ile aynı (3.1.0, K81). */
+    const val V14 = """-- v14: anlam dizini parçasının dili (3.1.0, K81). Türetilmiş veridir, yedeğe girmez. Türkçe ve Arapça parçalar ayrı sıralanır;
+-- karma kitapta dil parçanın kendi harflerinden bulunur. Eski anlam verisi (1.x, kullanılmıyor) silinir; kitaplara dokunulmaz.
+DELETE FROM sem_gen;
+ALTER TABLE sem_chunk ADD COLUMN lang TEXT NOT NULL DEFAULT 'tr' CHECK(lang IN ('tr','ar'));
+"""
+
     val GECISLER: List<Gecis> = listOf(
         Gecis(1, "v1 okuyucu şeması") { it.betik(V1) },
         Gecis(2, "kitap bilgisi: ilim dalı ve cilt") { it.betik(V2) },
@@ -160,6 +167,7 @@ INSERT INTO page_edit(book_id,page_no,blocks,ocr,ocr_conf,edited_at,updated_at) 
         Gecis(11, "OCR ile okunan sayfalar ve düzeltme") { it.betik(V11) },
         Gecis(12, "kullanıcının İçindekiler başlıkları ve kitap dili") { it.betik(V12) },
         Gecis(13, "kullanıcının sayfa düzeltmeleri") { it.betik(V13) },
+        Gecis(14, "anlam dizininde parça dili") { it.betik(V14) },
     )
 
     /**

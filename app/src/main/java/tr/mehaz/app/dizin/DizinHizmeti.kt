@@ -18,6 +18,8 @@ import tr.mehaz.app.MainActivity
 import tr.mehaz.app.R
 import tr.mehaz.app.kutuphane.AramaDizinleyici
 import tr.mehaz.app.kutuphane.DizinDurumu
+import tr.mehaz.app.mim.AnlamDizinleyici
+import tr.mehaz.app.mim.TaramaDurumu
 
 /**
  * Kelime dizinini uygulama kapalıyken ve ekran kilitliyken de tamamlayan ön plan hizmeti (Görev 6.3
@@ -66,14 +68,15 @@ class DizinHizmeti : Service() {
         if (!calisiyor) return
         val arama = AramaDizinleyici.durum
         val aramaBitti = arama is DizinDurumu.Hazir || arama is DizinDurumu.Hata || arama is DizinDurumu.YerYok
-        if (aramaBitti) {
+        if (aramaBitti && !AnlamDizinleyici.isVar) {
             Dizinler.bekliyorKaydet(this, false)
             bitir()
             return
         }
-        val isliyor = arama is DizinDurumu.Hazirlaniyor || arama is DizinDurumu.Bilinmiyor
+        // Tarama ısı ya da pil yüzünden beklerken işlemci uyanık tutulmaz.
+        val isliyor = arama is DizinDurumu.Hazirlaniyor || arama is DizinDurumu.Bilinmiyor || (AnlamDizinleyici.isVar && AnlamDizinleyici.durum !is TaramaDurumu.Bekliyor)
         // İlerleme uzun süre değişmiyorsa (takılmış iş) işlemci boşuna uyanık tutulmaz.
-        val ozet = Dizinler.ozet(arama)
+        val ozet = Dizinler.ozet(arama, AnlamDizinleyici.durum)
         val simdi = SystemClock.elapsedRealtime()
         if (ozet != sonOzet) {
             sonOzet = ozet
@@ -127,7 +130,7 @@ class DizinHizmeti : Service() {
             this, 0, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val (metin, hazir, toplam) = Dizinler.ozet(AramaDizinleyici.durum)
+        val (metin, hazir, toplam) = Dizinler.ozet(AramaDizinleyici.durum, AnlamDizinleyici.durum)
         return Notification.Builder(this, KANAL)
             .setSmallIcon(R.drawable.ic_launcher_monochrome)
             .setContentTitle("Me'haz · dizin hazırlanıyor")

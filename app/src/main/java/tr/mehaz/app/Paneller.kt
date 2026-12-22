@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -207,9 +208,16 @@ private fun AraSecenekleri(ara: AraState) {
     }
 
     val s = ara.suzgec
+    val baglam = LocalContext.current
+    // 3.1.0 (K81): kipler. Konuş 3.3.0'da gelir; şimdi yalnız önizleme etiketi.
+    Column(Modifier.selectableGroup()) {
+        KipSatiri(tr.mehaz.app.core.designsystem.MehazIcons.search, AraModu.BUL.ad, AraModu.BUL.aciklama, ara.mod == AraModu.BUL) { ara.modSec(baglam, AraModu.BUL) }
+        KipSatiri(tr.mehaz.app.core.designsystem.MehazIcons.mim, AraModu.SOR.ad, AraModu.SOR.aciklama, ara.mod == AraModu.SOR) { ara.modSec(baglam, AraModu.SOR) }
+        KipSatiri(tr.mehaz.app.core.designsystem.MehazIcons.mim, "Konuş", "Seni tanıyan, dertleşip yol gösteren arkadaş", false, Surum.V3_3) { gelecekUyarisi(baglam, Surum.V3_3) }
+    }
     SecenekGrubu("Arama")
-    // K72: Eşleşme Claude tipi açılır menüyle (ayrı sayfa değil).
-    androidx.compose.foundation.layout.Box {
+    // K72: Eşleşme Claude tipi açılır menüyle (ayrı sayfa değil). Sor anlamca aradığı için onda yok.
+    if (ara.mod == AraModu.BUL) androidx.compose.foundation.layout.Box {
         var eslesmeAcik by remember { mutableStateOf(false) }
         SecenekSatiri("Eşleşme", ara.kip.label, onClick = { eslesmeAcik = true })
         // Menü satırın sağ kenarına hizalı açılır.
@@ -225,7 +233,7 @@ private fun AraSecenekleri(ara: AraState) {
             )
         }
     }
-    SecenekAyraci()
+    if (ara.mod == AraModu.BUL) SecenekAyraci()
     // 3.0.0 (K76): Dil — Hepsi · Türkçe · Arapça (kitabın dili; Karma kitap ikisinde de aranır).
     androidx.compose.foundation.layout.Box {
         var dilAcik by remember { mutableStateOf(false) }
@@ -280,6 +288,34 @@ private fun AraSecenekleri(ara: AraState) {
         enabled = !varsayilan,
         modifier = Modifier.fillMaxWidth().padding(top = MehazTokens.Space.L.dp),
     ) { Text("Tümünü sıfırla") }
+}
+
+/** + panelinin kip satırı: simge, ad, tek cümle; seçili olan ✓ ile, gelmemiş olan önizleme etiketiyle. */
+@Composable
+private fun KipSatiri(@androidx.annotation.DrawableRes simge: Int, ad: String, aciklama: String, secili: Boolean, surum: Surum? = null, onSec: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 60.dp)
+            .selectable(selected = secili, role = Role.RadioButton, onClick = onSec)
+            .padding(vertical = MehazTokens.Space.S.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val renk = if (secili) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+        androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(simge), contentDescription = null, tint = renk, modifier = Modifier.size(24.dp))
+        Spacer(Modifier.width(MehazTokens.Space.L.dp))
+        Column(Modifier.weight(1f)) {
+            Text(ad, style = MaterialTheme.typography.bodyLarge, color = renk)
+            Text(aciklama, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (surum != null) OnizlemeEtiketi(surum)
+        if (secili) {
+            androidx.compose.material3.Icon(
+                androidx.compose.ui.res.painterResource(tr.mehaz.app.core.designsystem.MehazIcons.check), contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp),
+            )
+        }
+    }
 }
 
 /** Çoklu seçim listesi: arama kutusu, "Tümü", kutucuklu satırlar. [ogeler]: (anahtar, ad, sayı). */
