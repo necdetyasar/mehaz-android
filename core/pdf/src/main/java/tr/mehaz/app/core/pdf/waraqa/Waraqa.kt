@@ -43,7 +43,11 @@ interface WaraqaModelleri : Closeable {
  */
 class Waraqa(private val m: WaraqaModelleri, private val yonBul: Boolean = true) : Closeable {
 
-    data class Tanima(val metin: String, val gorsel: String, val guven: Float)
+    /** [konum]: [gorsel]'deki her karakterin (UTF-16) satır görüntüsündeki yeri, soldan sağa 0–1; [harfGuven]: güveni. */
+    class Tanima(
+        val metin: String, val gorsel: String, val guven: Float,
+        val konum: FloatArray = FloatArray(0), val harfGuven: FloatArray = FloatArray(0),
+    )
 
     /** [aralik] > 0: satır [SatirKesici] ile kesildi (kırpma payı satır aralığına göre); 0: DBNet kutusu. */
     data class SatirSonucu(val kutu: Kutu, val tanima: Tanima, internal val aralik: Int = 0)
@@ -98,10 +102,15 @@ class Waraqa(private val m: WaraqaModelleri, private val yonBul: Boolean = true)
         val kutular = harekeBirlestir(satirlariBul(duz))
         val kesilen = SatirKesici.kes(duz, ::kontrol)
         if (kesilen.isEmpty()) return sonuc(dbnetOku(duz, kutular))
-        val sira = Siralama.sirala(kesilen.map { it.kutu }, duz.genislik.toFloat(), duz.yukseklik.toFloat())
-        val okunan = oku(sira.map { i -> { SatirKesici.kirp(duz, kesilen[i]) } })
-        val yeni = sira.zip(okunan).map { (i, t) -> SatirSonucu(kesilen[i].kutu, t, kesilen[i].aralik) }
-        if (ortalamaGuven(yeni) >= GUVENLI && duzenUyuyor(kesilen, kutular)) return sonuc(yeni)
+        val tanimalar = oku(kesilen.map { s -> { SatirKesici.kirp(duz, s) } })
+        // Hareke şeridi gövdesine katılan satır güvenle okunmadıysa şerit aslında ayrı bir satırdır: parçaları okunur.
+        val ayrilan = kesilen.indices.filter { kesilen[it].parcalar.isNotEmpty() && tanimalar[it].guven < BIRLESIK_GUVENI }
+        val parcalar = ayrilan.flatMap { kesilen[it].parcalar }
+        val satirlar = kesilen.zip(tanimalar).filterIndexed { i, _ -> i !in ayrilan } +
+            parcalar.zip(oku(parcalar.map { s -> { SatirKesici.kirp(duz, s) } }))
+        val sira = Siralama.sirala(satirlar.map { it.first.kutu }, duz.genislik.toFloat(), duz.yukseklik.toFloat())
+        val yeni = sira.map { satirlar[it] }.map { (s, t) -> SatirSonucu(s.kutu, t, s.aralik) }
+        if (ortalamaGuven(yeni) >= GUVENLI && duzenUyuyor(satirlar.map { it.first }, kutular)) return sonuc(yeni)
         val eski = dbnetOku(duz, kutular)
         return sonuc(if (puan(yeni) >= puan(eski)) yeni else eski)
     }
@@ -217,15 +226,23 @@ class Waraqa(private val m: WaraqaModelleri, private val yonBul: Boolean = true)
         require(ok.logOlasilik.size == parti.size * ok.adim * ok.sinif) { "okuyucu çıktı boyu tutmadı" }
         for ((satir, idx) in parti.withIndex()) {
             val uz = ok.uzunluk[satir].coerceIn(0, ok.adim.toLong()).toInt()
-            val (gorselHam, guvenler) = ctcCoz(m.alfabe, ok.logOlasilik, satir * ok.adim * ok.sinif, uz, ok.sinif)
+            val adimlar = ArrayList<Int>()
+            val (gorselHam, guvenler) = ctcCoz(m.alfabe, ok.logOlasilik, satir * ok.adim * ok.sinif, uz, ok.sinif, adimlar)
             val gorsel = gorselHam.trim()
-            sonuc[idx] = Tanima(Bidi.mantiksal(gorsel).trim(), gorsel, if (guvenler.isEmpty()) 0f else guvenler.average().toFloat())
+            // Adımdan yere: alfabenin öğesi birden çok karakterse hepsi aynı yerdedir. Baştaki kırpılan boşluk atlanır.
+            val on = gorselHam.indexOfFirst { !it.isWhitespace() }.coerceAtLeast(0)
+            val yer = FloatArray(gorsel.length) { (adimlar[on + it] / HARF_CARPANI + 0.5f) / max(uz, 1) }
+            val hg = FloatArray(gorsel.length) { guvenler[adimlar[on + it] % HARF_CARPANI] }
+            sonuc[idx] = Tanima(Bidi.mantiksal(gorsel).trim(), gorsel, if (guvenler.isEmpty()) 0f else guvenler.average().toFloat(), yer, hg)
         }
     }
 
     companion object {
         /** Bu ortalama güvenin üstünde okunan ve düzeni DBNet'le uyuşan sayfa ikinci kez okunmaz. */
         private const val GUVENLI = 0.94f
+
+        /** Hareke şeridi katılmış satır bu güvenin altında okunursa birleştirme geri alınır. */
+        private const val BIRLESIK_GUVENI = 0.9f
 
         private fun ortalamaGuven(l: List<SatirSonucu>): Float {
             val harf = l.sumOf { it.tanima.metin.length }
@@ -291,13 +308,15 @@ class Waraqa(private val m: WaraqaModelleri, private val yonBul: Boolean = true)
         }
 
         private const val SAG_DOLGU = 16
+        /** Karakterin adımı ve güven sırası tek sayıda taşınır (adım × çarpan + sıra). */
+        private const val HARF_CARPANI = 4096
         private const val PARTI_SATIRI = 16
         private const val PARTI_OGESI = 512 * 1024
 
         private fun sonrakiKat(n: Int, k: Int) = (n + k - 1) / k * k
 
         /** Açgözlü CTC çözümü: tekrarlar birleşir, boşluk sınıfı ayırır; her harfin güveni tepe olasılığıdır. */
-        internal fun ctcCoz(alfabe: List<String>, lp: FloatArray, bas: Int, uz: Int, sinif: Int): Pair<String, List<Float>> {
+        internal fun ctcCoz(alfabe: List<String>, lp: FloatArray, bas: Int, uz: Int, sinif: Int, adimlar: MutableList<Int>? = null): Pair<String, List<Float>> {
             val sb = StringBuilder()
             val guven = ArrayList<Float>()
             var onceki = 0
@@ -309,7 +328,7 @@ class Waraqa(private val m: WaraqaModelleri, private val yonBul: Boolean = true)
                 val p = exp(v)
                 if (k != 0 && k != onceki) {
                     val harf = alfabe.getOrNull(k - 1)
-                    if (harf != null) { sb.append(harf); guven += p }
+                    if (harf != null) { repeat(harf.length) { adimlar?.add(t * HARF_CARPANI + guven.size) }; sb.append(harf); guven += p }
                 } else if (k != 0 && guven.isNotEmpty()) {
                     guven[guven.size - 1] = max(guven.last(), p)
                 }

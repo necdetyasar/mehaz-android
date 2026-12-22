@@ -21,7 +21,8 @@ import kotlin.math.sqrt
 internal object SatirKesici {
 
     /** Kesilmiş satır; [aralik] bulunduğu bölümün satır aralığı (piksel), kırpma payı buna göredir. */
-    class Satir(val kutu: Kutu, val aralik: Int)
+    /** [parcalar] doluysa satır, hareke şeridi gövdesine katılarak birleştirildi; birleşik okunamazsa parçalara dönülür. */
+    class Satir(val kutu: Kutu, val aralik: Int, val parcalar: List<Satir> = emptyList())
 
     private const val KUCUK_BOY = 1000
     private const val EN_COK_ACI = 7.0
@@ -435,11 +436,11 @@ internal object SatirKesici {
             if (z - a < 0.2f * k) return@flatMap emptyList<Satir>()
             val blok = p.copyOfRange(a, z)
             val yerel = (if (z - a >= 2.2f * k) aralik(blok, m.h) else null)?.takeIf { it in (0.4f * k).toInt()..(1.8f * k).toInt() } ?: k
-            blogu(m, Bolge(b.x0, b.y0 + a, b.x1, b.y0 + z), blok, yerel)
+            blogu(m, Bolge(b.x0, b.y0 + a, b.x1, b.y0 + z), blok, yerel, sayfaAralik)
         }
     }
 
-    private fun blogu(m: Murekkep, b: Bolge, p: FloatArray, k: Int): List<Satir> {
+    private fun blogu(m: Murekkep, b: Bolge, p: FloatArray, k: Int, sayfaAralik: Int): List<Satir> {
         val sm = yumusat(p, k * 0.10f, (k * 0.12f).toInt())
         val enCok = sm.maxOrNull() ?: return emptyList()
         val esik = max(6f, 0.04f * enCok)
@@ -475,6 +476,37 @@ internal object SatirKesici {
             if (x1 - x0 < 0.1f * k) continue
             out += Satir(Kutu(x0.toFloat(), (b.y0 + y0).toFloat(), x1 + 1f, (b.y0 + y1).toFloat()), k)
         }
-        return out
+        return harekeKat(out, 1.6f * max(k, sayfaAralik)) { y -> ince[(y - b.y0).coerceIn(0, ince.size - 1)] }
+    }
+
+    /**
+     * Türkçe satır aralığıyla dizilmiş sayfada harekeli Arapça satır o aralıktan uzundur; hareke dizisi ayrı satır gibi
+     * kesilir (3.0.3). Komşusuna bitişik, onun yarısından alçak ve onunla yatayda örtüşen şerit o satıra katılır.
+     * Birleşen satır [enCokBoy]'u aşmaz (alçak ama gerçek satır komşusuna karışmasın).
+     * İki komşusu da uyuyorsa sınırında daha çok mürekkep olana (kesilen harfin asıl satırına) gider.
+     */
+    internal fun harekeKat(satirlar: List<Satir>, enCokBoy: Float, murekkep: (Int) -> Float = { 0f }): List<Satir> {
+        val l = satirlar.toMutableList()
+        for (s in satirlar.sortedBy { it.kutu.yukseklik }) {
+            val i = l.indexOfFirst { it === s }
+            if (i < 0) continue
+            val a = s.kutu
+            fun uyar(j: Int): Boolean {
+                val o = l.getOrNull(j)?.kutu ?: return false
+                val bosluk = max(a.y0, o.y0) - min(a.y1, o.y1)
+                return a.yukseklik < 0.5f * o.yukseklik && bosluk <= max(2f, 0.08f * o.yukseklik) &&
+                    max(a.y1, o.y1) - min(a.y0, o.y0) <= enCokBoy &&
+                    min(a.x1, o.x1) - max(a.x0, o.x0) >= 0.6f * a.genislik
+            }
+            val ust = uyar(i - 1)
+            val alt = uyar(i + 1)
+            if (!ust && !alt) continue
+            val j = if (ust && alt) { if (murekkep(a.y0.toInt()) > murekkep(a.y1.toInt())) i - 1 else i + 1 } else if (ust) i - 1 else i + 1
+            val o = l[j]
+            val k = Kutu(min(a.x0, o.kutu.x0), min(a.y0, o.kutu.y0), max(a.x1, o.kutu.x1), max(a.y1, o.kutu.y1))
+            l[j] = Satir(k, max(o.aralik, k.yukseklik.toInt()), (o.parcalar.ifEmpty { listOf(o) } + s).sortedBy { it.kutu.y0 })
+            l.removeAt(i)
+        }
+        return l
     }
 }
