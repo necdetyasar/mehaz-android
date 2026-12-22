@@ -7,8 +7,9 @@
 | `v8-sohbet-ayn.sql` | library.db geçiş 8: sohbet kiplerine `ayn` (tablolar yeniden kurulur, veri korunur) | T.2 (K54) |
 | `hifz.sql` | Vird taslağı, uygulamada yok. hifz.db v1: Kur'an metni, ezber, tekrar, plan, hatırlatma, olay, Vird hafızası | Görev 5.1 (hafıza tabloları 7.2'de kullanılır) |
 | `v9-kunye-serh.sql` … `v12-kullanici-basligi.sql` | library.db geçiş 9–12: baskı ve şerh; belge kaynağı; OCR; kullanıcı başlıkları (yedeğe girer) | 1.24.0, 2.4.0, 2.6.0, 3.0.0 |
+| `v13-sayfa-duzeltmesi.sql` | library.db geçiş 13: düzeltilen ve kontrol edilen sayfalar (`page_edit`; iki kapsamda da yedeğe girer) | 3.0.3 |
 | `*.schema.json` | Mim ve Vird için JSON Schema 2020-12 sözleşme taslakları | İlk kullanıldıkları görevde örnek veri ve doğrulayıcı testle sabitlenir |
 
 SQL dosyaları bu pakette SQLite 3.53 (FTS5 trigram açık) ile çalıştırılıp denendi. Çapraz alan kuralları (ör. aralık başı ≤ sonu, özet doğrulaması, işlenen ≤ toplam) uygulama katmanında da kontrol edilir.
 
-`v1`–`v12` dosyaları testlerle koddaki şemaya bağlıdır; silinmez ve değiştirilmez.
+`v1`–`v13` dosyaları testlerle koddaki şemaya bağlıdır; silinmez ve değiştirilmez.

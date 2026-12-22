@@ -10,6 +10,7 @@ Aşama sırası ve kapsamın **tek yetkili belgesi** budur. Kullanım: Claude Co
 |---|---|
 | Kitaplar, okuyucu, Lafız araması (Türkçe, Arapça), Defterim, yedek, sistem, Ayarlar | Bitti (3.0.0) |
 | Kitap ekleme: PDF, taranmış PDF ve fotoğraf (OCR), EPUB, DOCX, TXT, MD, OpenITI | Bitti (3.0.0) |
+| Orijinal dosyalar, kontrol takibi, birden çok kitap ve paylaşarak ekleme, Hatalar ve kayıtlar, yedek hatırlatması, metin olarak kaydetme (K80) | Kodlandı (3.0.3); telefonda onay bekliyor |
 | **Mim** (Aşama 6) | Yapılacak. Uygulamada yok; 2.1.0'da koddan çıkarıldı (K70) |
 | **Vird** (Aşama 7) | Yapılacak. Uygulamada yok |
 

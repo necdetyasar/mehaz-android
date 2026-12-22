@@ -48,7 +48,8 @@ class IceAktarmaHizmeti : Service() {
 
     private fun denetle() {
         if (!calisiyor) return
-        if (!IceAktarma.calisiyor) {
+        // İki dosya arasındaki kısa boşlukta kapanmasın: sırada dosya varken (duraklatılmadıysa) sürer.
+        if (!IceAktarma.calisiyor && (IceAktarma.kuyruk.isEmpty() || IceAktarma.duraklatildi)) {
             bitir()
             return
         }

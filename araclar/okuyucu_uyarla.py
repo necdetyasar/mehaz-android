@@ -378,4 +378,13 @@ rep("""document.addEventListener('copy',e=>{if(view!=='reader'||!S.prefs.cite)re
 rep("""<span class=\"ocrd\">${FEAT.orig===true?'<button data-orig>Özgün sayfa</button>':''}""",
     """<span class=\"ocrd\">${FEAT.orig===true?'<button data-orig>Özgün sayfa</button>':FEAT.origNone===true?'<span class=\"ocrn\">Özgün dosya yok · PDF yeniden eklenince bağlanır</span>':''}""")
 
+# M21 (3.0.3, K80): seçim çubuğunda "Kaynağıyla paylaş" ({t:'share',text}); kaynak satırı her zaman eklenir.
+rep("""aria-label="Kopyala">${ic('copy')}</button>`;selbar""","""aria-label="Kopyala">${ic('copy')}</button><button data-a="share" aria-label="Kaynağıyla paylaş">${ic('share')}</button>`;selbar""")
+rep(""" if(a==='toc'){tocAdd(i.text);return}
+""",""" if(a==='share'){if(!i.text.trim())return;send({t:'share',text:i.text.trim()+'\\n'+cite()});selbar.classList.remove('on');return}
+ if(a==='toc'){tocAdd(i.text);return}
+""")
+rep("""copy:'<rect""","""share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',copy:'<rect""")
+rep("PDF yeniden eklenince bağlanır","aynı dosya yeniden eklenince bağlanır")
+
 open(sys.argv[2],'w').write(out)

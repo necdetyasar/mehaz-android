@@ -292,10 +292,11 @@ object IceAktarma {
                 birak(i)
             }
         }
-        if (sonuc != null) sonuclar = sonuclar + sonuc
+        // Parola bekleyen dosya henüz bitmiş sayılmaz.
+        val l = if (sonuc != null) sonuclar + sonuc else sonuclar
+        if (parolaBekleyen !== i) sonuclar = l
         if (duraklatilan != null || calisiyor) return
         if (bekleyenler.isNotEmpty()) { ilerlet(app); return }
-        val l = sonuclar
         if (sonuc == null || l.isEmpty() || tr.mehaz.app.MainActivity.onde) return
         val tamam = l.count { it.tamam }
         val (baslik, metin) = when {
