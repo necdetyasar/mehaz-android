@@ -53,8 +53,15 @@ object HataKodlari {
         HataKodu("YEDEK_HATASI", KayitTuru.HATA, "Yedek alınamadı", "Yedek dosyası oluşturulamadı veya doğrulanamadı; yarım dosya bırakılmadı."),
         HataKodu("GERI_YUKLEME_HATASI", KayitTuru.HATA, "Yedek geri yüklenemedi", "Geri yükleme yapılamadı; hiçbir veri değişmedi."),
         HataKodu("KITAP_SILME_HATASI", KayitTuru.HATA, "Kitap silinemedi", "Silme yapılamadı; hiçbir şey değişmedi."),
+        // 3.0.3 (K80): telefonun Android kaydından (getHistoricalProcessExitReasons) ve OCR'dan
+        HataKodu("UYGULAMA_DONDU", KayitTuru.HATA, "Uygulama dondu", "Uygulama bir süre cevap vermediği için Android kapattı."),
+        HataKodu("YEREL_KOD_COKMESI", KayitTuru.HATA, "Okuma motoru çöktü", "Uygulamanın yerel kodunda (PDF, OCR ya da Nuqta motoru) hata oldu ve uygulama kapandı."),
+        HataKodu("BELLEK_BITTI", KayitTuru.HATA, "Bellek yetmediği için kapandı", "Telefonun belleği azaldı; Android uygulamayı kapattı. Yarıda kalan kitap ekleme Sürdür ile devam eder."),
+        HataKodu("OCR_HATASI", KayitTuru.HATA, "OCR hatası", "Sayfa okuma motoru açılamadı ya da bir sayfada hata verdi."),
+        HataKodu("OZGUN_SAKLANAMADI", KayitTuru.HATA, "Orijinal dosya saklanamadı", "Kitap eklendi ama orijinal dosyası uygulamada saklanamadı (yer az olabilir). Yer açıp aynı dosyayı yeniden seçince bağlanır.", listOf(GuvenliIslem.TEMIZLIK)),
         // İşlemler
-        HataKodu("KITAP_EKLENDI", KayitTuru.ISLEM, "Kitap eklendi", "Kütüphane.html içe aktarıldı."),
+        HataKodu("OZGUN_SILINDI", KayitTuru.ISLEM, "Orijinal dosya silindi", "Seçilen orijinal dosyalar silindi; kitapların metni ve notlar kaldı."),
+        HataKodu("KITAP_EKLENDI", KayitTuru.ISLEM, "Kitap eklendi", "Kitap ya da kütüphane dosyası eklendi."),
         HataKodu("KITAP_SILINDI", KayitTuru.ISLEM, "Kitap silindi", "Bir kitap kütüphaneden silindi."),
         HataKodu("YEDEK_ALINDI", KayitTuru.ISLEM, "Yedek alındı", "Yedek dosyası yazıldı ve denetlendi."),
         HataKodu("GERI_YUKLENDI", KayitTuru.ISLEM, "Yedek geri yüklendi", "Öncesinde şimdiki verinin kopyası alındı."),
@@ -62,6 +69,38 @@ object HataKodlari {
         HataKodu("VT_DENETLENDI", KayitTuru.ISLEM, "Veritabanı denetlendi", "Veritabanı ve arama dizini denetimi geçti."),
         HataKodu("DIZIN_YENIDEN_KURULDU", KayitTuru.ISLEM, "Arama dizini yeniden kuruldu", "Dizin silindi ve baştan hazırlanmaya başladı."),
     )
+
+    /** Kitap ekleme adımları (kayıtta sayı olarak durur). */
+    val ADIMLAR = listOf("dosya", "tur", "metin", "ocr", "arapca", "duzen", "kunye", "yaz", "dizin", "ozgun")
+    private val ADIM_ADLARI = listOf("Dosya kopyalama", "Dosya türü", "Sayfaları okuma", "OCR", "Yazı tipi denetimi", "Paragraf düzeni", "Kaynak bilgileri", "Kütüphaneye yazma", "Arama dizini", "Orijinal dosya")
+    val TURLER = listOf("MEHAZ", "PDF", "TXT", "MD", "EPUB", "DOCX", "OPENITI", "GORSEL")
+    private val TUR_ADLARI = listOf("Me'haz kütüphanesi", "PDF", "TXT", "Markdown", "EPUB", "Word", "OpenITI", "Fotoğraf")
+
+    /** Adımın ya da türün kayıttaki numarası (1'den); bilinmiyorsa 0. */
+    fun adimNo(anahtar: String?): Long = (ADIMLAR.indexOf(anahtar) + 1).toLong()
+    fun turNo(ad: String?): Long = (TURLER.indexOf(ad) + 1).toLong()
+
+    internal fun sayiYaz(ad: String, deger: Long): Pair<String, String> = when (ad) {
+        "adim" -> "Adım" to (ADIM_ADLARI.getOrNull(deger.toInt() - 1) ?: "belirlenemedi")
+        "tur" -> "Dosya türü" to (TUR_ADLARI.getOrNull(deger.toInt() - 1) ?: "belirlenemedi")
+        "bellek_mb" -> "Kullanılan bellek" to "$deger MB"
+        "bos_mb" -> "Boş yer" to "$deger MB"
+        "kb" -> "Boyut" to if (deger >= 1024) "${deger / 1024} MB" else "$deger KB"
+        "onde" -> "Uygulama açık mıydı" to if (deger == 1L) "evet" else "hayır"
+        "surum" -> "Uygulama sürümü" to "$deger"
+        "sinyal" -> "Hata numarası" to "$deger"
+        "motor" -> "Motor" to (listOf("Tesseract / Waraqa", "Nuqta").getOrNull(deger.toInt() - 1) ?: "$deger")
+        "bellek_yetersiz" -> "Bellek yetmedi" to if (deger == 1L) "evet" else "hayır"
+        "sayfa" -> "Sayfa sayısı" to "$deger"
+        "kitap" -> "Kitap sayısı" to "$deger"
+        "dosya" -> "Dosya sayısı" to "$deger"
+        "tam" -> "Yedek türü" to if (deger == 1L) "Tam" else "Kişisel"
+        "kisisel" -> "Notlar da silindi" to if (deger == 1L) "evet" else "hayır"
+        else -> ad to "$deger"
+    }
+
+    /** Uygulamanın kapanmasıyla biten hatalar (Sistem bakımı'ndaki 7 günlük sayım). */
+    val KAPANMALAR = setOf("YEREL_COKME", "UYGULAMA_DONDU", "YEREL_KOD_COKMESI")
 
     private val harita = hepsi.associateBy { it.kod }
 

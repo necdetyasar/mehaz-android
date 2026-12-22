@@ -41,7 +41,7 @@ class SistemTest {
         val kalan = k.oku()
         assertEquals(199L, kalan.first().sayilar["kitap"])
         assertTrue(kalan.size in 2..199)
-        assertTrue(k.metin { it.toString() }.contains("KITAP_EKLENDI · Kitap eklendi · kitap=199"))
+        assertTrue(k.metin { it.toString() }.contains("KITAP_EKLENDI · Kitap eklendi · Kitap sayısı: 199"))
     }
 
     @Test fun cokmeIziMesajTasimaz() {
@@ -134,5 +134,18 @@ class SistemTest {
             assertEquals(vt.dosya!!.length(), d.toplam)
             assertNull(null)
         }
+    }
+
+    /** 3.0.3: hatanın adımı ve türü sayı olarak saklanır, okunur yazılır; Android'in bildirdiği kapanma kendi zamanıyla girer. */
+    @Test fun kayitAyrintisiOkunur() {
+        val k = SistemKaydi(java.io.File(klasor.root, "ayrinti"), { 1_000_000L })
+        k.yaz("ICE_AKTARMA_HATASI", mapOf("adim" to HataKodlari.adimNo("ocr"), "tur" to HataKodlari.turNo("PDF")), "java.io.IOException")
+        k.yaz("UYGULAMA_DONDU", mapOf("bellek_mb" to 512L), zaman = 900_000L)
+        val l = k.oku()
+        assertEquals(listOf("Adım" to "OCR", "Dosya türü" to "PDF"), l[0].ayrintilar())
+        assertEquals("java.io.IOException", l[0].iz)
+        assertEquals(900_000L, l[1].zaman)
+        assertEquals("belirlenemedi", KayitOlayi(1, "ICE_AKTARMA_HATASI", mapOf("adim" to 0L)).ayrintilar()[0].second)
+        assertEquals(1, Tanilama.kayittan(l, 1_000_000L).first)
     }
 }

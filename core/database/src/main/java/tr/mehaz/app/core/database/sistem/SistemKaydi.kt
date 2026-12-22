@@ -11,6 +11,9 @@ data class KayitOlayi(
     val iz: String? = null,
 ) {
     val tanim: HataKodu? get() = HataKodlari.bul(kod)
+
+    /** Sayılar okunur biçimde: "Adım: OCR", "Dosya türü: PDF", "Bellek: 512 MB". Bilinmeyen ad olduğu gibi. */
+    fun ayrintilar(): List<Pair<String, String>> = sayilar.map { (k, v) -> HataKodlari.sayiYaz(k, v) }
 }
 
 /**
@@ -28,8 +31,8 @@ class SistemKaydi(
     private val dosya = File(klasor, "kayit.jsonl")
 
     @Synchronized
-    fun yaz(kod: String, sayilar: Map<String, Long> = emptyMap(), iz: String? = null) {
-        val olay = KayitOlayi(saat(), kod, sayilar, iz)
+    fun yaz(kod: String, sayilar: Map<String, Long> = emptyMap(), iz: String? = null, zaman: Long? = null) {
+        val olay = KayitOlayi(zaman ?: saat(), kod, sayilar, iz)
         if (!gecerli(olay)) return
         klasor.mkdirs()
         dosya.appendText(satir(olay) + "\n", Charsets.UTF_8)
@@ -55,7 +58,7 @@ class SistemKaydi(
         for (o in oku()) {
             append(zamanYaz(o.zaman)).append(" · ").append(o.kod)
             o.tanim?.let { append(" · ").append(it.baslik) }
-            if (o.sayilar.isNotEmpty()) append(" · ").append(o.sayilar.entries.joinToString(", ") { "${it.key}=${it.value}" })
+            if (o.sayilar.isNotEmpty()) append(" · ").append(o.ayrintilar().joinToString(", ") { "${it.first}: ${it.second}" })
             append('\n')
             o.iz?.let { append("    ").append(it.replace("\n", "\n    ")).append('\n') }
         }

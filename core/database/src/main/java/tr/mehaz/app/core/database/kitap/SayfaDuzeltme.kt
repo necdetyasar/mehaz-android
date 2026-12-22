@@ -87,7 +87,14 @@ class SayfaDuzeltme(private val vt: Veritabani, private val saat: () -> Long = S
      */
     fun siradakiKontrolsuz(kitap: String, no: Int, sira: Sira): Int? = when (sira) {
         Sira.SAYFA -> vt.tek("SELECT no FROM page WHERE book_id=?1 AND ocr=1 AND no<>?2 ORDER BY no<?2, no LIMIT 1", kitap, no) { it.int(0) }
-        Sira.GUVEN -> vt.tek("SELECT no FROM page WHERE book_id=?1 AND ocr=1 AND no<>?2 ORDER BY coalesce(ocr_conf,0), no LIMIT 1", kitap, no) { it.int(0) }
+        Sira.GUVEN -> {
+            // Açık sayfadan sonrakiler önce: "Atla" aynı iki sayfa arasında gidip gelmesin.
+            val g = vt.tek("SELECT coalesce(ocr_conf,0) FROM page WHERE book_id=? AND no=?", kitap, no) { it.int(0) } ?: -1
+            vt.tek(
+                "SELECT no FROM page WHERE book_id=?1 AND ocr=1 AND no<>?2 ORDER BY (coalesce(ocr_conf,0), no)<(?3, ?2), coalesce(ocr_conf,0), no LIMIT 1",
+                kitap, no, g,
+            ) { it.int(0) }
+        }
     }
 
     companion object {

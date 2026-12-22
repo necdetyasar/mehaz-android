@@ -42,7 +42,7 @@ object Tanilama {
 
     /** Kayıttan: son 7 günün çökmeleri; son denetimin sonucu (en yeni VT_DENETLENDI / VT_BUTUNLUK_HATASI / DIZIN_BOZUK). */
     fun kayittan(olaylar: List<KayitOlayi>, simdi: Long): Triple<Int, Boolean?, Boolean?> {
-        val cokme = olaylar.count { it.kod == "YEREL_COKME" && it.zaman >= simdi - HAFTA }
+        val cokme = olaylar.count { it.kod in HataKodlari.KAPANMALAR && it.zaman >= simdi - HAFTA }
         val enYeni = olaylar.sortedByDescending { it.zaman }
         val vtSon = enYeni.firstOrNull { it.kod == "VT_DENETLENDI" || it.kod == "VT_BUTUNLUK_HATASI" }
         val dizinSon = enYeni.firstOrNull { it.kod == "VT_DENETLENDI" || it.kod == "DIZIN_BOZUK" || it.kod == "DIZIN_YENIDEN_KURULDU" }

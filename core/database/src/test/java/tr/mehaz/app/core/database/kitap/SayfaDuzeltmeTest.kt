@@ -160,4 +160,31 @@ class SayfaDuzeltmeTest {
             assertEquals(0, v.tek("SELECT count(*) FROM page_edit") { it.int(0) })
         }
     }
+
+    /** 3.0.3: "Atla" ile en şüpheliden başlayan sırada bütün sayfalar gezilir, iki sayfa arasında kalınmaz. */
+    @Test fun guvenSirasiButunSayfalariGezer() {
+        vt().use { v ->
+            val id = BelgeYazici(v).yaz(kitap(), ozet).id
+            v.calistir("INSERT INTO page(book_id,idx,no,blocks,ocr,ocr_conf) VALUES(?,3,4,'[]',1,NULL),(?,4,5,'[]',1,71)", id, id)
+            val d = SayfaDuzeltme(v)
+            var no = -5
+            val gezilen = (1..5).map { no = d.siradakiKontrolsuz(id, no, SayfaDuzeltme.Sira.GUVEN)!!; no }
+            assertEquals(listOf(4, 2, 5, 3, 4), gezilen)
+        }
+    }
+
+    @Test fun metinOlarakDisaAktarma() {
+        vt().use { v ->
+            val id = BelgeYazici(v).yaz(kitap(), ozet).id
+            SayfaDuzeltme(v).kaydet(id, 2, "Düzeltilmiş ikinci sayfa.", kontrolEdildi = true)
+            val sb = StringBuilder()
+            assertEquals(3, KitapMetni.yaz(v, id, sb))
+            assertEquals(
+                "Uydurma Taranmış\n1 sayfa OCR ile okundu ve özgün sayfayla kontrol edilmedi; bu sayfalarda yazıyor.\n" +
+                    "\n[s. 1]\n\nDijital birinci sayfa metni.\n\n[s. 2]\n\nDüzeltilmiş ikinci sayfa.\n\n[s. 3 · OCR – kontrol edilmedi]\n\nOcr üçüncü sayfa metni.\n",
+                sb.toString(),
+            )
+            assertNull(KitapMetni.yaz(v, "yok", StringBuilder()))
+        }
+    }
 }
