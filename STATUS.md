@@ -11,8 +11,8 @@
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM
 
 ## Açık kalanlar
-- **3.3.0 telefonda denenmedi:** ekran yalnız derlendi. Motor, kurallar ve akan cevap sunucuda gerçek Gemma 4 E4B ile iki konuşmada (18 mesaj) denendi; telefondaki hız, ısınma ve bellek (pencere 4096) ölçülmedi.
-- **Konuş kusursuz değil:** model yasaklandığı hâlde bir kez müzik önerdi, bazen konuyu kaçırıyor; dinî soru kuralı kelime listesine dayanır, listede olmayan soruda son engel modelin `[SOR]` demesi ve sızıntı süzgecidir. Ağır söz metinleri kullanıcı onayı bekliyor.
+- **3.3.0 kuruldu, deneme sonucu yazılmadı:** ekran yalnız derlendi. Motor, kurallar ve akan cevap sunucuda gerçek Gemma 4 E4B ile iki konuşmada (18 mesaj) denendi; telefondaki hız, ısınma ve bellek (pencere 4096) ölçülmedi.
+- **Konuş kusursuz değil:** model yasaklandığı hâlde bir kez müzik önerdi, bazen konuyu kaçırıyor; dinî soru kuralı kelime listesine dayanır, listede olmayan soruda son engel modelin `[SOR]` demesi ve sızıntı süzgecidir. Kendine zarar sözünün sabit metnini kullanıcı onayladı (22.12).
 - 3.2.1'i kullanıcı kurup denedi (22.12), madde madde sonuç yazmadı.
 - **Mana yanılır:** sunucudaki denemede "سؤر" (artık) "pislik" diye, "ملء فيه" ve yolcunun cuması cümlesi yanlış çevrildi; "لا … إلا" kalıbında hüküm bazen bulanık. Ayetler ayrıca tanınmaz, mealleri kitaptan getirilmez.
 - **Sor kapısı kusursuz değil** (sunucuda, 946 kısa metin): 27 ilgisiz yazıdan 19'una "bulunamadı" dedi; kalanlarda kelimeler gerçekten metinde geçiyordu ("deneme") ya da çeviri başka anlam verdi ("masa" → المائدة). 84 iyi sorudan 3'üne yanlışlıkla "bulunamadı" dedi (yazım ya da çeviri tutmadı); düğme bunun içindir. Kapı kelime dizini bitmeden çalışmaz. Karşılaştırma ekranı kapıyı kullanmaz.
