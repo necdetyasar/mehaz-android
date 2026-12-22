@@ -3,6 +3,7 @@ package tr.mehaz.app.core.database.yedek
 import tr.mehaz.app.core.database.GecisYoneticisi
 import tr.mehaz.app.core.database.KutuphaneSemasi
 import tr.mehaz.app.core.database.Veritabani
+import tr.mehaz.app.core.database.kitap.SayfaDuzeltme
 import java.io.File
 
 /**
@@ -48,9 +49,11 @@ class GeriYukleme(private val vt: Veritabani) {
         val sohbet: Degisim = Degisim(0, 0, 0),
         /** Kullanıcının İçindekiler başlıkları (v12, 3.0.0). */
         val baslik: Degisim = Degisim(0, 0, 0),
+        /** Kullanıcının düzelttiği ya da kontrol ettiği sayfalar (v13, 3.0.3). */
+        val duzeltme: Degisim = Degisim(0, 0, 0),
     ) {
         val degisiklikYok: Boolean
-            get() = listOf(kitap, konum, yerImi, vurgu, pasaj, ayar, sohbet, baslik).all { it.bos }
+            get() = listOf(kitap, konum, yerImi, vurgu, pasaj, ayar, sohbet, baslik, duzeltme).all { it.bos }
     }
 
     /** Yedek kopyasını güncel şemaya yükseltir (kopyada; özgün yedek dosyasına dokunulmaz). */
@@ -103,6 +106,7 @@ class GeriYukleme(private val vt: Veritabani) {
                 ayar = tablo("pref", "m.key=s.key").copy(degisecek = n(AYAR_FARKLI)),
                 sohbet = tablo("chat_thread", "m.id=s.id").copy(degisecek = n(SOHBET_FARKLI)),
                 baslik = tablo("toc_user", "m.id=s.id").copy(degisecek = n(BASLIK_FARKLI)),
+                duzeltme = tablo("page_edit", "m.book_id=s.book_id AND m.page_no=s.page_no").copy(degisecek = n(DUZELTME_FARKLI)),
                 gidecekKitaplar = vt.sorgu("SELECT title FROM main.book m WHERE NOT EXISTS (SELECT 1 FROM y.book s WHERE s.id=m.id) ORDER BY title") { it.metin(0) ?: "" },
                 eksikKitaplar = emptyList(),
                 gerekenYer = gereken,
@@ -127,6 +131,10 @@ class GeriYukleme(private val vt: Veritabani) {
                 n("SELECT count(*) FROM y.toc_user s WHERE s.book_id IN (SELECT id FROM main.book) AND NOT EXISTS (SELECT 1 FROM main.toc_user m WHERE m.id=s.id)"),
                 0, 0,
             ),
+            duzeltme = Degisim(
+                n("SELECT count(*) FROM y.page_edit s WHERE NOT EXISTS (SELECT 1 FROM main.page_edit m WHERE m.book_id=s.book_id AND m.page_no=s.page_no)"),
+                n("$DUZELTME_FARKLI AND s.updated_at>m.updated_at"), 0,
+            ),
             gidecekKitaplar = emptyList(),
             eksikKitaplar = vt.sorgu("SELECT title FROM y.book s WHERE NOT EXISTS (SELECT 1 FROM main.book m WHERE m.id=s.id) ORDER BY title") { it.metin(0) ?: "" },
             gerekenYer = gereken,
@@ -147,7 +155,7 @@ class GeriYukleme(private val vt: Veritabani) {
         vt.yedekle(oncekiKopya)
         ekli(yedekVt) {
             vt.islem {
-                if (kapsam == YedekKapsami.TAM) tamDegistir() else birlestir()
+                if (kapsam == YedekKapsami.TAM) tamDegistir() else { birlestir(); SayfaDuzeltme.saklananlariUygula(vt) }
                 val ihlal = vt.sorgu("PRAGMA main.foreign_key_check") { it.metin(0) }
                 if (ihlal.isNotEmpty()) throw YedekHatasi("Yedek uygulanamadı: kayıtlar birbirini tutmuyor. Hiçbir veri değişmedi.")
             }
@@ -157,10 +165,10 @@ class GeriYukleme(private val vt: Veritabani) {
 
     private fun tamDegistir() {
         // Çocuk tablolardan başlayarak boşalt, sonra ana tablolardan başlayarak yedektekini yaz.
-        for (t in listOf("page_fts", "search_index", "position", "toc", "toc_user", "page", "book", "bookmark", "highlight", "saved_passage", "pref", "chat_message", "chat_thread")) {
+        for (t in listOf("page_fts", "search_index", "position", "toc", "toc_user", "page", "book", "bookmark", "highlight", "saved_passage", "pref", "chat_message", "chat_thread", "page_edit")) {
             vt.calistir("DELETE FROM main.$t")
         }
-        for (t in listOf("book", "page", "toc", "toc_user", "position", "search_index", "bookmark", "highlight", "saved_passage", "pref", "chat_thread", "chat_message")) {
+        for (t in listOf("book", "page", "toc", "toc_user", "position", "search_index", "bookmark", "highlight", "saved_passage", "pref", "chat_thread", "chat_message", "page_edit")) {
             vt.calistir("INSERT INTO main.$t SELECT * FROM y.$t")
         }
         vt.calistir("INSERT INTO main.page_fts(rowid, text) SELECT rowid, text FROM y.page_fts")
@@ -181,6 +189,14 @@ class GeriYukleme(private val vt: Veritabani) {
         vt.calistir("INSERT OR IGNORE INTO main.bookmark SELECT * FROM y.bookmark")
         // 3.0.0 (K76): kullanıcının İçindekiler başlıkları; yalnız cihazda bulunan kitaplara, kimlik yoksa eklenir.
         vt.calistir("INSERT OR IGNORE INTO main.toc_user SELECT * FROM y.toc_user WHERE book_id IN (SELECT id FROM main.book)")
+        // 3.0.3 (v13): düzeltilen ve kontrol edilen sayfalar. Aynı sayfada iki kayıt varsa yenisi kalır; kitabı kütüphanede
+        // olmayan kayıt da saklanır, kitap yeniden eklenince uygulanır.
+        vt.calistir(
+            """INSERT INTO main.page_edit(book_id,page_no,blocks,ocr,ocr_conf,edited_at,updated_at)
+               SELECT book_id,page_no,blocks,ocr,ocr_conf,edited_at,updated_at FROM y.page_edit WHERE true
+               ON CONFLICT(book_id,page_no) DO UPDATE SET blocks=excluded.blocks, ocr=excluded.ocr, ocr_conf=excluded.ocr_conf,
+                 edited_at=excluded.edited_at, updated_at=excluded.updated_at WHERE excluded.updated_at>page_edit.updated_at""",
+        )
         vt.calistir(
             """UPDATE main.highlight SET book_id=s.book_id, page_no=s.page_no, block=s.block, start=s.start, "end"=s."end",
                   color=s.color, quote=s.quote, note=s.note, text_revision=s.text_revision, created_at=s.created_at
@@ -248,6 +264,7 @@ class GeriYukleme(private val vt: Veritabani) {
             not = n("SELECT count(*) FROM $sema.highlight WHERE note<>''"),
             pasaj = n("SELECT count(*) FROM $sema.saved_passage"),
             sohbet = n("SELECT count(*) FROM $sema.chat_thread"),
+            duzeltme = n("SELECT count(*) FROM $sema.page_edit"),
         )
     }
 
@@ -262,6 +279,8 @@ class GeriYukleme(private val vt: Veritabani) {
             "SELECT count(*) FROM main.book m JOIN y.book s ON s.id=m.id WHERE m.title IS NOT s.title OR m.lang IS NOT s.lang OR m.lang_mixed IS NOT s.lang_mixed OR m.title_ar IS NOT s.title_ar OR m.author IS NOT s.author OR m.category IS NOT s.category OR m.volume IS NOT s.volume OR m.edition IS NOT s.edition OR m.commentary_of IS NOT s.commentary_of OR m.archived_at IS NOT s.archived_at"
         const val BASLIK_FARKLI =
             "SELECT count(*) FROM main.toc_user m JOIN y.toc_user s ON s.id=m.id WHERE m.book_id IS NOT s.book_id OR m.page_no<>s.page_no OR m.title IS NOT s.title OR m.level<>s.level OR m.hidden<>s.hidden"
+        const val DUZELTME_FARKLI =
+            "SELECT count(*) FROM main.page_edit m JOIN y.page_edit s ON s.book_id=m.book_id AND s.page_no=m.page_no WHERE (m.blocks<>s.blocks OR m.ocr<>s.ocr OR m.edited_at IS NOT s.edited_at)"
         const val KONUM_FARKLI =
             "SELECT count(*) FROM main.position m JOIN y.position s ON s.book_id=m.book_id WHERE m.page_no<>s.page_no"
         const val VURGU_FARKLI =

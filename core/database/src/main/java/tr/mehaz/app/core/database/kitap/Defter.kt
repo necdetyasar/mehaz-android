@@ -40,7 +40,7 @@ class Defter(private val vt: Veritabani) {
 
     fun yerImleri(): List<Kayit> = vt.sorgu(
         """SELECT m.id, m.book_id, b.title, b.author, b.category, m.page_no, m.created_at,
-                  (SELECT t.title FROM toc t WHERE t.book_id=m.book_id AND t.page_no<=m.page_no ORDER BY t.page_no DESC, t.ord DESC LIMIT 1),
+                  ${KullaniciBasliklari.bolumSql("m.book_id", "m.page_no")},
                   b.id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM page p WHERE p.book_id=m.book_id AND p.no=m.page_no),
                   EXISTS(SELECT 1 FROM page p WHERE p.book_id=m.book_id AND p.no=m.page_no AND p.ocr=1)
            FROM bookmark m LEFT JOIN book b ON b.id=m.book_id
@@ -68,7 +68,7 @@ class Defter(private val vt: Veritabani) {
     /** Araştır'dan kaydedilen pasajlar; bölüm adı sayfanın içindekiler başlığıdır. */
     fun pasajlar(): List<Kayit> = vt.sorgu(
         """SELECT a.id, a.book_id, b.title, b.author, b.category, a.page_no, a.quote, a.marks, a.terms, a.created_at,
-                  (SELECT t.title FROM toc t WHERE t.book_id=a.book_id AND t.page_no<=a.page_no ORDER BY t.page_no DESC, t.ord DESC LIMIT 1),
+                  ${KullaniciBasliklari.bolumSql("a.book_id", "a.page_no")},
                   b.id IS NOT NULL AND (a.text_revision<>b.text_revision OR NOT EXISTS(SELECT 1 FROM page p WHERE p.book_id=a.book_id AND p.no=a.page_no)),
                   EXISTS(SELECT 1 FROM page p WHERE p.book_id=a.book_id AND p.no=a.page_no AND p.ocr=1)
            FROM saved_passage a LEFT JOIN book b ON b.id=a.book_id

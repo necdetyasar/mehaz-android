@@ -447,4 +447,41 @@ class GeriYuklemeTest {
             assertTrue(onceki.exists())
         }
     }
+
+    /** 3.0.3 (v13): düzeltilen ve kontrol edilen sayfalar Kişisel yedeğe girer; kitap varsa sayfaya ve aramaya işlenir, yoksa bekler. */
+    @Test fun kisiselYedekSayfaDuzeltmesiniTasir() {
+        val (dosya, v) = yeniVt("duzeltme")
+        val acik = v.use {
+            kitaplar(v, "k1", "k2")
+            v.calistir("UPDATE page SET ocr=1, ocr_conf=60 WHERE no<=3")
+            val d = tr.mehaz.app.core.database.kitap.SayfaDuzeltme(v) { 100 }
+            d.kaydet("k1", 2, "misvak düzeltilmiş metin", kontrolEdildi = true)
+            d.kaydet("k2", 3, null, kontrolEdildi = true)
+            yedekle(dosya, YedekKapsami.KISISEL, "duzeltme")
+        }
+        assertEquals(2, acik.manifest.sayilar.duzeltme)
+        val (_, h) = yeniVt("duzeltme-hedef")
+        h.use {
+            kitaplar(h, "k1")
+            h.calistir("UPDATE page SET ocr=1 WHERE no<=3")
+            AramaDizini(h).calis()
+            val g = GeriYukleme(h)
+            g.hazirla(acik.vt)
+            val p = g.plan(acik.vt, YedekKapsami.KISISEL)
+            assertEquals(GeriYukleme.Degisim(2, 0, 0), p.duzeltme)
+            g.uygula(acik.vt, YedekKapsami.KISISEL, File(klasor.root, "onceki-d.db"), p)
+            val d = tr.mehaz.app.core.database.kitap.SayfaDuzeltme(h)
+            assertEquals("misvak düzeltilmiş metin", d.oku("k1", 2)!!.metin)
+            assertEquals(2, d.oku("k1", 2)!!.ocr)
+            assertEquals(1, h.tek("SELECT count(*) FROM page_fts WHERE page_fts MATCH '\"misvak\"'") { it.int(0) })
+            // k2 kütüphanede yok: düzeltmesi saklanır.
+            assertEquals(1, h.tek("SELECT count(*) FROM page_edit WHERE book_id='k2'") { it.int(0) })
+            assertTrue(g.plan(acik.vt, YedekKapsami.KISISEL).duzeltme.bos)
+            // Cihazdaki daha yeni düzeltmeyi eski yedek geri almaz.
+            tr.mehaz.app.core.database.kitap.SayfaDuzeltme(h) { 200 }.kaydet("k1", 2, "daha yeni", kontrolEdildi = true)
+            assertTrue(g.plan(acik.vt, YedekKapsami.KISISEL).duzeltme.bos)
+            g.uygula(acik.vt, YedekKapsami.KISISEL, File(klasor.root, "onceki-d2.db"))
+            assertEquals("daha yeni", d.oku("k1", 2)!!.metin)
+        }
+    }
 }

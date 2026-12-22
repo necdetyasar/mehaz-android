@@ -242,6 +242,12 @@ object BelgeMetni {
     /** Ara söz tiresiyle açılıp satır sonunda kapanan parça ("-vakte hürmeten-"): sondaki tire kelime bölmez (3.0.1). */
     private val ARA_SOZ_SONU = Regex("(?:^|\\s)-\\p{L}[^-]*\\p{L}-$")
 
+    /** Satır sonunda bölünen tamlama ("farz-" + "ı kifâye"): tire kelimenin kendisindendir, kalır (3.0.3). */
+    private val TAMLAMA_BASI = Regex("^[ıiuüîû](?![\\p{L}'’])")
+    /** Uzun ünlüden sonra tamlama "-yı/-yi" ile yapılır ("gazâ-" + "yı ekber"). */
+    private val TAMLAMA_YE = Regex("^y[ıiuüîû](?![\\p{L}'’])")
+    private val UZUN_UNLU_SONU = Regex("[âîû]-$")
+
     private fun satirSonu(sb: CharSequence): CharSequence = sb.subSequence(maxOf(0, sb.length - 120), sb.length)
 
     /** Satırları tek paragrafta birleştirir; satır sonunda kelime bölen tireyi ("keli-" + "me") kaldırır. */
@@ -251,7 +257,8 @@ object BelgeMetni {
             if (sb.isEmpty()) { sb.append(s); continue }
             val sonraki = s.firstOrNull()
             if (TIRE_SONU.containsMatchIn(sb) && !ARA_SOZ_SONU.containsMatchIn(satirSonu(sb)) && sonraki != null && sonraki.isLowerCase()) {
-                sb.setLength(sb.length - 1)
+                val tamlama = TAMLAMA_BASI.containsMatchIn(s) || (TAMLAMA_YE.containsMatchIn(s) && UZUN_UNLU_SONU.containsMatchIn(satirSonu(sb)))
+                if (!tamlama) sb.setLength(sb.length - 1)
                 sb.append(s)
             } else {
                 sb.append(' ').append(s)
@@ -388,9 +395,10 @@ object BelgeMetni {
      * satır kurucu, eski kodlama onarımı); 3 = Paket B (taranmış sayfa ve okunamayan yazı OCR ile); 4 = 3.0.0 (K76: Arapça
      * için Waraqa, yazı tipi öğrenme, döndürülmüş sayfa, yalnız okunamayan parçanın OCR'ı); 5 = 3.0.1 (K78: kelime
      * araları, Arapça harf/hareke/ayraç sırası, satır sonu tiresi);
-     * 6 = 3.0.2 (K79: taranmış Arapça sayfada yeni satır kesme, eğiklik düzeltme). Eski sürümle eklenmiş PDF yeniden eklenince yerinde yenilenir; kullanıcının düzelttiği ya da kontrol ettiği sayfalar korunur.
+     * 6 = 3.0.2 (K79: taranmış Arapça sayfada yeni satır kesme, eğiklik düzeltme); 7 = 3.0.3 (K80: Türkçe–Arapça
+     * karışık sayfa ve satır, satır sonunda "farz-ı"). Eski sürümle eklenmiş PDF yeniden eklenince yerinde yenilenir; kullanıcının düzelttiği ya da kontrol ettiği sayfalar korunur.
      */
-    const val PDF_METIN_SURUMU = 6
+    const val PDF_METIN_SURUMU = 7
 
     /** PDF okuyucunun bir satırı: [baslik] yazı boyu/kalınlık ipucu, [paragrafBasi] önceki satırla arada boşluk var. */
     data class PdfSatiri(val metin: String, val baslik: Boolean = false, val paragrafBasi: Boolean = false)

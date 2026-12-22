@@ -84,6 +84,18 @@ class KullaniciBasliklari(private val vt: Veritabani) {
         vt.tek("SELECT 1 FROM page WHERE book_id=? AND no=?", kitap, sayfa) { 1 } != null
 
     companion object {
+        /**
+         * [kitap] ve [sayfa] SQL ifadeleriyle verilen yerin bölüm adı: İçindekiler'de o sayfadan önceki son başlık.
+         * Kullanıcının eklediği başlıklar sayılır, gizledikleri sayılmaz (3.0.3; Araştır ve Defterim).
+         */
+        internal fun bolumSql(kitap: String, sayfa: String): String =
+            """(SELECT x.title FROM (
+                 SELECT t.title AS title, t.page_no AS pn, 0 AS k, t.ord AS o FROM toc t WHERE t.book_id=$kitap AND t.page_no<=$sayfa
+                   AND NOT EXISTS(SELECT 1 FROM toc_user g WHERE g.book_id=t.book_id AND g.page_no=t.page_no AND g.hidden=1 AND (g.title=t.title OR g.title=trim(t.title)))
+                 UNION ALL
+                 SELECT u.title, u.page_no, 1, u.created_at FROM toc_user u WHERE u.book_id=$kitap AND u.page_no<=$sayfa AND u.hidden=0
+               ) x ORDER BY x.pn DESC, x.k DESC, x.o DESC LIMIT 1)"""
+
         /** Satır sonu ve fazla boşluk tek boşluk, kalın imleri silinir, en çok 200 harf. */
         fun temiz(s: String): String =
             s.replace("\u0001", "").replace("\u0002", "").replace(Regex("\\s+"), " ").trim().let { t -> if (t.codePointCount(0, t.length) > 200) t.substring(0, t.offsetByCodePoints(0, 200)) else t }.trim()

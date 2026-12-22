@@ -4,14 +4,14 @@ import tr.mehaz.app.core.database.Veritabani
 
 /**
  * Kitabı kütüphaneden siler (Görev 4.2c, K36): kitap, sayfaları, içindekiler, son sayfa, arama dizini kaydı ve
- * dizindeki metni tek işlemde gider. Kişisel kayıtlar (yer imi, vurgu/not, pasaj) yalnız kullanıcı açıkça
+ * dizindeki metni tek işlemde gider. Kişisel kayıtlar (yer imi, vurgu/not, pasaj, düzeltilen ve kontrol edilen sayfalar) yalnız kullanıcı açıkça
  * seçerse silinir; seçmezse kalır ve kitap aynı dosyadan yeniden eklenince geri gelir.
  */
 class KitapSilme(private val vt: Veritabani) {
 
     /** Onay penceresi için: silinecek sayfa ve bu kitaba ait kişisel kayıtların sayısı. */
-    data class Ozet(val baslik: String, val sayfa: Int, val yerImi: Int, val vurgu: Int, val not: Int, val pasaj: Int) {
-        val kisiselVar: Boolean get() = yerImi + vurgu + pasaj > 0
+    data class Ozet(val baslik: String, val sayfa: Int, val yerImi: Int, val vurgu: Int, val not: Int, val pasaj: Int, val duzeltme: Int = 0) {
+        val kisiselVar: Boolean get() = yerImi + vurgu + pasaj + duzeltme > 0
     }
 
     fun ozet(id: String): Ozet? {
@@ -24,6 +24,7 @@ class KitapSilme(private val vt: Veritabani) {
             vurgu = n("SELECT count(*) FROM highlight WHERE book_id=?"),
             not = n("SELECT count(*) FROM highlight WHERE book_id=? AND note<>''"),
             pasaj = n("SELECT count(*) FROM saved_passage WHERE book_id=?"),
+            duzeltme = n("SELECT count(*) FROM page_edit WHERE book_id=?"),
         )
     }
 
@@ -38,6 +39,7 @@ class KitapSilme(private val vt: Veritabani) {
             vt.calistir("DELETE FROM bookmark WHERE book_id=?", id)
             vt.calistir("DELETE FROM highlight WHERE book_id=?", id)
             vt.calistir("DELETE FROM saved_passage WHERE book_id=?", id)
+            vt.calistir("DELETE FROM page_edit WHERE book_id=?", id)
         }
         val kalan = vt.tek(
             """SELECT (SELECT count(*) FROM page WHERE book_id=?1) + (SELECT count(*) FROM toc WHERE book_id=?1)

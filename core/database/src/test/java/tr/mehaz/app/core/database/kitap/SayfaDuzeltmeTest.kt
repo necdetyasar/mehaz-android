@@ -123,4 +123,41 @@ class SayfaDuzeltmeTest {
         val geri = SayfaDuzeltme.duzeltmeMetni(tr.mehaz.app.core.database.MiniJson.yaz(b))
         assertEquals("# Bir\n\nParagraf satırı devamı\n\n### Üç\n\n[okunamayan yazı · OCR bekliyor] sonra", geri)
     }
+
+    /** 3.0.3: kitap silinip aynı dosyadan yeniden eklenince düzeltme ve kontrol geri gelir; istenirse onlar da silinir. */
+    @Test fun duzeltmeKitapSilinipEklenincGeriGelir() {
+        vt().use { v ->
+            val id = BelgeYazici(v).yaz(kitap(), ozet).id
+            val d = SayfaDuzeltme(v)
+            d.kaydet(id, 2, "Ocr ikinci sayfa düzeltildi.", kontrolEdildi = true)
+            assertEquals(1, KitapSilme(v).ozet(id)!!.duzeltme)
+            KitapSilme(v).sil(id, kisiselDeSil = false)
+            BelgeYazici(v).yaz(kitap(), ozet)
+            assertEquals("Ocr ikinci sayfa düzeltildi.", d.oku(id, 2)!!.metin)
+            assertEquals(2, d.oku(id, 2)!!.ocr)
+            assertEquals(1, d.oku(id, 3)!!.ocr)
+            KitapSilme(v).sil(id, kisiselDeSil = true)
+            BelgeYazici(v).yaz(kitap(), ozet)
+            assertEquals("Ocr ikinci sayfa yanlıs okundu.", d.oku(id, 2)!!.metin)
+        }
+    }
+
+    @Test fun kontrolIlerlemesiVeSiradaki() {
+        vt().use { v ->
+            val id = BelgeYazici(v).yaz(kitap(), ozet).id
+            val d = SayfaDuzeltme(v)
+            assertEquals(SayfaDuzeltme.Ilerleme(2, 0), d.ilerleme(id))
+            assertEquals(2, d.siradakiKontrolsuz(id, 3, SayfaDuzeltme.Sira.GUVEN))
+            assertEquals(2, d.siradakiKontrolsuz(id, 3, SayfaDuzeltme.Sira.SAYFA)) // sona gelince baştan
+            assertEquals(3, d.siradakiKontrolsuz(id, 2, SayfaDuzeltme.Sira.SAYFA))
+            d.kaydet(id, 2, null, kontrolEdildi = true)
+            assertEquals(SayfaDuzeltme.Ilerleme(2, 1), d.ilerleme(id))
+            assertNull(d.siradakiKontrolsuz(id, 3, SayfaDuzeltme.Sira.GUVEN))
+            val k = Kitaplik(v).kitap(id)!!
+            assertEquals(2 to 1, k.ocrSayfa to k.kontrolSayfa)
+            // İşaret kaldırılınca saklanan kayıt da kalkar.
+            d.kaydet(id, 2, null, kontrolEdildi = false)
+            assertEquals(0, v.tek("SELECT count(*) FROM page_edit") { it.int(0) })
+        }
+    }
 }

@@ -70,6 +70,8 @@ class BelgeYazici(private val vt: Veritabani, private val saat: () -> Long = Sys
                 kitap.dal, kitap.kaynakTuru, kitap.kaynakAdi.take(255).ifEmpty { null }, if (kitap.dal != null && kitap.dalOtomatik) 1 else 0,
             )
             sayfalariYaz(id, kitap.icerik, iptalMi, ilerleme)
+            // Kitap daha önce silindiyse ya da Kişisel yedekten yalnız düzeltmeleri döndüyse sayfalara geri yazılır (v13).
+            SayfaDuzeltme.saklananlariUygula(vt, id)
             if (iptalMi()) throw IptalEdildi()
         }
         ilerleme(sayfalar.size)

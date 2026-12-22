@@ -168,4 +168,23 @@ class DefterTest {
             assertFalse(p.konumBelirsiz)
         }
     }
+
+    /** 3.0.3: bölüm adında kullanıcının eklediği başlık geçerlidir, gizlediği başlık geçmez. */
+    @Test fun bolumAdiKullaniciBasliginiKullanir() {
+        KutuphaneSemasi.ac(File(klasor.root, "baslik.db"), File(klasor.root, "y")).use { v ->
+            v.calistir("INSERT INTO book(id,title,lang,source_sha256,added_at) VALUES('k','K','tr','00',1)")
+            for (i in 1..9) v.calistir("INSERT INTO page(book_id,idx,no,blocks) VALUES('k',?,?,'[]')", i - 1, i)
+            v.calistir("INSERT INTO toc(book_id,ord,level,title,page_no) VALUES('k',0,1,'Birinci',1),('k',1,1,'Yanlış',5)")
+            v.calistir("INSERT INTO bookmark(id,book_id,page_no,created_at) VALUES('b','k',6,1)")
+            val a = tr.mehaz.app.core.database.arama.LafizArama(v)
+            assertEquals("Yanlış", Defter(v).yerImleri().single().bolum)
+            KullaniciBasliklari(v).gizle("k", 5, "Yanlış")
+            assertEquals("Birinci", Defter(v).yerImleri().single().bolum)
+            assertEquals("Birinci", a.bolum("k", 6))
+            KullaniciBasliklari(v).ekle("k", 3, "Benim başlığım")
+            assertEquals("Benim başlığım", Defter(v).yerImleri().single().bolum)
+            assertEquals("Benim başlığım", a.bolum("k", 6))
+            assertEquals("Birinci", a.bolum("k", 2))
+        }
+    }
 }

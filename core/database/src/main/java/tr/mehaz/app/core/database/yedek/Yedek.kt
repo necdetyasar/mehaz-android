@@ -18,7 +18,7 @@ class YedekHatasi(mesaj: String) : Exception(mesaj)
 
 /**
  * Yedek kapsamı (VERI.md "Yedek"). [KISISEL]: kitap kataloğu (ad, müellif, ilim dalı, cilt) ve kişisel veri
- * (son konum, yer imi, vurgu, not, pasaj, Mim sohbetleri, okuyucu ayarları); kitap sayfaları ve arama dizini yok, küçüktür.
+ * (son konum, yer imi, vurgu, not, pasaj, düzeltilen ve kontrol edilen sayfalar, Mim sohbetleri, okuyucu ayarları); kitap sayfaları ve arama dizini yok, küçüktür.
  * [TAM]: bütün kütüphane veritabanı (kitap sayfaları ve arama dizini dahil).
  */
 enum class YedekKapsami(val ad: String) { KISISEL("kisisel"), TAM("tam") }
@@ -34,6 +34,8 @@ data class YedekSayilari(
     val pasaj: Int,
     /** Mim sohbetleri (v7). Eski yedeklerin manifestinde yoktur; 0 sayılır. */
     val sohbet: Int = 0,
+    /** Kullanıcının düzelttiği ya da kontrol ettiği sayfalar (v13). Eski manifestte yoktur; 0 sayılır. */
+    val duzeltme: Int = 0,
 )
 
 data class YedekDosyasi(val yol: String, val boyut: Long, val sha256: String)
@@ -62,7 +64,7 @@ data class YedekManifesti(
             "sayilar" to linkedMapOf(
                 "kitap" to sayilar.kitap, "sayfa" to sayilar.sayfa, "konum" to sayilar.konum,
                 "yer_imi" to sayilar.yerImi, "vurgu" to sayilar.vurgu, "not" to sayilar.not, "pasaj" to sayilar.pasaj,
-                "sohbet" to sayilar.sohbet,
+                "sohbet" to sayilar.sohbet, "duzeltme" to sayilar.duzeltme,
             ),
             "dosyalar" to dosyalar.map { linkedMapOf("yol" to it.yol, "boyut" to it.boyut, "sha256" to it.sha256) },
         ),
@@ -320,7 +322,7 @@ object Yedek {
         val s = m["sayilar"] as? Map<*, *> ?: throw YedekHatasi("Yedek bozuk: sayılar yok.")
         fun say(k: String) = tamsayi(s[k])?.takeIf { it >= 0 } ?: throw YedekHatasi("Yedek bozuk: sayılar okunamadı.")
         val sohbet = if (s.containsKey("sohbet")) say("sohbet") else 0
-        val sayilar = YedekSayilari(say("kitap"), say("sayfa"), say("konum"), say("yer_imi"), say("vurgu"), say("not"), say("pasaj"), sohbet)
+        val sayilar = YedekSayilari(say("kitap"), say("sayfa"), say("konum"), say("yer_imi"), say("vurgu"), say("not"), say("pasaj"), sohbet, if (s.containsKey("duzeltme")) say("duzeltme") else 0)
         val dosyalar = (m["dosyalar"] as? List<*>)?.map { o ->
             val d = o as? Map<*, *> ?: throw YedekHatasi("Yedek bozuk: dosya listesi okunamadı.")
             val yol = d["yol"] as? String ?: throw YedekHatasi("Yedek bozuk: dosya yolu yok.")
@@ -355,6 +357,7 @@ object Yedek {
             not = n("SELECT count(*) FROM highlight WHERE note<>''"),
             pasaj = pasaj,
             sohbet = sohbet,
+            duzeltme = if (varMi("page_edit")) n("SELECT count(*) FROM page_edit") else 0,
         )
     }
 

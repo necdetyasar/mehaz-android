@@ -153,9 +153,9 @@ class LafizArama(private val vt: Veritabani) {
         }
     }
 
-    /** Sayfanın içinde bulunduğu son içindekiler başlığı. */
+    /** Sayfanın içinde bulunduğu son İçindekiler başlığı (kullanıcının ekledikleri dahil). */
     internal fun bolum(kitap: String, no: Int): String? = vt.tek(
-        "SELECT title FROM toc WHERE book_id=? AND page_no<=? ORDER BY page_no DESC, ord DESC LIMIT 1",
+        "SELECT ${tr.mehaz.app.core.database.kitap.KullaniciBasliklari.bolumSql("?1", "?2")}",
         kitap, no,
     ) { it.metin(0) }
 

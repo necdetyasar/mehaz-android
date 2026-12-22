@@ -3,7 +3,7 @@ package tr.mehaz.app.core.database
 import java.io.File
 
 /**
- * `library.db` şeması (docs/04_MIMARI/semalar/v1-reader.sql + v2-kitap-bilgisi.sql + v3-arama-dizini.sql + v4-pasaj.sql + v5-arsiv.sql + v6-anlam-dizini.sql + v7-sohbet.sql + v8-sohbet-ayn.sql + v9-kunye-serh.sql + v10-belge-kaynagi.sql + v11-ocr.sql + v12-kullanici-basligi.sql). Metinler belgelerle
+ * `library.db` şeması (docs/04_MIMARI/semalar/v1-reader.sql + v2-kitap-bilgisi.sql + v3-arama-dizini.sql + v4-pasaj.sql + v5-arsiv.sql + v6-anlam-dizini.sql + v7-sohbet.sql + v8-sohbet-ayn.sql + v9-kunye-serh.sql + v10-belge-kaynagi.sql + v11-ocr.sql + v12-kullanici-basligi.sql + v13-sayfa-duzeltmesi.sql). Metinler belgelerle
  * birebir aynıdır; birim testi karşılaştırır. Yayımlanmış bir geçiş değiştirilmez; yenisi eklenir.
  */
 object KutuphaneSemasi {
@@ -137,6 +137,15 @@ CREATE INDEX toc_user_book ON toc_user(book_id,page_no);
 ALTER TABLE book ADD COLUMN lang_mixed INTEGER NOT NULL DEFAULT 0 CHECK(lang_mixed IN (0,1));
 """
 
+    /** v13 kullanıcının sayfa düzeltmeleri — `semalar/v13-sayfa-duzeltmesi.sql` ile aynı (3.0.3, K80). */
+    const val V13 = """-- v13: kullanıcının düzelttiği ya da özgün sayfayla kontrol ettiği sayfalar (3.0.3, K80). Kişisel veridir: Kişisel yedeğe girer, kitap
+-- silinse de kalır (yabancı anahtar yok) ve kitap aynı dosyadan yeniden eklenince ya da geri yüklenince sayfaya uygulanır.
+-- blocks: sayfanın kullanıcıdaki son hâli (JSON); ocr: 1 kontrol edilmedi, 2 kontrol edildi; edited_at: metin düzeltildiyse anı, yoksa NULL;
+-- updated_at: son kayıt (aynı sayfanın iki kaydından yenisi geçerlidir).
+CREATE TABLE page_edit(book_id TEXT NOT NULL,page_no INTEGER NOT NULL,blocks TEXT NOT NULL,ocr INTEGER NOT NULL CHECK(ocr IN (1,2)),ocr_conf INTEGER CHECK(ocr_conf IS NULL OR ocr_conf BETWEEN 0 AND 100),edited_at INTEGER CHECK(edited_at IS NULL OR edited_at>0),updated_at INTEGER NOT NULL,PRIMARY KEY(book_id,page_no));
+INSERT INTO page_edit(book_id,page_no,blocks,ocr,ocr_conf,edited_at,updated_at) SELECT book_id,no,blocks,ocr,ocr_conf,edited_at,coalesce(edited_at,1) FROM page WHERE ocr>0 AND (edited_at IS NOT NULL OR ocr=2);
+"""
+
     val GECISLER: List<Gecis> = listOf(
         Gecis(1, "v1 okuyucu şeması") { it.betik(V1) },
         Gecis(2, "kitap bilgisi: ilim dalı ve cilt") { it.betik(V2) },
@@ -150,6 +159,7 @@ ALTER TABLE book ADD COLUMN lang_mixed INTEGER NOT NULL DEFAULT 0 CHECK(lang_mix
         Gecis(10, "belge kaynağı ve otomatik ilim dalı") { it.betik(V10) },
         Gecis(11, "OCR ile okunan sayfalar ve düzeltme") { it.betik(V11) },
         Gecis(12, "kullanıcının İçindekiler başlıkları ve kitap dili") { it.betik(V12) },
+        Gecis(13, "kullanıcının sayfa düzeltmeleri") { it.betik(V13) },
     )
 
     /**

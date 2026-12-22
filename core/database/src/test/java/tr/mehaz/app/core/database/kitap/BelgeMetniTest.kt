@@ -202,4 +202,15 @@ class BelgeMetniTest {
         val b = BelgeMetni.pdf(BelgeMetni.PdfGirdisi(listOf(kalin))).icerik.sayfalar[0].bloklar
         assertEquals(listOf("p"), b.map { it[0] })
     }
+
+    /** 3.0.3: satır sonunda bölünen tamlamanın tiresi kalır; kelime bölen tire yine kalkar. */
+    @Test fun satirSonundaTamlamaTiresiKalir() {
+        fun b(vararg s: String) = BelgeMetni.satirlariBirlestir(s.toList())
+        assertEquals("Bu farz-ı kifâyedir.", b("Bu farz-", "ı kifâyedir."))
+        assertEquals("ehl-i sünnet", b("ehl-", "i sünnet"))
+        assertEquals("gazâ-yı ekber", b("gazâ-", "yı ekber"))
+        assertEquals("kapıyı açtı", b("kapı-", "yı açtı"))
+        assertEquals("kelime ikinci", b("keli-", "me ikinci"))
+        assertEquals("evin içinde", b("ev-", "in içinde"))
+    }
 }

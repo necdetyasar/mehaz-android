@@ -38,6 +38,9 @@ data class KitapKaydi(
     val kaynakTuru: String? = null,
     /** Kullanıcı dili "Karma" seçti (3.0.0, 11.6): [dil] "tr", Araştır'da Arapça süzgecinde de görünür. */
     val karma: Boolean = false,
+    /** OCR ile okunmuş sayfa sayısı ve özgün sayfayla kontrol edilmiş olanları (3.0.3). */
+    val ocrSayfa: Int = 0,
+    val kontrolSayfa: Int = 0,
 ) {
     /** Okunan kısım yüzdesi (son okunan sayfa dahil); hiç açılmadıysa null. */
     val yuzde: Int?
@@ -108,7 +111,9 @@ class Kitaplik(private val vt: Veritabani, private val saat: () -> Long = System
                (SELECT max(no) FROM page p WHERE p.book_id=b.id),
                b.added_at, pos.page_no,
                (SELECT idx FROM page p WHERE p.book_id=b.id AND p.no=pos.page_no),
-               pos.updated_at, b.archived_at, b.edition, b.commentary_of, b.category_auto, b.source_kind, b.lang_mixed
+               pos.updated_at, b.archived_at, b.edition, b.commentary_of, b.category_auto, b.source_kind, b.lang_mixed,
+               (SELECT count(*) FROM page p WHERE p.book_id=b.id AND p.ocr>0),
+               (SELECT count(*) FROM page p WHERE p.book_id=b.id AND p.ocr=2)
         FROM book b LEFT JOIN position pos ON pos.book_id=b.id
     """.trimIndent()
 
@@ -135,6 +140,8 @@ class Kitaplik(private val vt: Veritabani, private val saat: () -> Long = System
         dalOtomatik = s.int(18) == 1,
         kaynakTuru = s.metin(19),
         karma = s.int(20) == 1,
+        ocrSayfa = s.int(21),
+        kontrolSayfa = s.int(22),
     )
 
     /** Bütün kitaplar, eklenme sırasıyla. */
