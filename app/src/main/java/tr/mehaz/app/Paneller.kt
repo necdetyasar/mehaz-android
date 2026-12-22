@@ -84,7 +84,7 @@ fun ColumnScope.PanelIcerigi(
                 .weight(1f, fill = false)
                 .verticalScroll(rememberScrollState()),
         ) {
-            AraSecenekleri(ara)
+            AraSecenekleri(ara, onClose)
         }
         Panel.KutuphaneFiltre -> Column(
             Modifier
@@ -149,7 +149,7 @@ private enum class AraSayfasi { KAPSAM, MUELLIF, ESER }
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun AraSecenekleri(ara: AraState) {
+private fun AraSecenekleri(ara: AraState, onKapat: () -> Unit) {
     // 3.0.0 (K76): Arapça kitaplar yeniden aramada; Dil satırı süzgeçte.
     val kitaplar = (Kitaplar.liste as? KitapListesi.Hazir)?.kitaplar.orEmpty()
     var sayfa by rememberSaveable { mutableStateOf<AraSayfasi?>(null) }
@@ -211,8 +211,8 @@ private fun AraSecenekleri(ara: AraState) {
     val baglam = LocalContext.current
     // 3.1.0 (K81): kipler. Konuş 3.3.0'da gelir; şimdi yalnız önizleme etiketi.
     Column(Modifier.selectableGroup()) {
-        KipSatiri(tr.mehaz.app.core.designsystem.MehazIcons.search, AraModu.BUL.ad, AraModu.BUL.aciklama, ara.mod == AraModu.BUL) { ara.modSec(baglam, AraModu.BUL) }
-        KipSatiri(tr.mehaz.app.core.designsystem.MehazIcons.mim, AraModu.SOR.ad, AraModu.SOR.aciklama, ara.mod == AraModu.SOR) { ara.modSec(baglam, AraModu.SOR) }
+        KipSatiri(tr.mehaz.app.core.designsystem.MehazIcons.search, AraModu.BUL.ad, AraModu.BUL.aciklama, ara.mod == AraModu.BUL) { ara.modSec(baglam, AraModu.BUL); onKapat() }
+        KipSatiri(tr.mehaz.app.core.designsystem.MehazIcons.mim, AraModu.SOR.ad, AraModu.SOR.aciklama, ara.mod == AraModu.SOR) { ara.modSec(baglam, AraModu.SOR); onKapat() }
         KipSatiri(tr.mehaz.app.core.designsystem.MehazIcons.mim, "Konuş", "Seni tanıyan, dertleşip yol gösteren arkadaş", false, Surum.V3_3) { gelecekUyarisi(baglam, Surum.V3_3) }
     }
     SecenekGrubu("Arama")

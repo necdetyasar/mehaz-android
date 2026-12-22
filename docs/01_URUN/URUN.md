@@ -4,19 +4,17 @@
 - **Me'haz** (مأخذ, "kaynak"). `tr.mehaz.app`, mehaz.tr. Yalnız kişisel kullanım; mağaza yayını yok.
 - İnternetsiz, reklamsız, hesapsız. Kitap, not, sohbet, hafıza ve model telefonda kalır.
 - 3.0.0: **Kütüphane ve okuyucu**, kelime araması, Defterim, OCR'lı kitap ekleme.
-- Sıradaki iki parça (henüz uygulamada yok, K77): **Mim** (ميم), kaynaklı ilmî araştırma asistanı; **Vird**, ezber takibi ve sesli, hafızalı eşlikçi.
+- 3.1.0 (K81): **Mim** (ميم) — Sor: kitaplarda anlamca arama. Sırada Mana (3.2.0), Konuş (3.3.0), Ses (3.4.0).
 - Donanım: asgari 12 GB RAM (referans Xiaomi 14). Sabit bellek bütçesi yoktur; daha güçlü cihazda daha büyük model kod değişmeden çalışır.
 
-## Mim ile Vird'in ayrımı (sıradaki iş)
-Aynı altyapıyı (model yükleyici, arama, kanıt kapısı) paylaşırlar; görevleri, ekranları ve kişilikleri ayrıdır.
-
-| | Mim | Vird |
-|---|---|---|
-| İş | İlmî araştırma, kitapla sohbet | Ezber planı, tekrar, hatırlatma, motivasyon, sohbet |
-| Ton | Ölçülü, kaynak odaklı | Sıcak, kısa, cesaretlendirici, suçlamayan |
-| Kişisel hafıza | Yok (yalnız araştırma geçmişi) | Var (OpenAmika yaklaşımı, kullanıcı denetiminde) |
-| Ses | Yok | Bas-konuş dinleme, sesli cevap |
-| Dinî soru | Kendisi cevaplar (kaynaklı) | Soruyu Mim › Sor'a gönderir, kaynak kartıyla sesli okur |
+## Mim'in kipleri (K81)
+| | Bul | Sor | Konuş (3.3.0) |
+|---|---|---|---|
+| İş | Yazılan kelimeyi arar | Soruya anlamca yakın yerleri bulur | Arkadaşlık, ezber takibi, hatırlatma |
+| Model | Yok | Anlam; isteğe bağlı Dil | Dil, Anlam, sonra ses |
+| Yazdığı | Yok | Cevap yazmaz, yer gösterir | Sohbet; "Kütüphane kaynağı değil" |
+| Kişisel hafıza | Yok | Yok (yalnız ilgili / ilgisiz işaretleri, telefonda) | Var; görülür, düzeltilir, silinir |
+| Dinî soru | — | Kitaptaki yerleri gösterir | Sor'a yollar |
 
 ## Gezinme
 Alt çubuk, sırasıyla: **Araştır · Kütüphane · Defterim · Ayarlar**. Uygulama Araştır ile açılır; ilk açılış ekranı yoktur (K71). Okuyucu tam ekrandır.
@@ -28,12 +26,13 @@ Alt çubuk, sırasıyla: **Araştır · Kütüphane · Defterim · Ayarlar**. Uy
 Rotalar: `arastir`, `kutuphane`, `defterim`, `ayarlar`.
 
 ## Adlandırma
-Arayüzde bu adlar kullanılır. Mim ve Vird adları: `docs/05_ARAMA_MIM/EKRANLAR_MIM_VIRD.md`. Kısa, anlaşılır; uygun yerde dinî/ilmî terim.
+Arayüzde bu adlar kullanılır. Mim'in ekran adları: `docs/05_ARAMA_MIM/EKRANLAR_MIM_VIRD.md`. Kısa, anlaşılır; uygun yerde dinî/ilmî terim.
 
 | Yer | Ad | Anlamı |
 |---|---|---|
 | Alt çubuk (K60, K70) | **Araştır · Kütüphane · Defterim · Ayarlar** | Yalnız simge |
-| Araştır (K69) | **Tam ifade · Tüm kelimeler** | Kelime araması; yapay zekâ yok |
+| Araştır, + paneli (K81) | **Bul · Sor · Konuş** | Bul: kelime araması, yapay zekâ yok. Sor: anlam araması. Konuş: önizleme |
+| Araştır › Bul (K69) | **Tam ifade · Tüm kelimeler** | Eşleşme |
 | Defterim | **Notlar · Vurgular · Yer İmleri · Pasajlar** | Alt çubukta kendi sekmesi (K60) |
 | Kalite etiketi | **OCR – kontrol edilmedi** | Taranmış ve okunup onaylanmamış metin |
 | Araştır süzgeci (K76) | **Dil: Hepsi · Türkçe · Arapça** | Kitabın diline göre; "Karma" kitap Türkçe ve Arapça'da da çıkar |
@@ -42,7 +41,7 @@ Arayüzde bu adlar kullanılır. Mim ve Vird adları: `docs/05_ARAMA_MIM/EKRANLA
 | Ayarlar › Kütüphane › OCR (K76, K79, K80) | **Kitap eklerken** (Türkçe Tesseract · Arapça Waraqa; ayar yok) · en altta **Zor sayfalar için: Nuqta (isteğe bağlı)** (Dosya ekle · Kaldır · Görüntü boyu) | Örnek sayfa denemesi kalktı; Nuqta yalnız "Kontrol et" ekranında **Nuqta ile yeniden oku** ile çalışır |
 | İçe aktarma (K76) | **Fotoğraflardan · Kamerayla çek · Duraklat · Sürdür** | Kamera sistem uygulamasıyla, izin istemez |
 | Kitap bilgisi (K66) | **Baskı · Şerh ettiği kitap** | Kütüphane › kitap › Düzenle; elle girilir, otomatik eşleştirme yok |
-| Ayarlar (K71) | **Görünüm · Kütüphane · Veriler · Hakkında** | Tek kart; Veriler › Yedekleme ve geri yükleme · Temizlik · Sistem bakımı; Hakkında › Açık kaynak lisansları · Teknik bilgiler · Gizlilik |
+| Ayarlar (K71) | **Görünüm · Kütüphane · Mim · Veriler · Hakkında** | Tek kart; Veriler › Yedekleme ve geri yükleme · Temizlik · Sistem bakımı; Hakkında › Açık kaynak lisansları · Teknik bilgiler · Gizlilik |
 | Ayarlar › Kütüphane (K71, K80) | **Kitap ekle · Arşiv · İçe aktarma · Orijinal dosyalar · OCR · Arama dizini** | Kitap ekle birden çok dosya alır; duraklatılmış iş varsa düğmede **Duraklatıldı · Sürdür** |
 | Ayarlar › Kütüphane › Orijinal dosyalar (K80) | Ana dal, alt dal, eser, boyut, "N sayfa kontrol edilmedi"; **Kitabı silinmiş** bölümü · seçilenleri sil | Silinince kitabın metni, notlar ve arama kalır; aynı dosya yeniden eklenince bağlanır |
 | Ayarlar › Veriler › Hatalar ve kayıtlar (K80) | **Göster: Yalnız hatalar · Bütün kayıtlar**; satıra dokununca ayrıntı · **Kopyala** · dosyaya kaydet · Kayıtları temizle | Sistem bakımındaki "Tanılama" yerine; kitap adı, not, arama, dosya yolu yazılmaz |

@@ -1,25 +1,36 @@
 # Durum
 
 - Tarih: 22 Aralık 2026
-- Sürüm: **3.0.3 (103)** (K80: orijinal dosyalar, kontrol takibi, sırayla ve paylaşarak ekleme, hata kayıtları). APK: `d63e91c`, CI 51060223554 başarılı (derleme, bütün testler, lint, imza), SHA-256 `b8d737ae815fd0302c7b1d28dd7431f3480e5b042111a2bccea413b7414d0000`. Telefonda kurulu olan: 3.0.2 (102).
+- Sürüm: **3.1.0 (104)** (K81: Mim'in esnek model altyapısı, Sor, karşılaştırma ekranı). APK: derlemesi sürüyor; sonuç buraya yazılacak.
+- Önceki sürüm: 3.0.3 (103) (K80: orijinal dosyalar, kontrol takibi, sırayla ve paylaşarak ekleme, hata kayıtları). APK: `d63e91c`, CI 51060223554 başarılı (derleme, bütün testler, lint, imza), SHA-256 `b8d737ae815fd0302c7b1d28dd7431f3480e5b042111a2bccea413b7414d0000`. Telefonda kurulu ve denendi.
 - Dal: yalnız `main` (K77).
-- **Sıradaki: Mim, sonra Vird** (`PLAN.md` Aşama 6–7). Önce 3.0.0'ın düzenine göre plan hazırlanıp kullanıcıya onaylatılacak.
+- **Sıradaki:** 3.1.0 telefonda denenip onaylanınca Mana (3.2.0; `PLAN.md` 6.2). Onaysız başlanmaz.
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM
 
 ## Açık kalanlar
-- **3.0.3 telefonda denenmedi** (yeni ekranların hepsi, karma sayfa, paylaşma, bildirim, Nuqta ile yeniden oku).
+- **3.1.0 telefonda denenmedi:** tarama hızı, Sor'un isabeti, çeviri süresi, bellek ve ısınma ölçülmedi; ekranlar yalnız derlendi, görüntüsüne bakılmadı.
+- 3.1.0'da modeller yalnız GGUF; ONNX desteği Dinleme ve Ses ile 3.4.0'da. Bağımsız denetçi çalıştırılmadı.
+- 3.0.3'ün telefon denemesi madde madde kaydedilmedi.
 - Eski kitapların orijinali yok: aynı dosya yeniden seçilince bağlanır; PDF metin sürümü 7 olduğu için PDF ve fotoğraf kitapları bu sırada yeniden okunur (notlar korunur).
 - Fotoğraf kitabında OCR önbelleği yok: Sürdür fotoğrafları baştan okur.
 - İki sütunlu Arapça sayfada harekeli hata %5,9 (harfler %0,1).
 - Metinli PDF'te kalan küçük kusurlar: kaydırılmış harekelerin bir kısmı komşu harfte ("لُبْسُ"), "]" ile bitişik dizilmiş kelime arasında boşluk yok, noktalı dolgu satırı metne ekleniyor.
 - 3.0.0'ın telefon denemesi madde madde kaydedilmedi; OCR hızı, Waraqa/Nuqta isabeti ve bellek telefonda ölçülmedi.
 
-## Kullanıcıdan beklenenler (Mim ve Vird'e gelince)
-- Dil modeli, anlam modeli, Türkçe dinleme ve ses dosyaları (telefonda ölçülerek seçilir).
-- Ezber defterinin başlangıç bilgisi: mevcut ezber ve günlük düzen (Görev 7.1).
+## Kullanıcıdan beklenenler
+- 3.1.0 için: EmbeddingGemma Q8_0 (334 MB) ve isteğe bağlı Gemma 4 E4B Q4_0 (4,6 GB) dosyaları (adresler `REHBER.md`).
+- Kendi sorularıyla deneme ve ilgili / ilgisiz işaretleri.
+- Ezber defterinin başlangıç bilgisi: mevcut ezber ve günlük düzen (3.3.0, Görev 7.1).
 
 ## Görev günlüğü
 (Her görev sonunda: tarih · görev · yapılan · test sonucu · açık kalan · telefonda onay durumu. 3.0.0'dan önceki günlük git geçmişindedir: `git show 3ef4ef9:STATUS.md`.)
+
+### 22.12.2026 · 3.1.0 (K81) · Esnek model altyapısı, Sor, karşılaştırma
+- Kullanıcı: "Planı onaylıyorum, 3.1.0'ı kodlamaya başla".
+- Yapılan: `mehaz_model.cpp` + `motor/Model.kt` (modelden bağımsız Anlam ve Dil); `core/database/anlam` (parçalayıcı, model başına dizin), şema v14; `app/mim` (Modeller, Motorlar, AnlamDizinleyici, SorServisi, Karsilastirma, SonucIsaretleri), tarif dosyası; + panelinde Bul · Sor · Konuş; Ayarlar › Mim ve Modelleri karşılaştır. Bul'un araması değişmedi.
+- Ölçüm (sunucuda, uygulamanın motor ve dizin koduyla; 72 soru, 613 parça): doğru yer ilk 5'te yalnız Türkçe 54, Türkçe + Arapça 67. Parçaları dörder işlemek taramayı 11'den 25 parça/sn'ye çıkardı, sonuç aynı. Beş farklı mimaride anlam modeli (gemma-embedding, qwen3, bert, gemma3, modern-bert) kod değişmeden açıldı. Gemma 4 E4B ile çeviri, durdurma ve hata yolları denendi.
+- Test: yerel JVM'de core:database 247 ve yeni Mim testleri 10 geçti; CI sonucu bekleniyor.
+- **Telefonda denenmedi.** Bağımsız denetçi çalıştırılmadı.
 
 ### 22.12.2026 · 3.0.3 (K80) · Orijinal dosyalar, kontrol takibi, sırayla ekleme, hata kayıtları
 - Kullanıcı 3.0.2'yi telefonda denedi (duraklatınca "İptal edildi" yazması, fotoğrafın orijinalinin saklanmaması, karma sayfanın bozuk okunması); sonra genel tarama maddeleriyle birlikte 14 maddeyi tek sürüm olarak onayladı.

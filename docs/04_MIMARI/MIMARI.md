@@ -12,8 +12,8 @@ Yalnız Android: telefon, tablet, katlanabilir. ARM64 gerçek cihaz, x86_64 emü
 | Eşzamanlılık | Coroutines, Flow/StateFlow, tek yönlü veri akışı |
 | Arka plan | WorkManager (bakım, dizinleme), AlarmManager (hatırlatma), ön plan hizmeti (görünür uzun işler, ses) |
 | Ses oynatma | Media3 |
-| Dil modeli | llama.cpp (GGUF), resmî Android bağlamasından uyarlanır, CPU önce |
-| Anlam, ses, OCR modelleri | ONNX Runtime (EmbeddingGemma), sherpa-onnx (dinleme, konuşma, ses algılama), Tesseract (OCR) |
+| Mim: Anlam ve Dil modeli (3.1.0) | llama.cpp (GGUF), `native/nuqta` › `mehaz_model`; işlemcide. Kod model adı bilmez (`docs/05_ARAMA_MIM/MODELLER.md`) |
+| OCR, ses modelleri | Tesseract, ONNX Runtime (Waraqa), llama.cpp (Nuqta); dinleme ve konuşma 3.4.0'da ONNX |
 | Bağımlılık enjeksiyonu | Küçük el yazımı DI; gerekmedikçe kütüphane yok |
 | Hafızlık algoritması | FSRS-Kotlin (resmî, FSRS-6) |
 

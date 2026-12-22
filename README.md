@@ -7,7 +7,7 @@ Kişisel, çevrimdışı İslami ilimler kütüphanesi — Android (`tr.mehaz.ap
 - **Defterim:** Notlar, vurgular, yer imleri, pasajlar.
 - **Ayarlar:** Görünüm, kütüphane, yedek ve geri yükleme.
 
-Sıradaki iş: kaynaklı araştırma asistanı **Mim** ve sesli eşlikçi **Vird** (`PLAN.md`).
+3.1.0 ile **Mim › Sor** (kitaplarda anlamca arama) geldi; sıradaki işler `PLAN.md`'de.
 
 İnternet izni yoktur; kitaplar ve notlar telefonda kalır. `Kütüphane.html`, kitaplar, model ve ses dosyaları bu depoya **konmaz**.
 

@@ -1,4 +1,6 @@
 # Vird — sesli ve hafızalı eşlikçi
+> **K81 (22.12.2026):** "Vird" adı kalktı; bu iş Mim'in **Konuş** kipi olarak 3.3.0'da yapılır (`PLAN.md` 7.1). Ton yumuşak · dengeli · sert (hakaret yok). Aşağıdaki kurallar Konuş için geçerlidir; ekran yerleşimi o zaman kararlaştırılır.
+
 Vird, Hıfz'ın eşlikçisidir. MİM ile aynı model yükleyiciyi ve kaynak motorunu kullanır; görevi, ekranı ve kişiliği ayrıdır (`docs/01_URUN/URUN.md`).
 
 ## Ne yapar

@@ -1,4 +1,12 @@
-# MİM (ميم) — kaynaklı araştırma asistanı
+# MİM (ميم)
+
+> **3.1.0 (K81) — bugün geçerli olan bu bölümdür.**
+> - Tek modül, üç kip: **Bul** (kelime araması, modelsiz) · **Sor** (anlam araması) · **Konuş** (3.3.0, önizleme).
+> - **Sor cevap yazmaz**, kitaplardaki yerleri gösterir; akışı `ARAMA.md` 7, modelleri `MODELLER.md`.
+> - Dil modeli yalnız soruyu çevirir; değişmez sistem metni `MimIstemleri`'ndedir, çıktısı kod tarafından denetlenir.
+> - Sözlük kullanılmaz. Dinî soruya Konuş cevap vermez, Sor'a yollar.
+>
+> Aşağısı 1.5.0–1.25.0 arasındaki ilk Mim'in kaydıdır; Mana ve Konuş hazırlanırken kaynak olarak okunur. Çelişkide K81 geçerlidir.
 
 ## Amaç (K59, 14.12.2026)
 Türkçe soruyla Türkçe **ve Arapça** kaynaklarda bulmak, Türkçe cevaplamak, Arapça metni anlamayı sağlamak (tercüme, kırık mana). Kelime bulmak Bul kipinin işidir, model gerekmez. Tahkik ve Mütalaa **Sor** kipinde birleşti; aralarındaki fark yalnız Kapsam'dır (tüm kütüphane / dal ↔ seçili kitaplar). Aşağıdaki "Modlar" bu birleşimle okunur. Sor'da model sorudan Arapça ve Türkçe arama terimleri üretir; bu terimler yalnız sorgudur, kaynak sayılmaz.

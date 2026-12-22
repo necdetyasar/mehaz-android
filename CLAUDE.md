@@ -1,7 +1,7 @@
 # Me'haz — çalışma kuralları (Claude Code)
 
 Bu depo **Me'haz** Android uygulamasıdır: çevrimdışı İslami ilimler kütüphanesi. Dört sekme: **Araştır** (Türkçe kitaplarda kelime araması) · **Kütüphane** · **Defterim** · **Ayarlar**.
-3.0.0 ile kitap ekleme, OCR ve arama bitti. Sıradaki ve tek kalan iş **Mim** ve **Vird**'dir (K77): kodu 2.1.0'da silindi (K70), kuralları ve özellikleri belgelerdedir. 3.0.0'da varmış gibi anlatma.
+3.0.3 ile kitap ekleme, OCR ve arama bitti. 3.1.0 ile **Mim** başladı (K81): esnek model altyapısı ve **Sor**. Sırada Mana (3.2.0), Konuş (3.3.0; eski adı Vird), Ses (3.4.0); bunlar uygulamada varmış gibi anlatılmaz.
 **Tek dal `main`:** yeni dal açma, işi `main`'e gönder (K77). Göndermeden önce `git pull --ff-only`.
 Kullanıcı yazılımcı değildir, telefondan çalışır, Türkçe yazışır.
 

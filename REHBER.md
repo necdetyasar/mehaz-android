@@ -4,7 +4,7 @@ Uygulamanın özellikleri, ekran ekran, sade dille (3.0.0). Bu belge senin okuma
 ## Kısaca Me'haz
 Telefonunda çalışan, internete hiç bağlanmayan bir İslami ilimler kütüphanesi. Alt çubukta dört sekme vardır: **Araştır · Kütüphane · Defterim · Ayarlar**. Uygulama Araştır'la açılır; Araştır'da iki kez geri kaydırınca çıkılır.
 
-Mim ve Vird şu an uygulamada yoktur; sıradaki iştir (en alttaki bölüm).
+3.1.0 ile **Mim › Sor** geldi (en alttaki bölüm).
 
 ## 1. Araştır
 Kitaplarında kelime araması; Türkçe ve Arapça. Hareke ve ş/s gibi farklardan etkilenmez.
@@ -47,30 +47,19 @@ Eski `Kütüphane.html` okuyucunun birebir aynısı; aynı kod kullanılıyor.
 İnternet izni yoktur. Kitapların ve notların yalnız telefonunda durur; buluta gitmez. Yedeği nereye alacağını sen seçersin.
 
 ---
-## Sırada: Mim ve Vird
-Bu bölüm plandır, henüz uygulamada yoktur.
+## Mim (3.1.0)
+Araştır'da **+** düğmesinde üç seçenek var:
+- **Bul:** yazdığın kelimeyi arar (eskisi gibi).
+- **Sor:** sorunu yazarsın, kitaplarında anlamca en yakın yerleri gösterir; Türkçe ve Arapça kitaplardan ayrı ayrı. Cevap yazmaz. Yere dokununca kitap o sayfada, yeri boyalı açılır. **İlgili / İlgisiz** ile işaretleyebilirsin.
+- **Konuş:** 3.3.0'da gelecek.
 
-### Mim
-Kütüphanenden kaynaklı araştırma asistanı. Türkçe sorarsın; Türkçe ve Arapça kitaplarda bulduğu yerleri eser, müellif, sayfa ve özgün metinle gösterir. Kaynak bulamazsa uydurmaz. Arapça alıntının anlamını vermeye yardım eder; model metni hiçbir zaman kaynak sayılmaz. Sohbet cevapları "Kütüphane kaynağı değil" etiketlidir.
+### İlk kurulum
+1. Tarayıcıda `huggingface.co/ggml-org/embeddinggemma-300M-GGUF` sayfasından `embeddinggemma-300M-Q8_0.gguf` (334 MB) dosyasını indir.
+2. **Ayarlar › Mim › Anlam › Model ekle** ile seç.
+3. **Taranacak kitaplar**'dan önce birkaç kitap seç; tarama bitince Sor'u dene. Sonra "Hepsi" yap, gece şarjda sürsün.
+4. İstersen Arapça için `huggingface.co/ggml-org/gemma-4-E4B-it-GGUF` sayfasından `gemma-4-E4B-it-Q4_0.gguf` (4,6 GB) dosyasını indirip **Dil** bölümüne ekle. Soruyu Arapçaya da çevirir; Arapça kitaplarda daha iyi bulur.
 
-### Vird
-Ezber yolculuğunda yanındaki ses.
-- **Sesli konuşma:** Düğmeye basıp konuşursun, Vird yazıya çevirir (düzeltebilirsin), cevaplar ve istersen sesli okur. Konuşurken araya girebilirsin. Her şey telefonda olur; birkaç saniye sürebilir.
-- **Motivasyon:** "Planladığımız vakit geldi, iki dakikayla başlayalım mı?" gibi kısa, suçlamayan sözler. Seni ve hedeflerini hatırlar.
-- **Tekrar yardımı:** Hangi bölümün zayıf olduğunu, bugün neye öncelik vermen gerektiğini söyler.
-- **Sohbet:** Canın sıkıldığında konuşabilirsin. Bir dostun ya da hocanın yerini tutmaz; bunu bilir ve gerektiğinde söyler.
-- **Dinî soru:** Vird cevap uydurmaz. Soruyu Mim › Sor'a gönderir, kaynaklı cevabı gösterir ve sesli okur.
-- **Ayetler:** Ayetler yapay sesle okunmaz; senin eklediğin kârinin sesiyle çalınır.
-- **Haftalık muhasebe:** Haftada bir, istediğin zaman, son haftanı özetler ve tek küçük öneri yapar (ör. "Akşam oturumların daha verimli, saati değiştirelim mi?"). Kabul etmezsen bir şey değişmez.
-- **Hafıza:** Varsayılan kapalıdır. Açarsan Vird tercihlerini ve verdiğin sözleri hatırlar ("yarın Mülk'ü bitireceğim"). Konuşmadan bir şey öğrenmek isterse önce "Hatırlayayım mı?" diye sorar. Sağlık, ibadet veya duygu hakkında kendiliğinden bir şey kaydetmez.
-- Mikrofon yalnız sen bastığında açılır; açıkken ekranda görünür.
+Eklenen dosya uygulamaya kopyalanır; indirdiğin kopyayı silebilirsin. Başka bir model denemek için onu da ekle, **Modelleri karşılaştır**'da aynı soruyu ikisine sor.
 
-### Yapay zekâ modelleri
-Mim ve Vird'in modelleri uygulamanın içinde gelmez; dosyalarını sen indirip eklersin. Adaylar (telefonda denenip en iyisi seçilecek):
-| İş | Model |
-|---|---|
-| MİM ve Vird'in beyni | Gemma 4 E4B veya Qwen3.5 4B |
-| Anlam araması ve Vird'in hafızası | EmbeddingGemma |
-| Türkçe dinleme | seda-v0.2-tiny veya Türkçe Whisper |
-| Türkçe konuşma | Zerre, Okur veya seda-tts (sen dinleyip seçersin) |
-Telefonun RAM'i büyüdükçe daha büyük model kullanılabilir; kod değişmez.
+### Sırada
+Mana (3.2.0: Arapça yerin anlamı), Konuş (3.3.0: seni tanıyan arkadaş, ezber takibi, hatırlatma), Ses (3.4.0). Her biri önceki telefonda onaylanınca yapılır. Ayetler yapay sesle okunmaz.

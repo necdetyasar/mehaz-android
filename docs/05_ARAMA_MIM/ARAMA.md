@@ -35,25 +35,23 @@ alt dallar ve devamı sayfalı (imleç); tüm sonuç belleğe alınmaz
 - Dokununca okuyucu tam sayfada, eşleşmeler boyalı açılır; altta "k / n" ve yukarı/aşağı (okuyucu davranışı).
 - Test: aynı kelime çok sayfada, alt dal başına üç, aynı bulgu iki kez görünmez, sayfa bağlantıları doğru, tekrar yok, işlenmemiş kitap yüzünden "sonuç yok" denmez.
 
-## 6. Anlam dizini (v2.0)
-- Model: **EmbeddingGemma** (308M, ONNX Runtime). Belge ve sorgu için modelin kendi ön ekleri; boyut 768 (gerekirse Matryoshka ile 256/512, ölçerek).
-- Parçalama: başlık ve paragraf sınırlarına saygılı, 256–512 belirteç, ~48 belirteç örtüşme; dipnot ve başlık bağı kopmaz.
-- Vektörler `library.db` içinde **sqlite-vec** tablosunda (aynı paketli SQLite derlemesi). Telefon ölçeğinde tam tarama yeterlidir; ölçek büyürse ölçüm sonrası karar.
-- Her vektör: parça kimliği, metin özeti, model özeti, boyut, normalizasyon sürümü. Model değişirse ayrı kuşak kurulur, hazır olunca atomik geçiş.
-- Model yoksa: Lafız çalışır; ekranda "Anlam araması için model gerekli" bilgisi. Küçük kavram sözlüğü yalnız sınırlı yedektir, "anlam araması" diye sunulmaz.
-- Aynı model Vird hafızasında da kullanılır (`docs/06_HIFZ_VIRD/HAFIZA.md`); ikinci bir anlam modeli yüklenmez.
+## 6. Anlam dizini (3.1.0, K81)
+- Kod: `core/database/anlam` (`Parcalayici`, `AnlamDizini`). Şema v6 + v14. Türetilmiş veridir, yedeğe girmez.
+- Parça: 40 kelimelik pencere, 30 kelime adım; başlık parçaya eklenir; hareke modele verilmez. Her parçanın dili (`tr` / `ar`) harflerinden belirlenir.
+- Vektörler int8 olarak `library.db` içinde, sqlite-vec kosinüs uzaklığıyla tam tarama.
+- **Kuşak = model dosyasının SHA-256'sı + boyut + kural sürümleri.** Modellerin dizinleri yan yana durur; yeni model taranırken eskisi aramada kalır, geri dönünce yeniden tarama gerekmez. Model kaldırılınca dizini silinir.
+- Tarama kitap kitap, kaldığı yerden sürer; bildirimde görünür. Isı yüksekse, pil %15 ve altındaysa ya da pil tasarrufu açıksa (şarjda değilken) ve yer azsa bekler. Kullanıcı taranacak kitapları seçebilir, durdurup sürdürebilir.
 
-## 7. Hibrit ve Nakil
-**Hibrit** (model hazırsa seçilebilir; açılış kipi her zaman Lafız, K27):
+## 7. Sor (3.1.0, K81)
 ```
-lafız = FTS sıralı(sorgu, normalize, ifadeler)
-anlam = vektör sıralı(embed(sorgu))   # model hazırsa
-birleşik = RRF(lafız, anlam; k=60 başlangıç)
-[isteğe bağlı] yeniden sıralayıcı ilk 30–100 adayda, ölçüldükten sonra
-geçerlilik: konum/sürüm/kalite → tekrar ayıkla → eser başına grupla → ilk 3
+v = vektör(soru);  sonuç hemen gösterilir
+Dil modeli varsa: ar = çevir(soru) → denetle (Arapça harf, tek satır, kısa) → v = v + vektör(ar) → yeniden sırala
+tr = en yakın 10 sayfa (Türkçe parçalar);  ar = en yakın 10 sayfa (Arapça parçalar)
+gösterim: tr1, ar1, tr2, ar2 … → üst dal → alt dal → eser; en ilgili olan önce; "Daha fazla göster" her dilde 10 daha (en çok 100)
 ```
-- Ham BM25 ve kosinüs puanları ayarsız toplanmaz; RRF güvenli başlangıçtır. Puan, kaynağın güvenilirliği değil, yalnız ilgidir.
-- Eşleşme türü görünür: lafız / anlam. Anlam araması bütün eşleşmeleri bulmayı garanti etmez; ekranda belirtilir.
-- Türkçe–Arapça çapraz arama: anlam modeliyle sınırlı destek; "tam anlamsal" diye sunulmaz.
-
-**Nakil:** yalnız kanıt kapısından geçmiş özgün pasajlar (`MIM.md` Kanıt kapısı). Model metin üretmez. Kontrol edilmemiş OCR pasajı etiketli ve özgün sayfa görüntüsüyle gösterilir, "doğrulanmış" sayılmaz. İlgisiz veya kanıt olmayan sonuç gösterilmez.
+- İki dilin puanları birbiriyle kıyaslanmaz, yalnız sıraları birleştirilir.
+- Kapsam ve süzgeç Bul ile ortaktır; Dil süzgeci parçanın diline de uygulanır.
+- Metin, sayfa, bölüm veritabanından gelir; model cevap yazmaz. Arapça soru "modelin çevirisi" diye gösterilir.
+- Dokununca okuyucu o sayfada açılır, bulunan parça boyanır.
+- Taranmamış kitap varsa sayısı yazılır. Anlam araması bütün yerleri bulmayı garanti etmez; "Mim yanılabilir" yazılır.
+- Sözlük, Hibrit ve model elemesi yoktur.
