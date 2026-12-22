@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Görev 11.5: kamera uygulamasının fotoğrafı yazdığı tek klasör (uygulamanın önbelleği). -->
+<!-- Görev 11.5: kamera uygulamasının fotoğrafı yazdığı klasör (uygulamanın önbelleği).
+     3.0.3: "Özgün dosyayı aç" — yalnız kullanıcının açtığı dosyaya geçici okuma izni verilir. -->
 <paths>
     <cache-path name="kamera" path="kamera/" />
+    <files-path name="ozgun" path="ozgun/" />
 </paths>

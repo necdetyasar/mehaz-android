@@ -81,6 +81,16 @@ fun MehazApp(
         }
     }
 
+    // Paylaşılan dosya ya da "kitap eklendi" bildirimi: Ayarlar › Kütüphane › Kitap ekle açılır.
+    val kitapEkleAc = MainActivity.kitapEkleAc
+    LaunchedEffect(kitapEkleAc) {
+        if (kitapEkleAc) {
+            MainActivity.kitapEkleAc = false
+            menu.sifirla(); menu.git(MenuSayfa.KUTUPHANE); menu.git(MenuSayfa.KITAP_EKLE)
+            current = MainDestination.AYARLAR.route
+        }
+    }
+
     val blocker = GlassPolicy.blocker(
         userEnabled = glassUserEnabled,
         powerSave = rememberPowerSaveMode(),
@@ -185,6 +195,10 @@ fun MehazApp(
                             MainDestination.DEFTERIM -> DefterimScreen(
                                 padding = contentPadding,
                                 state = menu,
+                                onYedek = {
+                                    menu.sifirla(); menu.git(MenuSayfa.VERILER); menu.git(MenuSayfa.YEDEKLEME)
+                                    current = MainDestination.AYARLAR.route
+                                },
                                 onOpenDefterKaydi = { k ->
                                     // Kitap kütüphaneden kalktıysa okuyucu açılamaz; kayıt yine Defterim'de durur.
                                     if (k.kitapAdi == null) {

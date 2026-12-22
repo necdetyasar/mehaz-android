@@ -66,6 +66,8 @@ enum class MenuSayfa(val title: String) {
     HAKKINDA("Hakkında"),
     KITAP_EKLE("Kitap ekle"),
     OCR("OCR"),
+    ORIJINALLER("Orijinal dosyalar"),
+    KAYITLAR("Hatalar ve kayıtlar"),
     ARSIV("Arşiv"),
     YEDEKLEME("Yedekleme"),
     TEMIZLIK("Temizlik"),
@@ -129,8 +131,11 @@ fun MenuScreen(
                         onArsiv = { ac(MenuSayfa.ARSIV) },
                         onKitapEkle = { ac(MenuSayfa.KITAP_EKLE) },
                         onOcr = { ac(MenuSayfa.OCR) },
+                        onOrijinal = { ac(MenuSayfa.ORIJINALLER) },
                     )
                     MenuSayfa.OCR -> OcrAyarSayfasi()
+                    MenuSayfa.ORIJINALLER -> OrijinalDosyalarSayfasi()
+                    MenuSayfa.KAYITLAR -> KayitlarSayfasi()
                     MenuSayfa.VERILER -> VerilerSayfasi(ac)
                     MenuSayfa.YEDEKLEME -> YedekKarti()
                     MenuSayfa.TEMIZLIK -> TemizlikSayfasi()
@@ -147,9 +152,10 @@ fun MenuScreen(
 
 /** Defterim sekmesi (K60): okurken biriktirilen notlar, vurgular, yer imleri ve pasajlar. */
 @Composable
-fun DefterimScreen(padding: PaddingValues, state: MenuState, onOpenDefterKaydi: (Defter.Kayit) -> Unit) {
+fun DefterimScreen(padding: PaddingValues, state: MenuState, onYedek: () -> Unit, onOpenDefterKaydi: (Defter.Kayit) -> Unit) {
     ScreenColumn(padding) {
         ScreenTitle("Defterim")
+        YedekHatirlatmaKarti(onYedek)
         DefterimSayfasi(state, onOpenDefterKaydi)
     }
 }

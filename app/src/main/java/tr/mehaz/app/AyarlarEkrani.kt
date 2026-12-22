@@ -65,6 +65,7 @@ import tr.mehaz.app.kutuphane.DizinDurumu
 import tr.mehaz.app.kutuphane.IceAktarma
 import tr.mehaz.app.kutuphane.IceAktarmaDurumu
 import tr.mehaz.app.kutuphane.Sistem
+import tr.mehaz.app.kutuphane.YedekHatirlatma
 import tr.mehaz.app.kutuphane.Sistem.mb
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.graphics.Path
@@ -437,16 +438,16 @@ private fun SayiKutusu(sayi: String, etiket: String, modifier: Modifier) {
 
 /** Ayarlar › Kütüphane: sayılar, "Kitap ekle", Arşiv, İçe aktarma, Arama dizini. */
 @Composable
-internal fun KutuphaneAyarSayfasi(arsivSayisi: Int, onArsiv: () -> Unit, onKitapEkle: () -> Unit, onOcr: () -> Unit) {
+internal fun KutuphaneAyarSayfasi(arsivSayisi: Int, onArsiv: () -> Unit, onKitapEkle: () -> Unit, onOcr: () -> Unit, onOrijinal: () -> Unit) {
     val context = LocalContext.current
     val ozet = IceAktarma.ozet
     LaunchedEffect(Unit) {
         IceAktarma.ozetiYenile(context)
         tr.mehaz.app.dizin.Dizinler.baslat(context)
     }
-    val secici = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) {
-            IceAktarma.baslat(context, uri)
+    val secici = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uriler ->
+        if (uriler.isNotEmpty()) {
+            IceAktarma.ekle(context, uriler)
             onKitapEkle()
         }
     }
@@ -462,14 +463,14 @@ internal fun KutuphaneAyarSayfasi(arsivSayisi: Int, onArsiv: () -> Unit, onKitap
             }
             Box(Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.M.dp)) {
                 Button(
-                    onClick = { if (suruyor) onKitapEkle() else secici.launch(KITAP_TURLERI) },
+                    onClick = { if (suruyor || IceAktarma.duraklatildi) onKitapEkle() else secici.launch(KITAP_TURLERI) },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 ) {
                     if (!suruyor) {
                         Icon(painterResource(MehazIcons.plus), contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(MehazTokens.Space.S.dp))
                     }
-                    Text(if (suruyor) "Kitap ekleniyor…" else "Kitap ekle")
+                    Text(if (suruyor) "Kitap ekleniyor…" else if (IceAktarma.duraklatildi) "Duraklatıldı · Sürdür" else "Kitap ekle")
                 }
             }
         }
@@ -481,7 +482,8 @@ internal fun KutuphaneAyarSayfasi(arsivSayisi: Int, onArsiv: () -> Unit, onKitap
             .count { it.durum != KitapSonucu.Durum.EKLENDI && it.durum != KitapSonucu.Durum.ZATEN_VAR && it.durum != KitapSonucu.Durum.IPTAL && it.durum != KitapSonucu.Durum.YENILENDI }
             .takeIf { it > 0 }?.let { "${sayiYaz(it)} kitap eklenemedi" }
         is IceAktarmaDurumu.Hata -> "Eklenemedi"
-        IceAktarmaDurumu.IptalEdildiDurum -> "İptal edildi"
+        // Duraklatılan iş üstteki düğmede görünür; burada hata gibi gösterilmez.
+        IceAktarmaDurumu.IptalEdildiDurum -> if (IceAktarma.duraklatildi) null else "İptal edildi"
         else -> null
     }
     if (sonEkleme != null) {
@@ -502,13 +504,17 @@ internal fun KutuphaneAyarSayfasi(arsivSayisi: Int, onArsiv: () -> Unit, onKitap
         {
             // K73: çalışan İçe aktarma ekranı; K75: taranmış PDF (OCR) de orada çalışır.
             AyarSatiri(
-                MehazIcons.copy, "İçe aktarma", "PDF, TXT, MD ve kütüphane dosyası",
+                MehazIcons.copy, "İçe aktarma", "PDF, EPUB, Word, metin, fotoğraf ve kütüphane dosyası",
                 onClick = onKitapEkle,
             )
         },
         {
-            // 3.0.0 (K76): OCR motorları, Nuqta dosyaları, örnek sayfa denemesi.
-            AyarSatiri(MehazIcons.research, "OCR", "Taranmış sayfa okuma: Türkçe, Arapça, hassas okuma", onClick = onOcr)
+            // 3.0.3 (K80): eklenen kitapların saklanan orijinalleri.
+            AyarSatiri(MehazIcons.bookmark, "Orijinal dosyalar", "Eklediğin dosyaların uygulamada saklanan asılları", onClick = onOrijinal)
+        },
+        {
+            // 3.0.0 (K76): OCR motorları ve Nuqta dosyaları.
+            AyarSatiri(MehazIcons.research, "OCR", "Taranmış sayfaları okuma: Türkçe ve Arapça", onClick = onOcr)
         },
         {
             Column {
@@ -600,7 +606,13 @@ internal fun VerilerSayfasi(onAc: (MenuSayfa) -> Unit) {
     val temizlenebilir = ozet?.kategoriler?.filter { it.varsayilan }?.sumOf { it.bayt } ?: 0L
     val sorun = ozet?.sorunlar?.size ?: 0
     AyarGrubu(
-        { AyarSatiri(MehazIcons.refresh, "Yedekleme ve geri yükleme", "Kişisel veya tam yedek", onClick = { onAc(MenuSayfa.YEDEKLEME) }) },
+        {
+            AyarSatiri(
+                MehazIcons.refresh, "Yedekleme ve geri yükleme", YedekHatirlatma.ozet(context),
+                altRenk = if (YedekHatirlatma.gecikti(context)) MaterialTheme.colorScheme.error else null,
+                onClick = { onAc(MenuSayfa.YEDEKLEME) },
+            )
+        },
         {
             AyarSatiri(
                 MehazIcons.trash, "Temizlik",
@@ -622,6 +634,19 @@ internal fun VerilerSayfasi(onAc: (MenuSayfa) -> Unit) {
                 },
                 altRenk = if (sorun > 0) MaterialTheme.colorScheme.error else null,
                 onClick = { onAc(MenuSayfa.BAKIM) },
+            )
+        },
+        {
+            // 3.0.3 (K80): ne ters gitti; dokununca ayrıntı ve Kopyala.
+            val hatalar = ozet?.kayitlar?.count { it.tanim?.tur == tr.mehaz.app.core.database.sistem.KayitTuru.HATA } ?: 0
+            AyarSatiri(
+                MehazIcons.history, "Hatalar ve kayıtlar",
+                when {
+                    ozet == null -> "Okunuyor…"
+                    hatalar > 0 -> "Son 14 günde ${sayiYaz(hatalar)} hata"
+                    else -> "Son 14 günde hata yok"
+                },
+                onClick = { onAc(MenuSayfa.KAYITLAR) },
             )
         },
     )

@@ -19,7 +19,7 @@ import tr.mehaz.app.R
 /**
  * Uzun kitap ekleme (OCR) sürerken uygulamayı ve işlemciyi ayakta tutan ön plan hizmeti (Paket B, K75). İşi kendisi
  * yapmaz; [IceAktarma] işçisi çalışırken bildirimde ilerlemeyi gösterir, iş bitince kapanır. Uygulama kapatılırsa
- * iş yarıda kalır; aynı dosya yeniden seçilince OCR kaldığı yerden sürer (önbellek). Ağ kullanmaz.
+ * iş yarıda kalır; açılışta "Sürdür" ile kaldığı yerden sürer. Ağ kullanmaz.
  */
 class IceAktarmaHizmeti : Service() {
     private val ana = Handler(Looper.getMainLooper())
@@ -105,6 +105,36 @@ class IceAktarmaHizmeti : Service() {
         private const val ETIKET = "MehazIceAktarmaHizmeti"
         private const val KANAL = "ice-aktarma"
         private const val BILDIRIM_NO = 62
+        private const val SONUC_KANALI = "ice-aktarma-sonuc"
+        private const val SONUC_NO = 63
+
+        /**
+         * Kitap eklendi ya da eklenemedi (3.0.3): yalnız uygulama önde değilken. Kitap adı kilit ekranında görünmez.
+         * Dokununca Kitap ekle ekranı açılır.
+         */
+        fun sonucBildir(context: Context, baslik: String, metin: String) {
+            val nm = context.getSystemService(NotificationManager::class.java) ?: return
+            nm.createNotificationChannel(
+                NotificationChannel(SONUC_KANALI, "Kitap ekleme sonucu", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                    description = "Kitap eklenince ya da eklenemeyince haber verir."
+                },
+            )
+            val ac = PendingIntent.getActivity(
+                context, 2, MainActivity.kitapEkleNiyeti(context),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+            fun kur(m: String) = Notification.Builder(context, SONUC_KANALI)
+                .setSmallIcon(R.drawable.ic_launcher_monochrome)
+                .setContentTitle(baslik).setContentText(m).setStyle(Notification.BigTextStyle().bigText(m))
+                .setAutoCancel(true).setContentIntent(ac)
+            val acik = kur("Ayrıntı için dokunun").build()
+            runCatching { nm.notify(SONUC_NO, kur(metin).setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(acik).build()) }
+                .onFailure { Log.w(ETIKET, "Sonuç bildirimi gösterilemedi", it) }
+        }
+
+        fun sonucuKaldir(context: Context) {
+            context.getSystemService(NotificationManager::class.java)?.cancel(SONUC_NO)
+        }
         private const val ARALIK = 3_000L
         private const val KILIT_SURESI = 10 * 60 * 1000L
 

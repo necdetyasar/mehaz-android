@@ -10,7 +10,7 @@ import java.io.File
  * yazar (FileProvider ile yalnız o dosyaya geçici yazma izni verilir). Uygulama CAMERA izni istemez.
  */
 object Kamera {
-    private const val YETKI = "tr.mehaz.app.dosyalar"
+    internal const val YETKI = "tr.mehaz.app.dosyalar"
 
     private fun klasor(context: Context) = File(context.cacheDir, "kamera")
 

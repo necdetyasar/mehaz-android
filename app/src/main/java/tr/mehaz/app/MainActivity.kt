@@ -1,7 +1,11 @@
 package tr.mehaz.app
 
+import android.content.Context
+import android.content.Intent
 import android.graphics.Color
+import android.net.Uri
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -22,6 +26,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import tr.mehaz.app.core.designsystem.MehazTheme
 import tr.mehaz.app.core.designsystem.resolve
+import tr.mehaz.app.kutuphane.IceAktarma
+import tr.mehaz.app.kutuphane.IceAktarmaHizmeti
+import tr.mehaz.app.kutuphane.Kamera
 import tr.mehaz.app.kutuphane.Kitaplar
 
 class MainActivity : ComponentActivity() {
@@ -32,6 +39,9 @@ class MainActivity : ComponentActivity() {
         setRecentsScreenshotEnabled(false)
         val preferences = AppearancePreferences(applicationContext)
         ArayuzAyari.yukle(applicationContext)
+        // 3.0.3 (K80): yarıda kalan ekleme "Sürdür" ile döner; sonra (varsa) paylaşılan dosya sıraya girer.
+        IceAktarma.acilista(applicationContext)
+        if (savedInstanceState == null) paylasilaniAl(intent)
         // K71: ilk açılış ekranı yok; uygulama her zaman Araştır'la açılır.
         val versionText = AppInfo.versionText(BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
 
@@ -101,9 +111,62 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        paylasilaniAl(intent)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        onde = false
+    }
+
+    /** "Paylaş" ya da "Birlikte aç" ile gelen dosyalar (3.0.3): yalnız content: adresleri; uygulamanın kendi dosyaları alınmaz. */
+    private fun paylasilaniAl(i: Intent?) {
+        if (i == null) return
+        if (i.getBooleanExtra(EK_KITAP_EKLE, false)) {
+            kitapEkleAc = true
+            return
+        }
+        // Son uygulamalardan yeniden açılınca aynı dosya bir daha eklenmesin.
+        if (i.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        val uriler: List<Uri> = when (i.action) {
+            Intent.ACTION_VIEW -> listOfNotNull(i.data)
+            Intent.ACTION_SEND -> listOfNotNull(i.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java))
+            Intent.ACTION_SEND_MULTIPLE -> i.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java).orEmpty()
+            else -> return
+        }
+        val gecerli = uriler.filter { it.scheme == "content" && it.authority?.substringAfterLast('@') != Kamera.YETKI }.take(200)
+        if (gecerli.isEmpty()) {
+            Toast.makeText(this, "Paylaşılanın içinde dosya yok.", Toast.LENGTH_LONG).show()
+            return
+        }
+        kitapEkleAc = true
+        IceAktarma.ekle(this, gecerli)
+    }
+
+    companion object {
+        private const val EK_KITAP_EKLE = "kitap-ekle"
+
+        /** Ana ekran önde: "kitap eklendi" bildirimi gösterilmez, sonuç zaten ekrandadır. */
+        @Volatile var onde = false
+            private set
+
+        /** Ana ekran Ayarlar › Kütüphane › Kitap ekle'yi açar ve sıfırlar. */
+        var kitapEkleAc by mutableStateOf(false)
+
+        fun kitapEkleNiyeti(context: Context): Intent =
+            Intent(context, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+                .putExtra(EK_KITAP_EKLE, true)
+    }
+
     // Kitap listesi her dönüşte yenilenir: okuyucudan gelince son okunan sayfa ve yüzde güncel olur (Görev 2.3).
     override fun onResume() {
         super.onResume()
+        onde = true
+        IceAktarmaHizmeti.sonucuKaldir(this)
         Kitaplar.yenile(this)
         tr.mehaz.app.kutuphane.Defterim.yenile(this)
         // Arama dizini eksikse arka planda tamamlanır; kesildiyse kaldığı yerden sürer (Görev 3.1).

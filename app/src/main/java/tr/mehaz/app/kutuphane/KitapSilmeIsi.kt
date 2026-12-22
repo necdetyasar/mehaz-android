@@ -13,7 +13,7 @@ import tr.mehaz.app.core.database.kitap.KitapSilme
 object KitapSilmeIsi {
     sealed interface Durum {
         data object Kapali : Durum
-        data class Onay(val id: String, val ozet: KitapSilme.Ozet) : Durum
+        data class Onay(val id: String, val ozet: KitapSilme.Ozet, val ozgunBoyut: Long? = null) : Durum
         data class Siliniyor(val baslik: String) : Durum
         data class Hata(val mesaj: String) : Durum
     }
@@ -39,7 +39,10 @@ object KitapSilmeIsi {
         mesgul()?.let { durum = Durum.Hata(it); return }
         KutuphaneDeposu.yazici.execute {
             val d = try {
-                KitapSilme(KutuphaneDeposu.vt(app)).ozet(id)?.let { Durum.Onay(id, it) } ?: Durum.Hata("Kitap bulunamadı.")
+                KitapSilme(KutuphaneDeposu.vt(app)).ozet(id)?.let { o ->
+                    val sha = KutuphaneDeposu.vt(app).tek("SELECT source_sha256 FROM book WHERE id=?", id) { it.metin(0) }
+                    Durum.Onay(id, o, OzgunDosya.bul(app, sha)?.boyut)
+                } ?: Durum.Hata("Kitap bulunamadı.")
             } catch (t: Throwable) {
                 Log.e(ETIKET, "Silme özeti okunamadı", t)
                 Durum.Hata("Kitap bilgisi okunamadı.")
@@ -52,7 +55,7 @@ object KitapSilmeIsi {
         if (durum !is Durum.Siliniyor) durum = Durum.Kapali
     }
 
-    fun sil(context: Context, kisiselDeSil: Boolean) {
+    fun sil(context: Context, kisiselDeSil: Boolean, ozgunDeSil: Boolean) {
         val onay = durum as? Durum.Onay ?: return
         val app = context.applicationContext
         mesgul()?.let { durum = Durum.Hata(it); return }
@@ -62,12 +65,12 @@ object KitapSilmeIsi {
             val sonuc = try {
                 KutuphaneDeposu.bekleyenleriYaz(app)
                 val s = KitapSilme(KutuphaneDeposu.vt(app))
-                val sha = KutuphaneDeposu.vt(app).tek("SELECT source_sha256 FROM book WHERE id=?", onay.id) { it.metin(0) }
+                val (sha, dal) = KutuphaneDeposu.vt(app).tek("SELECT source_sha256, category FROM book WHERE id=?", onay.id) { it.metin(0) to it.metin(1) } ?: (null to null)
                 if (!s.sil(onay.id, kisiselDeSil)) {
                     Durum.Hata("Kitap bulunamadı; zaten silinmiş olabilir.")
                 } else {
-                    // Saklanan özgün PDF de silinir (K75).
-                    if (sha != null) OzgunPdf.sil(app, sha)
+                    // 3.0.3 (K80): orijinal dosya yalnız istenirse silinir; kalırsa Orijinal dosyalar'da "Kitabı silinmiş" altındadır.
+                    if (sha != null) { if (ozgunDeSil) OzgunDosya.sil(app, sha) else OzgunDosya.kitapSilindi(app, sha, onay.ozet.baslik, dal) }
                     // Boşalan yer dosyadan geri verilir; yer yetmezse atlanır (veri yine silinmiştir).
                     val klasor = KutuphaneDeposu.vt(app).dosya?.parentFile ?: app.filesDir
                     runCatching { s.kucult(klasor.usableSpace) }.onFailure { Log.w(ETIKET, "Küçültme yapılamadı", it) }

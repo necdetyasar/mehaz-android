@@ -45,6 +45,7 @@ fun KitapSilmePenceresi() {
         KitapSilmeIsi.Durum.Kapali -> Unit
         is KitapSilmeIsi.Durum.Onay -> {
             var kisisel by rememberSaveable(d.id) { mutableStateOf(false) }
+            var ozgun by rememberSaveable(d.id) { mutableStateOf(false) }
             AlertDialog(
                 onDismissRequest = { KitapSilmeIsi.kapat() },
                 title = { Text("“${d.ozet.baslik}” silinsin mi?") },
@@ -52,27 +53,25 @@ fun KitapSilmePenceresi() {
                     Column(verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
                         Text("${sayiYaz(d.ozet.sayfa)} sayfa, içindekiler, son okunan yer ve arama dizinindeki kaydı silinir. Geri alınamaz; kitabı yeniden eklemek için dosyası gerekir.")
                         if (d.ozet.kisiselVar) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)
-                                    .toggleable(value = kisisel, role = Role.Checkbox, onValueChange = { kisisel = it }),
-                            ) {
-                                Checkbox(checked = kisisel, onCheckedChange = null)
-                                Spacer(Modifier.width(MehazTokens.Space.S.dp))
-                                Text(kisiselYazisi(d.ozet))
-                            }
+                            OnayKutusu(kisisel, kisiselYazisi(d.ozet)) { kisisel = it }
                             Text(
                                 if (kisisel) "Bu kayıtlar da kalıcı olarak silinir." else "İşaretlemezsen saklanır; kitap yeniden eklenince geri gelir.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (kisisel) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
+                        d.ozgunBoyut?.let { b ->
+                            OnayKutusu(ozgun, "Orijinal dosyasını da sil (${tr.mehaz.app.kutuphane.Sistem.mb(b)})") { ozgun = it }
+                            Text(
+                                if (ozgun) "Orijinal dosya da kalıcı olarak silinir." else "İşaretlemezsen uygulamada kalır: Ayarlar › Kütüphane › Orijinal dosyalar › Kitabı silinmiş.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (ozgun) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 },
                 confirmButton = {
-                    TextButton(onClick = { KitapSilmeIsi.sil(context, kisisel) }) {
+                    TextButton(onClick = { KitapSilmeIsi.sil(context, kisisel, ozgun) }) {
                         Text("Sil", color = MaterialTheme.colorScheme.error)
                     }
                 },
@@ -99,8 +98,24 @@ fun KitapSilmePenceresi() {
     }
 }
 
+@Composable
+private fun OnayKutusu(secili: Boolean, yazi: String, onDegis: (Boolean) -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)
+            .toggleable(value = secili, role = Role.Checkbox, onValueChange = onDegis),
+    ) {
+        Checkbox(checked = secili, onCheckedChange = null)
+        Spacer(Modifier.width(MehazTokens.Space.S.dp))
+        Text(yazi)
+    }
+}
+
 private fun kisiselYazisi(o: KitapSilme.Ozet): String = listOfNotNull(
     o.yerImi.takeIf { it > 0 }?.let { "${sayiYaz(it)} yer imi" },
     o.vurgu.takeIf { it > 0 }?.let { "${sayiYaz(it)} vurgu" + if (o.not > 0) " (${sayiYaz(o.not)} not)" else "" },
     o.pasaj.takeIf { it > 0 }?.let { "${sayiYaz(it)} pasaj" },
+    o.duzeltme.takeIf { it > 0 }?.let { "${sayiYaz(it)} kontrol edilmiş ya da düzeltilmiş sayfa" },
 ).joinToString(", ").let { "Bu kitaptaki $it da silinsin" }

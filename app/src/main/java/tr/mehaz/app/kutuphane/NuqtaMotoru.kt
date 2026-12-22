@@ -9,8 +9,8 @@ import java.io.File
 import java.security.MessageDigest
 
 /**
- * OCR ayarları: Ayarlar › Kütüphane › OCR. 3.0.2 (K79): "Ne zaman" ayarı kalktı, Nuqta kitap eklerken çalışmaz; yalnız
- * "Örnek sayfa dene"de elle seçilir.
+ * OCR ayarları: Ayarlar › Kütüphane › OCR. 3.0.2 (K79): "Ne zaman" ayarı kalktı, Nuqta kitap eklerken çalışmaz;
+ * 3.0.3 (K80): "Kontrol et" ekranında "Nuqta ile yeniden oku" ile yalnız açık sayfayı okur.
  */
 object OcrAyarlari {
     enum class Boy(val ad: String, val aciklama: String, val piksel: Int) {

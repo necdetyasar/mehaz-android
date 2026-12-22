@@ -75,13 +75,15 @@ internal fun ColumnScope.KitapEkleSayfasi(onBack: () -> Unit, onOku: (String) ->
     val durum = IceAktarma.durum
     var duzenle by rememberSaveable { mutableStateOf(false) }
     DisposableEffect(Unit) { onDispose { IceAktarma.basarililariKaldir() } }
-    val secici = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) IceAktarma.baslat(context, uri)
+    BildirimIzni()
+    // 3.0.3 (K80): birden çok dosya seçilebilir; her biri sırayla ayrı kitap olarak eklenir.
+    val secici = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uriler ->
+        IceAktarma.ekle(context, uriler)
     }
     // Görev 11.5: galeriden fotoğraflar (sistem fotoğraf seçicisi; izin gerekmez) ve kamera (sistemin kamera uygulaması;
     // uygulama CAMERA izni istemez). Her fotoğraf bir sayfa olur, OCR ile okunur.
     val galeri = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(200)) { uriler ->
-        if (uriler.isNotEmpty()) IceAktarma.baslatGorseller(context, uriler)
+        IceAktarma.ekle(context, uriler)
     }
     var cekilenler by rememberSaveable { mutableStateOf(listOf<String>()) }
     var bekleyenCekim by rememberSaveable { mutableStateOf<String?>(null) }
@@ -110,6 +112,7 @@ internal fun ColumnScope.KitapEkleSayfasi(onBack: () -> Unit, onOku: (String) ->
             suruyor -> "Kitap ekleniyor"
             durum is IceAktarmaDurumu.Bitti && durum.rapor.eklenenKitap > 0 -> "Kitap eklendi"
             durum is IceAktarmaDurumu.Bitti && durum.rapor.yenilenenKitap > 0 -> "Kitap yenilendi"
+            IceAktarma.duraklatildi -> "Duraklatıldı"
             else -> "İçe aktarma"
         },
         onBack,
@@ -122,7 +125,7 @@ internal fun ColumnScope.KitapEkleSayfasi(onBack: () -> Unit, onOku: (String) ->
             onEkle = {
                 val l = cekilenler.map { android.net.Uri.parse(it) }
                 cekilenler = emptyList()
-                IceAktarma.baslatGorseller(context, l)
+                IceAktarma.ekle(context, l)
             },
             onVazgec = { cekilenler = emptyList(); Kamera.temizle(context) },
         )
@@ -130,6 +133,7 @@ internal fun ColumnScope.KitapEkleSayfasi(onBack: () -> Unit, onOku: (String) ->
     }
 
     if (durum == IceAktarmaDurumu.Bos) {
+        SonucListesi(onOku)
         BosDurum(
             onSec = { secici.launch(KITAP_TURLERI) },
             onGaleri = { galeri.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
@@ -142,6 +146,8 @@ internal fun ColumnScope.KitapEkleSayfasi(onBack: () -> Unit, onOku: (String) ->
     IsDugmeleri(suruyor)
     val adimlar = IceAktarma.adimlar
     if (adimlar.isNotEmpty()) AdimListesi(adimlar)
+    Kuyruk()
+    if (IceAktarma.sonuclar.size > 1 || (suruyor && IceAktarma.sonuclar.isNotEmpty())) SonucListesi(onOku)
 
     if (eklenen != null && durum is IceAktarmaDurumu.Bitti) {
         // Düzenlemeden sonra güncel bilgi görünsün: kitap kaydı varsa oradan.
@@ -164,7 +170,7 @@ internal fun ColumnScope.KitapEkleSayfasi(onBack: () -> Unit, onOku: (String) ->
         suruyor -> {
             // Düğmeler yukarıda, dosya kartının altında ([IsDugmeleri]).
         }
-        durum is IceAktarmaDurumu.Hata && IceAktarma.parolaBekleyen != null -> {
+        durum is IceAktarmaDurumu.Hata && IceAktarma.parolaGerekli -> {
             // Parolalı PDF: parola yalnız bu ekleme için kullanılır; hiçbir yere yazılmaz.
             var parola by remember { mutableStateOf("") }
             OutlinedTextField(
@@ -181,12 +187,10 @@ internal fun ColumnScope.KitapEkleSayfasi(onBack: () -> Unit, onOku: (String) ->
                 enabled = parola.isNotEmpty(),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) { Text("Aç") }
-            Not("Parola saklanmaz. Parolalı PDF'in özgün sayfa görünümü de saklanmaz.", Modifier.padding(horizontal = MehazTokens.Space.XS.dp))
+            Not("Parola saklanmaz. PDF parolalı hâliyle saklanır; okuyucuda \"Özgün sayfa\"yı açınca parola yeniden sorulur.", Modifier.padding(horizontal = MehazTokens.Space.XS.dp))
             OutlinedButton(onClick = { secici.launch(KITAP_TURLERI) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Başka dosya seç") }
         }
-        durum == IceAktarmaDurumu.IptalEdildiDurum && IceAktarma.duraklatilan != null -> {
-            OutlinedButton(onClick = { secici.launch(KITAP_TURLERI) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Dosyayı yeniden seç") }
-        }
+        IceAktarma.duraklatildi -> Unit
         durum is IceAktarmaDurumu.Hata || durum == IceAktarmaDurumu.IptalEdildiDurum -> {
             Button(onClick = { secici.launch(KITAP_TURLERI) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Başka dosya seç") }
             OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Kütüphaneye dön") }
@@ -201,7 +205,10 @@ internal fun ColumnScope.KitapEkleSayfasi(onBack: () -> Unit, onOku: (String) ->
             ) { Text("Başka kitap ekle") }
         }
     }
-    if (suruyor) Not("Ekrandan çıkabilirsin; ekleme arka planda sürer.", Modifier.padding(horizontal = MehazTokens.Space.XS.dp))
+    if (suruyor) {
+        OutlinedButton(onClick = { secici.launch(KITAP_TURLERI) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Sıraya dosya ekle") }
+        Not("Ekrandan çıkabilirsin; ekleme arka planda sürer, bitince bildirim gelir.", Modifier.padding(horizontal = MehazTokens.Space.XS.dp))
+    }
 }
 
 /**
@@ -211,20 +218,60 @@ internal fun ColumnScope.KitapEkleSayfasi(onBack: () -> Unit, onOku: (String) ->
 @Composable
 private fun IsDugmeleri(suruyor: Boolean) {
     val context = LocalContext.current
-    val duraklatildi = !suruyor && IceAktarma.durum == IceAktarmaDurumu.IptalEdildiDurum && IceAktarma.duraklatilan != null
-    var erisilemedi by remember { mutableStateOf(false) }
-    if (erisilemedi && !suruyor) {
-        Not("Dosyaya artık erişilemiyor; aynı dosyayı yeniden seçin, okunan sayfalar atlanır.", Modifier.padding(horizontal = MehazTokens.Space.XS.dp))
-    }
+    val duraklatildi = !suruyor && IceAktarma.duraklatildi
     if (!suruyor && !duraklatildi) return
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
         val boy = Modifier.weight(1f).heightIn(min = 48.dp)
         if (duraklatildi) {
-            Button(onClick = { erisilemedi = !IceAktarma.surdur(context) }, modifier = boy) { Text("Sürdür") }
+            Button(onClick = { IceAktarma.surdur(context) }, modifier = boy) { Text("Sürdür") }
         } else if (IceAktarma.ocrSuruyor) {
-            Button(onClick = { erisilemedi = false; IceAktarma.duraklat() }, modifier = boy) { Text("Duraklat") }
+            Button(onClick = { IceAktarma.duraklat() }, modifier = boy) { Text("Duraklat") }
         }
-        OutlinedButton(onClick = { if (duraklatildi) IceAktarma.duraklatilaniBirak() else IceAktarma.iptal() }, modifier = boy) { Text("İptal") }
+        OutlinedButton(onClick = { if (duraklatildi) IceAktarma.duraklatilaniBirak(context) else IceAktarma.iptal() }, modifier = boy) { Text("İptal") }
+    }
+}
+
+/** Bildirim izni ekleme başlayınca bir kez sorulur (ilerleme ve "eklendi" bildirimi için); verilmezse ekleme yine çalışır. */
+@Composable
+private fun BildirimIzni() {
+    val context = LocalContext.current
+    val izin = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    val suruyor = IceAktarma.calisiyor
+    androidx.compose.runtime.LaunchedEffect(suruyor) {
+        if (!suruyor) return@LaunchedEffect
+        val p = context.getSharedPreferences("sistem", android.content.Context.MODE_PRIVATE)
+        val ad = android.Manifest.permission.POST_NOTIFICATIONS
+        if (context.checkSelfPermission(ad) != android.content.pm.PackageManager.PERMISSION_GRANTED && !p.getBoolean("bildirim_soruldu", false)) {
+            p.edit().putBoolean("bildirim_soruldu", true).apply()
+            izin.launch(ad)
+        }
+    }
+}
+
+/** Sırada bekleyen dosyalar; her biri sıradan çıkarılabilir. */
+@Composable
+private fun Kuyruk() {
+    val l = IceAktarma.kuyruk
+    if (l.isEmpty()) return
+    AyarBasligi("Sırada · ${sayiYaz(l.size)}")
+    AyarGrubuListe(l) { b ->
+        AyarSatiri(null, b.ad, sag = { MehazIconButton(MehazIcons.close, "${b.ad} dosyasını sıradan çıkar") { IceAktarma.kuyruktanCikar(b.no) } })
+    }
+}
+
+/** Aynı seçimde biten dosyalar: eklenenler ve eklenemeyenler sebebiyle. */
+@Composable
+private fun SonucListesi(onOku: (String) -> Unit) {
+    val l = IceAktarma.sonuclar
+    if (l.isEmpty()) return
+    AyarBasligi(if (l.all { !it.tamam }) "Eklenemeyenler" else "Bitenler")
+    AyarGrubuListe(l) { s ->
+        val kitap = s.kitap
+        AyarSatiri(
+            if (s.tamam) MehazIcons.check else MehazIcons.close, s.ad, s.aciklama,
+            altRenk = if (s.tamam) null else MaterialTheme.colorScheme.error,
+            onClick = if (kitap != null) ({ onOku(kitap) }) else null,
+        )
     }
 }
 
@@ -246,7 +293,7 @@ private fun KameraOturumu(sayi: Int, onDaha: () -> Unit, onEkle: () -> Unit, onV
 @Composable
 private fun BosDurum(onSec: () -> Unit, onGaleri: () -> Unit, onKamera: () -> Unit) {
     Text(
-        "Bir dosya seç; kitap telefona kopyalanır, sayfalara bölünür ve kütüphaneye eklenir. Hiçbir şey internete gönderilmez.",
+        "Bir ya da birkaç dosya seç; sırayla kütüphaneye eklenir. Başka uygulamadan da \"Paylaş\" ya da \"Birlikte aç\" ile Me'haz'ı seçebilirsin. Hiçbir şey internete gönderilmez.",
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(horizontal = MehazTokens.Space.XS.dp),
@@ -286,7 +333,8 @@ private fun IlerlemeKarti(durum: IceAktarmaDurumu, dosyaAdi: String?) {
         is IceAktarmaDurumu.Bitti -> 1f
         else -> null
     }
-    val hata = durum is IceAktarmaDurumu.Hata || durum == IceAktarmaDurumu.IptalEdildiDurum
+    val duraklatildi = IceAktarma.duraklatildi
+    val hata = !duraklatildi && (durum is IceAktarmaDurumu.Hata || durum == IceAktarmaDurumu.IptalEdildiDurum)
     Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
         Column(
             Modifier.padding(horizontal = MehazTokens.Space.XL.dp, vertical = MehazTokens.Space.L.dp),
@@ -310,7 +358,7 @@ private fun IlerlemeKarti(durum: IceAktarmaDurumu, dosyaAdi: String?) {
                                 else -> "Yeni kitap eklenmedi"
                             }
                             is IceAktarmaDurumu.Hata -> "Eklenemedi"
-                            IceAktarmaDurumu.IptalEdildiDurum -> "İptal edildi"
+                            IceAktarmaDurumu.IptalEdildiDurum -> if (duraklatildi) "Duraklatıldı" else "İptal edildi"
                             else -> "Ekleniyor"
                         },
                         style = MaterialTheme.typography.bodyMedium,
@@ -318,7 +366,7 @@ private fun IlerlemeKarti(durum: IceAktarmaDurumu, dosyaAdi: String?) {
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                     )
                 }
-                if (!hata) {
+                if (!hata && !duraklatildi) {
                     Text(
                         oran?.let { "%${(it.coerceIn(0f, 1f) * 100).toInt()}" } ?: "…",
                         style = MaterialTheme.typography.headlineMedium,
@@ -326,7 +374,7 @@ private fun IlerlemeKarti(durum: IceAktarmaDurumu, dosyaAdi: String?) {
                     )
                 }
             }
-            if (!hata) DuzCubuk(oran)
+            if (!hata && !duraklatildi) DuzCubuk(oran)
         }
     }
 }
