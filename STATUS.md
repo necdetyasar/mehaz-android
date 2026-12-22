@@ -1,7 +1,7 @@
 # Durum
 
 - Tarih: 22 Aralık 2026
-- Sürüm: **3.0.2 (102)** (K79: taranmış Arapça, anında duraklatma, cam alt çubuk). APK: CI sonucu bekleniyor. Telefonda kurulu olan: 3.0.1 (101).
+- Sürüm: **3.0.2 (102)** (K79: taranmış Arapça, anında duraklatma, cam alt çubuk). APK: `aea7722`, CI 51031729061 başarılı (derleme, bütün testler, lint, imza), SHA-256 `9c19a4c12b72061fc630de3a3558707c5cce04bb73b1838ccd7c9779abebf26b`. Telefonda kurulu olan: 3.0.1 (101).
 - Dal: yalnız `main` (K77).
 - **Sıradaki: Mim, sonra Vird** (`PLAN.md` Aşama 6–7). Önce 3.0.0'ın düzenine göre plan hazırlanıp kullanıcıya onaylatılacak.
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM
@@ -25,7 +25,7 @@
 - Kullanıcı 6 maddelik planı onayladı: "nihai olarak bu maddeleri revize et ve 3.0.2 APK hazırla".
 - Yapılan: `SatirKesici`, `SayfaDuzeltici`, `Waraqa` (iki kesme yolu, kalıcı durdurma), `WaraqaOnnx` (RunOptions ile kesme), `KarmaKarar.turkceSayfaMi`, `TurkceOkuyucu`; `PdfOcr`'dan Nuqta çıktı; `IceAktarma` iş nesnesi; düğmeler dosya kartının altında; `Bicimler` EPUB başlığı; `AltCubuk` cam; OCR ayar ekranı sadeleşti.
 - Ölçüm (bilgisayarda, karakter hatası, harf / harekeli): temiz tarama 10 sayfa %10,28/11,59 → %1,06/1,77; zor tarama %74 (5 sayfa) → %0,99/2,74 (10 sayfa); üç Arapça fotoğraf %79, %67, %52 → %1,0, %2,7, %0,7. Türkçe fotoğraf (Tesseract) %10,0, %5,9, %12,3 → %0,1. Arapça sayfa başına yaklaşık 4–5 sn (4 iş parçacığı). Waraqa'yı durdurma en çok 145 ms. Tarama ve fotoğraflar dijital metinden üretildi; gerçek eski baskıda sonuç daha kötü olabilir.
-- Test (yerel JVM): core:pdf 65 test, BelgeMetniTest ve BicimlerTest 24 test geçti. Uygulama modülü burada derlenemez (Android SDK yok); CI derler.
+- Test (yerel JVM): core:pdf 65 test, BelgeMetniTest ve BicimlerTest 24 test geçti. Tam derleme ve bütün testler CI 51031729061'de geçti.
 - **Telefonda denenmedi.**
 
 ### 21.12.2026 · 3.0.1 (K78) · Metinli PDF okuma düzeltmesi
