@@ -3,8 +3,10 @@ package tr.mehaz.app.core.pdf.waraqa
 import tr.mehaz.app.core.pdf.GriGoruntu
 import tr.mehaz.app.core.pdf.OcrSatiri
 import java.io.Closeable
+import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
@@ -27,6 +29,9 @@ interface WaraqaModelleri : Closeable {
      */
     fun oku(veri: FloatArray, parti: Int, h: Int, w: Int, genislikler: LongArray): Okuma
 
+    /** Süren çalışmayı (başka iş parçacığından) keser; sonraki çağrılar da kesilir. */
+    fun durdur() {}
+
     class Okuma(val logOlasilik: FloatArray, val adim: Int, val sinif: Int, val uzunluk: LongArray)
 }
 
@@ -40,40 +45,71 @@ class Waraqa(private val m: WaraqaModelleri, private val yonBul: Boolean = true)
 
     data class Tanima(val metin: String, val gorsel: String, val guven: Float)
 
-    data class SatirSonucu(val kutu: Kutu, val tanima: Tanima)
+    /** [aralik] > 0: satır [SatirKesici] ile kesildi (kırpma payı satır aralığına göre); 0: DBNet kutusu. */
+    data class SatirSonucu(val kutu: Kutu, val tanima: Tanima, internal val aralik: Int = 0)
 
     class SayfaSonucu(
         val genislik: Int,
         val yukseklik: Int,
         val donus: Int,
         val satirlar: List<SatirSonucu>,
-        /** Döndürülmüş (okunan) sayfa görüntüsü; kutular bu görüntünün pikselidir. */
-        internal val goruntu: GriGoruntu,
+        /** Okunan sayfa görüntüsü (döndürülmüş, düzeltilmiş); kutular bu görüntünün pikselidir. */
+        val goruntu: GriGoruntu,
     ) {
         fun metin() = satirlar.map { it.tanima.metin.trim() }.filter { it.isNotEmpty() }.joinToString("\n")
     }
 
     @Volatile private var durdu = false
 
-    /** Süren sayfa okumasını bir sonraki satır partisinde keser. */
-    fun durdur() { durdu = true }
+    /** Okumayı hemen keser (süren model çalışması dahil). Kalıcıdır: durdurulan motor yeniden okumaz, kapatılır. */
+    fun durdur() {
+        durdu = true
+        m.durdur()
+    }
+
+    private fun kontrol() { if (durdu) throw IptalEdildi() }
+
+    /** Model çalışması [durdur] ile kesildiyse hata yerine [IptalEdildi]. */
+    private inline fun <T> kesilebilir(is_: () -> T): T {
+        kontrol()
+        return try { is_() } catch (e: Exception) { if (durdu) throw IptalEdildi() else throw e }
+    }
 
     override fun close() = m.close()
 
     fun satirlariBul(g: GriGoruntu): List<Kutu> = SatirBulucu.bul(g) { girdi ->
-        val (p, ph, pw) = m.satirHaritasi(girdi.veri, girdi.h, girdi.w)
+        val (p, ph, pw) = kesilebilir { m.satirHaritasi(girdi.veri, girdi.h, girdi.w) }
         SatirBulucu.Harita(p, ph, pw)
     }
 
-    /** Bütün sayfa: satırları bul, gerekirse 90°/270° döndür, sağdan sola sırala, oku. */
-    fun sayfa(g: GriGoruntu): SayfaSonucu {
-        durdu = false
+    /**
+     * Bütün sayfa: gerekirse 90°/270° döndür, düzelt, satırlara ayır, sağdan sola sırala, oku.
+     *
+     * 3.0.2 (K79): satırları önce [SatirKesici] keser. Okuma güvenli değilse ya da DBNet başka bir düzen gördüyse
+     * DBNet kutularıyla da okunur ve iyi olan sonuç alınır. [duzelt] false: görüntüye dokunulmaz, yalnız DBNet
+     * (kutuları özgün sayfayla eşleştiren yazı tipi öğretmeni için).
+     */
+    fun sayfa(g: GriGoruntu, duzelt: Boolean = true): SayfaSonucu {
+        kontrol()
         val (yonlu, bulunan, donus) = if (yonBul) yonlendir(g) else Triple(g, satirlariBul(g), 0)
-        val kutular = harekeBirlestir(bulunan)
-        if (kutular.isEmpty()) return SayfaSonucu(yonlu.genislik, yonlu.yukseklik, donus, emptyList(), yonlu)
-        val sira = Siralama.sirala(kutular, yonlu.genislik.toFloat(), yonlu.yukseklik.toFloat())
-        val okunan = kutulariOku(yonlu, kutular, sira)
-        return SayfaSonucu(yonlu.genislik, yonlu.yukseklik, donus, sira.zip(okunan).map { (i, t) -> SatirSonucu(kutular[i], t) }, yonlu)
+        if (!duzelt) return SayfaSonucu(yonlu.genislik, yonlu.yukseklik, donus, dbnetOku(yonlu, harekeBirlestir(bulunan)), yonlu)
+        val duz = SatirKesici.duzelt(yonlu, ::kontrol)
+        fun sonuc(l: List<SatirSonucu>) = SayfaSonucu(duz.genislik, duz.yukseklik, donus, l, duz)
+        val kutular = harekeBirlestir(satirlariBul(duz))
+        val kesilen = SatirKesici.kes(duz, ::kontrol)
+        if (kesilen.isEmpty()) return sonuc(dbnetOku(duz, kutular))
+        val sira = Siralama.sirala(kesilen.map { it.kutu }, duz.genislik.toFloat(), duz.yukseklik.toFloat())
+        val okunan = oku(sira.map { i -> { SatirKesici.kirp(duz, kesilen[i]) } })
+        val yeni = sira.zip(okunan).map { (i, t) -> SatirSonucu(kesilen[i].kutu, t, kesilen[i].aralik) }
+        if (ortalamaGuven(yeni) >= GUVENLI && duzenUyuyor(kesilen, kutular)) return sonuc(yeni)
+        val eski = dbnetOku(duz, kutular)
+        return sonuc(if (puan(yeni) >= puan(eski)) yeni else eski)
+    }
+
+    private fun dbnetOku(g: GriGoruntu, kutular: List<Kutu>): List<SatirSonucu> {
+        if (kutular.isEmpty()) return emptyList()
+        val sira = Siralama.sirala(kutular, g.genislik.toFloat(), g.yukseklik.toFloat())
+        return sira.zip(kutulariOku(g, kutular, sira)).map { (i, t) -> SatirSonucu(kutular[i], t) }
     }
 
     /** Tek satırlık kırpıntı (okunamayan satır bölgesi): yalnız karşıtlık düzeltilir. */
@@ -87,7 +123,10 @@ class Waraqa(private val m: WaraqaModelleri, private val yonBul: Boolean = true)
      * kırpıntıyla Tesseract'a verilir.
      */
     fun satirGoruntusu(s: SayfaSonucu, i: Int): GriGoruntu =
-        GriIslem.satirKirp(s.goruntu, s.satirlar[i].kutu, s.satirlar.map { it.kutu })
+        s.satirlar[i].let { r ->
+            if (r.aralik > 0) SatirKesici.kirp(s.goruntu, SatirKesici.Satir(r.kutu, r.aralik))
+            else GriIslem.satirKirp(s.goruntu, r.kutu, s.satirlar.map { it.kutu })
+        }
 
     /** [sayfa] sonucunu Paket B satır biçimine çevirir (güven 0–100; kutu görüntü pikseli). */
     fun ocrSatirlari(s: SayfaSonucu): List<OcrSatiri> = s.satirlar.map { r ->
@@ -99,13 +138,16 @@ class Waraqa(private val m: WaraqaModelleri, private val yonBul: Boolean = true)
         )
     }
 
-    private fun kutulariOku(g: GriGoruntu, hepsi: List<Kutu>, sira: List<Int>): List<Tanima> {
-        val out = ArrayList<Tanima>(sira.size)
+    private fun kutulariOku(g: GriGoruntu, hepsi: List<Kutu>, sira: List<Int>): List<Tanima> =
+        oku(sira.map { i -> { GriIslem.satirKirp(g, hepsi[i], hepsi) } })
+
+    private fun oku(kirpintilar: List<() -> GriGoruntu>): List<Tanima> {
+        val out = ArrayList<Tanima>(kirpintilar.size)
         val bekleyen = ArrayList<Pair<Int, FloatArray>>()
         var oge = 0
-        for (i in sira) {
-            if (durdu) throw IptalEdildi()
-            val kirp = GriIslem.karsitlikDuzelt(GriIslem.satirKirp(g, hepsi[i], hepsi))
+        for (kirpinti in kirpintilar) {
+            kontrol()
+            val kirp = GriIslem.karsitlikDuzelt(kirpinti())
             val o = GriIslem.boyaOlcekle(kirp, m.satirBoyu, m.enGenis)
             oge += o.second.size
             bekleyen += o
@@ -152,7 +194,7 @@ class Waraqa(private val m: WaraqaModelleri, private val yonBul: Boolean = true)
     private fun hazirOku(girdiler: List<Pair<Int, FloatArray>>): List<Tanima> {
         val sonuc = arrayOfNulls<Tanima>(girdiler.size)
         for (parti in partiPlani(girdiler.map { it.first }, m.satirBoyu, m.genislikAdimi)) {
-            if (durdu) throw IptalEdildi()
+            kontrol()
             partiCalistir(parti, girdiler, sonuc)
         }
         return sonuc.map { it ?: Tanima("", "", 0f) }
@@ -170,7 +212,7 @@ class Waraqa(private val m: WaraqaModelleri, private val yonBul: Boolean = true)
             val o = satir * h * w
             for (y in 0 until h) System.arraycopy(murekkep, y * sw, x, o + y * w, sw)
         }
-        val ok = m.oku(x, parti.size, h, w, gen)
+        val ok = kesilebilir { m.oku(x, parti.size, h, w, gen) }
         require(ok.sinif == m.alfabe.size + 1) { "okuyucu sınıf sayısı (${ok.sinif}) alfabeyle (${m.alfabe.size + 1}) tutmadı" }
         require(ok.logOlasilik.size == parti.size * ok.adim * ok.sinif) { "okuyucu çıktı boyu tutmadı" }
         for ((satir, idx) in parti.withIndex()) {
@@ -182,6 +224,34 @@ class Waraqa(private val m: WaraqaModelleri, private val yonBul: Boolean = true)
     }
 
     companion object {
+        /** Bu ortalama güvenin üstünde okunan ve düzeni DBNet'le uyuşan sayfa ikinci kez okunmaz. */
+        private const val GUVENLI = 0.94f
+
+        private fun ortalamaGuven(l: List<SatirSonucu>): Float {
+            val harf = l.sumOf { it.tanima.metin.length }
+            return if (harf == 0) 0f else (l.sumOf { (it.tanima.metin.length * it.tanima.guven).toDouble() } / harf).toFloat()
+        }
+
+        /** Okumanın değeri: çok ve güvenli harf artırır, güvensiz harf eksiltir. */
+        private fun puan(l: List<SatirSonucu>): Double = l.sumOf { it.tanima.metin.length * (it.tanima.guven - 0.8) }
+
+        /**
+         * DBNet'in gördüğü her gövde satırı kesilen bir satırın içinde mi ve bir satıra üst üste iki DBNet satırı
+         * düşmüyor mu: atlanan (dipnot) ya da birleşen satır böyle yakalanır.
+         */
+        internal fun duzenUyuyor(kesilen: List<SatirKesici.Satir>, kutular: List<Kutu>): Boolean {
+            val icinde = Array(kesilen.size) { ArrayList<Kutu>() }
+            for (b in kutular) {
+                val i = kesilen.indices.filter { b.cy in kesilen[it].kutu.y0..kesilen[it].kutu.y1 && b.cx in kesilen[it].kutu.x0..kesilen[it].kutu.x1 }
+                    .minByOrNull { abs(kesilen[it].kutu.cy - b.cy) }
+                if (i == null) { if (b.enBoy > 2f) return false else continue }
+                icinde[i] += b
+            }
+            return icinde.withIndex().none { (i, l) ->
+                l.any { a -> l.any { b -> b.cy - a.cy > 0.45f * kesilen[i].aralik && min(a.x1, b.x1) - max(a.x0, b.x0) > 0.3f * min(a.genislik, b.genislik) } }
+            }
+        }
+
         /**
          * Satır aralığı geniş harekeli metinde satır bulucu hareke dizisini ayrı, alçak bir "satır" sanabilir. Gövde
          * boyunun yarısından alçak olup üstünde ya da altında (yatayda örtüşen, yakın) gövde boylu bir satır bulunan

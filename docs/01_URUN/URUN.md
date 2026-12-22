@@ -39,7 +39,7 @@ Arayüzde bu adlar kullanılır. Mim ve Vird adları: `docs/05_ARAMA_MIM/EKRANLA
 | Araştır süzgeci (K76) | **Dil: Hepsi · Türkçe · Arapça** | Kitabın diline göre; "Karma" kitap Türkçe ve Arapça'da da çıkar |
 | Kitap bilgisi (K76, 11.6) | **Dil: Türkçe · Arapça · Karma** | Bilgileri düzenle; Karma soldan sağa okunur |
 | Okuyucu (K76) | **Başlık olarak ekle** (seçim çubuğu) · İçindekiler **Düzenle / Bitti** · **Gizlenen başlıkları geri getir** | Kullanıcı başlığı yedeğe girer |
-| Ayarlar › Kütüphane › OCR (K76) | **Hassas okuma (Nuqta 0.8B)** · *Kapalı · Emin olunmayan sayfalarda · Bütün Arapça sayfalarda* · **Örnek sayfa dene** | Nuqta dosyalarını kullanıcı ekler; Waraqa Arapça varsayılan, Tesseract Türkçe |
+| Ayarlar › Kütüphane › OCR (K76, K79) | **Yavaş okuma (Nuqta 0.8B)**, isteğe bağlı · **Örnek sayfa dene** (Motor; Nuqta seçilince Görüntü boyu; İptal) | Nuqta kitap eklerken çalışmaz, yalnız örnek sayfada; dosyalarını kullanıcı ekler; Waraqa Arapça varsayılan, Tesseract Türkçe |
 | İçe aktarma (K76) | **Fotoğraflardan · Kamerayla çek · Duraklat · Sürdür** | Kamera sistem uygulamasıyla, izin istemez |
 | Kitap bilgisi (K66) | **Baskı · Şerh ettiği kitap** | Kütüphane › kitap › Düzenle; elle girilir, otomatik eşleştirme yok |
 | Ayarlar (K71) | **Görünüm · Kütüphane · Veriler · Hakkında** | Tek kart; Veriler › Yedekleme ve geri yükleme · Temizlik · Sistem bakımı; Hakkında › Açık kaynak lisansları · Teknik bilgiler · Gizlilik |

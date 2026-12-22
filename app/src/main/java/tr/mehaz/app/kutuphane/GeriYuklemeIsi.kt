@@ -73,7 +73,7 @@ object GeriYuklemeIsi {
     fun ac(context: Context, uri: Uri) {
         if (calisiyor) return
         val app = context.applicationContext
-        if (IceAktarma.calisiyor || YedekIsi.calisiyor) {
+        if (IceAktarma.mesgul || YedekIsi.calisiyor) {
             durum = GeriYuklemeDurumu.Hata("Kitap ekleme veya yedek alma sürüyor; bitince yeniden deneyin.")
             return
         }
@@ -127,7 +127,7 @@ object GeriYuklemeIsi {
     fun uygula(context: Context) {
         val d = durum as? GeriYuklemeDurumu.Onizleme ?: return
         val app = context.applicationContext
-        if (IceAktarma.calisiyor || YedekIsi.calisiyor) {
+        if (IceAktarma.mesgul || YedekIsi.calisiyor) {
             durum = GeriYuklemeDurumu.Hata("Kitap ekleme veya yedek alma sürüyor; bitince yeniden deneyin.")
             return
         }

@@ -21,6 +21,7 @@ import java.io.File
  * - Okunamayan yazı (A2'nin "OCR bekliyor" dediği satır): yalnız o satırın bölgesi okunur. Motorun güveni düşükse
  *   satır olduğu gibi kalır (çöp metin yerine işaret).
  * - OCR dili kitabın ilk okunan sayfalarındaki yazıdan seçilir (yalnız Türkçe, yalnız Arapça ya da ikisi).
+ * - 3.0.2 (K79): Nuqta kitap eklerken çalışmaz (sayfa başına dakikalar sürüyordu); Arapça yalnız Waraqa ile okunur.
  * - Sonuç doğrulanmış sayılmaz: sayfa "OCR – kontrol edilmedi" işaretiyle yazılır.
  */
 object PdfOcr {
@@ -51,8 +52,6 @@ object PdfOcr {
     private const val EN_AZ_HARF = 20
     /** Metin katmanında çözülemeyen yazının yer tutucusu (core:pdf Yazi.OKUNAMADI). */
     private const val OKUNAMADI = '\uFFFC'
-    /** OCR'lı ama güven puanı olmayan sayfa (Nuqta): BelgeMetni bunu ocr=1, ocr_conf boş yazar. */
-    const val GUVEN_YOK = -1
     /** Okunamayan satır ancak motor bu güvenin üstündeyse yerine yazılır. */
     private const val SATIR_GUVENI = 50
     /** Sayfa görüntüsü: 300 nokta/inç; uzun kenar en çok 4200 piksel. */
@@ -112,8 +111,6 @@ object PdfOcr {
 
         PdfBelgesi.ac(dosya, parola).use { belge ->
             var motor: OcrOkuyucu? = null
-            var nuqta: tr.mehaz.app.nuqta.Nuqta? = null
-            var nuqtaDenendi = false
             try {
                 // 1) Okunamayan satırlar: karışık yazı olabilir, iki dille.
                 if (yapilacak.satirlar.isNotEmpty()) {
@@ -137,7 +134,7 @@ object PdfOcr {
                             val eski = sayfalar[i][j]
                             val parcaMi = sonuc["p"] == true && eski.metin.count { it == OKUNAMADI } == 1
                             sayfalar[i][j] = eski.copy(metin = if (parcaMi) parcaYerlestir(eski.metin, metin) else metin)
-                            guvenler[i] = guvenler[i].let { g -> if (g == GUVEN_YOK) g else minOf(g ?: 100, guven) }
+                            guvenler[i] = minOf(guvenler[i] ?: 100, guven)
                             okunanSatir++
                         } else {
                             birakilan++
@@ -167,22 +164,9 @@ object PdfOcr {
                                 motor?.close()
                                 motor = OcrOkuyucu.ac(app, istenen)?.also { calisan(it) } ?: return null
                             }
+                            if (iptalMi()) throw IptalEdildi()
                             val bas = SystemClock.elapsedRealtime()
                             sonuc = sayfaOku(belge, motor, i)
-                            // 3.0.0 (K76): Arapça sayfa, ayara göre Nuqta ile yeniden okunur (hassas okuma).
-                            if (hassasGerekir(app, motor, sonuc)) {
-                                if (nuqta == null && !nuqtaDenendi) {
-                                    nuqtaDenendi = true
-                                    nuqta = NuqtaMotoru.ac(app)
-                                    calisanNuqta = nuqta
-                                }
-                                val nq = nuqta
-                                if (nq != null) {
-                                    val yeni = nuqtaOku(belge, nq, i, OcrAyarlari.boy(app).piksel, sonuc)
-                                    if (iptalMi()) throw IptalEdildi()
-                                    if (yeni != null) sonuc = yeni
-                                }
-                            }
                             if (iptalMi()) throw IptalEdildi()
                             olculenSure += SystemClock.elapsedRealtime() - bas
                             olculenIs++
@@ -199,8 +183,7 @@ object PdfOcr {
                         // OCR ancak metin katmanından belirgin fazlasını bulduysa sayfanın yerine geçer.
                         if (ocrHarf >= EN_AZ_HARF && ocrHarf > eskiHarf + EN_AZ_HARF) {
                             sayfalar[i] = satirlar.toMutableList()
-                            // Nuqta güven puanı vermez: sayfa OCR'lı yazılır ama güveni gösterilmez (GUVEN_YOK).
-                            guvenler[i] = if (sonuc["nq"] == true) GUVEN_YOK else guven
+                            guvenler[i] = guven
                             okunanSayfa++
                             if (dil == null && ornekSayisi < 3) ornekMetin.append(satirlar.joinToString("\n") { it.metin }).append('\n')
                         } else {
@@ -221,8 +204,6 @@ object PdfOcr {
             } finally {
                 calisan(null)
                 motor?.close()
-                calisanNuqta = null
-                nuqta?.close()
             }
         }
         val ocrlu = guvenler.filterNotNull().filter { it >= 0 }
@@ -280,58 +261,15 @@ object PdfOcr {
 
     /** Önbellek dosya özetine ve metin sürümüne bağlıdır: satır kurucu değişince eski satır sıraları kullanılmaz. */
     /** Şu an tanıma yapan motor; iptal edilince [durdur] onu sayfanın ortasında keser. */
-    private var calisanMotor: OcrOkuyucu? = null
+    private var calisanMotor: Durdurulabilir? = null
     private val motorKilidi = Any()
 
-    private fun calisan(m: OcrOkuyucu?) = synchronized(motorKilidi) { calisanMotor = m }
+    /** İptalde kesilecek motoru bildirir; fotoğraf ve yazı tipi sınaması da kullanır (3.0.2). */
+    internal fun calisan(m: Durdurulabilir?) = synchronized(motorKilidi) { calisanMotor = m }
 
     /** İçe aktarma iptal edildi: süren tanıma beklenmeden kesilir (sayfa başına onlarca saniye sürebilir). */
     fun durdur() = synchronized(motorKilidi) {
         calisanMotor?.durdur()
-        calisanNuqta?.durdur()
-    }
-
-    @Volatile private var calisanNuqta: tr.mehaz.app.nuqta.Nuqta? = null
-
-    /** Waraqa'nın bu güvenin altında okuduğu Arapça sayfa "emin olunmayan" sayılır. */
-    private const val SUPHELI_GUVEN = 85
-
-    /**
-     * Sayfa Nuqta ile yeniden okunsun mu: yalnız Arapça okuyan motor (Waraqa) çalıştıysa, sayfanın bütün satırları
-     * Arapça ise (Nuqta Türkçe okumaz) ve ayar izin veriyorsa.
-     */
-    private fun hassasGerekir(app: Context, motor: OcrOkuyucu, sonuc: Map<String, Any?>): Boolean {
-        if (motor.motorAdi == "tesseract") return false
-        val kip = OcrAyarlari.hassasKip(app)
-        if (kip == OcrAyarlari.HassasKip.KAPALI || NuqtaMotoru.kurulu(app) == null) return false
-        @Suppress("UNCHECKED_CAST")
-        val satirlar = (sonuc["s"] as? List<Any?>).orEmpty().mapNotNull { (it as? List<*>)?.getOrNull(0) as? String }
-        if (satirlar.any { tr.mehaz.app.core.pdf.waraqa.KarmaKarar.latinSatirMi(it) }) return false
-        val harf = satirlar.sumOf { s -> s.count { it.isLetter() } }
-        val guven = (sonuc["g"] as? Number)?.toInt() ?: 0
-        return kip == OcrAyarlari.HassasKip.HEPSI || guven < SUPHELI_GUVEN || harf < EN_AZ_HARF
-    }
-
-    /**
-     * Sayfayı Nuqta ile okur. Döngüye giren ya da boş dönen okuma alınmaz (Waraqa'nınki kalır). Nuqta güven puanı
-     * vermez: "nq" işaretli sayfanın güveni gösterilmez (Waraqa'nın puanı Nuqta'nın metnine ait değildir).
-     */
-    private fun nuqtaOku(belge: PdfBelgesi, nq: tr.mehaz.app.nuqta.Nuqta, i: Int, piksel: Int, waraqa: Map<String, Any?>): Map<String, Any?>? {
-        val (g, y) = belge.boyut(i) ?: return null
-        val goruntu = belge.goruntu(i, olcek(g, y)) ?: return null
-        val r = try {
-            nq.oku(goruntu, piksel)
-        } catch (e: Exception) {
-            Log.w(ETIKET, "Nuqta sayfa ${i + 1} okunamadı", e)
-            return null
-        }
-        if (r.dongu || r.metin.count { it.isLetter() } < EN_AZ_HARF) return null
-        val satirlar = r.metin.split('\n').map { OcrDuzeni.temizle(it) }.filter { s -> s.any { it.isLetter() } }
-        return mapOf(
-            "g" to waraqa["g"],
-            "s" to satirlar.mapIndexed { k, s -> listOf(s, false, k == 0) },
-            "nq" to true,
-        )
     }
 
     /**

@@ -139,6 +139,7 @@ internal fun ColumnScope.KitapEkleSayfasi(onBack: () -> Unit, onOku: (String) ->
     }
 
     IlerlemeKarti(durum, IceAktarma.dosyaAdi)
+    IsDugmeleri(suruyor)
     val adimlar = IceAktarma.adimlar
     if (adimlar.isNotEmpty()) AdimListesi(adimlar)
 
@@ -161,11 +162,7 @@ internal fun ColumnScope.KitapEkleSayfasi(onBack: () -> Unit, onOku: (String) ->
 
     when {
         suruyor -> {
-            // 11.3e: uzun OCR duraklatılabilir; okunan sayfalar saklanır, Sürdür kaldığı yerden devam eder.
-            if (IceAktarma.ocrSuruyor) {
-                Button(onClick = { IceAktarma.duraklat() }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Duraklat") }
-            }
-            OutlinedButton(onClick = { IceAktarma.iptal() }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("İptal") }
+            // Düğmeler yukarıda, dosya kartının altında ([IsDugmeleri]).
         }
         durum is IceAktarmaDurumu.Hata && IceAktarma.parolaBekleyen != null -> {
             // Parolalı PDF: parola yalnız bu ekleme için kullanılır; hiçbir yere yazılmaz.
@@ -188,12 +185,6 @@ internal fun ColumnScope.KitapEkleSayfasi(onBack: () -> Unit, onOku: (String) ->
             OutlinedButton(onClick = { secici.launch(KITAP_TURLERI) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Başka dosya seç") }
         }
         durum == IceAktarmaDurumu.IptalEdildiDurum && IceAktarma.duraklatilan != null -> {
-            var erisilemedi by remember { mutableStateOf(false) }
-            Button(
-                onClick = { erisilemedi = !IceAktarma.surdur(context) },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            ) { Text("Sürdür") }
-            if (erisilemedi) Not("Dosyaya artık erişilemiyor; aynı dosyayı yeniden seçin, okunan sayfalar atlanır.", Modifier.padding(horizontal = MehazTokens.Space.XS.dp))
             OutlinedButton(onClick = { secici.launch(KITAP_TURLERI) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Dosyayı yeniden seç") }
         }
         durum is IceAktarmaDurumu.Hata || durum == IceAktarmaDurumu.IptalEdildiDurum -> {
@@ -213,7 +204,30 @@ internal fun ColumnScope.KitapEkleSayfasi(onBack: () -> Unit, onOku: (String) ->
     if (suruyor) Not("Ekrandan çıkabilirsin; ekleme arka planda sürer.", Modifier.padding(horizontal = MehazTokens.Space.XS.dp))
 }
 
-/** Henüz dosya seçilmedi: ne eklenebilir, ne geliyor. */
+/**
+ * Duraklat / Sürdür / İptal. Dosya kartının hemen altında durur: uzun adım listesinde alt çubuğun arkasında kalmaz.
+ * Dokununca ekran aynı anda değişir; okumanın arkada kapanması beklenmez (3.0.2).
+ */
+@Composable
+private fun IsDugmeleri(suruyor: Boolean) {
+    val context = LocalContext.current
+    val duraklatildi = !suruyor && IceAktarma.durum == IceAktarmaDurumu.IptalEdildiDurum && IceAktarma.duraklatilan != null
+    var erisilemedi by remember { mutableStateOf(false) }
+    if (erisilemedi && !suruyor) {
+        Not("Dosyaya artık erişilemiyor; aynı dosyayı yeniden seçin, okunan sayfalar atlanır.", Modifier.padding(horizontal = MehazTokens.Space.XS.dp))
+    }
+    if (!suruyor && !duraklatildi) return
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
+        val boy = Modifier.weight(1f).heightIn(min = 48.dp)
+        if (duraklatildi) {
+            Button(onClick = { erisilemedi = !IceAktarma.surdur(context) }, modifier = boy) { Text("Sürdür") }
+        } else if (IceAktarma.ocrSuruyor) {
+            Button(onClick = { erisilemedi = false; IceAktarma.duraklat() }, modifier = boy) { Text("Duraklat") }
+        }
+        OutlinedButton(onClick = { if (duraklatildi) IceAktarma.duraklatilaniBirak() else IceAktarma.iptal() }, modifier = boy) { Text("İptal") }
+    }
+}
+
 /** Kamerayla sayfa sayfa çekim: her çekimden sonra "bir sayfa daha" ya da "kitap olarak ekle". */
 @Composable
 private fun KameraOturumu(sayi: Int, onDaha: () -> Unit, onEkle: () -> Unit, onVazgec: () -> Unit) {
@@ -228,6 +242,7 @@ private fun KameraOturumu(sayi: Int, onDaha: () -> Unit, onEkle: () -> Unit, onV
     OutlinedButton(onClick = onVazgec, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Vazgeç") }
 }
 
+/** Henüz dosya seçilmedi: ne eklenebilir, ne geliyor. */
 @Composable
 private fun BosDurum(onSec: () -> Unit, onGaleri: () -> Unit, onKamera: () -> Unit) {
     Text(

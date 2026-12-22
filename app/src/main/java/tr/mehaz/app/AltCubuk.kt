@@ -21,7 +21,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -36,6 +35,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import tr.mehaz.app.core.designsystem.LocalMehazColors
+import tr.mehaz.app.core.designsystem.MehazGlassSurface
 import tr.mehaz.app.core.designsystem.MehazTokens
 import tr.mehaz.app.core.designsystem.mehazTween
 
@@ -72,9 +72,10 @@ fun AltCubuk(
             .windowInsetsPadding(WindowInsets.navigationBars)
             .padding(start = KENAR, end = KENAR, bottom = 12.dp),
     ) {
-        Surface(
+        // 3.0.2 (K79): cam efekti açıkken arkadaki içerik bulanık görünür; kapalıyken opak yüzey (TASARIM.md 5).
+        MehazGlassSurface(
             shape = kapSekli,
-            color = renkler.surface,
+            shadowElevation = 0.dp,
             border = BorderStroke(0.5.dp, ekstra.border.copy(alpha = 0.7f)),
             modifier = Modifier.fillMaxWidth().yumusakGolge(kapSekli, yukseklik = 8.dp, koyuluk = 0.10f),
         ) {

@@ -1,5 +1,6 @@
 package tr.mehaz.app.core.pdf.waraqa
 
+import tr.mehaz.app.core.pdf.OcrSatiri
 import tr.mehaz.app.core.pdf.Yazi
 
 /**
@@ -20,5 +21,16 @@ object KarmaKarar {
         var latin = 0
         metin.codePoints().forEach { c -> if (Yazi.latinHarfMi(c)) latin++ }
         return latin >= 2 && arapPayi(metin) < 0.5f
+    }
+
+    /** Waraqa'nın bu güvenin (0–100) altında Arapça okuduğu satır, karışık sayfada yanlış okunmuş Türkçe olabilir. */
+    const val GUVENLI_ARAPCA = 85f
+
+    /** Sayfa yalnız Türkçe mi: Latin satırlar var, güvenilir (en az dört harfli) Arapça satır yok. */
+    fun turkceSayfaMi(satirlar: List<OcrSatiri>): Boolean {
+        if (satirlar.count { latinSatirMi(it.metin) } < 3) return false
+        return satirlar.none { s ->
+            !latinSatirMi(s.metin) && s.guven >= GUVENLI_ARAPCA && s.metin.codePoints().filter { Yazi.arapHarfMi(it) }.count() >= 4
+        }
     }
 }

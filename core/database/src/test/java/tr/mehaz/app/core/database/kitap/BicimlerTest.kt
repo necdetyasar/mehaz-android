@@ -48,6 +48,15 @@ class BicimlerTest {
         assertEquals(listOf("Birinci Bölüm", "باب الطهارة"), ic.icindekiler.map { it.baslik })
     }
 
+    @Test fun epubTeknikBasligiMetneKarismaz() {
+        val sayfa = """<?xml version="1.0" encoding="utf-8"?>
+            <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd" [ <!ENTITY uydurma "<b>x</b>"> ]>
+            <?xml-stylesheet href="s.css" type="text/css"?>
+            <html xmlns="http://www.w3.org/1999/xhtml"><body><p>Uydurma ilk söz.</p><p><![CDATA[a < b & c]]></p><p>5 &lt; 7 ve soru?&gt; işareti</p></body></html>"""
+        assertEquals("Uydurma ilk söz.\n\na < b & c\n\n5 < 7 ve soru?> işareti", Bicimler.htmlMd(sayfa).trim().replace("\\", ""))
+        assertEquals("قال المصنف", Bicimler.htmlMd("<!DOCTYPE html><html><body><p>قال المصنف</p></body></html>").trim())
+    }
+
     @Test fun drmliEpubReddedilir() {
         val f = zip(
             mapOf(

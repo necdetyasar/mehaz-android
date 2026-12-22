@@ -27,7 +27,7 @@ class WaraqaOnnx private constructor(
 
     override fun satirHaritasi(veri: FloatArray, h: Int, w: Int): Triple<FloatArray, Int, Int> {
         OnnxTensor.createTensor(ortam, FloatBuffer.wrap(veri), longArrayOf(1, 3, h.toLong(), w.toLong())).use { t ->
-            bulucu.run(mapOf(bulucuGirdisi to t)).use { r ->
+            bulucu.run(mapOf(bulucuGirdisi to t), calisma).use { r ->
                 val cikti = r.get(0) as OnnxTensor
                 val sekil = cikti.info.shape
                 require(sekil.size == 4 && sekil[0] == 1L && sekil[1] == 1L) { "DBNet çıktı şekli beklenmedik: ${sekil.toList()}" }
@@ -41,7 +41,7 @@ class WaraqaOnnx private constructor(
     override fun oku(veri: FloatArray, parti: Int, h: Int, w: Int, genislikler: LongArray): WaraqaModelleri.Okuma {
         OnnxTensor.createTensor(ortam, FloatBuffer.wrap(veri), longArrayOf(parti.toLong(), 1, h.toLong(), w.toLong())).use { x ->
             OnnxTensor.createTensor(ortam, LongBuffer.wrap(genislikler), longArrayOf(parti.toLong())).use { g ->
-                okuyucu.run(mapOf("image" to x, "widths" to g)).use { r ->
+                okuyucu.run(mapOf("image" to x, "widths" to g), calisma).use { r ->
                     require(r.size() >= 2) { "okuyucu en az iki çıktı vermeli" }
                     val lp = r.get(0) as OnnxTensor
                     val sekil = lp.info.shape
@@ -57,7 +57,15 @@ class WaraqaOnnx private constructor(
         }
     }
 
+    /** Süren ONNX çalışması bir sonraki düğümde hatayla döner (3.0.2: Duraklat ve İptal beklemez). */
+    private val calisma = OrtSession.RunOptions()
+    private val calismaKilidi = Any()
+    private var kapali = false
+
+    override fun durdur() = synchronized(calismaKilidi) { if (!kapali) calisma.setTerminate(true) }
+
     override fun close() {
+        synchronized(calismaKilidi) { kapali = true; runCatching { calisma.close() } }
         runCatching { okuyucu.close() }
         runCatching { bulucu.close() }
     }

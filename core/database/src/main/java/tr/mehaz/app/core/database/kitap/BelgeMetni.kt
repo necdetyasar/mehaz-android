@@ -387,10 +387,10 @@ object BelgeMetni {
      * PDF dönüştürücüsünün metin sürümü (book.text_revision): 1 = 2.4.0 (Android PDF motoru), 2 = Paket A2 (pdfium,
      * satır kurucu, eski kodlama onarımı); 3 = Paket B (taranmış sayfa ve okunamayan yazı OCR ile); 4 = 3.0.0 (K76: Arapça
      * için Waraqa, yazı tipi öğrenme, döndürülmüş sayfa, yalnız okunamayan parçanın OCR'ı); 5 = 3.0.1 (K78: kelime
-     * araları, Arapça harf/hareke/ayraç sırası, satır sonu tiresi). Eski sürümle eklenmiş
-     * PDF yeniden eklenince yerinde yenilenir; kullanıcının düzelttiği ya da kontrol ettiği sayfalar korunur.
+     * araları, Arapça harf/hareke/ayraç sırası, satır sonu tiresi);
+     * 6 = 3.0.2 (K79: taranmış Arapça sayfada yeni satır kesme, eğiklik düzeltme). Eski sürümle eklenmiş PDF yeniden eklenince yerinde yenilenir; kullanıcının düzelttiği ya da kontrol ettiği sayfalar korunur.
      */
-    const val PDF_METIN_SURUMU = 5
+    const val PDF_METIN_SURUMU = 6
 
     /** PDF okuyucunun bir satırı: [baslik] yazı boyu/kalınlık ipucu, [paragrafBasi] önceki satırla arada boşluk var. */
     data class PdfSatiri(val metin: String, val baslik: Boolean = false, val paragrafBasi: Boolean = false)

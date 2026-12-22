@@ -74,12 +74,20 @@ object Bicimler {
     /** EPUB 3 içindekiler gezinmesi metne karışmasın (denetçi, 11.6). */
     private val NAV_TOC = Regex("<nav\\b[^>]*epub:type=\"toc\"[^>]*>.*?</nav\\s*>", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE))
     private val YORUM = Regex("<!--.*?-->", RegexOption.DOT_MATCHES_ALL)
+    /** Dosyanın teknik başlığı: `<?xml … ?>` ve `<!DOCTYPE … [ … ]>`; metin değildir (3.0.2). */
+    private val BILDIRIM = Regex("<\\?.*?\\?>|<!DOCTYPE\\b(?:[^>\\[]|\\[.*?\\])*>", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE))
+    private val CDATA = Regex("<!\\[CDATA\\[(.*?)\\]\\]>", RegexOption.DOT_MATCHES_ALL)
+    /** EPUB dönüştürücüsünün sürümü: daha düşük sürümle eklenmiş aynı dosya yerinde yenilenir. */
+    const val EPUB_METIN_SURUMU = 2
     private val ETIKET = Regex("<(/?)([a-zA-Z][a-zA-Z0-9:]*)([^>]*)>")
     private val BLOK = setOf("p", "div", "li", "blockquote", "tr", "section", "article", "aside", "dd", "dt", "pre", "table", "ul", "ol", "figure", "figcaption", "body", "footer", "header", "hr")
 
+    private fun bildirimsiz(html: String): String =
+        BILDIRIM.replace(CDATA.replace(YORUM.replace(html, "")) { it.groupValues[1].replace("&", "&amp;").replace("<", "&lt;") }, "")
+
     /** XHTML gövdesini Markdown'a çevirir. */
     internal fun htmlMd(html: String): String {
-        val temiz = ATILAN.replace(NAV_TOC.replace(YORUM.replace(html, ""), " "), " ")
+        val temiz = ATILAN.replace(NAV_TOC.replace(bildirimsiz(html), " "), " ")
         val sb = StringBuilder()
         val paragraf = StringBuilder()
         var baslik = 0

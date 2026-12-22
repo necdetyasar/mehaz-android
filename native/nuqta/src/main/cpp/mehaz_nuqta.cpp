@@ -110,6 +110,8 @@ void unload_locked() {
 bool load(const std::string & model_path, const std::string & mmproj_path, int n_threads, int image_max_tokens,
           const std::string & backend_dir) {
     std::lock_guard<std::mutex> lk(g_mu);
+    // Durdurma bayrağı her açılışta sıfırlanır, okumada değil: okuma başlamadan gelen durdurma kaybolmaz (3.0.2).
+    g_dur.store(false);
     static bool backends = false;
     if (!backends) {
         if (!backend_dir.empty()) ggml_backend_load_all_from_path(backend_dir.c_str());
@@ -146,6 +148,9 @@ bool read(const uint8_t * rgb, int w, int h, const std::string & prompt, int max
     cp.n_threads = g_threads;
     cp.n_threads_batch = g_threads;
     cp.no_perf = true;
+    // Süren hesap da kesilir (belirteçler arasını beklemeden).
+    cp.abort_callback = [](void *) -> bool { return g_dur.load(); };
+    cp.abort_callback_data = nullptr;
     cp.flash_attn_type = LLAMA_FLASH_ATTN_TYPE_ENABLED;
     const llama_vocab * vocab = llama_model_get_vocab(g_model);
     const std::string text = std::string("<|im_start|>user\n") + mtmd_default_marker() + prompt +
@@ -265,7 +270,6 @@ Java_tr_mehaz_app_nuqta_NuqtaYerel_ac(JNIEnv * env, jobject, jstring model, jstr
 JNIEXPORT jbyteArray JNICALL
 Java_tr_mehaz_app_nuqta_NuqtaYerel_oku(JNIEnv * env, jobject, jbyteArray rgb, jint w, jint h, jstring prompt,
                                        jint maxNewTokens, jboolean strips) {
-    g_dur.store(false);
     const jsize n = env->GetArrayLength(rgb);
     if ((long) n < (long) w * h * 3) { g_hata = "görüntü boyu tutmadı"; return nullptr; }
     std::vector<uint8_t> veri((size_t) n);

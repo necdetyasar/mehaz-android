@@ -27,7 +27,7 @@ object KitapSilmeIsi {
     private val ana = Handler(Looper.getMainLooper())
 
     private fun mesgul(): String? = when {
-        IceAktarma.calisiyor -> "Kitap ekleme sürüyor; bitince yeniden deneyin."
+        IceAktarma.mesgul -> "Kitap ekleme sürüyor; bitince yeniden deneyin."
         YedekIsi.calisiyor -> "Yedek alma sürüyor; bitince yeniden deneyin."
         GeriYuklemeIsi.durum is GeriYuklemeDurumu.Calisiyor || GeriYuklemeIsi.durum is GeriYuklemeDurumu.Onizleme ->
             "Yedekten geri yükleme açık; önce onu bitirin veya vazgeçin."

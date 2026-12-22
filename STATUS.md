@@ -1,13 +1,15 @@
 # Durum
 
-- Tarih: 21 Aralık 2026
-- Sürüm: **3.0.1 (101)** (K78, metinli PDF okuma düzeltmesi). APK: `44d1dc5`, CI 50921203427 başarılı (derleme, bütün testler, lint, imza), SHA-256 `8f28ff3d48ab56f0ea40548ae2141467d7af61a5432b5f72c44f33b86c6a822c`. Telefonda kurulu olan: 3.0.0 (100), `d75e8d5`.
+- Tarih: 22 Aralık 2026
+- Sürüm: **3.0.2 (102)** (K79: taranmış Arapça, anında duraklatma, cam alt çubuk). APK: CI sonucu bekleniyor. Telefonda kurulu olan: 3.0.1 (101).
 - Dal: yalnız `main` (K77).
 - **Sıradaki: Mim, sonra Vird** (`PLAN.md` Aşama 6–7). Önce 3.0.0'ın düzenine göre plan hazırlanıp kullanıcıya onaylatılacak.
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM
 
 ## Açık kalanlar
-- Telefonda metinli PDF'ler 3.0.1 kurulduktan sonra yeniden eklenmeli (yerinde yenilenir).
+- 3.0.2 telefonda denenmedi: OCR hızı (hedef 10 Arapça sayfa en çok 2 dakika), gerçek eski baskı ve gerçek fotoğraf, duraklatma, cam çubuk.
+- Taranmış PDF, fotoğraf ve EPUB 3.0.2 kurulduktan sonra yeniden eklenmeli (yerinde yenilenir, notlar korunur).
+- İki sütunlu Arapça sayfada harekeli hata %5,9 (harfler %0,1).
 - Metinli PDF'te kalan küçük kusurlar: kaydırılmış harekelerin bir kısmı komşu harfte ("لُبْسُ"), satır sonunda bölünen asıl tireli kelime birleşiyor ("farz-ı" → "farzı"), "]" ile bitişik dizilmiş kelime arasında boşluk yok, noktalı dolgu satırı metne ekleniyor.
 - 3.0.0'ın telefon denemesi madde madde kaydedilmedi; OCR hızı, Waraqa/Nuqta isabeti ve bellek telefonda ölçülmedi.
 - Araştır ve Defterim'deki bölüm adı, kullanıcının eklediği başlıkları henüz kullanmıyor.
@@ -18,6 +20,13 @@
 
 ## Görev günlüğü
 (Her görev sonunda: tarih · görev · yapılan · test sonucu · açık kalan · telefonda onay durumu. 3.0.0'dan önceki günlük git geçmişindedir: `git show 3ef4ef9:STATUS.md`.)
+
+### 22.12.2026 · 3.0.2 (K79) · Taranmış Arapça, hız, anında duraklatma, EPUB, Türkçe fotoğraf, cam çubuk
+- Kullanıcı 6 maddelik planı onayladı: "nihai olarak bu maddeleri revize et ve 3.0.2 APK hazırla".
+- Yapılan: `SatirKesici`, `SayfaDuzeltici`, `Waraqa` (iki kesme yolu, kalıcı durdurma), `WaraqaOnnx` (RunOptions ile kesme), `KarmaKarar.turkceSayfaMi`, `TurkceOkuyucu`; `PdfOcr`'dan Nuqta çıktı; `IceAktarma` iş nesnesi; düğmeler dosya kartının altında; `Bicimler` EPUB başlığı; `AltCubuk` cam; OCR ayar ekranı sadeleşti.
+- Ölçüm (bilgisayarda, karakter hatası, harf / harekeli): temiz tarama 10 sayfa %10,28/11,59 → %1,06/1,77; zor tarama %74 (5 sayfa) → %0,99/2,74 (10 sayfa); üç Arapça fotoğraf %79, %67, %52 → %1,0, %2,7, %0,7. Türkçe fotoğraf (Tesseract) %10,0, %5,9, %12,3 → %0,1. Arapça sayfa başına yaklaşık 4–5 sn (4 iş parçacığı). Waraqa'yı durdurma en çok 145 ms. Tarama ve fotoğraflar dijital metinden üretildi; gerçek eski baskıda sonuç daha kötü olabilir.
+- Test (yerel JVM): core:pdf 65 test, BelgeMetniTest ve BicimlerTest 24 test geçti. Uygulama modülü burada derlenemez (Android SDK yok); CI derler.
+- **Telefonda denenmedi.**
 
 ### 21.12.2026 · 3.0.1 (K78) · Metinli PDF okuma düzeltmesi
 - Kullanıcı: "Evet, PDF okuma hatasını düzelt, yeni APK hazırla".

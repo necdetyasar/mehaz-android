@@ -96,7 +96,7 @@ object Sistem {
     }
 
     // Deneme gösterimi açıkken de: açılmış yedek geçici klasördedir.
-    private fun mesgul(): Boolean = IceAktarma.calisiyor || YedekIsi.calisiyor ||
+    private fun mesgul(): Boolean = IceAktarma.mesgul || YedekIsi.calisiyor ||
         GeriYuklemeIsi.calisiyor || GeriYuklemeIsi.durum is GeriYuklemeDurumu.Onizleme ||
         KitapSilmeIsi.durum is KitapSilmeIsi.Durum.Siliniyor
 

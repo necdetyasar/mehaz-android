@@ -15,6 +15,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeStyle
@@ -66,6 +67,8 @@ fun <T> mehazTween(durationMs: Int): FiniteAnimationSpec<T> =
 fun MehazGlassSurface(
     shape: Shape,
     modifier: Modifier = Modifier,
+    border: BorderStroke = BorderStroke(MehazTokens.Glass.STROKE_DP.dp, LocalMehazColors.current.border),
+    shadowElevation: Dp = MehazTokens.Glass.SHADOW_DP.dp,
     content: @Composable () -> Unit,
 ) {
     val glass = LocalMehazGlass.current
@@ -78,8 +81,8 @@ fun MehazGlassSurface(
         shape = shape,
         color = if (glassOn) Color.Transparent else colors.surface,
         contentColor = colors.onSurface,
-        border = BorderStroke(MehazTokens.Glass.STROKE_DP.dp, extra.border),
-        shadowElevation = MehazTokens.Glass.SHADOW_DP.dp,
+        border = border,
+        shadowElevation = shadowElevation,
     ) {
         Box(
             modifier = if (glassOn) {

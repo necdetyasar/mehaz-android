@@ -24,7 +24,7 @@ class YaziTipiOgretmeni(
     override fun satirlar(sayfaNo: Int): List<OgretmenSatiri>? {
         if (!denendi) {
             denendi = true
-            wq = WaraqaMotoru.ac(context)
+            wq = WaraqaMotoru.ac(context)?.also { w -> PdfOcr.calisan { w.durdur() } }
         }
         val w = wq ?: return null
         bildir(sayac)
@@ -35,6 +35,7 @@ class YaziTipiOgretmeni(
     val okunanSayfa get() = sayac
 
     override fun close() {
+        PdfOcr.calisan(null)
         wq?.close()
         wq = null
     }

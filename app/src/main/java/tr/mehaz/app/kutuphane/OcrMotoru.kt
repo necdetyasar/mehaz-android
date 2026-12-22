@@ -22,6 +22,7 @@ class OcrMotoru private constructor(private val api: TessBaseAPI, override val d
      * Döner: satırlar (metin, güven, kutu, paragraf başı).
      */
     override fun oku(g: GriGoruntu, tekSatir: Boolean): List<OcrSatiri> {
+        if (durdu) return emptyList()
         api.setPageSegMode(if (tekSatir) TessBaseAPI.PageSegMode.PSM_SINGLE_LINE else TessBaseAPI.PageSegMode.PSM_AUTO)
         api.setImage(g.piksel, g.genislik, g.yukseklik, 1, g.genislik)
         // Tanıma getHOCRText ile çalıştırılır ([durdur] yalnız bu yolla keser); sonuçlar yineleyiciden satır satır okunur.
@@ -48,7 +49,12 @@ class OcrMotoru private constructor(private val api: TessBaseAPI, override val d
     }
 
     /** Sürmekte olan tanımayı keser (başka iş parçacığından çağrılabilir). */
-    override fun durdur() = runCatching { api.stop() }.let { }
+    override fun durdur() {
+        durdu = true
+        runCatching { api.stop() }
+    }
+
+    @Volatile private var durdu = false
 
     override fun close() = api.recycle()
 

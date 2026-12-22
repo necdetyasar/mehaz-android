@@ -6,10 +6,14 @@ import tr.mehaz.app.core.pdf.GriGoruntu
 import tr.mehaz.app.core.pdf.OcrDuzeni
 import tr.mehaz.app.core.pdf.OcrSatiri
 import tr.mehaz.app.core.pdf.waraqa.KarmaKarar
+import tr.mehaz.app.core.pdf.waraqa.SayfaDuzeltici
 import tr.mehaz.app.core.pdf.waraqa.Waraqa
 import tr.mehaz.app.core.pdf.waraqa.WaraqaOnnx
 import java.io.Closeable
 import java.io.File
+
+/** Başka iş parçacığından kesilebilen okuma. */
+fun interface Durdurulabilir { fun durdur() }
 
 /**
  * Sayfa ya da satır görüntüsünü okuyan OCR motoru (3.0.0, K76). Dile göre seçilir ([ac]):
@@ -18,19 +22,19 @@ import java.io.File
  * - Karışık: Waraqa satırları bulur ve okur; Latin yazılı satır Tesseract'a (Türkçe) verilir.
  * Hiçbiri metin uydurmaz; sonuç "OCR – kontrol edilmedi" sayılır. İş parçacığı güvenli değildir.
  */
-interface OcrOkuyucu : Closeable {
+interface OcrOkuyucu : Closeable, Durdurulabilir {
     val dil: String
     /** Hangi motor (kayıt ve "Örnek sayfa dene" için): "tesseract", "waraqa", "waraqa+tesseract". */
     val motorAdi: String
     fun oku(g: GriGoruntu, tekSatir: Boolean = false): List<OcrSatiri>
-    /** Süren okumayı keser (başka iş parçacığından). */
-    fun durdur()
+    /** Süren okumayı keser (başka iş parçacığından); motor sonra yeniden kullanılmaz, kapatılır. */
+    override fun durdur()
 
     companion object {
         private const val ETIKET = "MehazOcr"
 
         fun ac(context: Context, dil: String): OcrOkuyucu? {
-            if (dil == OcrDuzeni.TURKCE) return OcrMotoru.ac(context, dil)
+            if (dil == OcrDuzeni.TURKCE) return OcrMotoru.ac(context, dil)?.let { TurkceOkuyucu(it) }
             val wq = WaraqaMotoru.ac(context)
             if (wq == null) {
                 Log.w(ETIKET, "Waraqa açılamadı; Tesseract ile devam")
@@ -45,6 +49,12 @@ interface OcrOkuyucu : Closeable {
             return KarmaOkuyucu(wq, tess, dil)
         }
     }
+}
+
+/** Türkçe sayfa: zemin, eğiklik ve bükülme düzeltilir, sonra Tesseract okur (3.0.2). */
+class TurkceOkuyucu(private val tess: OcrMotoru) : OcrOkuyucu by tess {
+    override fun oku(g: GriGoruntu, tekSatir: Boolean): List<OcrSatiri> =
+        tess.oku(if (tekSatir) g else SayfaDuzeltici.duzelt(g), tekSatir)
 }
 
 /** Waraqa ile yalnız Arapça okuma. */
@@ -64,7 +74,10 @@ class WaraqaOkuyucu(private val wq: Waraqa, override val dil: String) : OcrOkuyu
     override fun close() = wq.close()
 }
 
-/** Karışık sayfa: Arapça satır Waraqa'dan, Latin yazılı satır Tesseract'tan (Türkçe). */
+/**
+ * Dili bilinmeyen ya da karışık sayfa: Arapça satır Waraqa'dan, Latin yazılı satır Tesseract'tan (Türkçe). Güvenilir
+ * tek Arapça satırı olmayan sayfa Türkçedir: bütünü Tesseract ile okunur, araya yanlış Arapça harf girmez (3.0.2).
+ */
 class KarmaOkuyucu(private val wq: Waraqa, private val tess: OcrMotoru, override val dil: String) : OcrOkuyucu {
     override val motorAdi = "waraqa+tesseract"
 
@@ -78,9 +91,17 @@ class KarmaOkuyucu(private val wq: Waraqa, private val tess: OcrMotoru, override
         }
         val s = wq.sayfa(g)
         val arap = wq.ocrSatirlari(s)
+        if (KarmaKarar.turkceSayfaMi(arap)) return tess.oku(s.goruntu)
+        val latinVar = arap.any { KarmaKarar.latinSatirMi(it.metin) }
         return arap.mapIndexed { i, satir ->
-            if (!KarmaKarar.latinSatirMi(satir.metin)) satir
-            else {
+            if (!KarmaKarar.latinSatirMi(satir.metin)) {
+                // Güveni düşük "Arapça" satır Türkçe olabilir: Tesseract emin biçimde Latin okursa o alınır.
+                if (!latinVar || satir.guven >= KarmaKarar.GUVENLI_ARAPCA) return@mapIndexed satir
+                val t = tess.oku(wq.satirGoruntusu(s, i), tekSatir = true)
+                val metin = t.joinToString(" ") { it.metin }
+                val guven = if (t.isEmpty()) 0f else t.map { it.guven }.average().toFloat()
+                if (guven >= 70f && KarmaKarar.latinSatirMi(metin)) satir.copy(metin = metin, guven = guven) else satir
+            } else {
                 val t = tess.oku(wq.satirGoruntusu(s, i), tekSatir = true)
                 if (t.isEmpty()) satir.copy(metin = "", guven = 0f)
                 else satir.copy(

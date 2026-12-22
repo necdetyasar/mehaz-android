@@ -8,26 +8,17 @@ import tr.mehaz.app.nuqta.Nuqta
 import java.io.File
 import java.security.MessageDigest
 
-/** OCR ayarları (3.0.0, K76): Ayarlar › Kütüphane › OCR. */
+/**
+ * OCR ayarları: Ayarlar › Kütüphane › OCR. 3.0.2 (K79): "Ne zaman" ayarı kalktı, Nuqta kitap eklerken çalışmaz; yalnız
+ * "Örnek sayfa dene"de elle seçilir.
+ */
 object OcrAyarlari {
-    /** Nuqta (hassas okuma) hangi Arapça sayfalarda çalışsın. */
-    enum class HassasKip(val ad: String, val aciklama: String) {
-        KAPALI("Kapalı", "Arapça sayfalar yalnız Waraqa ile okunur"),
-        SUPHELI("Emin olunmayan sayfalarda", "Waraqa'nın emin olmadığı sayfa Nuqta ile yeniden okunur"),
-        HEPSI("Bütün Arapça sayfalarda", "Her Arapça sayfa Nuqta ile okunur (çok yavaş)"),
-    }
-
     enum class Boy(val ad: String, val aciklama: String, val piksel: Int) {
         HASSAS("Hassas", "2,4 MP: en doğru, daha yavaş", NuqtaBoyut.HASSAS),
         HIZLI("Hızlı", "1,2 MP: yaklaşık iki kat hızlı, birkaç kelime daha fazla hata", NuqtaBoyut.HIZLI),
     }
 
     private fun p(c: Context) = c.applicationContext.getSharedPreferences("ocr", Context.MODE_PRIVATE)
-
-    fun hassasKip(c: Context): HassasKip =
-        runCatching { HassasKip.valueOf(p(c).getString("hassas", null) ?: "") }.getOrDefault(HassasKip.SUPHELI)
-
-    fun hassasKip(c: Context, k: HassasKip) = p(c).edit().putString("hassas", k.name).apply()
 
     fun boy(c: Context): Boy = runCatching { Boy.valueOf(p(c).getString("boy", null) ?: "") }.getOrDefault(Boy.HIZLI)
 
@@ -39,6 +30,23 @@ object OcrAyarlari {
  * ağ yok); eklenirken SHA-256 özeti Hugging Face'teki değerle karşılaştırılır, tutmayan dosya alınmaz.
  */
 object NuqtaMotoru {
+    /** Yerel motorda tek model durur: açma, okuma ve kapatma bir bütün olarak sıraya girer. */
+    private val kilit = Any()
+
+    /** Sayfayı okur; [kesildi] true olunca (ve [durdurucu] çağrılınca) bırakır. Açılamazsa null. */
+    fun oku(c: Context, g: tr.mehaz.app.core.pdf.GriGoruntu, piksel: Int, kesildi: () -> Boolean, durdurucu: (Durdurulabilir?) -> Unit): Nuqta.Sonuc? =
+        synchronized(kilit) {
+            if (kesildi()) return null
+            ac(c)?.use { nq ->
+                durdurucu(Durdurulabilir { nq.durdur() })
+                try {
+                    if (kesildi()) null else nq.oku(g, piksel)
+                } finally {
+                    durdurucu(null)
+                }
+            }
+        }
+
     private const val ETIKET = "MehazNuqta"
 
     fun klasor(c: Context) = File(c.filesDir, "nuqta")
@@ -104,7 +112,7 @@ object NuqtaMotoru {
         }
     }
 
-    fun ac(c: Context): Nuqta? {
+    private fun ac(c: Context): Nuqta? {
         val (model, mmproj) = kurulu(c) ?: return null
         return try {
             val isSayisi = Runtime.getRuntime().availableProcessors().coerceIn(2, 6)

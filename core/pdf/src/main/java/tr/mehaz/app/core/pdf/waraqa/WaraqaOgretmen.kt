@@ -21,7 +21,7 @@ class WaraqaOgretmen(
         val uzun = max(w, h) * o
         if (uzun > enUzunKenar) o *= enUzunKenar / uzun
         val g = belge.goruntu(sayfaNo, o) ?: return null
-        val s = wq.sayfa(g)
+        val s = wq.sayfa(g, duzelt = false)
         if (s.donus != 0) return null
         return s.satirlar.map { r ->
             OgretmenSatiri(r.tanima.metin, r.kutu.x0 / o, h - r.kutu.y1 / o, r.kutu.x1 / o, h - r.kutu.y0 / o)
