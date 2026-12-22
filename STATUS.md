@@ -1,18 +1,18 @@
 # Durum
 
 - Tarih: 22 Aralık 2026
-- Sürüm: **3.0.2 (102)** (K79: taranmış Arapça, anında duraklatma, cam alt çubuk). APK: `aea7722`, CI 51031729061 başarılı (derleme, bütün testler, lint, imza), SHA-256 `9c19a4c12b72061fc630de3a3558707c5cce04bb73b1838ccd7c9779abebf26b`. Telefonda kurulu olan: 3.0.1 (101).
+- Sürüm: **3.0.3 (103)** (K80: orijinal dosyalar, kontrol takibi, sırayla ve paylaşarak ekleme, hata kayıtları). APK: `d63e91c`, CI 51060223554 başarılı (derleme, bütün testler, lint, imza), SHA-256 `b8d737ae815fd0302c7b1d28dd7431f3480e5b042111a2bccea413b7414d0000`. Telefonda kurulu olan: 3.0.2 (102).
 - Dal: yalnız `main` (K77).
 - **Sıradaki: Mim, sonra Vird** (`PLAN.md` Aşama 6–7). Önce 3.0.0'ın düzenine göre plan hazırlanıp kullanıcıya onaylatılacak.
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM
 
 ## Açık kalanlar
-- 3.0.2 telefonda denenmedi: OCR hızı (hedef 10 Arapça sayfa en çok 2 dakika), gerçek eski baskı ve gerçek fotoğraf, duraklatma, cam çubuk.
-- Taranmış PDF, fotoğraf ve EPUB 3.0.2 kurulduktan sonra yeniden eklenmeli (yerinde yenilenir, notlar korunur).
+- **3.0.3 telefonda denenmedi** (yeni ekranların hepsi, karma sayfa, paylaşma, bildirim, Nuqta ile yeniden oku).
+- Eski kitapların orijinali yok: aynı dosya yeniden seçilince bağlanır; PDF metin sürümü 7 olduğu için PDF ve fotoğraf kitapları bu sırada yeniden okunur (notlar korunur).
+- Fotoğraf kitabında OCR önbelleği yok: Sürdür fotoğrafları baştan okur.
 - İki sütunlu Arapça sayfada harekeli hata %5,9 (harfler %0,1).
-- Metinli PDF'te kalan küçük kusurlar: kaydırılmış harekelerin bir kısmı komşu harfte ("لُبْسُ"), satır sonunda bölünen asıl tireli kelime birleşiyor ("farz-ı" → "farzı"), "]" ile bitişik dizilmiş kelime arasında boşluk yok, noktalı dolgu satırı metne ekleniyor.
+- Metinli PDF'te kalan küçük kusurlar: kaydırılmış harekelerin bir kısmı komşu harfte ("لُبْسُ"), "]" ile bitişik dizilmiş kelime arasında boşluk yok, noktalı dolgu satırı metne ekleniyor.
 - 3.0.0'ın telefon denemesi madde madde kaydedilmedi; OCR hızı, Waraqa/Nuqta isabeti ve bellek telefonda ölçülmedi.
-- Araştır ve Defterim'deki bölüm adı, kullanıcının eklediği başlıkları henüz kullanmıyor.
 
 ## Kullanıcıdan beklenenler (Mim ve Vird'e gelince)
 - Dil modeli, anlam modeli, Türkçe dinleme ve ses dosyaları (telefonda ölçülerek seçilir).
@@ -20,6 +20,12 @@
 
 ## Görev günlüğü
 (Her görev sonunda: tarih · görev · yapılan · test sonucu · açık kalan · telefonda onay durumu. 3.0.0'dan önceki günlük git geçmişindedir: `git show 3ef4ef9:STATUS.md`.)
+
+### 22.12.2026 · 3.0.3 (K80) · Orijinal dosyalar, kontrol takibi, sırayla ekleme, hata kayıtları
+- Kullanıcı 3.0.2'yi telefonda denedi (duraklatınca "İptal edildi" yazması, fotoğrafın orijinalinin saklanmaması, karma sayfanın bozuk okunması); sonra genel tarama maddeleriyle birlikte 14 maddeyi tek sürüm olarak onayladı.
+- Yapılan: `KarmaSayfa`; şema v13 `page_edit`; `OzgunDosya` ve Orijinal dosyalar ekranı; `IceAktarma` sırası (`files/sirada/`, açılışta Sürdür), Paylaş / Birlikte aç, sonuç bildirimi; `OzgunSayfaActivity` (fotoğraf, parolalı PDF, sıradaki sayfa, Nuqta ile yeniden oku); Hatalar ve kayıtlar; yedek hatırlatması; `KitapMetni`; kaynağıyla paylaş (M21); "farz-ı"; kullanıcı başlıkları bölüm adı olarak.
+- Test: core:database 236 test ve bütün birim testler CI 51060223554'te geçti; paylaş düğmesi masaüstü Chromium'da denendi. APK bu ortama indirilemedi; özet ve imza CI kaydından.
+- **Telefonda denenmedi.** Bağımsız denetçi çalıştırılmadı.
 
 ### 22.12.2026 · 3.0.2 (K79) · Taranmış Arapça, hız, anında duraklatma, EPUB, Türkçe fotoğraf, cam çubuk
 - Kullanıcı 6 maddelik planı onayladı: "nihai olarak bu maddeleri revize et ve 3.0.2 APK hazırla".
