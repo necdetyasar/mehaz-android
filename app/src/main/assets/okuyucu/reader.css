@@ -126,6 +126,9 @@ mark,.sm{background:var(--mark);color:inherit;border-radius:4px;padding:0 1px}
 #selbar.on{display:flex}
 #selbar button{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;position:relative;z-index:1}
 #selbar .dot{width:20px;height:20px;margin:0}
+/* 3.2.0 (M22): yazılı düğme; dar ekranda çubuk taşmasın diye düğmeler hafif daralır. */
+#selbar button.tx{width:auto;padding:0 10px;font-weight:600;font-size:15px}
+#selbar{max-width:calc(100vw - 16px)}#selbar button{flex:0 1 44px}#selbar button.tx{flex:0 0 auto}
 /* sheets */
 #bd{position:fixed;inset:0;z-index:70;display:none;background:rgba(10,16,30,.35)}
 #bd.on{display:block}#bd.clear{background:transparent}

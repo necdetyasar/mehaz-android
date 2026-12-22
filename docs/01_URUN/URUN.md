@@ -4,7 +4,8 @@
 - **Me'haz** (مأخذ, "kaynak"). `tr.mehaz.app`, mehaz.tr. Yalnız kişisel kullanım; mağaza yayını yok.
 - İnternetsiz, reklamsız, hesapsız. Kitap, not, sohbet, hafıza ve model telefonda kalır.
 - 3.0.0: **Kütüphane ve okuyucu**, kelime araması, Defterim, OCR'lı kitap ekleme.
-- 3.1.0 (K81): **Mim** (ميم) — Sor: kitaplarda anlamca arama. Sırada Mana (3.2.0), Konuş (3.3.0), Ses (3.4.0).
+- 3.1.0 (K81): **Mim** (ميم) — Sor: kitaplarda anlamca arama. 
+- 3.2.0 (K82): okuyucuda **Mana** (kırık ve toplu mana). Sırada Konuş (3.3.0), Ses (3.4.0).
 - Donanım: asgari 12 GB RAM (referans Xiaomi 14). Sabit bellek bütçesi yoktur; daha güçlü cihazda daha büyük model kod değişmeden çalışır.
 
 ## Mim'in kipleri (K81)
@@ -33,6 +34,7 @@ Arayüzde bu adlar kullanılır. Mim'in ekran adları: `docs/05_ARAMA_MIM/EKRANL
 | Alt çubuk (K60, K70) | **Araştır · Kütüphane · Defterim · Ayarlar** | Yalnız simge |
 | Araştır, + paneli (K81) | **Bul · Sor · Konuş** | Bul: kelime araması, yapay zekâ yok. Sor: anlam araması. Konuş: önizleme |
 | Araştır › Bul (K69) | **Tam ifade · Tüm kelimeler** | Eşleşme |
+| Okuyucu, Arapça seçim (K82) | **Mana** → **Kırık mana · Toplu mana · Kitaplarındaki yakın yerler** | Modelin yazdığı kaynak değildir |
 | Defterim | **Notlar · Vurgular · Yer İmleri · Pasajlar** | Alt çubukta kendi sekmesi (K60) |
 | Kalite etiketi | **OCR – kontrol edilmedi** | Taranmış ve okunup onaylanmamış metin |
 | Araştır süzgeci (K76) | **Dil: Hepsi · Türkçe · Arapça** | Kitabın diline göre; "Karma" kitap Türkçe ve Arapça'da da çıkar |

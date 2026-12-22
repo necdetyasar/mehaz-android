@@ -11,8 +11,9 @@ Aşama sırası ve kapsamın **tek yetkili belgesi** budur. Kullanım: Claude Co
 | Kitaplar, okuyucu, Lafız araması (Türkçe, Arapça), Defterim, yedek, sistem, Ayarlar | Bitti (3.0.0) |
 | Kitap ekleme: PDF, taranmış PDF ve fotoğraf (OCR), EPUB, DOCX, TXT, MD, OpenITI | Bitti (3.0.0) |
 | Orijinal dosyalar, kontrol takibi, birden çok kitap ve paylaşarak ekleme, Hatalar ve kayıtlar, yedek hatırlatması, metin olarak kaydetme (K80) | Bitti (3.0.3); telefonda denendi |
-| **Mim** (K81): esnek model altyapısı, **Sor**, deneme ekranı | Kodlandı (3.1.0); telefonda onay bekliyor |
-| Mim: **Mana** (3.2.0) · **Konuş** ve hafıza (3.3.0) · **Ses** (3.4.0) | Yapılacak; sırayla, her biri telefonda onaylanınca |
+| **Mim** (K81): esnek model altyapısı, **Sor**, deneme ekranı | Bitti (3.1.0); telefonda denendi |
+| Mim: **Mana** ve Sor'da ilgisizleri ayırma (K82) | Kodlandı (3.2.0); telefonda onay bekliyor |
+| Mim: **Konuş** ve hafıza (3.3.0) · **Ses** (3.4.0) | Yapılacak; sırayla, her biri telefonda onaylanınca |
 
 Biten aşamaların (0–5, T, 8, 9, 11) eski kartları git geçmişindedir (`3ef4ef9`, `PLAN.md`). Koddaki "Görev 2.4", "Görev 8.4" gibi atıflar o kartlaradır.
 
@@ -36,7 +37,10 @@ Bütün parçalarda geçerli: motor modelden bağımsızdır (koda model adı gi
 Telefonda: birkaç kitapla tarama hızı, Sor'un isabeti, çeviri süresi, ısınma.
 
 ### 6.2 Mana (3.2.0) · Parçalı · Zor
-Arapça metni kod böler, model yalnız anlam yazar; açıklama kullanıcının kendi lügat ve şerh kitaplarından gelir; Arapça metin veritabanındakiyle harfi harfine karşılaştırılır. Sonuç iyi değilse öyle söylenir.
+- a) **Mana kartı:** okuyucuda Arapça seçilince çubukta Mana; kartta kırık mana, altında toplu mana. Model ibarelere ayırır ve mana yazar; ekrandaki Arapça kitabınkidir (harf harf hizalanır), atlanan kelime görünür. Kullanıcının kitaplarındaki yakın yerler kartın altında.
+- b) **Sor'da ilgisizler:** soruyla ilgisi olmayan yerler listelenmez; sınır, konu dışı örnek sorularla kullanıcının kendi dizininde ölçülür. İstenirse yine gösterilir.
+
+Telefonda: mananın doğruluğu ve süresi, uzun seçim, "deneme" gibi ilgisiz kelimeler.
 
 ## Aşama 7 — Mim: Konuş ve Ses (K81)
 Bu aşamanın her görevinde oku: `docs/06_HIFZ_VIRD/VIRD.md`.

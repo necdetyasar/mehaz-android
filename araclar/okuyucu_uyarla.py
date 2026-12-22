@@ -387,4 +387,11 @@ rep(""" if(a==='toc'){tocAdd(i.text);return}
 rep("""copy:'<rect""","""share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',copy:'<rect""")
 rep("PDF yeniden eklenince bağlanır","aynı dosya yeniden eklenince bağlanır")
 
+# M22 (3.2.0, K82): Arapça seçimde seçim çubuğunun başında "Mana"; seçim {t:'mana',bk,n,text} ile uygulamaya gider.
+rep("""selbar.innerHTML=`<button data-a="h1\"""","""selbar.innerHTML=(/[\\u0621-\\u064A]/.test(i.text)?'<button data-a="mana" class="tx">Mana</button>':'')+`<button data-a="h1\"""")
+rep(""" if(a==='toc'){tocAdd(i.text);return}
+""",""" if(a==='mana'){const t=i.text.replace(/\\s+/g,' ').trim();if((t.match(/[\\u0621-\\u064A]/g)||[]).length>400){toast('Mana için daha kısa bir yer seç');return}send({t:'mana',bk:cur.b.id,n:cur.n,text:t});getSelection().removeAllRanges();selbar.classList.remove('on');return}
+ if(a==='toc'){tocAdd(i.text);return}
+""")
+
 open(sys.argv[2],'w').write(out)

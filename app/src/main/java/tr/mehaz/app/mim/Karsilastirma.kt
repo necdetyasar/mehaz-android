@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import tr.mehaz.app.SorDuzeni
 import tr.mehaz.app.core.database.anlam.AnlamDizini
+import tr.mehaz.app.core.database.anlam.Ilgililik
 import tr.mehaz.app.core.database.anlam.Parcalayici
 import tr.mehaz.app.core.database.anlam.Vektor
 import tr.mehaz.app.kutuphane.AramaServisi
@@ -85,7 +86,10 @@ object Karsilastirma {
                         // Arama bağlantısı yalnız arama iş parçacığında kullanılır.
                         val is_ = java.util.concurrent.FutureTask {
                             val d = AnlamDizini(KutuphaneDeposu.arama(app))
-                            SorDuzeni.birlestir(d.ara(m.id, v, "tr", k, ADET), d.ara(m.id, v, "ar", k, ADET))
+                            val bicim = if (arapca != null) Ilgililik.Bicim.IKISI else if (Parcalayici.dil(s) == "ar") Ilgililik.Bicim.AR else Ilgililik.Bicim.TR
+                            val sinir = IlgiSiniri.al(app, m, d)
+                            fun ara(dil: String) = IlgiSuzgeci.suz(d.ara(m.id, v, dil, k, ADET), s, arapca, sinir?.al(bicim, dil)).kalan
+                            SorDuzeni.birlestir(ara("tr"), ara("ar"))
                         }
                         AramaServisi.sirada(is_)
                         Taraf(m.id, yerler = is_.get(), sureMs = SystemClock.elapsedRealtime() - bas)

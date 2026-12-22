@@ -262,6 +262,12 @@ class AraState {
         dahaYukleniyor = SorServisi.daha(context)
     }
 
+    /** Sor: ilgisiz görülüp gösterilmeyen yerler de gelsin (3.2.0, K82). */
+    fun elenenleriGoster(context: Context) {
+        if (dahaYukleniyor || sonuc !is AramaSonucu.Anlam) return
+        dahaYukleniyor = SorServisi.hepsiniGoster(context)
+    }
+
     /** Bul ↔ Sor; sonuç ekranı açıksa aynı yazı yeni kiple yeniden aranır. */
     fun modSec(context: Context, yeni: AraModu) {
         if (mod == yeni) return

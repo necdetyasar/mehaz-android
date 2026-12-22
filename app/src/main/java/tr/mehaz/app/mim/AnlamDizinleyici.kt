@@ -111,7 +111,8 @@ object AnlamDizinleyici {
             val dizin = AnlamDizini(KutuphaneDeposu.vt(app))
             // Kaldırılan modellerin dizini yer tutmasın (türetilmiş veri; kitaplara dokunmaz).
             dizin.kalanlariSil(modeller.map { it.id })
-            while (true) dizin.sil(sifirlanacak.poll() ?: break)
+            while (true) (sifirlanacak.poll() ?: break).let { dizin.sil(it); IlgiSiniri.sifirla(app, it) }
+            IlgiSiniri.temizle(app, modeller.map { it.id })
             val d = deneme
             val isler = d?.first.orEmpty().mapNotNull { id -> modeller.firstOrNull { it.id == id }?.let { Is(it, d!!.second, true) } } +
                 listOfNotNull(Modeller.model(app, ModelRolu.ANLAM)?.let { Is(it, kapsam(app), false) })
@@ -124,6 +125,8 @@ object AnlamDizinleyici {
                     tr.mehaz.app.dizin.DizinHizmeti.baslat(app)
                     if (!tara(app, dizin, i, ilk)) return
                 }
+                // Tarama bitince ilgisizlik sınırı bir kez ölçülür (3.2.0); ölçülemezse Sor yine çalışır.
+                if (!durdu) runCatching { IlgiSiniri.al(app, i.model, dizin, taze = true) }.onFailure { Log.w(ETIKET, "İlgi sınırı ölçülemedi", it) }
                 if (i.deneme && i === isler.last { it.deneme }) ana.post { if (deneme === d) deneme = null }
                 if (!i.deneme) dizin.durum(i.model.id, i.kitaplar).let { s -> yaz(TaramaDurumu.Hazir(s.hazirKitap, s.toplamSayfa)) }
             }

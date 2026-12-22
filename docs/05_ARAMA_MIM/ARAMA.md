@@ -55,3 +55,13 @@ gösterim: tr1, ar1, tr2, ar2 … → üst dal → alt dal → eser; en ilgili o
 - Dokununca okuyucu o sayfada açılır, bulunan parça boyanır.
 - Taranmamış kitap varsa sayısı yazılır. Anlam araması bütün yerleri bulmayı garanti etmez; "Mim yanılabilir" yazılır.
 - Sözlük, Hibrit ve model elemesi yoktur.
+
+### İlgisizleri ayırma (3.2.0, K82)
+Anlam araması her zaman en yakın yerleri verir; kitaplarda konu yoksa onlar da ilgisizdir.
+```
+sondalar.json: konu dışı 36 soru (Türkçe + Arapça) → her modelin dizininde en yakın yerlerinin uzaklığı → sınırlar
+yer gösterilir: uzaklık ≤ sıkı sınır  ya da  (sorunun kelimesi yerde geçiyor ve uzaklık ≤ gevşek sınır)
+```
+- Sınır her model, soru dili ve kitap dili için ayrı; bir iki kelimelik yazının sıkı sınırı ayrıdır. `files/mim/sinir/<model>.json`; tarama bitince ölçülür, taranan sayfa %20 değişince yenilenir. Yedeğe girmez.
+- Elenen yer varsa listenin altında **Daha az ilgili yerleri de göster**; hiç yer kalmadıysa **Yine de en yakın yerleri göster**.
+- Kusursuz değildir: ilgisiz bir kelime birkaç yer verebilir, zayıf Türkçe-Arapça modelde ve Dil modeli yokken doğru bir Arapça yer elenebilir.

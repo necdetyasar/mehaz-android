@@ -148,6 +148,22 @@ class AnlamDiziniTest {
         assertTrue(dizin.durum(a).hazir)
     }
 
+    @Test fun enYakinlarHerSoruIcinAyriOlculur() {
+        kitap("k1", "tr", "su bir", "oruç iki"); kitap("k2", "tr", "zekât üç")
+        val g = Uydurma(a)
+        assertEquals(null, dizin.enYakinlar(a, listOf(soru(g, "su")), "tr"))
+        dizin.calis(g)
+        // 12'den çok soru birkaç okumaya bölünür; sıra korunur.
+        val l = List(15) { soru(g, if (it % 2 == 0) "su" else "zekât") }
+        val r = dizin.enYakinlar(a, l, "tr")!!
+        assertEquals(15, r.size)
+        assertTrue(r.all { it < 0.01 })
+        assertEquals(dizin.ara(a, soru(g, "su"), "tr", null, 1).single().uzaklik, r[0], 1e-6)
+        vt.calistir("UPDATE book SET archived_at=5 WHERE id='k2'")
+        assertTrue(dizin.enYakinlar(a, listOf(soru(g, "zekât")), "tr")!!.single() > 0.5)
+        assertEquals(null, dizin.enYakinlar(a, listOf(soru(g, "su")), "ar"))
+    }
+
     @Test fun parcalamaButunKelimeleriKapsar() {
         val metin = List(95) { "k$it" }.joinToString("  ")
         val p = Parcalayici.parcala("\u0001$metin\u0002 ")

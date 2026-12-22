@@ -157,6 +157,7 @@ private fun TarafSonucu(t: Karsilastirma.Taraf, soru: String) {
     t.hata?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
     if (t.sureMs > 0) Text("%.1f sn".format(java.util.Locale.forLanguageTag("tr"), t.sureMs / 1000.0), style = MaterialTheme.typography.bodySmall, color = gri)
     t.metin?.let { Text(it, style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Rtl), modifier = Modifier.fillMaxWidth()) }
+    if (t.hata == null && t.metin == null && t.yerler.isEmpty()) Text("İlgili yer bulunamadı", style = MaterialTheme.typography.bodySmall, color = gri)
     t.yerler.forEach { YerKarti(it, t.model, soru) }
 }
 

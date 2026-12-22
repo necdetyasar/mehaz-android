@@ -10,7 +10,7 @@
 | Yer | İş | Motor | Durum |
 |---|---|---|---|
 | **Anlam** | Soruya anlamca yakın yerleri bulur | llama.cpp (GGUF) | 3.1.0 |
-| **Dil** | Soruyu Arapçaya çevirir; sonra Mana ve Konuş | llama.cpp (GGUF) | 3.1.0 |
+| **Dil** | Soruyu Arapçaya çevirir, Mana yazar (3.2.0); sonra Konuş | llama.cpp (GGUF) | 3.1.0 |
 | **Dinleme** | Konuşmayı yazıya çevirir | ONNX | 3.4.0 |
 | **Ses** | Yazıyı okur (ayet hariç) | ONNX | 3.4.0 |
 

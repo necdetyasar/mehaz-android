@@ -47,19 +47,22 @@ Eski `Kütüphane.html` okuyucunun birebir aynısı; aynı kod kullanılıyor.
 İnternet izni yoktur. Kitapların ve notların yalnız telefonunda durur; buluta gitmez. Yedeği nereye alacağını sen seçersin.
 
 ---
-## Mim (3.1.0)
+## Mim (3.2.0)
 Araştır'da **+** düğmesinde üç seçenek var:
 - **Bul:** yazdığın kelimeyi arar (eskisi gibi).
-- **Sor:** sorunu yazarsın, kitaplarında anlamca en yakın yerleri gösterir; Türkçe ve Arapça kitaplardan ayrı ayrı. Cevap yazmaz. Yere dokununca kitap o sayfada, yeri boyalı açılır. **İlgili / İlgisiz** ile işaretleyebilirsin.
+- **Sor:** sorunu yazarsın, kitaplarında anlamca en yakın yerleri gösterir; Türkçe ve Arapça kitaplardan ayrı ayrı. Cevap yazmaz; soruyla ilgisiz yerleri göstermez (altta düğmeyle yine de açabilirsin). Yere dokununca kitap o sayfada, yeri boyalı açılır. **İlgili / İlgisiz** ile işaretleyebilirsin.
 - **Konuş:** 3.3.0'da gelecek.
 
 ### İlk kurulum
 1. Tarayıcıda `huggingface.co/ggml-org/embeddinggemma-300M-GGUF` sayfasından `embeddinggemma-300M-Q8_0.gguf` (334 MB) dosyasını indir.
 2. **Ayarlar › Mim › Anlam › Model ekle** ile seç.
 3. **Taranacak kitaplar**'dan önce birkaç kitap seç; tarama bitince Sor'u dene. Sonra "Hepsi" yap, gece şarjda sürsün.
-4. İstersen Arapça için `huggingface.co/ggml-org/gemma-4-E4B-it-GGUF` sayfasından `gemma-4-E4B-it-Q4_0.gguf` (4,6 GB) dosyasını indirip **Dil** bölümüne ekle. Soruyu Arapçaya da çevirir; Arapça kitaplarda daha iyi bulur.
+4. İstersen Arapça için `huggingface.co/ggml-org/gemma-4-E4B-it-GGUF` sayfasından `gemma-4-E4B-it-Q4_0.gguf` (4,6 GB) dosyasını indirip **Dil** bölümüne ekle. Soruyu Arapçaya da çevirir; Arapça kitaplarda daha iyi bulur. Mana da bununla çalışır.
 
 Eklenen dosya uygulamaya kopyalanır; indirdiğin kopyayı silebilirsin. Başka bir model denemek için onu da ekle, **Modelleri karşılaştır**'da aynı soruyu ikisine sor.
 
+### Mana
+Okurken Arapça bir yeri seç, çıkan çubukta **Mana**'ya dokun. Alttan açılan kartta üstte **kırık mana** (ibare ibare), altında **toplu mana**, en altta kitaplarındaki yakın yerler çıkar. Dil modeli gerekir. Arapça hep kitaptaki metindir; manayı model yazar, yanılabilir. Bir seferde birkaç cümle seç; uzun yer daha çok bekletir.
+
 ### Sırada
-Mana (3.2.0: Arapça yerin anlamı), Konuş (3.3.0: seni tanıyan arkadaş, ezber takibi, hatırlatma), Ses (3.4.0). Her biri önceki telefonda onaylanınca yapılır. Ayetler yapay sesle okunmaz.
+Konuş (3.3.0: seni tanıyan arkadaş, ezber takibi, hatırlatma), Ses (3.4.0). Her biri önceki telefonda onaylanınca yapılır. Ayetler yapay sesle okunmaz.

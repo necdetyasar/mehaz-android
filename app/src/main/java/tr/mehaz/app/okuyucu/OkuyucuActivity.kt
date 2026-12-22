@@ -20,7 +20,10 @@ import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import java.io.File
 import tr.mehaz.app.core.database.kitap.Kitaplik
+import tr.mehaz.app.core.designsystem.MehazTheme
+import tr.mehaz.app.core.designsystem.resolve
 import tr.mehaz.app.kutuphane.KutuphaneDeposu
+import tr.mehaz.app.mim.ManaServisi
 import java.util.concurrent.Executors
 import kotlin.math.roundToInt
 import androidx.compose.runtime.getValue
@@ -85,6 +88,9 @@ class OkuyucuActivity : ComponentActivity() {
     private var hazirlik: java.util.concurrent.Future<Unit>? = null
     private var yanitci: JavaScriptReplyProxy? = null
     private var yanitsizGeri = 0
+    private var mana: ManaServisi.Durum? by androidx.compose.runtime.mutableStateOf(null)
+    private var sonMana: KopruIstegi.Mana? = null
+    private var manaGorunumu: androidx.compose.ui.platform.ComposeView? = null
     private var ustBosluk = 0
     private var altBosluk = 0
 
@@ -258,6 +264,7 @@ class OkuyucuActivity : ComponentActivity() {
                 runCatching { startActivity(Intent.createChooser(i, "Alıntıyı paylaş")) }
                     .onFailure { Log.w(ETIKET, "Alıntı paylaşılamadı", it) }
             }
+            is KopruIstegi.Mana -> if (istek.kitap == kitapId) manaAc(istek)
             KopruIstegi.SifirlamaOnayi -> sifirlamaSor()
             is KopruIstegi.EkranAcik -> if (istek.acik) {
                 window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -360,7 +367,39 @@ class OkuyucuActivity : ComponentActivity() {
         }
     }
 
+    /** Mana kartı (3.2.0, K82): okuyucunun üstünde, alttan açılan Compose paneli. */
+    private fun manaAc(istek: KopruIstegi.Mana) {
+        sonMana = istek
+        if (manaGorunumu == null) {
+            val tema = tr.mehaz.app.AppearancePreferences(applicationContext).loadTheme()
+            manaGorunumu = androidx.compose.ui.platform.ComposeView(this).also { v ->
+                v.setContent {
+                    MehazTheme(tema.resolve(systemDark = androidx.compose.foundation.isSystemInDarkTheme())) {
+                        mana?.let { d -> ManaKarti(d, altBosluk, onYeniden = { sonMana?.let(::manaAc) }, onDurdur = ::manaDurdur, onKapat = ::manaKapat) }
+                    }
+                }
+                val y = android.widget.FrameLayout.LayoutParams(-1, -2, android.view.Gravity.BOTTOM)
+                (webView.parent as android.widget.FrameLayout).addView(v, y)
+            }
+        }
+        ManaServisi.baslat(this, istek.kitap, istek.sayfaNo, istek.metin) { if (!isDestroyed) mana = it }
+    }
+
+    private fun manaDurdur() {
+        ManaServisi.birak()
+        mana = mana?.copy(asama = null, not = "Durduruldu.")
+    }
+
+    private fun manaKapat() {
+        ManaServisi.birak()
+        mana = null
+    }
+
     private fun geri() {
+        if (mana != null) {
+            manaKapat()
+            return
+        }
         val y = yanitci
         if (y == null || yanitsizGeri >= 2) {
             finish()
@@ -412,6 +451,7 @@ class OkuyucuActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        if (mana != null) ManaServisi.birak()
         ana.removeCallbacksAndMessages(null)
         arkaPlan.shutdown()
         if (::webView.isInitialized) {

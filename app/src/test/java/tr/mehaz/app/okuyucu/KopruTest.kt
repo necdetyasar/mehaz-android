@@ -170,6 +170,15 @@ class KopruTest {
     }
 
     @Test
+    fun manaIstegiDenetlenir() {
+        assertEquals(KopruIstegi.Mana("k1", 12, "الماء طاهر"), Kopru.cozumle("""{"t":"mana","bk":"k1","n":12,"text":" الماء طاهر "}"""))
+        assertNull(Kopru.cozumle("""{"t":"mana","bk":"k1","n":12,"text":"yalnız Türkçe"}"""))
+        assertNull(Kopru.cozumle("""{"t":"mana","bk":"../x","n":12,"text":"الماء"}"""))
+        assertNull(Kopru.cozumle("""{"t":"mana","bk":"k1","text":"الماء"}"""))
+        assertNull(Kopru.cozumle("""{"t":"mana","bk":"k1","n":1,"text":"${"ب".repeat(Kopru.EN_BUYUK_MANA + 1)}"}"""))
+    }
+
+    @Test
     fun baslatYanitiKapakBilgisi() {
         val m = MiniJson.oku(Kopru.baslatYaniti(1, "[]", null, "ornektr", null, 0, 0, true, kapakRengi = 0x5E2B33L, cilt = "2. cilt")) as Map<*, *>
         val c = m["cover"] as Map<*, *>

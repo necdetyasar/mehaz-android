@@ -66,7 +66,8 @@ internal fun SorBasligi(s: AramaSonucu.Anlam, yeniVar: Boolean, onYeni: () -> Un
     val r = s.sor
     Column(verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.XS.dp)) {
         Text(
-            if (r.yerler.isEmpty()) "Aranan kitaplarda gösterilecek bir yer bulunamadı."
+            if (r.yerler.isEmpty() && r.ceviri == Ceviri.Suruyor) "Türkçesiyle ilgili bir yer bulunamadı; Arapçasıyla da bakılıyor."
+            else if (r.yerler.isEmpty()) "Aranan kitaplarda bununla ilgili bir yer bulunamadı."
             else "En yakın ${r.yerler.size} yer · Mim yanılabilir, yerini kitaptan kontrol et",
             style = MaterialTheme.typography.bodyMedium, color = gri,
         )
@@ -96,6 +97,15 @@ internal fun SorSonu(s: AramaSonucu.Anlam, yukleniyor: Boolean, onDaha: () -> Un
     if (!s.sor.dahaVar) return
     OutlinedButton(onClick = onDaha, enabled = !yukleniyor, modifier = Modifier.fillMaxWidth()) {
         Text(if (yukleniyor) "Getiriliyor…" else "Daha fazla göster")
+    }
+}
+
+/** İlgisiz görülen yerler gizlidir; süzgeç yanılmış olabilir diye istenince açılır (3.2.0, K82). */
+@Composable
+internal fun ElenenYerler(s: AramaSonucu.Anlam, yukleniyor: Boolean, onGoster: () -> Unit) {
+    if (s.sor.dahaVar || s.sor.elenen == 0 || s.sor.ceviri == Ceviri.Suruyor) return
+    TextButton(onClick = onGoster, enabled = !yukleniyor, modifier = Modifier.fillMaxWidth()) {
+        Text(if (s.sor.yerler.isEmpty()) "Yine de en yakın yerleri göster" else "Daha az ilgili yerleri de göster", textAlign = TextAlign.Center)
     }
 }
 

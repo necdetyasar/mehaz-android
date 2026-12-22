@@ -2,11 +2,12 @@ package tr.mehaz.app.mim
 
 import tr.mehaz.app.core.database.MiniJson
 import tr.mehaz.app.core.database.anlam.Parcalayici
+import tr.mehaz.app.motor.DilModeli.Rol
 
 /** Mim'in dört model yeri (3.1.0, K81). Her yere, o işi yapan herhangi bir model takılabilir. */
 enum class ModelRolu(val anahtar: String, val ad: String, val aciklama: String) {
     ANLAM("anlam", "Anlam", "Sorunun anlamca yakın olduğu yerleri bulur"),
-    DIL("dil", "Dil", "Türkçe soruyu Arapçaya çevirir"),
+    DIL("dil", "Dil", "Türkçe soruyu Arapçaya çevirir, okuyucuda seçtiğin Arapçaya mana verir"),
     DINLEME("dinleme", "Dinleme", "Konuşmanı yazıya çevirir"),
     SES("ses", "Ses", "Yazıyı sesli okur"),
     ;
@@ -123,6 +124,40 @@ object MimIstemleri {
     const val DENEME_SORUSU = "Abdestin farzları nelerdir?"
 
     private const val EN_COK_HARF = 300
+
+    // Mana (3.2.0, K82): kullanıcının verdiği kurallar.
+    private const val TOPLU = "Sen klasik Arapça İslamî ilim metinlerini Türkçeye çeviren usta bir mütercimsin. Son verilen Arapça metnin tamamını " +
+        "doğru, akıcı ve doğal Türkçeyle çevir. Olumsuzluğu, şartı ve istisnayı aynen koru: \"لا … إلا\" kalıbında önce hükmü olumsuz söyle, sonra " +
+        "istisnayı ayrıca belirt. Metinde olmayan bilgi, yorum ya da açıklama ekleme; Arapça yazma. Yalnız çeviriyi yaz."
+    private const val KIRIK = "Sen medrese usulüyle kırık mana veren bir hocasın. Arapça metni sarf, nahiv, cümle yapısı ve anlam bütünlüğüne göre, " +
+        "sırasını bozmadan anlamlı ibarelere ayır ve her ibarenin Türkçe manasını yaz.\n" +
+        "- Her satır: ibare | mana\n" +
+        "- İbareyi metinden aynen kopyala; hiçbir kelimeyi atlama, ekleme, tekrarlama.\n" +
+        "- Kelimeleri mekanik şekilde parçalama: harf-i cer ile ismini, muzaf ile muzafun ileyhi, sıfat ile mevsufu, fiil ile failini ayırma. İbare çoğunlukla 2-4 kelimedir.\n" +
+        "- Mana, ibarenin cümledeki görevine ve verilen toplu manaya uysun; terimler toplu manadakiyle aynı olsun.\n" +
+        "- Metne dayanmayan yorum veya bilgi ekleme."
+
+    /** Yalnız biçimi gösteren iki kısa cümle; kullanıcıya gösterilmez. */
+    private val KIRIK_ORNEK = listOf(
+        Rol.KULLANICI to "Metin: من ستر مسلما ستره الله في الدنيا والآخرة\nToplu mana: Kim bir Müslümanın kusurunu örterse Allah da onun kusurunu dünyada ve ahirette örter.",
+        Rol.MODEL to "من ستر مسلما | Her kim bir Müslümanın kusurunu örterse\nستره الله | Allah da onun kusurunu örter\nفي الدنيا والآخرة | Dünyada ve ahirette",
+        Rol.KULLANICI to "Metin: ولا تجوز الصلاة عند طلوع الشمس إلا عصر يومه عند غروبها\nToplu mana: Güneş doğarken namaz kılmak caiz değildir; güneş batarken de yalnız o günün ikindisi kılınabilir.",
+        Rol.MODEL to "ولا تجوز الصلاة | Namaz kılmak caiz olmaz\nعند طلوع الشمس | Güneş doğarken\nإلا عصر يومه | Ancak o günün ikindisi müstesna\nعند غروبها | Güneş batarken",
+    )
+
+    fun topluMana(arapca: String): List<Pair<Rol, String>> = listOf(Rol.SISTEM to TOPLU, Rol.KULLANICI to Parcalayici.modelMetni(arapca))
+
+    fun kirikMana(arapca: String, toplu: String): List<Pair<Rol, String>> =
+        listOf(Rol.SISTEM to KIRIK) + KIRIK_ORNEK + (Rol.KULLANICI to "Metin: ${Parcalayici.modelMetni(arapca)}\nToplu mana: $toplu")
+
+    /** Toplu mana Türkçe olmalı; boşsa ya da çoğu Arapçaysa null. */
+    fun manayiDenetle(ham: String): String? {
+        val t = ham.substringAfterLast("</think>").lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.joinToString(" ")
+            .removePrefix("Toplu mana:").trim().trim('"', '“', '”', '*', ' ')
+        val harf = t.count { it.isLetter() }
+        val latin = t.count { it.isLetter() && Character.UnicodeScript.of(it.code) == Character.UnicodeScript.LATIN }
+        return t.takeIf { harf >= 2 && latin * 10 >= harf * 7 }
+    }
 
     /**
      * Model çevirisinin denetimi: ilk dolu satır, baştaki sayı ve tırnak atılır; çoğu Arapça harf değilse ya da

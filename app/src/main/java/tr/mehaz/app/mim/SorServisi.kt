@@ -6,6 +6,7 @@ import android.os.Looper
 import android.util.Log
 import tr.mehaz.app.SorDuzeni
 import tr.mehaz.app.core.database.anlam.AnlamDizini
+import tr.mehaz.app.core.database.anlam.Ilgililik
 import tr.mehaz.app.core.database.anlam.Parcalayici
 import tr.mehaz.app.core.database.anlam.Vektor
 import tr.mehaz.app.kutuphane.AramaServisi
@@ -35,6 +36,8 @@ data class SorSonucu(
     val tarananKitap: Int,
     val toplamKitap: Int,
     val dahaVar: Boolean,
+    /** Soruyla ilgisiz görüldüğü için gösterilmeyen yer (3.2.0, K82). */
+    val elenen: Int = 0,
 )
 
 /**
@@ -56,6 +59,8 @@ object SorServisi {
         @Volatile var vektor: FloatArray? = null
         @Volatile var ceviri: Ceviri = Ceviri.Gereksiz
         @Volatile var adet = ADIM
+        /** Kullanıcı "yine de göster" dedi: ilgisizler elenmez. */
+        @Volatile var hepsi = false
     }
 
     private val nesil = AtomicInteger()
@@ -116,10 +121,15 @@ object SorServisi {
     }
 
     /** Her dilde [ADIM] yer daha; başlatıldıysa true. */
-    fun daha(c: Context): Boolean {
+    fun daha(c: Context): Boolean = yenile(c) { it.adet = minOf(it.adet + ADIM, EN_COK) }
+
+    /** İlgisiz görülüp elenen yerleri de göster. */
+    fun hepsiniGoster(c: Context): Boolean = yenile(c) { it.hepsi = true }
+
+    private fun yenile(c: Context, degistir: (Is) -> Unit): Boolean {
         val app = c.applicationContext
         val i = simdiki ?: return false
-        i.adet = minOf(i.adet + ADIM, EN_COK)
+        degistir(i)
         AramaServisi.sirada {
             if (i.no != nesil.get()) return@sirada
             runCatching { ara(app, i) }
@@ -134,11 +144,24 @@ object SorServisi {
     private fun ara(app: Context, i: Is): SorSonucu {
         val dizin = AnlamDizini(KutuphaneDeposu.arama(app))
         val v = i.vektor!!
-        val l = listOf("tr", "ar").associateWith { if (it in i.diller) dizin.ara(i.model.id, v, it, i.kapsam, i.adet) else emptyList() }
+        val sinir = if (i.hepsi) null else IlgiSiniri.al(app, i.model, dizin)
+        val arapca = (i.ceviri as? Ceviri.Hazir)?.metin
+        val bicim = if (arapca != null) Ilgililik.Bicim.IKISI else if (Parcalayici.dil(i.soru) == "ar") Ilgililik.Bicim.AR else Ilgililik.Bicim.TR
+        var elenen = 0
+        var dahaVar = false
+        val l = listOf("tr", "ar").associateWith { dil ->
+            if (dil !in i.diller) return@associateWith emptyList()
+            val ham = dizin.ara(i.model.id, v, dil, i.kapsam, i.adet)
+            val s = IlgiSuzgeci.suz(ham, i.soru, arapca, sinir?.al(bicim, dil))
+            elenen += s.elenen
+            // Son grupta ilgili yer kalmadıysa arkası daha da uzaktır.
+            if (ham.size == i.adet && s.kalan.any { it in ham.takeLast(ADIM) }) dahaVar = true
+            s.kalan
+        }
         val d = dizin.durum(i.model.id, i.kapsam)
         return SorSonucu(
             i.soru, i.model.id, SorDuzeni.birlestir(l.getValue("tr"), l.getValue("ar")), i.ceviri,
-            d.hazirKitap, d.toplamKitap, dahaVar = i.adet < EN_COK && l.values.any { it.size == i.adet },
+            d.hazirKitap, d.toplamKitap, dahaVar = i.adet < EN_COK && dahaVar, elenen = elenen,
         )
     }
 

@@ -1,15 +1,19 @@
 # Durum
 
 - Tarih: 22 Aralık 2026
-- Sürüm: **3.1.0 (104)** (K81: Mim'in esnek model altyapısı, Sor, karşılaştırma ekranı). APK: `33eba5c`, CI 51126115175 başarılı (derleme, bütün testler, lint, imza), SHA-256 `0063f532d6988b94ea0a3a8f6fe7761c6af4640c16b9f2b8d452d5e16b0f4283`.
-- Önceki sürüm: 3.0.3 (103) (K80: orijinal dosyalar, kontrol takibi, sırayla ve paylaşarak ekleme, hata kayıtları). APK: `d63e91c`, CI 51060223554 başarılı (derleme, bütün testler, lint, imza), SHA-256 `b8d737ae815fd0302c7b1d28dd7431f3480e5b042111a2bccea413b7414d0000`. Telefonda kurulu ve denendi.
+- Sürüm: **3.2.0 (105)** (K82: okuyucuda Mana, Sor'da ilgisizleri ayırma). APK: derleme bekleniyor.
+- Önceki sürüm: 3.1.0 (104) (K81: Mim'in esnek model altyapısı, Sor, karşılaştırma ekranı). APK: `33eba5c`, CI 51126115175 başarılı (derleme, bütün testler, lint, imza), SHA-256 `0063f532d6988b94ea0a3a8f6fe7761c6af4640c16b9f2b8d452d5e16b0f4283`. Telefonda kurulu ve denendi.
+- Ondan önceki: 3.0.3 (103) (K80: orijinal dosyalar, kontrol takibi, sırayla ve paylaşarak ekleme, hata kayıtları). APK: `d63e91c`, CI 51060223554 başarılı (derleme, bütün testler, lint, imza), SHA-256 `b8d737ae815fd0302c7b1d28dd7431f3480e5b042111a2bccea413b7414d0000`. Telefonda kurulu ve denendi.
 - Dal: yalnız `main` (K77).
-- **Sıradaki:** 3.1.0 telefonda denenip onaylanınca Mana (3.2.0; `PLAN.md` 6.2). Onaysız başlanmaz.
+- **Sıradaki:** 3.2.0 telefonda denenip onaylanınca Konuş (3.3.0; `PLAN.md` 7.1). Onaysız başlanmaz.
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM
 
 ## Açık kalanlar
-- **3.1.0 telefonda denenmedi:** tarama hızı, Sor'un isabeti, çeviri süresi, bellek ve ısınma ölçülmedi; ekranlar yalnız derlendi, görüntüsüne bakılmadı.
-- 3.1.0'da modeller yalnız GGUF; ONNX desteği Dinleme ve Ses ile 3.4.0'da. Bağımsız denetçi çalıştırılmadı.
+- **3.2.0 telefonda denenmedi:** Mana kartı yalnız derlendi, görüntüsüne bakılmadı; mananın telefondaki süresi ölçülmedi.
+- **Mana yanılır:** sunucudaki denemede "سؤر" (artık) "pislik" diye, "ملء فيه" ve yolcunun cuması cümlesi yanlış çevrildi; "لا … إلا" kalıbında hüküm bazen bulanık. Ayetler ayrıca tanınmaz, mealleri kitaptan getirilmez.
+- **Sor süzgeci kusursuz değil:** önerilen modelle 26 ilgisiz yazıdan 11'i hiç, kalanı çoğunlukla 1–3 yer verdi (öncesi hep 20). Dil modeli yokken daha zayıf bir modelde doğru yerler de elenebiliyor (58'den 36); "Yine de göster" düğmesi bunun içindir.
+- 3.1.0'ın hızı, belleği ve ısınması ölçülmedi; küçük ve büyük model karşılaştırması telefonda yapılmadı.
+- Modeller yalnız GGUF; ONNX desteği Dinleme ve Ses ile 3.4.0'da. Bağımsız denetçi çalıştırılmadı.
 - 3.0.3'ün telefon denemesi madde madde kaydedilmedi.
 - Eski kitapların orijinali yok: aynı dosya yeniden seçilince bağlanır; PDF metin sürümü 7 olduğu için PDF ve fotoğraf kitapları bu sırada yeniden okunur (notlar korunur).
 - Fotoğraf kitabında OCR önbelleği yok: Sürdür fotoğrafları baştan okur.
@@ -24,6 +28,13 @@
 
 ## Görev günlüğü
 (Her görev sonunda: tarih · görev · yapılan · test sonucu · açık kalan · telefonda onay durumu. 3.0.0'dan önceki günlük git geçmişindedir: `git show 3ef4ef9:STATUS.md`.)
+
+### 22.12.2026 · 3.2.0 (K82) · Mana ve Sor'da ilgisizleri ayırma
+- Kullanıcı 3.1.0'ı denedi: "sonuçlar gayet iyi görünüyor… şimdi 3.2.0 A geçebilirsin"; ardından Sor'da "deneme" yazınca 20 ilgisiz sonuç geldiğini bildirdi, ikisinin birlikte yapılmasını istedi.
+- Yapılan: `KirikMana` (harf harf hizalama), `ManaServisi`, `ManaKarti`, okuyucu M22; `Ilgililik`, `IlgiSiniri`, `sondalar.json`. Şema değişmedi.
+- Ölçüm (sunucuda, birkaç metin): Mana istem denemesi 14 metin, seçilen istemde hüküm ters dönmedi; uygulamanın kodu gerçek motorla 11 metinde çalıştı, Arapça 11/11 birebir, metin başına 13–26 sn. Sor süzgeci önerilen modelle: doğru yer 63/63 korundu, ilgisiz yazılarda toplam sonuç 520'den 34'e indi.
+- Test: yerelde veritabanı testleri ve Mim testleri geçti; okuyucu masaüstü tarayıcıda denendi. CI: bekleniyor.
+- Açık: telefonda denenmedi. Bağımsız denetçi çalıştırılmadı.
 
 ### 22.12.2026 · 3.1.0 (K81) · Esnek model altyapısı, Sor, karşılaştırma
 - Kullanıcı: "Planı onaylıyorum, 3.1.0'ı kodlamaya başla".

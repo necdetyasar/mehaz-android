@@ -35,6 +35,9 @@ sealed interface KopruIstegi {
     /** Seçilen metin kaynağıyla başka uygulamaya gönderilir (3.0.3, K80); kullanıcı uygulamayı kendisi seçer. */
     data class Paylas(val metin: String) : KopruIstegi
 
+    /** Seçilen Arapça için Mana kartı (3.2.0, K82). */
+    data class Mana(val kitap: String, val sayfaNo: Int, val metin: String) : KopruIstegi
+
     data object SifirlamaOnayi : KopruIstegi
 
     data class EkranAcik(val acik: Boolean) : KopruIstegi
@@ -64,6 +67,7 @@ object Kopru {
 
     const val EN_BUYUK_MESAJ = 4 * 1024 * 1024
     const val EN_BUYUK_KOPYA = 200_000
+    const val EN_BUYUK_MANA = 4000
 
     private val KIMLIK = Regex("[A-Za-z0-9_-]{1,64}")
     private val DURUM_ALANLARI = setOf("prefs", "pos", "last", "marks", "hls")
@@ -121,6 +125,12 @@ object Kopru {
             "share" -> (m["text"] as? String)
                 ?.takeIf { it.isNotBlank() && it.length <= EN_BUYUK_KOPYA }
                 ?.let { KopruIstegi.Paylas(it) }
+            "mana" -> {
+                val kitap = kimlik(m["bk"]) ?: return null
+                val n = tamsayi(m["n"]) ?: return null
+                val metin = (m["text"] as? String)?.takeIf { t -> t.length <= EN_BUYUK_MANA && t.any { it in '\u0621'..'\u064A' } } ?: return null
+                KopruIstegi.Mana(kitap, n, metin.trim())
+            }
             "confirmReset" -> KopruIstegi.SifirlamaOnayi
             "wake" -> (m["on"] as? Boolean)?.let { KopruIstegi.EkranAcik(it) }
             "theme" -> (m["dark"] as? Boolean)?.let { KopruIstegi.Tema(it) }

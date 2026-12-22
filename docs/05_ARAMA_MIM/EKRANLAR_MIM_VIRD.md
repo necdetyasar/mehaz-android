@@ -9,6 +9,13 @@
 | Ayarlar › **Mim** | **Anlam · Dil** (Model ekle; satıra dokununca Bunu kullan · Model ayar dosyası yükle · Kaldır) · **Ses** (önizleme) · **Kitap taraması** (Durdur · Devam · Taranacak kitaplar) · **Deneme** | |
 | Ayarlar › Mim › **Modelleri karşılaştır** | Anlam ya da Dil; iki model, birkaç kitap, **İkisine de sor**, sonuçlar yan yana | İşaret sayıları model adının altında |
 
+## 3.2.0 (K82)
+| Yer | Ad | Ne |
+|---|---|---|
+| Okuyucu seçim çubuğu | **Mana** | Yalnız Arapça seçimde, en çok 400 harf |
+| Mana kartı | **Kırık mana · Toplu mana · Kitaplarındaki yakın yerler**; Durdur · Yeniden dene · Kopyala · Kapat | "Mim yazdı, yanılabilir; kaynak değildir." Yakın yere dokununca kitap açılır |
+| Sor sonuçları | **Daha az ilgili yerleri de göster · Yine de en yakın yerleri göster** | İlgisiz görülüp gizlenenleri açar |
+
 Aşağısı 1.5.0–1.25.0 arasındaki uygulamanın kaydıdır; bugünkü uygulamayı anlatmaz.
 
 ## Eski adlandırma

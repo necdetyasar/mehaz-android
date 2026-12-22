@@ -217,6 +217,20 @@ class AnlamDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
         }
     }
 
+    /** Her soru vektörünün, [dil] parçalarında en yakın yere uzaklığı (arşivdekiler hariç); dizinde o dil yoksa null. */
+    fun enYakinlar(ozet: String, sorular: List<FloatArray>, dil: String): List<Double>? {
+        val (gen, boyut) = kusak(ozet) ?: return null
+        if (sorular.any { it.size != boyut }) return null
+        // Tablo birkaç soruda bir baştan okunur; SQLite sütun ve parametre sınırına takılmaz.
+        return sorular.chunked(12).flatMap { l ->
+            vt.tek(
+                """SELECT ${l.joinToString(",") { "min(vec_distance_cosine(vec_int8(c.embedding), vec_int8(?)))" }}
+                   FROM sem_chunk c JOIN page p ON p.id=c.page_id JOIN book b ON b.id=p.book_id WHERE c.gen=? AND c.lang=? AND b.archived_at IS NULL""",
+                *l.map { Vektor.blob(it) }.toTypedArray(), gen, dil,
+            ) { r -> List(l.size) { if (r.bosMu(it)) null else r.double(it) } }?.takeIf { d -> d.none { it == null } }?.map { it!! } ?: return null
+        }
+    }
+
     private fun kapsam(sutun: String, kitaplar: Collection<String>?): Pair<String, Array<String>> =
         if (kitaplar == null) "" to emptyArray()
         else " AND $sutun IN (${kitaplar.joinToString(",") { "?" }})" to kitaplar.toTypedArray()

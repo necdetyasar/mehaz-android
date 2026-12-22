@@ -96,6 +96,7 @@ fun BulSonuclari(
             )
         }
         if (sonuc is AramaSonucu.Anlam) item(key = "son") { SorSonu(sonuc, state.dahaYukleniyor) { state.dahaFazla(context) } }
+        if (sonuc is AramaSonucu.Anlam) item(key = "elenen") { ElenenYerler(sonuc, state.dahaYukleniyor) { state.elenenleriGoster(context) } }
     }
 }
 
