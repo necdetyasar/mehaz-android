@@ -1,7 +1,7 @@
 # Durum
 
 - Tarih: 22 Aralık 2026
-- Sürüm: **3.1.0 (104)** (K81: Mim'in esnek model altyapısı, Sor, karşılaştırma ekranı). APK: derlemesi sürüyor; sonuç buraya yazılacak.
+- Sürüm: **3.1.0 (104)** (K81: Mim'in esnek model altyapısı, Sor, karşılaştırma ekranı). APK: `33eba5c`, CI 51126115175 başarılı (derleme, bütün testler, lint, imza), SHA-256 `0063f532d6988b94ea0a3a8f6fe7761c6af4640c16b9f2b8d452d5e16b0f4283`.
 - Önceki sürüm: 3.0.3 (103) (K80: orijinal dosyalar, kontrol takibi, sırayla ve paylaşarak ekleme, hata kayıtları). APK: `d63e91c`, CI 51060223554 başarılı (derleme, bütün testler, lint, imza), SHA-256 `b8d737ae815fd0302c7b1d28dd7431f3480e5b042111a2bccea413b7414d0000`. Telefonda kurulu ve denendi.
 - Dal: yalnız `main` (K77).
 - **Sıradaki:** 3.1.0 telefonda denenip onaylanınca Mana (3.2.0; `PLAN.md` 6.2). Onaysız başlanmaz.
@@ -29,7 +29,7 @@
 - Kullanıcı: "Planı onaylıyorum, 3.1.0'ı kodlamaya başla".
 - Yapılan: `mehaz_model.cpp` + `motor/Model.kt` (modelden bağımsız Anlam ve Dil); `core/database/anlam` (parçalayıcı, model başına dizin), şema v14; `app/mim` (Modeller, Motorlar, AnlamDizinleyici, SorServisi, Karsilastirma, SonucIsaretleri), tarif dosyası; + panelinde Bul · Sor · Konuş; Ayarlar › Mim ve Modelleri karşılaştır. Bul'un araması değişmedi.
 - Ölçüm (sunucuda, uygulamanın motor ve dizin koduyla; 72 soru, 613 parça): doğru yer ilk 5'te yalnız Türkçe 54, Türkçe + Arapça 67. Parçaları dörder işlemek taramayı 11'den 25 parça/sn'ye çıkardı, sonuç aynı. Beş farklı mimaride anlam modeli (gemma-embedding, qwen3, bert, gemma3, modern-bert) kod değişmeden açıldı. Gemma 4 E4B ile çeviri, durdurma ve hata yolları denendi.
-- Test: yerel JVM'de core:database 247 ve yeni Mim testleri 10 geçti; CI sonucu bekleniyor.
+- Test: yerel JVM'de core:database 247 ve yeni Mim testleri 10 geçti; derleme, bütün birim testler, lint, INTERNET ve imza denetimi CI 51126115175'te geçti. APK bu ortamda açılmadı; özet CI kaydından.
 - **Telefonda denenmedi.** Bağımsız denetçi çalıştırılmadı.
 
 ### 22.12.2026 · 3.0.3 (K80) · Orijinal dosyalar, kontrol takibi, sırayla ekleme, hata kayıtları
