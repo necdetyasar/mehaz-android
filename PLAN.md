@@ -72,7 +72,7 @@ Oku: `docs/06_HIFZ_VIRD/HATIRLATMA.md`
 Telefonda: ders ekle ve değerlendir, hatırlatma gelsin, Mim'e söz ver ve geri al, taramada 40 derecede "Soğuyor".
 
 ### 7.2 Dinleme ve Ses (3.4.0) · Parçalı · Zor
-- Dinleme (konuşmadan yazıya) ve birkaç konuşma sesi; modeller yine dosyadan, ONNX desteği bu sürümde. Kur'an ayeti sentetik sesle okunmaz. Sesler önce örnekle dinletilir, kullanıcı seçer.
+- Dinleme (konuşmadan yazıya) ve birkaç konuşma sesi; modeller yine dosyadan, ONNX desteği bu sürümde. Kur'an ayeti sentetik sesle okunmaz. Mim'in sesi: Supertonic 3, Erkek 1 (`M1`, K89).
 
 ### 7.3 Arapça dersi (3.5.0) · Parçalı · Zor
 - Ders paketi: Mim'in karakteri ve hafızası aynı kalır. Kurallar hazır dersten ya da kullanıcının nahiv ve sarf kitaplarından gelir, model uydurmaz. Başka diller sonra aynı yapıyla eklenir.

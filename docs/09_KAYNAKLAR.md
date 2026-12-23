@@ -19,6 +19,7 @@ Aralık 2026 araştırmasıdır; sürüm ve commit'ler kullanıldıkları görev
 | Türkçe Whisper base/small (sherpa-onnx int8) | Türkçe dinleme adayı | Apache-2.0 |
 | Zerre TTS, Okur TTS | Türkçe konuşma adayı | Apache-2.0 |
 | seda-tts | Türkçe konuşma adayı | Model kartına bakılır |
+| Supertonic 3 (huggingface.co/Supertone/supertonic-3) | Mim'in sesi (3.4.0, `M1`). **3.3.4'te (K89)** yalnız iki kısa bildirim sesi (`bildirim_selam`, `bildirim_vakit`) bununla üretildi; model uygulamada yok | Model OpenRAIL-M |
 | Silero VAD | Ses algılama | MIT |
 | sqlite-vec | Vektör araması (SQLite içinde). **Görev 6.3'te sabitlendi:** v0.1.9 amalgamation, `core/database/src/main/cpp/sqlite-vec` (kaynak ve özet `KAYNAK.md`) | MIT/Apache-2.0 |
 | SQLite | Veritabanı | Kamu malı |

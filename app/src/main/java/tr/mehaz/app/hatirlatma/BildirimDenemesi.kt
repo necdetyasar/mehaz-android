@@ -2,7 +2,6 @@ package tr.mehaz.app.hatirlatma
 
 import android.app.AlarmManager
 import android.app.Notification
-import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -92,10 +91,8 @@ object BildirimDenemesi {
 
     private fun goster(c: Context, a: DenemeAni): Boolean {
         val nm = bildirimci(c)
-        nm.createNotificationChannel(
-            NotificationChannel(KANAL, "Hatırlatmalar", NotificationManager.IMPORTANCE_HIGH).apply { description = "Ezber ve tekrar hatırlatmaları." },
-        )
-        if (!nm.areNotificationsEnabled() || nm.getNotificationChannel(KANAL)?.importance == NotificationManager.IMPORTANCE_NONE) return false
+        val kanal = BildirimSesi.kanal(c)
+        if (!nm.areNotificationsEnabled() || nm.getNotificationChannel(kanal)?.importance == NotificationManager.IMPORTANCE_NONE) return false
         val ac = PendingIntent.getActivity(
             c, BILDIRIM_NO, Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
@@ -103,7 +100,7 @@ object BildirimDenemesi {
         fun dugme(ad: String, is_: String) = Notification.Action.Builder(null, ad, yayin(c, is_, a, KOD_DUGME + a.no * 2 + if (is_ == ERTELE) 1 else 0)).build()
         nm.notify(
             BILDIRIM_NO + a.no,
-            Notification.Builder(c, KANAL)
+            Notification.Builder(c, kanal)
                 .setSmallIcon(R.drawable.ic_launcher_monochrome)
                 .setContentTitle("Me'haz · bildirim denemesi")
                 .setContentText("Planlanan ${DenemeKaydi.saat(a.plan)}. Bu bir denemedir.")
@@ -135,7 +132,6 @@ object BildirimDenemesi {
     internal const val EK_NO = "no"
     internal const val EK_PLAN = "plan"
     private const val ANAHTAR = "deneme"
-    internal const val KANAL = "hatirlatma"
     private const val BILDIRIM_NO = 700
     private const val KOD_VARIS = 7000
     private const val KOD_DUGME = 8000

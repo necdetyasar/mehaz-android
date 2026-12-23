@@ -32,6 +32,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -64,6 +65,7 @@ import tr.mehaz.app.core.designsystem.MehazTokens
 import tr.mehaz.app.ezber.EzberDefteri
 import tr.mehaz.app.ezber.EzberMetni
 import tr.mehaz.app.hatirlatma.BildirimDenemesi
+import tr.mehaz.app.hatirlatma.BildirimSesi
 import tr.mehaz.app.hatirlatma.Hatirlatma
 import tr.mehaz.app.hatirlatma.HatirlatmaAyari
 import tr.mehaz.app.hatirlatma.HatirlatmaPlani
@@ -367,6 +369,9 @@ private fun Duzenim(state: EzberState, onBildirimler: () -> Unit) {
             })
         }
         if (a.saatler.size < HatirlatmaPlani.EN_COK) TextButton(onClick = { is_ = SaatIsi.Hatirlatma(null) }) { Text("+ Saat ekle") }
+        var ses by remember { mutableStateOf(BildirimSesi.secili(context)) }
+        DisposableEffect(Unit) { onDispose { BildirimSesi.sus() } }
+        AyarGrubu({ AcilirSecim("Ses", ses, BildirimSesi.entries.map { Secenek(it, it.baslik) }, { ses = it; BildirimSesi.sec(context, it) }) })
         Bolum("Sessiz saat")
         AyarGrubu(
             { AyarSatiri(null, "Başlangıç", deger = HatirlatmaPlani.saat(a.sessizBas), onClick = { is_ = SaatIsi.SessizBas }) },

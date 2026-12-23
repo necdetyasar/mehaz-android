@@ -19,7 +19,7 @@ Kullanıcı yazılımcı değildir, telefondan çalışır, Türkçe yazışır.
 - Yalnız Android. Kotlin + Jetpack Compose. **Tek istisna:** okuyucu WebView'dedir (`docs/03_OKUYUCU`).
 - `applicationId` ve namespace `tr.mehaz.app`; minSdk 35; yalnız arm64-v8a (test için x86_64).
 - **INTERNET izni yok.** Birleştirilmiş manifestte görünürse CI başarısız olur. Uygulama hiçbir ağ çağrısı yapmaz.
-- Kitap dosyaları (`Kütüphane.html` dahil), model ağırlıkları, ses/tilavet dosyaları, imza anahtarı ve şifreler **depoya girmez**. Testte yalnız uydurma veri.
+- Kitap dosyaları (`Kütüphane.html` dahil), model ağırlıkları, ses/tilavet dosyaları, imza anahtarı ve şifreler **depoya girmez** (tek istisna: `res/raw/bildirim_*.ogg`, K89). Testte yalnız uydurma veri.
 - Kullanıcı verisini kaybetme. Şema değişikliği = geçiş (migration) + test + öncesinde yedek.
 - **Modelin ürettiği metin hiçbir zaman kaynak sayılmaz.** Alıntı, ayet, hadis ve sayfa numarasını kod veritabanından getirir; model uyduramaz.
 - Kontrol edilmemiş OCR metni "OCR – kontrol edilmedi" etiketini taşır, doğrulanmış sayılmaz.

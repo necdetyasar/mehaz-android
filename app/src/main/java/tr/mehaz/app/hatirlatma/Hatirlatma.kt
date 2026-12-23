@@ -2,7 +2,6 @@ package tr.mehaz.app.hatirlatma
 
 import android.app.AlarmManager
 import android.app.Notification
-import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
@@ -121,15 +120,13 @@ object Hatirlatma {
 
     private fun goster(app: Context, metin: Pair<String, String>) {
         val nm = bildirimci(app)
-        nm.createNotificationChannel(
-            NotificationChannel(BildirimDenemesi.KANAL, "Hatırlatmalar", NotificationManager.IMPORTANCE_HIGH).apply { description = "Ezber ve tekrar hatırlatmaları." },
-        )
+        val kanal = BildirimSesi.kanal(app)
         val dokun = PendingIntent.getActivity(app, KOD + 2, MainActivity.ezberNiyeti(app, tamam = false), BAYRAK)
         val bitti = PendingIntent.getActivity(app, KOD + 3, MainActivity.ezberNiyeti(app, tamam = true), BAYRAK)
-        val sade = Notification.Builder(app, BildirimDenemesi.KANAL).setSmallIcon(R.drawable.ic_launcher_monochrome).setContentTitle("Me'haz").setContentText("Hatırlatma").build()
+        val sade = Notification.Builder(app, kanal).setSmallIcon(R.drawable.ic_launcher_monochrome).setContentTitle("Me'haz").setContentText("Hatırlatma").build()
         nm.notify(
             BILDIRIM_NO,
-            Notification.Builder(app, BildirimDenemesi.KANAL)
+            Notification.Builder(app, kanal)
                 .setSmallIcon(R.drawable.ic_launcher_monochrome)
                 .setContentTitle(metin.first)
                 .setContentText(metin.second)

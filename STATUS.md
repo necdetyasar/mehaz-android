@@ -1,7 +1,8 @@
 # Durum
 
 - Tarih: 23 Aralık 2026
-- Sürüm: **3.3.3 (111)** (K88: Durdur, bekleme yazısı, hatırlatmanın sebebi; şema değişmedi). CI bekleniyor. Telefonda denenmedi.
+- Sürüm: **3.3.4 (112)** (K89: altı bildirim sesi; şema değişmedi). CI bekleniyor. Telefonda denenmedi.
+- Önceki sürüm: 3.3.3 (111) (K88: Durdur, bekleme yazısı, hatırlatmanın sebebi; şema değişmedi). CI bekleniyor. Telefonda denenmedi.
 - Önceki sürüm: 3.3.2 (110) (K87: Mim'in tek karakteri ve odası, ezber defteri, hatırlatma, ısı kuralı; şema v16). APK: `1eb7ae7`, CI 51266682729 başarılı (derleme, bütün testler, lint, imza), SHA-256 `eb1021a9246af960e93053a42554f85a29314eb2e6c2050ca13c321b7e7819c4`. Telefonda kurulu; Mim "Düşünüyor"da kaldı, bildirim gelmedi.
 - Önceki sürüm: 3.3.1 (109) (K86: yeni düzen, Aktif/Pasif modeller, pil ısısı, kısa yazılar; şema değişmedi). APK: `9996785`, CI 51255360038 başarılı (derleme, bütün testler, lint, imza), SHA-256 `337c0fd2a71ec6ef42dc0e5af73eb4c906279666c40bbec6b786b2a3d29fee02`. Telefonda kurulu: "Neredeyse hepsi çalışıyor".
 - Önceki deneme sürümü: 3.3.1-deneme (108) (K85: bildirim denemesi). APK: `06a460d`, CI 51184523647 başarılı, SHA-256 `8509d636b07c761288a968fc5ca7b06b8a4b3528de1f4f1711a63d54c542527e`. Telefonda kurulu; deneme sürüyor (ilk bildirim vaktinde geldi, son an 24 Aralık 08.30).
@@ -40,6 +41,11 @@
 
 ## Görev günlüğü
 (Her görev sonunda: tarih · görev · yapılan · test sonucu · açık kalan · telefonda onay durumu. 3.0.0'dan önceki günlük git geçmişindedir: `git show 3ef4ef9:STATUS.md`.)
+
+### 23.12.2026 · 3.3.4 (K89) · Bildirim sesleri
+- Kullanıcı: "Bildirim seslerinin hepsini ekle, Mim'in sesi Erkek 1 olsun".
+- Yapılan: `BildirimSesi`, `res/raw/bildirim_*.ogg`, Düzenim › Ses. Mim'in sesi 3.4.0'da eklenecek.
+- Test: yerelde tip denetimi ve hatırlatma testleri. Sesler telefonda denenmedi. Bağımsız denetçi çalıştırılmadı.
 
 ### 23.12.2026 · 3.3.3 (K88) · Durdur ve hatırlatma düzeltmesi
 - Kullanıcı bildirdi: bildirim gelmedi, Durdur işlemedi, cevap gelmedi, mesajın yanındaki dereceyi istemedi; dinî bildirim sesi istedi.
