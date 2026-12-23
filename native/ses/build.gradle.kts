@@ -1,5 +1,6 @@
 import java.net.URI
 import java.security.MessageDigest
+import java.util.zip.ZipFile
 
 plugins {
     alias(libs.plugins.android.library)
@@ -39,7 +40,7 @@ val sherpaIndir by tasks.registering {
                 throw GradleException("sherpa-onnx özeti tutmadı: $bulunan (beklenen $sherpaOzet)")
             }
         }
-        java.util.zip.ZipFile(aar).use { z ->
+        ZipFile(aar).use { z ->
             fun cikar(ad: String, yer: File) {
                 yer.parentFile.mkdirs()
                 z.getInputStream(z.getEntry(ad)).use { g -> yer.outputStream().use { g.copyTo(it) } }
