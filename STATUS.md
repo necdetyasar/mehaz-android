@@ -1,7 +1,7 @@
 # Durum
 
 - Tarih: 23 Aralık 2026
-- Sürüm: **3.6.0 (116)** (K93: kitabı dinleme, etiket, toplu kaydetme, konuşma adı, ana ekran aracı, sade Bakım; şema v18). APK: derleme bekleniyor.
+- Sürüm: **3.6.0 (116)** (K93: kitabı dinleme, etiket, toplu kaydetme, konuşma adı, ana ekran aracı, sade Bakım; şema v18). APK: `2fb5348`, CI 51349696141 başarılı (derleme, bütün testler, lint, imza), SHA-256 `789dc550941ee918b95fe1c63494d6e56c63151fbd622f53431b38c9a7062881`. Telefonda denenmedi.
 - Önceki sürüm: 3.5.0 (115) (K92: günlük kullanım, İngilizce dersi, Tekrar, ezber dinleme; şema değişmedi). APK: `99d66de`, CI 51346537427 başarılı (derleme, bütün testler, lint, imza), SHA-256 `d00e075df9d97df4b17b6c144abd1465f924f63f13445976c7bf7ba2cbf94d7f`. İlk derleme (`12de4f3`) bir testte kaldı, düzeltildi. Telefonda denenmedi.
 - Önceki sürüm: 3.4.1 (114) (K91: Mim'in sesi seçilir; şema değişmedi). APK: `412ec35`, CI 51304925846 başarılı (derleme, bütün testler, lint, imza), SHA-256 `ca80fc0e0e38efe43542f27d242d6361139276150e80d2668c683051e2a12569`. Telefonda denenmedi.
 - Önceki sürüm: 3.4.0 (113) (K90: Dinleme ve Ses, eski sözleri hatırlama, Arapça dersi; şema v17). APK: `50d1471`, CI 51288479889 başarılı (derleme, bütün testler, lint, imza), SHA-256 `3826a98f4c9686bb126261d93acc00608e257368e8e5efc2eb177d714b754f4a`. Telefonda kurulu; Arapça dinleme modeli eklendi, başka sonuç bildirilmedi.
