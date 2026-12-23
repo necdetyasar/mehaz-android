@@ -1,7 +1,7 @@
 # Durum
 
 - Tarih: 23 Aralık 2026
-- Sürüm: **3.4.1 (114)** (K91: Mim'in sesi seçilir; şema değişmedi). CI bekleniyor. Telefonda denenmedi.
+- Sürüm: **3.4.1 (114)** (K91: Mim'in sesi seçilir; şema değişmedi). APK: `412ec35`, CI 51304925846 başarılı (derleme, bütün testler, lint, imza), SHA-256 `ca80fc0e0e38efe43542f27d242d6361139276150e80d2668c683051e2a12569`. Telefonda denenmedi.
 - Önceki sürüm: 3.4.0 (113) (K90: Dinleme ve Ses, eski sözleri hatırlama, Arapça dersi; şema v17). APK: `50d1471`, CI 51288479889 başarılı (derleme, bütün testler, lint, imza), SHA-256 `3826a98f4c9686bb126261d93acc00608e257368e8e5efc2eb177d714b754f4a`. Telefonda kurulu; Arapça dinleme modeli eklendi, başka sonuç bildirilmedi.
 - Önceki sürüm: 3.3.4 (112) (K89: altı bildirim sesi; şema değişmedi). APK: `95bd365`, CI 51273242672 başarılı (derleme, bütün testler, lint, imza), SHA-256 `7e998c679dca9f7f39b6efd88597b923b18e9e174e73c85e4885fffba7382ffe`. Deneme sonucu bildirilmedi.
 - Önceki sürüm: 3.3.3 (111) (K88: Durdur, bekleme yazısı, hatırlatmanın sebebi; şema değişmedi). APK: `a3ece21`, CI 51272865818 başarılı (derleme, bütün testler, lint, imza), SHA-256 `2e199f47788edfae53699c461e2661bcee4d3ff46e9a88c694919e003abd93ac`. Deneme sonucu bildirilmedi.
