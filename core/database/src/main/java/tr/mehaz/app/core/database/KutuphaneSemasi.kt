@@ -173,6 +173,20 @@ CREATE TABLE hifz_log(hifz_id TEXT NOT NULL REFERENCES hifz(id) ON DELETE CASCAD
 CREATE TABLE approach(thread_id TEXT PRIMARY KEY,kind TEXT NOT NULL CHECK(kind IN ('small_step','when_where','obstacle','goal')),outcome TEXT CHECK(outcome IS NULL OR outcome IN ('worked','failed')),created_at INTEGER NOT NULL);
 """
 
+    /** v17 hatırlama ve ders — `semalar/v17-hatirlama-ders.sql` ile aynı (3.4.0, K90). */
+    const val V17 = """-- v17: Mim'in eski sözleri bulması ve Arapça dersi (3.4.0, K90). Kişisel veridir.
+-- recall: kullanıcının Mim'e yazdığı mesajın ya da hafıza kaydının anlam vektörü (türetilmiş; yedeğe girmez, yeniden kurulur).
+-- kind: message (chat_message.id), memory (memory.id); model: vektörü üreten Anlam modeli. Kaynağı silinen ya da değişen vektör de silinir.
+-- lesson: bir dersin yeri. key: "hazir:<no>" ya da "kitap:<kitap kimliği>"; pos: adım ya da sayfa numarası; done: bitti.
+-- lesson_miss: yanlış yapılan soru; right: üst üste doğru sayısı, 2 olunca silinir; day: yeniden sorulacağı ilk gün.
+CREATE TABLE recall(kind TEXT NOT NULL CHECK(kind IN ('message','memory')),ref TEXT NOT NULL,model TEXT NOT NULL,vec BLOB NOT NULL,PRIMARY KEY(kind,ref));
+CREATE TRIGGER recall_message_del AFTER DELETE ON chat_message BEGIN DELETE FROM recall WHERE kind='message' AND ref=old.id; END;
+CREATE TRIGGER recall_memory_del AFTER DELETE ON memory BEGIN DELETE FROM recall WHERE kind='memory' AND ref=old.id; END;
+CREATE TRIGGER recall_memory_upd AFTER UPDATE OF text ON memory BEGIN DELETE FROM recall WHERE kind='memory' AND ref=old.id; END;
+CREATE TABLE lesson(key TEXT PRIMARY KEY,pos INTEGER NOT NULL DEFAULT 0,done INTEGER NOT NULL DEFAULT 0 CHECK(done IN (0,1)),updated_at INTEGER NOT NULL);
+CREATE TABLE lesson_miss(id TEXT PRIMARY KEY,right INTEGER NOT NULL DEFAULT 0,day INTEGER NOT NULL,updated_at INTEGER NOT NULL);
+"""
+
     val GECISLER: List<Gecis> = listOf(
         Gecis(1, "v1 okuyucu şeması") { it.betik(V1) },
         Gecis(2, "kitap bilgisi: ilim dalı ve cilt") { it.betik(V2) },
@@ -190,6 +204,7 @@ CREATE TABLE approach(thread_id TEXT PRIMARY KEY,kind TEXT NOT NULL CHECK(kind I
         Gecis(14, "anlam dizininde parça dili") { it.betik(V14) },
         Gecis(15, "Mim'in hafızası") { it.betik(V15) },
         Gecis(16, "ezber defteri") { it.betik(V16) },
+        Gecis(17, "hatırlama ve Arapça dersi") { it.betik(V17) },
     )
 
     /**

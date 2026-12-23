@@ -148,7 +148,9 @@ object Yedek {
                 anlamSilindi = s.tek("SELECT 1 FROM sqlite_master WHERE name='sem_gen'") { 1 } != null &&
                     (s.tek("SELECT count(*) FROM sem_gen") { it.int(0) } ?: 0) > 0
                 if (anlamSilindi) s.calistir("DELETE FROM sem_gen")
-                sikistir = anlamSilindi || hafizaSilindi
+                // Konuşmaların anlam vektörleri de türetilmiştir; geri yüklenince yeniden kurulur (3.4.0, K90).
+                val izSilindi = s.tek("SELECT 1 FROM sqlite_master WHERE name='recall'") { 1 } != null && s.calistir("DELETE FROM recall") > 0
+                sikistir = anlamSilindi || hafizaSilindi || izSilindi
                 if (kapsam == YedekKapsami.KISISEL) s.islem { KITAP_ICERIGI.forEach { t -> s.calistir("DELETE FROM $t") } }
                 butunluk(s)
             }

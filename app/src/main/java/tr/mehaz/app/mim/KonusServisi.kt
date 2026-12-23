@@ -137,6 +137,7 @@ object KonusServisi {
             gecmis = g
             yollar = y
             isit(app)
+            HatirlamaServisi.hazirla(app)
         }
     }
 
@@ -321,7 +322,7 @@ object KonusServisi {
             // Hemen durdurulduysa mesaj görünür, cevap yazılmaz.
             val surer = synchronized(kilit) { no == nesil }
             durum = durum.copy(sohbet = s, mesajlar = durum.mesajlar + yeni, yazilan = if (!surer) durum.yazilan else if (modele) "" else null)
-            if (modele && surer) yazdir(app, no)
+            if (modele && surer) yazdir(app, no, hatirlansin = oneriAra)
         }
     }
 
@@ -394,7 +395,7 @@ object KonusServisi {
         }
     }
 
-    private fun yazdir(app: Context, no: Int) {
+    private fun yazdir(app: Context, no: Int, hatirlansin: Boolean = true) {
         val d = durum
         val sohbet = d.sohbet ?: return
         val sistem = sistemHazir(app, d)
@@ -412,13 +413,16 @@ object KonusServisi {
             try {
                 val k = Modeller.model(app, ModelRolu.DIL) ?: throw ModelYok()
                 model = k
+                // Eski sözler son mesajın önüne konur; sistem metni değişmez, işlenmiş baş yeniden işlenmez (3.4.0, K90).
+                val hatirlanan = d.mesajlar.lastOrNull { it.rol == Rol.BEN }?.takeIf { hatirlansin && d.mesajlar.takeLast(12).none { m -> m.etiket.startsWith(AGIR) } }
+                    ?.let { HatirlamaServisi.not(app, it.metin, sohbet.id) }
                 var sinir = ((k.tarif.baglam - AYRILAN) * HARF_BELIRTEC).toInt().coerceAtLeast(1200)
                 var deneme = 0
                 while (true) {
                     if (!Modeller.aktifMi(k)) throw ModelYok()
                     ham = ""
                     try {
-                        val istem = listOf(DilModeli.Mesaj(DilModeli.Rol.SISTEM, sistem())) + KonusGecmisi.modele(d.mesajlar, sinir)
+                        val istem = listOf(DilModeli.Mesaj(DilModeli.Rol.SISTEM, sistem())) + KonusGecmisi.modele(d.mesajlar, sinir).let { KonusGecmisi.notla(it, hatirlanan) }
                         var son = 0L
                         dil(app, k, { acildiMi = true; gecerli() }) { m ->
                             if (acildiMi && acildi == 0L) acildi = SystemClock.elapsedRealtime() - bas
@@ -478,6 +482,7 @@ object KonusServisi {
                         else -> null
                     },
                 )
+                HatirlamaServisi.hazirla(app)
             }
             when {
                 hata != null -> ana.post { sonra(null) }

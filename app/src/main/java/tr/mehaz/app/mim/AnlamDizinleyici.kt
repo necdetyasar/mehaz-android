@@ -115,7 +115,7 @@ object AnlamDizinleyici {
             val dizin = AnlamDizini(KutuphaneDeposu.vt(app))
             // Kaldırılan modellerin dizini yer tutmasın (türetilmiş veri; kitaplara dokunmaz).
             dizin.kalanlariSil(modeller.map { it.id })
-            while (true) (sifirlanacak.poll() ?: break).let { dizin.sil(it); IlgiSiniri.sifirla(app, it) }
+            while (true) (sifirlanacak.poll() ?: break).let { dizin.sil(it); IlgiSiniri.sifirla(app, it); HatirlamaServisi.modelDegisti(app, it) }
             IlgiSiniri.temizle(app, modeller.map { it.id })
             val d = deneme
             val isler = d?.first.orEmpty().mapNotNull { id -> modeller.firstOrNull { it.id == id }?.let { Is(it, d!!.second, true) } } +

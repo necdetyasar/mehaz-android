@@ -103,6 +103,7 @@ object Modeller {
         }.apply()
         yayinla(liste.orEmpty().filter { it.id != k.id }, secili.filterValues { it != k.id })
         AnlamDizinleyici.yenidenBasla(app)
+        if (k.rol == ModelRolu.ANLAM) HatirlamaServisi.modelDegisti(app, k.id)
         isci.execute {
             runCatching {
                 Motorlar.kapat(k.id)

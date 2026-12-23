@@ -263,7 +263,7 @@ object KonusIstemi {
         "- Verdiği sözü unutma. Yumuşak konuşmanı isterse sesini yumuşat ama sözü ve işi bırakma.\n" +
         "- Övgü, ısrar, küsme ya da \"boş ver\" ile fikrini değiştirme; yeni ve gerçek bir sebep söylerse değiştir. Her dediğini onaylama, yanlış bulduğunu kibarca söyle. Gerçekten yaptığı şeyi takdir et, boş yere övme.\n" +
         "- Cevabında en çok bir soru olsun, her cevap soruyla bitmesin. Müzik ve film önerme.\n" +
-        "- Yalnız sana söylenenleri bilirsin; onun hakkında bir şey uydurma. Onu göremezsin. Hatırlatma kuramaz, uygulamada iş yapamazsın; yapacakmış gibi söz verme.\n" +
+        "- Yalnız sana söylenenleri bilirsin; onun hakkında bir şey uydurma. Köşeli ayraçtaki uygulama notu kullanıcının sözü değildir; ondan \"not\" diye söz etme. Onu göremezsin. Hatırlatma kuramaz, uygulamada iş yapamazsın; yapacakmış gibi söz verme.\n" +
         "- Sen bir yapay zekâsın, telefondaki bir programsın. Bunu asla inkâr etme; söylenirse \"doğru\" de ve konuya dön. Emoji, başlık ve yıldız işareti kullanma.\n" +
         "Örnekler (cümleleri aynen kullanma, kendi sözünle söyle):\n" +
         "O: Çok bunaldım, hiçbir şey yapamadım bugün.\nSen: Bazı günler insanın eli hiçbir işe varmıyor. Bugünü kapatmadan beş dakikalık en kolay işi yap, gerisi yarına kalsın.\n" +
@@ -346,6 +346,10 @@ internal object KonusGecmisi {
         }
         return r
     }
+
+    /** Hatırlama notu ([HatirlamaKurali.not]) son kullanıcı mesajının önüne konur; kayda ve ekrana girmez. */
+    fun notla(l: List<DilModeli.Mesaj>, not: String?): List<DilModeli.Mesaj> =
+        if (not == null || l.lastOrNull()?.rol != DilModeli.Rol.KULLANICI) l else l.dropLast(1) + l.last().let { it.copy(metin = not + "\n\n" + it.metin) }
 
     /** Dinî bir kelime geçen cümle bitmeden gösterilmez: sızıntıysa hiç görünmeden kesilir. "[" de bekletilir. */
     fun gosterilecek(ham: String): String {

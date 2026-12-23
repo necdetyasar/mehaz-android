@@ -60,6 +60,7 @@ object HataKodlari {
         HataKodu("OCR_HATASI", KayitTuru.HATA, "OCR hatası", "Sayfa okuma motoru açılamadı ya da bir sayfada hata verdi."),
         HataKodu("OZGUN_SAKLANAMADI", KayitTuru.HATA, "Orijinal dosya saklanamadı", "Kitap eklendi ama orijinal dosyası uygulamada saklanamadı (yer az olabilir). Yer açıp aynı dosyayı yeniden seçince bağlanır.", listOf(GuvenliIslem.TEMIZLIK)),
         HataKodu("MIM_CEVAPSIZ", KayitTuru.HATA, "Mim cevap yazamadı", "Dil modeli uzun süre ilerlemedi ya da hata verdi."),
+        HataKodu("SES_HATASI", KayitTuru.HATA, "Dinleme ya da ses çalışmadı", "Mikrofon ya da ses modeli açılamadı. Modeli Ayarlar'dan pasif yapıp yeniden aktif etmek çoğu kez yeter."),
         // İşlemler
         HataKodu("OZGUN_SILINDI", KayitTuru.ISLEM, "Orijinal dosya silindi", "Seçilen orijinal dosyalar silindi; kitapların metni ve notlar kaldı."),
         HataKodu("KITAP_EKLENDI", KayitTuru.ISLEM, "Kitap eklendi", "Kitap ya da kütüphane dosyası eklendi."),
@@ -67,6 +68,10 @@ object HataKodlari {
         HataKodu("YEDEK_ALINDI", KayitTuru.ISLEM, "Yedek alındı", "Yedek dosyası yazıldı ve denetlendi."),
         HataKodu("GERI_YUKLENDI", KayitTuru.ISLEM, "Yedek geri yüklendi", "Öncesinde şimdiki verinin kopyası alındı."),
         HataKodu("MIM_CEVAP", KayitTuru.ISLEM, "Mim cevap yazdı", "Yalnız süreler yazılır; konuşma yazılmaz."),
+        HataKodu("MIM_HATIRLAMA", KayitTuru.ISLEM, "Mim eski sözlere baktı", "Yalnız süre ve bulunan sayısı yazılır; sözler yazılmaz."),
+        HataKodu("SES_DINLENDI", KayitTuru.ISLEM, "Konuşma yazıya çevrildi", "Yalnız süreler yazılır; ses saklanmaz, söz yazılmaz."),
+        HataKodu("SES_OKUNDU", KayitTuru.ISLEM, "Yazı sesli okundu", "Yalnız süreler yazılır; metin yazılmaz."),
+        HataKodu("DERS_YAPILDI", KayitTuru.ISLEM, "Arapça dersi yapıldı", "Yalnız ders numarası ve sayılar yazılır; cevaplar yazılmaz."),
         HataKodu("TEMIZLIK_YAPILDI", KayitTuru.ISLEM, "Temizlik yapıldı", "Seçilen geçici dosyalar silindi."),
         HataKodu("VT_DENETLENDI", KayitTuru.ISLEM, "Veritabanı denetlendi", "Veritabanı ve arama dizini denetimi geçti."),
         HataKodu("DIZIN_YENIDEN_KURULDU", KayitTuru.ISLEM, "Arama dizini yeniden kuruldu", "Dizin silindi ve baştan hazırlanmaya başladı."),

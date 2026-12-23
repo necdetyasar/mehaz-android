@@ -169,6 +169,8 @@ class GeriYukleme(private val vt: Veritabani) {
                 // Cihazda zaten bulunan bölümün eski günleri de gelir; şimdiki durumu ve kendi günleri değişmez.
                 vt.calistir("INSERT OR IGNORE INTO main.hifz SELECT * FROM y.hifz")
                 vt.calistir("INSERT OR IGNORE INTO main.hifz_log SELECT * FROM y.hifz_log")
+                vt.calistir("INSERT OR IGNORE INTO main.lesson SELECT * FROM y.lesson")
+                vt.calistir("INSERT OR IGNORE INTO main.lesson_miss SELECT * FROM y.lesson_miss")
                 val ihlal = vt.sorgu("PRAGMA main.foreign_key_check") { it.metin(0) }
                 if (ihlal.isNotEmpty()) throw YedekHatasi("Yedek uygulanamadı: kayıtlar birbirini tutmuyor. Hiçbir veri değişmedi.")
             }
