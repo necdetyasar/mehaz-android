@@ -46,12 +46,17 @@ object Modeller {
     private fun ayar(c: Context) = c.getSharedPreferences("mim", Context.MODE_PRIVATE)
     fun dosya(c: Context, k: ModelKaydi) = File(File(kok(c), k.id), "model.gguf")
 
+    /** Birkaç dosyalı modelin dosyaları, [ModelKaydi.dosyalar] sırasıyla. */
+    fun dosyalar(c: Context, k: ModelKaydi): List<File> = k.dosyalar.map { File(File(kok(c), k.id), it.first) }
+
     /** Diskten okur (arka plan). Hazır listeyi döndürür. */
     @Synchronized fun oku(c: Context): List<ModelKaydi> {
         liste?.let { return it }
-        kok(c).listFiles()?.filter { it.name.endsWith(".tmp") }?.forEach { it.delete() }
+        kok(c).listFiles()?.filter { it.name.endsWith(".tmp") }?.forEach { it.deleteRecursively() }
         val l = kok(c).listFiles().orEmpty().filter { it.isDirectory }.mapNotNull { d ->
-            runCatching { ModelKaydi.oku(File(d, "tarif.json").readText()).takeIf { it.id == d.name && File(d, "model.gguf").length() == it.bayt } }.getOrNull()
+            runCatching { ModelKaydi.oku(File(d, "tarif.json").readText()).takeIf { k -> k.id == d.name && (if (k.dosyalar.isEmpty()) File(d, "model.gguf").length() == k.bayt else k.dosyalar.all { File(d, it.first).length() == it.second }) } }
+                // Denenirken uygulama kapandıysa yarım kalan klasör yer kaplamasın.
+                .getOrNull().also { if (it == null && !File(d, "tarif.json").exists()) d.deleteRecursively() }
         }.sortedBy { it.ad }
         val s = ModelRolu.entries.mapNotNull { r -> ayar(c).getString("secili_${r.anahtar}", null)?.takeIf { id -> l.any { it.id == id && it.rol == r } }?.let { r to it } }.toMap()
         yayinla(l, s)
@@ -135,23 +140,27 @@ object Modeller {
         }
     }
 
-    private fun yaz(c: Context, k: ModelKaydi) {
-        val h = File(File(kok(c), k.id), "tarif.json")
+    private fun yaz(c: Context, k: ModelKaydi) = yaz(File(kok(c), k.id), k)
+
+    internal fun yaz(klasor: File, k: ModelKaydi) {
+        val h = File(klasor, "tarif.json")
         val g = File(h.parentFile, "tarif.tmp")
         g.writeText(k.json())
         if (!g.renameTo(h)) throw ModelHatasi("Model kaydı yazılamadı.")
     }
 
-    fun ekle(c: Context, rol: ModelRolu, uri: Uri) {
+    /** GGUF tek dosyadır; dinleme ve ses modelinde birkaç dosya ya da tek arşiv (.tar.bz2) seçilir. */
+    fun ekle(c: Context, rol: ModelRolu, uriler: List<Uri>) {
         if (ekleme != null) return
         val app = c.applicationContext
         eklemeHatasi = null
         ekleme = Ekleme(rol, "Dosya kopyalanıyor", 0f)
         isci.execute {
-            val sonuc = runCatching { kur(app, rol, uri) }
+            val sonuc = runCatching { oku(app); if (rol.sesli) SesKurulumu.kur(app, rol, uriler, kok(app)) { m, o -> adim(rol, m, o) } else kur(app, rol, uriler.first()) }
             ana.post {
                 ekleme = null
                 sonuc.onSuccess { k ->
+                    liste.orEmpty().firstOrNull { it.id == k.id && it.rol != rol }?.let { eski -> ayar(app).edit().remove("secili_${eski.rol.anahtar}").apply(); secili = secili - eski.rol }
                     yayinla((liste.orEmpty().filter { it.id != k.id } + k).sortedBy { it.ad }, secili)
                     // İlk model kendiliğinden seçilir; sonrakileri kullanıcı seçer.
                     if (secili[rol] == null) sec(app, k)
@@ -243,5 +252,5 @@ object Modeller {
     fun boyutYaz(bayt: Long): String =
         if (bayt >= 1L shl 30) "%.1f GB".format(java.util.Locale.forLanguageTag("tr"), bayt / (1L shl 30).toDouble()) else "${bayt / (1L shl 20)} MB"
 
-    private const val EN_AZ_BOS_YER = 500L * 1024 * 1024
+    internal const val EN_AZ_BOS_YER = 500L * 1024 * 1024
 }

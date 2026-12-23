@@ -57,7 +57,13 @@ Araştır'da **+** düğmesinde üç seçenek var. Mim ayrıca sağ üstteki ye�
   - Konuşmalar telefonda saklanır (saat simgesi); tek tek ya da toplu silinir. Hafızam yedeğe yalnız Yedekleme'de seçersen girer.
   - Söz verdiysen ("yarın çalışacağım") vakti geçince Mim'i açtığında "Yaptın mı?" diye sorar. Cevaplarına göre hangi yolun sana iyi geldiğini sayar (Hafızam › Bana iyi gelen).
   - Ezber defterini bilir: bugün ne kaldığını, neyin beklediğini ona sorabilirsin.
-  - Mikrofon, sesli konuşma ve Arapça dersi şimdilik önizlemedir.
+  - **Mikrofon:** bas, konuş, yeniden bas; söylediğin kutuya yazılır, düzeltip gönderirsin. Araştır'ın kutusunda da var. Ses saklanmaz.
+  - **Dinle:** Mim'in cevabının altındaki hoparlör okur. **Sesli konuşma**da daireye dokunup konuşursun; susunca cevabı sesli gelir. Yeniden konuşmak için dokun.
+  - Eski konuşmalarını hatırlar. Konuşmalar'da arama var. Söz bildirimi: Ayarlar › Bildirimler.
+  - "Yâsîn 12'ye kadar ezberledim" gibi yazınca **Deftere işle** çıkar.
+
+### Arapça dersi
+Mim'de **+ › Arapça dersi**. On hazır ders ya da kendi sarf, nahiv kitabın. Anlatır, örnek verir, sana sorar; yazarak ya da konuşarak cevaplarsın. Kaldığın yerden sürer, yanlışların sonra yeniden sorulur. Harekeye yalnız yazınca bakılır.
 
 ### Ezber defteri
 **Defterim**'in en üstünde. **+ Yeni ders ekle** ile sure ve ayet seç; ezberinde olanları "Ezberimde var" ile ekle. Mushaftan çalışıp satıra dokun, nasıl geçtiğini seç: ne zaman yeniden geleceğini defter hesaplar. Hatırlatma için sağ üstteki **Düzenim**'den "Bildirim gönder"i aç, saatleri seç (günde en çok 3).
@@ -77,5 +83,9 @@ Eklenen dosya uygulamaya kopyalanır; indirdiğin kopyayı silebilirsin. Başka 
 ### Mana
 Okurken Arapça bir yeri seç, çıkan çubukta **Mana**'ya dokun. Alttan açılan kartta **kırık mana** (ibare ibare) ve altında **toplu mana**, en altta kitaplarındaki yakın yerler çıkar. Dil modeli gerekir. Arapça hep kitaptaki metindir; manayı model yazar, yanılabilir. Bir seferde birkaç cümle seç; uzun yer kısımlara bölünür; üstteki çubuk kaç kısmın bittiğini, sonunda "Tamamlandı"yı gösterir.
 
-### Sırada
-Dinleme ve Ses (3.4.0), Arapça dersi (3.5.0). Ayetler yapay sesle okunmaz.
+### Dinleme ve Ses modelleri
+Ayarlar › Modeller'de **Ekle** indirme adresini gösterir:
+- **Dinleme** (71 MB): `huggingface.co/mihuai/turkish-stt-66m-v2` sayfasındaki dört dosya; seçerken dördünü birlikte işaretle.
+- **Ses** (129 MB) ve isteğe bağlı **Arapça dinleme** (475 MB): birer arşiv; açmadan olduğu gibi seç.
+
+Ayetler yapay sesle okunmaz.

@@ -8,7 +8,7 @@
 - 3.2.0 (K82): okuyucuda **Mana** (kırık ve toplu mana). 
 - 3.3.0 (K84): sohbet ve hafıza; 3.3.1'de adı **Mim** oldu (K86).
 - 3.3.1 (K86): yeni düzen; her işin tek yeri var, modeller Aktif/Pasif, pil ısısı. 
-- 3.3.2 (K87): Mim'in tek karakteri ve kendi odası, ezber defteri, hatırlatma, ısı kuralı. Sırada Dinleme ve Ses (3.4.0), Arapça dersi (3.5.0).
+- 3.3.2 (K87): Mim'in tek karakteri ve kendi odası, ezber defteri, hatırlatma, ısı kuralı. 3.4.0 (K90): Dinleme ve Ses, eski sözleri hatırlama, Arapça dersi.
 - Donanım: asgari 12 GB RAM (referans Xiaomi 14). Sabit bellek bütçesi yoktur; daha güçlü cihazda daha büyük model kod değişmeden çalışır.
 
 ## Mim'in kipleri (K81)
@@ -36,7 +36,7 @@ Arayüzde bu adlar kullanılır. Mim'in ekran adları: `docs/05_ARAMA_MIM/EKRANL
 |---|---|---|
 | Alt çubuk (K60, K70) | **Araştır · Kütüphane · Defterim · Ayarlar** | Yalnız simge |
 | Araştır, + paneli (K81, K86) | **Bul · Sor · Mim** | Bul: kelime araması, yapay zekâ yok. Sor: anlam araması; ekranı Bul ile aynı. Mim: sohbet, sağ üstte kendi düğmesi de var |
-| Mim (K84, K87) | **Konuşmalar**, **Hafızam**; **Dinleme**, **Sesli konuşma** (Önizleme · v3.4); + içinde **Arapça dersi** (Önizleme · v3.5) | Tek karakter, ton seçimi yok. Yalnız Mim'in ekranında |
+| Mim (K84, K87) | **Konuşmalar**, **Hafızam**; **Sesli konuşma**, **Dinle**, **Kopyala**, **Deftere işle**; + içinde **Arapça dersi** (K90: **Hazır dersler · Kitabımdan**, **Bilmiyorum**) | Tek karakter, ton seçimi yok. Yalnız Mim'in ekranında |
 | Hafızam (K84, K87) | **Beni tanı · Bana iyi gelen · Hedeflerim · Verdiğim sözler · Sevdiklerim · Zorlandıklarım** | Kullanıcının kendi sözleri; söz ve hedef sormadan yazılır (**Geri al**), öbürleri sorulur. Bana iyi gelen: denenen yolların sayımı |
 | Defterim › Ezber defteri (K87) | **Yeni ders · Yakın tekrar · Eski tekrar**; **Sağlam · İyi · Zayıf · Yarım kaldı**; **Ezberim · Düzenim** | Ezber mushaftan yapılır, defter takip eder |
 | Ezber bildirimi (K87) | **Ertele · Tamamlandı** | Kapalı başlar; Düzenim'den açılır |

@@ -8,19 +8,21 @@ import tr.mehaz.app.motor.Acilis
 import tr.mehaz.app.motor.AcikModel
 import tr.mehaz.app.motor.AnlamModeli
 import tr.mehaz.app.motor.DilModeli
+import tr.mehaz.app.motor.DinlemeModeli
+import tr.mehaz.app.motor.SesModeli
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * Açık modeller (3.1.0, K81): model ilk işte açılır, birkaç dakika kullanılmayınca kapanır. Aynı anda en çok bir Dil
- * ve iki Anlam modeli açık kalır (iki Anlam: karşılaştırma).
+ * Açık modeller (3.1.0, K81): model ilk işte açılır, birkaç dakika kullanılmayınca kapanır. Aynı anda her
+ * yerden en çok bir, Anlam'dan iki model açık kalır (iki Anlam: karşılaştırma).
  */
 object Motorlar {
-    private class Acik(val model: AcikModel) { var kullanan = 0; var son = 0L }
+    private class Acik(val model: AutoCloseable) { var kullanan = 0; var son = 0L }
 
     /** Dil modelinin açılması saniyeler sürer; Anlam işi onu beklemesin diye kilitler ayrıdır. */
-    private val kilitler = mapOf(ModelRolu.ANLAM to Object(), ModelRolu.DIL to Object())
+    private val kilitler = ModelRolu.entries.associateWith { Object() }
     private val aciklar = kilitler.mapValues { LinkedHashMap<String, Acik>() }
     private val temizlikci = Executors.newSingleThreadScheduledExecutor { Thread(it, "model-kapatma").apply { isDaemon = true } }
 
@@ -68,21 +70,15 @@ object Motorlar {
         }
     }
 
-    private fun <T> kullan(c: Context, k: ModelKaydi, acilis: Acilis? = null, blok: (AcikModel) -> T): T {
+    private fun <T> kullan(c: Context, k: ModelKaydi, acilis: Acilis? = null, blok: (AutoCloseable) -> T): T {
         val kilit = kilitler.getValue(k.rol)
         val harita = aciklar.getValue(k.rol)
         val a = synchronized(kilit) {
             (harita[k.id] ?: run {
-                val sinir = if (k.rol == ModelRolu.DIL) 1 else 2
+                val sinir = if (k.rol == ModelRolu.ANLAM) 2 else 1
                 // Kullanılan model kapatılmaz; karşılaştırma işleri zaten sırayla yürür.
                 harita.entries.filter { it.value.kullanan == 0 }.sortedBy { it.value.son }.take(maxOf(0, harita.size + 1 - sinir)).forEach { kapat(harita, it.key) }
-                val f = Modeller.dosya(c, k)
-                val d = c.applicationInfo.nativeLibraryDir
-                val cekirdek = Runtime.getRuntime().availableProcessors()
-                Acik(
-                    if (k.rol == ModelRolu.DIL) DilModeli.ac(f, d, k.tarif.baglam, cekirdek.coerceIn(2, 6), acilis)
-                    else AnlamModeli.ac(f, d, k.tarif.enCok, k.tarif.havuz.kod, cekirdek.coerceIn(2, 4)),
-                ).also { harita[k.id] = it }
+                Acik(ac(c, k, acilis)).also { harita[k.id] = it }
             }).also { it.kullanan++ }
         }
         try {
@@ -92,6 +88,22 @@ object Motorlar {
             temizlikci.schedule({ bostakileriKapat(BOS_SURE) }, BOS_SURE + 1, TimeUnit.SECONDS)
         }
     }
+
+    private fun ac(c: Context, k: ModelKaydi, acilis: Acilis?): AutoCloseable {
+        val f = Modeller.dosya(c, k)
+        val d = c.applicationInfo.nativeLibraryDir
+        val cekirdek = Runtime.getRuntime().availableProcessors()
+        return when (k.rol) {
+            ModelRolu.DIL -> DilModeli.ac(f, d, k.tarif.baglam, cekirdek.coerceIn(2, 6), acilis)
+            ModelRolu.ANLAM -> AnlamModeli.ac(f, d, k.tarif.enCok, k.tarif.havuz.kod, cekirdek.coerceIn(2, 4))
+            else -> SesKurulumu.ac(k.rol, Modeller.dosyalar(c, k), k.boyut)
+        }
+    }
+
+    /** Dinleme ve ses (3.4.0, K90); çağıran kısa parçalarla çalışır, kapatma en çok bir parça bekler. */
+    fun <T> dinleme(c: Context, k: ModelKaydi, blok: (DinlemeModeli) -> T): T = kullan(c, k) { blok(it as DinlemeModeli) }
+
+    fun <T> ses(c: Context, k: ModelKaydi, blok: (SesModeli) -> T): T = kullan(c, k) { blok(it as SesModeli) }
 
     private fun kapat(harita: LinkedHashMap<String, Acik>, id: String) {
         harita.remove(id)?.let { runCatching { it.model.close() }.onFailure { t -> Log.w("MehazMotorlar", "model kapatılamadı", t) } }
@@ -112,7 +124,7 @@ object Motorlar {
             synchronized(kilit) {
                 val harita = aciklar.getValue(rol)
                 val a = harita[id]
-                if (a == null || a.kullanan == 0) kapat(harita, id) else a.model.durdur()
+                if (a == null || a.kullanan == 0) kapat(harita, id) else (a.model as? AcikModel)?.durdur()
                 a == null || a.kullanan == 0
             }.let { if (it) break }
             Thread.sleep(50)

@@ -14,12 +14,14 @@ Aralık 2026 araştırmasıdır; sürüm ve commit'ler kullanıldıkları görev
 | Qwen3-Embedding 0.6B (Alibaba Qwen) | **1.25.0 (K68):** ikinci anlam modeli seçeneği; kullanıcı GGUF dosyasını (ör. Qwen/Qwen3-Embedding-0.6B-GGUF, Q8_0) Model ekle ile ekler (APK'da yok, indirme yok). llama.cpp ile son belirteç havuzlaması; istem model kartındaki "Instruct: … Query:" biçimi. Seçilince dizin baştan kurulur; Arama ölçümüyle EmbeddingGemma'yla karşılaştırılır | Apache-2.0 |
 | TranslateGemma 4B (Google, Ocak 2026) | **1.24.0 (K66):** isteğe bağlı **Mana modeli** yuvasına (`llm.tercume`) önerilen model; Arapça → Türkçe kırık mana. Kullanıcı dosyayı (GGUF ya da `.litertlm`) Ayarlar › Kurulum › Model ekle ile ekler, sonra modelin ⋯ menüsünden "Mana için kullan" (APK'da yok, indirme yok); resmî GGUF yok, topluluk dönüşümü (ör. Q4_K_M ~2,5 GB) telefonda denenerek seçilir | Gemma kullanım şartları |
 | ONNX Runtime Android | Anlam, tilavet tanıma. **Görev 6.3'te sabitlendi: 1.28.0** (1.29.0+ Android paketi ağ telemetrisi ve INTERNET izni ekliyor; K49) | MIT (+ ThirdPartyNotices) |
-| sherpa-onnx (github.com/k2-fsa/sherpa-onnx) | Dinleme, konuşma, ses algılama | Apache-2.0 |
+| sherpa-onnx (github.com/k2-fsa/sherpa-onnx) 2.0.4, `static-link-onnxruntime` AAR (SHA-256 `native/ses/build.gradle.kts`'de sabit) | **3.4.0 (K90):** Dinleme ve Ses motoru | Apache-2.0 (içinde ONNX Runtime, nlohmann/json, utf8proc MIT; kissfft BSD-3-Clause) |
+| mihu turkish-stt-66m-v2 (huggingface.co/mihuai/turkish-stt-66m-v2) | Türkçe dinleme; kullanıcı ekler, "Powered by mihu" yazısı gerekir | mihu Community License 1.0 (yıllık gelir 500.000 dolar altı) |
+| NVIDIA Nemotron 3.5 ASR streaming 0.6B, sherpa-onnx int8 | İsteğe bağlı Arapça dinleme; kullanıcı ekler | OpenMDW-1.1 |
 | seda-v0.2-tiny (atasoglu) | Türkçe dinleme (akışlı) | Model CC BY-SA 4.0; kod Apache-2.0 |
 | Türkçe Whisper base/small (sherpa-onnx int8) | Türkçe dinleme adayı | Apache-2.0 |
 | Zerre TTS, Okur TTS | Türkçe konuşma adayı | Apache-2.0 |
 | seda-tts | Türkçe konuşma adayı | Model kartına bakılır |
-| Supertonic 3 (huggingface.co/Supertone/supertonic-3) | Mim'in sesi (3.4.0, `M1`). **3.3.4'te (K89)** yalnız iki kısa bildirim sesi (`bildirim_selam`, `bildirim_vakit`) bununla üretildi; model uygulamada yok | Model OpenRAIL-M |
+| Supertonic 3 (huggingface.co/Supertone/supertonic-3) | Mim'in sesi (**3.4.0**, `M1`; kullanıcı ekler). **3.3.4'te (K89)** iki kısa bildirim sesi (`bildirim_selam`, `bildirim_vakit`) bununla üretildi; model APK'da yok | Model OpenRAIL-M |
 | Silero VAD | Ses algılama | MIT |
 | sqlite-vec | Vektör araması (SQLite içinde). **Görev 6.3'te sabitlendi:** v0.1.9 amalgamation, `core/database/src/main/cpp/sqlite-vec` (kaynak ve özet `KAYNAK.md`) | MIT/Apache-2.0 |
 | SQLite | Veritabanı | Kamu malı |

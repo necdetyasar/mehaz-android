@@ -66,6 +66,11 @@ internal fun BildirimlerSayfasi() {
             )
         },
     )
+    AyarBasligi("Mim")
+    val soz = tr.mehaz.app.hatirlatma.SozHatirlatma
+    AyarGrubu({
+        AyarSatiri(null, "Söz bildirimi", alt = "Söz verdiğin günün akşamı", onClick = { soz.degistir(context, !soz.acik) }, sag = { androidx.compose.material3.Switch(checked = soz.acik, onCheckedChange = null) })
+    })
     AyarBasligi(if (l.isEmpty() || DenemeKaydi.bittiMi(l, simdi)) "Deneme" else "Deneme sürüyor")
     if (l.isEmpty()) {
         Button(onClick = { BildirimDenemesi.baslat(context) }, enabled = acik, modifier = Modifier.fillMaxWidth()) { Text("Denemeyi başlat") }

@@ -1,4 +1,4 @@
-# Ekranlar (3.3.4)
+# Ekranlar (3.4.0)
 Referans genişlik 360dp; 320dp ve büyük yazı tipiyle denenir; 600/840dp uyarlanır. Kenar 16dp, öğe arası 12dp, dokunma hedefi en az 48dp. Adlar: `URUN.md`. Gelecek Mim ve Vird ekranları: `docs/05_ARAMA_MIM/EKRANLAR_MIM_VIRD.md`.
 
 ## Araştır
@@ -8,6 +8,11 @@ Kitaplarda kelime araması (K69, K70, K76). Uygulama bu ekranla açılır.
 - **Arama seçenekleri:** Eşleşme (*Tam ifade* · *Tüm kelimeler*), Dil (*Hepsi · Türkçe · Arapça*), Kapsam (tüm kütüphane, bir ana dal veya bir alt dal), Müellif, Eser. Okuyucudan "Kitapta ara" ile gelinirse yalnız o kitap. Panel kapanınca klavye önceden açıksa yeniden açılır.
 - **Sonuçlar:** kutu daralıp en üste geçer, solunda yuvarlak geri oku; alt çubuk gizlenir, geri ile ana ekrana dönülür. Sonuçlar ana dal → alt dal düzenindedir (K25); alt dal başına en çok 3 pasaj, altta "Devamı (N)". Tek grup varken dal başlıkları gizlidir. Arapça pasaj sağdan soladır. Dizin eksikse "kısmî sonuç"; süzgeç yüzünden sonuç yoksa sebep ve "Süzgeci kaldır".
 - Pasaja dokununca okuyucu tam yerde, boyalı açılır; geri dönünce sonuçlar ve kaydırma yerindedir. Kaydet simgesi pasajı Defterim › Pasajlar'a ekler ya da kaldırır (K34).
+
+- **Mikrofon** (K90): Mim'in, Araştır'ın ve dersin kutusunda. Basınca dolar ve sesle büyür; söylenen kutuya yazılır, yeniden basınca biter.
+
+## Arapça dersi (K90)
+Mim › + içinden. Kaldığı yerden açılır; sağ üstte ders listesi (Kitabımdan, Hazır dersler). Anlatım, örnek kartları (Dinle), soru, cevap kutusu; kutunun üstünde hareke düğmeleri ve Bilmiyorum. Kitaptan derste sayfa kartı (Sayfayı aç) ve OCR etiketi.
 
 ## Kütüphane
 - Başlık (24sp), ara, filtre (içinde Sırala) ve yeşil yuvarlak **+** (K86). **+** yerinde küçük menü açar: Dosya · Fotoğraf · Kamera; açıkken × olur, arkası kararır. Eklenen kitap en üstte tek satırdır (ad, sayfa, çubuk, pil ısısı); dokununca ayrıntı ve Duraklat/İptal. Bitince satır kaybolur; eklenemezse sebebi satırda durur. Filtre (K39): tek seçimli ilim dalı listesi — Tüm dallar, bir ana dal veya › ile bir alt dal; "Dal ara…" kutusu; seçince panel kapanır. İlk sırada "Kaldığın yerden devam et" kartı (kapak, sayfa, yüzde çubuğu).
@@ -27,8 +32,8 @@ Alt çubukta kendi sekmesi.
 ## Ayarlar
 Kök (K86) dört grup: **Görünüm, Bildirimler** · **Modeller, Arama** · **Yedekleme, Depolama, Bakım** · **Hakkında**. Satırda ad ve sağda o anki değer. Alt sayfalarda sol üstte yuvarlak geri oku; ok ve kenardan kaydırma bir önceki sayfaya döner. Seçimler satırın hizasında açılan menüyle.
 - **Görünüm:** Renk modu (Açık · Koyu · Sepya · Sistem), Yazı tipi, Yazı boyutu, Cam efekti, Hareketi azalt. Okuma ayarları okuyucunun içindedir.
-- **Bildirimler:** izinler ve bildirim denemesi (K85). Ezber hatırlatmasının saatleri Defterim › Ezber defteri › Düzenim'dedir.
-- **Modeller:** Anlam, Dil, Okuma, Ses; her modelde Aktif/Pasif anahtarı, satıra dokununca menü (Ayar dosyası, Kaldır); "Ekle" indirilecek dosyanın adresini gösterir. Karşılaştır.
+- **Bildirimler:** izinler, Söz bildirimi (K90) ve bildirim denemesi (K85). Ezber hatırlatmasının saatleri Defterim › Ezber defteri › Düzenim'dedir.
+- **Modeller:** Anlam, Dil, Dinleme, Arapça dinleme, Ses, Okuma; her modelde Aktif/Pasif anahtarı, satıra dokununca menü (Ayar dosyası, Kaldır); "Ekle" indirilecek dosyanın adresini gösterir. Karşılaştır.
 - **Arama:** kelime dizini, kitap taraması, taranacak kitaplar, ilgili/ilgisiz işaretleri.
 - **Yedekleme:** Kişisel / Tam, Hafızam da; geri yüklemede önce deneme gösterimi.
 - **Depolama:** toplam ve dağılım; Orijinaller, Temizlik. **Bakım:** sorunlar, kayıtlar, veritabanı, cihaz. Yıkıcı işlemden önce etki özeti ve ayrı onay.

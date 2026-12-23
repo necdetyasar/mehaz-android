@@ -13,7 +13,7 @@ Yalnız Android: telefon, tablet, katlanabilir. ARM64 gerçek cihaz, x86_64 emü
 | Arka plan | WorkManager (bakım, dizinleme), AlarmManager (hatırlatma), ön plan hizmeti (görünür uzun işler, ses) |
 | Ses oynatma | Media3 |
 | Mim: Anlam ve Dil modeli (3.1.0) | llama.cpp (GGUF), `native/nuqta` › `mehaz_model`; işlemcide. Kod model adı bilmez (`docs/05_ARAMA_MIM/MODELLER.md`) |
-| OCR, ses modelleri | Tesseract, ONNX Runtime (Waraqa), llama.cpp (Nuqta); dinleme ve konuşma 3.4.0'da ONNX |
+| OCR, ses modelleri | Tesseract, ONNX Runtime (Waraqa), llama.cpp (Nuqta); dinleme ve ses sherpa-onnx (`native/ses`, 3.4.0) |
 | Bağımlılık enjeksiyonu | Küçük el yazımı DI; gerekmedikçe kütüphane yok |
 | Hafızlık algoritması | FSRS-Kotlin (resmî, FSRS-6) |
 
@@ -39,6 +39,7 @@ minSdk 35, hedef/derleme SDK ve NDK kararlı sürümde sabit; yerel kütüphanel
 | core:database | Paketli SQLite (FTS5), şema ve geçişler, arama, kitap biçimleri, yedek, sistem kaydı |
 | core:designsystem | Tokenlar, tema, simgeler, cam, kapak |
 | core:pdf | pdfium ile PDF metni, yazı tipi öğrenme, Waraqa OCR |
+| native:ses | Dinleme ve Ses motoru (sherpa-onnx, K90) |
 | native:nuqta | İsteğe bağlı Nuqta OCR (llama.cpp) |
 
 Aşağıdaki katman ve modül hedefi 3.0.0'da bu ayrıntıda açılmadı; Mim ve Vird eklenirken yol gösterir, boş modül açılmaz.

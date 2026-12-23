@@ -61,7 +61,22 @@ object YedekHatirlatma {
         }
     }
 
+    /** Ezber, hafıza ya da konuşma var mı (3.4.0, K90); uygulama öne gelince arka planda okunur. */
+    @Volatile private var mimVar = false
+
+    fun yenile(c: Context) {
+        val app = c.applicationContext
+        KutuphaneDeposu.yazici.execute {
+            val v = runCatching {
+                KutuphaneDeposu.okuma(app).tek("SELECT EXISTS(SELECT 1 FROM hifz) OR EXISTS(SELECT 1 FROM memory) OR EXISTS(SELECT 1 FROM chat_thread)") { it.int(0) == 1 }
+            }.getOrNull() ?: return@execute
+            if (v != mimVar) { mimVar = v; android.os.Handler(android.os.Looper.getMainLooper()).post { surum++ } }
+        }
+    }
+
     private fun kisiselVar(): Boolean {
+        surum
+        if (mimVar) return true
         val d = Defterim.durum as? DefterDurumu.Hazir
         if (d != null && (d.yerImleri.isNotEmpty() || d.vurgular.isNotEmpty() || d.pasajlar.isNotEmpty())) return true
         val k = Kitaplar.liste as? KitapListesi.Hazir ?: return false

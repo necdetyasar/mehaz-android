@@ -27,7 +27,7 @@ object Hatirlatma {
     private fun alarm(c: Context) = c.getSystemService(AlarmManager::class.java)
     private fun bildirimci(c: Context) = c.getSystemService(NotificationManager::class.java)
 
-    private fun oku(c: Context): HatirlatmaAyari = kayit(c).let { k ->
+    internal fun oku(c: Context): HatirlatmaAyari = kayit(c).let { k ->
         val v = HatirlatmaAyari()
         HatirlatmaAyari(
             acik = k.getBoolean("acik", false),

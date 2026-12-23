@@ -1,8 +1,9 @@
 # Durum
 
 - Tarih: 23 Aralık 2026
-- Sürüm: **3.3.4 (112)** (K89: altı bildirim sesi; şema değişmedi). CI bekleniyor. Telefonda denenmedi.
-- Önceki sürüm: 3.3.3 (111) (K88: Durdur, bekleme yazısı, hatırlatmanın sebebi; şema değişmedi). CI bekleniyor. Telefonda denenmedi.
+- Sürüm: **3.4.0 (113)** (K90: Dinleme ve Ses, eski sözleri hatırlama, Arapça dersi; şema v17). CI bekleniyor. Telefonda denenmedi.
+- Önceki sürüm: 3.3.4 (112) (K89: altı bildirim sesi; şema değişmedi). APK: `95bd365`, CI 51273242672 başarılı (derleme, bütün testler, lint, imza), SHA-256 `7e998c679dca9f7f39b6efd88597b923b18e9e174e73c85e4885fffba7382ffe`. Deneme sonucu bildirilmedi.
+- Önceki sürüm: 3.3.3 (111) (K88: Durdur, bekleme yazısı, hatırlatmanın sebebi; şema değişmedi). APK: `a3ece21`, CI 51272865818 başarılı (derleme, bütün testler, lint, imza), SHA-256 `2e199f47788edfae53699c461e2661bcee4d3ff46e9a88c694919e003abd93ac`. Deneme sonucu bildirilmedi.
 - Önceki sürüm: 3.3.2 (110) (K87: Mim'in tek karakteri ve odası, ezber defteri, hatırlatma, ısı kuralı; şema v16). APK: `1eb7ae7`, CI 51266682729 başarılı (derleme, bütün testler, lint, imza), SHA-256 `eb1021a9246af960e93053a42554f85a29314eb2e6c2050ca13c321b7e7819c4`. Telefonda kurulu; Mim "Düşünüyor"da kaldı, bildirim gelmedi.
 - Önceki sürüm: 3.3.1 (109) (K86: yeni düzen, Aktif/Pasif modeller, pil ısısı, kısa yazılar; şema değişmedi). APK: `9996785`, CI 51255360038 başarılı (derleme, bütün testler, lint, imza), SHA-256 `337c0fd2a71ec6ef42dc0e5af73eb4c906279666c40bbec6b786b2a3d29fee02`. Telefonda kurulu: "Neredeyse hepsi çalışıyor".
 - Önceki deneme sürümü: 3.3.1-deneme (108) (K85: bildirim denemesi). APK: `06a460d`, CI 51184523647 başarılı, SHA-256 `8509d636b07c761288a968fc5ca7b06b8a4b3528de1f4f1711a63d54c542527e`. Telefonda kurulu; deneme sürüyor (ilk bildirim vaktinde geldi, son an 24 Aralık 08.30).
@@ -12,14 +13,17 @@
 - Ondan önceki: 3.1.0 (104) (K81: Mim'in esnek model altyapısı, Sor, karşılaştırma ekranı). APK: `33eba5c`, CI 51126115175 başarılı (derleme, bütün testler, lint, imza), SHA-256 `0063f532d6988b94ea0a3a8f6fe7761c6af4640c16b9f2b8d452d5e16b0f4283`. Telefonda kurulu ve denendi.
 - Ondan önceki: 3.0.3 (103) (K80: orijinal dosyalar, kontrol takibi, sırayla ve paylaşarak ekleme, hata kayıtları). APK: `d63e91c`, CI 51060223554 başarılı (derleme, bütün testler, lint, imza), SHA-256 `b8d737ae815fd0302c7b1d28dd7431f3480e5b042111a2bccea413b7414d0000`. Telefonda kurulu ve denendi.
 - Dal: yalnız `main` (K77).
-- **Sıradaki:** 3.4.0 Dinleme ve Ses. Kullanıcı 3.3.2'den sonra buna geçilmesini, sorunları kullandıkça bildirmeyi istedi; bildirim denemesinin sonucu beklenmez.
+- **Sıradaki:** 3.4.0 telefon denemesi. Sonraki iş kullanıcının bildireceği sorunlardır; ezberini okuyup kontrol ettirme istenirse ayrıca planlanır.
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM
 
 ## Açık kalanlar
+- **3.4.0 telefonda denenmedi:** dinleme ve ses yalnız sunucu işlemcisinde ölçüldü; telefondaki hız, ısınma, mikrofonun gürültüdeki isabeti ve telefon çalınca susma ölçülmedi.
+- **Arapça dersi:** on dersin metnini Claude yazdı, hoca gözden geçirmedi; metinler kullanıcıya gösterildi. Kitap sayfasını Mim anlatır, yanılabilir (denemede fiil sigasında bir kelimeyi yanlış yazdı; sayfa hep yanında açılır). Konuşarak verilen cevapta hareke denetlenmez.
+- Gerçek modelle denemede künye sayfasında Mim "YOK" yazmadı, sayfayı anlattı; kural cümlesi değiştirildi ama yeniden denenmedi. Arapça ibaresi olmayan sayfa zaten geçilir.
+- Dinleme modelinin (mihu) lisansı yıllık 500.000 dolar gelir altında ücretsizdir ve "Powered by mihu" yazısını ister; ticari kullanımda kayıt isteyebilir.
 - **Mim'in telefonda takılmasının kesin sebebi bilinmiyor:** olası sebepler modelin açılması ve aynı anda süren kitap taraması. 3.3.3 süreleri Kayıtlar'a yazar.
 - **Bildirimin gelmeme sebebi** iki ihtimaldir: saat o dakikada seçildi ya da günün işi bitmişti; 3.3.3 ikisini de ekranda söyler. Isı sınırları (38/40/37), ezber süre tahmini ve tekrar sınırları seçilmiş değerdir, ölçüm değildir. Hatırlatmanın Xiaomi'de vaktinde gelmesi ölçülmedi.
 - **Mim'in yeni karakteri** sunucuda gerçek Gemma 4 E4B ile iki turda denendi (24 mesaj): övgü, ısrar ve "yumuşak ol" karşısında sözü bırakmadı, hastalıkta zorlamadı. İlk turdaki yapay zekâ olduğunu inkâr istem değişince ikinci turda görülmedi. Bazen kayıttaki bir bilgiyi kullanıcı söylemiş gibi anlatıyor.
-- Hoca günleri ve hatırlatma saatleri yedeğe girmez.
 - **3.3.0 kuruldu, deneme sonucu yazılmadı:** ekran yalnız derlendi. Motor, kurallar ve akan cevap sunucuda gerçek Gemma 4 E4B ile iki konuşmada (18 mesaj) denendi; telefondaki hız, ısınma ve bellek (pencere 4096) ölçülmedi.
 - **Konuş kusursuz değil:** model yasaklandığı hâlde bir kez müzik önerdi, bazen konuyu kaçırıyor; dinî soru kuralı kelime listesine dayanır, listede olmayan soruda son engel modelin `[SOR]` demesi ve sızıntı süzgecidir. Kendine zarar sözünün sabit metnini kullanıcı onayladı (22.12).
 - 3.2.1'i kullanıcı kurup denedi (22.12), madde madde sonuç yazmadı.
@@ -27,7 +31,7 @@
 - **Sor kapısı kusursuz değil** (sunucuda, 946 kısa metin): 27 ilgisiz yazıdan 19'una "bulunamadı" dedi; kalanlarda kelimeler gerçekten metinde geçiyordu ("deneme") ya da çeviri başka anlam verdi ("masa" → المائدة). 84 iyi sorudan 3'üne yanlışlıkla "bulunamadı" dedi (yazım ya da çeviri tutmadı); düğme bunun içindir. Kapı kelime dizini bitmeden çalışmaz. Karşılaştırma ekranı kapıyı kullanmaz.
 - Pil düşüşünün (22.12, taramayla aynı saatlerde) sebebi ölçülmedi.
 - 3.1.0'ın hızı, belleği ve ısınması ölçülmedi; küçük ve büyük model karşılaştırması telefonda yapılmadı.
-- Modeller yalnız GGUF; ONNX desteği Dinleme ve Ses ile 3.4.0'da. Bağımsız denetçi çalıştırılmadı.
+- Bağımsız denetçi çalıştırılmadı.
 - 3.0.3'ün telefon denemesi madde madde kaydedilmedi.
 - Eski kitapların orijinali yok: aynı dosya yeniden seçilince bağlanır; PDF metin sürümü 7 olduğu için PDF ve fotoğraf kitapları bu sırada yeniden okunur (notlar korunur).
 - Fotoğraf kitabında OCR önbelleği yok: Sürdür fotoğrafları baştan okur.
@@ -41,6 +45,12 @@
 
 ## Görev günlüğü
 (Her görev sonunda: tarih · görev · yapılan · test sonucu · açık kalan · telefonda onay durumu. 3.0.0'dan önceki günlük git geçmişindedir: `git show 3ef4ef9:STATUS.md`.)
+
+### 23.12.2026 · 3.4.0 (K90) · Dinleme ve Ses, hatırlama, Arapça dersi
+- Kullanıcı 13 maddelik planı onayladı ("Arapça dersi dahil hepsini kodlamaya başla"); model boyutu sınır değil, tek APK.
+- Yapılan: `native/ses` (sherpa-onnx 2.0.4, `Bz2Girdisi`, `SesMotoru`), `app/ses` (`Dinleyici`, `Seslendirici`, `SesliKonusma`), `SesKurulumu`; `Hatirlama`; `SozHatirlatma`, `EzberSozu`, Konuşmalar'da arama, Kopyala, Araştır'da mikrofon, yedeğe hoca günleri ve saatler; `app/ders`, `DersEkrani`; şema v17.
+- Test: yerelde tip denetimi, veritabanı 274, Mim 34, motor-ses-ders 20 test geçti. Gerçek modellerle sunucuda: Türkçe ve Arapça dinleme, Türkçe ve Arapça okuma, 129 MB ses arşivinin açılması (dosyalar `tar` çıktısıyla aynı), eksik ve karışık dosyada anlaşılır hata.
+- Açık: telefonda denenmedi. Bağımsız denetçi çalıştırılmadı.
 
 ### 23.12.2026 · 3.3.4 (K89) · Bildirim sesleri
 - Kullanıcı: "Bildirim seslerinin hepsini ekle, Mim'in sesi Erkek 1 olsun".

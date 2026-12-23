@@ -74,6 +74,14 @@ object EzberDefteri {
         ayar(c).edit().putStringSet("hoca", y.map { it.toString() }.toSet()).apply()
     }
 
+    /** Yedekten: günler yazılır, ekran yenilenir. */
+    fun hocaYaz(c: Context, gunler: Set<Int>) {
+        ayar(c).edit().putStringSet("hoca", gunler.map { it.toString() }.toSet()).commit()
+        ana.post { yenile(c) }
+    }
+
+    internal fun hocaGunleriOku(c: Context): Set<Int> = hocaOku(c)
+
     private fun hocaMi(gunler: Set<Int>, gun: Long) = LocalDate.ofEpochDay(gun).dayOfWeek.value in gunler
 
     /** "Bugün hocaya verilecek", "Yarın hocaya verilecek"; yakında ders günü yoksa null. */

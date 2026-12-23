@@ -4,13 +4,17 @@ import tr.mehaz.app.core.database.MiniJson
 import tr.mehaz.app.core.database.anlam.Parcalayici
 import tr.mehaz.app.motor.DilModeli.Rol
 
-/** Mim'in dört model yeri (3.1.0, K81). Her yere, o işi yapan herhangi bir model takılabilir. */
+/** Mim'in model yerleri (3.1.0, K81; 3.4.0 K90: dinleme ve ses). Her yere, o işi yapan herhangi bir model takılabilir. */
 enum class ModelRolu(val anahtar: String, val ad: String, val aciklama: String) {
     ANLAM("anlam", "Anlam", "Sorunun anlamca yakın olduğu yerleri bulur"),
     DIL("dil", "Dil", "Mim'de seninle konuşur, okuyucuda mana verir, soruyu Arapçaya çevirir"),
     DINLEME("dinleme", "Dinleme", "Konuşmanı yazıya çevirir"),
+    ARAPCA_DINLEME("dinleme_ar", "Arapça dinleme", "Arapça dersinde söylediğini yazıya çevirir"),
     SES("ses", "Ses", "Yazıyı sesli okur"),
     ;
+
+    /** GGUF değil, sherpa-onnx motoruyla çalışan, birkaç dosyalı modeller. */
+    val sesli: Boolean get() = this == DINLEME || this == ARAPCA_DINLEME || this == SES
 
     companion object {
         fun of(a: Any?): ModelRolu? = entries.firstOrNull { it.anahtar == a }
@@ -94,11 +98,14 @@ data class ModelKaydi(
     val tarif: ModelTarifi,
     /** Eklerken denemede görülen uyarı (ör. Arapça yazamadı). */
     val uyari: String? = null,
+    /** Birkaç dosyalı modelde (dinleme, ses) işlevine göre sıralı dosya adları ve boyları; GGUF'ta boş. */
+    val dosyalar: List<Pair<String, Long>> = emptyList(),
 ) {
     fun json(): String = MiniJson.yaz(
         linkedMapOf(
-            "surum" to 2, "id" to id, "rol" to rol.anahtar, "motor" to "llama.cpp", "ad" to ad, "dosyaAdi" to dosyaAdi, "bayt" to bayt,
+            "surum" to 2, "id" to id, "rol" to rol.anahtar, "motor" to if (dosyalar.isEmpty()) "llama.cpp" else "sherpa-onnx", "ad" to ad, "dosyaAdi" to dosyaAdi, "bayt" to bayt,
             "mimari" to mimari, "aciklama" to aciklama, "boyut" to boyut, "uyari" to uyari, "tarif" to tarif.harita(),
+            "dosyalar" to dosyalar.map { listOf(it.first, it.second) },
         ),
     )
 
@@ -113,6 +120,11 @@ data class ModelKaydi(
             return ModelKaydi(
                 id, requireNotNull(ModelRolu.of(m["rol"])), y("ad"), y("dosyaAdi"), (m["bayt"] as Double).toLong(), y("mimari"), y("aciklama"),
                 (m["boyut"] as Double).toInt(), tarif, m["uyari"] as? String,
+                (m["dosyalar"] as? List<*>).orEmpty().map { d ->
+                    val l = d as List<*>
+                    // Ad yol taşıyamaz.
+                    (l[0] as String).also { require(it.isNotEmpty() && '/' !in it && it != "..") { "dosya" } } to (l[1] as Double).toLong()
+                },
             )
         }
     }

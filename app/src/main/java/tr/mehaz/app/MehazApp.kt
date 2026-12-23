@@ -108,11 +108,22 @@ fun MehazApp(
         }
     }
 
+    val mimAc = MainActivity.mimAc
+    LaunchedEffect(mimAc) {
+        if (mimAc) {
+            MainActivity.mimAc = false
+            tr.mehaz.app.mim.KonusServisi.yeni()
+            ara.konus = KonusSayfasi.SOHBET
+            current = MainDestination.ARASTIR.route
+        }
+    }
+
     val blocker = GlassPolicy.blocker(
         userEnabled = glassUserEnabled,
         powerSave = rememberPowerSaveMode(),
         thermalStatus = rememberThermalStatus(),
     )
+    tr.mehaz.app.ses.SesBekcisi()
     val glass = rememberMehazGlassState(enabled = blocker == GlassBlocker.NONE)
 
     // Panel kapanırken (kayma animasyonu boyunca) son içerik görünmeye devam eder.
@@ -198,6 +209,11 @@ fun MehazApp(
                                 onModeller = {
                                     ara.konus = null
                                     ayarAc(MenuSayfa.MODELLER)
+                                },
+                                onDeftereIsle = {
+                                    ara.konus = null
+                                    menu.ezber.ac(); menu.ezber.git(EzberSayfasi.Degerlendir(it))
+                                    current = MainDestination.DEFTERIM.route
                                 },
                             ) else AramaEkrani(
                                 padding = contentPadding,

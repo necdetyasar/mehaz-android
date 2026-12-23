@@ -117,6 +117,12 @@ class MainActivity : ComponentActivity() {
         paylasilaniAl(intent)
     }
 
+    /** Uygulamadan çıkılınca mikrofon da ses de kapanır (3.4.0, K90). */
+    override fun onStop() {
+        super.onStop()
+        tr.mehaz.app.ses.sesiKapat()
+    }
+
     override fun onPause() {
         super.onPause()
         onde = false
@@ -129,6 +135,10 @@ class MainActivity : ComponentActivity() {
             if (i.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
             if (i.getBooleanExtra(EK_TAMAM, false)) tr.mehaz.app.hatirlatma.Hatirlatma.tamam(this)
             ezberAc = true
+            return
+        }
+        if (i.getBooleanExtra(EK_MIM, false)) {
+            if (i.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) mimAc = true
             return
         }
         if (i.getBooleanExtra(EK_KITAP_EKLE, false)) {
@@ -156,6 +166,15 @@ class MainActivity : ComponentActivity() {
         private const val EK_KITAP_EKLE = "kitap-ekle"
         private const val EK_EZBER = "ezber"
         private const val EK_TAMAM = "ezber-tamam"
+        private const val EK_MIM = "mim"
+
+        /** Söz bildirimine dokunuldu: Mim açılır, sözü orada sorar (3.4.0, K90). */
+        var mimAc by mutableStateOf(false)
+
+        fun mimNiyeti(context: Context): Intent =
+            Intent(context, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+                .putExtra(EK_MIM, true)
 
         /** Ezber hatırlatmasına dokunuldu: Defterim › Ezber defteri açılır (3.3.2, K87). */
         var ezberAc by mutableStateOf(false)
@@ -187,6 +206,8 @@ class MainActivity : ComponentActivity() {
         tr.mehaz.app.kutuphane.Defterim.yenile(this)
         tr.mehaz.app.ezber.EzberDefteri.yenile(this)
         tr.mehaz.app.hatirlatma.Hatirlatma.yukle(this)
+        tr.mehaz.app.hatirlatma.SozHatirlatma.yenile(this)
+        tr.mehaz.app.kutuphane.YedekHatirlatma.yenile(this)
         // Arama dizini eksikse arka planda tamamlanır; kesildiyse kaldığı yerden sürer (Görev 3.1).
         tr.mehaz.app.dizin.Dizinler.baslat(this)
     }

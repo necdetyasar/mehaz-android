@@ -155,10 +155,12 @@ class HatirlatmaAlicisi : BroadcastReceiver() {
                     Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED -> {
                         BildirimDenemesi.yenidenKur(app)
                         Hatirlatma.yukle(app)
+                        SozHatirlatma.kur(app)
                     }
                     Hatirlatma.SAATI -> Hatirlatma.vardi(app, plan, ertelenen = false)
                     Hatirlatma.ERTELENEN -> Hatirlatma.vardi(app, plan, ertelenen = true)
                     Hatirlatma.ERTELE -> Hatirlatma.ertele(app)
+                    SozHatirlatma.VAKTI -> SozHatirlatma.vardi(app, plan)
                 }
             } catch (t: Throwable) {
                 Log.e("MehazHatirlatma", "Hatırlatma işlenemedi", t)

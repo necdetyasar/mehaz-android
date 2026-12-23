@@ -18,7 +18,7 @@ Yasak: imanı ölçmek, korkutmak, utandırmak, ceza puanı, seri baskısı, kay
 ## Akış
 ```
 girdi: metin veya bas-konuş
-  bas-konuş → mikrofon (görünür gösterge) → ses algılama, en çok 30 sn → dinleme modeli → düzenlenebilir metin
+  bas-konuş → mikrofon (görünür gösterge) → ses algılama, en çok 120 sn (K90) → dinleme modeli → düzenlenebilir metin
 niyet:
   hıfz durumu / plan  → Hıfz verisinden deterministik özet (+ model ile doğal cümle, varsa)
   dinî soru           → MİM Tahkik → kaynak kartı

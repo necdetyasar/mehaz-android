@@ -44,6 +44,18 @@ import androidx.core.view.WindowCompat
 import tr.mehaz.app.core.designsystem.MehazFonts
 import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
+import tr.mehaz.app.mim.KonusServisi
+import tr.mehaz.app.mim.ModelRolu
+import tr.mehaz.app.mim.Modeller
+import tr.mehaz.app.ses.Dinleyici
+import tr.mehaz.app.ses.ModelGerek
+import tr.mehaz.app.ses.SesMetni
+import tr.mehaz.app.ses.SesliKonusma
+import tr.mehaz.app.ses.mikrofonIzniyle
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.graphicsLayer
 import tr.mehaz.app.core.designsystem.MimRenkleri
 import tr.mehaz.app.core.designsystem.MimTemasi
 
@@ -80,33 +92,53 @@ internal fun MimOdasi(isikli: Boolean, icerik: @Composable BoxScope.() -> Unit) 
     }
 }
 
-/** Sesli konuşmanın önizlemesi: ses alınmaz, hiçbir şey kaydedilmez. 3.4'te çalışır. */
+/** Sesli konuşma (3.4.0, K90): girince dinler, susunca Mim cevap verir. Daireye dokunmak keser ve yeniden dinler. */
 @Composable
-internal fun ColumnScope.SesOnizlemesi(onGeri: () -> Unit) {
+internal fun ColumnScope.SesEkrani(onModeller: () -> Unit, onGeri: () -> Unit) {
     val context = LocalContext.current
     val r = MaterialTheme.colorScheme
+    val s = SesliKonusma
+    val dinle = mikrofonIzniyle { s.dokun(context) }
+    val hazir = Modeller.liste != null
+    val eksik = hazir && ROLLER.any { it !in Modeller.secili }
+    DisposableEffect(Unit) { s.ac(); onDispose { s.kapat(sus = !s.yaziyaDon) } }
+    LaunchedEffect(hazir) { if (hazir && !eksik && s.hal == SesliKonusma.Hal.BEKLIYOR) dinle() }
+    val d = KonusServisi.durum
+    LaunchedEffect(d) { s.izle(d) }
+    LaunchedEffect(s.yaziyaDon) { if (s.yaziyaDon) onGeri() }
+    if (eksik) ModelGerek(ROLLER, onModeller, onGeri)
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         YuvarlakDugme(MehazIcons.arrowLeft, "Geri", onGeri)
-        Spacer(Modifier.weight(1f))
-        OnizlemeEtiketi(Surum.V3_4)
     }
     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.XL.dp, Alignment.CenterVertically)) {
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(top = MehazTokens.Space.XL.dp)) {
-            Surface(shape = CircleShape, color = MimRenkleri.vurgu.copy(alpha = 0.05f), modifier = Modifier.size(300.dp)) {}
-            Surface(shape = CircleShape, color = MimRenkleri.vurgu.copy(alpha = 0.08f), modifier = Modifier.size(252.dp)) {}
+        // Dinlerken halkalar sesle, Mim okurken kendiliğinden büyür.
+        val hedef = when (s.hal) {
+            SesliKonusma.Hal.DINLIYOR -> 0.94f + 0.12f * Dinleyici.seviye
+            SesliKonusma.Hal.OKUYOR -> 1.05f
+            else -> 0.94f
+        }
+        val olcek by animateFloatAsState(hedef, label = "ses")
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.padding(top = MehazTokens.Space.XL.dp).clip(CircleShape).clickable(role = Role.Button, onClickLabel = s.hal.ad, enabled = !eksik) { dinle() },
+        ) {
+            Surface(shape = CircleShape, color = MimRenkleri.vurgu.copy(alpha = 0.05f), modifier = Modifier.size(300.dp).graphicsLayer { scaleX = olcek; scaleY = olcek }) {}
+            Surface(shape = CircleShape, color = MimRenkleri.vurgu.copy(alpha = 0.08f), modifier = Modifier.size(252.dp).graphicsLayer { scaleX = olcek; scaleY = olcek }) {}
             Surface(shape = CircleShape, color = r.surface, border = BorderStroke(1.dp, MimRenkleri.vurgu.copy(alpha = 0.3f)), modifier = Modifier.size(208.dp)) {}
             Icon(painterResource(MehazIcons.mimHarf), contentDescription = null, tint = r.onBackground, modifier = Modifier.size(92.dp))
         }
-        Text("Dinliyor", style = MaterialTheme.typography.bodyMedium, color = r.onSurfaceVariant)
-        OrnekEtiketi()
-        Text("Bugün biraz yorgunum, nereden başlasak bilmiyorum", style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = 300.dp))
+        val asama = KonusServisi.asama?.takeIf { s.hal == SesliKonusma.Hal.DUSUNUYOR }
+        Text(s.hata ?: asama ?: s.hal.ad, style = MaterialTheme.typography.bodyMedium, color = r.onSurfaceVariant)
+        val yazi = if (s.hal == SesliKonusma.Hal.DINLIYOR || s.hal == SesliKonusma.Hal.YAZIYOR) SesMetni.birlestir("", Dinleyici.metin) else s.soz
+        Text(yazi, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = 300.dp))
     }
     Row(Modifier.fillMaxWidth().padding(vertical = MehazTokens.Space.XL.dp), horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.XL.dp, Alignment.CenterHorizontally)) {
         BuyukDugme(MehazIcons.yazi, "Yazıya dön", dolu = false, onGeri)
-        BuyukDugme(MehazIcons.mic, "Dinle", dolu = true) { gelecekUyarisi(context, Surum.V3_4) }
-        BuyukDugme(MehazIcons.close, "Kapat", dolu = false, onGeri)
+        BuyukDugme(if (s.hal == SesliKonusma.Hal.DINLIYOR) MehazIcons.check else MehazIcons.mic, if (s.hal == SesliKonusma.Hal.DINLIYOR) "Bitti" else "Konuş", dolu = true) { if (!eksik) dinle() }
     }
 }
+
+private val ROLLER = listOf(ModelRolu.DIL, ModelRolu.DINLEME, ModelRolu.SES)
 
 @Composable
 private fun BuyukDugme(simge: Int, ad: String, dolu: Boolean, onClick: () -> Unit) {
@@ -118,32 +150,3 @@ private fun BuyukDugme(simge: Int, ad: String, dolu: Boolean, onClick: () -> Uni
         Box(contentAlignment = Alignment.Center) { Icon(painterResource(simge), contentDescription = ad, tint = if (dolu) r.onPrimary else r.onSurface, modifier = Modifier.size(26.dp)) }
     }
 }
-
-/** Arapça dersinin önizlemesi: sabit örnek konuşma. 3.5'te hazır ders ve kullanıcının kendi kitabıyla çalışır. */
-@Composable
-internal fun ColumnScope.DersOnizlemesi(onGeri: () -> Unit) {
-    val r = MaterialTheme.colorScheme
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp), modifier = Modifier.fillMaxWidth()) {
-        YuvarlakDugme(MehazIcons.arrowLeft, "Geri", onGeri)
-        Text("Arapça", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-        OnizlemeEtiketi(Surum.V3_5)
-    }
-    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = MehazTokens.Space.XL.dp), verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.L.dp, Alignment.Bottom)) {
-        OrnekEtiketi()
-        Text("Dün selamlaşmayı bitirdik. Bugün “bu kimin?” demeyi öğrenelim. Şunu oku:", style = MaterialTheme.typography.bodyLarge)
-        Surface(shape = RoundedCornerShape(MehazTokens.Radius.CARD.dp), color = r.surface, border = BorderStroke(1.dp, r.outline), modifier = Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(MehazTokens.Space.L.dp)) {
-                Text("هٰذَا كِتَابُ الطَّالِبِ", style = ARAPCA, modifier = Modifier.fillMaxWidth())
-                Text("Bu, öğrencinin kitabıdır.", style = MaterialTheme.typography.bodyMedium, color = r.onSurfaceVariant)
-            }
-        }
-        Text("Şimdi sen “Bu, öğretmenin kitabıdır” de.", style = MaterialTheme.typography.bodyLarge)
-        Surface(shape = RoundedCornerShape(20.dp), color = r.surface, border = BorderStroke(1.dp, r.outline), modifier = Modifier.align(Alignment.End)) {
-            Text("هٰذَا كِتَابُ الْمُعَلِّمُ", style = ARAPCA, modifier = Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp))
-        }
-        Text("Çok yaklaştın, son hareke esre olacak:", style = MaterialTheme.typography.bodyLarge)
-        Text("الْمُعَلِّمِ", style = ARAPCA, modifier = Modifier.fillMaxWidth())
-    }
-}
-
-private val ARAPCA = TextStyle(fontFamily = MehazFonts.arabic, fontSize = 28.sp, lineHeight = 48.sp, textDirection = TextDirection.Rtl)

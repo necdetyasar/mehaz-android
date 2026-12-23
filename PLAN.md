@@ -16,7 +16,7 @@ Aşama sırası ve kapsamın **tek yetkili belgesi** budur. Kullanım: Claude Co
 | Mim: **Konuş** ve hafıza (3.3.0) | Kodlandı (K84), telefon denemesi bekliyor |
 | **Yeni düzen** (3.3.1, K86): tek yer kuralı, Aktif/Pasif modeller, pil ısısı, kısa yazılar | Kodlandı, telefonda "neredeyse hepsi çalışıyor" |
 | **Mim'in tek karakteri, ezber defteri, hatırlatma, ısı kuralı** (3.3.2, K87) | Kodlandı, telefon denemesi bekliyor |
-| **Dinleme ve Ses** (3.4.0) · **Arapça dersi** (3.5.0) | Yapılacak; sırayla |
+| **Dinleme ve Ses, eski sözleri hatırlama, Arapça dersi** (3.4.0, K90) | Kodlandı, telefon denemesi bekliyor |
 
 Biten aşamaların (0–5, T, 8, 9, 11) eski kartları git geçmişindedir (`3ef4ef9`, `PLAN.md`). Koddaki "Görev 2.4", "Görev 8.4" gibi atıflar o kartlaradır.
 
@@ -71,11 +71,12 @@ Oku: `docs/06_HIFZ_VIRD/HATIRLATMA.md`
 
 Telefonda: ders ekle ve değerlendir, hatırlatma gelsin, Mim'e söz ver ve geri al, taramada 40 derecede "Soğuyor".
 
-### 7.2 Dinleme ve Ses (3.4.0) · Parçalı · Zor
-- Dinleme (konuşmadan yazıya) ve birkaç konuşma sesi; modeller yine dosyadan, ONNX desteği bu sürümde. Kur'an ayeti sentetik sesle okunmaz. Mim'in sesi: Supertonic 3, Erkek 1 (`M1`, K89).
+### 7.2 Dinleme ve Ses, hatırlama, Arapça dersi (3.4.0, K90) · Parçalı · Zor
+- Dinleme: mikrofon söyleneni kutuya yazar (Mim, Araştır), gönderen kullanıcıdır; sesli konuşma ekranı. Ses: "Dinle" düğmesi, Erkek 1. Kur'an ayeti sentetik sesle okunmaz.
+- Hatırlama: Mim eski konuşmaları anlamla ve kelimeyle bulur. Söz bildirimi, "Deftere işle", Konuşmalar'da arama, Kopyala, yedeğe hoca günleri ve saatler.
+- Arapça dersi: on hazır ders ya da kullanıcının sarf ve nahiv kitabı. Kural ve doğru cevap ders metninden ya da sayfadan gelir, model uydurmaz; yanlışlar sonraki derste yeniden sorulur.
 
-### 7.3 Arapça dersi (3.5.0) · Parçalı · Zor
-- Ders paketi: Mim'in karakteri ve hafızası aynı kalır. Kurallar hazır dersten ya da kullanıcının nahiv ve sarf kitaplarından gelir, model uydurmaz. Başka diller sonra aynı yapıyla eklenir.
+Telefonda: modelleri ekle, mikrofonla yaz, Dinle, sesli konuş, bir ders yap, telefon çalınca susma.
 
 ---
 ## Görünürlük özeti

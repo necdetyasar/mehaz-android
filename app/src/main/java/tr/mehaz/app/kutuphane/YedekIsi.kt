@@ -12,6 +12,11 @@ import androidx.compose.runtime.setValue
 import tr.mehaz.app.BuildConfig
 import tr.mehaz.app.core.database.KutuphaneSemasi
 import tr.mehaz.app.core.database.MiniJson
+import tr.mehaz.app.ezber.EzberDefteri
+import tr.mehaz.app.hatirlatma.Hatirlatma
+import tr.mehaz.app.hatirlatma.HatirlatmaAyari
+import tr.mehaz.app.hatirlatma.HatirlatmaPlani
+import tr.mehaz.app.hatirlatma.SozHatirlatma
 import tr.mehaz.app.core.database.kitap.IptalEdildi
 import tr.mehaz.app.core.database.yedek.Yedek
 import tr.mehaz.app.core.database.yedek.YedekHatasi
@@ -151,7 +156,7 @@ object YedekIsi {
 }
 
 /**
- * Veritabanı dışındaki uygulama ayarları (görünüm), yedekte `veri/ayarlar.json`. Okuyucu
+ * Veritabanı dışındaki uygulama ayarları (görünüm; 3.4.0, K90: hoca günleri ve hatırlatmalar), yedekte `veri/ayarlar.json`. Okuyucu
  * ayarları veritabanındadır (`pref`), ayrıca yazılmaz.
  */
 object AyarYedegi {
@@ -161,12 +166,18 @@ object AyarYedegi {
 
     /** Yedekteki ayarlar şimdikilerden farklı mı (deneme gösterimi için). */
     fun farkliMi(context: Context, yedekJson: String): Boolean =
-        runCatching { MiniJson.oku(json(context)) != MiniJson.oku(normalize(yedekJson)) }.getOrDefault(true)
+        runCatching {
+            val y = MiniJson.oku(normalize(yedekJson)) as Map<*, *>
+            // Eski yedekte olmayan bölüm değiştirilmez, fark da sayılmaz.
+            (MiniJson.oku(json(context)) as Map<*, *>).filterKeys { it in y } != y
+        }.getOrDefault(true)
 
     /** Yalnız tanınan alanlar ve sınırlı değerler alınır; bilinmeyen alan yok sayılır. */
     internal fun normalize(yedekJson: String): String {
         val m = MiniJson.oku(yedekJson) as? Map<*, *> ?: return "{}"
         val g = m["gorunum"] as? Map<*, *>
+        val e = m["ezber"] as? Map<*, *>
+        val h = m["hatirlatma"] as? Map<*, *>
         // K60 (1.19.0): arama geçmişi kalktı; eski yedekteki "arama_gecmisi" alanı yok sayılır.
         return MiniJson.yaz(
             linkedMapOf<String, Any?>(
@@ -179,9 +190,23 @@ object AyarYedegi {
                     // K72; eski yedeklerde yok, Varsayılan alınır.
                     "yazi_tipi" to tr.mehaz.app.YaziTipi.anahtardan(g?.get("yazi_tipi") as? String).anahtar,
                 ),
-            ),
+            ).also { s ->
+                if (e != null) s["ezber"] = linkedMapOf<String, Any?>("hoca" to sayilar(e["hoca"]).filter { it in 1..7 }.distinct().sorted())
+                if (h != null) {
+                    val v = HatirlatmaAyari()
+                    fun dk(ad: String, yoksa: Int) = (h[ad] as? Number)?.toInt()?.takeIf { it in 0 until 1440 } ?: yoksa
+                    s["hatirlatma"] = linkedMapOf<String, Any?>(
+                        "acik" to (h["acik"] as? Boolean ?: false),
+                        "saatler" to sayilar(h["saatler"]).filter { it in 0 until 1440 }.distinct().sorted().take(HatirlatmaPlani.EN_COK).ifEmpty { v.saatler },
+                        "sessiz_bas" to dk("sessiz_bas", v.sessizBas), "sessiz_son" to dk("sessiz_son", v.sessizSon),
+                        "soz" to (h["soz"] as? Boolean ?: true),
+                    )
+                }
+            },
         )
     }
+
+    private fun sayilar(l: Any?): List<Int> = (l as? List<*>).orEmpty().mapNotNull { (it as? Number)?.toInt() }
 
     /** Yedekteki ayarları yazar (ana iş parçacığı dışında çağrılabilir; ekran [surum] ile yenilenir). */
     fun uygula(context: Context, yedekJson: String) {
@@ -195,7 +220,14 @@ object AyarYedegi {
             // K72: normalize eski yedekte yoksa "varsayilan" yazar.
             .putString(tr.mehaz.app.ArayuzAyari.YAZI_TIPI, g["yazi_tipi"] as String)
             .commit()
+        (m["ezber"] as? Map<*, *>)?.let { EzberDefteri.hocaYaz(context.applicationContext, sayilar(it["hoca"]).toSet()) }
+        val h = m["hatirlatma"] as? Map<*, *>
         Handler(Looper.getMainLooper()).post {
+            if (h != null) {
+                val a = HatirlatmaAyari(h["acik"] as Boolean, sayilar(h["saatler"]), (h["sessiz_bas"] as Number).toInt(), (h["sessiz_son"] as Number).toInt())
+                Hatirlatma.degistir(context, a)
+                SozHatirlatma.degistir(context, h["soz"] as Boolean)
+            }
             surum++
         }
     }
@@ -211,6 +243,10 @@ object AyarYedegi {
                     "hareket" to tr.mehaz.app.HareketAyari.anahtardan(g.getString(tr.mehaz.app.ArayuzAyari.HAREKET, null)).anahtar,
                     "yazi_tipi" to tr.mehaz.app.YaziTipi.anahtardan(g.getString(tr.mehaz.app.ArayuzAyari.YAZI_TIPI, null)).anahtar,
                 ),
+                "ezber" to linkedMapOf("hoca" to EzberDefteri.hocaGunleriOku(context).sorted()),
+                "hatirlatma" to Hatirlatma.oku(context).let { a ->
+                    linkedMapOf("acik" to a.acik, "saatler" to a.saatler, "sessiz_bas" to a.sessizBas, "sessiz_son" to a.sessizSon, "soz" to SozHatirlatma.okuAcik(context))
+                },
             ),
         )
     }

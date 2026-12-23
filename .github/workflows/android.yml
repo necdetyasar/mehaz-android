@@ -81,8 +81,9 @@ jobs:
           # K74: pdfium her ABI için ~7 MB (sıkıştırılmadan saklanır) → sınır 60 MB'tan 72 MB'a. Release (yalnız arm64) 50 MB kalır.
           BOYUT=$(stat -c %s $(ls *.apk | head -1))
           echo "Debug APK: $((BOYUT / 1024)) KB"
+          # K90: sherpa-onnx (Dinleme, Ses; her ABI için ~11 MB) → sınır 135 MB. Release sınırı değişmedi (75 MB).
           # K75: Tesseract (her ABI için yerel kütüphane) + tessdata_fast tur/ara (~6 MB) → sınır 110 MB. Release 50 MB kalır.
-          if [ "$BOYUT" -gt 115343360 ]; then echo "::error::Debug APK $((BOYUT / 1048576)) MB; sınır 110 MB."; exit 1; fi
+          if [ "$BOYUT" -gt 141557760 ]; then echo "::error::Debug APK $((BOYUT / 1048576)) MB; sınır 135 MB."; exit 1; fi
           echo "### Debug APK" >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           cat SHA256SUMS.txt >> "$GITHUB_STEP_SUMMARY"

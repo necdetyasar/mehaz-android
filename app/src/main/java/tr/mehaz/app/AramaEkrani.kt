@@ -67,6 +67,7 @@ import androidx.compose.ui.unit.dp
 import tr.mehaz.app.core.designsystem.LocalMehazColors
 import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
+import tr.mehaz.app.ses.MikrofonDugmesi
 
 /**
  * Araştır (2.0.0, K69; 3.0.0 K76): Bul: kelime araması (Lafız: tam ifade / tüm kelimeler), Türkçe ve Arapça kitaplarda; yapay zekâ kullanmaz.
@@ -144,6 +145,7 @@ fun AramaEkrani(
                     onOdak = { odakli = it },
                     onGonder = gonder,
                     onSecenekler = seceneklereGit,
+                    onModeller = onModeller,
                 )
             }
         }
@@ -222,6 +224,7 @@ private fun AramaKutusu(
     onOdak: (Boolean) -> Unit,
     onGonder: () -> Unit,
     onSecenekler: () -> Unit,
+    onModeller: () -> Unit,
 ) {
     val renkler = MaterialTheme.colorScheme
     val ekstra = LocalMehazColors.current
@@ -276,6 +279,10 @@ private fun AramaKutusu(
             }
         }
     }
+    // Söylenen kutuya yazılır; Bul'da sondaki nokta aranan ifadeyi bozmasın (3.4.0, K90).
+    val mikrofon: @Composable () -> Unit = {
+        MikrofonDugmesi("ara", dugme, ara.sorgu, { ara.sorgu = if (ara.mod == AraModu.BUL) it.trimEnd('.', ',', '?', '!') else it }, onModeller)
+    }
     val sekil = RoundedCornerShape(if (genis) 28.dp else 50.dp)
     Surface(
         shape = sekil,
@@ -316,7 +323,8 @@ private fun AramaKutusu(
                     }
                 }
                 if (!genis) {
-                    Spacer(Modifier.width(MehazTokens.Space.S.dp))
+                    mikrofon()
+                    Spacer(Modifier.width(MehazTokens.Space.XS.dp))
                     araDugmesi()
                 }
             }
@@ -340,7 +348,8 @@ private fun AramaKutusu(
                             }
                         }
                     }
-                    Spacer(Modifier.width(MehazTokens.Space.S.dp))
+                    mikrofon()
+                    Spacer(Modifier.width(MehazTokens.Space.XS.dp))
                     araDugmesi()
                 }
             }

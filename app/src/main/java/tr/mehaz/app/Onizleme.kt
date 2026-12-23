@@ -35,8 +35,6 @@ enum class Surum(val ad: String, val ekli: String) {
     V2_5("v2.5", "v2.5'te"),
     V3_0("v3.0", "v3.0'da"),
     V3_3("v3.3", "v3.3'te"),
-    V3_4("v3.4", "v3.4'te"),
-    V3_5("v3.5", "v3.5'te"),
     ;
 
     val gelirMesaji: String get() = "Bu özellik $ekli gelir."

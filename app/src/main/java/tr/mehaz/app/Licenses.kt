@@ -58,6 +58,15 @@ object Licenses {
         ),
         // 3.3.2 (K87): ezber defterinin tekrar günleri; formül ve varsayılan değerler Kotlin'e uyarlandı.
         LicenseEntry("FSRS-6 (open-spaced-repetition/py-fsrs)", "6.3.0; formülden uyarlandı", "MIT", "lisanslar/fsrs-MIT.txt"),
+        // 3.4.0 (K90): Dinleme ve Ses. Motor derlemede indirilir (SHA-256 sabit); modelleri kullanıcı ekler, APK'da yoktur.
+        LicenseEntry(
+            "sherpa-onnx (k2-fsa) — Dinleme ve Ses motoru",
+            "2.0.4, static-link-onnxruntime (içinde ONNX Runtime, kaldi-native-fbank, kissfft, OpenFst, kaldifst, kaldi-decoder, kaldi-hmm-gmm, simple-sentencepiece, utf8proc, nlohmann/json)",
+            "Apache-2.0 · ONNX Runtime, nlohmann/json, utf8proc MIT · kissfft BSD-3-Clause",
+            APACHE,
+        ),
+        LicenseEntry("mihu turkish-stt-66m-v2 — Powered by mihu", "Model APK'da değildir; kullanıcı ekler", "mihu Community License 1.0", "lisanslar/mihu-turkish-stt.txt"),
+        LicenseEntry("Supertonic 3 (Supertone)", "Model APK'da değildir; kullanıcı ekler", "OpenRAIL-M", "lisanslar/supertonic-openrail-m.txt"),
         LicenseEntry("Google Sans Flex", "google/fonts 021c06b", "OFL-1.1", "lisanslar/google-sans-flex-OFL.txt"),
         LicenseEntry("Amiri", "google/fonts 021c06b", "OFL-1.1", "lisanslar/amiri-OFL.txt"),
         LicenseEntry("Amiri Quran", "google/fonts 021c06b", "OFL-1.1", "lisanslar/amiri-quran-OFL.txt"),

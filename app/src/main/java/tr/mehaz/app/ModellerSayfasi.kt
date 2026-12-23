@@ -54,9 +54,15 @@ import tr.mehaz.app.mim.TaramaDurumu
 /** Eklenecek dosya nereden iner; "Ekle"ye dokununca gösterilir. Uygulama internete çıkmaz, dosyayı kullanıcı indirir. */
 private class Tarif(val ad: String, val boy: String, val adres: String, val dosyalar: List<String>)
 
+private const val NEMOTRON = "sherpa-onnx-nemotron-3.5-asr-streaming-0.6b-1120ms-int8-2026-06-11.tar.bz2"
+private const val SUPERTONIC = "sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2"
+
 private val TARIFLER = mapOf(
     ModelRolu.ANLAM to Tarif("EmbeddingGemma", "334 MB", "huggingface.co/ggml-org/embeddinggemma-300M-GGUF", listOf("embeddinggemma-300M-Q8_0.gguf")),
     ModelRolu.DIL to Tarif("Gemma 4 E4B", "4,6 GB", "huggingface.co/ggml-org/gemma-4-E4B-it-GGUF", listOf("gemma-4-E4B-it-Q4_0.gguf")),
+    ModelRolu.DINLEME to Tarif("mihu Türkçe", "71 MB", "huggingface.co/mihuai/turkish-stt-66m-v2/tree/main", listOf("encoder.int8.onnx", "decoder.int8.onnx", "joiner.int8.onnx", "tokens.txt")),
+    ModelRolu.ARAPCA_DINLEME to Tarif("Nemotron", "475 MB", "github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/$NEMOTRON", listOf(NEMOTRON)),
+    ModelRolu.SES to Tarif("Supertonic", "129 MB", "github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/$SUPERTONIC", listOf(SUPERTONIC)),
 )
 private val NUQTA_TARIFI = Tarif("Nuqta", "765 MB", "huggingface.co/SalahALHaismawi/Nuqta-Arabic-OCR-0.8B-GGUF", listOf(Nuqta.Dosya.Q4.ad, Nuqta.Dosya.MMPROJ.ad))
 
@@ -72,24 +78,24 @@ internal fun ModellerSayfasi(onKarsilastir: () -> Unit) {
     var eklenenRol by rememberSaveable { mutableStateOf(ModelRolu.ANLAM) }
     var tarif by rememberSaveable { mutableStateOf<ModelRolu?>(null) }
     var tarifModeli by rememberSaveable { mutableStateOf<String?>(null) }
-    val modelSecici = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) Modeller.ekle(context, eklenenRol, uri)
+    val modelSecici = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uriler ->
+        if (uriler.isNotEmpty()) Modeller.ekle(context, eklenenRol, uriler)
     }
     val tarifSecici = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         val k = Modeller.liste.orEmpty().firstOrNull { it.id == tarifModeli }
         if (uri != null && k != null) Modeller.tarifUygula(context, k, uri)
     }
 
-    for (rol in listOf(ModelRolu.ANLAM, ModelRolu.DIL)) {
+    val bolum: @Composable (ModelRolu) -> Unit = { rol ->
         AyarBasligi(rol.ad)
         val ekleme = Modeller.ekleme
         val satirlar = Modeller.liste.orEmpty().filter { it.rol == rol }.map<ModelKaydi, @Composable () -> Unit> { k ->
             {
                 ModelSatiri(
                     modelAdi(k.ad), Modeller.boyutYaz(k.bayt), aktif = Modeller.secili[rol] == k.id,
-                    onDegis = { if (it) Modeller.sec(context, k) else Modeller.pasif(context, k) },
+                    ek = k.aciklama.takeIf { rol.sesli && it.isNotBlank() }, onDegis = { if (it) Modeller.sec(context, k) else Modeller.pasif(context, k) },
                     uyari = k.uyari,
-                    menu = listOf("Ayar dosyası" to { tarifModeli = k.id; tarifSecici.launch(arrayOf("*/*")) }, "Kaldır" to { kaldirilacak = k }),
+                    menu = (if (rol.sesli) emptyList() else listOf("Ayar dosyası" to { tarifModeli = k.id; tarifSecici.launch(arrayOf("*/*")) })) + ("Kaldır" to { kaldirilacak = k }),
                 )
             }
         } + listOf<@Composable () -> Unit> {
@@ -104,13 +110,12 @@ internal fun ModellerSayfasi(onKarsilastir: () -> Unit) {
         Modeller.eklemeHatasi?.takeIf { it.first == rol }?.let { Not(it.second, renk = MaterialTheme.colorScheme.error) }
     }
 
+    bolum(ModelRolu.ANLAM)
+    bolum(ModelRolu.DIL)
     OkumaModelleri()
-
-    AyarBasligi("Ses")
-    AyarGrubu(
-        { OnizlemeSatiri(ModelRolu.DINLEME.ad, null, Surum.V3_4) },
-        { OnizlemeSatiri(ModelRolu.SES.ad, null, Surum.V3_4) },
-    )
+    bolum(ModelRolu.DINLEME)
+    bolum(ModelRolu.ARAPCA_DINLEME)
+    bolum(ModelRolu.SES)
     AyarGrubu({ AyarSatiri(MehazIcons.sliders, MenuSayfa.KARSILASTIR.title, onClick = onKarsilastir, ileri = true) })
 
     tarif?.let { rol ->
@@ -193,7 +198,7 @@ private fun TarifPenceresi(t: Tarif, onKapat: () -> Unit, onSec: () -> Unit) {
         title = { Text("${t.ad} · ${t.boy}") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
-                Text("Tarayıcıda indir, sonra seç:")
+                Text(if (t.dosyalar.size > 1) "Tarayıcıda indir, sonra ${t.dosyalar.size} dosyayı birlikte seç:" else "Tarayıcıda indir, sonra seç:")
                 androidx.compose.foundation.text.selection.SelectionContainer { Text(t.adres) }
                 t.dosyalar.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
@@ -230,11 +235,11 @@ internal fun modelAdi(ad: String): String = ad.replace('_', ' ').replace(Regex("
 
 /** Model satırı: adı, boyu ve Aktif/Pasif anahtarı; satıra dokununca menü. */
 @Composable
-private fun ModelSatiri(ad: String, boy: String, aktif: Boolean, onDegis: (Boolean) -> Unit, menu: List<Pair<String, () -> Unit>>, uyari: String? = null) {
+private fun ModelSatiri(ad: String, boy: String, aktif: Boolean, onDegis: (Boolean) -> Unit, menu: List<Pair<String, () -> Unit>>, uyari: String? = null, ek: String? = null) {
     var acik by remember { mutableStateOf(false) }
     Box {
         AyarSatiri(
-            null, ad, alt = listOfNotNull(boy, if (aktif) null else "Pasif", uyari).joinToString(" · "), onClick = { acik = true },
+            null, ad, alt = listOfNotNull(boy, ek, if (aktif) null else "Pasif", uyari).joinToString(" · "), onClick = { acik = true },
             sag = {
                 Switch(
                     checked = aktif, onCheckedChange = onDegis,

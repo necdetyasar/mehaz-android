@@ -8,5 +8,10 @@
     {"rol": "anlam", "ara": ["bge-m3"], "soru": "{metin}", "belge": "{baslik}: {metin}", "havuz": "cls"},
     {"rol": "anlam", "ara": ["multilingual-e5"], "soru": "query: {metin}", "belge": "passage: {baslik}: {metin}", "havuz": "ortalama"},
     {"rol": "anlam", "ara": ["nomic-embed"], "soru": "search_query: {metin}", "belge": "search_document: {baslik}: {metin}", "havuz": "ortalama"}
+  ],
+  "sesli": [
+    {"kimlik": "0a7ba124f63a753973fc3dfa3d90b84dedf59a6ea994f230023fa9c6ee6e8cdc", "ad": "mihu Türkçe v2", "yazi": "Powered by mihu"},
+    {"kimlik": "3f1aa5638bd73d7d8d8a084a5c4c479e09eacc1af0125f0b350f61e5a941b002", "ad": "Nemotron 3.5"},
+    {"kimlik": "5187606f7019029d7f8c0ce8aba3a518189706b9910ef8056e8760792f1476f8", "ad": "Supertonic 3"}
   ]
 }

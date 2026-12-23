@@ -142,7 +142,14 @@ object KonusServisi {
     }
 
     private fun gecmisiOku(app: Context) = vtIsi({ gecmisi(app).liste().filter { it.kip == KIP } }) { gecmis = it }
-    private fun hafizayiOku(app: Context) = vtIsi({ Hafiza(vt(app)).liste() to yolOzeti(app) }) { (h, y) -> hatiralar = h; yollar = y }
+    /** Konuşmalar'daki arama: başlık ve mesajlarda. Sonuç ana iş parçacığında. */
+    fun gecmisteAra(c: Context, soz: String, sonra: (String, List<SohbetGecmisi.Sohbet>) -> Unit) {
+        val app = c.applicationContext
+        if (soz.isBlank()) { sonra(soz, gecmis); return }
+        vtIsi({ gecmisi(app).liste(soz.trim()).filter { it.kip == KIP } }) { sonra(soz, it) }
+    }
+
+    private fun hafizayiOku(app: Context) = vtIsi({ Hafiza(vt(app)).liste() to yolOzeti(app) }) { (h, y) -> hatiralar = h; yollar = y; tr.mehaz.app.hatirlatma.SozHatirlatma.yenile(app) }
     private fun yolOzeti(app: Context) = MimYolu.ozet(Yollar(vt(app)).liste().map { it.tur to it.sonuc })
 
     /** Vakti gelmiş ezber sözü, o arada ezber kaydı varsa tutulmuştur: ayrıca sorulmaz. */
@@ -205,7 +212,7 @@ object KonusServisi {
             Hafiza(vt(app)).durumYaz(k.id, if (yapti) "done" else "failed")
             k.sohbetId?.let { Yollar(vt(app)).sonuc(it, yapti) }
             yolOzeti(app)
-        }) { yollar = it }
+        }) { yollar = it; tr.mehaz.app.hatirlatma.SozHatirlatma.yenile(app) }
         gonder(app, "“${k.metin}” demiştim, ${if (yapti) "yaptım" else "yapamadım"}.", oneriAra = false)
     }
 

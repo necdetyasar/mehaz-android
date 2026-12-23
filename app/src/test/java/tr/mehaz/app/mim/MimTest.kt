@@ -66,6 +66,10 @@ class MimTest {
         val k = ModelKaydi("ab".repeat(32), ModelRolu.ANLAM, "ad", "ad.gguf", 5_000_000_000, "bert", "bert 0.3B", 768, ModelTarifi(basliksiz = "none", havuz = ModelTarifi.Havuz.CLS, ceviri = "x"), "uyarı")
         assertEquals(k, ModelKaydi.oku(k.json()))
         assertThrows(IllegalArgumentException::class.java) { ModelKaydi.oku(k.copy(id = "../x").json()) }
+        // 3.4.0 (K90): dinleme ve ses modeli birkaç dosyadır; dosya adı klasör dışını gösteremez.
+        val s = ModelKaydi("cd".repeat(32), ModelRolu.DINLEME, "ad", "encoder.onnx", 30, "onnx", "", 1, ModelTarifi(), dosyalar = listOf("encoder.onnx" to 10L, "tokens.txt" to 20L))
+        assertEquals(s, ModelKaydi.oku(s.json()))
+        assertThrows(IllegalArgumentException::class.java) { ModelKaydi.oku(s.copy(dosyalar = listOf("../../x" to 1L)).json()) }
     }
 
     @Test

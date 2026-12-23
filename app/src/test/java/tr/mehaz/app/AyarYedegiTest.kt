@@ -29,4 +29,18 @@ class AyarYedegiTest {
         val bir = AyarYedegi.normalize("""{"gorunum":{"tema":"sepya","cam":false,"olcek":115,"hareket":"acik","yazi_tipi":"sistem"}}""")
         assertEquals(bir, AyarYedegi.normalize(bir))
     }
+
+    /** 3.4.0 (K90): hoca günleri ve hatırlatma saatleri yedekte; eski yedekte yoksa bölüm hiç çıkmaz (şimdiki ayar kalır). */
+    @Test
+    fun hocaGunleriVeSaatler() {
+        fun oku(j: String) = MiniJson.oku(AyarYedegi.normalize(j)) as Map<*, *>
+        assertEquals(setOf("gorunum"), oku("""{"gorunum":{}}""").keys)
+        val m = oku("""{"gorunum":{},"ezber":{"hoca":[5,1,9,1]},"hatirlatma":{"acik":true,"saatler":[1020,510,5000],"sessiz_bas":-3,"soz":false}}""")
+        assertEquals(listOf(1.0, 5.0), (m["ezber"] as Map<*, *>)["hoca"])
+        val h = m["hatirlatma"] as Map<*, *>
+        assertEquals(listOf(510.0, 1020.0), h["saatler"])
+        assertEquals(true, h["acik"])
+        assertEquals(false, h["soz"])
+        assertEquals(1320.0, h["sessiz_bas"])
+    }
 }
