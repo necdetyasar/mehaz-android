@@ -85,6 +85,8 @@ object PdfOcr {
         yapilacak: Is,
         iptalMi: () -> Boolean,
         parola: String? = null,
+        /** Her parçadan önce (3.3.2): ısındıysa bekletir; önceki parçanın süresini alır, verdiği arayı döner. */
+        isiBekle: (Long) -> Long = { 0 },
         ilerleme: (yapilan: Int, toplam: Int, kalanSaniye: Int?) -> Unit,
     ): Sonuc? {
         val cozum = okunan.cozum ?: return null
@@ -102,6 +104,7 @@ object PdfOcr {
         var yapilan = 0
         var olculenIs = 0
         var olculenSure = 0L
+        var sonIs = 0L
         val toplam = yapilacak.toplam
 
         fun bildir() {
@@ -120,11 +123,14 @@ object PdfOcr {
                         val anahtar = "l${i}_$j"
                         var sonuc = onbellekOku(onbellek, anahtar)
                         if (sonuc != null) onbellekten++ else {
+                            val ara = isiBekle(sonIs)
+                            if (iptalMi()) throw IptalEdildi()
                             val bas = SystemClock.elapsedRealtime()
                             sonuc = satirOku(belge, motor, cozum.sayfalar[i], j, i)
                             // İptal tanımayı yarıda kestiyse yarım sonuç önbelleğe yazılmaz.
                             if (iptalMi()) throw IptalEdildi()
-                            olculenSure += SystemClock.elapsedRealtime() - bas
+                            sonIs = SystemClock.elapsedRealtime() - bas
+                            olculenSure += sonIs + ara
                             olculenIs++
                             onbellekYaz(onbellek, anahtar, sonuc)
                         }
@@ -165,10 +171,13 @@ object PdfOcr {
                                 motor = OcrOkuyucu.ac(app, istenen)?.also { calisan(it) } ?: return null
                             }
                             if (iptalMi()) throw IptalEdildi()
+                            val ara = isiBekle(sonIs)
+                            if (iptalMi()) throw IptalEdildi()
                             val bas = SystemClock.elapsedRealtime()
                             sonuc = sayfaOku(belge, motor, i)
                             if (iptalMi()) throw IptalEdildi()
-                            olculenSure += SystemClock.elapsedRealtime() - bas
+                            sonIs = SystemClock.elapsedRealtime() - bas
+                            olculenSure += sonIs + ara
                             olculenIs++
                             onbellekYaz(onbellek, anahtar, sonuc)
                         }

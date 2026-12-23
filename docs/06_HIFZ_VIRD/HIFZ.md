@@ -1,4 +1,5 @@
 # Hıfz — hafızlık algoritması
+> **K87 (3.3.2):** kurulan bölüm Ezber defteri (`core/database/ezber`, şema v16): Kur'an metni yok, kullanıcı mushaftan çalışır. FSRS-6, yakın tekrar 14 gün (en çok 2 gün ara), eski tekrar en çok 30 gün ara ve günde 3. Mushaf, tilavet ve plan bölümleri yapılmadı.
 Hıfz modelsiz çalışır. Vird (v2.5) bunun üstüne eklenen bir katmandır; Hıfz ona bağlı değildir.
 
 ## 1. Kur'an metni

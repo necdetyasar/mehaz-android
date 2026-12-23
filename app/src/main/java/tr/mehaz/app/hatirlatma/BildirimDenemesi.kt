@@ -135,7 +135,7 @@ object BildirimDenemesi {
     internal const val EK_NO = "no"
     internal const val EK_PLAN = "plan"
     private const val ANAHTAR = "deneme"
-    private const val KANAL = "hatirlatma"
+    internal const val KANAL = "hatirlatma"
     private const val BILDIRIM_NO = 700
     private const val KOD_VARIS = 7000
     private const val KOD_DUGME = 8000
@@ -156,7 +156,13 @@ class HatirlatmaAlicisi : BroadcastReceiver() {
                     BildirimDenemesi.VARIS_TAM -> BildirimDenemesi.vardi(app, no, plan, AlarmTuru.TAM)
                     BildirimDenemesi.ERTELE -> BildirimDenemesi.dugme(app, no, ertele = true)
                     BildirimDenemesi.TAMAM -> BildirimDenemesi.dugme(app, no, ertele = false)
-                    Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED -> BildirimDenemesi.yenidenKur(app)
+                    Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED -> {
+                        BildirimDenemesi.yenidenKur(app)
+                        Hatirlatma.yukle(app)
+                    }
+                    Hatirlatma.SAATI -> Hatirlatma.vardi(app, plan, ertelenen = false)
+                    Hatirlatma.ERTELENEN -> Hatirlatma.vardi(app, plan, ertelenen = true)
+                    Hatirlatma.ERTELE -> Hatirlatma.ertele(app)
                 }
             } catch (t: Throwable) {
                 Log.e("MehazHatirlatma", "Hatırlatma işlenemedi", t)

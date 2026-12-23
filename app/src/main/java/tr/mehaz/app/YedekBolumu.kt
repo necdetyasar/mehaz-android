@@ -106,7 +106,7 @@ fun YedekKarti() {
         )
     })
     Text(
-        if (kapsam == YedekKapsami.KISISEL) "Notlar, vurgular, yer imleri, pasajlar, Mim konuşmaları, düzelttiğin sayfalar ve ayarlar."
+        if (kapsam == YedekKapsami.KISISEL) "Notlar, vurgular, yer imleri, pasajlar, Mim konuşmaları, ezber defteri, düzelttiğin sayfalar ve ayarlar."
         else "Hepsi, kitaplarla birlikte.",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,

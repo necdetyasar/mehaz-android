@@ -1,0 +1,9 @@
+<!-- Sesli konuşma: ses dalgası (3.3.2, K87) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="@android:color/transparent"
+        android:strokeColor="@android:color/black" android:strokeWidth="2"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M5,10 V14 M9.7,6 V18 M14.3,8.5 V15.5 M19,10.5 V13.5" />
+</vector>

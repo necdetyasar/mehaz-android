@@ -14,8 +14,9 @@ Aşama sırası ve kapsamın **tek yetkili belgesi** budur. Kullanım: Claude Co
 | **Mim** (K81): esnek model altyapısı, **Sor**, deneme ekranı | Bitti (3.1.0); telefonda denendi |
 | Mim: **Mana** ve Sor'da ilgisizleri ayırma (K82) | Kodlandı (3.2.0); telefonda onay bekliyor |
 | Mim: **Konuş** ve hafıza (3.3.0) | Kodlandı (K84), telefon denemesi bekliyor |
-| **Yeni düzen** (3.3.1, K86): tek yer kuralı, Aktif/Pasif modeller, pil ısısı, kısa yazılar | Kodlandı, telefon denemesi bekliyor |
-| Mim: ezber defteri ve hatırlatma (3.3.2) · **Ses** (3.4.0) | Yapılacak; sırayla, her biri telefonda onaylanınca |
+| **Yeni düzen** (3.3.1, K86): tek yer kuralı, Aktif/Pasif modeller, pil ısısı, kısa yazılar | Kodlandı, telefonda "neredeyse hepsi çalışıyor" |
+| **Mim'in tek karakteri, ezber defteri, hatırlatma, ısı kuralı** (3.3.2, K87) | Kodlandı, telefon denemesi bekliyor |
+| **Dinleme ve Ses** (3.4.0) · **Arapça dersi** (3.5.0) | Yapılacak; sırayla |
 
 Biten aşamaların (0–5, T, 8, 9, 11) eski kartları git geçmişindedir (`3ef4ef9`, `PLAN.md`). Koddaki "Görev 2.4", "Görev 8.4" gibi atıflar o kartlaradır.
 
@@ -64,12 +65,17 @@ Oku: `docs/01_URUN/URUN.md`, `docs/02_TASARIM/TASARIM.md` bölüm 9
 
 Telefonda: Ayarlar'ın dört grubu, + ile ekleme, modeli pasif yapma, Mim düğmesi, ısı işareti.
 
-### 7.1b Ezber defteri ve hatırlatma (3.3.2) · Parçalı · Zor
+### 7.1b Mim'in karakteri, ezber defteri ve hatırlatma (3.3.2, K87) · Parçalı · Zor
 Oku: `docs/06_HIFZ_VIRD/HATIRLATMA.md`
-- Önce Xiaomi'de alarm denemesi. Ezber defteri (yeni ders, yakın tekrar, eski tekrar), tekrar günleri, bildirim (günde en çok 3, 22:00–07:00 sessiz); Konuş defteri ve verilen sözleri bilir.
+- Ezber defteri (yeni ders, yakın tekrar, eski tekrar), tekrar günleri, bildirim (günde en çok 3, 22:00–07:00 sessiz); Mim defteri ve verilen sözleri bilir. Tek karakter, kendi odası, "Bana iyi gelen". Tarama ve OCR ısınınca yavaşlar, 40 derecede bekler.
 
-### 7.2 Ses (3.4.0) · Parçalı · Zor
-- Dinleme (konuşmadan yazıya) ve birkaç konuşma sesi; modeller yine dosyadan, ONNX desteği bu sürümde. Kur'an ayeti sentetik sesle okunmaz.
+Telefonda: ders ekle ve değerlendir, hatırlatma gelsin, Mim'e söz ver ve geri al, taramada 40 derecede "Soğuyor".
+
+### 7.2 Dinleme ve Ses (3.4.0) · Parçalı · Zor
+- Dinleme (konuşmadan yazıya) ve birkaç konuşma sesi; modeller yine dosyadan, ONNX desteği bu sürümde. Kur'an ayeti sentetik sesle okunmaz. Sesler önce örnekle dinletilir, kullanıcı seçer.
+
+### 7.3 Arapça dersi (3.5.0) · Parçalı · Zor
+- Ders paketi: Mim'in karakteri ve hafızası aynı kalır. Kurallar hazır dersten ya da kullanıcının nahiv ve sarf kitaplarından gelir, model uydurmaz. Başka diller sonra aynı yapıyla eklenir.
 
 ---
 ## Görünürlük özeti

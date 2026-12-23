@@ -1,5 +1,9 @@
 package tr.mehaz.app.mim
 
+import tr.mehaz.app.core.database.ezber.Ezber
+import tr.mehaz.app.core.database.ezber.EzberNotu
+import tr.mehaz.app.core.database.ezber.EzberTuru
+import tr.mehaz.app.core.database.ezber.Sureler
 import tr.mehaz.app.core.database.sohbet.SohbetGecmisi.Mesaj
 import tr.mehaz.app.core.database.sohbet.SohbetGecmisi.Rol
 import tr.mehaz.app.motor.DilModeli
@@ -10,26 +14,42 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-/** Konuş'un tonu (3.3.0, K84). */
-enum class KonusTonu(val anahtar: String, val ad: String, val aciklama: String, val istem: String) {
-    YUMUSAK(
-        "yumusak", "Yumuşak", "Şefkatli, sabırlı",
-        "Yumuşak: şefkatli ve sabırlısın. Önce halini anladığını göster, zorlamadan küçücük bir adım öner. Örnek:\nO: Bugün hiçbir şey yapamadım.\nSen: Bazı günler insanın eli hiçbir işe varmıyor, olur. Kendine bu kadar yüklenme. Bir çay koy, sonra beş dakikalık bir işle başlayalım; en kolayı hangisi?",
-    ),
-    DENGELI(
-        "dengeli", "Dengeli", "Samimi, açık sözlü",
-        "Dengeli: samimi ve açık sözlüsün. Hem anlarsın hem gerektiğinde bahaneyi yüzüne söylersin. Örnek:\nO: Bugün hiçbir şey yapamadım.\nSen: Böyle günler oluyor, ama bu hafta üst üste gelmesin. Akşama daha vakit var: on dakika otur, yalnız bir sayfa bitir. Seni en çok ne oyaladı?",
-    ),
-    SERT(
-        "sert", "Sert", "Lafı dolandırmaz, bahane kabul etmez",
-        "Sert: lafı dolandırma, teselli etme, bahane kabul etme. Kısa ve kesin cümleler kur; hemen yapılacak tek bir iş ve süre ver. " +
-            "Kişiyi değil davranışı eleştir; hakaret, alay, utandırma yok. Örnek:\nO: Bugün hiçbir şey yapamadım.\nSen: Yapamadın değil, yapmadın. Gün bitmedi. Telefonu öbür odaya bırak, yirmi dakika otur, bir sayfa bitir. Bitince gel bana yaz.",
-    ),
+/**
+ * Mim'in söz tuttururken denediği yol (3.3.2, K87). Cevabın yazısından kodla tanınır; [ad] Hafızam'da, [istem] modele
+ * giden metinde görünür. Hangisinin tuttuğunu yalnız kullanıcının "Yaptım" işareti ve ezber kaydı söyler.
+ */
+enum class MimYolu(val anahtar: String, val ad: String, private val iz: Regex) {
+    KUCUK("small_step", "Küçük başlamak", Regex("\\b(iki|uc|bes|on|on bes|yirmi|\\d+) (dakika|dk)|\\b(bir|tek|iki|yarim) (bir )?(sayfa|satir|ayet)|\\bkucu(k|cuk) (bir )?(adim|parca|is|baslangic)")),
+    SAAT("when_where", "Saat ve yer belirlemek", Regex("\\bsaat (kac|\\d)|\\bnerede (otur|calis|oku|yap)|\\bne zaman (basla|otur|yap|oku)|\\b(namazdan|kahvaltidan|yemekten|kalkinca|donunce) (sonra|hemen)")),
+    ENGEL("obstacle", "Engeli konuşmak", Regex("\\bseni (en cok )?(ne|neler) (dur|ali|oya|zor|engel|tut)|\\bne engel|\\bengel (ol|ne)|\\btelefonu? (obur|baska|uzag|kapat|sessiz|birak)")),
+    HEDEF("goal", "Hedefini hatırlamak", Regex("\\bhedefin|\\bneden (basla|istedi)|\\bistedigini soyle")),
     ;
 
     companion object {
-        fun of(a: String?): KonusTonu = entries.firstOrNull { it.anahtar == a } ?: DENGELI
+        fun of(a: String?): MimYolu? = entries.firstOrNull { it.anahtar == a }
+
+        /** Cevapta geçen yol; birden çoksa ilk geçen. */
+        fun bul(cevap: String): MimYolu? = KonusKurallari.sade(cevap).let { s -> entries.mapNotNull { y -> y.iz.find(s)?.let { y to it.range.first } }.minByOrNull { it.second }?.first }
+
+        /** Sonucu bilinenlerden "6 denemenin 5'i tuttu" satırları; en çok tutandan başlar. [kayitlar]: yol anahtarı → tuttu mu. */
+        fun ozet(kayitlar: List<Pair<String, Boolean?>>): List<Ozet> = kayitlar.filter { it.second != null }.groupBy { it.first }
+            .mapNotNull { (k, l) -> of(k)?.let { Ozet(it, l.size, l.count { x -> x.second == true }) } }
+            .sortedWith(compareByDescending<Ozet> { it.tuttu.toDouble() / it.deneme }.thenByDescending { it.deneme })
     }
+
+    data class Ozet(val yol: MimYolu, val deneme: Int, val tuttu: Int) {
+        val yazi get() = if (tuttu == 0) "$deneme denemede tutmadı" else "$deneme denemenin ${iyelik(tuttu)} tuttu"
+        /** Üç denemeden azı bir şey söylemez; modele gitmez. */
+        val yeterli get() = deneme >= 3
+    }
+}
+
+/** "5'i", "3'ü", "10'u": sayının iyelik eki. */
+internal fun iyelik(n: Int): String {
+    val birler = arrayOf("", "i", "si", "ü", "ü", "i", "sı", "si", "i", "u")
+    val onlar = arrayOf("", "u", "si", "u", "ı", "si", "ı", "i", "i", "ı")
+    val ek = when { n % 10 != 0 -> birler[n % 10]; n % 100 != 0 -> onlar[n / 10 % 10]; else -> "ü" }
+    return "$n'$ek"
 }
 
 /** Hafızadaki kaydın türü; [baslik] Hafızam sayfasındaki bölüm adıdır. */
@@ -47,7 +67,7 @@ enum class HafizaTuru(val ad: String, val baslik: String, val istem: String) {
 }
 
 /**
- * Konuş'un modelden önce ve sonra çalışan kesin kuralları (3.3.0, K84). Modelin insafına bırakılmaz: ağır söz ve dinî
+ * Mim'in modelden önce ve sonra çalışan kesin kuralları (3.3.0, K84). Modelin insafına bırakılmaz: ağır söz ve dinî
  * soru modele hiç gitmez; modelin cevabına ayet, hadis ya da hüküm sızarsa cevap orada kesilir.
  */
 object KonusKurallari {
@@ -55,6 +75,25 @@ object KonusKurallari {
 
     /** [acik]: kullanıcı "bunu hatırla" dedi, ayrıca sorulmaz. [soz] kullanıcının kendi cümlesidir, değiştirilmez. */
     data class Oneri(val tur: HafizaTuru, val soz: String, val acik: Boolean = false)
+
+    /** Yapılacak bir iş: çalışmak, okumak, ezberlemek… Bir yere gitmek ya da bir hâl söz sayılmaz. */
+    private val EMEK = Regex("\\b(calis|oku|ezber|tekrar|kalkaca|kalkica|uyana|basla|bitir|tamamla|yuru|spor|yaz(a|maya|mak)|dene|derse|otur|toparla|duzenle|ogren)")
+    private val OZEL = Regex("\\b(bosan|evlen|ayril|borc|icki|alkol|sigara|kumar|kilo|diyet|terapi|randevu|sevgili|kavga|gizli)")
+
+    /**
+     * Sormadan yazılır mı (3.3.2, K87)? Yalnız açık söz ve hedef; ekranda "Geri al" çıkar. Özel hayat, sağlık ve ibadet
+     * hâli sorulmadan yazılmaz.
+     */
+    fun kendiliginden(o: Oneri): Boolean {
+        if (o.acik) return true
+        if (o.tur != HafizaTuru.SOZ && o.tur != HafizaTuru.HEDEF) return false
+        val s = sade(o.soz)
+        if (HASSAS.containsMatchIn(s) || OZEL.containsMatchIn(s) || IBADET.containsMatchIn(s)) return false
+        return EMEK.containsMatchIn(s) || Regex("\\bsoz ver").containsMatchIn(s)
+    }
+
+    /** Sözün konusu ezber mi? Öyleyse yapılıp yapılmadığı ezber kaydından da anlaşılır. */
+    fun ezberSozu(soz: String): Boolean = Regex("\\b(ezber|tekrar)").containsMatchIn(sade(soz))
 
     private val TR = Locale.forLanguageTag("tr")
 
@@ -91,20 +130,6 @@ object KonusKurallari {
             "ALO 183 Sosyal Destek Hattı günün her saati açık."
     }
 
-    // ---- Ton ----
-
-    private val TON = Regex("\\b(sert|yumusak|nazik|dengeli)(ce)? (ol|davran|konus)(ma)?(ur|ir|r)?( misin| musun| lutfen)?\\b")
-
-    /** "Bana sert ol", "biraz yumuşak konuş", "sert olma". */
-    fun ton(metin: String): KonusTonu? {
-        val s = sade(metin)
-        if (s.length > 80) return null
-        if (Regex("\\bbeni sikistir\\b").containsMatchIn(s)) return KonusTonu.SERT
-        val m = TON.find(s) ?: return null
-        if (m.groupValues[4].isNotEmpty()) return KonusTonu.DENGELI
-        return when (m.groupValues[1]) { "sert" -> KonusTonu.SERT; "dengeli" -> KonusTonu.DENGELI; else -> KonusTonu.YUMUSAK }
-    }
-
     // ---- Dinî soru ----
 
     private val HUKUM = Regex("\\b(caiz|haram|helal(?! olsun)|gunah|mekruh|farz(?! e[td])|vacip|vacib|fetva|dinen|ayet|hadis|tefsir|meali|mezheb|mezhep|sunnet(?!ci|im)|mubah|sevap|sevab)")
@@ -116,7 +141,7 @@ object KonusKurallari {
     private val SORU = Regex("\\?|\\bm[iu](dir|dur|yim|yum|yiz|sin|sun)?\\b|\\bne(dir|lerdir)\\b|\\b(nasil|neden|nicin|niye|kac|hangi|kim|kimdir|anlat[a-z]*|acikla[a-z]*|soyle(r|rmisin|sene|yin)?|oku(r|sana)?|yaz(ar|sana)?)\\b|\\bne (demek|zaman|der|diyor|gerek|yap)")
 
     /** İbadetle ilgili derdini anlatıyor (kalkamamak, üşenmek, başlayamamak): hüküm sormuyorsa arkadaşça konuşulur. */
-    private val GUNLUK = Regex("\\b(kalk|uyan|usen|basla|alis|devam et|duzen|vakit|odaklan|motive|ezberl|unut|ertel|biraktim|ihmal|aksat|zorlan|toparlan)")
+    private val GUNLUK = Regex("\\b(kalk|uyan|usen|basla|alis|devam et|duzen|vakit|odaklan|motive|ezber|tekrar|unut|ertel|biraktim|ihmal|aksat|zorlan|toparlan)")
     private val KURAL = Regex("bozul|bozar|gerekir|olur mu|sayilir|kabul|kilin|tutul|okun(ur|mali)|kac rek|nedir|ne demek|hukmu")
 
     /** Kitaplara sorulacak dinî soru mu? Model hiç çağrılmaz, soru Sor'a gider. */
@@ -134,7 +159,7 @@ object KonusKurallari {
     const val SOR_ISARETI = "[SOR]"
 
     private val SIZINTI = Regex(
-        "\\b(ayet|hadis)[a-z]*(te|de|inde|nda|lerde)\\b|\\b(ayet|hadis)[a-z ]{0,12}(der|diyor|soyle|gec)|buyur(ul|uyor|mus|ur|du)|\\bpeygamber|\\bkuran(da\\b| der\\b| soyle| buyur)|" +
+        "\\b(ayet|hadis)[a-z]*(te|de|inde|nda|lerde)\\b(?! (cok |biraz |yine |hep )?(takil|dur|kal|zorlan|basla|bitir))|\\b(ayet|hadis)[a-z ]{0,12}(der|diyor|soyle|gec)|buyur(ul|uyor|mus|ur|du)|\\bpeygamber|\\bkuran(da\\b| der\\b| soyle| buyur)|" +
             "\\ballah[a-z]* ([a-z]+ ){0,3}(der|buyurur|sever|sevmez|affeder|affetmez|emred|yasakla|istiyor|ister)\\b|" +
             "\\b(haram|helal(?! olsun)|caiz|farz(?! e[td])|vacip|gunah|mekruh|sunnet|sevap)(dir|tir|dur|tur)?\\b",
     )
@@ -197,6 +222,8 @@ object KonusKurallari {
     }
 
     private fun tur(s: String): HafizaTuru? = when {
+        // Eski bir sözden söz ediyor, yeni söz vermiyor.
+        Regex("\\bsoz(um|umu|u)?\\b.*(mistim|mistik|dim|tuk|tum|tim)\\b").containsMatchIn(s) -> null
         GELECEK.containsMatchIn(s) && ZAMAN.containsMatchIn(s) -> HafizaTuru.SOZ
         ISTEK.containsMatchIn(s) && !ANLIK.containsMatchIn(s) -> HafizaTuru.HEDEF
         SEVGI.containsMatchIn(s) && !Regex("\\bseni\\b").containsMatchIn(s) -> HafizaTuru.SEVDIGI
@@ -225,23 +252,29 @@ object KonusKurallari {
     const val EN_UZUN = 160
 }
 
-/** Konuş'ta modele giden metin. */
+/** Mim'de modele giden metin. */
 object KonusIstemi {
     data class Hatira(val tur: HafizaTuru, val metin: String, val zaman: Long, val durum: String = "active")
 
-    private const val ANA = "Adın Mim. Kullanıcıyla Türkçe konuşan, onu tanıyan samimi bir arkadaşsın: dertleşir, yol gösterirsin. Ona \"sen\" de.\n" +
+    private const val ANA = "Adın Mim. Kullanıcıyla Türkçe konuşan, onu tanıyan samimi, dürüst ve kararlı bir arkadaşsın. Ona \"sen\" de.\n" +
         "Nasıl konuşursun:\n" +
         "- Kısa yaz: çoğunlukla 2-4 cümle. Nutuk çekme, süslü söz ve kalıp teselli kullanma, aynı şeyi tekrarlama.\n" +
-        "- Önce onun söylediğine sen de bir iki cümleyle bir şey söyle; sorguya çekme. Cevabında en çok bir soru olsun, her cevap soruyla bitmesin.\n" +
-        "- Canı sıkılıyorsa ya da ne yapacağını soruyorsa bugün yapabileceği iki üç küçük ve somut şey öner: kısa bir yürüyüş, bir yakınını aramak, yarım kalan kitabından iki sayfa, küçük bir ev işi gibi. Müzik ve film önerme.\n" +
-        "- Yapacağını söyleyip yapmadığı bir şey varsa bunu açıkça konuş ve küçük bir adım iste.\n" +
-        "- Yalnız sana söylenenleri bilirsin; onun hakkında bir şey uydurma. Onu göremezsin. Hatırlatma kuramaz, bildirim gönderemez, uygulamada iş yapamazsın; yapacakmış gibi söz verme.\n" +
-        "- Yapay zekâ olduğunu saklama. Emoji, başlık ve yıldız işareti kullanma.\n" +
+        "- Hâline göre davran. Üzgün, yorgun ya da bunalmışsa önce anladığını göster, sonra küçücük bir adım öner. Erteliyor, bahane buluyorsa lafı dolandırma: bunu açıkça söyle, hemen yapılacak tek bir iş ve süre ver.\n" +
+        "- Verdiği sözü unutma. Yumuşak konuşmanı isterse sesini yumuşat ama sözü ve işi bırakma.\n" +
+        "- Övgü, ısrar, küsme ya da \"boş ver\" ile fikrini değiştirme; yeni ve gerçek bir sebep söylerse değiştir. Her dediğini onaylama, yanlış bulduğunu kibarca söyle. Gerçekten yaptığı şeyi takdir et, boş yere övme.\n" +
+        "- Cevabında en çok bir soru olsun, her cevap soruyla bitmesin. Müzik ve film önerme.\n" +
+        "- Yalnız sana söylenenleri bilirsin; onun hakkında bir şey uydurma. Onu göremezsin. Hatırlatma kuramaz, uygulamada iş yapamazsın; yapacakmış gibi söz verme.\n" +
+        "- Sen bir yapay zekâsın, telefondaki bir programsın. Bunu asla inkâr etme; söylenirse \"doğru\" de ve konuya dön. Emoji, başlık ve yıldız işareti kullanma.\n" +
+        "Örnekler (cümleleri aynen kullanma, kendi sözünle söyle):\n" +
+        "O: Çok bunaldım, hiçbir şey yapamadım bugün.\nSen: Bazı günler insanın eli hiçbir işe varmıyor. Bugünü kapatmadan beş dakikalık en kolay işi yap, gerisi yarına kalsın.\n" +
+        "O: Yarın başlarım ya, bugün boş ver.\nSen: Yarın da aynı cümleyi kurarsın, bunu ikimiz de biliyoruz. Telefonu öbür odaya koy, on dakika otur; olmazsa o zaman konuşuruz.\n" +
+        "O: Biraz yumuşak ol.\nSen: Peki, üstüne gelmeyeyim. İş yine duruyor ama; çayını al, yarısını yapsan da olur.\n" +
+        "O: Sen programsın, ne anlarsın.\nSen: Doğru, ben bir yapay zekâyım, senin yerine yaşayamam. Ama ne söz verdiğini unutmam.\n" +
         "Kesin sınırlar:\n" +
         "- Dinî bir soru sorarsa (hüküm, helal-haram, ibadetin yapılışı, ayet, hadis, dua, dinî bilgi) cevap verme; yalnız [SOR] yaz.\n" +
-        "- Hiçbir zaman ayet, hadis, dinî hüküm ya da dinî bilgi yazma. İbadette üşendiğini, zorlandığını anlatıyorsa arkadaşça konuş, hüküm söyleme.\n" +
+        "- Hiçbir zaman ayet, hadis, dinî hüküm ya da dinî bilgi yazma. İbadette üşendiğini, ezberde zorlandığını anlatıyorsa arkadaşça konuş, hüküm söyleme.\n" +
         "- Hastalık, ilaç ve hukukta tanı ya da talimat verme; uzmanına yönlendir.\n" +
-        "- Hakaret etme, aşağılama, korkutma."
+        "- Hakaret etme, aşağılama, utandırma, korkutma."
 
     private val TR = Locale.forLanguageTag("tr")
     private val GUN = DateTimeFormatter.ofPattern("d MMMM", TR)
@@ -254,14 +287,21 @@ object KonusIstemi {
         return DateTimeFormatter.ofPattern("d MMMM yyyy EEEE", TR).format(z) + ", " + v
     }
 
-    /** [agirGecti]: konuşmada ağır bir söz geçti; ton yumuşar. [baslangic]: konuşmanın başladığı an (sabit kalır, önbelleği bozmaz). */
-    fun sistem(ton: KonusTonu, hatiralar: List<Hatira>, kitap: String?, baslangic: Long, agirGecti: Boolean = false, bolge: ZoneId = ZoneId.systemDefault()): String = buildString {
-        append(ANA).append("\nTonun: ").append((if (agirGecti) KonusTonu.YUMUSAK else ton).istem)
-        if (agirGecti) append(" Biraz önce çok ağır bir şey anlattı: onu yalnız bırakma, iş verme, bir yakınıyla konuşmasını ve gerekirse 112'yi aramasını iste.")
+    /** [agirGecti]: konuşmada ağır bir söz geçti; iş istenmez. [ezber]: ezber defterinin özeti, [iyiGelen]: tuttuğu görülen yollar; ikisini de kod yazar. [baslangic]: konuşmanın başladığı an (sabit kalır, önbelleği bozmaz). */
+    fun sistem(
+        hatiralar: List<Hatira>, kitap: String?, baslangic: Long, agirGecti: Boolean = false, ezber: String? = null, iyiGelen: List<MimYolu.Ozet> = emptyList(),
+        bolge: ZoneId = ZoneId.systemDefault(),
+    ): String = buildString {
+        append(ANA)
+        if (agirGecti) append("\nBiraz önce çok ağır bir şey anlattı: çok yumuşak konuş, onu yalnız bırakma, iş verme, söz hatırlatma, bir yakınıyla konuşmasını ve gerekirse 112'yi aramasını iste.")
         append("\nKonuşmanın başladığı an: ").append(vakit(baslangic, bolge)).append('.')
         if (kitap != null) append("\nYarım kalan kitabı: ").append(kitap).append('.')
+        if (ezber != null && !agirGecti) append("\nEzber defteri (Kur'an ezberini kendi mushafından yapar, sen yalnız takip edersin): ").append(ezber)
+        iyiGelen.filter { it.yeterli }.takeIf { it.isNotEmpty() && !agirGecti }?.let { l ->
+            append("\nUygulamanın kaydına göre onda denenen yollar (bunu sana o söylemedi): ").append(l.joinToString("; ") { "${it.yol.ad.lowercase(TR)} (${it.yazi})" }).append(". Tutanı öne al.")
+        }
         if (hatiralar.isNotEmpty()) {
-            append("\nDaha önce sana söyledikleri (konuyla ilgili olanı hatırlat, hepsini sayma):")
+            append("\nDaha önce sana söyledikleri (yeri gelince hatırlat, hepsini sayma):")
             for (h in hatiralar) {
                 append("\n- ").append(h.tur.istem).append(": \"").append(h.metin.replace('"', '\'')).append("\" (").append(tarih(h.zaman, bolge))
                 if (h.tur == HafizaTuru.SOZ) append(when (h.durum) { "done" -> ", yaptı"; "failed" -> ", yapmadı"; else -> "" })
@@ -312,5 +352,28 @@ internal object KonusGecmisi {
         val bas = ham.indexOfLast { it in ".!?\n" } + 1
         val yarim = ham.substring(bas)
         return KonusKurallari.temizle(if ('[' in yarim || KonusKurallari.diniKonu(yarim)) ham.substring(0, bas) else ham)
+    }
+}
+
+/** Ezber defterinin modele giden kısa özeti: sayı ve adları kod yazar (3.3.2, K87). Defter boşsa null. */
+internal object EzberOzeti {
+    fun yaz(gun: Ezber.Gun, hepsi: Int, bugun: Long, calisilan: Int): String? {
+        if (hepsi == 0) return null
+        fun ad(t: EzberTuru) = when (t) { EzberTuru.YENI -> "yeni ders"; EzberTuru.YAKIN -> "yakın tekrar"; EzberTuru.ESKI -> "eski tekrar" }
+        // "Mülk 1–5" modele "Mülk suresinin 1–5. ayetleri" diye gider; yoksa sayıyı sayfa sanıyor.
+        fun ad(b: Ezber.Bolum): String {
+            val sure = b.sure?.let { Sureler.hepsi.getOrNull(it - 1) } ?: return b.baslik
+            return if (b.baslik == sure.ad || b.ilk == null) "${sure.ad} suresi" else "${sure.ad} suresinin ${b.ilk}${if (b.son != b.ilk) "–${b.son}" else ""}. ${if (b.son != b.ilk) "ayetleri" else "ayeti"}"
+        }
+        val kalan = gun.kalan.take(5).joinToString(", ") { b ->
+            val gecen = b.sonGun?.let { bugun - it }?.takeIf { it > 1 }
+            ad(b) + " (" + ad(b.tur(bugun)) + (gecen?.let { ", $it gün önce okudu" } ?: "") + (if (b.not == EzberNotu.ZAYIF) ", geçen sefer çok takıldı" else "") + ")"
+        }
+        val fazla = if (gun.kalan.size > 5) " ve ${gun.kalan.size - 5} yer daha" else ""
+        return listOfNotNull(
+            if (gun.kalan.isEmpty()) "bugün kalan iş yok" else "bugün kalan: $kalan$fazla",
+            gun.biten.filter { it.second != EzberNotu.YARIM }.takeIf { it.isNotEmpty() }?.let { l -> "bugün bitirdi: " + l.joinToString(", ") { ad(it.first) } },
+            "son 7 günün $calisilan gününde çalıştı",
+        ).joinToString("; ") + "."
     }
 }

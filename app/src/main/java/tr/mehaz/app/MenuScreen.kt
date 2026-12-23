@@ -88,6 +88,9 @@ class MenuState {
     fun geri() { if (yigin.isNotEmpty()) yigin.removeAt(yigin.lastIndex) }
     fun sifirla() = yigin.clear()
 
+    /** Defterim › Ezber defteri (3.3.2, K87). */
+    val ezber = EzberState()
+
     var defterBolumu by mutableStateOf(DefterBolumu.NOTLAR)
     var defterSorgu by mutableStateOf("")
     var defterSira by mutableStateOf(DefterSirasi.ESERE_GORE)
@@ -141,10 +144,15 @@ fun MenuScreen(
 
 /** Defterim sekmesi (K60): okurken biriktirilen notlar, vurgular, yer imleri ve pasajlar. */
 @Composable
-fun DefterimScreen(padding: PaddingValues, state: MenuState, onYedek: () -> Unit, onOpenDefterKaydi: (Defter.Kayit) -> Unit) {
+fun DefterimScreen(padding: PaddingValues, state: MenuState, onYedek: () -> Unit, onBildirimler: () -> Unit, onOpenDefterKaydi: (Defter.Kayit) -> Unit) {
+    if (state.ezber.sayfa != null) {
+        EzberEkrani(padding, state.ezber, onBildirimler)
+        return
+    }
     ScreenColumn(padding) {
         ScreenTitle("Defterim")
         YedekHatirlatmaKarti(onYedek)
+        EzberGirisi { state.ezber.ac() }
         DefterimSayfasi(state, onOpenDefterKaydi)
     }
 }

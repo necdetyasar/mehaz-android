@@ -1,4 +1,5 @@
 # Vird'in hafızası
+> **K87 (3.3.2):** açık söz ve hedef sormadan yazılır ("Geri al" ile silinir), öbür türler sorulur. `approach` tablosu Mim'in denediği yolun tutup tutmadığını sayar; sonucu yalnız kullanıcının işareti belirler.
 > **K84 (3.3.0):** Mim'de (eski adı Konuş) kurulan bölüm: `memory` tablosu (şema v15), türler hedef · söz · sevdiği · zorlandığı · kendisi. Öneriyi model değil kural çıkarır (`KonusKurallari.oneri`), kayıt kullanıcının kendi cümlesidir, kartla onaylanır. Hafıza küçükken puanlı geri çağırma yapılmaz: son hedef, söz ve bilgiler (en çok 14) konuşmanın başında verilir. Olay kaydı, haftalık muhasebe, usul katmanı ve Hıfz bağı yapılmadı (3.3.1 ve sonrası).
 Ana referans **OpenAmika** (github.com/zeekk0/OpenAmika, kod MIT). Oradan alınan: kanıta dayalı uzun süreli hafıza (BM25 + anlam vektörü), üç katmanlı düşünme, arka plan muhasebesi, hafıza çıkarımı. Alınmayan: Python/Windows çalışma ortamı, Live2D avatar, ses ve görsel varlıklar (ayrı ve kısıtlı lisanslı), kamera, akıllı ev, sunucular.
 

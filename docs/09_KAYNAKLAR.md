@@ -22,8 +22,7 @@ Aralık 2026 araştırmasıdır; sürüm ve commit'ler kullanıldıkları görev
 | Silero VAD | Ses algılama | MIT |
 | sqlite-vec | Vektör araması (SQLite içinde). **Görev 6.3'te sabitlendi:** v0.1.9 amalgamation, `core/database/src/main/cpp/sqlite-vec` (kaynak ve özet `KAYNAK.md`) | MIT/Apache-2.0 |
 | SQLite | Veritabanı | Kamu malı |
-| FSRS-Kotlin (open-spaced-repetition) | Tekrar zamanlaması (FSRS-6) | MIT |
-| py-fsrs / ts-fsrs | Altın test verisi üretimi (yalnız test) | MIT |
+| py-fsrs 6.3.0 (open-spaced-repetition) | Ezber defterinin tekrar günleri (FSRS-6). **3.3.2'de (K87)** formül ve varsayılan değerler Kotlin'e uyarlandı (`core/database/ezber/Fsrs.kt`); paketin çıktısı testte karşılaştırma değeridir. Bağımlılık eklenmedi | MIT |
 | ~~Tanzil Kur'an metni~~ | K42 ile kaldırıldı (uygulamada Kur'an metni yok) | — |
 | FastConformer-Quran (Muno459) | Tilavet tanıma adayı | NPL-1.1: kâr amacı yasak; taban model NVIDIA CC-BY-4.0 atıf |
 | Tilawi Quran ASR | Tilavet tanıma adayı | Kod MIT; model hakları ayrıca |

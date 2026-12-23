@@ -229,7 +229,11 @@ private fun AraSecenekleri(ara: AraState, onKapat: () -> Unit) {
             onKapat()
         }
     }
-    if (ara.konus != null) return
+    if (ara.konus != null) {
+        SecenekAyraci()
+        OnizlemeSatiri("Arapça dersi", null, Surum.V3_5, onClick = { ara.konus = KonusSayfasi.DERS; onKapat() })
+        return
+    }
     SecenekAyraci()
     // K72: Eşleşme Claude tipi açılır menüyle (ayrı sayfa değil). Sor anlamca aradığı için onda yok.
     if (ara.mod == AraModu.BUL) androidx.compose.foundation.layout.Box {

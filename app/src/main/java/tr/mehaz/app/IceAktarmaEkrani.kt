@@ -119,6 +119,7 @@ internal fun rememberKitapEkleme(): KitapEkleme {
 
 /** Süren adımın satırdaki kısa hâli: "120/300 · 3 dk" → "120 / 300 sayfa · 3 dk". Saf: testte denenir. */
 internal fun eklemeYazisi(baslik: String?, ayrinti: String?): String {
+    if (ayrinti?.startsWith("Soğuyor") == true) return ayrinti
     val m = ayrinti?.let { Regex("^([\\d.]+)/([\\d.]+)( fotoğraf)?").find(it) } ?: return baslik ?: "Ekleniyor"
     val birim = m.groupValues[3].ifEmpty { " sayfa" }
     return "${m.groupValues[1]} / ${m.groupValues[2]}$birim" + ayrinti.substring(m.range.last + 1)

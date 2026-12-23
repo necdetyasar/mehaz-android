@@ -56,6 +56,8 @@ object Licenses {
             "Apache-2.0",
             APACHE,
         ),
+        // 3.3.2 (K87): ezber defterinin tekrar günleri; formül ve varsayılan değerler Kotlin'e uyarlandı.
+        LicenseEntry("FSRS-6 (open-spaced-repetition/py-fsrs)", "6.3.0; formülden uyarlandı", "MIT", "lisanslar/fsrs-MIT.txt"),
         LicenseEntry("Google Sans Flex", "google/fonts 021c06b", "OFL-1.1", "lisanslar/google-sans-flex-OFL.txt"),
         LicenseEntry("Amiri", "google/fonts 021c06b", "OFL-1.1", "lisanslar/amiri-OFL.txt"),
         LicenseEntry("Amiri Quran", "google/fonts 021c06b", "OFL-1.1", "lisanslar/amiri-quran-OFL.txt"),

@@ -11,6 +11,8 @@ import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import tr.mehaz.app.IsiHizi
+import tr.mehaz.app.PilIsisi
 import tr.mehaz.app.core.database.anlam.AnlamDizini
 import tr.mehaz.app.kutuphane.KutuphaneDeposu
 import java.util.concurrent.Executors
@@ -46,6 +48,8 @@ object AnlamDizinleyici {
     private val calisiyor = AtomicBoolean(false)
     private val tekrar = AtomicBoolean(false)
     @Volatile private var durdu = false
+    /** Yalnız tarama iş parçacığında. */
+    private var hiz = IsiHizi.TAM
 
     private fun ayar(c: Context) = c.getSharedPreferences("mim", Context.MODE_PRIVATE)
 
@@ -145,12 +149,17 @@ object AnlamDizinleyici {
         var sonYayin = 0L
         var sonBakis = 0L
         var sebep: String? = null
+        var sonParca = SystemClock.elapsedRealtime()
+        hiz = IsiHizi.TAM
         while (true) {
             val r = dizin.calis(
                 g, i.kitaplar,
                 devamMi = {
                     val simdi = SystemClock.elapsedRealtime()
                     if (simdi - sonBakis > 5_000) { sonBakis = simdi; sebep = beklemeSebebi(app) }
+                    // 38 derecede her parçadan sonra o parça kadar ara verilir (3.3.2, K87).
+                    if (hiz == IsiHizi.YAVAS && sebep == null) Thread.sleep(IsiHizi.ara(simdi - sonParca))
+                    sonParca = SystemClock.elapsedRealtime()
                     !durdu && !tekrar.get() && sebep == null
                 },
                 ilerleme = {
@@ -167,7 +176,13 @@ object AnlamDizinleyici {
             if (durdu) { yaz(TaramaDurumu.Durduruldu(d.hazirSayfa, d.toplamSayfa)); return false }
             if (tekrar.get()) return false
             yaz(TaramaDurumu.Bekliyor(sebep ?: "Kısa bir ara verildi", d.hazirSayfa, d.toplamSayfa))
-            while (sebep != null && !durdu && !tekrar.get()) { Thread.sleep(5_000); sebep = beklemeSebebi(app) }
+            while (sebep != null && !durdu && !tekrar.get()) {
+                Thread.sleep(5_000)
+                val yeni = beklemeSebebi(app)
+                if (yeni != null && yeni != sebep) yaz(TaramaDurumu.Bekliyor(yeni, d.hazirSayfa, d.toplamSayfa))
+                sebep = yeni
+            }
+            sonParca = SystemClock.elapsedRealtime()
             bas = SystemClock.elapsedRealtime()
             basSayfa = d.hazirSayfa
         }
@@ -179,7 +194,10 @@ object AnlamDizinleyici {
         return TaramaKurali.beklemeSebebi(
             isi = pm.currentThermalStatus, pil = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY), sarjda = bm.isCharging,
             tasarruf = pm.isPowerSaveMode, bosYer = c.filesDir.usableSpace,
-        )
+        ) ?: PilIsisi.oku(c).let { derece ->
+            hiz = IsiHizi.sonraki(hiz, derece)
+            if (hiz == IsiHizi.BEKLE) IsiHizi.yazi(derece) else null
+        }
     }
 
     private fun yaz(d: TaramaDurumu) { ana.post { durum = d } }

@@ -41,21 +41,26 @@ Eski `Kütüphane.html` okuyucunun birebir aynısı; aynı kod kullanılıyor.
 
 ## 4. Defterim ve Ayarlar
 - **Defterim (alt çubukta kendi sekmesi):** Notlar, Vurgular, Yer İmleri, Pasajlar tek yerde; kitaba göre gruplu. Ara, sırala; dokununca tam yerine gider. Metin veya Markdown olarak dışa aktarabilirsin. Kitap silinse bile notların kalır.
-- **Ayarlar (3.3.1):** Görünüm, Bildirimler · Modeller, Arama · Yedekleme, Depolama, Bakım · Hakkında. Her satırın sağında o anki durum yazar. Uygulama her zaman Araştır'la açılır.
+- **Ayarlar:** Görünüm, Bildirimler · Modeller, Arama · Yedekleme, Depolama, Bakım · Hakkında. Her satırın sağında o anki durum yazar. Uygulama her zaman Araştır'la açılır.
 
 ## Gizlilik
 İnternet izni yoktur. Kitapların ve notların yalnız telefonunda durur; buluta gitmez. Yedeği nereye alacağını sen seçersin.
 
 ---
-## Bul, Sor, Mim (3.3.1)
+## Bul, Sor, Mim (3.3.2)
 Araştır'da **+** düğmesinde üç seçenek var. Mim ayrıca sağ üstteki yeşil düğmeden açılır:
 - **Bul:** yazdığın kelimeyi arar (eskisi gibi).
 - **Sor:** sorunu yazarsın, kitaplarında anlamca en yakın yerleri gösterir; Türkçe ve Arapça kitaplardan ayrı ayrı. Cevap yazmaz. Yazdığın kelime kitaplarında yoksa "bulunamadı" der (altta düğmeyle yine de en yakın yerleri açabilirsin). Yere dokununca kitap o sayfada, yeri boyalı açılır. **İlgili / İlgisiz** ile işaretleyebilirsin.
-- **Mim** (eski adı Konuş): seninle dertleşen arkadaş (Dil modeli gerekir). Üstten tonunu seçersin: Yumuşak, Dengeli, Sert; "bana sert ol" diye de yazabilirsin.
-  - Söylediğin önemli bir şeyi "Bunu hatırlayayım mı?" diye sorar; **Hatırla** demezsen yazmaz. "Bunu hatırla: …" yazarsan sormadan yazar. Hepsi **Hafızam**'da (defter simgesi): düzeltir, siler ya da "Hepsini unut" dersin.
+- **Mim** (eski adı Konuş): seninle dertleşen arkadaş (Dil modeli gerekir). Tek karakteri var: samimi, dürüst, kararlı. "Yumuşak ol" dersen sesini yumuşatır ama verdiğin sözü unutmaz.
+  - Verdiğin sözü ve hedefini kendisi yazar; altında **Geri al** çıkar. Başka önemli şeylerde "Bunu hatırlayayım mı?" diye sorar. "Bunu hatırla: …" yazarsan sormadan yazar. Hepsi **Hafızam**'da (içinde kalp olan baş simgesi): düzeltir, siler ya da "Hepsini unut" dersin.
   - Dinî soruyu cevaplamaz, **Sor'da ara** düğmesini çıkarır.
   - Konuşmalar telefonda saklanır (saat simgesi); tek tek ya da toplu silinir. Hafızam yedeğe yalnız Yedekleme'de seçersen girer.
-  - Söz verdiysen ("yarın çalışacağım") vakti geçince Mim'i açtığında "Yaptın mı?" diye sorar. Bildirim göndermez.
+  - Söz verdiysen ("yarın çalışacağım") vakti geçince Mim'i açtığında "Yaptın mı?" diye sorar. Cevaplarına göre hangi yolun sana iyi geldiğini sayar (Hafızam › Bana iyi gelen).
+  - Ezber defterini bilir: bugün ne kaldığını, neyin beklediğini ona sorabilirsin.
+  - Mikrofon, sesli konuşma ve Arapça dersi şimdilik önizlemedir.
+
+### Ezber defteri
+**Defterim**'in en üstünde. **+ Yeni ders ekle** ile sure ve ayet seç; ezberinde olanları "Ezberimde var" ile ekle. Mushaftan çalışıp satıra dokun, nasıl geçtiğini seç: ne zaman yeniden geleceğini defter hesaplar. Hatırlatma için sağ üstteki **Düzenim**'den "Bildirim gönder"i aç, saatleri seç (günde en çok 3).
 
 ### İlk kurulum
 1. Tarayıcıda `huggingface.co/ggml-org/embeddinggemma-300M-GGUF` sayfasından `embeddinggemma-300M-Q8_0.gguf` (334 MB) dosyasını indir.
@@ -67,10 +72,10 @@ Eklenen dosya uygulamaya kopyalanır; indirdiğin kopyayı silebilirsin. Başka 
 
 **Aktif / Pasif:** modelin yanındaki anahtarı kapatırsan model çalışmaz ve bellekten çıkar, dosyası uygulamada kalır. Anlam pasifken Sor ve tarama, Dil pasifken Mim ve Mana durur; Bul her zaman çalışır.
 
-**Pil ısısı:** ağır iş sürerken yanında termometre ve derece görünür: yeşil rahat, sarı ılık, kırmızı sıcak.
+**Pil ısısı:** ağır iş sürerken yanında termometre ve derece görünür: yeşil rahat, sarı ılık, kırmızı sıcak. Kitap taraması ve kitap ekleme 38 derecede yavaşlar, 40'ta durup "Soğuyor" yazar, 37'ye inince kendisi sürer.
 
 ### Mana
 Okurken Arapça bir yeri seç, çıkan çubukta **Mana**'ya dokun. Alttan açılan kartta **kırık mana** (ibare ibare) ve altında **toplu mana**, en altta kitaplarındaki yakın yerler çıkar. Dil modeli gerekir. Arapça hep kitaptaki metindir; manayı model yazar, yanılabilir. Bir seferde birkaç cümle seç; uzun yer kısımlara bölünür; üstteki çubuk kaç kısmın bittiğini, sonunda "Tamamlandı"yı gösterir.
 
 ### Sırada
-Ezber defteri ve hatırlatma (3.3.2), Ses (3.4.0). Her biri önceki telefonda onaylanınca yapılır. Ayetler yapay sesle okunmaz.
+Dinleme ve Ses (3.4.0), Arapça dersi (3.5.0). Ayetler yapay sesle okunmaz.

@@ -98,6 +98,16 @@ fun MehazApp(
         }
     }
 
+    // Ezber hatırlatmasına dokununca Defterim › Ezber defteri (3.3.2, K87).
+    val ezberAc = MainActivity.ezberAc
+    LaunchedEffect(ezberAc) {
+        if (ezberAc) {
+            MainActivity.ezberAc = false
+            menu.ezber.ac()
+            current = MainDestination.DEFTERIM.route
+        }
+    }
+
     val blocker = GlassPolicy.blocker(
         userEnabled = glassUserEnabled,
         powerSave = rememberPowerSaveMode(),
@@ -121,6 +131,7 @@ fun MehazApp(
         destination == MainDestination.ARASTIR && ara.konus != null -> { { ara.konus = if (ara.konus == KonusSayfasi.SOHBET) null else KonusSayfasi.SOHBET } }
         // 2.0.0 (K69): Araştır'da geri, açık sonuçları kapatır (kutudaki yazı kalır).
         destination == MainDestination.ARASTIR && ara.gonderildi -> { { ara.kapat() } }
+        destination == MainDestination.DEFTERIM && menu.ezber.sayfa != null -> { { menu.ezber.geri() } }
         destination == MainDestination.KUTUPHANE && kutuphane.ekleAcik -> { { kutuphane.ekleAcik = false } }
         destination == MainDestination.KUTUPHANE && kutuphane.duzenle != null && Kitaplar.kitap(kutuphane.duzenle!!) != null -> { { kutuphane.duzenle = null } }
         destination == MainDestination.KUTUPHANE && kutuphane.arsivAcik -> { { kutuphane.arsivAcik = false } }
@@ -211,6 +222,7 @@ fun MehazApp(
                                 padding = contentPadding,
                                 state = menu,
                                 onYedek = { ayarAc(MenuSayfa.YEDEKLEME) },
+                                onBildirimler = { ayarAc(MenuSayfa.BILDIRIMLER) },
                                 onOpenDefterKaydi = { k ->
                                     // Kitap kütüphaneden kalktıysa okuyucu açılamaz; kayıt yine Defterim'de durur.
                                     if (k.kitapAdi == null) {

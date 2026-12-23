@@ -5,6 +5,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import tr.mehaz.app.core.database.ezber.Ezber
+import tr.mehaz.app.core.database.ezber.EzberNotu
 import tr.mehaz.app.core.database.sohbet.SohbetGecmisi.Durum
 import tr.mehaz.app.core.database.sohbet.SohbetGecmisi.Mesaj
 import tr.mehaz.app.core.database.sohbet.SohbetGecmisi.Rol
@@ -36,8 +38,8 @@ class KonusTest {
     }
 
     @Test fun cevaptaAyetHadisHukumKesilir() {
-        for (s in listOf("[SOR]", "Bir hadiste şöyle geçer", "Allah sabredenleri sever.", "Peygamberimiz böyle derdi", "Bu haramdır.", "Şöyle de: الحمد لله", "Kur'an'da bunun yeri var")) assertTrue(s, KonusKurallari.sizinti(s) >= 0)
-        for (s in listOf("Kur'an'dan bir sayfa oku, sonra çay iç.", "Allah kolaylık versin.", "Helal olsun sana.", "Bir ayet daha ezberle, sonra dur.")) assertEquals(s, -1, KonusKurallari.sizinti(s))
+        for (s in listOf("[SOR]", "Bir hadiste şöyle geçer", "Allah sabredenleri sever.", "Peygamberimiz böyle derdi", "Bu haramdır.", "Şöyle de: الحمد لله", "Kur'an'da bunun yeri var", "Bir ayette sabır anlatılır")) assertTrue(s, KonusKurallari.sizinti(s) >= 0)
+        for (s in listOf("Kur'an'dan bir sayfa oku, sonra çay iç.", "Allah kolaylık versin.", "Helal olsun sana.", "Bir ayet daha ezberle, sonra dur.", "Üçüncü ayette takılmıştın, oradan başla.")) assertEquals(s, -1, KonusKurallari.sizinti(s))
         // Önceki cümle kalır, sızan cümle atılır.
         val c = "Yorulmuşsun, dinlen. Çünkü bir hadiste böyle buyurulur. Devam."
         assertEquals("Yorulmuşsun, dinlen.", KonusKurallari.temizle(c.substring(0, KonusKurallari.sizinti(c))))
@@ -48,12 +50,37 @@ class KonusTest {
         assertEquals("Şunlar:\n• yürü\n• oku", KonusKurallari.temizle("**Şunlar:**\n* yürü\n- oku\n"))
     }
 
-    @Test fun ton() {
-        assertEquals(KonusTonu.SERT, KonusKurallari.ton("Bana sert ol"))
-        assertEquals(KonusTonu.SERT, KonusKurallari.ton("Beni sıkıştır"))
-        assertEquals(KonusTonu.YUMUSAK, KonusKurallari.ton("biraz yumuşak davranır mısın"))
-        assertEquals(KonusTonu.DENGELI, KonusKurallari.ton("bana karşı sert olma"))
-        assertNull(KonusKurallari.ton("sert bir hocam var"))
+    @Test fun sozVeHedefSormadanYazilirOzelSorulur() {
+        fun k(s: String) = KonusKurallari.kendiliginden(KonusKurallari.oneri(s)!!)
+        for (s in listOf("Yarın sabah Yâsîn'i tekrar edeceğim", "Söz veriyorum yarın başlayacağım", "Her gün bir sayfa ezberlemek istiyorum", "Bu akşam kitabı bitireceğim", "Bunu hatırla: ilaçlarım saat dokuzda")) assertTrue(s, k(s))
+        for (s in listOf("Yarın teyzemlere gideceğim", "Bundan sonra içkiyi bırakacağım", "Evlenmek istiyorum", "Yürüyüş bana iyi geliyor", "Sabah daha iyi çalışıyorum")) assertFalse(s, k(s))
+        assertTrue(KonusKurallari.ezberSozu("Yarın Mülk'ü ezberleyeceğim"))
+        assertFalse(KonusKurallari.ezberSozu("Yarın kitap okuyacağım"))
+        // Ezber derdi kitaplara değil Mim'e gider; hüküm sorusu yine Sor'a.
+        assertFalse(KonusKurallari.diniSoru("Bugün hangi sureyi tekrar edeyim?"))
+        assertTrue(KonusKurallari.diniSoru("Ezberi unutmak günah mı?"))
+    }
+
+    @Test fun denenenYolTaninirVeSayilir() {
+        assertEquals(MimYolu.KUCUK, MimYolu.bul("Peki, on dakika otur ve bitir."))
+        assertEquals(MimYolu.SAAT, MimYolu.bul("Yarın saat kaçta oturacaksın?"))
+        assertEquals(MimYolu.ENGEL, MimYolu.bul("Seni en çok ne oyaladı bugün?"))
+        assertEquals(MimYolu.HEDEF, MimYolu.bul("Hedefini hatırla."))
+        assertNull(MimYolu.bul("Anlıyorum, zor bir günmüş."))
+        val o = MimYolu.ozet(List(6) { "small_step" to (it > 0) } + listOf("goal" to false, "goal" to null, "yok" to true))
+        assertEquals(listOf("6 denemenin 5'i tuttu", "1 denemede tutmadı"), o.map { it.yazi })
+        assertEquals(listOf(true, false), o.map { it.yeterli })
+        assertEquals(listOf("1'i", "2'si", "3'ü", "4'ü", "6'sı", "9'u", "10'u", "20'si", "30'u", "40'ı", "100'ü"), listOf(1, 2, 3, 4, 6, 9, 10, 20, 30, 40, 100).map(::iyelik))
+    }
+
+    @Test fun ezberOzetiniKodYazar() {
+        fun b(ad: String, ezber: Long?, son: Long?, not: EzberNotu? = null, sure: Int? = null, i: Int? = null, j: Int? = null) = Ezber.Bolum(ad, ad, sure, i, j, ezber, null, son, 100, not, "")
+        assertNull(EzberOzeti.yaz(Ezber.Gun(emptyList(), emptyList(), 0), 0, 100, 0))
+        val g = Ezber.Gun(listOf(b("Mülk 1–5", null, null, null, 67, 1, 5), b("Yâsîn", 50, 91, EzberNotu.ZAYIF)), listOf(b("Kalem", 60, 100) to EzberNotu.IYI), 0)
+        assertEquals(
+            "bugün kalan: Mülk suresinin 1–5. ayetleri (yeni ders), Yâsîn (eski tekrar, 9 gün önce okudu, geçen sefer çok takıldı); bugün bitirdi: Kalem; son 7 günün 4 gününde çalıştı.",
+            EzberOzeti.yaz(g, 3, 100, 4),
+        )
     }
 
     @Test fun hafizaOnerisiKullanicininKendiSozudur() {
@@ -66,7 +93,7 @@ class KonusTest {
         assertEquals(KonusKurallari.Oneri(HafizaTuru.TANI, "sınavım 15 Ocak'ta", acik = true), o("Bunu hatırla: sınavım 15 Ocak'ta"))
         assertNull(o("yarın sabah çalışacağım", "Yarın sabah çalışacağım"))
         // Anlık istek, soru, sağlık ve ibadet hâli önerilmez.
-        for (s in listOf("Uyumak istiyorum", "Yemek yiyeceğim şimdi", "Yarın çalışacak mıyım?", "İlaçlarımı içemiyorum", "Namaz kılamıyorum", "Seni seviyorum", "Merhaba")) assertNull(s, o(s))
+        for (s in listOf("Uyumak istiyorum", "Yemek yiyeceğim şimdi", "Yarın çalışacak mıyım?", "İlaçlarımı içemiyorum", "Namaz kılamıyorum", "Seni seviyorum", "Söz vermiştim ama yapmadım yine", "Verdiğim sözü tutmadım", "Merhaba")) assertNull(s, o(s))
     }
 
     @Test fun sozVakti() {
@@ -78,12 +105,15 @@ class KonusTest {
         assertNull(KonusKurallari.sozVakti("Her sabah çalışacağım", simdi, bolge))
     }
 
-    @Test fun sistemMetniTonuVeHafizayiTasir() {
+    @Test fun sistemMetniTekKarakterVeHafizayiTasir() {
         val h = listOf(KonusIstemi.Hatira(HafizaTuru.SOZ, "Yarın çalışacağım", an(21, 9), "failed"))
-        val s = KonusIstemi.sistem(KonusTonu.SERT, h, "Örnek Kitap (s. 4)", an(22, 20), bolge = bolge)
-        for (p in listOf("[SOR]", KonusTonu.SERT.istem, "Verdiği söz: \"Yarın çalışacağım\" (21 Aralık, yapmadı)", "Örnek Kitap (s. 4)", "22 Aralık 2026 Salı, akşam")) assertTrue(p, p in s)
-        // Ağır sözden sonra ton sertse de yumuşar.
-        KonusIstemi.sistem(KonusTonu.SERT, emptyList(), null, an(22, 20), agirGecti = true, bolge = bolge).let { assertTrue(KonusTonu.YUMUSAK.istem in it); assertFalse(KonusTonu.SERT.istem in it) }
+        val y = MimYolu.ozet(List(6) { "small_step" to (it > 0) } + listOf("goal" to false))
+        val s = KonusIstemi.sistem(h, "Örnek Kitap (s. 4)", an(22, 20), ezber = "bugün kalan: Yâsîn.", iyiGelen = y, bolge = bolge)
+        for (p in listOf("[SOR]", "Verdiği söz: \"Yarın çalışacağım\" (21 Aralık, yapmadı)", "Örnek Kitap (s. 4)", "22 Aralık 2026 Salı, akşam", "bugün kalan: Yâsîn.", "küçük başlamak (6 denemenin 5'i tuttu). Tutanı")) assertTrue(p, p in s)
+        // Bir denemeden sonuç çıkarılmaz.
+        assertFalse("hedefini hatırlamak" in s)
+        // Ağır sözden sonra iş istenmez, ezber hatırlatılmaz.
+        KonusIstemi.sistem(emptyList(), null, an(22, 20), agirGecti = true, ezber = "bugün kalan: Yâsîn.", iyiGelen = y, bolge = bolge).let { assertTrue("112" in it); assertFalse("Yâsîn" in it); assertFalse("denenen yollar" in it) }
     }
 
     private var no = 0

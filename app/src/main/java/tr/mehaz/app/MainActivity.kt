@@ -125,6 +125,12 @@ class MainActivity : ComponentActivity() {
     /** "Paylaş" ya da "Birlikte aç" ile gelen dosyalar (3.0.3): yalnız content: adresleri; uygulamanın kendi dosyaları alınmaz. */
     private fun paylasilaniAl(i: Intent?) {
         if (i == null) return
+        if (i.getBooleanExtra(EK_EZBER, false)) {
+            if (i.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+            if (i.getBooleanExtra(EK_TAMAM, false)) tr.mehaz.app.hatirlatma.Hatirlatma.tamam(this)
+            ezberAc = true
+            return
+        }
         if (i.getBooleanExtra(EK_KITAP_EKLE, false)) {
             kitapEkleAc = true
             return
@@ -148,6 +154,16 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         private const val EK_KITAP_EKLE = "kitap-ekle"
+        private const val EK_EZBER = "ezber"
+        private const val EK_TAMAM = "ezber-tamam"
+
+        /** Ezber hatırlatmasına dokunuldu: Defterim › Ezber defteri açılır (3.3.2, K87). */
+        var ezberAc by mutableStateOf(false)
+
+        fun ezberNiyeti(context: Context, tamam: Boolean): Intent =
+            Intent(context, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+                .putExtra(EK_EZBER, true).putExtra(EK_TAMAM, tamam)
 
         /** Ana ekran önde: "kitap eklendi" bildirimi gösterilmez, sonuç zaten ekrandadır. */
         @Volatile var onde = false
@@ -169,6 +185,8 @@ class MainActivity : ComponentActivity() {
         IceAktarmaHizmeti.sonucuKaldir(this)
         Kitaplar.yenile(this)
         tr.mehaz.app.kutuphane.Defterim.yenile(this)
+        tr.mehaz.app.ezber.EzberDefteri.yenile(this)
+        tr.mehaz.app.hatirlatma.Hatirlatma.yukle(this)
         // Arama dizini eksikse arka planda tamamlanır; kesildiyse kaldığı yerden sürer (Görev 3.1).
         tr.mehaz.app.dizin.Dizinler.baslat(this)
     }

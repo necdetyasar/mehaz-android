@@ -28,8 +28,8 @@ enum class AraModu(val ad: String) { BUL("Bul"), SOR("Sor") }
 /** Uyarının altındaki düğmenin açtığı ayar sayfası (3.3.1, K86). */
 enum class UyariAyari { MODELLER, ARAMA }
 
-/** Mim ekranının sayfaları (3.3.0, K84). */
-enum class KonusSayfasi { SOHBET, GECMIS, HAFIZAM }
+/** Mim ekranının sayfaları (3.3.0, K84); SES ve DERS 3.3.2'de yalnız önizlemedir (K87). */
+enum class KonusSayfasi { SOHBET, GECMIS, HAFIZAM, SES, DERS }
 
 /** Araştır'daki son aramanın durumu. */
 sealed interface AramaSonucu {

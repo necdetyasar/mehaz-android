@@ -18,7 +18,7 @@ class YedekHatasi(mesaj: String) : Exception(mesaj)
 
 /**
  * Yedek kapsamı (VERI.md "Yedek"). [KISISEL]: kitap kataloğu (ad, müellif, ilim dalı, cilt) ve kişisel veri
- * (son konum, yer imi, vurgu, not, pasaj, düzeltilen ve kontrol edilen sayfalar, Mim sohbetleri, okuyucu ayarları); kitap sayfaları ve arama dizini yok, küçüktür.
+ * (son konum, yer imi, vurgu, not, pasaj, düzeltilen ve kontrol edilen sayfalar, Mim sohbetleri, ezber defteri, okuyucu ayarları); kitap sayfaları ve arama dizini yok, küçüktür.
  * [TAM]: bütün kütüphane veritabanı (kitap sayfaları ve arama dizini dahil).
  */
 enum class YedekKapsami(val ad: String) { KISISEL("kisisel"), TAM("tam") }
@@ -38,6 +38,8 @@ data class YedekSayilari(
     val duzeltme: Int = 0,
     /** Mim'in hafızası (v15); yalnız kullanıcı seçtiyse yedektedir. */
     val hafiza: Int = 0,
+    /** Ezber defterindeki bölümler (v16). Eski manifestte yoktur; 0 sayılır. */
+    val ezber: Int = 0,
 )
 
 data class YedekDosyasi(val yol: String, val boyut: Long, val sha256: String)
@@ -66,7 +68,7 @@ data class YedekManifesti(
             "sayilar" to linkedMapOf(
                 "kitap" to sayilar.kitap, "sayfa" to sayilar.sayfa, "konum" to sayilar.konum,
                 "yer_imi" to sayilar.yerImi, "vurgu" to sayilar.vurgu, "not" to sayilar.not, "pasaj" to sayilar.pasaj,
-                "sohbet" to sayilar.sohbet, "duzeltme" to sayilar.duzeltme, "hafiza" to sayilar.hafiza,
+                "sohbet" to sayilar.sohbet, "duzeltme" to sayilar.duzeltme, "hafiza" to sayilar.hafiza, "ezber" to sayilar.ezber,
             ),
             "dosyalar" to dosyalar.map { linkedMapOf("yol" to it.yol, "boyut" to it.boyut, "sha256" to it.sha256) },
         ),
@@ -134,8 +136,13 @@ object Yedek {
             Veritabani.ac(anlik).use { s ->
                 sema = s.semaSurumu
                 if (sema < 1 || sema > KutuphaneSemasi.GECISLER.size) throw YedekHatasi("Veritabanı sürümü tanınmadı ($sema).")
-                val hafizaSilindi = !hafiza && say(s).hafiza > 0
-                if (hafizaSilindi) s.calistir("DELETE FROM memory")
+                val yolVar = s.tek("SELECT 1 FROM sqlite_master WHERE name='approach'") { 1 } != null && (s.tek("SELECT count(*) FROM approach") { it.int(0) } ?: 0) > 0
+                val hafizaSilindi = !hafiza && (say(s).hafiza > 0 || yolVar)
+                if (hafizaSilindi) {
+                    s.calistir("DELETE FROM memory")
+                    // Mim'in kullanıcı hakkında öğrendiği yollar da hafızasıdır.
+                    if (yolVar) s.calistir("DELETE FROM approach")
+                }
                 sayilar = say(s)
                 // Anlam dizini (Görev 6.3) hiçbir yedeğe girmez: modele bağlı türetilmiş veridir, yer kaplar, yeniden kurulur.
                 anlamSilindi = s.tek("SELECT 1 FROM sqlite_master WHERE name='sem_gen'") { 1 } != null &&
@@ -330,7 +337,7 @@ object Yedek {
         val s = m["sayilar"] as? Map<*, *> ?: throw YedekHatasi("Yedek bozuk: sayılar yok.")
         fun say(k: String) = tamsayi(s[k])?.takeIf { it >= 0 } ?: throw YedekHatasi("Yedek bozuk: sayılar okunamadı.")
         val sohbet = if (s.containsKey("sohbet")) say("sohbet") else 0
-        val sayilar = YedekSayilari(say("kitap"), say("sayfa"), say("konum"), say("yer_imi"), say("vurgu"), say("not"), say("pasaj"), sohbet, if (s.containsKey("duzeltme")) say("duzeltme") else 0, if (s.containsKey("hafiza")) say("hafiza") else 0)
+        val sayilar = YedekSayilari(say("kitap"), say("sayfa"), say("konum"), say("yer_imi"), say("vurgu"), say("not"), say("pasaj"), sohbet, if (s.containsKey("duzeltme")) say("duzeltme") else 0, if (s.containsKey("hafiza")) say("hafiza") else 0, if (s.containsKey("ezber")) say("ezber") else 0)
         val dosyalar = (m["dosyalar"] as? List<*>)?.map { o ->
             val d = o as? Map<*, *> ?: throw YedekHatasi("Yedek bozuk: dosya listesi okunamadı.")
             val yol = d["yol"] as? String ?: throw YedekHatasi("Yedek bozuk: dosya yolu yok.")
@@ -367,6 +374,7 @@ object Yedek {
             sohbet = sohbet,
             duzeltme = if (varMi("page_edit")) n("SELECT count(*) FROM page_edit") else 0,
             hafiza = if (varMi("memory")) n("SELECT count(*) FROM memory") else 0,
+            ezber = if (varMi("hifz")) n("SELECT count(*) FROM hifz") else 0,
         )
     }
 

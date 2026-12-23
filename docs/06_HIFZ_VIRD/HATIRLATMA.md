@@ -1,4 +1,5 @@
 # Hatırlatma motoru
+> **K87 (3.3.2):** kurulan bölüm `HatirlatmaPlani` ve `Hatirlatma`: tek alarm zinciri, günde en çok 3 saat, sessiz saat, ertele 30 dakika, Tamamlandı o günü susturur. Aşağıdaki görev durumları ve usul denemesi yapılmadı.
 Varsayılan değerler `politika.json`, test senaryoları `senaryolar.json`. Hatırlatma varsayılan **kapalıdır**; kullanıcı Hıfz ayarlarından açar, bildirim izni o anda istenir.
 
 ## Görev durumu

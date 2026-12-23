@@ -7,13 +7,14 @@
 - 3.1.0 (K81): **Mim** (ميم) — Sor: kitaplarda anlamca arama. 
 - 3.2.0 (K82): okuyucuda **Mana** (kırık ve toplu mana). 
 - 3.3.0 (K84): sohbet ve hafıza; 3.3.1'de adı **Mim** oldu (K86).
-- 3.3.1 (K86): yeni düzen; her işin tek yeri var, modeller Aktif/Pasif, pil ısısı. Sırada ezber defteri ve hatırlatma (3.3.2), Ses (3.4.0).
+- 3.3.1 (K86): yeni düzen; her işin tek yeri var, modeller Aktif/Pasif, pil ısısı. 
+- 3.3.2 (K87): Mim'in tek karakteri ve kendi odası, ezber defteri, hatırlatma, ısı kuralı. Sırada Dinleme ve Ses (3.4.0), Arapça dersi (3.5.0).
 - Donanım: asgari 12 GB RAM (referans Xiaomi 14). Sabit bellek bütçesi yoktur; daha güçlü cihazda daha büyük model kod değişmeden çalışır.
 
 ## Mim'in kipleri (K81)
 | | Bul | Sor | Mim (3.3.0; eski adı Konuş) |
 |---|---|---|---|
-| İş | Yazılan kelimeyi arar | Soruya anlamca yakın yerleri bulur | Arkadaşlık, hafıza; 3.3.2'de ezber takibi ve hatırlatma |
+| İş | Yazılan kelimeyi arar | Soruya anlamca yakın yerleri bulur | Arkadaşlık, hafıza, ezber takibi |
 | Model | Yok | Anlam; isteğe bağlı Dil | Dil, sonra ses |
 | Yazdığı | Yok | Cevap yazmaz, yer gösterir | Sohbet; "Söyledikleri kaynak değildir" |
 | Kişisel hafıza | Yok | Yok (yalnız ilgili / ilgisiz işaretleri, telefonda) | Var; görülür, düzeltilir, silinir |
@@ -35,8 +36,10 @@ Arayüzde bu adlar kullanılır. Mim'in ekran adları: `docs/05_ARAMA_MIM/EKRANL
 |---|---|---|
 | Alt çubuk (K60, K70) | **Araştır · Kütüphane · Defterim · Ayarlar** | Yalnız simge |
 | Araştır, + paneli (K81, K86) | **Bul · Sor · Mim** | Bul: kelime araması, yapay zekâ yok. Sor: anlam araması; ekranı Bul ile aynı. Mim: sohbet, sağ üstte kendi düğmesi de var |
-| Mim (K84, K86) | **Yumuşak · Dengeli · Sert**, **Konuşmalar**, **Hafızam** | Ton; kayıtlı konuşmalar; Mim'in kullanıcı hakkında bildikleri. Yalnız Mim'in ekranında |
-| Hafızam (K84) | **Hedeflerim · Verdiğim sözler · Sevdiklerim · Zorlandıklarım · Beni tanı** | Yalnız kullanıcının onayladığı kendi sözleri |
+| Mim (K84, K87) | **Konuşmalar**, **Hafızam**; **Dinleme**, **Sesli konuşma** (Önizleme · v3.4); + içinde **Arapça dersi** (Önizleme · v3.5) | Tek karakter, ton seçimi yok. Yalnız Mim'in ekranında |
+| Hafızam (K84, K87) | **Beni tanı · Bana iyi gelen · Hedeflerim · Verdiğim sözler · Sevdiklerim · Zorlandıklarım** | Kullanıcının kendi sözleri; söz ve hedef sormadan yazılır (**Geri al**), öbürleri sorulur. Bana iyi gelen: denenen yolların sayımı |
+| Defterim › Ezber defteri (K87) | **Yeni ders · Yakın tekrar · Eski tekrar**; **Sağlam · İyi · Zayıf · Yarım kaldı**; **Ezberim · Düzenim** | Ezber mushaftan yapılır, defter takip eder |
+| Ezber bildirimi (K87) | **Ertele · Tamamlandı** | Kapalı başlar; Düzenim'den açılır |
 | Araştır › Bul (K69) | **Tam ifade · Tüm kelimeler** | Eşleşme |
 | Okuyucu, Arapça seçim (K82) | **Mana** → **Kırık mana · Toplu mana · Yakın yerler** | "Yapay zekâ yazdı, yanılabilir" |
 | Defterim | **Notlar · Vurgular · Yer İmleri · Pasajlar** | Alt çubukta kendi sekmesi (K60) |
@@ -61,7 +64,7 @@ Arayüzde bu adlar kullanılır. Mim'in ekran adları: `docs/05_ARAMA_MIM/EKRANL
 Henüz çalışmayan ekran ve düğme yalnız **"Önizleme · vX"** etiketiyle görünür; dokununca "Bu özellik vX'te gelir" der, hiçbir düğme sessiz kalmaz. Örnek veri **"Örnek"** etiketlidir, kaydedilmez, yedeğe girmez. Sahte istatistik ve uydurma kaynak hiç gösterilmez (K42). 3.0.0'da önizleme ekranı yoktur; kural Mim ve Vird eklenirken geçerlidir.
 
 ## Tek yer kuralı (K86)
-- Bir iş yalnız bir ekranda bulunur. Günlük iş kendi sekmesinde, onun ayarı Ayarlar'dadır. Kitap ekleme ve Arşiv Kütüphane'de; ton, konuşmalar ve Hafızam Mim'in kendi ekranında.
+- Bir iş yalnız bir ekranda bulunur. Günlük iş kendi sekmesinde, onun ayarı Ayarlar'dadır. Kitap ekleme ve Arşiv Kütüphane'de; konuşmalar ve Hafızam Mim'in kendi ekranında.
 - Bir yeri yazıyla tarif etmek ("Ayarlar › X") yerine oraya götüren düğme konur.
 - Yeni ayar var olan gruplardan birine girer; Ayarlar'ın kökü büyütülmez.
 

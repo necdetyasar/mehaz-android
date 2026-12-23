@@ -40,6 +40,24 @@ class KutuphaneSemasiTest {
         val belge14 = File(System.getProperty("mehaz.semalar"), "v14-anlam-dili.sql").readText()
         assertEquals(belge14, KutuphaneSemasi.V14)
         assertEquals(File(System.getProperty("mehaz.semalar"), "v15-hafiza.sql").readText(), KutuphaneSemasi.V15)
+        assertEquals(File(System.getProperty("mehaz.semalar"), "v16-ezber.sql").readText(), KutuphaneSemasi.V16)
+    }
+
+    /** 3.3.1 veritabanı (v15): v16'ya yükseltmeden önce yedek; hafıza ve sohbet kalır, ezber boş başlar. */
+    @Test fun v15tenV16yaEzberEklenirVeriKalir() {
+        val dosya = File(klasor.root, "library.db")
+        Veritabani.ac(dosya).use { vt ->
+            GecisYoneticisi.uygula(vt, KutuphaneSemasi.GECISLER.take(15))
+            vt.calistir("INSERT INTO memory(id,kind,text,quote,state,created_at,updated_at) VALUES('m','goal','h','h','active',1,1)")
+            vt.calistir("INSERT INTO chat_thread(id,title,kip,created_at,updated_at) VALUES('s','S','sohbet',1,1)")
+        }
+        KutuphaneSemasi.ac(dosya, File(klasor.root, "yedek")).use { vt ->
+            assertEquals(KutuphaneSemasi.GECISLER.size, vt.semaSurumu)
+            assertEquals(1, vt.tek("SELECT count(*) FROM memory") { it.int(0) })
+            assertEquals(1, vt.tek("SELECT count(*) FROM chat_thread") { it.int(0) })
+            for (t in listOf("hifz", "hifz_log", "approach")) assertEquals(0, vt.tek("SELECT count(*) FROM $t") { it.int(0) })
+        }
+        assertEquals(1, File(klasor.root, "yedek").listFiles().orEmpty().size)
     }
 
     /** 3.2.1 veritabanı (v14): v15'e yükseltmeden önce yedek; sohbet ve notlar kalır, hafıza boş başlar. */
@@ -51,7 +69,7 @@ class KutuphaneSemasiTest {
             vt.calistir("INSERT INTO chat_thread(id,title,kip,created_at,updated_at) VALUES('s','S','sohbet',1,1)")
         }
         KutuphaneSemasi.ac(dosya, File(klasor.root, "yedek")).use { vt ->
-            assertEquals(15, vt.semaSurumu)
+            assertEquals(KutuphaneSemasi.GECISLER.size, vt.semaSurumu)
             assertEquals(1, vt.tek("SELECT count(*) FROM bookmark") { it.int(0) })
             assertEquals(1, vt.tek("SELECT count(*) FROM chat_thread") { it.int(0) })
             assertEquals(0, vt.tek("SELECT count(*) FROM memory") { it.int(0) })
@@ -517,7 +535,7 @@ class KutuphaneSemasiTest {
         KutuphaneSemasi.ac(File(klasor.root, "library.db"), File(klasor.root, "yedek")).use { vt ->
             assertEquals(KutuphaneSemasi.GECISLER.size, vt.semaSurumu)
             val tablolar = vt.sorgu("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'page_fts%' ORDER BY name") { it.metin(0) }
-            assertEquals(listOf("book", "bookmark", "chat_message", "chat_thread", "highlight", "memory", "page", "page_edit", "position", "pref", "saved_passage", "search_index", "sem_chunk", "sem_gen", "sem_index", "toc", "toc_user"), tablolar)
+            assertEquals(listOf("approach", "book", "bookmark", "chat_message", "chat_thread", "hifz", "hifz_log", "highlight", "memory", "page", "page_edit", "position", "pref", "saved_passage", "search_index", "sem_chunk", "sem_gen", "sem_index", "toc", "toc_user"), tablolar)
             assertEquals(1, vt.tek("SELECT count(*) FROM sqlite_master WHERE name='page_fts'") { it.int(0) })
         }
         // İkinci açılış: şema güncel, yedek gerekmez.

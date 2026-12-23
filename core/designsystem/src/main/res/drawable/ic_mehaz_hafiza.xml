@@ -1,0 +1,13 @@
+<!-- Hafızam: baş çizgisi ve içinde kalp (3.3.2, K87) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="@android:color/transparent"
+        android:strokeColor="@android:color/black" android:strokeWidth="1.8"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M9,20.5 V17.5 H7.8 A2.3,2.3 0 0,1 5.5,15.2 V13.5 L3.8,12.7 L5.5,9.6 A7.3,7.3 0 1,1 16.8,15.6 V20.5" />
+    <path android:fillColor="@android:color/transparent"
+        android:strokeColor="@android:color/black" android:strokeWidth="1.5"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M12.6,13.1 C10.7,11.9 9.6,10.8 9.6,9.5 A1.6,1.6 0 0,1 12.6,8.7 A1.6,1.6 0 0,1 15.6,9.5 C15.6,10.8 14.5,11.9 12.6,13.1 Z" />
+</vector>

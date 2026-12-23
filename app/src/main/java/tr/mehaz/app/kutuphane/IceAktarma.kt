@@ -9,6 +9,8 @@ import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import tr.mehaz.app.IsiBekcisi
+import tr.mehaz.app.PilIsisi
 import tr.mehaz.app.core.database.MiniJson
 import tr.mehaz.app.core.database.sistem.HataKodlari
 import tr.mehaz.app.core.pdf.PdfCozucu
@@ -782,6 +784,13 @@ object IceAktarma {
     // ---------------------------------------------------------------- Fotoğraf (Görev 11.5)
 
     /** Fotoğrafları OCR ile okuyup kitap yazar (her fotoğraf bir sayfa; metin "OCR – kontrol edilmedi"). */
+    /** Isınınca satır ve bildirim "Soğuyor · 41°" der (3.3.2, K87); [yazi] null: iş sürüyor. */
+    private fun soguyor(baslik: String, yazi: String?, a: Adimlar, once: Triple<String, Int, Int>?) {
+        ocrOzeti = if (yazi == null) once else Triple(yazi, once?.second ?: 0, once?.third ?: 0)
+        val oran = once?.takeIf { it.third > 0 }?.let { it.second.toFloat() / it.third }
+        a.yaz("ocr", baslik, AdimDurumu.SURUYOR, yazi ?: once?.takeIf { it.third > 0 }?.let { "${sayi(it.second)}/${sayi(it.third)}" }, oran)
+    }
+
     private fun gorsel(app: Context, dosyalar: List<File>, sha: String, ad: String, a: Adimlar): IceAktarmaRaporu {
         ocrOnbellekli = false
         a.yaz("tur", "Tür: Fotoğraf · ${sayi(dosyalar.size)} sayfa", AdimDurumu.TAMAM)
@@ -800,6 +809,8 @@ object IceAktarma {
         val sayfalar = ArrayList<List<BelgeMetni.PdfSatiri>>()
         val guvenler = ArrayList<Int?>()
         val bas = android.os.SystemClock.elapsedRealtime()
+        val bekci = IsiBekcisi({ PilIsisi.oku(app) })
+        var sonIs = 0L
         PdfOcr.calisan(motor)
         try {
             val m = motor
@@ -808,6 +819,10 @@ object IceAktarma {
                 ocrOzeti = Triple("OCR · ${sayi(i)}/${sayi(dosyalar.size)}", i, dosyalar.size)
                 a.yaz("ocr", "OCR ile okunuyor", AdimDurumu.SURUYOR, "${sayi(i)}/${sayi(dosyalar.size)} fotoğraf", i.toFloat() / dosyalar.size)
                 yaz(IceAktarmaDurumu.Aktariliyor(1, 1, ad, i, dosyalar.size * 2))
+                val ozet = ocrOzeti
+                bekci.nefes(sonIs, { iptalIstendi }) { y -> soguyor("OCR ile okunuyor", y, a, ozet) }
+                if (iptalIstendi) throw IptalEdildi()
+                val isBasi = android.os.SystemClock.elapsedRealtime()
                 val g = try {
                     Gorsel.gri(f)
                 } catch (e: Exception) {
@@ -816,6 +831,7 @@ object IceAktarma {
                 val d = OcrDuzeni.duzenle(m.oku(g))
                 sayfalar += d.satirlar.map { BelgeMetni.PdfSatiri(it.metin, it.baslik, it.paragrafBasi) }
                 guvenler += d.guven
+                sonIs = android.os.SystemClock.elapsedRealtime() - isBasi
                 if (iptalIstendi) throw IptalEdildi()
             }
         } finally {
@@ -897,9 +913,14 @@ object IceAktarma {
                 ekrana { ocrAdimda = true }
                 IceAktarmaHizmeti.baslat(app)
                 val bas = android.os.SystemClock.elapsedRealtime()
-                val sonuc = PdfOcr.calistir(app, dosya, sha, okunan, isler, { iptalIstendi }, parola) { yapilan, toplamIs, kalan ->
+                val bekci = IsiBekcisi({ PilIsisi.oku(app) })
+                var sonOzet = ocrOzeti
+                val sonuc = PdfOcr.calistir(app, dosya, sha, okunan, isler, { iptalIstendi }, parola, isiBekle = { is_ ->
+                    bekci.nefes(is_, { iptalIstendi }) { y -> soguyor("OCR · $ne", y, a, sonOzet) }
+                }) { yapilan, toplamIs, kalan ->
                     val sure = kalan?.let { " · yaklaşık ${sureYaz(it)} kaldı" }.orEmpty()
                     ocrOzeti = Triple("OCR · ${sayi(yapilan)}/${sayi(toplamIs)}$sure", yapilan, toplamIs)
+                    sonOzet = ocrOzeti
                     yaz(IceAktarmaDurumu.Aktariliyor(1, 1, ad, yapilan, toplamIs))
                     a.yaz("ocr", "OCR · $ne", AdimDurumu.SURUYOR, "${sayi(yapilan)}/${sayi(toplamIs)}$sure", yapilan.toFloat() / toplamIs.coerceAtLeast(1))
                 }

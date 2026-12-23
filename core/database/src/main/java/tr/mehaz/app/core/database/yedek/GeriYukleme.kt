@@ -53,9 +53,11 @@ class GeriYukleme(private val vt: Veritabani) {
         val duzeltme: Degisim = Degisim(0, 0, 0),
         /** Mim'in hafızası (v15, 3.3.0): iki kapsamda da yalnız eklenir; cihazdaki silinmez ve değişmez. */
         val hafiza: Degisim = Degisim(0, 0, 0),
+        /** Ezber defteri (v16, 3.3.2): iki kapsamda da yalnız eklenir; cihazdaki bölümün günü ve kaydı değişmez. */
+        val ezber: Degisim = Degisim(0, 0, 0),
     ) {
         val degisiklikYok: Boolean
-            get() = listOf(kitap, konum, yerImi, vurgu, pasaj, ayar, sohbet, baslik, duzeltme, hafiza).all { it.bos }
+            get() = listOf(kitap, konum, yerImi, vurgu, pasaj, ayar, sohbet, baslik, duzeltme, hafiza, ezber).all { it.bos }
     }
 
     /** Yedek kopyasını güncel şemaya yükseltir (kopyada; özgün yedek dosyasına dokunulmaz). */
@@ -110,6 +112,7 @@ class GeriYukleme(private val vt: Veritabani) {
                 baslik = tablo("toc_user", "m.id=s.id").copy(degisecek = n(BASLIK_FARKLI)),
                 duzeltme = tablo("page_edit", "m.book_id=s.book_id AND m.page_no=s.page_no").copy(degisecek = n(DUZELTME_FARKLI)),
                 hafiza = Degisim(n(HAFIZA_YENI), 0, 0),
+                ezber = Degisim(n(EZBER_YENI), 0, 0),
                 gidecekKitaplar = vt.sorgu("SELECT title FROM main.book m WHERE NOT EXISTS (SELECT 1 FROM y.book s WHERE s.id=m.id) ORDER BY title") { it.metin(0) ?: "" },
                 eksikKitaplar = emptyList(),
                 gerekenYer = gereken,
@@ -139,6 +142,7 @@ class GeriYukleme(private val vt: Veritabani) {
                 n("$DUZELTME_FARKLI AND s.updated_at>m.updated_at"), 0,
             ),
             hafiza = Degisim(n(HAFIZA_YENI), 0, 0),
+            ezber = Degisim(n(EZBER_YENI), 0, 0),
             gidecekKitaplar = emptyList(),
             eksikKitaplar = vt.sorgu("SELECT title FROM y.book s WHERE NOT EXISTS (SELECT 1 FROM main.book m WHERE m.id=s.id) ORDER BY title") { it.metin(0) ?: "" },
             gerekenYer = gereken,
@@ -161,6 +165,10 @@ class GeriYukleme(private val vt: Veritabani) {
             vt.islem {
                 if (kapsam == YedekKapsami.TAM) tamDegistir() else { birlestir(); SayfaDuzeltme.saklananlariUygula(vt) }
                 vt.calistir("INSERT OR IGNORE INTO main.memory SELECT * FROM y.memory")
+                vt.calistir("INSERT OR IGNORE INTO main.approach SELECT * FROM y.approach")
+                // Cihazda zaten bulunan bölümün eski günleri de gelir; şimdiki durumu ve kendi günleri değişmez.
+                vt.calistir("INSERT OR IGNORE INTO main.hifz SELECT * FROM y.hifz")
+                vt.calistir("INSERT OR IGNORE INTO main.hifz_log SELECT * FROM y.hifz_log")
                 val ihlal = vt.sorgu("PRAGMA main.foreign_key_check") { it.metin(0) }
                 if (ihlal.isNotEmpty()) throw YedekHatasi("Yedek uygulanamadı: kayıtlar birbirini tutmuyor. Hiçbir veri değişmedi.")
             }
@@ -271,6 +279,7 @@ class GeriYukleme(private val vt: Veritabani) {
             sohbet = n("SELECT count(*) FROM $sema.chat_thread"),
             duzeltme = n("SELECT count(*) FROM $sema.page_edit"),
             hafiza = n("SELECT count(*) FROM $sema.memory"),
+            ezber = n("SELECT count(*) FROM $sema.hifz"),
         )
     }
 
@@ -278,6 +287,7 @@ class GeriYukleme(private val vt: Veritabani) {
         /** Baskı ve şerh bağının geldiği şema (v9). */
         const val BASKI_SURUMU = 9
         const val HAFIZA_YENI = "SELECT count(*) FROM y.memory s WHERE NOT EXISTS (SELECT 1 FROM main.memory m WHERE m.id=s.id)"
+        const val EZBER_YENI = "SELECT count(*) FROM y.hifz s WHERE NOT EXISTS (SELECT 1 FROM main.hifz m WHERE m.id=s.id)"
         /** Kitap dilinin elle seçilebildiği şema (v12, 3.0.0). */
         const val DIL_SURUMU = 12
         const val KITAP_FARK_KOSULU =

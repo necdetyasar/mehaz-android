@@ -45,6 +45,7 @@ object GeriYuklemeMetni {
         degisim("Pasajlar", p.pasaj)?.let { l += it }
         degisim("Konuşmalar", p.sohbet)?.let { l += it }
         degisim("Mim'in hafızası", p.hafiza)?.let { l += it }
+        degisim("Ezber defteri", p.ezber)?.let { l += it }
         degisim("İçindekiler başlıkları", p.baslik)?.let { l += it }
         degisim("Düzeltilen ya da kontrol edilen sayfalar", p.duzeltme)?.let { l += it }
         degisim("Okuma ayarları", p.ayar)?.let { l += it }

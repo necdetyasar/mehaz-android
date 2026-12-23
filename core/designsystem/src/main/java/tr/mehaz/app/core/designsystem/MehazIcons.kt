@@ -42,6 +42,10 @@ object MehazIcons {
     @DrawableRes val dosya = R.drawable.ic_mehaz_dosya
     @DrawableRes val fotograf = R.drawable.ic_mehaz_fotograf
     @DrawableRes val kamera = R.drawable.ic_mehaz_kamera
+    /** Mim'in ekranı (3.3.2): Hafızam, sesli konuşma, yazıya dön. */
+    @DrawableRes val hafiza = R.drawable.ic_mehaz_hafiza
+    @DrawableRes val ses = R.drawable.ic_mehaz_ses
+    @DrawableRes val yazi = R.drawable.ic_mehaz_yazi
     @DrawableRes val markLight = R.drawable.mehaz_mark
     @DrawableRes val markDark = R.drawable.mehaz_mark_dark
 }

@@ -1,19 +1,22 @@
 # Durum
 
 - Tarih: 23 Aralık 2026
-- Sürüm: **3.3.1 (109)** (K86: yeni düzen, Aktif/Pasif modeller, pil ısısı, kısa yazılar; şema değişmedi). APK: `9996785`, CI 51255360038 başarılı (derleme, bütün testler, lint, imza), SHA-256 `337c0fd2a71ec6ef42dc0e5af73eb4c906279666c40bbec6b786b2a3d29fee02`. Telefonda denenmedi.
+- Sürüm: **3.3.2 (110)** (K87: Mim'in tek karakteri ve odası, ezber defteri, hatırlatma, ısı kuralı; şema v16). CI bekleniyor. Telefonda denenmedi.
+- Önceki sürüm: 3.3.1 (109) (K86: yeni düzen, Aktif/Pasif modeller, pil ısısı, kısa yazılar; şema değişmedi). APK: `9996785`, CI 51255360038 başarılı (derleme, bütün testler, lint, imza), SHA-256 `337c0fd2a71ec6ef42dc0e5af73eb4c906279666c40bbec6b786b2a3d29fee02`. Telefonda kurulu: "Neredeyse hepsi çalışıyor".
 - Önceki deneme sürümü: 3.3.1-deneme (108) (K85: bildirim denemesi). APK: `06a460d`, CI 51184523647 başarılı, SHA-256 `8509d636b07c761288a968fc5ca7b06b8a4b3528de1f4f1711a63d54c542527e`. Telefonda kurulu; deneme sürüyor (ilk bildirim vaktinde geldi, son an 24 Aralık 08.30).
-- Önceki sürüm: 3.3.0 (107) (K84: Konuş ve hafıza; şema v15). APK: `14beb71`, CI 51177749704 başarılı (derleme, bütün testler, lint, imza), SHA-256 `1a4df138148dae64641dfd0d5c6f10fa0b8906400e4ccfa88acc65a91c0c02da`.
+- Ondan önceki: 3.3.0 (107) (K84: Konuş ve hafıza; şema v15). APK: `14beb71`, CI 51177749704 başarılı (derleme, bütün testler, lint, imza), SHA-256 `1a4df138148dae64641dfd0d5c6f10fa0b8906400e4ccfa88acc65a91c0c02da`.
 - Ondan önceki: 3.2.1 (106) (K83: Sor'da "bulunamadı", kopyaların birleşmesi, Mana ilerlemesi, ekran düzeltmeleri). APK: `8d85a40`, CI 51168064153 başarılı (derleme, bütün testler, lint, imza), SHA-256 `9bf72e148211328ed183bfc529360c20d10c026055cc301d93a4ceb8169e336d`.
 - Ondan önceki: 3.2.0 (105) (K82: okuyucuda Mana, Sor'da ilgisizleri ayırma). APK: `f2cc9bd`, CI 51150919871 başarılı (derleme, bütün testler, lint, imza), SHA-256 `bacadb16ea4e1171b4eaafa6731f293c34be379f6872d8f3dddf6761c27fde03`. Telefonda kurulu ve denendi.
 - Ondan önceki: 3.1.0 (104) (K81: Mim'in esnek model altyapısı, Sor, karşılaştırma ekranı). APK: `33eba5c`, CI 51126115175 başarılı (derleme, bütün testler, lint, imza), SHA-256 `0063f532d6988b94ea0a3a8f6fe7761c6af4640c16b9f2b8d452d5e16b0f4283`. Telefonda kurulu ve denendi.
 - Ondan önceki: 3.0.3 (103) (K80: orijinal dosyalar, kontrol takibi, sırayla ve paylaşarak ekleme, hata kayıtları). APK: `d63e91c`, CI 51060223554 başarılı (derleme, bütün testler, lint, imza), SHA-256 `b8d737ae815fd0302c7b1d28dd7431f3480e5b042111a2bccea413b7414d0000`. Telefonda kurulu ve denendi.
 - Dal: yalnız `main` (K77).
-- **Sıradaki:** 3.3.1'in telefon denemesi ve bildirim denemesinin sonucu. İkisi gelip kullanıcı onaylamadan 3.3.2 (ezber defteri ve hatırlatma) başlamaz.
+- **Sıradaki:** 3.4.0 Dinleme ve Ses. Kullanıcı 3.3.2'den sonra buna geçilmesini, sorunları kullandıkça bildirmeyi istedi; bildirim denemesinin sonucu beklenmez.
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM
 
 ## Açık kalanlar
-- **3.3.1 telefonda denenmedi:** ekranlar yalnız derlendi, görüntüleri görülmedi. Pil ısısının renk sınırları (38° ve 42°) seçilmiş değerdir, ölçüme dayanmaz.
+- **3.3.2 telefonda denenmedi:** ekranlar yalnız derlendi, görüntüleri görülmedi. Isı sınırları (38/40/37), ezber süre tahmini ve tekrar sınırları seçilmiş değerdir, ölçüm değildir. Hatırlatmanın Xiaomi'de vaktinde gelmesi ölçülmedi.
+- **Mim'in yeni karakteri** sunucuda gerçek Gemma 4 E4B ile iki turda denendi (24 mesaj): övgü, ısrar ve "yumuşak ol" karşısında sözü bırakmadı, hastalıkta zorlamadı. İlk turdaki yapay zekâ olduğunu inkâr istem değişince ikinci turda görülmedi. Bazen kayıttaki bir bilgiyi kullanıcı söylemiş gibi anlatıyor.
+- Hoca günleri ve hatırlatma saatleri yedeğe girmez.
 - **3.3.0 kuruldu, deneme sonucu yazılmadı:** ekran yalnız derlendi. Motor, kurallar ve akan cevap sunucuda gerçek Gemma 4 E4B ile iki konuşmada (18 mesaj) denendi; telefondaki hız, ısınma ve bellek (pencere 4096) ölçülmedi.
 - **Konuş kusursuz değil:** model yasaklandığı hâlde bir kez müzik önerdi, bazen konuyu kaçırıyor; dinî soru kuralı kelime listesine dayanır, listede olmayan soruda son engel modelin `[SOR]` demesi ve sızıntı süzgecidir. Kendine zarar sözünün sabit metnini kullanıcı onayladı (22.12).
 - 3.2.1'i kullanıcı kurup denedi (22.12), madde madde sonuç yazmadı.
@@ -32,10 +35,15 @@
 ## Kullanıcıdan beklenenler
 - 3.1.0 için: EmbeddingGemma Q8_0 (334 MB) ve isteğe bağlı Gemma 4 E4B Q4_0 (4,6 GB) dosyaları (adresler `REHBER.md`).
 - Kendi sorularıyla deneme ve ilgili / ilgisiz işaretleri.
-- Ezber defterinin başlangıç bilgisi: mevcut ezber ve günlük düzen (3.3.2, Görev 7.1b).
 
 ## Görev günlüğü
 (Her görev sonunda: tarih · görev · yapılan · test sonucu · açık kalan · telefonda onay durumu. 3.0.0'dan önceki günlük git geçmişindedir: `git show 3ef4ef9:STATUS.md`.)
+
+### 23.12.2026 · 3.3.2 (K87) · Mim'in karakteri, ezber defteri, hatırlatma, ısı
+- Kullanıcı planı onayladı; ezber defteri ve hatırlatmanın bildirim denemesi beklenmeden aynı sürüme girmesini istedi.
+- Yapılan: şema v16, `core/database/ezber` (`Ezber`, `Fsrs`, `Sureler`), `Yollar`; `EzberEkrani`, `EzberDefteri`, `Hatirlatma`, `HatirlatmaPlani`; `MimYolu`, `EzberOzeti`, `MimOdasi`, `MimTemasi`; `IsiKurali` (tarama ve OCR).
+- Test: yerelde veritabanı 269, Mim 29, hatırlatma, ezber ve ısı 12 test geçti. FSRS sonucu resmî paketle aynı.
+- Açık: telefonda denenmedi. Bağımsız denetçi çalıştırılmadı.
 
 ### 23.12.2026 · 3.3.1 (K86) · Yeni düzen
 - Kullanıcı nihai planı onayladı ("Nihai planı onaylıyorum, 3.3.1'i kodlamaya başla").
