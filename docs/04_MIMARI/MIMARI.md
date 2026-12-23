@@ -76,7 +76,7 @@ Aşağıdaki katman ve modül hedefi 3.0.0'da bu ayrıntıda açılmadı; Mim ve
 - `PlanBuilder.build(girdi)` → günlük plan (deterministik).
 - `PolicyEngine.evaluate(eylem, bağlam)` → İZİN / RED(sebep) / ERTELE(zaman, sebep) / ONAY_GEREK(sebep). Model kararı geçersiz kılamaz.
 - `MemoryRepository.find(sorgu)` → amaç ve izin kapsamına göre kayıtlar.
-- `SpeechRecognizer.transcribe(ses)`, `SpeechSynthesizer.synthesize(metin)`, `RecitationEngine.evaluate(ses, beklenen)` (v3.5).
+- `SpeechRecognizer.transcribe(ses)`, `SpeechSynthesizer.synthesize(metin)`, `RecitationEngine.evaluate(ses, beklenen)` (yapılmadı).
 - `ClockPort.now()` — zaman her yerde enjekte edilir, testler sahte saatle çalışır.
 - `RepairAction`: yalnız izin listesindeki türler; önizleme, çalıştır, geri al.
 

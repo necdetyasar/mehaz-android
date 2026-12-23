@@ -101,7 +101,7 @@ internal object SesKurulumu {
     private fun dene(rol: ModelRolu, f: List<File>): Boolean {
         if (rol == ModelRolu.SES) {
             var ornek = 0
-            (ac(rol, f, 0) as SesModeli).use { m -> m.oku("Merhaba.", "tr", MIM_SESI.coerceAtMost(m.sesSayisi - 1)) { ornek += it.size; true } }
+            (ac(rol, f, 0) as SesModeli).use { m -> m.oku("Merhaba.", "tr", 0) { ornek += it.size; true } }
             if (ornek < 4000) throw ModelHatasi("Model ses üretmedi.")
             return false
         }
@@ -118,8 +118,7 @@ internal object SesKurulumu {
 
     /** Görünen ad ve gösterilmesi gereken yazı: bilinen model içeriğinden tanınır, öbürü arşivinin adını alır. */
     private fun tanit(c: Context, id: String, rol: ModelRolu, arsiv: String?): Pair<String, String> {
-        val m = MiniJson.oku(c.assets.open("mim/tarifler.json").use { String(it.readBytes(), Charsets.UTF_8) }) as Map<*, *>
-        (m["sesli"] as? List<*>).orEmpty().map { it as Map<*, *> }.firstOrNull { it["kimlik"] == id }?.let { return (it["ad"] as String) to (it["yazi"] as? String ?: "") }
+        bilinen(c, id)?.let { return (it["ad"] as String) to (it["yazi"] as? String ?: "") }
         val ad = arsiv?.substringBefore(".tar")?.removePrefix("sherpa-onnx-")?.replace(Regex("-(int8|\\d{4}-\\d{2}-\\d{2}|streaming|asr|tts)"), "")
         return (ad?.takeIf { it.isNotBlank() } ?: rol.ad) to ""
     }
@@ -130,6 +129,28 @@ internal object SesKurulumu {
         override fun close() = g.close()
     }
 
-    /** Kullanıcının seçtiği ses: Erkek 1. */
-    const val MIM_SESI = 5
+    private fun bilinen(c: Context, id: String): Map<*, *>? {
+        val m = MiniJson.oku(c.assets.open("mim/tarifler.json").use { String(it.readBytes(), Charsets.UTF_8) }) as Map<*, *>
+        return (m["sesli"] as? List<*>).orEmpty().map { it as Map<*, *> }.firstOrNull { it["kimlik"] == id }
+    }
+
+    /** Modelin seçilebilen sesleri (3.4.1, K91): adlar modelin içindeki sırayladır; tek sesli ya da tanınmayan modelde boştur. */
+    class Sesler(val adlar: List<String>, val ilk: Int) {
+        /** Kayıtlı numara bu modelde yoksa modelin ilk sesi. */
+        fun gecerli(kayitli: Int?): Int = kayitli?.takeIf { it in adlar.indices } ?: ilk
+    }
+
+    fun sesler(c: Context, id: String): Sesler = sesler(bilinen(c, id))
+
+    internal fun sesler(tarif: Map<*, *>?): Sesler =
+        Sesler((tarif?.get("sesler") as? List<*>).orEmpty().filterIsInstance<String>(), (tarif?.get("ilk") as? Number)?.toInt() ?: 0)
+
+    private fun ayar(c: Context) = c.applicationContext.getSharedPreferences("mim", Context.MODE_PRIVATE)
+
+    /** Kullanıcının seçtiği ses; hiç seçmediyse null. */
+    fun kayitliSes(c: Context): Int? = ayar(c).getInt(SES, -1).takeIf { it >= 0 }
+
+    fun sesSec(c: Context, no: Int) = ayar(c).edit().putInt(SES, no).apply()
+
+    private const val SES = "ses"
 }

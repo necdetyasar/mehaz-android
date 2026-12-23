@@ -43,4 +43,13 @@ class AyarYedegiTest {
         assertEquals(false, h["soz"])
         assertEquals(1320.0, h["sessiz_bas"])
     }
+
+    /** 3.4.1 (K91): Mim'in sesi yedekte; eski yedekte yoksa şimdiki seçim kalır. */
+    @Test
+    fun mimSesi() {
+        fun oku(j: String) = (MiniJson.oku(AyarYedegi.normalize(j)) as Map<*, *>)["mim"]
+        assertEquals(mapOf("ses" to 2.0), oku("""{"mim":{"ses":2}}"""))
+        assertEquals(null, oku("""{"gorunum":{}}"""))
+        assertEquals(null, oku("""{"mim":{"ses":-4}}"""))
+    }
 }

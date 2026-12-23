@@ -106,6 +106,7 @@ object Seslendirici {
         var calan: Thread? = null
         try {
             val k = Modeller.model(app, ModelRolu.SES) ?: throw ModelHatasi("Ses modeli yok.")
+            val ses = SesKurulumu.sesler(app, k.id).gecerli(SesKurulumu.kayitliSes(app))
             if (!odak.al(dinleme = false)) throw ModelHatasi("Şu an ses açılamıyor.")
             while (!o.dur) {
                 val x = o.al() ?: continue
@@ -119,7 +120,7 @@ object Seslendirici {
                     }
                     check(iz_.sampleRate == m.hiz)
                     // Ses parçası sırada yer açılana dek bekler; susturulunca hemen bırakır.
-                    m.oku(x.metin, x.dil, SesKurulumu.MIM_SESI.coerceAtMost(m.sesSayisi - 1)) { p ->
+                    m.oku(x.metin, x.dil, ses.coerceAtMost(m.sesSayisi - 1)) { p ->
                         if (ilk == 0L) { ilk = SystemClock.elapsedRealtime() - bas; ana.post { if (suren === o) hazirlaniyor = false } }
                         while (!o.dur && !hazir.offer(p, 100, TimeUnit.MILLISECONDS)) Unit
                         !o.dur

@@ -3,7 +3,7 @@
 ## 3.1.0 (K81)
 | Yer | Ad | Ne |
 |---|---|---|
-| Araştır, + paneli | **Bul · Sor · Konuş** | Seçili olan ✓; Konuş "Önizleme · v3.3" |
+| Araştır, + paneli | **Bul · Sor · Konuş** | Seçili olan ✓; Konuş 3.3.1'de Mim oldu |
 | Araştır, Sor seçili | Mim harfi, **Me'haz**, altında **(Mim)**; kutuda "Sorunu yaz" | Model yoksa ya da tarama sürüyorsa kutunun altında tek satır, dokununca Ayarlar › Mim |
 | Sor sonuçları | Bul'un düzeni; üstte yer sayısı ve Arapça sorunun durumu; her yerde **İlgili · İlgisiz**; altta **Daha fazla göster** | Arapça çeviri gelince liste baştaysa kendiliğinden yenilenir, değilse düğme çıkar |
 | Ayarlar › **Mim** | **Anlam · Dil** (Model ekle; satıra dokununca Bunu kullan · Model ayar dosyası yükle · Kaldır) · **Ses** (önizleme) · **Kitap taraması** (Durdur · Devam · Taranacak kitaplar) · **Deneme** | |

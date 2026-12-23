@@ -13,6 +13,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,7 +50,9 @@ import tr.mehaz.app.mim.AnlamDizinleyici
 import tr.mehaz.app.mim.ModelKaydi
 import tr.mehaz.app.mim.ModelRolu
 import tr.mehaz.app.mim.Modeller
+import tr.mehaz.app.mim.SesKurulumu
 import tr.mehaz.app.mim.TaramaDurumu
+import tr.mehaz.app.ses.Seslendirici
 
 /** Eklenecek dosya nereden iner; "Ekle"ye dokununca gösterilir. Uygulama internete çıkmaz, dosyayı kullanıcı indirir. */
 private class Tarif(val ad: String, val boy: String, val adres: String, val dosyalar: List<String>)
@@ -106,7 +109,8 @@ internal fun ModellerSayfasi(onKarsilastir: () -> Unit) {
                 AyarSatiri(MehazIcons.plus, "Ekle", onClick = if (ekleme == null) ({ tarif = rol }) else null)
             }
         }
-        AyarGrubu(*satirlar.toTypedArray())
+        val aktif = Modeller.secili[rol]
+        AyarGrubu(*satirlar.toTypedArray(), *(if (rol == ModelRolu.SES && aktif != null) sesSecimi(aktif) else emptyArray()))
         Modeller.eklemeHatasi?.takeIf { it.first == rol }?.let { Not(it.second, renk = MaterialTheme.colorScheme.error) }
     }
 
@@ -128,6 +132,26 @@ internal fun ModellerSayfasi(onKarsilastir: () -> Unit) {
         ) { Modeller.kaldir(context, k); kaldirilacak = null }
     }
 }
+
+/** Mim'in ve derslerin sesi (3.4.1, K91): seçince kısa bir selamla dinletir. Tek sesli modelde satır çıkmaz. */
+@Composable
+private fun sesSecimi(model: String): Array<@Composable () -> Unit> {
+    val context = LocalContext.current
+    val sesler = remember(model) { SesKurulumu.sesler(context, model) }
+    if (sesler.adlar.size < 2) return emptyArray()
+    return arrayOf({
+        var secili by remember(model) { mutableIntStateOf(sesler.gecerli(SesKurulumu.kayitliSes(context))) }
+        DisposableEffect(Unit) { onDispose { if (Seslendirici.okunan == SES_ORNEGI) Seslendirici.sus() } }
+        AcilirSecim("Mim'in sesi", secili, sesler.adlar.mapIndexed { i, ad -> Secenek(i, ad) }, {
+            secili = it
+            SesKurulumu.sesSec(context, it)
+            Seslendirici.sus()
+            Seslendirici.oku(context, SES_ORNEGI, "Selâmün aleyküm. Bugün nasılsın?")
+        })
+    })
+}
+
+private const val SES_ORNEGI = "ses-ornegi"
 
 /** Okuma modelleri: kitap eklerken çalışan yerleşik ikisi ve zor sayfa için isteğe bağlı Nuqta (K76, K80). */
 @Composable

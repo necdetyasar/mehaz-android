@@ -53,7 +53,7 @@ süre çok kısaysa: "2 dakika" başlangıcı veya kısmî görev; yarım iş "t
 ## 6. Ezber ekranı modları
 Dinle (A–B, tekrar sayısı) · bak/gizle · ilk kelime ipucu · ayet başından devam · Yakın/Eski karışık · müteşabih ayet çiftleri (sonraki sürüm; elle seçilmiş liste) · 2 dakikalık kurtarma · hocanın notu. Kanonik metin bozulmaz.
 
-## 7. Ezber kontrolü (v3.5)
+## 7. Ezber kontrolü (yapılmadı; ayrı onay ister)
 - Kullanıcı başlatır; mikrofon izni açıkça istenir; sürekli dinleme yok; 16 kHz mono.
 - Aday modeller: FastConformer-Quran (CTC, harekeli çıktı) ve Tilawi. Aynı kayıtlarla karşılaştırılır.
 - Kelime hizalama (düzenleme mesafesi) etiketleri: DOĞRU, EKSİK, YANLIŞ, FAZLA, BELİRSİZ, OKUNMADI. Tekrar, düzeltme ve erken durma hata sayılmaz.

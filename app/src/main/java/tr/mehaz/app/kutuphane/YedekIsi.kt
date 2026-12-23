@@ -17,6 +17,7 @@ import tr.mehaz.app.hatirlatma.Hatirlatma
 import tr.mehaz.app.hatirlatma.HatirlatmaAyari
 import tr.mehaz.app.hatirlatma.HatirlatmaPlani
 import tr.mehaz.app.hatirlatma.SozHatirlatma
+import tr.mehaz.app.mim.SesKurulumu
 import tr.mehaz.app.core.database.kitap.IptalEdildi
 import tr.mehaz.app.core.database.yedek.Yedek
 import tr.mehaz.app.core.database.yedek.YedekHatasi
@@ -156,7 +157,7 @@ object YedekIsi {
 }
 
 /**
- * Veritabanı dışındaki uygulama ayarları (görünüm; 3.4.0, K90: hoca günleri ve hatırlatmalar), yedekte `veri/ayarlar.json`. Okuyucu
+ * Veritabanı dışındaki uygulama ayarları (görünüm; 3.4.0, K90: hoca günleri ve hatırlatmalar; 3.4.1, K91: Mim'in sesi), yedekte `veri/ayarlar.json`. Okuyucu
  * ayarları veritabanındadır (`pref`), ayrıca yazılmaz.
  */
 object AyarYedegi {
@@ -178,6 +179,7 @@ object AyarYedegi {
         val g = m["gorunum"] as? Map<*, *>
         val e = m["ezber"] as? Map<*, *>
         val h = m["hatirlatma"] as? Map<*, *>
+        val ses = ((m["mim"] as? Map<*, *>)?.get("ses") as? Number)?.toInt()?.takeIf { it in 0 until 1000 }
         // K60 (1.19.0): arama geçmişi kalktı; eski yedekteki "arama_gecmisi" alanı yok sayılır.
         return MiniJson.yaz(
             linkedMapOf<String, Any?>(
@@ -192,6 +194,7 @@ object AyarYedegi {
                 ),
             ).also { s ->
                 if (e != null) s["ezber"] = linkedMapOf<String, Any?>("hoca" to sayilar(e["hoca"]).filter { it in 1..7 }.distinct().sorted())
+                if (ses != null) s["mim"] = linkedMapOf<String, Any?>("ses" to ses)
                 if (h != null) {
                     val v = HatirlatmaAyari()
                     fun dk(ad: String, yoksa: Int) = (h[ad] as? Number)?.toInt()?.takeIf { it in 0 until 1440 } ?: yoksa
@@ -221,6 +224,7 @@ object AyarYedegi {
             .putString(tr.mehaz.app.ArayuzAyari.YAZI_TIPI, g["yazi_tipi"] as String)
             .commit()
         (m["ezber"] as? Map<*, *>)?.let { EzberDefteri.hocaYaz(context.applicationContext, sayilar(it["hoca"]).toSet()) }
+        ((m["mim"] as? Map<*, *>)?.get("ses") as? Number)?.let { SesKurulumu.sesSec(context, it.toInt()) }
         val h = m["hatirlatma"] as? Map<*, *>
         Handler(Looper.getMainLooper()).post {
             if (h != null) {
@@ -235,7 +239,7 @@ object AyarYedegi {
     fun json(context: Context): String {
         val g = context.getSharedPreferences("gorunum", Context.MODE_PRIVATE)
         return MiniJson.yaz(
-            linkedMapOf(
+            linkedMapOf<String, Any?>(
                 "gorunum" to linkedMapOf(
                     "tema" to g.getString("tema", null),
                     "cam" to g.getBoolean("cam", true),
@@ -247,7 +251,7 @@ object AyarYedegi {
                 "hatirlatma" to Hatirlatma.oku(context).let { a ->
                     linkedMapOf("acik" to a.acik, "saatler" to a.saatler, "sessiz_bas" to a.sessizBas, "sessiz_son" to a.sessizSon, "soz" to SozHatirlatma.okuAcik(context))
                 },
-            ),
+            ).also { s -> SesKurulumu.kayitliSes(context)?.let { s["mim"] = linkedMapOf("ses" to it) } },
         )
     }
 }

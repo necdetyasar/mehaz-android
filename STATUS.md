@@ -1,7 +1,8 @@
 # Durum
 
 - Tarih: 23 Aralık 2026
-- Sürüm: **3.4.0 (113)** (K90: Dinleme ve Ses, eski sözleri hatırlama, Arapça dersi; şema v17). İlk tam derlemede (`d56809f`) derleme, testler ve lint geçti; yalnız 75 MB boyut sınırı aşıldı (76 MB), sınır 85 MB oldu, CI yeniden bekleniyor. Telefonda denenmedi.
+- Sürüm: **3.4.1 (114)** (K91: Mim'in sesi seçilir; şema değişmedi). CI bekleniyor. Telefonda denenmedi.
+- Önceki sürüm: 3.4.0 (113) (K90: Dinleme ve Ses, eski sözleri hatırlama, Arapça dersi; şema v17). APK: `50d1471`, CI 51288479889 başarılı (derleme, bütün testler, lint, imza), SHA-256 `3826a98f4c9686bb126261d93acc00608e257368e8e5efc2eb177d714b754f4a`. Telefonda kurulu; Arapça dinleme modeli eklendi, başka sonuç bildirilmedi.
 - Önceki sürüm: 3.3.4 (112) (K89: altı bildirim sesi; şema değişmedi). APK: `95bd365`, CI 51273242672 başarılı (derleme, bütün testler, lint, imza), SHA-256 `7e998c679dca9f7f39b6efd88597b923b18e9e174e73c85e4885fffba7382ffe`. Deneme sonucu bildirilmedi.
 - Önceki sürüm: 3.3.3 (111) (K88: Durdur, bekleme yazısı, hatırlatmanın sebebi; şema değişmedi). APK: `a3ece21`, CI 51272865818 başarılı (derleme, bütün testler, lint, imza), SHA-256 `2e199f47788edfae53699c461e2661bcee4d3ff46e9a88c694919e003abd93ac`. Deneme sonucu bildirilmedi.
 - Önceki sürüm: 3.3.2 (110) (K87: Mim'in tek karakteri ve odası, ezber defteri, hatırlatma, ısı kuralı; şema v16). APK: `1eb7ae7`, CI 51266682729 başarılı (derleme, bütün testler, lint, imza), SHA-256 `eb1021a9246af960e93053a42554f85a29314eb2e6c2050ca13c321b7e7819c4`. Telefonda kurulu; Mim "Düşünüyor"da kaldı, bildirim gelmedi.
@@ -13,7 +14,7 @@
 - Ondan önceki: 3.1.0 (104) (K81: Mim'in esnek model altyapısı, Sor, karşılaştırma ekranı). APK: `33eba5c`, CI 51126115175 başarılı (derleme, bütün testler, lint, imza), SHA-256 `0063f532d6988b94ea0a3a8f6fe7761c6af4640c16b9f2b8d452d5e16b0f4283`. Telefonda kurulu ve denendi.
 - Ondan önceki: 3.0.3 (103) (K80: orijinal dosyalar, kontrol takibi, sırayla ve paylaşarak ekleme, hata kayıtları). APK: `d63e91c`, CI 51060223554 başarılı (derleme, bütün testler, lint, imza), SHA-256 `b8d737ae815fd0302c7b1d28dd7431f3480e5b042111a2bccea413b7414d0000`. Telefonda kurulu ve denendi.
 - Dal: yalnız `main` (K77).
-- **Sıradaki:** 3.4.0 telefon denemesi. Sonraki iş kullanıcının bildireceği sorunlardır; ezberini okuyup kontrol ettirme istenirse ayrıca planlanır.
+- **Sıradaki:** 3.4.0 ve 3.4.1 telefon denemesi; kullanıcının istediği uçtan uca incelemenin maddeleri onay bekliyor (`docs/arastirma/06_INCELEME.md`).
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM
 
 ## Açık kalanlar
@@ -40,11 +41,18 @@
 - 3.0.0'ın telefon denemesi madde madde kaydedilmedi; OCR hızı, Waraqa/Nuqta isabeti ve bellek telefonda ölçülmedi.
 
 ## Kullanıcıdan beklenenler
-- 3.1.0 için: EmbeddingGemma Q8_0 (334 MB) ve isteğe bağlı Gemma 4 E4B Q4_0 (4,6 GB) dosyaları (adresler `REHBER.md`).
+- İncelemedeki maddelerden hangilerinin yapılacağı.
+- 3.4.0 ve 3.4.1 deneme sonucu.
 - Kendi sorularıyla deneme ve ilgili / ilgisiz işaretleri.
 
 ## Görev günlüğü
 (Her görev sonunda: tarih · görev · yapılan · test sonucu · açık kalan · telefonda onay durumu. 3.0.0'dan önceki günlük git geçmişindedir: `git show 3ef4ef9:STATUS.md`.)
+
+### 23.12.2026 · 3.4.1 (K91) · Mim'in sesi ve inceleme
+- Kullanıcı: "istediğimiz sesi seçebilirim"; ayrıca bütün ekranların ve ayarların incelenmesini, araştırma ve fikir istedi.
+- Yapılan: Ayarlar › Modeller › Ses'te **Mim'in sesi** (beş kadın, beş erkek; seçince dinletir), seçim yedekte. Eskiyen belge satırları düzeltildi. İnceleme: `docs/arastirma/06_INCELEME.md` (yalnız öneri, kod yok).
+- Ölçüm: Gemma 4'ün hızlandırıcı yardımcı modeli (MTP) sunucu işlemcisinde Türkçe yazmayı hızlandırmadı (8,35 ve 7,0 yerine 6,8–7,7 parça/sn; tahminlerin yaklaşık üçte biri tuttu), alınmadı.
+- Test: yerelde tip denetimi, yedek ve ses seçimi testleri. Telefonda denenmedi. Bağımsız denetçi çalıştırılmadı.
 
 ### 23.12.2026 · 3.4.0 (K90) · Dinleme ve Ses, hatırlama, Arapça dersi
 - Kullanıcı 13 maddelik planı onayladı ("Arapça dersi dahil hepsini kodlamaya başla"); model boyutu sınır değil, tek APK.

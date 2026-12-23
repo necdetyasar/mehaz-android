@@ -47,7 +47,7 @@ Eski `Kütüphane.html` okuyucunun birebir aynısı; aynı kod kullanılıyor.
 İnternet izni yoktur. Kitapların ve notların yalnız telefonunda durur; buluta gitmez. Yedeği nereye alacağını sen seçersin.
 
 ---
-## Bul, Sor, Mim (3.3.2)
+## Bul, Sor, Mim (3.4.1)
 Araştır'da **+** düğmesinde üç seçenek var. Mim ayrıca sağ üstteki yeşil düğmeden açılır:
 - **Bul:** yazdığın kelimeyi arar (eskisi gibi).
 - **Sor:** sorunu yazarsın, kitaplarında anlamca en yakın yerleri gösterir; Türkçe ve Arapça kitaplardan ayrı ayrı. Cevap yazmaz. Yazdığın kelime kitaplarında yoksa "bulunamadı" der (altta düğmeyle yine de en yakın yerleri açabilirsin). Yere dokununca kitap o sayfada, yeri boyalı açılır. **İlgili / İlgisiz** ile işaretleyebilirsin.
@@ -87,5 +87,7 @@ Okurken Arapça bir yeri seç, çıkan çubukta **Mana**'ya dokun. Alttan açıl
 Ayarlar › Modeller'de **Ekle** indirme adresini gösterir:
 - **Dinleme** (71 MB): `huggingface.co/mihuai/turkish-stt-66m-v2` sayfasındaki dört dosya; seçerken dördünü birlikte işaretle.
 - **Ses** (129 MB) ve isteğe bağlı **Arapça dinleme** (475 MB): birer arşiv; açmadan olduğu gibi seç.
+
+Sesi ekleyince aynı yerde **Mim'in sesi** çıkar: beş kadın, beş erkek sesi. Seçince kısa bir selam okur; beğenmezsen başkasını seç. Dersler de bu sesle okunur.
 
 Ayetler yapay sesle okunmaz.
