@@ -53,4 +53,26 @@ class HatirlatmaPlaniTest {
         assertEquals("Yarın hocaya ders var." to "20 dakikan var mı?", HatirlatmaPlani.metin(true, true, true, 20))
         assertEquals("Bugünün tekrarı duruyor.", HatirlatmaPlani.metin(false, true, true, 20).first)
     }
+
+    /** 09.55'i 09.55'te seçen ertesi günü beklemez; eskiden duran saat ayar değişince yeniden çalmaz (3.3.3). */
+    @Test fun secilenSaatSuAnsaHemenGelir() {
+        val yeni = acik.copy(saatler = listOf(9 * 60 + 55, 17 * 60))
+        val simdi = an(23, 9, 55) + 40_000
+        assertEquals(an(23, 9, 55), HatirlatmaPlani.hemen(simdi, acik, yeni, b))
+        assertEquals(an(23, 9, 55), HatirlatmaPlani.hemen(simdi, yeni.copy(acik = false), yeni, b))
+        assertNull(HatirlatmaPlani.hemen(simdi, yeni, yeni.copy(sessizBas = 21 * 60), b))
+        assertNull(HatirlatmaPlani.hemen(an(23, 9, 58), acik, yeni, b))
+        assertNull(HatirlatmaPlani.hemen(an(23, 9, 54), acik, yeni, b))
+        assertNull(HatirlatmaPlani.hemen(simdi, acik, yeni.copy(acik = false), b))
+    }
+
+    @Test fun siradakiYazisiNedeniSoyler() {
+        fun y(simdi: Long, sus: Long? = null, bolum: Int = 2, kalan: Int = 1, a: HatirlatmaAyari = acik) = HatirlatmaPlani.siradaki(simdi, a, sus, bolum, kalan, b)
+        assertEquals("Sıradaki: bugün 17.00", y(an(23, 10)))
+        assertEquals("Sıradaki: yarın 08.30", y(an(23, 18)))
+        assertEquals("Sıradaki: yarın 08.30", y(an(23, 10), sus = gun(23)))
+        assertEquals("Bugünün işi bitti, bildirim gelmez", y(an(23, 10), kalan = 0))
+        assertEquals("Defter boş, bildirim gelmez", y(an(23, 10), bolum = 0, kalan = 0))
+        assertEquals("Saatler sessizde, bildirim gelmez", y(an(23, 10), a = acik.copy(saatler = listOf(23 * 60))))
+    }
 }

@@ -916,7 +916,7 @@ object IceAktarma {
                 val bekci = IsiBekcisi({ PilIsisi.oku(app) })
                 var sonOzet = ocrOzeti
                 val sonuc = PdfOcr.calistir(app, dosya, sha, okunan, isler, { iptalIstendi }, parola, isiBekle = { is_ ->
-                    bekci.nefes(is_, { iptalIstendi }) { y -> soguyor("OCR · $ne", y, a, sonOzet) }
+                    tr.mehaz.app.mim.Motorlar.yolVer { iptalIstendi } + bekci.nefes(is_, { iptalIstendi }) { y -> soguyor("OCR · $ne", y, a, sonOzet) }
                 }) { yapilan, toplamIs, kalan ->
                     val sure = kalan?.let { " · yaklaşık ${sureYaz(it)} kaldı" }.orEmpty()
                     ocrOzeti = Triple("OCR · ${sayi(yapilan)}/${sayi(toplamIs)}$sure", yapilan, toplamIs)

@@ -59,12 +59,14 @@ object HataKodlari {
         HataKodu("BELLEK_BITTI", KayitTuru.HATA, "Bellek yetmediği için kapandı", "Telefonun belleği azaldı; Android uygulamayı kapattı. Yarıda kalan kitap ekleme Sürdür ile devam eder."),
         HataKodu("OCR_HATASI", KayitTuru.HATA, "OCR hatası", "Sayfa okuma motoru açılamadı ya da bir sayfada hata verdi."),
         HataKodu("OZGUN_SAKLANAMADI", KayitTuru.HATA, "Orijinal dosya saklanamadı", "Kitap eklendi ama orijinal dosyası uygulamada saklanamadı (yer az olabilir). Yer açıp aynı dosyayı yeniden seçince bağlanır.", listOf(GuvenliIslem.TEMIZLIK)),
+        HataKodu("MIM_CEVAPSIZ", KayitTuru.HATA, "Mim cevap yazamadı", "Dil modeli uzun süre ilerlemedi ya da hata verdi."),
         // İşlemler
         HataKodu("OZGUN_SILINDI", KayitTuru.ISLEM, "Orijinal dosya silindi", "Seçilen orijinal dosyalar silindi; kitapların metni ve notlar kaldı."),
         HataKodu("KITAP_EKLENDI", KayitTuru.ISLEM, "Kitap eklendi", "Kitap ya da kütüphane dosyası eklendi."),
         HataKodu("KITAP_SILINDI", KayitTuru.ISLEM, "Kitap silindi", "Bir kitap kütüphaneden silindi."),
         HataKodu("YEDEK_ALINDI", KayitTuru.ISLEM, "Yedek alındı", "Yedek dosyası yazıldı ve denetlendi."),
         HataKodu("GERI_YUKLENDI", KayitTuru.ISLEM, "Yedek geri yüklendi", "Öncesinde şimdiki verinin kopyası alındı."),
+        HataKodu("MIM_CEVAP", KayitTuru.ISLEM, "Mim cevap yazdı", "Yalnız süreler yazılır; konuşma yazılmaz."),
         HataKodu("TEMIZLIK_YAPILDI", KayitTuru.ISLEM, "Temizlik yapıldı", "Seçilen geçici dosyalar silindi."),
         HataKodu("VT_DENETLENDI", KayitTuru.ISLEM, "Veritabanı denetlendi", "Veritabanı ve arama dizini denetimi geçti."),
         HataKodu("DIZIN_YENIDEN_KURULDU", KayitTuru.ISLEM, "Arama dizini yeniden kuruldu", "Dizin silindi ve baştan hazırlanmaya başladı."),
@@ -91,6 +93,11 @@ object HataKodlari {
         "sinyal" -> "Hata numarası" to "$deger"
         "motor" -> "Motor" to (listOf("Tesseract / Waraqa", "Nuqta").getOrNull(deger.toInt() - 1) ?: "$deger")
         "bellek_yetersiz" -> "Bellek yetmedi" to if (deger == 1L) "evet" else "hayır"
+        "acilis_sn" -> "Modelin açılması" to "$deger sn"
+        "ilk_sn" -> "İlk kelimeye kadar" to "$deger sn"
+        "sure_sn" -> "Toplam" to "$deger sn"
+        "parca" -> "Yazılan parça" to "$deger"
+        "bos_ram_mb" -> "Boş bellek" to "$deger MB"
         "sayfa" -> "Sayfa sayısı" to "$deger"
         "kitap" -> "Kitap sayısı" to "$deger"
         "dosya" -> "Dosya sayısı" to "$deger"

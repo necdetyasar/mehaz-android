@@ -41,23 +41,35 @@ object Hatirlatma {
     @Synchronized fun yukle(c: Context) {
         val app = c.applicationContext
         ayar = oku(app)
-        kur(app, ayar)
+        // Vakti geçmiş ama henüz varmamış alarm (uygulama tam o an açıldı ya da telefon kapalıydı) ezilmez, gösterilir.
+        val bekleyen = kayit(app).getLong("plan", 0L).takeIf { ayar.acik && it in 1..System.currentTimeMillis() }
+        if (bekleyen != null) arkada { vardi(app, bekleyen, ertelenen = false) } else kur(app, ayar)
         // Telefon yeniden başlayınca silinen erteleme de geri kurulur.
         kayit(app).getLong("ertele", 0L).takeIf { it > System.currentTimeMillis() }?.let { if (ayar.acik) alarmKur(app, it, ERTELENEN) }
     }
 
     @Synchronized fun degistir(c: Context, y: HatirlatmaAyari) {
         val app = c.applicationContext
+        val eski = oku(app)
         kayit(app).edit().putBoolean("acik", y.acik).putString("saatler", y.saatler.sorted().joinToString(","))
             .putInt("sessiz_bas", y.sessizBas).putInt("sessiz_son", y.sessizSon).commit()
+        val hemen = HatirlatmaPlani.hemen(System.currentTimeMillis(), eski, y)
         ayar = y.copy(saatler = y.saatler.sorted())
         if (!y.acik) {
             alarm(app).cancel(niyet(app, 0, ERTELENEN))
             kayit(app).edit().remove("ertele").commit()
             bildirimci(app).cancel(BILDIRIM_NO)
         }
-        kur(app, y)
+        if (hemen != null) {
+            kayit(app).edit().putLong("plan", hemen).commit()
+            arkada { vardi(app, hemen, ertelenen = false) }
+        } else kur(app, y)
     }
+
+    private fun arkada(is_: () -> Unit) = Thread({ runCatching(is_).onFailure { Log.e(ETIKET, "Hatırlatma işlenemedi", it) } }, "hatirlatma").start()
+
+    /** "Sıradaki: bugün 17.00" ya da neden gelmeyeceği. */
+    fun siradaki(c: Context, bolum: Int, kalan: Int): String = HatirlatmaPlani.siradaki(System.currentTimeMillis(), ayar, susGun(c.applicationContext), bolum, kalan)
 
     private fun susGun(c: Context) = kayit(c).getLong("sus_gun", -1).takeIf { it >= 0 }
 

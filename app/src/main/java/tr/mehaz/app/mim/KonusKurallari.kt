@@ -355,6 +355,20 @@ internal object KonusGecmisi {
     }
 }
 
+/** Cevap beklenirken görünen kısa yazı (3.3.3, K88): takıldı mı, çalışıyor mu belli olsun. */
+internal object KonusAsamasi {
+    /** Bu kadar süre hiç ilerleme olmazsa iş bırakılır. */
+    const val EN_COK_BEKLEME = 180_000L
+
+    /** [acilan]: modelin açılan yüzdesi; [okunan]: istemin okunan yüzdesi; [parca]: yazılan parça. */
+    fun yazi(acilan: Int?, okunan: Int?, parca: Int): String? = when {
+        acilan != null -> "Model açılıyor · %${acilan.coerceIn(0, 100)}"
+        okunan != null -> "Okuyor" + if (okunan > 0) " · %$okunan" else ""
+        parca > 0 -> "Yazıyor"
+        else -> null
+    }
+}
+
 /** Ezber defterinin modele giden kısa özeti: sayı ve adları kod yazar (3.3.2, K87). Defter boşsa null. */
 internal object EzberOzeti {
     fun yaz(gun: Ezber.Gun, hepsi: Int, bugun: Long, calisilan: Int): String? {

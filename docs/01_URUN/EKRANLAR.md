@@ -1,4 +1,4 @@
-# Ekranlar (3.3.2)
+# Ekranlar (3.3.3)
 Referans genişlik 360dp; 320dp ve büyük yazı tipiyle denenir; 600/840dp uyarlanır. Kenar 16dp, öğe arası 12dp, dokunma hedefi en az 48dp. Adlar: `URUN.md`. Gelecek Mim ve Vird ekranları: `docs/05_ARAMA_MIM/EKRANLAR_MIM_VIRD.md`.
 
 ## Araştır
@@ -21,7 +21,7 @@ Kitaplarda kelime araması (K69, K70, K76). Uygulama bu ekranla açılır.
 
 ## Defterim
 Alt çubukta kendi sekmesi.
-- **Ezber defteri** (K87): en üstte giriş satırı. *Bugün*: özet ve çubuk, Yeni ders · Yakın tekrar · Eski tekrar; satıra dokununca "nasıl geçti" (Sağlam · İyi · Zayıf · Yarım kaldı, her birinde kaç gün sonra geleceği; takıldığım yer). Sağ üstte *Ezberim* (bütün bölümler; dokununca düzelt, tekrar ettim, sil) ve *Düzenim* (hoca günleri, hatırlatma, saatler, sessiz saat).
+- **Ezber defteri** (K87): en üstte giriş satırı. *Bugün*: özet ve çubuk, Yeni ders · Yakın tekrar · Eski tekrar; satıra dokununca "nasıl geçti" (Sağlam · İyi · Zayıf · Yarım kaldı, her birinde kaç gün sonra geleceği; takıldığım yer). Sağ üstte *Ezberim* (bütün bölümler; dokununca düzelt, tekrar ettim, sil) ve *Düzenim* (hoca günleri, hatırlatma ve sıradaki bildirimin vakti ya da gelmeme sebebi, saatler, sessiz saat).
 - **Defterim:** tek sırada eşit bölüm seçici Notlar · Vurgular · Yer İmleri · Pasajlar (Araştırmalar v2.0). Bölüm içinde ara; sıra *Esere göre* (küçük kapak, eser adı, kayıt sayısı başlığı altında) veya *En yeni*. Süzgeç (Görev 4.4, satır düzeni K39): Eser (aramalı, çoklu) · Tarih (Tüm zamanlar · Bugün · Son 7 gün · Son 30 gün · Son 1 yıl · Aralık seç…) · Renk (yalnız Vurgular ve Notlar) satırları; dokunulan satırın altında liste açılır; arama ve sıralamayla birlikte; "N / M kayıt"; süzgeç veya arama varken "Tümünü sil" gizli; "Bu bölüm" dışa aktarması süzülmüş kayıtları alır. Kartlar: **Not** — üstte soluk, tırnaklı ilgili cümle, altında not; **Vurgu** — solda vurgu renginde şerit, metin; **Yer imi** — bölüm adı; **Pasaj** — Araştır'dan kaydedilen alıntı, eşleşen kısım boyalı (K34). Altta cilt/sayfa ve tarih. Dokununca tam yere döner (vurgu/nota kaydırılır, pasaj boyalı açılır; geri Defterim'e döner). Kaynak metin veya sayfa değiştiyse kayıt korunur, "konum belirsiz" uyarısı. Dışa aktarma: *Bu bölüm* veya *Tüm Defterim*; metin / Markdown (K34).
 
 ## Ayarlar

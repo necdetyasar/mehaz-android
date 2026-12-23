@@ -1,8 +1,10 @@
 package tr.mehaz.app.mim
 
+import android.app.ActivityManager
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -16,6 +18,7 @@ import tr.mehaz.app.core.database.sohbet.SohbetGecmisi.Rol
 import tr.mehaz.app.core.database.sohbet.Yollar
 import tr.mehaz.app.ezber.EzberDefteri
 import tr.mehaz.app.kutuphane.KutuphaneDeposu
+import tr.mehaz.app.kutuphane.Sistem
 import tr.mehaz.app.motor.DilModeli
 import tr.mehaz.app.motor.ModelHatasi
 import java.util.concurrent.Executors
@@ -57,6 +60,53 @@ object KonusServisi {
 
     /** Süren işin numarası; [durdur], başka konuşma ya da silme artırır. [kilit] altında değişir. */
     private var nesil = 0
+    /** Her durdurmada artar: önceden hazırlama da ([isit]) bununla bırakılır. */
+    private var kesim = 0
+    /** Cevabı kaydedilmek üzere olan iş: bundan sonra "Durdur" yazılanı ikinci kez kaydetmez. */
+    private var bitenNesil = -1
+    /** Başka konuşmaya geçince artar (yalnız ana iş parçacığı). */
+    private var sayfa = 0
+    private var uyg: Context? = null
+
+    /** Cevap beklenirken ne yapılıyor: "Model açılıyor · %40"; null: düşünüyor. */
+    var asama by mutableStateOf<String?>(null)
+        private set
+    @Volatile private var acilan: Int? = null
+    @Volatile private var parca = 0
+    private var sonIz = ""
+    private var sonIlerleme = 0L
+
+    /** Cevap beklenirken yarım saniyede bir bakar: aşamayı yazar, hiç ilerleme yoksa işi bırakır. */
+    private val nabiz = object : Runnable {
+        override fun run() {
+            ana.removeCallbacks(this)
+            if (durum.yazilan == null) { asama = null; return }
+            val ac = acilan
+            val oku = synchronized(kilit) { yazan }?.okunan()
+            asama = KonusAsamasi.yazi(ac, oku, parca)
+            val iz = "$ac|$oku|$parca"
+            val simdi = SystemClock.elapsedRealtime()
+            if (iz != sonIz) { sonIz = iz; sonIlerleme = simdi }
+            if (simdi - sonIlerleme > KonusAsamasi.EN_COK_BEKLEME) {
+                durdur()
+                uyg?.let { Sistem.olay(it, "MIM_CEVAPSIZ", mapOf("bos_ram_mb" to bosBellek(it))) }
+                durum = durum.copy(hata = "Cevap gelmedi.")
+                return
+            }
+            ana.postDelayed(this, 500)
+        }
+    }
+
+    private fun nabizBasla() { parca = 0; sonIz = ""; sonIlerleme = SystemClock.elapsedRealtime(); asama = null; ana.post(nabiz) }
+
+    private fun bosBellek(c: Context): Long = ActivityManager.MemoryInfo().also { c.getSystemService(ActivityManager::class.java).getMemoryInfo(it) }.availMem shr 20
+
+    /** Model yeni açılıyorsa yüzdesi görünür ve [devam] false olunca açma bırakılır. */
+    private fun <T> dil(app: Context, k: ModelKaydi, devam: () -> Boolean, blok: (DilModeli) -> T): T = try {
+        Motorlar.dil(app, k, { o -> acilan = (o * 100).toInt(); devam() }) { m -> acilan = null; blok(m) }
+    } finally {
+        acilan = null
+    }
 
     private fun vt(c: Context) = KutuphaneDeposu.okuma(c)
     private fun gecmisi(c: Context) = SohbetGecmisi(vt(c))
@@ -108,12 +158,14 @@ object KonusServisi {
 
     fun yeni() {
         durdur()
+        sayfa++
         durum = Durum()
     }
 
     fun sec(c: Context, s: SohbetGecmisi.Sohbet) {
         val app = c.applicationContext
         durdur()
+        sayfa++
         durum = Durum(sohbet = s)
         vtIsi({ gecmisi(app).mesajlar(s.id) }) { if (durum.sohbet?.id == s.id) durum = durum.copy(mesajlar = it) }
     }
@@ -197,17 +249,46 @@ object KonusServisi {
 
     private fun kartJson(o: KonusKurallari.Oneri, d: String) = MiniJson.yaz(listOf(linkedMapOf("tur" to o.tur.ad, "soz" to o.soz, "durum" to d)))
 
-    /** Süren cevabı keser; yazılan kısım kalır. */
-    fun durdur() = synchronized(kilit) {
-        nesil++
-        yazan?.durdur()
-        Unit
+    /**
+     * Süren cevabı hemen bırakır: ekran beklemez, arkadaki iş (model açma, okuma, yazma) ilk adımında kesilir. Görünen
+     * kısım kaydedilir (3.3.3, K88).
+     */
+    fun durdur() {
+        val d = durum
+        val y = d.yazilan ?: return
+        val kaydet = synchronized(kilit) {
+            val k = bitenNesil != nesil
+            nesil++
+            kesim++
+            yazan?.durdur()
+            k
+        }
+        durum = d.copy(yazilan = null)
+        asama = null
+        val app = uyg ?: return
+        val s = d.sohbet ?: return
+        if (kaydet && y.isNotBlank()) cevapYaz(app, s.id, y, SohbetGecmisi.Durum.DURDURULDU, "") { m -> cevapGoster(s.id, m) }
+    }
+
+    private fun cevapYaz(app: Context, sohbet: String, metin: String, d: SohbetGecmisi.Durum, model: String, sonra: (Mesaj?) -> Unit) = vtIsi({
+        val g = gecmisi(app)
+        // Konuşma bu arada silinmiş olabilir.
+        if (g.sohbet(sohbet) == null) null else {
+            // Yalnız kullanıcının bir sözü ya da hedefi olan konuşmada denenen yol sayılır.
+            if (sozVar(app, sohbet)) MimYolu.bul(metin)?.let { Yollar(vt(app)).kullanildi(sohbet, it.anahtar) }
+            g.ekle(sohbet, Rol.MODEL, KIP, metin, d, model = model)
+        }
+    }, sonra)
+
+    private fun cevapGoster(sohbet: String, m: Mesaj?) {
+        if (m != null && durum.sohbet?.id == sohbet && durum.mesajlar.none { it.id == m.id }) durum = durum.copy(mesajlar = durum.mesajlar + m)
     }
 
     fun gonder(c: Context, ham: String, oneriAra: Boolean = true) {
         val metin = ham.trim().take(EN_UZUN_YAZI)
         if (metin.isEmpty() || durum.yazilan != null) return
         val app = c.applicationContext
+        uyg = app
         val agir = KonusKurallari.agir(metin)
         val dini = agir == null && oneriAra && KonusKurallari.diniSoru(metin)
         val bilinen = hatiralar.map { it.soz } + durum.mesajlar.mapNotNull { kart(it)?.first?.soz }
@@ -215,7 +296,9 @@ object KonusServisi {
         val yazilir = oneri != null && KonusKurallari.kendiliginden(oneri)
         val no = synchronized(kilit) { ++nesil }
         val once = durum
+        val yer = sayfa
         durum = once.copy(yazilan = "", hata = null, modelGerek = false)
+        nabizBasla()
         vtIsi({
             val g = gecmisi(app)
             val s = once.sohbet ?: g.yeni(KIP, metin)
@@ -234,16 +317,20 @@ object KonusServisi {
             if (yazilir) hafizayiOku(app)
             gecmisiOku(app)
             // Bu arada başka konuşmaya geçildiyse ekrana dokunulmaz; mesaj kayıtlıdır.
-            if (durum.sohbet?.id != once.sohbet?.id || durum.yazilan == null) return@vtIsi
-            durum = durum.copy(sohbet = s, mesajlar = durum.mesajlar + yeni, yazilan = if (modele) "" else null)
-            if (modele) yazdir(app, no)
+            if (yer != sayfa) return@vtIsi
+            // Hemen durdurulduysa mesaj görünür, cevap yazılmaz.
+            val surer = synchronized(kilit) { no == nesil }
+            durum = durum.copy(sohbet = s, mesajlar = durum.mesajlar + yeni, yazilan = if (!surer) durum.yazilan else if (modele) "" else null)
+            if (modele && surer) yazdir(app, no)
         }
     }
 
     /** Hatadan sonra: son mesaja yeniden cevap yazılır. */
     fun yeniden(c: Context) {
         if (durum.yazilan != null || durum.mesajlar.lastOrNull()?.rol != Rol.BEN) return
+        uyg = c.applicationContext
         durum = durum.copy(yazilan = "", hata = null, modelGerek = false)
+        nabizBasla()
         yazdir(c.applicationContext, synchronized(kilit) { ++nesil })
     }
 
@@ -274,12 +361,25 @@ object KonusServisi {
         if (durum.mesajlar.isNotEmpty() || durum.yazilan != null) return
         val d = durum
         val h = sistemHazir(app, d)
-        val no = synchronized(kilit) { nesil }
+        val (no, kes) = synchronized(kilit) { nesil to kesim }
+        fun surer() = synchronized(kilit) { kes == kesim }
         isci.execute {
+            // Mesaj gelmişse aynı işi cevap zaten yapar. Başlamış hazırlık sürer: cevap onun üstünden devam eder.
             if (synchronized(kilit) { nesil } != no) return@execute
             runCatching {
                 val k = Modeller.model(app, ModelRolu.DIL) ?: return@runCatching
-                Motorlar.dil(app, k) { m -> m.surdur(); m.yaz(listOf(DilModeli.Mesaj(DilModeli.Rol.SISTEM, h()), DilModeli.Mesaj(DilModeli.Rol.KULLANICI, "Merhaba")), 0) }
+                dil(app, k, ::surer) { m ->
+                    synchronized(kilit) {
+                        if (kes != kesim) return@dil
+                        m.surdur()
+                        yazan = m
+                    }
+                    try {
+                        m.yaz(listOf(DilModeli.Mesaj(DilModeli.Rol.SISTEM, h()), DilModeli.Mesaj(DilModeli.Rol.KULLANICI, "Merhaba")), 0)
+                    } finally {
+                        synchronized(kilit) { yazan = null }
+                    }
+                }
             }
         }
     }
@@ -303,7 +403,12 @@ object KonusServisi {
             var kesildi = false
             var hata: Throwable? = null
             var model: ModelKaydi? = null
+            val bas = SystemClock.elapsedRealtime()
+            var acildi = 0L
+            var ilkParca = 0L
+            var acildiMi = false
             fun gecerli() = synchronized(kilit) { no == nesil }
+            if (!gecerli()) return@execute
             try {
                 val k = Modeller.model(app, ModelRolu.DIL) ?: throw ModelYok()
                 model = k
@@ -315,7 +420,8 @@ object KonusServisi {
                     try {
                         val istem = listOf(DilModeli.Mesaj(DilModeli.Rol.SISTEM, sistem())) + KonusGecmisi.modele(d.mesajlar, sinir)
                         var son = 0L
-                        Motorlar.dil(app, k) { m ->
+                        dil(app, k, { acildiMi = true; gecerli() }) { m ->
+                            if (acildiMi && acildi == 0L) acildi = SystemClock.elapsedRealtime() - bas
                             synchronized(kilit) {
                                 if (no != nesil) throw ModelHatasi("Durduruldu.", durduruldu = true)
                                 m.surdur()
@@ -324,6 +430,8 @@ object KonusServisi {
                             try {
                                 m.yaz(istem, CEVAP_BELIRTEC, SICAKLIK, akis = { b ->
                                     ham += String(b, Charsets.UTF_8)
+                                    if (ilkParca == 0L) ilkParca = SystemClock.elapsedRealtime() - bas
+                                    parca++
                                     val s = KonusKurallari.sizinti(ham)
                                     if (s >= 0) kesildi = true
                                     val simdi = System.nanoTime()
@@ -350,35 +458,32 @@ object KonusServisi {
                 hata = t
                 if (t !is ModelYok) Log.e(ETIKET, "Cevap yazılamadı", t)
             }
+            // Durdurulduysa ekranı ve kaydı [durdur] kapattı.
+            if (!synchronized(kilit) { (no == nesil).also { if (it) bitenNesil = no } }) return@execute
             val s = KonusKurallari.sizinti(ham)
             val metin = KonusKurallari.temizle(if (s >= 0) ham.substring(0, s) else ham)
-            val durduruldu = !gecerli()
-            vtIsi({
-                val g = gecmisi(app)
-                when {
-                    hata != null -> null
-                    // Konuşma bu arada silinmiş olabilir.
-                    g.sohbet(sohbet.id) == null -> null
-                    metin.isNotEmpty() -> {
-                        // Yalnız kullanıcının bir sözü ya da hedefi olan konuşmada denenen yol sayılır.
-                        if (sozVar(app, sohbet.id)) MimYolu.bul(metin)?.let { Yollar(vt(app)).kullanildi(sohbet.id, it.anahtar) }
-                        g.ekle(sohbet.id, Rol.MODEL, KIP, metin, if (durduruldu) SohbetGecmisi.Durum.DURDURULDU else SohbetGecmisi.Durum.BITTI, model = model?.ad.orEmpty())
-                    }
-                    s >= 0 -> g.ekle(sohbet.id, Rol.MODEL, KIP, SOR_METNI, etiket = SOR)
-                    else -> null
-                }
-            }) { m ->
-                if (durum.sohbet?.id != sohbet.id) return@vtIsi
-                durum = durum.copy(
-                    mesajlar = if (m == null) durum.mesajlar else durum.mesajlar + m, yazilan = null,
-                    modelGerek = hata is ModelYok,
+            if (hata !is ModelYok) Sistem.olay(
+                app, if (hata == null) "MIM_CEVAP" else "MIM_CEVAPSIZ",
+                mapOf("acilis_sn" to acildi / 1000, "ilk_sn" to ilkParca / 1000, "sure_sn" to (SystemClock.elapsedRealtime() - bas) / 1000, "parca" to parca.toLong(), "bos_ram_mb" to bosBellek(app)),
+            )
+            val sonra: (Mesaj?) -> Unit = { m ->
+                cevapGoster(sohbet.id, m)
+                // Bu arada durdurulduysa ya da yeni mesaj yazıldıysa onun durumuna dokunulmaz.
+                if (synchronized(kilit) { no == nesil }) durum = durum.copy(
+                    yazilan = null, modelGerek = hata is ModelYok,
                     hata = when {
                         hata is ModelYok -> "Dil modeli pasif."
                         hata != null -> (hata as? ModelHatasi)?.message ?: "Cevap yazılamadı."
-                        m == null && !durduruldu -> "Boş cevap geldi."
+                        m == null -> "Boş cevap geldi."
                         else -> null
                     },
                 )
+            }
+            when {
+                hata != null -> ana.post { sonra(null) }
+                metin.isNotEmpty() -> cevapYaz(app, sohbet.id, metin, SohbetGecmisi.Durum.BITTI, model?.ad.orEmpty(), sonra)
+                s >= 0 -> vtIsi({ gecmisi(app).let { g -> if (g.sohbet(sohbet.id) == null) null else g.ekle(sohbet.id, Rol.MODEL, KIP, SOR_METNI, etiket = SOR) } }, sonra)
+                else -> ana.post { sonra(null) }
             }
         }
     }

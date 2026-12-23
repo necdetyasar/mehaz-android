@@ -145,4 +145,12 @@ class KonusTest {
         assertEquals(4096, ModelKaydi.oku(k.json().replace("\"surum\":2", "\"surum\":1")).tarif.baglam)
         assertEquals(2048, ModelKaydi.oku(k.json()).tarif.baglam)
     }
+
+    @Test fun beklerkenNeYapildigiYazar() {
+        assertEquals("Model açılıyor · %40", KonusAsamasi.yazi(40, null, 0))
+        assertEquals("Okuyor", KonusAsamasi.yazi(null, 0, 0))
+        assertEquals("Okuyor · %60", KonusAsamasi.yazi(null, 60, 0))
+        assertEquals("Yazıyor", KonusAsamasi.yazi(null, null, 3))
+        assertNull(KonusAsamasi.yazi(null, null, 0))
+    }
 }

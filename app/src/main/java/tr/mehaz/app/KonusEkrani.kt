@@ -209,13 +209,9 @@ private fun Mesajlar(d: KonusServisi.Durum, modifier: Modifier, onSor: (String) 
                 if (y.isEmpty()) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = MehazTokens.Space.XS.dp)) {
                         CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                        Text("Düşünüyor", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = MehazTokens.Space.S.dp))
-                        PilIsisi()
+                        Text(KonusServisi.asama ?: "Düşünüyor", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = MehazTokens.Space.S.dp))
                     }
-                } else Column(verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
-                    MimYazisi(y)
-                    PilIsisi(Modifier.padding(start = MehazTokens.Space.XS.dp))
-                }
+                } else MimYazisi(y)
             }
         }
         items(l.indices.reversed().toList(), key = { l[it].id }) { i ->

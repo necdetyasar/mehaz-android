@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import tr.mehaz.app.core.database.anlam.Gomucu
 import tr.mehaz.app.core.database.anlam.Vektor
+import tr.mehaz.app.motor.Acilis
 import tr.mehaz.app.motor.AcikModel
 import tr.mehaz.app.motor.AnlamModeli
 import tr.mehaz.app.motor.DilModeli
@@ -26,7 +27,25 @@ object Motorlar {
     /** Bekleyen soru varken kitap taraması araya girmez. */
     private val oncelikli = AtomicInteger()
 
-    fun <T> dil(c: Context, k: ModelKaydi, blok: (DilModeli) -> T): T = kullan(c, k) { blok(it as DilModeli) }
+    /** Süren Dil işi (Mim, Mana, Sor'un çevirisi). İşlemciyi paylaşırlarsa ikisi de çok yavaşlar (3.3.3, K88). */
+    private val dilIsi = AtomicInteger()
+
+    /** [acilis]: model yeni açılıyorsa ilerlemesi; false dönerse açma bırakılır. */
+    fun <T> dil(c: Context, k: ModelKaydi, acilis: Acilis? = null, blok: (DilModeli) -> T): T {
+        dilIsi.incrementAndGet()
+        try {
+            return kullan(c, k, acilis) { blok(it as DilModeli) }
+        } finally {
+            dilIsi.decrementAndGet()
+        }
+    }
+
+    /** Arka plan işi (tarama, OCR) parçaları arasında çağırır: Dil modeli yazarken bekler. Dönen: beklenen süre (ms). */
+    fun yolVer(iptalMi: () -> Boolean = { false }): Long {
+        val bas = System.nanoTime()
+        while (dilIsi.get() > 0 && !iptalMi()) Thread.sleep(100)
+        return (System.nanoTime() - bas) / 1_000_000
+    }
 
     fun soruVektoru(c: Context, k: ModelKaydi, soru: String): FloatArray {
         oncelikli.incrementAndGet()
@@ -43,12 +62,13 @@ object Motorlar {
         override val boyut = k.boyut
         override fun belgeler(parcalar: List<Pair<String?, String>>): List<FloatArray> {
             while (oncelikli.get() > 0) Thread.sleep(20)
+            yolVer { oncelikli.get() > 0 }
             return kullan(c, k) { m -> (m as AnlamModeli).vektorler(parcalar.map { (b, t) -> k.tarif.belgeMetni(b, t) }) }
                 .map { Vektor.normalize(it) ?: FloatArray(it.size) { 1f } }
         }
     }
 
-    private fun <T> kullan(c: Context, k: ModelKaydi, blok: (AcikModel) -> T): T {
+    private fun <T> kullan(c: Context, k: ModelKaydi, acilis: Acilis? = null, blok: (AcikModel) -> T): T {
         val kilit = kilitler.getValue(k.rol)
         val harita = aciklar.getValue(k.rol)
         val a = synchronized(kilit) {
@@ -60,7 +80,7 @@ object Motorlar {
                 val d = c.applicationInfo.nativeLibraryDir
                 val cekirdek = Runtime.getRuntime().availableProcessors()
                 Acik(
-                    if (k.rol == ModelRolu.DIL) DilModeli.ac(f, d, k.tarif.baglam, cekirdek.coerceIn(2, 6))
+                    if (k.rol == ModelRolu.DIL) DilModeli.ac(f, d, k.tarif.baglam, cekirdek.coerceIn(2, 6), acilis)
                     else AnlamModeli.ac(f, d, k.tarif.enCok, k.tarif.havuz.kod, cekirdek.coerceIn(2, 4)),
                 ).also { harita[k.id] = it }
             }).also { it.kullanan++ }

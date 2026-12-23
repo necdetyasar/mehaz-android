@@ -59,7 +59,7 @@ Normal metinde 4.5:1 kontrast; renk tek gösterge değil (simge + yazı). TalkBa
 - Yol tarif edilmez ("Ayarlar › X'ten aç"); oraya götüren düğme konur.
 - Kısa ama duran yazılar: silme ve geri yükleme uyarıları, "OCR – kontrol edilmedi", "yanılabilir" notları, gizlilik.
 - Hata yazısı tek kısa cümledir: ne oldu, gerekiyorsa ne yapılacak.
-- **Pil ısısı** (termometre ve derece) yalnız ağır iş sürerken o işin yanındadır: kitap taraması, kitap ekleme, Sor, Mim, Mana, Nuqta, karşılaştırma, ilerleme bildirimi. 38°'ye kadar yeşil, 38–42° sarı, üstü kırmızı; renkle birlikte derece de yazar.
+- **Pil ısısı** (termometre ve derece) yalnız ağır iş sürerken o işin yanındadır: kitap taraması, kitap ekleme, Sor, Mana, Nuqta, karşılaştırma (Mim'in mesajlarında yoktur, K88), ilerleme bildirimi. 38°'ye kadar yeşil, 38–42° sarı, üstü kırmızı; renkle birlikte derece de yazar.
 - Mim'in her yerdeki işareti mim harfidir (`mehaz_mim_harf`); Sor mim harfi taşımaz.
 
 ## 10. Onay süreci

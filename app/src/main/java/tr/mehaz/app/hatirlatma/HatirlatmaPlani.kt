@@ -52,6 +52,29 @@ object HatirlatmaPlani {
         return null
     }
 
+    /**
+     * Ayar değişince: yeni eklenen (ya da bildirim yeni açılınca duran) bir saat şu an ya da az önceyse onun anı. Yoksa
+     * "09.55"i 09.55'te seçen, ertesi günü beklerdi (3.3.3, K88).
+     */
+    fun hemen(simdi: Long, eski: HatirlatmaAyari, yeni: HatirlatmaAyari, bolge: ZoneId = ZoneId.systemDefault()): Long? {
+        if (!yeni.acik) return null
+        val g = Instant.ofEpochMilli(simdi).atZone(bolge).toLocalDate()
+        return yeni.saatler.filter { (it !in eski.saatler || !eski.acik) && !sessizMi(it, yeni) }.map { an(g, it, bolge) }
+            .filter { it <= simdi && simdi - it < HEMEN }.maxOrNull()
+    }
+
+    /** Ayar sayfasındaki satır: sıradaki bildirim ne zaman, gelmeyecekse neden. [bolum]: defterdeki yer, [kalan]: bugün kalan. */
+    fun siradaki(simdi: Long, a: HatirlatmaAyari, susGun: Long?, bolum: Int, kalan: Int, bolge: ZoneId = ZoneId.systemDefault()): String {
+        if (bolum == 0) return "Defter boş, bildirim gelmez"
+        val s = sonraki(simdi, a, susGun, bolge) ?: return "Saatler sessizde, bildirim gelmez"
+        val z = Instant.ofEpochMilli(s).atZone(bolge)
+        val bugunMu = z.toLocalDate() == Instant.ofEpochMilli(simdi).atZone(bolge).toLocalDate()
+        if (bugunMu && kalan == 0) return "Bugünün işi bitti, bildirim gelmez"
+        return "Sıradaki: ${if (bugunMu) "bugün" else if (gun(s, bolge) == gun(simdi, bolge) + 1) "yarın" else "öbür gün"} ${saat(z.hour * 60 + z.minute)}"
+    }
+
+    private const val HEMEN = 2 * 60_000L
+
     private fun an(g: LocalDate, dk: Int, bolge: ZoneId) = g.atTime(LocalTime.of(dk / 60, dk % 60)).atZone(bolge).toInstant().toEpochMilli()
 
     /** "Ertele": yarım saat sonrası; sessiz saate denk gelirse null (o gün bir daha gelmez). */

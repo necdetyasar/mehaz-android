@@ -42,6 +42,7 @@ struct Model {
     common_chat_templates_ptr sablon;
     int baglam = 0;
     std::vector<llama_token> bellekte;  // KV'de duran belirteçler, konum 0'dan (ortak baş yeniden işlenmez)
+    std::atomic<int> okunan{-1};        // istemin işlenen yüzdesi; -1: istem okunmuyor
 
     ~Model() {
         sablon.reset();
@@ -51,6 +52,18 @@ struct Model {
 };
 
 Model * tut(jlong t) { return reinterpret_cast<Model *>(t); }
+
+// Açılırken çağrılır (açan iş parçacığında); false dönerse llama.cpp yüklemeyi bırakır.
+struct Acilis { JNIEnv * env; jobject nesne; jmethodID yontem; bool birakildi; };
+
+bool acilis_adimi(float oran, void * v) {
+    auto * a = static_cast<Acilis *>(v);
+    if (a->birakildi) return false;
+    const bool devam = a->env->CallBooleanMethod(a->nesne, a->yontem, (jfloat) oran) == JNI_TRUE;
+    if (a->env->ExceptionCheck()) { a->env->ExceptionClear(); a->birakildi = true; return false; }
+    a->birakildi = !devam;
+    return devam;
+}
 
 bool durdu(void * m) { return static_cast<Model *>(m)->dur.load(std::memory_order_relaxed); }
 
@@ -126,6 +139,7 @@ void bellegi_bosalt(Model * m) {
 // Belirteçleri bellektekinin sonuna işler. 0 tamam · -3 durduruldu · -2 hata
 int isle(Model * m, const llama_token * b, size_t n) {
     for (size_t i = 0; i < n; i += DIL_PARTI) {
+        if (n > 1) m->okunan.store((int) (i * 100 / n));
         if (m->dur.load()) return -3;
         const auto k = (int32_t) std::min(n - i, (size_t) DIL_PARTI);
         std::vector<llama_token> p(b + i, b + i + k);
@@ -151,19 +165,29 @@ Java_tr_mehaz_app_motor_ModelYerel_baslat(JNIEnv * env, jobject, jbyteArray jkla
 }
 
 // Dönüş: tutamaç, 0 ise hata[0]: 1 dosya açılamadı (bozuk ya da mimari desteklenmiyor) · 2 bellek/bağlam ·
-// 3 sohbet şablonu yok (Dil) ya da vektör vermiyor (Anlam) · 4 beklenmeyen.
+// 3 sohbet şablonu yok (Dil) ya da vektör vermiyor (Anlam) · 4 beklenmeyen ·
+// 5 açılırken bırakıldı (acilis false döndü; acilis null olabilir).
 // anlam: havuz -1 otomatik, 1 ortalama, 2 cls, 3 son; baglam: bir parçadaki en çok belirteç. Dil: baglam = konuşma penceresi.
 // Not: arm64'te etiketli işaretçi negatif long olabilir; hata bu yüzden ayrı kanaldan döner.
 JNIEXPORT jlong JNICALL
 Java_tr_mehaz_app_motor_ModelYerel_ac(JNIEnv * env, jobject, jbyteArray jyol, jboolean anlam, jint baglam, jint havuz,
-                                      jint is_sayisi, jintArray jhata) {
+                                      jint is_sayisi, jobject jacilis, jintArray jhata) {
     std::unique_ptr<Model> m;
     try {
         m = std::make_unique<Model>();
         llama_model_params mp = llama_model_default_params();
         mp.n_gpu_layers = 0;
+        Acilis acilis{env, jacilis, nullptr, false};
+        if (jacilis) {
+            jclass sinif = env->GetObjectClass(jacilis);
+            acilis.yontem = env->GetMethodID(sinif, "ilerledi", "(F)Z");
+            env->DeleteLocalRef(sinif);
+            if (!acilis.yontem) return 0;  // Java hatası yukarı gider
+            mp.progress_callback = acilis_adimi;
+            mp.progress_callback_user_data = &acilis;
+        }
         m->model = llama_model_load_from_file(dize(env, jyol).c_str(), mp);
-        if (!m->model) { hata_yaz(env, jhata, 1); return 0; }
+        if (!m->model) { hata_yaz(env, jhata, acilis.birakildi ? 5 : 1); return 0; }
 
         llama_context_params cp = llama_context_default_params();
         cp.n_threads = is_sayisi;
@@ -212,6 +236,10 @@ Java_tr_mehaz_app_motor_ModelYerel_kapat(JNIEnv *, jobject, jlong t) { delete tu
 
 JNIEXPORT void JNICALL
 Java_tr_mehaz_app_motor_ModelYerel_durdur(JNIEnv *, jobject, jlong t, jboolean dur) { tut(t)->dur.store(dur == JNI_TRUE); }
+
+// İstemin okunan yüzdesi; -1: okunmuyor (başka iş parçacığından sorulabilir).
+JNIEXPORT jint JNICALL
+Java_tr_mehaz_app_motor_ModelYerel_okunan(JNIEnv *, jobject, jlong t) { return tut(t)->okunan.load(); }
 
 JNIEXPORT jint JNICALL
 Java_tr_mehaz_app_motor_ModelYerel_boyut(JNIEnv *, jobject, jlong t) { return tut(t)->boyut; }
@@ -331,6 +359,7 @@ Java_tr_mehaz_app_motor_ModelYerel_yaz(JNIEnv * env, jobject, jlong t, jintArray
         }
         if (ortak == 0) bellegi_bosalt(m); else m->bellekte.resize(ortak);
         int r = isle(m, b.data() + ortak, b.size() - ortak);
+        m->okunan.store(-1);
         if (r != 0) return hata(r == -3 ? 3 : 2);
 
         common_params_sampling sp;

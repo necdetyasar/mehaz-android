@@ -38,6 +38,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -52,6 +53,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import tr.mehaz.app.core.database.ezber.Ezber
 import tr.mehaz.app.core.database.ezber.EzberNotu
 import tr.mehaz.app.core.database.ezber.EzberTuru
@@ -344,9 +346,11 @@ private fun Duzenim(state: EzberState, onBildirimler: () -> Unit) {
     }
     Bolum("Hatırlatma")
     val izinYok = !BildirimDenemesi.bildirimAcik(context)
+    val d = EzberDefteri.durum
+    val siradaki by produceState("", a, d) { while (true) { value = Hatirlatma.siradaki(context, d?.hepsi?.size ?: 1, d?.gun?.kalan?.size ?: 1); delay(5_000) } }
     AyarGrubu({
         AyarSatiri(
-            null, "Bildirim gönder", alt = if (a.acik && izinYok) "İzin kapalı" else null, altRenk = MaterialTheme.colorScheme.error,
+            null, "Bildirim gönder", alt = if (!a.acik) null else if (izinYok) "İzin kapalı" else siradaki, altRenk = if (izinYok) MaterialTheme.colorScheme.error else null,
             onClick = {
                 yaz(a.copy(acik = !a.acik))
                 if (!a.acik && izinYok) onBildirimler()

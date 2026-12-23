@@ -7,6 +7,11 @@ fun interface Akis {
     fun parca(b: ByteArray): Boolean
 }
 
+/** Model açılırken 0–1 arası ilerleme. Yerel kod çağırır (adı değişmesin: proguard-rules.pro). false: açmayı bırak. */
+fun interface Acilis {
+    fun ilerledi(oran: Float): Boolean
+}
+
 /** Yerel motorun (llama.cpp) ince yüzü; yalnız [AnlamModeli] ve [DilModeli] kullanır. */
 internal object ModelYerel {
     private var hazir = false
@@ -23,10 +28,11 @@ internal object ModelYerel {
     }
 
     private external fun baslat(klasor: ByteArray)
-    external fun ac(yol: ByteArray, anlam: Boolean, baglam: Int, havuz: Int, isSayisi: Int, hata: IntArray): Long
+    external fun ac(yol: ByteArray, anlam: Boolean, baglam: Int, havuz: Int, isSayisi: Int, acilis: Acilis?, hata: IntArray): Long
     external fun kapat(t: Long)
     external fun durdur(t: Long, dur: Boolean)
     external fun boyut(t: Long): Int
+    external fun okunan(t: Long): Int
     external fun kunye(t: Long): ByteArray
     external fun vektor(t: Long, metinler: Array<ByteArray>): FloatArray?
     external fun yaz(t: Long, roller: IntArray, metinler: Array<ByteArray>, enCok: Int, sicaklik: Float, tohum: Int, akis: Akis?, hata: IntArray): ByteArray?
@@ -55,6 +61,9 @@ abstract class AcikModel internal constructor(private var t: Long) : AutoCloseab
     /** Süren hesabı keser; [surdur] çağrılana dek yeni iş de başlamaz. */
     fun durdur() = synchronized(durdurKilidi) { if (t != 0L) ModelYerel.durdur(t, true) }
 
+    /** Süren işte istemin okunan yüzdesi; okunmuyorsa null. Beklemez. */
+    fun okunan(): Int? = synchronized(durdurKilidi) { if (t != 0L) ModelYerel.okunan(t).takeIf { it >= 0 } else null }
+
     fun surdur() = synchronized(durdurKilidi) { if (t != 0L) ModelYerel.durdur(t, false) }
 
     override fun close() = synchronized(this) {
@@ -65,11 +74,12 @@ abstract class AcikModel internal constructor(private var t: Long) : AutoCloseab
     }
 
     internal companion object {
-        fun ac(dosya: File, kitaplikKlasoru: String, anlam: Boolean, baglam: Int, havuz: Int, isSayisi: Int): Long {
+        fun ac(dosya: File, kitaplikKlasoru: String, anlam: Boolean, baglam: Int, havuz: Int, isSayisi: Int, acilis: Acilis? = null): Long {
             ModelYerel.hazirla(kitaplikKlasoru)
             val hata = IntArray(1)
-            val t = ModelYerel.ac(dosya.absolutePath.toByteArray(), anlam, baglam, havuz, isSayisi, hata)
+            val t = ModelYerel.ac(dosya.absolutePath.toByteArray(), anlam, baglam, havuz, isSayisi, acilis, hata)
             if (t != 0L) return t
+            if (hata[0] == 5) throw ModelHatasi("Durduruldu.", durduruldu = true)
             throw ModelHatasi(
                 when (hata[0]) {
                     1 -> "Model açılamadı: dosya bozuk ya da bu model türü bu sürümde desteklenmiyor."
@@ -122,7 +132,7 @@ class DilModeli private constructor(t: Long) : AcikModel(t) {
     }
 
     companion object {
-        fun ac(dosya: File, kitaplikKlasoru: String, baglam: Int, isSayisi: Int): DilModeli =
-            DilModeli(ac(dosya, kitaplikKlasoru, false, baglam, -1, isSayisi))
+        fun ac(dosya: File, kitaplikKlasoru: String, baglam: Int, isSayisi: Int, acilis: Acilis? = null): DilModeli =
+            DilModeli(ac(dosya, kitaplikKlasoru, false, baglam, -1, isSayisi, acilis))
     }
 }
