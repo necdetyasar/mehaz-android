@@ -1,7 +1,7 @@
 # Durum
 
 - Tarih: 23 Aralık 2026
-- Sürüm: **3.3.1 (109)** (K86: yeni düzen, Aktif/Pasif modeller, pil ısısı, kısa yazılar; şema değişmedi). CI sonucu bekleniyor.
+- Sürüm: **3.3.1 (109)** (K86: yeni düzen, Aktif/Pasif modeller, pil ısısı, kısa yazılar; şema değişmedi). APK: `9996785`, CI 51255360038 başarılı (derleme, bütün testler, lint, imza), SHA-256 `337c0fd2a71ec6ef42dc0e5af73eb4c906279666c40bbec6b786b2a3d29fee02`. Telefonda denenmedi.
 - Önceki deneme sürümü: 3.3.1-deneme (108) (K85: bildirim denemesi). APK: `06a460d`, CI 51184523647 başarılı, SHA-256 `8509d636b07c761288a968fc5ca7b06b8a4b3528de1f4f1711a63d54c542527e`. Telefonda kurulu; deneme sürüyor (ilk bildirim vaktinde geldi, son an 24 Aralık 08.30).
 - Önceki sürüm: 3.3.0 (107) (K84: Konuş ve hafıza; şema v15). APK: `14beb71`, CI 51177749704 başarılı (derleme, bütün testler, lint, imza), SHA-256 `1a4df138148dae64641dfd0d5c6f10fa0b8906400e4ccfa88acc65a91c0c02da`.
 - Ondan önceki: 3.2.1 (106) (K83: Sor'da "bulunamadı", kopyaların birleşmesi, Mana ilerlemesi, ekran düzeltmeleri). APK: `8d85a40`, CI 51168064153 başarılı (derleme, bütün testler, lint, imza), SHA-256 `9bf72e148211328ed183bfc529360c20d10c026055cc301d93a4ceb8169e336d`.
