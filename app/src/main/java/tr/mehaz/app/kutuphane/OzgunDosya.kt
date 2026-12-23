@@ -11,7 +11,7 @@ import java.io.File
  * Eklenen kitapların orijinal dosyaları (K75; 3.0.3, K80 ile bütün türler). Uygulamanın özel klasöründe, dosya özetiyle
  * adlandırılır: `<özet>.<uzantı>`, fotoğraflar `<özet>.foto/` klasöründe sırayla; `<özet>.json` dosyanın adı ve kitabı
  * silindiyse kitabın adıdır. Veritabanına ve yedeğe girmez. Kitap silinince kendiliğinden silinmez: kullanıcı silme
- * penceresinde ya da Ayarlar › Kütüphane › Orijinal dosyalar'dan siler. Silinen dosya, aynısı yeniden seçilince bağlanır.
+ * penceresinde ya da Ayarlar › Depolama › Orijinaller'den siler. Silinen dosya, aynısı yeniden seçilince bağlanır.
  */
 object OzgunDosya {
     private const val ETIKET = "MehazOzgunDosya"

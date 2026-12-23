@@ -39,13 +39,26 @@ object YedekHatirlatma {
     }
 
     fun ozet(c: Context): String {
-        val z = son(c) ?: return "Bu telefonda alınmış yedek kaydı yok"
+        val z = son(c) ?: return "Henüz yedek yok"
         val tur = when (p(c).getString("kapsam", null)) {
             YedekKapsami.TAM.ad -> " · Tam"
             YedekKapsami.KISISEL.ad -> " · Kişisel"
             else -> ""
         }
         return "Son yedek: " + SimpleDateFormat("d MMMM yyyy", Locale.forLanguageTag("tr")).format(Date(z)) + tur
+    }
+
+    /** Ayarlar satırının sağındaki değer: "12 gün önce" (3.3.1, K86). */
+    fun kisa(c: Context): String = son(c)?.let { gunOnce(it, System.currentTimeMillis(), java.util.TimeZone.getDefault()) } ?: "Yok"
+
+    /** Takvim gününe göre; saat farkına göre değil. Saf: testte denenir. */
+    internal fun gunOnce(zaman: Long, simdi: Long, bolge: java.util.TimeZone): String {
+        fun gun(t: Long) = Math.floorDiv(t + bolge.getOffset(t), GUN)
+        return when (val n = gun(simdi) - gun(zaman)) {
+            in Long.MIN_VALUE..0L -> "Bugün"
+            1L -> "Dün"
+            else -> "$n gün önce"
+        }
     }
 
     private fun kisiselVar(): Boolean {

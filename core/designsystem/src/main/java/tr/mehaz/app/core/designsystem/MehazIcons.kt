@@ -38,6 +38,10 @@ object MehazIcons {
     @DrawableRes val edit = R.drawable.ic_mehaz_edit
     @DrawableRes val trash = R.drawable.ic_mehaz_trash
     @DrawableRes val refresh = R.drawable.ic_mehaz_refresh
+    @DrawableRes val termometre = R.drawable.ic_mehaz_termometre
+    @DrawableRes val dosya = R.drawable.ic_mehaz_dosya
+    @DrawableRes val fotograf = R.drawable.ic_mehaz_fotograf
+    @DrawableRes val kamera = R.drawable.ic_mehaz_kamera
     @DrawableRes val markLight = R.drawable.mehaz_mark
     @DrawableRes val markDark = R.drawable.mehaz_mark_dark
 }

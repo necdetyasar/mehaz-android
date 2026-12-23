@@ -74,7 +74,7 @@ object GeriYuklemeIsi {
         if (calisiyor) return
         val app = context.applicationContext
         if (IceAktarma.mesgul || YedekIsi.calisiyor) {
-            durum = GeriYuklemeDurumu.Hata("Kitap ekleme veya yedek alma sürüyor; bitince yeniden deneyin.")
+            durum = GeriYuklemeDurumu.Hata("Başka iş sürüyor; bitince dene.")
             return
         }
         iptalIstendi = false
@@ -90,7 +90,7 @@ object GeriYuklemeIsi {
                 } ?: 0L
                 // Kopya + açılmış veritabanı (sıkıştırmasız, birkaç kat) için yer.
                 if (toplam > 0 && app.cacheDir.usableSpace < toplam * 5) {
-                    throw YedekHatasi("Telefonda yeterli boş yer yok: yedek dosyasının yaklaşık beş katı yer gerekir.")
+                    throw YedekHatasi("Yer yetmiyor: yedeğin beş katı gerekir.")
                 }
                 val zip = File(k, "kaynak.zip")
                 val girdi = app.contentResolver.openInputStream(uri) ?: throw YedekHatasi("Dosya açılamadı.")
@@ -128,7 +128,7 @@ object GeriYuklemeIsi {
         val d = durum as? GeriYuklemeDurumu.Onizleme ?: return
         val app = context.applicationContext
         if (IceAktarma.mesgul || YedekIsi.calisiyor) {
-            durum = GeriYuklemeDurumu.Hata("Kitap ekleme veya yedek alma sürüyor; bitince yeniden deneyin.")
+            durum = GeriYuklemeDurumu.Hata("Başka iş sürüyor; bitince dene.")
             return
         }
         iptalIstendi = false
@@ -137,11 +137,11 @@ object GeriYuklemeIsi {
             val y = acik
             var sakla = false
             try {
-                if (y == null) throw YedekHatasi("Deneme gösterimi süresi doldu; dosyayı yeniden seçin.")
+                if (y == null) throw YedekHatasi("Süre doldu; dosyayı yeniden seç.")
                 val vt = KutuphaneDeposu.vt(app)
                 val yer = vt.dosya?.parentFile?.usableSpace ?: Long.MAX_VALUE
                 if (yer < d.plan.gerekenYer) {
-                    throw YedekHatasi("Telefonda yeterli boş yer yok: yaklaşık ${d.plan.gerekenYer / 1048576 + 1} MB gerekir. Hiçbir veri değişmedi.")
+                    throw YedekHatasi("Yer yetmiyor: ${d.plan.gerekenYer / 1048576 + 1} MB gerekir. Hiçbir veri değişmedi.")
                 }
                 val damga = java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.ROOT).format(java.util.Date())
                 val onceki = File(File(app.filesDir, "yedek"), "geri-yukleme-oncesi-$damga.db")
@@ -189,7 +189,7 @@ object GeriYuklemeIsi {
             is IptalEdildi -> GeriYuklemeDurumu.Iptal
             is YedekHatasi -> GeriYuklemeDurumu.Hata(k.message ?: "$baslik.")
             is tr.mehaz.app.core.database.SemaYeniHatasi ->
-                GeriYuklemeDurumu.Hata("Bu yedek daha yeni bir Me'haz sürümüyle alınmış. Uygulamayı güncelleyip yeniden deneyin.")
+                GeriYuklemeDurumu.Hata("Yedek daha yeni bir sürümden; uygulamayı güncelle.")
             else -> {
                 Log.e(ETIKET, baslik, k)
                 GeriYuklemeDurumu.Hata("$baslik. Hiçbir veri değişmedi.")

@@ -70,7 +70,7 @@ object YedekIsi {
     fun baslat(context: Context, kapsam: YedekKapsami, uri: Uri, hafiza: Boolean = false) {
         if (calisiyor) return
         if (GeriYuklemeIsi.calisiyor) {
-            durum = YedekDurumu.Hata("Yedekten geri yükleme sürüyor; bitince yeniden deneyin.")
+            durum = YedekDurumu.Hata("Geri yükleme sürüyor.")
             return
         }
         val app = context.applicationContext
@@ -87,7 +87,7 @@ object YedekIsi {
                 val vtBoyutu = veritabaniBoyutu(app)
                 val gereken = if (kapsam == YedekKapsami.TAM) vtBoyutu * 3 else vtBoyutu + vtBoyutu / 4 + 20L * 1024 * 1024
                 if (app.cacheDir.usableSpace < gereken) {
-                    throw YedekHatasi("Telefonda yeterli boş yer yok: yaklaşık ${mb(gereken)} MB gerekir, ${mb(app.cacheDir.usableSpace)} MB var.")
+                    throw YedekHatasi("Yer yetmiyor: ${mb(gereken)} MB gerekir, ${mb(app.cacheDir.usableSpace)} MB var.")
                 }
                 // Okuyucunun yazılmayı bekleyen kaydı ve son sayfalar yedeğe girsin.
                 KutuphaneDeposu.yazici.submit(java.util.concurrent.Callable { KutuphaneDeposu.bekleyenleriYaz(app) }).get()
@@ -114,7 +114,7 @@ object YedekIsi {
                 val okunan = app.contentResolver.openInputStream(uri)?.use { g ->
                     Yedek.ozetle(g, null, { iptalIstendi }) { n -> yaz(YedekDurumu.Calisiyor("Kaydedilen dosya denetleniyor", n, zip.length())) }
                 } ?: throw YedekHatasi("Kaydedilen dosya okunamadı.")
-                if (okunan != ozet) throw YedekHatasi("Kaydedilen dosya doğrulanamadı (özet tutmuyor). Başka bir klasör deneyin.")
+                if (okunan != ozet) throw YedekHatasi("Yedek doğrulanamadı; başka klasör dene.")
                 basarili = true
                 Sistem.olay(app, "YEDEK_ALINDI", mapOf("kb" to zip.length() / 1024, "tam" to if (kapsam == YedekKapsami.TAM) 1L else 0L))
                 ana.post { YedekHatirlatma.alindi(app, kapsam) }
@@ -128,11 +128,11 @@ object YedekIsi {
             } catch (e: java.io.IOException) {
                 Log.e(ETIKET, "Yedek: dosya hatası", e)
                 Sistem.olay(app, "YEDEK_HATASI")
-                yaz(YedekDurumu.Hata("Yedek dosyası yazılamadı (yer kalmamış ya da klasöre yazma izni yok olabilir). Hiçbir veri değişmedi."))
+                yaz(YedekDurumu.Hata("Yedek yazılamadı; verin değişmedi."))
             } catch (e: Exception) {
                 Log.e(ETIKET, "Yedek hatası", e)
                 Sistem.olay(app, "YEDEK_HATASI")
-                yaz(YedekDurumu.Hata("Beklenmeyen bir sorun oldu; yedek alınamadı. Hiçbir veri değişmedi."))
+                yaz(YedekDurumu.Hata("Yedek alınamadı; verin değişmedi."))
             } finally {
                 cikti.deleteRecursively()
                 calisma.deleteRecursively()

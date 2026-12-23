@@ -3,6 +3,8 @@ package tr.mehaz.app
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -69,7 +71,7 @@ import tr.mehaz.app.core.designsystem.MehazTokens
 /**
  * Araştır (2.0.0, K69; 3.0.0 K76): Bul: kelime araması (Lafız: tam ifade / tüm kelimeler), Türkçe ve Arapça kitaplarda; yapay zekâ kullanmaz.
  *
- * 3.1.0 (K81): + panelinde Bul · Sor · Konuş. Sor aynı kutuyu ve aynı sonuç düzenini kullanır, anlamca arar (Mim).
+ * 3.1.0 (K81): + panelinde Bul · Sor · Mim (3.3.1, K86: Konuş'un adı Mim oldu, sağ üstte kendi düğmesi var). Sor aynı kutuyu ve aynı sonuç düzenini kullanır, anlamca arar (Mim).
  *
  * - Arama yokken: Me'haz logosu, altında adı, hemen altında arama kutusu; üçü birlikte ekranın ortasında (biraz
  *   yukarıda). Klavye açılınca grup klavyenin üstünde kalan alanın ortasına kayar; alt çubuk gizlenir ([MehazApp]).
@@ -88,7 +90,9 @@ fun AramaEkrani(
     panelAcik: Boolean,
     onSecenekler: () -> Unit,
     onOpenBulgu: (kitap: String, sayfaNo: Int, terimler: List<String>) -> Unit,
-    onMimAyari: () -> Unit,
+    /** Ayarlar › Arama ve Ayarlar › Modeller. */
+    onAramaAyari: () -> Unit,
+    onModeller: () -> Unit,
 ) {
     val context = LocalContext.current
     val klavye = LocalSoftwareKeyboardController.current
@@ -170,27 +174,36 @@ fun AramaEkrani(
                 Spacer(Modifier.width(MehazTokens.Space.S.dp))
                 kutu(Modifier.weight(1f), false)
             }
-            BulSonuclari(ara, Modifier.weight(1f).fillMaxWidth(), onOpenBulgu, onMimAyari)
+            BulSonuclari(ara, Modifier.weight(1f).fillMaxWidth(), onOpenBulgu, onAramaAyari, onModeller)
         } else {
+            MimDugmesi(Modifier.align(Alignment.End)) { ara.konus = KonusSayfasi.SOHBET }
             Spacer(Modifier.weight(1f))
-            val sorMu = ara.mod == AraModu.SOR
-            if (sorMu) {
-                Icon(painterResource(MehazIcons.mimHarf), contentDescription = null, tint = MaterialTheme.colorScheme.onBackground, modifier = Modifier.size(72.dp))
-            } else {
-                Image(
-                    painter = painterResource(if (LocalMehazColors.current.isDark) MehazIcons.markDark else MehazIcons.markLight),
-                    contentDescription = null,
-                    modifier = Modifier.size(width = 64.dp, height = 72.dp),
-                )
-            }
+            // 3.3.1 (K86): Bul ve Sor aynı ekrandır; yalnız kutudaki yazı değişir.
+            Image(
+                painter = painterResource(if (LocalMehazColors.current.isDark) MehazIcons.markDark else MehazIcons.markLight),
+                contentDescription = null,
+                modifier = Modifier.size(width = 64.dp, height = 72.dp),
+            )
             Spacer(Modifier.height(MehazTokens.Space.L.dp))
             Text("Me'haz", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onBackground)
-            if (sorMu) Text("(Mim)", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(MehazTokens.Space.XL.dp))
             kutu(Modifier, odakli || ara.sorgu.isNotEmpty())
-            if (sorMu) SorHazirligi(onMimAyari)
+            if (ara.mod == AraModu.SOR) SorHazirligi(onAramaAyari, onModeller)
             Spacer(Modifier.weight(1.25f))
         }
+    }
+}
+
+/** Mim'e geçiş (3.3.1, K86; kullanıcının seçtiği A düğmesi): yeşil daire, dışında ince altın halka, ortada mim harfi. */
+@Composable
+private fun MimDugmesi(modifier: Modifier, onClick: () -> Unit) {
+    Box(
+        modifier.padding(top = MehazTokens.Space.S.dp).size(52.dp).border(1.5.dp, LocalMehazColors.current.accent, CircleShape).padding(3.dp)
+            .clip(CircleShape).background(MaterialTheme.colorScheme.primary)
+            .clickable(role = Role.Button, onClickLabel = "Mim'i aç", onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(painterResource(MehazIcons.mimHarf), contentDescription = "Mim", tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(28.dp))
     }
 }
 

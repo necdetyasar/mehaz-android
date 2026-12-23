@@ -57,8 +57,8 @@ class BelgeYazici(private val vt: Veritabani, private val saat: () -> Long = Sys
             if (mevcut.ozet == kaynakOzeti && mevcut.tur == kitap.kaynakTuru && mevcut.surum < kitap.metinSurumu) {
                 return yenile(mevcut.id, mevcut.baslik, kitap, iptalMi, ilerleme)
             }
-            val aciklama = if (mevcut.arsivde) "Bu dosya daha önce eklenmiş ve arşivde; Ayarlar › Kütüphane › Arşiv'den rafa alabilirsin."
-            else "Bu dosya daha önce eklenmiş; kopya oluşturulmadı."
+            val aciklama = if (mevcut.arsivde) "Zaten var; arşivde."
+            else "Zaten var; kopya oluşturulmadı."
             return KitapSonucu(mevcut.id, mevcut.baslik, sayfalar.size, KitapSonucu.Durum.ZATEN_VAR, aciklama)
         }
         if (iptalMi()) throw IptalEdildi()

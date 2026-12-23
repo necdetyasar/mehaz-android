@@ -9,7 +9,7 @@ import java.util.concurrent.Executors
 
 /**
  * Kullanıcının Sor sonuçlarına koyduğu "ilgili / ilgisiz" işaretleri (3.1.0, K81): modeller kullanıcının kendi
- * sorularıyla ölçülür. Yalnız telefonda, `files/mim/isaretler.json`; Ayarlar › Mim'den silinir.
+ * sorularıyla ölçülür. Yalnız telefonda, `files/mim/isaretler.json`; Ayarlar › Arama'dan silinir.
  */
 object SonucIsaretleri {
     data class Anahtar(val model: String, val soru: String, val kitap: String, val sayfa: Int)

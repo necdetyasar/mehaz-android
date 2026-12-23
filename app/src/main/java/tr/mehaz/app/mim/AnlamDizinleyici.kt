@@ -133,7 +133,7 @@ object AnlamDizinleyici {
             if (isler.all { it.deneme }) yaz(TaramaDurumu.Yok)
         } catch (t: Throwable) {
             Log.e(ETIKET, "Kitaplar taranamadı", t)
-            yaz(TaramaDurumu.Hata((t as? tr.mehaz.app.motor.ModelHatasi)?.message ?: "Tarama şimdi sürdürülemedi; uygulama yeniden açılınca kaldığı yerden sürer. Kitaplar etkilenmedi."))
+            yaz(TaramaDurumu.Hata((t as? tr.mehaz.app.motor.ModelHatasi)?.message ?: "Tarama durdu"))
         }
     }
 

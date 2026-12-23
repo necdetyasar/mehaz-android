@@ -22,13 +22,13 @@ enum class LafizKipi(val label: String, val kip: AramaNormu.Kip) {
     TUM("Tüm kelimeler", AramaNormu.Kip.TUM_KELIMELER),
 }
 
-/** Araştır'ın kipleri (3.1.0, K81): Bul kelimeyi, Sor anlamı arar. Konuş ayrı ekrandır ([KonusSayfasi]). */
-enum class AraModu(val ad: String, val aciklama: String) {
-    BUL("Bul", "Yazdığın kelimeyi kitaplarda arar"),
-    SOR("Sor", "Sorunu yaz, ilgili yerleri kitaplarında bulur"),
-}
+/** Araştır'ın kipleri (3.1.0, K81): Bul kelimeyi, Sor anlamı arar. Mim ayrı ekrandır ([KonusSayfasi]). */
+enum class AraModu(val ad: String) { BUL("Bul"), SOR("Sor") }
 
-/** Konuş ekranının sayfaları (3.3.0, K84). */
+/** Uyarının altındaki düğmenin açtığı ayar sayfası (3.3.1, K86). */
+enum class UyariAyari { MODELLER, ARAMA }
+
+/** Mim ekranının sayfaları (3.3.0, K84). */
 enum class KonusSayfasi { SOHBET, GECMIS, HAFIZAM }
 
 /** Araştır'daki son aramanın durumu. */
@@ -37,7 +37,7 @@ sealed interface AramaSonucu {
     data object Calisiyor : AramaSonucu
 
     /** Arama yapılamadı veya yapılmadı; [mesaj] sebep ve yapılacak iş. [suzgeciKaldir]: sebep süzgeç (Görev 4.4). */
-    data class Uyari(val mesaj: String, val suzgeciKaldir: Boolean = false, val mimAyari: Boolean = false) : AramaSonucu
+    data class Uyari(val mesaj: String, val suzgeciKaldir: Boolean = false, val ayar: UyariAyari? = null) : AramaSonucu
 
     /** Sor'un sonucu (3.1.0): [bulgular] eser başına yerler; metin ve sayfa veritabanından. */
     data class Anlam(val sor: tr.mehaz.app.mim.SorSonucu, val kitaplar: List<KitapKaydi>, val gruplar: List<SonucDuzeni.AnaGrup>, val kapsamBoyutu: Int) : AramaSonucu
@@ -101,7 +101,7 @@ class AraState {
     /** Arama kutusundaki özet hap: "Lafız · Tam ifade" (+ kapsam ve dal). */
     val ozet: String
         get() = buildString {
-            if (mod == AraModu.SOR) append("Sor · Anlamca") else append("Lafız · ").append(kip.label)
+            if (mod == AraModu.SOR) append("Sor") else append("Bul · ").append(kip.label)
             kapsamOzeti()?.let { append(" · ").append(it) }
             if (dallar.isNotEmpty()) append(" · ").append(KapsamSecimi.ozet(dallar))
             suzgec.ozet((Kitaplar.liste as? KitapListesi.Hazir)?.kitaplar.orEmpty())?.let { append(" · ").append(it) }
@@ -135,7 +135,7 @@ class AraState {
         val s = LafizSorgusu.olustur(sorgu, kip.kip)
         if (s == null) {
             AramaServisi.birak()
-            sonuc = AramaSonucu.Uyari("En az ${LafizSorgusu.EN_AZ_HARF} harf veya rakam yazın.")
+            sonuc = AramaSonucu.Uyari("En az ${LafizSorgusu.EN_AZ_HARF} harf yaz.")
             return
         }
         val (hepsi, dalKapsami, kapsam) = kapsamiBul() ?: return
@@ -159,7 +159,7 @@ class AraState {
                     )
                 },
                 onFailure = {
-                    sonuc = AramaSonucu.Uyari("Arama şimdi yapılamadı. Uygulamayı kapatıp yeniden açmayı deneyin; kitapların etkilenmedi.")
+                    sonuc = AramaSonucu.Uyari("Arama yapılamadı.")
                 },
             )
         }
@@ -179,20 +179,20 @@ class AraState {
             }
             KitapListesi.Yukleniyor -> {
                 AramaServisi.birak()
-                sonuc = AramaSonucu.Uyari("Kütüphane hâlâ açılıyor. Birkaç saniye sonra yeniden arayın.")
+                sonuc = AramaSonucu.Uyari("Kütüphane açılıyor, birazdan dene.")
                 return null
             }
         }
         if (hepsi.isEmpty()) {
             AramaServisi.birak()
-            sonuc = AramaSonucu.Uyari("Kütüphanede kitap yok. Ayarlar › Kütüphane › Kitap ekle'den kitap dosyanı ekle.")
+            sonuc = AramaSonucu.Uyari("Henüz kitap yok.")
             return null
         }
         // Arşivdeki kitapta aranmaz (Görev 4.5): okuyucudaki "Kitapta ara" arşivdeki kitaptan geldiyse sebebi yazılır.
         val arsivde = (Kitaplar.liste as? KitapListesi.Hazir)?.arsiv.orEmpty().filter { it.id in kitaplar }
         if (arsivde.isNotEmpty() && kitaplar.all { id -> arsivde.any { it.id == id } }) {
             AramaServisi.birak()
-            sonuc = AramaSonucu.Uyari("“${arsivde.first().baslik}” arşivde; arşivdeki kitapta aranmaz. Kütüphane › Arşiv'den geri alınca aranabilir.")
+            sonuc = AramaSonucu.Uyari("“${arsivde.first().baslik}” arşivde; aranmaz.")
             return null
         }
         // Kütüphanede artık olmayan kitap kapsamda kalmasın (panelde görünmez, kaldırılamaz).
@@ -200,7 +200,7 @@ class AraState {
         val dalKapsami = SonucDuzeni.kapsam(hepsi, kitaplar, dallar)
         if (dalKapsami != null && dalKapsami.isEmpty()) {
             AramaServisi.birak()
-            sonuc = AramaSonucu.Uyari("Seçili kapsamda kitap yok. Arama seçeneklerinden (+) Kapsam seçimini değiştirin.")
+            sonuc = AramaSonucu.Uyari("Kapsamda kitap yok.")
             return null
         }
         // Süzgeç (Görev 4.4) kapsamın içinden süzer; kütüphanede kalmayan seçimler düşer.
@@ -209,7 +209,7 @@ class AraState {
         if (!suzgec.bos && suzulmus.isEmpty()) {
             AramaServisi.birak()
             sonuc = AramaSonucu.Uyari(
-                "Süzgece uyan kitap yok (${suzgec.ozet(hepsi)}). Kapsamdaki kitapların hiçbiri bu müellif, eser ve dil seçimine uymuyor.",
+                "Süzgece uyan kitap yok (${suzgec.ozet(hepsi)}).",
                 suzgeciKaldir = true,
             )
             return null
@@ -221,7 +221,7 @@ class AraState {
     private fun sor(context: Context) {
         if (sorgu.count { it.isLetterOrDigit() } < 3) {
             AramaServisi.birak()
-            sonuc = AramaSonucu.Uyari("Sorunu biraz daha uzun yaz.")
+            sonuc = AramaSonucu.Uyari("Sorunu biraz uzat.")
             return
         }
         val (hepsi, _, kapsam) = kapsamiBul() ?: return
@@ -230,7 +230,7 @@ class AraState {
         val diller = suzgec.diller.ifEmpty { setOf("tr", "ar") }
         SorServisi.sor(context, sorgu.trim(), kapsam?.map { it.id }, diller) { r ->
             when (r) {
-                is SorServisi.Yanit.Olmadi -> sonuc = AramaSonucu.Uyari(r.mesaj, mimAyari = r.mimAyari)
+                is SorServisi.Yanit.Olmadi -> sonuc = AramaSonucu.Uyari(r.mesaj, ayar = r.ayar)
                 is SorServisi.Yanit.Sonuc -> {
                     val yeni = AramaSonucu.Anlam(r.sonuc, hepsi, SorDuzeni.grupla(hepsi, r.sonuc.yerler), kapsam?.size ?: hepsi.size)
                     val eski = sonuc as? AramaSonucu.Anlam
@@ -316,7 +316,7 @@ class AraState {
     }
 
     /** Okuyucudaki "Kitapta ara": kapsam yalnız o kitap, başlangıç ekranı. */
-    /** Konuş'taki dinî soru: aynı yazıyla Sor'da aranır. */
+    /** Mim'deki dinî soru: aynı yazıyla Sor'da aranır. */
     fun sordaAra(context: Context, soru: String) {
         konus = null
         kapat()

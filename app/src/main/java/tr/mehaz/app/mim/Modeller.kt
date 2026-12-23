@@ -11,9 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import tr.mehaz.app.core.database.MiniJson
-import tr.mehaz.app.core.database.anlam.AnlamDizini
 import tr.mehaz.app.core.database.anlam.Vektor
-import tr.mehaz.app.kutuphane.KutuphaneDeposu
 import tr.mehaz.app.motor.AnlamModeli
 import tr.mehaz.app.motor.DilModeli
 import tr.mehaz.app.motor.ModelHatasi
@@ -72,36 +70,36 @@ object Modeller {
 
     fun model(c: Context, rol: ModelRolu): ModelKaydi? = oku(c).firstOrNull { it.id == secili[rol] }
 
-    /**
-     * Aramada kullanılacak Anlam modeli: seçili olan; dizini daha bitmediyse ve önceki modelin dizini bitmişse önceki
-     * (yeni model hazırlanırken arama kesilmez).
-     */
-    fun aramaModeli(c: Context): ModelKaydi? {
-        val s = model(c, ModelRolu.ANLAM) ?: return null
-        val dizin = AnlamDizini(KutuphaneDeposu.arama(c))
-        val kapsam = AnlamDizinleyici.kapsam(c)
-        if (dizin.durum(s.id, kapsam).hazir) return s
-        val once = oku(c).firstOrNull { it.id == ayar(c).getString("onceki_anlam", null) && it.id != s.id } ?: return s
-        return if (dizin.durum(once.id, kapsam).hazir) once else s
-    }
-
+    /** Aktif eder; aynı işteki öbür model pasif olur ve bellekten çıkar (3.3.1, K86). */
     fun sec(c: Context, k: ModelKaydi) {
         val app = c.applicationContext
         val eski = secili[k.rol]
         if (eski == k.id) return
-        val e = ayar(app).edit().putString("secili_${k.rol.anahtar}", k.id)
-        if (k.rol == ModelRolu.ANLAM && eski != null) e.putString("onceki_anlam", eski)
-        e.apply()
+        ayar(app).edit().putString("secili_${k.rol.anahtar}", k.id).apply()
         secili = secili + (k.rol to k.id)
         if (k.rol == ModelRolu.ANLAM) AnlamDizinleyici.yenidenBasla(app)
+        if (eski != null) bosalt(eski)
     }
+
+    /** Pasif: model çalışmaz, süren işi kesilir, bellekten çıkar; dosyası ve kitap taraması kalır (3.3.1, K86). */
+    fun pasif(c: Context, k: ModelKaydi) {
+        val app = c.applicationContext
+        if (secili[k.rol] != k.id) return
+        ayar(app).edit().remove("secili_${k.rol.anahtar}").apply()
+        secili = secili - k.rol
+        if (k.rol == ModelRolu.ANLAM) AnlamDizinleyici.yenidenBasla(app)
+        bosalt(k.id)
+    }
+
+    fun aktifMi(k: ModelKaydi): Boolean = secili[k.rol] == k.id
+
+    private fun bosalt(id: String) = isci.execute { runCatching { Motorlar.kapat(id) }.onFailure { Log.e(ETIKET, "Model kapatılamadı", it) } }
 
     /** Modeli, dizinini ve dosyasını siler. Kitaplara dokunmaz. */
     fun kaldir(c: Context, k: ModelKaydi) {
         val app = c.applicationContext
         ayar(app).edit().apply {
             if (secili[k.rol] == k.id) remove("secili_${k.rol.anahtar}")
-            if (ayar(app).getString("onceki_anlam", null) == k.id) remove("onceki_anlam")
         }.apply()
         yayinla(liste.orEmpty().filter { it.id != k.id }, secili.filterValues { it != k.id })
         AnlamDizinleyici.yenidenBasla(app)
@@ -171,9 +169,9 @@ object Modeller {
             if (it.moveToFirst()) (it.getString(0) ?: "model.gguf") to (if (it.isNull(1)) -1L else it.getLong(1)) else null
         } ?: ("model.gguf" to -1L)
         val bellek = ActivityManager.MemoryInfo().also { c.getSystemService(ActivityManager::class.java).getMemoryInfo(it) }.totalMem
-        if (boy > bellek * 6 / 10) throw ModelHatasi("Bu model bu telefonun belleği için büyük (${boyutYaz(boy)}). Daha küçük bir sürümünü seç.")
+        if (boy > bellek * 6 / 10) throw ModelHatasi("Bu telefon için büyük (${boyutYaz(boy)}).")
         val k = kok(c).apply { mkdirs() }
-        if (k.usableSpace < maxOf(boy, 0L) + EN_AZ_BOS_YER) throw ModelHatasi("Telefonda yer yetmiyor; en az ${boyutYaz(boy + EN_AZ_BOS_YER)} boş yer gerekli.")
+        if (k.usableSpace < maxOf(boy, 0L) + EN_AZ_BOS_YER) throw ModelHatasi("Yer yetmiyor; ${boyutYaz(boy + EN_AZ_BOS_YER)} gerekli.")
         val gecici = File(k, "ekleniyor.tmp")
         try {
             val md = MessageDigest.getInstance("SHA-256")
@@ -186,7 +184,7 @@ object Modeller {
                         val n = g.read(t)
                         if (n < 0) break
                         if (say == 0L && !(n >= 4 && t[0] == 'G'.code.toByte() && t[1] == 'G'.code.toByte() && t[2] == 'U'.code.toByte() && t[3] == 'F'.code.toByte())) {
-                            throw ModelHatasi("Bu dosya GGUF değil. Modelin adı .gguf ile biten dosyasını seç.")
+                            throw ModelHatasi("Model dosyası değil (.gguf olmalı).")
                         }
                         md.update(t, 0, n)
                         o.write(t, 0, n)
@@ -224,7 +222,7 @@ object Modeller {
             val tarif = ModelTarifi.sec(tarifler, rol, listOf(yalin, kunye.ad, kunye.mimari))
             return AnlamModeli.ac(f, klasor, tarif.enCok, tarif.havuz.kod, 4).use { m ->
                 val v = m.vektorler(listOf(tarif.soruMetni(MimIstemleri.DENEME_SORUSU), tarif.belgeMetni(null, "Deniz kıyısında rüzgâr esiyordu."))).map { Vektor.normalize(it) }
-                if (v.any { it == null } || v[0]!!.indices.sumOf { (v[0]!![it] * v[1]!![it]).toDouble() } > 0.9999) throw ModelHatasi("Bu model anlam araması için anlamlı sonuç üretmedi.")
+                if (v.any { it == null } || v[0]!!.indices.sumOf { (v[0]!![it] * v[1]!![it]).toDouble() } > 0.9999) throw ModelHatasi("Model doğru çalışmadı.")
                 ModelKaydi(id, rol, yalin, dosyaAdi, bayt, kunye.mimari, kunye.aciklama, m.boyut, tarif)
             }
         }

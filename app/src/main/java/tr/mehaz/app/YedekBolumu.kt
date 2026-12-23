@@ -100,20 +100,20 @@ fun YedekKarti() {
     }, {
         // 3.3.0 (K84): Mim'in hafızası yedeğe yalnız kullanıcı seçerse girer.
         AyarSatiri(
-            tr.mehaz.app.core.designsystem.MehazIcons.mim, "Hafızam da girsin", alt = "Mim'in hatırladığı sözlerin",
+            tr.mehaz.app.core.designsystem.MehazIcons.mimHarf, "Hafızam da",
             onClick = if (yedek is YedekDurumu.Calisiyor) null else ({ hafiza = !hafiza }),
             sag = { androidx.compose.material3.Switch(checked = hafiza, onCheckedChange = null) },
         )
     })
     Text(
-        if (kapsam == YedekKapsami.KISISEL) "Notlar, vurgular, yer imleri, pasajlar, Mim ile konuşmaların, düzelttiğin ve kontrol ettiğin sayfalar, son sayfalar ve ayarlar. Öbür kitap sayfaları girmez."
-        else "Bunlara ek olarak bütün kitaplar ve arama dizini.",
+        if (kapsam == YedekKapsami.KISISEL) "Notlar, vurgular, yer imleri, pasajlar, Mim konuşmaları, düzelttiğin sayfalar ve ayarlar."
+        else "Hepsi, kitaplarla birlikte.",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(horizontal = MehazTokens.Space.L.dp),
     )
     Text(
-        YedekHatirlatma.ozet(context) + ". Yedek tek bir .zip dosyasıdır; telefonun dışında da bir kopyasını sakla. Orijinal dosyalar (PDF, fotoğraf) yedeğe girmez. Geri yüklemeden önce ne değişeceği gösterilir.",
+        YedekHatirlatma.ozet(context) + ". Orijinal dosyalar ve modeller yedeğe girmez.",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(horizontal = MehazTokens.Space.L.dp),
@@ -180,7 +180,7 @@ internal fun YedekHatirlatmaKarti(onYedek: () -> Unit) {
         Column(Modifier.padding(horizontal = MehazTokens.Space.L.dp), verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.XS.dp)) {
             Text("30 gündür yedek almadın", style = MaterialTheme.typography.titleMedium)
             Text(
-                "Notların ve işaretlerin yalnız bu telefonda. Telefon bozulursa ya da uygulama silinirse kaybolur.",
+                "Notların yalnız bu telefonda.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

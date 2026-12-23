@@ -63,7 +63,7 @@ fun KitapSilmePenceresi() {
                         d.ozgunBoyut?.let { b ->
                             OnayKutusu(ozgun, "Orijinal dosyasını da sil (${tr.mehaz.app.kutuphane.Sistem.mb(b)})") { ozgun = it }
                             Text(
-                                if (ozgun) "Orijinal dosya da kalıcı olarak silinir." else "İşaretlemezsen uygulamada kalır: Ayarlar › Kütüphane › Orijinal dosyalar › Kitabı silinmiş.",
+                                if (ozgun) "Orijinal dosya da kalıcı olarak silinir." else "İşaretlemezsen Depolama'da kalır.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (ozgun) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                             )

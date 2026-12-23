@@ -17,8 +17,8 @@ android {
         applicationId = "tr.mehaz.app"
         minSdk = 35
         targetSdk = 36
-        versionCode = 108
-        versionName = "3.3.1-deneme"
+        versionCode = 109
+        versionName = "3.3.1"
 
         ndk {
             // Telefon: yalnız arm64-v8a (K70: release APK küçük kalsın). Emülatör için debug'a x86_64 eklenir.

@@ -21,8 +21,8 @@ object GlassPolicy {
 
     /** Ayar satırında gösterilen açıklama; kullanıcı kapattıysa açıklama yok. */
     fun explanation(blocker: GlassBlocker): String? = when (blocker) {
-        GlassBlocker.POWER_SAVE -> "Pil tasarrufu açık; cam geçici olarak kapalı."
-        GlassBlocker.THERMAL -> "Telefon ısındı; cam geçici olarak kapalı."
+        GlassBlocker.POWER_SAVE -> "Pil tasarrufu açık"
+        GlassBlocker.THERMAL -> "Telefon sıcak"
         GlassBlocker.NONE, GlassBlocker.USER_OFF -> null
     }
 }

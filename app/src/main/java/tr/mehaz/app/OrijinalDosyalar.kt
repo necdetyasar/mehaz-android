@@ -59,7 +59,7 @@ private fun oku(app: android.content.Context): List<Orijinal> {
 }
 
 /**
- * Ayarlar › Kütüphane › Orijinal dosyalar (3.0.3, K80): eklenen kitapların saklanan orijinalleri; ana dal, alt dal, eser
+ * Ayarlar › Depolama › Orijinaller (3.0.3, K80): eklenen kitapların saklanan orijinalleri; ana dal, alt dal, eser
  * ve boyutla. Biri ya da birkaçı seçilip silinir: kitabın metni, notlar ve arama kalır, yalnız "Özgün sayfa" kalkar.
  */
 @Composable
@@ -79,11 +79,11 @@ internal fun OrijinalDosyalarSayfasi() {
     if (hata) { Not("Liste okunamadı."); return }
     if (l == null) { Not("Okunuyor…"); return }
     if (l.isEmpty()) {
-        Not("Saklanan orijinal dosya yok. Bundan sonra eklediğin her kitabın dosyası burada durur. Daha önce eklenmiş kitap için aynı dosyayı yeniden seç: kitabın metni ve notların kalır, orijinali bağlanır.")
+        Not("Orijinal dosya yok")
         return
     }
     AyarGrubu({ DegerSatiri("${sayiYaz(l.size)} dosya", mb(l.sumOf { it.boyut })) })
-    Not("Bu dosyalar yalnız bu uygulamada durur; yedeğe girmez. Orijinali silince kitabın metni, notların ve arama kalır; yalnız \"Özgün sayfa\" açılmaz. Aynı dosyayı yeniden eklersen geri bağlanır.")
+    Not("Yedeğe girmez.")
 
     val (duran, silinmis) = l.partition { it.kitapVar }
     val tr = java.text.Collator.getInstance(java.util.Locale.forLanguageTag("tr"))
@@ -108,7 +108,7 @@ internal fun OrijinalDosyalarSayfasi() {
         enabled = secilenler.isNotEmpty() && !IceAktarma.mesgul,
         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
     ) { Text(if (secilenler.isEmpty()) "Silmek için seç" else "Seçilen ${sayiYaz(secilenler.size)} dosyayı sil · ${mb(secilenler.sumOf { it.boyut })}") }
-    if (IceAktarma.mesgul) Not("Kitap ekleme sürüyor; bitince silebilirsin.")
+    if (IceAktarma.mesgul) Not("Kitap ekleniyor; bitince silinebilir.")
 
     if (onay) {
         val kalan = secilenler.sumOf { it.kontrolsuz }

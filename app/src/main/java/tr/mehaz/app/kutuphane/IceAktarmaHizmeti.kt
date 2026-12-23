@@ -14,6 +14,7 @@ import android.os.Looper
 import android.os.PowerManager
 import android.util.Log
 import tr.mehaz.app.MainActivity
+import tr.mehaz.app.PilIsisi
 import tr.mehaz.app.R
 
 /**
@@ -89,11 +90,12 @@ class IceAktarmaHizmeti : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val (metin, yapilan, toplam) = IceAktarma.bildirimOzeti()
+        val yazi = metin + PilIsisi.ek(this)
         return Notification.Builder(this, KANAL)
             .setSmallIcon(R.drawable.ic_launcher_monochrome)
             .setContentTitle("Me'haz · kitap ekleniyor")
-            .setContentText(metin)
-            .setStyle(Notification.BigTextStyle().bigText(metin))
+            .setContentText(yazi)
+            .setStyle(Notification.BigTextStyle().bigText(yazi))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(ac)
@@ -111,7 +113,7 @@ class IceAktarmaHizmeti : Service() {
 
         /**
          * Kitap eklendi ya da eklenemedi (3.0.3): yalnız uygulama önde değilken. Kitap adı kilit ekranında görünmez.
-         * Dokununca Kitap ekle ekranı açılır.
+         * Dokununca Kütüphane açılır.
          */
         fun sonucBildir(context: Context, baslik: String, metin: String) {
             val nm = context.getSystemService(NotificationManager::class.java) ?: return
@@ -128,7 +130,7 @@ class IceAktarmaHizmeti : Service() {
                 .setSmallIcon(R.drawable.ic_launcher_monochrome)
                 .setContentTitle(baslik).setContentText(m).setStyle(Notification.BigTextStyle().bigText(m))
                 .setAutoCancel(true).setContentIntent(ac)
-            val acik = kur("Ayrıntı için dokunun").build()
+            val acik = kur("Ayrıntı için dokun").build()
             runCatching { nm.notify(SONUC_NO, kur(metin).setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(acik).build()) }
                 .onFailure { Log.w(ETIKET, "Sonuç bildirimi gösterilemedi", it) }
         }

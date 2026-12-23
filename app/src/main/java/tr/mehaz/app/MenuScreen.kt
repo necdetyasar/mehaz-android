@@ -58,25 +58,25 @@ import tr.mehaz.app.core.designsystem.MehazCover
 import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
 
-/** Ayarlar sekmesinin sayfaları (K71): kökte Görünüm · Kütüphane · Mim · Veriler · Hakkında; diğerleri alt sayfa. */
+/**
+ * Ayarlar sekmesinin sayfaları (3.3.1, K86): kökte Görünüm, Bildirimler · Modeller, Arama · Yedekleme, Depolama, Bakım ·
+ * Hakkında; diğerleri bunların alt sayfasıdır. Yeni ayar bu gruplardan birine girer; aynı iş iki sayfada bulunmaz.
+ */
 enum class MenuSayfa(val title: String) {
     GORUNUM("Görünüm"),
-    KUTUPHANE("Kütüphane"),
-    MIM("Mim"),
-    MIM_DENEME("Modelleri karşılaştır"),
-    BILDIRIM_DENEME("Bildirim denemesi"),
-    VERILER("Veriler"),
-    HAKKINDA("Hakkında"),
-    KITAP_EKLE("Kitap ekle"),
-    OCR("OCR"),
-    ORIJINALLER("Orijinal dosyalar"),
-    KAYITLAR("Hatalar ve kayıtlar"),
-    ARSIV("Arşiv"),
+    BILDIRIMLER("Bildirimler"),
+    MODELLER("Modeller"),
+    KARSILASTIR("Karşılaştır"),
+    ARAMA("Arama"),
     YEDEKLEME("Yedekleme"),
+    DEPOLAMA("Depolama"),
+    ORIJINALLER("Orijinaller"),
     TEMIZLIK("Temizlik"),
-    BAKIM("Sistem bakımı"),
-    LISANSLAR("Açık kaynak lisansları"),
-    TEKNIK("Teknik bilgiler"),
+    BAKIM("Bakım"),
+    KAYITLAR("Kayıtlar"),
+    HAKKINDA("Hakkında"),
+    GIZLILIK("Gizlilik"),
+    LISANSLAR("Lisanslar"),
 }
 
 @Stable
@@ -111,47 +111,30 @@ fun MenuScreen(
     glassExplanation: String?,
     versionText: String,
     onOpenLicense: (Int) -> Unit,
-    onOku: (String) -> Unit,
 ) {
     ScreenColumn(padding) {
         val sayfa = state.sayfa
         val ac: (MenuSayfa) -> Unit = { state.git(it) }
-        val geri = { state.geri() }
         if (sayfa == null) {
-            AyarlarKok(ac)
+            AyarlarKok(theme, ac)
             return@ScreenColumn
         }
-        val liste = tr.mehaz.app.kutuphane.Kitaplar.liste as? tr.mehaz.app.kutuphane.KitapListesi.Hazir
+        SubpageHeader(sayfa.title, onBack = { state.geri() })
         when (sayfa) {
-            MenuSayfa.ARSIV -> ArsivSayfasi(liste?.arsiv.orEmpty(), onBack = geri, onOku = onOku)
-            MenuSayfa.KITAP_EKLE -> KitapEkleSayfasi(onBack = geri, onOku = onOku)
-            else -> {
-                SubpageHeader(sayfa.title, onBack = geri)
-                when (sayfa) {
-                    MenuSayfa.GORUNUM -> GorunumSayfasi(theme, onThemeChange, glassUserEnabled, onGlassUserEnabledChange, glassExplanation)
-                    MenuSayfa.KUTUPHANE -> KutuphaneAyarSayfasi(
-                        arsivSayisi = liste?.arsiv?.size ?: 0,
-                        onArsiv = { ac(MenuSayfa.ARSIV) },
-                        onKitapEkle = { ac(MenuSayfa.KITAP_EKLE) },
-                        onOcr = { ac(MenuSayfa.OCR) },
-                        onOrijinal = { ac(MenuSayfa.ORIJINALLER) },
-                    )
-                    MenuSayfa.OCR -> OcrAyarSayfasi()
-                    MenuSayfa.MIM -> MimAyarSayfasi(onDeneme = { ac(MenuSayfa.MIM_DENEME) }, onBildirim = { ac(MenuSayfa.BILDIRIM_DENEME) })
-                    MenuSayfa.MIM_DENEME -> MimDenemeSayfasi()
-                    MenuSayfa.BILDIRIM_DENEME -> BildirimDenemeSayfasi()
-                    MenuSayfa.ORIJINALLER -> OrijinalDosyalarSayfasi()
-                    MenuSayfa.KAYITLAR -> KayitlarSayfasi()
-                    MenuSayfa.VERILER -> VerilerSayfasi(ac)
-                    MenuSayfa.YEDEKLEME -> YedekKarti()
-                    MenuSayfa.TEMIZLIK -> TemizlikSayfasi()
-                    MenuSayfa.BAKIM -> SistemSayfasi()
-                    MenuSayfa.HAKKINDA -> HakkindaSayfasi(versionText, ac)
-                    MenuSayfa.LISANSLAR -> LisanslarSayfasi(onOpenLicense)
-                    MenuSayfa.TEKNIK -> TeknikSayfasi(versionText)
-                    else -> Unit
-                }
-            }
+            MenuSayfa.GORUNUM -> GorunumSayfasi(theme, onThemeChange, glassUserEnabled, onGlassUserEnabledChange, glassExplanation)
+            MenuSayfa.BILDIRIMLER -> BildirimlerSayfasi()
+            MenuSayfa.MODELLER -> ModellerSayfasi(onKarsilastir = { ac(MenuSayfa.KARSILASTIR) })
+            MenuSayfa.KARSILASTIR -> MimDenemeSayfasi()
+            MenuSayfa.ARAMA -> AramaAyarSayfasi(onModeller = { ac(MenuSayfa.MODELLER) })
+            MenuSayfa.YEDEKLEME -> YedekKarti()
+            MenuSayfa.DEPOLAMA -> DepolamaSayfasi(ac)
+            MenuSayfa.ORIJINALLER -> OrijinalDosyalarSayfasi()
+            MenuSayfa.TEMIZLIK -> TemizlikSayfasi()
+            MenuSayfa.BAKIM -> BakimSayfasi(versionText, ac)
+            MenuSayfa.KAYITLAR -> KayitlarSayfasi()
+            MenuSayfa.HAKKINDA -> HakkindaSayfasi(versionText, ac)
+            MenuSayfa.GIZLILIK -> GizlilikMetni()
+            MenuSayfa.LISANSLAR -> LisanslarSayfasi(onOpenLicense)
         }
     }
 }
@@ -216,35 +199,35 @@ private fun DefterBolumu.silme(): Defterim.Silme? = when (this) {
 }
 
 private fun tekSilme(tur: Defterim.Silme, k: Defter.Kayit): SilmeIstegi = when (tur) {
-    Defterim.Silme.NOT -> SilmeIstegi("Not silinsin mi?", "Yalnız not silinir; vurgu okuyucuda kalır.", "Notu sil") { c, s -> Defterim.sil(c, tur, k.id, s) }
+    Defterim.Silme.NOT -> SilmeIstegi("Not silinsin mi?", "Vurgu kalır.", "Notu sil") { c, s -> Defterim.sil(c, tur, k.id, s) }
     Defterim.Silme.VURGU -> SilmeIstegi(
         "Vurgu silinsin mi?",
-        if (k.not.isNotBlank()) "Vurgu ve ona yazdığınız not birlikte silinir." else "Vurgu okuyucudan da kalkar.",
+        if (k.not.isNotBlank()) "Vurgu ve notu birlikte silinir." else "Vurgu okuyucudan da kalkar.",
         "Sil",
     ) { c, s -> Defterim.sil(c, tur, k.id, s) }
     Defterim.Silme.YER_IMI -> SilmeIstegi("Yer imi silinsin mi?", "Yer imi okuyucudan da kalkar.", "Sil") { c, s -> Defterim.sil(c, tur, k.id, s) }
-    Defterim.Silme.PASAJ -> SilmeIstegi("Pasaj silinsin mi?", "Pasaj Defterim'den kalkar; kitaptaki metin değişmez.", "Sil") { c, s -> Defterim.sil(c, tur, k.id, s) }
+    Defterim.Silme.PASAJ -> SilmeIstegi("Pasaj silinsin mi?", "Kitaptaki metin değişmez.", "Sil") { c, s -> Defterim.sil(c, tur, k.id, s) }
 }
 
 private fun tumSilme(tur: Defterim.Silme, sayi: Int): SilmeIstegi = when (tur) {
     Defterim.Silme.NOT -> SilmeIstegi(
         "Bütün notlar silinsin mi?",
-        "$sayi not silinir; vurgular kalır. Silmeden önce bir kopya alınır.",
+        "$sayi not silinir; vurgular kalır. Önce kopya alınır.",
         "Hepsini sil",
     ) { c, s -> Defterim.tumunuSil(c, tur, s) }
     Defterim.Silme.VURGU -> SilmeIstegi(
         "Bütün vurgular silinsin mi?",
-        "$sayi vurgu ve bunlara yazılmış bütün notlar silinir. Silmeden önce bir kopya alınır.",
+        "$sayi vurgu ve bunlara yazılmış bütün notlar silinir. Önce kopya alınır.",
         "Hepsini sil",
     ) { c, s -> Defterim.tumunuSil(c, tur, s) }
     Defterim.Silme.YER_IMI -> SilmeIstegi(
         "Bütün yer imleri silinsin mi?",
-        "$sayi yer imi silinir. Silmeden önce bir kopya alınır.",
+        "$sayi yer imi silinir. Önce kopya alınır.",
         "Hepsini sil",
     ) { c, s -> Defterim.tumunuSil(c, tur, s) }
     Defterim.Silme.PASAJ -> SilmeIstegi(
         "Bütün pasajlar silinsin mi?",
-        "$sayi pasaj silinir. Silmeden önce bir kopya alınır.",
+        "$sayi pasaj silinir. Önce kopya alınır.",
         "Hepsini sil",
     ) { c, s -> Defterim.tumunuSil(c, tur, s) }
 }
@@ -267,7 +250,7 @@ private fun DefterimSayfasi(state: MenuState, onOpenKayit: (Defter.Kayit) -> Uni
         if (uri == null) return@yaz
         if (metin == null) {
             // Dosya seçiliyken uygulama yeniden kurulduysa metin kaybolmuş olabilir; boş dosya yazılmaz.
-            hata = "Dışa aktarma yarım kaldı; lütfen yeniden deneyin."
+            hata = "Dışa aktarma yarım kaldı."
             return@yaz
         }
         val app = context.applicationContext
@@ -279,7 +262,7 @@ private fun DefterimSayfasi(state: MenuState, onOpenKayit: (Defter.Kayit) -> Uni
                 null
             } catch (t: Throwable) {
                 android.util.Log.e("Defterim", "Dışa aktarılamadı", t)
-                "Dışa aktarılamadı; dosya yazılamadı. Başka bir klasör seçip yeniden deneyin."
+                "Dosya yazılamadı."
             }
             ana.post {
                 hata = sonuc
@@ -393,10 +376,10 @@ private fun DefterimSayfasi(state: MenuState, onOpenKayit: (Defter.Kayit) -> Uni
     if (hepsi.isEmpty()) {
         Text(
             when (bolum) {
-                DefterBolumu.NOTLAR -> "Henüz not yok. Okurken bir vurguya dokunup not yazınca burada görünür."
-                DefterBolumu.VURGULAR -> "Henüz vurgu yok. Okurken metni seçip bir renge dokununca burada görünür."
-                DefterBolumu.PASAJLAR -> "Henüz pasaj yok. Araştır'da bir sonucun yanındaki kaydet düğmesine dokununca burada görünür."
-                else -> "Henüz yer imi yok. Okurken üstteki yer imi düğmesine dokununca burada görünür."
+                DefterBolumu.NOTLAR -> "Henüz not yok"
+                DefterBolumu.VURGULAR -> "Henüz vurgu yok"
+                DefterBolumu.PASAJLAR -> "Henüz pasaj yok"
+                else -> "Henüz yer imi yok"
             },
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -642,7 +625,7 @@ private fun DefterKarti(k: Defter.Kayit, bolum: DefterBolumu, eserAdiyla: Boolea
             }
             if (k.konumBelirsiz) {
                 Text(
-                    "Konum belirsiz: kitabın metni veya sayfası değişmiş. Kayıt korunuyor; sayfa yaklaşık yerde açılır.",
+                    "Yeri yaklaşık: metin değişmiş",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.padding(top = MehazTokens.Space.S.dp, end = MehazTokens.Space.S.dp),

@@ -65,7 +65,7 @@ object KonusServisi {
                 ana.post { sonra(r) }
             } catch (t: Throwable) {
                 Log.e(ETIKET, "Konuş kaydı yapılamadı", t)
-                ana.post { durum = durum.copy(yazilan = null, hata = "Şimdi kaydedilemedi. Biraz sonra yeniden dene.") }
+                ana.post { durum = durum.copy(yazilan = null, hata = "Kaydedilemedi.") }
             }
         }
     }
@@ -263,6 +263,7 @@ object KonusServisi {
                 var sinir = ((k.tarif.baglam - AYRILAN) * HARF_BELIRTEC).toInt().coerceAtLeast(1200)
                 var deneme = 0
                 while (true) {
+                    if (!Modeller.aktifMi(k)) throw ModelYok()
                     ham = ""
                     try {
                         val istem = listOf(DilModeli.Mesaj(DilModeli.Rol.SISTEM, sistem())) + KonusGecmisi.modele(d.mesajlar, sinir)
@@ -321,9 +322,9 @@ object KonusServisi {
                     mesajlar = if (m == null) durum.mesajlar else durum.mesajlar + m, yazilan = null,
                     modelGerek = hata is ModelYok,
                     hata = when {
-                        hata is ModelYok -> "Konuşmak için bir Dil modeli gerekli. Ayarlar › Mim'den ekleyebilirsin; model telefonda çalışır, internete çıkmaz."
-                        hata != null -> (hata as? ModelHatasi)?.message ?: "Mim şimdi cevap yazamadı."
-                        m == null && !durduruldu -> "Mim boş cevap verdi."
+                        hata is ModelYok -> "Dil modeli pasif."
+                        hata != null -> (hata as? ModelHatasi)?.message ?: "Cevap yazılamadı."
+                        m == null && !durduruldu -> "Boş cevap geldi."
                         else -> null
                     },
                 )

@@ -80,7 +80,7 @@ object ManaServisi {
             }
             val dil = runCatching { Modeller.model(app, ModelRolu.DIL) }.getOrNull()
             if (dil == null) {
-                gonder(d.copy(asama = null, not = "Mana için bir Dil modeli gerekli. Ayarlar › Mim'den ekleyebilirsin; model telefonda çalışır, internete çıkmaz."))
+                gonder(d.copy(asama = null, not = "Dil modeli pasif."))
                 return@sirada
             }
             gonder(d.copy(yerler = runCatching { yakinlar(app, kitap, sayfaNo, metin) }.onFailure { Log.w(ETIKET, "Yakın yer aranamadı", it) }.getOrDefault(emptyList())))
@@ -92,7 +92,7 @@ object ManaServisi {
                         val arapca = d.parcalar[i].arapca
                         gonder(d.copy(asama = "Toplu mana yazılıyor"))
                         val toplu = MimIstemleri.manayiDenetle(yaz(app, dil, MimIstemleri.topluMana(arapca), TOPLU_BELIRTEC, no))
-                            ?: throw ModelHatasi("Bu model bu metne Türkçe mana veremedi. Daha kısa bir yer seçmeyi ya da başka bir Dil modelini dene.")
+                            ?: throw ModelHatasi("Mana verilemedi. Daha kısa bir yer seç.")
                         gonder(d.copy(parcalar = parca { it.copy(toplu = toplu) }, asama = "Kırık mana yazılıyor"))
                         val satirlar = KirikMana.hizala(arapca, yaz(app, dil, MimIstemleri.kirikMana(arapca, toplu), KIRIK_BELIRTEC, no))
                         gonder(d.copy(parcalar = parca { it.copy(satirlar = satirlar.orEmpty()) }))
@@ -101,7 +101,7 @@ object ManaServisi {
                 } catch (t: Throwable) {
                     if (no != nesil.get()) return@execute
                     if ((t as? ModelHatasi)?.durduruldu != true) Log.e(ETIKET, "Mana verilemedi", t)
-                    gonder(d.copy(asama = null, not = (t as? ModelHatasi)?.message ?: "Mana şimdi verilemedi. Biraz sonra yeniden dene."))
+                    gonder(d.copy(asama = null, not = (t as? ModelHatasi)?.message ?: "Mana verilemedi."))
                 }
             }
         }
@@ -110,6 +110,8 @@ object ManaServisi {
     private fun yaz(app: Context, dil: ModelKaydi, mesajlar: List<Pair<DilModeli.Rol, String>>, enCok: Int, no: Int): String {
         val l = mesajlar.map { DilModeli.Mesaj(it.first, it.second) }
         repeat(3) {
+            // Parçalar arasında pasif yapılan model yeniden açılmaz.
+            if (!Modeller.aktifMi(dil)) throw ModelHatasi("Dil modeli pasif.")
             try {
                 return Motorlar.dil(app, dil) { m ->
                     synchronized(kesilsin) {
@@ -128,12 +130,12 @@ object ManaServisi {
                 if (!t.durduruldu || no != nesil.get()) throw t
             }
         }
-        throw ModelHatasi("Mana yarıda kaldı. Yeniden dene.")
+        throw ModelHatasi("Yarıda kaldı.")
     }
 
     /** Aynı konudaki yerler yalnız kullanıcıya gösterilir; modele vermek manayı düzeltmedi (K82 ölçümü). */
     private fun yakinlar(app: Context, kitap: String, sayfaNo: Int, metin: String): List<AnlamDizini.Yer> {
-        val model = Modeller.aramaModeli(app) ?: return emptyList()
+        val model = Modeller.model(app, ModelRolu.ANLAM) ?: return emptyList()
         val dizin = AnlamDizini(KutuphaneDeposu.arama(app))
         if (dizin.durum(model.id).hazirSayfa == 0) return emptyList()
         val sinir = IlgiSiniri.al(app, model, dizin) ?: return emptyList()

@@ -27,9 +27,9 @@ import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.hatirlatma.BildirimDenemesi
 import tr.mehaz.app.hatirlatma.DenemeKaydi
 
-/** Ayarlar › Mim › Bildirim denemesi (3.3.1, K85): hatırlatma vaktinde geliyor mu, telefonda ölçülür. */
+/** Ayarlar › Bildirimler (3.3.1, K85, K86): izinler ve bildirim denemesi (hatırlatma vaktinde geliyor mu, telefonda ölçülür). */
 @Composable
-internal fun BildirimDenemeSayfasi() {
+internal fun BildirimlerSayfasi() {
     val context = LocalContext.current
     var simdi by remember { mutableStateOf(System.currentTimeMillis()) }
     var acik by remember { mutableStateOf(BildirimDenemesi.bildirimAcik(context)) }
@@ -50,40 +50,39 @@ internal fun BildirimDenemeSayfasi() {
     }
     val l = BildirimDenemesi.anlar
 
-    Not("Hatırlatmalar vaktinde geliyor mu, önce bunu ölçelim. Dört bildirim denenir: 10 dakika, 1 saat, 3 saat sonra ve yarın sabah 08.30'da.")
     AyarBasligi("İzinler")
     AyarGrubu(
         {
             AyarSatiri(
-                MehazIcons.info, "Bildirim", alt = if (acik) "Açık" else "Kapalı; deneme için gerekli, dokunup aç",
+                MehazIcons.info, "Bildirim", deger = if (acik) "Açık" else "Kapalı",
                 altRenk = if (acik) null else MaterialTheme.colorScheme.error,
                 onClick = if (acik) null else ({ izin.launch(android.Manifest.permission.POST_NOTIFICATIONS) }),
             )
         },
         {
             AyarSatiri(
-                MehazIcons.history, "Tam vakit (alarm)", alt = if (tam) "Açık" else "Kapalı; açarsan iki yol birden ölçülür",
+                MehazIcons.history, "Tam vakit", deger = if (tam) "Açık" else "Kapalı",
                 onClick = { git(context, Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}"))) },
             )
         },
     )
+    AyarBasligi(if (l.isEmpty() || DenemeKaydi.bittiMi(l, simdi)) "Deneme" else "Deneme sürüyor")
     if (l.isEmpty()) {
         Button(onClick = { BildirimDenemesi.baslat(context) }, enabled = acik, modifier = Modifier.fillMaxWidth()) { Text("Denemeyi başlat") }
-        Not("Başlattıktan sonra uygulamayı son uygulamalardan kapat ve telefonu her zamanki gibi kullan. Gece 22.00–07.00 arasında bildirim çıkmaz, yalnız vardığı an yazılır.")
+        Not("Dört bildirim, son biri yarın 08.30'da. Başlatınca uygulamayı kapat.")
         return
     }
-    AyarBasligi(if (DenemeKaydi.bittiMi(l, simdi)) "Sonuç" else "Deneme sürüyor")
     AyarGrubuListe(l) { a -> AyarSatiri(null, DenemeKaydi.saat(a.plan), alt = DenemeKaydi.sonuc(a, simdi)) }
     if (DenemeKaydi.sorunVar(l, simdi)) {
-        Not("Geç kalan ya da gelmeyen var. Xiaomi uygulamayı uyutmuş olabilir. Aşağıdaki iki ayarı aç, sonra denemeyi yeniden başlat.")
+        Not("Geç kalan var. İkisini aç, yeniden dene.")
         AyarGrubu(
             {
-                AyarSatiri(MehazIcons.refresh, "Otomatik başlatma", alt = "Listede Me'haz'ı bul, aç", onClick = {
+                AyarSatiri(MehazIcons.refresh, "Otomatik başlatma", onClick = {
                     val xiaomi = Intent().setComponent(ComponentName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"))
                     if (!dene(context, xiaomi)) uygulamaBilgisi(context)
                 })
             },
-            { AyarSatiri(MehazIcons.pulse, "Pil tasarrufu", alt = "Uygulama bilgisi › Pil tasarrufu › Kısıtlama yok", onClick = { uygulamaBilgisi(context) }) },
+            { AyarSatiri(MehazIcons.pulse, "Pil tasarrufu", deger = "Kısıtlama yok", onClick = { uygulamaBilgisi(context) }) },
         )
     }
     OutlinedButton(
@@ -93,7 +92,7 @@ internal fun BildirimDenemeSayfasi() {
         },
         modifier = Modifier.fillMaxWidth(),
     ) { Text("Sonucu kopyala") }
-    OutlinedButton(onClick = { BildirimDenemesi.bitir(context) }, modifier = Modifier.fillMaxWidth()) { Text("Denemeyi bitir ve sıfırla") }
+    OutlinedButton(onClick = { BildirimDenemesi.bitir(context) }, modifier = Modifier.fillMaxWidth()) { Text("Sıfırla") }
 }
 
 private fun dene(c: Context, i: Intent): Boolean = runCatching { c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess

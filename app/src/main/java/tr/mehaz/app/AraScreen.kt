@@ -58,7 +58,8 @@ fun BulSonuclari(
     state: AraState,
     modifier: Modifier,
     onOpenBulgu: (kitap: String, sayfaNo: Int, terimler: List<String>) -> Unit,
-    onMimAyari: () -> Unit,
+    onAramaAyari: () -> Unit,
+    onModeller: () -> Unit,
 ) {
     val context = LocalContext.current
     val sonuc = state.sonuc
@@ -78,7 +79,7 @@ fun BulSonuclari(
     ) {
         item(key = "kutu") {
             Column(verticalArrangement = Arrangement.spacedBy(MehazTokens.Layout.CARD_GAP.dp)) {
-                SonucDurumu(sonuc, onYenidenAra = { state.ara(context) }, onSuzgeciKaldir = { state.suzgeciKaldir(context) }, onMimAyari = onMimAyari)
+                SonucDurumu(sonuc, sor = state.mod == AraModu.SOR, onYenidenAra = { state.ara(context) }, onSuzgeciKaldir = { state.suzgeciKaldir(context) }, onAramaAyari = onAramaAyari, onModeller = onModeller)
                 if (sonuc is AramaSonucu.Anlam) SorBasligi(sonuc, state.bekleyen != null, state::bekleyeniGoster)
                 Spacer(Modifier.height(MehazTokens.Space.XS.dp))
             }
@@ -107,7 +108,7 @@ fun BulSonuclari(
 
 /** Sonuç başlığı: sayı, kısmî uyarı, boş sonuç sebebi, arama sürüyor. */
 @Composable
-private fun SonucDurumu(sonuc: AramaSonucu, onYenidenAra: () -> Unit, onSuzgeciKaldir: () -> Unit, onMimAyari: () -> Unit) {
+private fun SonucDurumu(sonuc: AramaSonucu, sor: Boolean, onYenidenAra: () -> Unit, onSuzgeciKaldir: () -> Unit, onAramaAyari: () -> Unit, onModeller: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     when (sonuc) {
         AramaSonucu.Yok, is AramaSonucu.Anlam -> Unit
@@ -115,11 +116,17 @@ private fun SonucDurumu(sonuc: AramaSonucu, onYenidenAra: () -> Unit, onSuzgeciK
             CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
             Spacer(Modifier.width(MehazTokens.Space.M.dp))
             Text("Aranıyor…", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+            // Sor modelle çalışır, telefonu ısıtır; Bul ısıtmaz.
+            if (sor) PilIsisi(Modifier.padding(start = MehazTokens.Space.M.dp))
         }
         is AramaSonucu.Uyari -> Column {
             Text(sonuc.mesaj, style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant)
             if (sonuc.suzgeciKaldir) TextButton(onClick = onSuzgeciKaldir) { Text("Süzgeci kaldır") }
-            if (sonuc.mimAyari) TextButton(onClick = onMimAyari) { Text("Mim ayarlarını aç") }
+            when (sonuc.ayar) {
+                UyariAyari.MODELLER -> TextButton(onClick = onModeller) { Text("Modeller") }
+                UyariAyari.ARAMA -> TextButton(onClick = onAramaAyari) { Text("Tarama") }
+                null -> Unit
+            }
         }
         is AramaSonucu.Hazir -> {
             val o = sonuc.ozet
@@ -137,28 +144,27 @@ private fun SonucDurumu(sonuc: AramaSonucu, onYenidenAra: () -> Unit, onSuzgeciK
                 CardColumn {
                     Column(Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp)) {
                         Text(
-                            if (o.toplamSayfa == 0) "Henüz sonuç bulunamadı, ama arama dizini hazır değil." else "Kısmî sonuç: arama dizini hazır değil.",
+                            if (o.toplamSayfa == 0) "Dizin hazır değil" else "Kısmî sonuç",
                             style = MaterialTheme.typography.titleSmall,
                         )
                         Text(
                             buildString {
-                                append("Şu kitaplar henüz tam aranamadı: ")
+                                append("Eksik: ")
                                 append(eksikAdlar.take(4).joinToString(", "))
-                                if (eksikAdlar.size > 4) append(" ve ${eksikAdlar.size - 4} kitap daha")
+                                if (eksikAdlar.size > 4) append(" +${eksikAdlar.size - 4}")
                                 append(". ")
                                 when (dizin) {
-                                    is DizinDurumu.Hazirlaniyor -> append("Dizin hazırlanıyor: ${sayi(dizin.hazirSayfa)} / ${sayi(dizin.toplamSayfa)} sayfa. ")
-                                    is DizinDurumu.YerYok -> append("Telefonda yer az olduğu için dizin durdu; biraz yer açın. ")
+                                    is DizinDurumu.Hazirlaniyor -> append("${sayi(dizin.hazirSayfa)} / ${sayi(dizin.toplamSayfa)} sayfa hazır.")
+                                    is DizinDurumu.YerYok -> append("Yer yetmiyor.")
                                     is DizinDurumu.Hata -> append(dizin.mesaj).append(' ')
                                     else -> Unit
                                 }
-                                append("Hazır olunca yeniden arayın.")
                             },
                             style = MaterialTheme.typography.bodyMedium,
                             color = colors.onSurfaceVariant,
                         )
                         if (dizin is DizinDurumu.Hazir) {
-                            TextButton(onClick = onYenidenAra) { Text("Dizin hazır — yeniden ara") }
+                            TextButton(onClick = onYenidenAra) { Text("Yeniden ara") }
                         }
                     }
                 }
@@ -166,7 +172,7 @@ private fun SonucDurumu(sonuc: AramaSonucu, onYenidenAra: () -> Unit, onSuzgeciK
                 // Görev 4.4: sonuç süzgeç yüzünden yok.
                 Column {
                     Text(
-                        "$q süzgece uyan kitaplarda geçmiyor; süzgeç olmadan ${sayi(sonuc.suzgecsizSayfa!!)} sayfada geçiyor.",
+                        "$q süzgeçte bulunamadı; süzgeçsiz ${sayi(sonuc.suzgecsizSayfa!!)} sayfada var.",
                         style = MaterialTheme.typography.bodyLarge,
                         color = colors.onSurfaceVariant,
                     )
@@ -177,11 +183,11 @@ private fun SonucDurumu(sonuc: AramaSonucu, onYenidenAra: () -> Unit, onSuzgeciK
                     buildString {
                         append("$q ")
                         append(if (sonuc.kapsamBoyutu == 1) "bu kitapta" else "aranan ${sonuc.kapsamBoyutu} kitapta")
-                        append(" geçmiyor.")
+                        append(" bulunamadı.")
                         if (sonuc.sorgu.kip == AramaNormu.Kip.TAM_IFADE && ' ' in sonuc.sorgu.ifade) {
-                            append(" Kelimeler arka arkaya geçmiyor olabilir: + ile “Tüm kelimeler”i seçin.")
+                            append(" + › Eşleşme › Tüm kelimeler’i dene.")
                         }
-                        if (sonuc.kapsamBoyutu < sonuc.kitaplar.size) append(" Kapsamı genişletmek için + ile Kapsam seçimini değiştirin.")
+                        if (sonuc.kapsamBoyutu < sonuc.kitaplar.size) append(" Kapsam dar.")
                     },
                     style = MaterialTheme.typography.bodyLarge,
                     color = colors.onSurfaceVariant,

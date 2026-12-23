@@ -1,6 +1,7 @@
 package tr.mehaz.app.mim
 
 import android.content.Context
+import tr.mehaz.app.UyariAyari
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
@@ -63,7 +64,7 @@ object SorServisi {
 
     sealed interface Yanit {
         data class Sonuc(val sonuc: SorSonucu, val yenidenSiralandi: Boolean) : Yanit
-        data class Olmadi(val mesaj: String, val mimAyari: Boolean = false) : Yanit
+        data class Olmadi(val mesaj: String, val ayar: UyariAyari? = null) : Yanit
     }
 
     private class Is(val no: Int, val soru: String, val kapsam: List<String>?, val diller: Set<String>, val model: ModelKaydi, val yayinla: (Yanit) -> Unit) {
@@ -99,16 +100,16 @@ object SorServisi {
         AramaServisi.sirada {
             if (no != nesil.get()) return@sirada
             try {
-                val model = Modeller.aramaModeli(app)
+                val model = Modeller.model(app, ModelRolu.ANLAM)
                 if (model == null) {
-                    gonder(no, yayinla, Yanit.Olmadi("Sor'un çalışması için bir Anlam modeli gerekli. Model telefonda çalışır, internete çıkmaz.", mimAyari = true))
+                    gonder(no, yayinla, Yanit.Olmadi("Anlam modeli pasif.", UyariAyari.MODELLER))
                     return@sirada
                 }
                 val d = AnlamDizini(KutuphaneDeposu.arama(app)).durum(model.id, kapsam)
                 if (d.hazirSayfa == 0) {
                     gonder(
                         no, yayinla,
-                        Yanit.Olmadi("Aranacak kitaplar daha taranmadı. Tarama Ayarlar › Mim'de görünür; ilk kitaplar bitince Sor çalışmaya başlar.", mimAyari = true),
+                        Yanit.Olmadi("Kitaplar daha taranmadı.", UyariAyari.ARAMA),
                     )
                     return@sirada
                 }
@@ -126,7 +127,7 @@ object SorServisi {
                 if (i.ceviri == Ceviri.Suruyor) ceviriIsci.execute { cevirVeSirala(app, i, dil!!) }
             } catch (t: Throwable) {
                 Log.e(ETIKET, "Sorulamadı", t)
-                gonder(no, yayinla, Yanit.Olmadi((t as? ModelHatasi)?.message ?: "Arama şimdi yapılamadı. Uygulamayı kapatıp yeniden açmayı dene; kitapların etkilenmedi.", mimAyari = t is ModelHatasi))
+                gonder(no, yayinla, Yanit.Olmadi((t as? ModelHatasi)?.message ?: "Arama yapılamadı.", if (t is ModelHatasi) UyariAyari.MODELLER else null))
             }
         }
     }
@@ -192,7 +193,7 @@ object SorServisi {
 
     private fun cevirVeSirala(app: Context, i: Is, dil: ModelKaydi) {
         if (i.no != nesil.get()) return
-        val metin = try {
+        val metin = if (!Modeller.aktifMi(dil)) null else try {
             cevir(app, dil, i.soru) { i.no == nesil.get() }
         } catch (t: Throwable) {
             if ((t as? ModelHatasi)?.durduruldu == true || i.no != nesil.get()) return

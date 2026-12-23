@@ -44,21 +44,25 @@ import tr.mehaz.app.mim.TaramaDurumu
 
 /** Sor'un başlangıç ekranında, kutunun altında: model yoksa ya da tarama sürüyorsa tek satır bilgi. */
 @Composable
-internal fun SorHazirligi(onMimAyari: () -> Unit) {
+internal fun SorHazirligi(onAramaAyari: () -> Unit, onModeller: () -> Unit) {
     val context = LocalContext.current
     LaunchedEffect(Unit) { Modeller.yukle(context) }
+    val pasif = Modeller.liste != null && ModelRolu.ANLAM !in Modeller.secili
     val metin = when {
         Modeller.liste == null -> null
-        ModelRolu.ANLAM !in Modeller.secili -> "Sor için önce bir model ekle"
+        pasif -> "Anlam modeli pasif"
         else -> when (val d = AnlamDizinleyici.durum) {
-            is TaramaDurumu.Suruyor -> "Kitaplar taranıyor · %${yuzde(d.hazir, d.toplam)}"
+            is TaramaDurumu.Suruyor -> "Taranıyor · %${yuzde(d.hazir, d.toplam)}"
             is TaramaDurumu.Bekliyor -> "Tarama bekliyor · ${d.sebep}"
-            is TaramaDurumu.Durduruldu -> "Tarama durduruldu · %${yuzde(d.hazir, d.toplam)}"
+            is TaramaDurumu.Durduruldu -> "Tarama durdu · %${yuzde(d.hazir, d.toplam)}"
             is TaramaDurumu.Hata -> "Tarama durdu"
             else -> null
         }
     } ?: return
-    TextButton(onClick = onMimAyari) { Text(metin, textAlign = TextAlign.Center) }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        TextButton(onClick = if (pasif) onModeller else onAramaAyari) { Text(metin, textAlign = TextAlign.Center) }
+        if (AnlamDizinleyici.durum is TaramaDurumu.Suruyor && !pasif) PilIsisi()
+    }
 }
 
 internal fun yuzde(hazir: Int, toplam: Int): Int = if (toplam <= 0) 0 else (hazir * 100L / toplam).toInt()
@@ -72,36 +76,37 @@ internal fun SorBasligi(s: AramaSonucu.Anlam, yeniVar: Boolean, onYeni: () -> Un
     Column(verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.XS.dp)) {
         Text(
             when {
-                r.bulunamadi && r.ceviri == Ceviri.Suruyor -> "“${r.soru}” Türkçe yazılışıyla bulunamadı; Arapçasına da bakılıyor."
-                r.bulunamadi -> "“${r.soru}” kitaplarında bulunamadı."
-                r.yerler.isEmpty() && r.ceviri == Ceviri.Suruyor -> "Türkçesiyle ilgili bir yer bulunamadı; Arapçasıyla da bakılıyor."
-                r.yerler.isEmpty() -> "Aranan kitaplarda bununla ilgili bir yer bulunamadı."
-                else -> "En yakın ${r.yerler.size} yer · Mim yanılabilir, yerini kitaptan kontrol et"
+                r.bulunamadi && r.ceviri == Ceviri.Suruyor -> "“${r.soru}” Türkçesi bulunamadı, Arapçasına bakılıyor."
+                r.bulunamadi -> "“${r.soru}” bulunamadı."
+                r.yerler.isEmpty() && r.ceviri == Ceviri.Suruyor -> "Türkçesi bulunamadı, Arapçasına bakılıyor."
+                r.yerler.isEmpty() -> "İlgili yer bulunamadı."
+                else -> "${r.yerler.size} yer · yapay zekâ buldu, yanılabilir"
             },
             style = if (r.bulunamadi) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium,
             color = if (r.bulunamadi) MaterialTheme.colorScheme.onSurface else gri,
         )
         if (!r.bulunamadi && r.yerler.isNotEmpty() && r.eksik.isNotEmpty() && r.ceviri !is Ceviri.Hazir) {
-            Text("Kitaplarında geçmeyen: ${r.eksik.joinToString(", ")}", style = kucuk, color = gri)
+            Text("Geçmeyen: ${r.eksik.joinToString(", ")}", style = kucuk, color = gri)
         }
         if (r.tarananKitap < r.toplamKitap) {
-            Text("${r.toplamKitap} kitaptan ${r.tarananKitap} tanesi tarandı; kalanlar tarandıkça sonuçlar tamamlanır.", style = kucuk, color = gri)
+            Text("${r.tarananKitap} / ${r.toplamKitap} kitap tarandı", style = kucuk, color = gri)
         }
         when (val c = r.ceviri) {
             Ceviri.Gereksiz -> Unit
             Ceviri.Suruyor -> Row(verticalAlignment = Alignment.CenterVertically) {
                 CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
                 Spacer(Modifier.width(MehazTokens.Space.S.dp))
-                Text("Soru Arapçaya çevriliyor, sonuçlar yenilenecek", style = kucuk, color = gri)
+                Text("Arapçaya çevriliyor", style = kucuk, color = gri)
+                PilIsisi(Modifier.padding(start = MehazTokens.Space.S.dp))
             }
-            Ceviri.ModelYok -> if (r.bulunamadi) Text("Yalnız Türkçe yazılışına bakıldı. Dil modeli eklersen Arapçasına da bakılır.", style = kucuk, color = gri) else Text("Yalnız Türkçe soruyla arandı. Dil modeli eklersen Arapça kitaplarda da daha iyi bulur.", style = kucuk, color = gri)
-            Ceviri.Olmadi -> Text("Soru Arapçaya çevrilemedi; yalnız Türkçesiyle arandı.", style = kucuk, color = gri)
+            Ceviri.ModelYok -> Text("Yalnız Türkçe arandı · Dil modeli pasif", style = kucuk, color = gri)
+            Ceviri.Olmadi -> Text("Yalnız Türkçe arandı", style = kucuk, color = gri)
             is Ceviri.Hazir -> {
-                Text("Aramada kullanılan Arapça soru (modelin çevirisi):", style = kucuk, color = gri)
+                Text("Modelin çevirisi:", style = kucuk, color = gri)
                 Text(c.metin, style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Rtl), color = gri, modifier = Modifier.fillMaxWidth())
             }
         }
-        if (yeniVar) OutlinedButton(onClick = onYeni) { Text("Arapça soruyla yenilenen sonuçları göster") }
+        if (yeniVar) OutlinedButton(onClick = onYeni) { Text("Yeni sonuçlar") }
     }
 }
 
@@ -109,7 +114,7 @@ internal fun SorBasligi(s: AramaSonucu.Anlam, yeniVar: Boolean, onYeni: () -> Un
 internal fun SorSonu(s: AramaSonucu.Anlam, yukleniyor: Boolean, onDaha: () -> Unit) {
     if (!s.sor.dahaVar) return
     OutlinedButton(onClick = onDaha, enabled = !yukleniyor, modifier = Modifier.fillMaxWidth()) {
-        Text(if (yukleniyor) "Getiriliyor…" else "Daha fazla göster")
+        Text(if (yukleniyor) "Getiriliyor…" else "Daha fazla")
     }
 }
 
@@ -118,7 +123,7 @@ internal fun SorSonu(s: AramaSonucu.Anlam, yukleniyor: Boolean, onDaha: () -> Un
 internal fun ElenenYerler(s: AramaSonucu.Anlam, yukleniyor: Boolean, onGoster: () -> Unit) {
     if (s.sor.dahaVar || (s.sor.elenen == 0 && !s.sor.bulunamadi) || s.sor.ceviri == Ceviri.Suruyor) return
     TextButton(onClick = onGoster, enabled = !yukleniyor, modifier = Modifier.fillMaxWidth()) {
-        Text(if (s.sor.yerler.isEmpty()) "Yine de en yakın yerleri göster" else "Daha az ilgili yerleri de göster", textAlign = TextAlign.Center)
+        Text(if (s.sor.yerler.isEmpty()) "Yine de göster" else "Az ilgililer", textAlign = TextAlign.Center)
     }
 }
 

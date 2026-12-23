@@ -226,7 +226,7 @@ object IceAktarma {
             parolayiBirak()
             sonuclar = emptyList()
             if (GeriYuklemeIsi.calisiyor) {
-                val m = "Yedekten geri yükleme sürüyor; bitince yeniden deneyin."
+                val m = "Geri yükleme sürüyor."
                 aktif = null
                 adimlar = listOf(Adim("hata", "Eklenemedi", AdimDurumu.HATA, m))
                 eklenen = null
@@ -342,7 +342,7 @@ object IceAktarma {
             val bosYer = minOf(app.filesDir.usableSpace, app.getDatabasePath("x").parentFile?.usableSpace ?: Long.MAX_VALUE)
             val t = toplam
             if (t != null && t * 4 > bosYer) {
-                throw KitapDosyasiHatasi("Telefonda yeterli boş yer yok: dosyanın yaklaşık dört katı kadar yer gerekir (dosya ${boyut(t)}, boş yer ${boyut(bosYer)}).")
+                throw KitapDosyasiHatasi("Yer yetmiyor: dosya ${boyut(t)}, dört katı gerekir, boş ${boyut(bosYer)}.")
             }
             val f = File(i.klasor, "%04d.bin".format(Locale.ROOT, k))
             tekSha = app.contentResolver.openInputStream(u)?.use { girdi ->
@@ -396,7 +396,7 @@ object IceAktarma {
         durum = IceAktarmaDurumu.IptalEdildiDurum
         adimlar = listOf(
             Adim("dosya", "Dosya hazır", AdimDurumu.TAMAM, ilk.ad),
-            Adim("ocr", "Yarıda kaldı", AdimDurumu.UYARI, "Uygulama kapanınca durdu. Sürdür'e basınca devam eder; OCR ile okunan PDF sayfaları yeniden okunmaz."),
+            Adim("ocr", "Yarıda kaldı", AdimDurumu.UYARI, "Uygulama kapanınca durdu."),
         )
         bekleyenler += isler.drop(1)
         kuyrukYaz()
@@ -440,9 +440,9 @@ object IceAktarma {
         ilerlet(context.applicationContext)
     }
 
-    private const val DURAKLATILDI = "OCR ile okunan sayfalar saklandı; Sürdür'e basınca kaldığı yerden devam eder. Uygulamayı kapatsan da burada durur."
+    private const val DURAKLATILDI = "Okunan sayfalar saklandı."
 
-    private fun duraklatmaYazisi() = if (ocrOnbellekli) DURAKLATILDI else "Sürdür'e basınca fotoğraflar baştan okunur. Uygulamayı kapatsan da burada durur."
+    private fun duraklatmaYazisi() = if (ocrOnbellekli) DURAKLATILDI else "Sürdürünce fotoğraflar baştan okunur."
 
     /** OCR sürüyor: "Duraklat" gösterilir (okunan sayfalar saklanır, [surdur] kaldığı yerden devam eder). */
     val ocrSuruyor: Boolean get() = calisiyor && ocrAdimda
@@ -458,7 +458,7 @@ object IceAktarma {
         duraklatilan = null
         val yeni = diskten(i.klasor)
         if (yeni == null) {
-            val m = "Yarıda kalan dosyanın kopyası bulunamadı; dosyayı yeniden seçin."
+            val m = "Yarım dosya bulunamadı; yeniden seç."
             aktif = null
             adimlar = listOf(Adim("hata", "Eklenemedi", AdimDurumu.HATA, m))
             durum = IceAktarmaDurumu.Hata(m)
@@ -485,6 +485,18 @@ object IceAktarma {
             IceAktarmaDurumu.IptalEdildiDurum -> if (duraklatilan == null) { aktif = null; durum = IceAktarmaDurumu.Bos; adimlar = emptyList(); dosyaAdi = null }
             else -> Unit
         }
+    }
+
+    /** Kütüphane'deki hata satırı kapatıldı: sonuç ve parola bekleyen kopya bırakılır (3.3.1, K86). */
+    fun sonucuKapat() {
+        if (calisiyor || duraklatilan != null) return
+        parolayiBirak()
+        sonuclar = emptyList()
+        aktif = null
+        durum = IceAktarmaDurumu.Bos
+        adimlar = emptyList()
+        eklenen = null
+        dosyaAdi = null
     }
 
     /** Bildirim için kısa ilerleme (metin, yapılan, toplam); yalnız OCR sürerken anlamlı. */
@@ -575,7 +587,7 @@ object IceAktarma {
                 if (cok) "${sayi(is_.dosyalar.size)} fotoğraf" else listOfNotNull(ad, boyut(dosya.length())).joinToString(" · "),
             )
             val t = if (cok) DosyaTuru.GORSEL else turBul(ilkBaytlar(dosya), ad, is_.mime)
-                ?: throw KitapDosyasiHatasi("Bu dosya türü eklenemiyor. Eklenebilenler: PDF, EPUB, Word (DOCX), TXT, MD, OpenITI, fotoğraf (JPEG, PNG, WebP, HEIC) ve Me'haz kütüphane dosyası (HTML).")
+                ?: throw KitapDosyasiHatasi("Bu tür eklenemiyor. Olanlar: PDF, EPUB, DOCX, TXT, MD, OpenITI, fotoğraf, Me'haz HTML.")
             tur = t
             yaz(IceAktarmaDurumu.Taraniyor)
             val rapor = when (t) {
@@ -599,7 +611,7 @@ object IceAktarma {
             is_.parolaIstendi = true
             hata(
                 e,
-                if (parola == null) "Bu PDF parolayla korunuyor. Parolayı yazıp Aç'a basın; parola saklanmaz." else "Parola tutmadı. Yeniden deneyin.",
+                if (parola == null) "PDF parolalı." else "Parola tutmadı.",
                 kaydet = false,
             )
         } catch (e: KitapDosyasiHatasi) {
@@ -608,8 +620,8 @@ object IceAktarma {
             when {
                 // Okuma motoru ortasında kesilince kendi hatasıyla döner; bu bir sorun değil, istenen durdurmadır.
                 is_.iptal -> { kalsin = is_.duraklat; kesildi(a) }
-                e is OutOfMemoryError -> hata(e, "Bellek yetersiz kaldı; içe aktarma durdu. Eklenen kitaplar korunur.")
-                else -> hata(e, "Beklenmeyen bir sorun oldu, içe aktarma durdu. Eklenen kitaplar korunur. Ayrıntı: Ayarlar › Veriler › Hatalar ve kayıtlar.")
+                e is OutOfMemoryError -> hata(e, "Bellek yetmedi; kitap eklenmedi.")
+                else -> hata(e, "Beklenmeyen sorun; kitap eklenmedi.")
             }
         } finally {
             ocrOzeti = null
@@ -648,16 +660,14 @@ object IceAktarma {
     private fun ozgunuSakla(app: Context, i: Is, tur: DosyaTuru, k: KitapSonucu, a: Adimlar) {
         if (k.durum != KitapSonucu.Durum.EKLENDI && k.durum != KitapSonucu.Durum.YENILENDI && k.durum != KitapSonucu.Durum.ZATEN_VAR) return
         a.yaz("ozgun", "Orijinal dosya saklanıyor", AdimDurumu.SURUYOR)
-        val nerede = if (tur == DosyaTuru.PDF || tur == DosyaTuru.GORSEL) "Okuyucuda \"Özgün sayfa\" ile açılır" else "Kitap bilgilerinde \"Özgün dosyayı aç\" ile açılır"
         when (OzgunDosya.sakla(app, i.sha, i.dosyalar, tur, i.ad)) {
             OzgunDosya.Sonuc.SAKLANDI -> a.yaz(
                 "ozgun", if (k.durum == KitapSonucu.Durum.ZATEN_VAR) "Orijinal dosya bağlandı" else "Orijinal dosya saklandı", AdimDurumu.TAMAM,
-                nerede + if (k.durum == KitapSonucu.Durum.ZATEN_VAR) "; kitabın metni ve notların değişmedi" else "",
             )
-            OzgunDosya.Sonuc.ZATEN -> a.yaz("ozgun", "Orijinal dosya zaten saklı", AdimDurumu.ATLANDI, nerede)
+            OzgunDosya.Sonuc.ZATEN -> a.yaz("ozgun", "Orijinal dosya zaten saklı", AdimDurumu.ATLANDI)
             OzgunDosya.Sonuc.OLMADI -> {
                 Sistem.olay(app, "OZGUN_SAKLANAMADI", mapOf("tur" to HataKodlari.turNo(tur.name), "bos_mb" to app.filesDir.usableSpace / (1024 * 1024)))
-                a.yaz("ozgun", "Orijinal dosya saklanamadı", AdimDurumu.UYARI, "Telefonda yer yetmedi. Kitap eklendi; yer açıp aynı dosyayı yeniden seçince orijinali bağlanır.")
+                a.yaz("ozgun", "Orijinal dosya saklanamadı", AdimDurumu.UYARI, "Yer yetmedi; kitap yine eklendi.")
             }
         }
     }
@@ -666,7 +676,7 @@ object IceAktarma {
     private fun kesildi(a: Adimlar) {
         val ocrVardi = ocrOzeti != null
         if (yurutulen?.duraklat == true) a.iptal(duraklatmaYazisi(), duraklatildi = true)
-        else a.iptal(if (ocrVardi && ocrOnbellekli) "İptal edildi; kitap eklenmedi. OCR ile okunan sayfalar saklandı: aynı dosyayı yeniden seçince kaldığı yerden sürer." else null)
+        else a.iptal(if (ocrVardi && ocrOnbellekli) "Kitap eklenmedi; okunan sayfalar saklandı." else null)
         yaz(IceAktarmaDurumu.IptalEdildiDurum)
     }
 
@@ -717,7 +727,7 @@ object IceAktarma {
     private const val EN_BUYUK_METIN = 20L * 1024 * 1024
 
     private fun metin(app: Context, dosya: File, sha: String, ad: String, tur: DosyaTuru, a: Adimlar): IceAktarmaRaporu {
-        if (dosya.length() > EN_BUYUK_METIN) throw KitapDosyasiHatasi("Metin dosyası çok büyük (en çok 20 MB). Dosyayı bölüp ayrı ayrı ekleyin.")
+        if (dosya.length() > EN_BUYUK_METIN) throw KitapDosyasiHatasi("Metin dosyası çok büyük (en çok 20 MB).")
         a.ekle("tur", "Tür: ${tur.ad}", AdimDurumu.SURUYOR)
         a.ekle("duzen", "Sayfalara bölünecek")
         a.ekle("kunye", "Kaynak bilgileri hazırlanacak")
@@ -751,7 +761,7 @@ object IceAktarma {
             DosyaTuru.EPUB -> Bicimler.epubMd(dosya)
             DosyaTuru.DOCX -> Bicimler.docxMd(dosya)
             else -> {
-                if (dosya.length() > EN_BUYUK_METIN) throw KitapDosyasiHatasi("Metin dosyası çok büyük (en çok 20 MB). Dosyayı bölüp ayrı ayrı ekleyin.")
+                if (dosya.length() > EN_BUYUK_METIN) throw KitapDosyasiHatasi("Metin dosyası çok büyük (en çok 20 MB).")
                 Bicimler.openItiMd(BelgeMetni.coz(dosya.readBytes()).metin)
             }
         }

@@ -23,10 +23,22 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.DpOffset
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Icon
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,6 +64,10 @@ class KutuphaneState {
     var dal by mutableStateOf<String?>(null)
     /** Kütüphane › Arşiv sayfası açık mı (Görev 4.5). */
     var arsivAcik by mutableStateOf(false)
+    /** Süren ya da eklenemeyen kitabın ayrıntısı açık mı (3.3.1, K86). */
+    var ekleAcik by mutableStateOf(false)
+    /** + menüsü açık mı: arkadaki sayfa kararır ([MehazApp]). */
+    var ekleMenusu by mutableStateOf(false)
     var araAcik by mutableStateOf(false)
     var sorgu by mutableStateOf("")
     var sira by mutableStateOf(KutuphaneSirasi.EKLENME)
@@ -59,6 +75,14 @@ class KutuphaneState {
 
     /** Bilgisi düzenlenen kitabın kimliği; null ise düzenleme kapalı. */
     var duzenle by mutableStateOf<String?>(null)
+
+    /** Raflara dön: paylaşılan dosya ve bildirim Kütüphane'yi buradan açar. */
+    fun koke() {
+        dal = null
+        arsivAcik = false
+        ekleAcik = false
+        duzenle = null
+    }
 
     fun gorunenKitaplar(hepsi: List<KitapKaydi>): List<KitapKaydi> =
         KutuphaneListesi.sirala(KutuphaneListesi.dalaGore(KutuphaneListesi.ara(hepsi, sorgu), dallar), sira)
@@ -83,10 +107,14 @@ fun KutuphaneScreen(
     onOpenKitap: (String) -> Unit,
     /** Dokunuş: okuyucu (kaldığı yerden; hiç açılmadıysa kitap kapağıyla). */
     onOku: (String) -> Unit,
-    onKitapEkle: () -> Unit,
 ) {
     KitapSilmePenceresi()
+    val ekleme = rememberKitapEkleme()
     ScreenColumn(padding) {
+        if (state.ekleAcik) {
+            KitapEkleSayfasi(ekleme, onBack = { state.ekleAcik = false }, onOku = onOku)
+            return@ScreenColumn
+        }
         val hepsi = when (liste) {
             KitapListesi.Yukleniyor -> {
                 ScreenTitle("Kütüphane")
@@ -98,9 +126,7 @@ fun KutuphaneScreen(
                 return@ScreenColumn
             }
             is KitapListesi.Hata -> {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    ScreenTitle("Kütüphane")
-                }
+                ScreenTitle("Kütüphane")
                 Text(liste.mesaj, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.error)
                 return@ScreenColumn
             }
@@ -112,12 +138,11 @@ fun KutuphaneScreen(
             return@ScreenColumn
         }
         if (hepsi.isEmpty()) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                ScreenTitle("Kütüphane")
-            }
+            ScreenTitle("Kütüphane")
+            EklemeSatiri(ekleme) { state.ekleAcik = true }
             ArsivBildirimi()
-            BosKutuphane(onKitapEkle)
-            if (arsiv.isNotEmpty()) TextButton(onClick = { state.arsivAcik = true }) { Text("Arşiv (${sayiYaz(arsiv.size)})") }
+            BosKutuphane(ekleme)
+            ArsivSatiri(arsiv.size) { state.arsivAcik = true }
             return@ScreenColumn
         }
 
@@ -134,9 +159,8 @@ fun KutuphaneScreen(
             val raf = KutuphaneListesi.raflar(kitaplar).firstOrNull { it.id == rafId }
             val baslik = if (rafId == KutuphaneListesi.DALSIZ_ID) KutuphaneListesi.DALSIZ else IlimDallari.all.firstOrNull { it.id == rafId }?.title ?: ""
             SubpageHeader(baslik, onBack = { state.dal = null })
-            if (rafId == KutuphaneListesi.DALSIZ_ID) DalsizAciklamasi()
             if (raf == null) {
-                Text("Bu rafta kitap kalmadı.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Raf boş", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
                 KapakIzgarasi(raf.kitaplar, onOku, onOpenKitap)
             }
@@ -150,14 +174,10 @@ fun KutuphaneScreen(
                 state.araAcik = !state.araAcik
                 if (!state.araAcik) state.sorgu = ""
             }
-            BaslikDugmesi(MehazIcons.filter, "Filtre", secili = state.dallar.isNotEmpty(), onClick = onOpenFilter)
-            // K72: Sırala Claude tipi açılır menü (alttan panel değil).
-            Box {
-                var siraAcik by remember { mutableStateOf(false) }
-                BaslikDugmesi(MehazIcons.sort, "Sırala", secili = state.sira != KutuphaneSirasi.EKLENME) { siraAcik = true }
-                SecimMenusu(siraAcik, { siraAcik = false }, KutuphaneSirasi.entries.map { Secenek(it, it.label) }, state.sira, { state.sira = it })
-            }
+            BaslikDugmesi(MehazIcons.filter, "Filtre", secili = state.dallar.isNotEmpty() || state.sira != KutuphaneSirasi.EKLENME, onClick = onOpenFilter)
+            EkleDugmesi(ekleme, state)
         }
+        EklemeSatiri(ekleme) { state.ekleAcik = true }
         ArsivBildirimi()
         if (state.araAcik) {
             MehazSearchField(
@@ -200,16 +220,10 @@ fun KutuphaneScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        if (hepsi.any { it.dal == null }) {
-            Text(
-                "Kapağa dokununca kitap açılır; uzun basınca bilgileri ve \"Bilgileri düzenle\" (ilim dalı, cilt) açılır.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
         raflar.forEach { raf ->
             RafGorunumu(raf, onSeeAll = { state.dal = raf.id }, onOku = onOku, onOpenKitap = onOpenKitap)
         }
+        ArsivSatiri(arsiv.size) { state.arsivAcik = true }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 "${sayiYaz(hepsi.size)} kitap · ${sayiYaz(hepsi.sumOf { it.sayfaSayisi })} sayfa",
@@ -217,9 +231,51 @@ fun KutuphaneScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f),
             )
-            if (arsiv.isNotEmpty()) TextButton(onClick = { state.arsivAcik = true }) { Text("Arşiv (${sayiYaz(arsiv.size)})") }
         }
     }
+}
+
+/** Yeşil yuvarlak + (3.3.1, K86): menü yerinde açılır, açıkken × olur. */
+@Composable
+private fun EkleDugmesi(ekleme: KitapEkleme, state: KutuphaneState) {
+    val acik = state.ekleMenusu
+    DisposableEffect(Unit) { onDispose { state.ekleMenusu = false } }
+    Box {
+        Box(Modifier.size(48.dp).clickable(role = Role.Button, onClickLabel = "Kitap ekle") { state.ekleMenusu = !acik }, contentAlignment = Alignment.Center) {
+            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary, modifier = Modifier.size(40.dp)) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(painterResource(if (acik) MehazIcons.close else MehazIcons.plus), contentDescription = "Kitap ekle", tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(22.dp))
+                }
+            }
+        }
+        EkleMenusu(acik, { state.ekleMenusu = false }, ekleme)
+    }
+}
+
+@Composable
+private fun EkleMenusu(acik: Boolean, onKapat: () -> Unit, ekleme: KitapEkleme) {
+    DropdownMenu(
+        expanded = acik, onDismissRequest = onKapat, shape = RoundedCornerShape(24.dp), containerColor = MaterialTheme.colorScheme.surface,
+        tonalElevation = 0.dp, shadowElevation = 8.dp, offset = DpOffset(0.dp, 4.dp),
+    ) {
+        for ((icon, ad, is_) in listOf(
+            Triple(MehazIcons.dosya, "Dosya", ekleme.dosya),
+            Triple(MehazIcons.fotograf, "Fotoğraf", ekleme.fotograf),
+            Triple(MehazIcons.kamera, "Kamera", ekleme.kamera),
+        )) DropdownMenuItem(
+            text = { Text(ad, style = MaterialTheme.typography.bodyLarge) },
+            leadingIcon = { Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(24.dp)) },
+            contentPadding = PaddingValues(horizontal = MehazTokens.Space.XL.dp),
+            modifier = Modifier.width(200.dp).heightIn(min = 54.dp),
+            onClick = { onKapat(); is_() },
+        )
+    }
+}
+
+/** Raflardan kaldırılan kitaplar: tek yeri Kütüphane'nin altı. */
+@Composable
+private fun ArsivSatiri(sayi: Int, onAc: () -> Unit) {
+    if (sayi > 0) AyarGrubu({ AyarSatiri(MehazIcons.library, "Arşiv", deger = sayiYaz(sayi), onClick = onAc, ileri = true) })
 }
 
 /** "«X» arşive kaldırıldı · Geri al" (Görev 4.5); kapatılınca veya geri alınınca kaybolur. */
@@ -244,13 +300,8 @@ private fun ArsivBildirimi() {
 internal fun ArsivSayfasi(arsiv: List<KitapKaydi>, onBack: () -> Unit, onOku: (String) -> Unit) {
     val baglam = LocalContext.current
     SubpageHeader("Arşiv", onBack = onBack)
-    Text(
-        "Arşivdeki kitaplar raflarda ve aramada görünmez. Notları, vurguları, yer imleri ve okuma konumu silinmez; geri alınınca hepsiyle döner.",
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
     if (arsiv.isEmpty()) {
-        Text("Arşiv boş.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Arşiv boş", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         return
     }
     CardColumn {
@@ -280,31 +331,22 @@ internal fun ArsivSayfasi(arsiv: List<KitapKaydi>, onBack: () -> Unit, onOku: (S
     }
 }
 
+/** Boş Kütüphane: ortada tek düğme (3.3.1, K86). */
 @Composable
-private fun BosKutuphane(onKitapEkle: () -> Unit) {
-    CardColumn {
-        Column(
-            Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.M.dp),
-            verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp),
-        ) {
-            Text("Henüz kitap yok", style = MaterialTheme.typography.titleMedium)
-            Text(
-                "Kütüphane.html dosyanı Ayarlar › Kütüphane › Kitap ekle bölümünden ekleyebilirsin. Dosya telefonda kalır, hiçbir yere gönderilmez.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Button(onClick = onKitapEkle, modifier = Modifier.fillMaxWidth()) { Text("Kitap ekle") }
+private fun BosKutuphane(ekleme: KitapEkleme) {
+    var acik by remember { mutableStateOf(false) }
+    Column(
+        Modifier.fillMaxWidth().padding(vertical = (LocalConfiguration.current.screenHeightDp * 0.2f).dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.L.dp),
+    ) {
+        Icon(painterResource(MehazIcons.library), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(56.dp))
+        Text("Henüz kitap yok", style = MaterialTheme.typography.titleMedium)
+        Box {
+            Button(onClick = { acik = true }) { Text("Kitap ekle") }
+            EkleMenusu(acik, { acik = false }, ekleme)
         }
     }
-}
-
-@Composable
-private fun DalsizAciklamasi() {
-    Text(
-        "Bu kitapların ilim dalı henüz seçilmedi. Kapağa uzun basıp \"Bilgileri düzenle\" ile dalını seçebilirsin; kapak rengi dala göre değişir.",
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
 }
 
 /** 360dp'de üç eşit kapak; büyük yazıda iki. */

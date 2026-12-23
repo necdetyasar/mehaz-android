@@ -85,11 +85,11 @@ import tr.mehaz.app.mim.ModelRolu
 import tr.mehaz.app.mim.Modeller
 
 /**
- * Konuş (3.3.0, K84; düzeni kullanıcı onayladı): üstte geri, ton, konuşmalar ve Hafızam; ortada konuşma, altta Bul ve
+ * Mim (3.3.0, K84; 3.3.1 K86: adı Konuş'tu; düzeni kullanıcı onayladı): üstte geri, ton, konuşmalar ve Hafızam; ortada konuşma, altta Bul ve
  * Sor'daki kutunun aynısı. Bütün işler [KonusServisi]'nde; ekran yalnız gösterir.
  */
 @Composable
-fun KonusEkrani(padding: PaddingValues, ara: AraState, onSecenekler: () -> Unit, onMimAyari: () -> Unit) {
+fun KonusEkrani(padding: PaddingValues, ara: AraState, onSecenekler: () -> Unit, onModeller: () -> Unit) {
     val context = LocalContext.current
     LaunchedEffect(Unit) {
         Modeller.yukle(context)
@@ -106,7 +106,7 @@ fun KonusEkrani(padding: PaddingValues, ara: AraState, onSecenekler: () -> Unit,
         when (ara.konus) {
             KonusSayfasi.GECMIS -> Konusmalar { ara.konus = KonusSayfasi.SOHBET }
             KonusSayfasi.HAFIZAM -> Hafizam { ara.konus = KonusSayfasi.SOHBET }
-            else -> Sohbet(ara, onSecenekler, onMimAyari)
+            else -> Sohbet(ara, onSecenekler, onModeller)
         }
     }
 }
@@ -131,7 +131,7 @@ private fun Hap(metin: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun ColumnScope.Sohbet(ara: AraState, onSecenekler: () -> Unit, onMimAyari: () -> Unit) {
+private fun ColumnScope.Sohbet(ara: AraState, onSecenekler: () -> Unit, onModeller: () -> Unit) {
     val context = LocalContext.current
     val d = KonusServisi.durum
     UstSatir("Mim", { ara.konus = null }) {
@@ -145,13 +145,13 @@ private fun ColumnScope.Sohbet(ara: AraState, onSecenekler: () -> Unit, onMimAya
         YuvarlakDugme(MehazIcons.notebook, "Hafızam") { ara.konus = KonusSayfasi.HAFIZAM }
     }
     if (d.sohbet == null && d.mesajlar.isEmpty() && d.yazilan == null) {
-        Acilis(Modifier.weight(1f), onMimAyari)
+        Acilis(Modifier.weight(1f), onModeller)
     } else {
-        Mesajlar(d, Modifier.weight(1f), onSor = { ara.sordaAra(context, it) }, onMimAyari = onMimAyari)
+        Mesajlar(d, Modifier.weight(1f), onSor = { ara.sordaAra(context, it) }, onModeller = onModeller)
     }
     YazmaKutusu(d.yazilan != null, onSecenekler)
     Text(
-        "Mim yanılabilir. Söyledikleri kaynak değildir.",
+        "Mim yanılabilir, kaynak değildir.",
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth().padding(top = MehazTokens.Space.S.dp),
     )
@@ -159,7 +159,7 @@ private fun ColumnScope.Sohbet(ara: AraState, onSecenekler: () -> Unit, onMimAya
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Acilis(modifier: Modifier, onMimAyari: () -> Unit) {
+private fun Acilis(modifier: Modifier, onModeller: () -> Unit) {
     val context = LocalContext.current
     Column(
         modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
@@ -170,7 +170,7 @@ private fun Acilis(modifier: Modifier, onMimAyari: () -> Unit) {
         Text("Bugün nasılsın?", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onBackground)
         val soz = KonusServisi.sorulacakSoz()
         when {
-            Modeller.liste != null && ModelRolu.DIL !in Modeller.secili -> TextButton(onClick = onMimAyari) { Text("Konuşmak için önce bir Dil modeli ekle", textAlign = TextAlign.Center) }
+            Modeller.liste != null && ModelRolu.DIL !in Modeller.secili -> TextButton(onClick = onModeller) { Text("Dil modeli pasif", textAlign = TextAlign.Center) }
             soz != null -> Kart {
                 Text("${KonusIstemi.tarih(soz.olusturma)} günü söz vermiştin. Yaptın mı?", style = MaterialTheme.typography.bodyLarge)
                 Text("“${soz.metin}”", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -202,7 +202,7 @@ private fun IkiDugme(ilk: String, onIlk: () -> Unit, ikinci: String, onIkinci: (
 }
 
 @Composable
-private fun Mesajlar(d: KonusServisi.Durum, modifier: Modifier, onSor: (String) -> Unit, onMimAyari: () -> Unit) {
+private fun Mesajlar(d: KonusServisi.Durum, modifier: Modifier, onSor: (String) -> Unit, onModeller: () -> Unit) {
     val context = LocalContext.current
     val liste = rememberLazyListState()
     // Ters liste: en alttaki satır 0'dır. Kullanıcı yukarı kaydırmadıysa yazılan metin hep görünür.
@@ -217,7 +217,7 @@ private fun Mesajlar(d: KonusServisi.Durum, modifier: Modifier, onSor: (String) 
             item("hata") {
                 Kart {
                     Text(h, style = MaterialTheme.typography.bodyMedium)
-                    if (d.modelGerek) Button(onClick = onMimAyari) { Text("Mim ayarları") }
+                    if (d.modelGerek) Button(onClick = onModeller) { Text("Modeller") }
                     else if (l.lastOrNull()?.rol == SohbetGecmisi.Rol.BEN) OutlinedButton(onClick = { KonusServisi.yeniden(context) }) { Text("Yeniden dene") }
                 }
             }
@@ -227,9 +227,13 @@ private fun Mesajlar(d: KonusServisi.Durum, modifier: Modifier, onSor: (String) 
                 if (y.isEmpty()) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = MehazTokens.Space.XS.dp)) {
                         CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                        Text("Düşünüyor", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = MehazTokens.Space.S.dp))
+                        Text("Düşünüyor", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = MehazTokens.Space.S.dp))
+                        PilIsisi()
                     }
-                } else MimYazisi(y)
+                } else Column(verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
+                    MimYazisi(y)
+                    PilIsisi(Modifier.padding(start = MehazTokens.Space.XS.dp))
+                }
             }
         }
         items(l.indices.reversed().toList(), key = { l[it].id }) { i ->
@@ -262,7 +266,7 @@ private fun Mesajlar(d: KonusServisi.Durum, modifier: Modifier, onSor: (String) 
 /** Yalnız arama ekranını açar; arama izni gerekmez, kendiliğinden aramaz. */
 private fun ara(c: Context, no: String) {
     runCatching { c.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$no"))) }
-        .onFailure { android.widget.Toast.makeText(c, "Telefon uygulaması açılamadı. $no numarasını elle ara.", android.widget.Toast.LENGTH_LONG).show() }
+        .onFailure { android.widget.Toast.makeText(c, "Açılamadı. $no numarasını elle ara.", android.widget.Toast.LENGTH_LONG).show() }
 }
 
 @Composable
@@ -311,7 +315,7 @@ private fun YazmaKutusu(yaziyor: Boolean, onSecenekler: () -> Unit) {
     ) {
         Row(Modifier.padding(MehazTokens.Space.S.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
             Surface(shape = CircleShape, color = renkler.surfaceVariant, modifier = Modifier.size(44.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onSecenekler)) {
-                Box(contentAlignment = Alignment.Center) { Icon(painterResource(MehazIcons.plus), contentDescription = "Bul, Sor, Konuş", tint = renkler.onSurface, modifier = Modifier.size(24.dp)) }
+                Box(contentAlignment = Alignment.Center) { Icon(painterResource(MehazIcons.plus), contentDescription = "Bul, Sor, Mim", tint = renkler.onSurface, modifier = Modifier.size(24.dp)) }
             }
             BasicTextField(
                 value = yazi, onValueChange = { yazi = it.take(KonusServisi.EN_UZUN_YAZI) },
@@ -357,10 +361,9 @@ private fun ColumnScope.Konusmalar(onGeri: () -> Unit) {
             AyarSatiri(null, s.baslik, alt = KonusIstemi.tarih(s.guncelleme), onClick = { KonusServisi.sec(context, s); onGeri() }, sag = { SilDugmesi("“${s.baslik}” konuşmasını sil") { silinecek = s } })
         }
         if (l.isNotEmpty()) TextButton(onClick = { hepsi = true }, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text("Bütün konuşmaları sil", color = MaterialTheme.colorScheme.error) }
-        Not("Konuşmalar yalnız bu telefonda durur. Hafızam ayrıdır; konuşma silinince oradaki kayıtlar kalır.")
     }
     silinecek?.let { s -> Onay("Bu konuşma silinsin mi?", "“${s.baslik}”\n\nGeri getirilemez.", "Sil", { silinecek = null }) { KonusServisi.sohbetSil(context, s.id) } }
-    if (hepsi) Onay("Bütün konuşmalar silinsin mi?", "${l.size} konuşma silinir, geri getirilemez. Hafızam kalır.", "Hepsini sil", { hepsi = false }) { KonusServisi.sohbetleriSil(context) }
+    if (hepsi) Onay("Bütün konuşmalar silinsin mi?", "${l.size} konuşma silinir, geri gelmez. Hafızam kalır.", "Hepsini sil", { hepsi = false }) { KonusServisi.sohbetleriSil(context) }
 }
 
 @Composable

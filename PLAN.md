@@ -14,7 +14,8 @@ Aşama sırası ve kapsamın **tek yetkili belgesi** budur. Kullanım: Claude Co
 | **Mim** (K81): esnek model altyapısı, **Sor**, deneme ekranı | Bitti (3.1.0); telefonda denendi |
 | Mim: **Mana** ve Sor'da ilgisizleri ayırma (K82) | Kodlandı (3.2.0); telefonda onay bekliyor |
 | Mim: **Konuş** ve hafıza (3.3.0) | Kodlandı (K84), telefon denemesi bekliyor |
-| Mim: ezber defteri ve hatırlatma (3.3.1) · **Ses** (3.4.0) | Yapılacak; sırayla, her biri telefonda onaylanınca |
+| **Yeni düzen** (3.3.1, K86): tek yer kuralı, Aktif/Pasif modeller, pil ısısı, kısa yazılar | Kodlandı, telefon denemesi bekliyor |
+| Mim: ezber defteri ve hatırlatma (3.3.2) · **Ses** (3.4.0) | Yapılacak; sırayla, her biri telefonda onaylanınca |
 
 Biten aşamaların (0–5, T, 8, 9, 11) eski kartları git geçmişindedir (`3ef4ef9`, `PLAN.md`). Koddaki "Görev 2.4", "Görev 8.4" gibi atıflar o kartlaradır.
 
@@ -23,14 +24,14 @@ Derleniyor · testler geçiyor (geçmeyenler açıkça yazılı) · INTERNET izn
 
 ---
 ## Aşama 6 — Mim: Sor ve Mana (K81)
-> Tek modül **Mim**; kipler + panelinde: **Bul** (kelime araması, modelsiz) · **Sor** · **Konuş**. "Vird" adı kalktı, yerine Konuş. 1.6.0–1.25.0'daki ilk Mim'in kartları git geçmişindedir (`git show fe54f3f:PLAN.md`), kodu `4606fbb`'dedir; bugünkü uygulamayı anlatmaz.
+> Tek modül **Mim**; kipler + panelinde: **Bul** (kelime araması, modelsiz) · **Sor** · **Mim** (sohbet; 3.3.1'e kadar adı Konuş'tu, K86). "Vird" adı kalktı. 1.6.0–1.25.0'daki ilk Mim'in kartları git geçmişindedir (`git show fe54f3f:PLAN.md`), kodu `4606fbb`'dedir; bugünkü uygulamayı anlatmaz.
 
 Bu aşamanın her görevinde oku: `docs/05_ARAMA_MIM/MODELLER.md`, `docs/05_ARAMA_MIM/MIM.md`.
 
 Bütün parçalarda geçerli: motor modelden bağımsızdır (koda model adı girmez) · sözlük kullanılmaz · modelin çalıştığı her adımda sıkı sistem metni vardır · modelin yazdığı kaynak sayılmaz.
 
 ### 6.1 Esnek model altyapısı ve Sor (3.1.0) · Tek seferde · Zor
-- a) Dört model yeri: **Anlam · Dil · Dinleme · Ses**. Anlam ve Dil 3.1.0'da çalışır (GGUF); Dinleme ve Ses önizleme. Modele özgü ayar tarif dosyasındadır. Yeni Anlam modeli kitapları yeniden tarar, bitene dek eskisi çalışır, geri dönülebilir.
+- a) Dört model yeri: **Anlam · Dil · Dinleme · Ses**. Anlam ve Dil 3.1.0'da çalışır (GGUF); Dinleme ve Ses önizleme. Modele özgü ayar tarif dosyasındadır. Yeni Anlam modeli kitapları yeniden tarar, aynı rolde tek model aktiftir (3.3.1: eskisine kendiliğinden düşülmez, K86).
 - b) + paneli: Bul · Sor · Konuş (önizleme).
 - c) **Sor:** Türkçe soru + (Dil modeli varsa) Arapça çevirisi; iki vektörün toplamıyla anlam araması; Türkçe ve Arapça ayrı sıralanır, ikisinden de sonuç gelir. Cevap yazmaz; yer, metin ve sayfa veritabanından. Kapsam, süzgeç ve sonuç düzeni Bul ile aynı.
 - d) **Deneme ekranı:** aynı soru iki modele; sonuçlar yan yana; ilgili / ilgisiz işareti.
@@ -57,7 +58,13 @@ Oku: `docs/06_HIFZ_VIRD/HAFIZA.md`
 - Hafıza telefonda bir defterdir: "Hatırlayayım mı?" ile yazılır, **Hafızam** sayfasında görülür, düzeltilir, silinir (OpenAmika yöntemi; sözler olduğu gibi saklanır).
 - Konuşmalar telefonda saklanır; tek tek ya da toplu silinir (K83).
 
-### 7.1b Ezber defteri ve hatırlatma (3.3.1) · Parçalı · Zor
+### 7.1a Yeni düzen (3.3.1, K86) · Parçalı · Zor
+Oku: `docs/01_URUN/URUN.md`, `docs/02_TASARIM/TASARIM.md` bölüm 9
+- Her işin tek yeri: Ayarlar dört grup; kitap ekleme Kütüphane'de +; Konuş'un adı Mim; Bul ve Sor aynı ekran; modellerde Aktif/Pasif; ağır işte pil ısısı; bütün uygulamada kısa yazılar.
+
+Telefonda: Ayarlar'ın dört grubu, + ile ekleme, modeli pasif yapma, Mim düğmesi, ısı işareti.
+
+### 7.1b Ezber defteri ve hatırlatma (3.3.2) · Parçalı · Zor
 Oku: `docs/06_HIFZ_VIRD/HATIRLATMA.md`
 - Önce Xiaomi'de alarm denemesi. Ezber defteri (yeni ders, yakın tekrar, eski tekrar), tekrar günleri, bildirim (günde en çok 3, 22:00–07:00 sessiz); Konuş defteri ve verilen sözleri bilir.
 

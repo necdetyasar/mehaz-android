@@ -153,7 +153,7 @@ class MainActivity : ComponentActivity() {
         @Volatile var onde = false
             private set
 
-        /** Ana ekran Ayarlar › Kütüphane › Kitap ekle'yi açar ve sıfırlar. */
+        /** Ana ekran Kütüphane'yi açar ve sıfırlar. */
         var kitapEkleAc by mutableStateOf(false)
 
         fun kitapEkleNiyeti(context: Context): Intent =

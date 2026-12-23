@@ -9,18 +9,26 @@ import java.io.File
 import java.security.MessageDigest
 
 /**
- * OCR ayarları: Ayarlar › Kütüphane › OCR. 3.0.2 (K79): "Ne zaman" ayarı kalktı, Nuqta kitap eklerken çalışmaz;
+ * OCR ayarları: Ayarlar › Modeller › Okuma. 3.0.2 (K79): "Ne zaman" ayarı kalktı, Nuqta kitap eklerken çalışmaz;
  * 3.0.3 (K80): "Kontrol et" ekranında "Nuqta ile yeniden oku" ile yalnız açık sayfayı okur.
  */
 object OcrAyarlari {
     enum class Boy(val ad: String, val aciklama: String, val piksel: Int) {
-        HASSAS("Hassas", "2,4 MP: en doğru, daha yavaş", NuqtaBoyut.HASSAS),
-        HIZLI("Hızlı", "1,2 MP: yaklaşık iki kat hızlı, birkaç kelime daha fazla hata", NuqtaBoyut.HIZLI),
+        HASSAS("Hassas", "En doğru", NuqtaBoyut.HASSAS),
+        HIZLI("Hızlı", "İki kat hızlı", NuqtaBoyut.HIZLI),
     }
 
     private fun p(c: Context) = c.applicationContext.getSharedPreferences("ocr", Context.MODE_PRIVATE)
 
     fun boy(c: Context): Boy = runCatching { Boy.valueOf(p(c).getString("boy", null) ?: "") }.getOrDefault(Boy.HIZLI)
+
+    /** Pasif yapılan Nuqta çalışmaz, dosyası kalır (3.3.1, K86). */
+    fun aktif(c: Context): Boolean = p(c).getBoolean("aktif", true)
+
+    fun aktif(c: Context, a: Boolean) {
+        p(c).edit().putBoolean("aktif", a).apply()
+        if (!a) NuqtaMotoru.durdur()
+    }
 
     fun boy(c: Context, b: Boy) = p(c).edit().putString("boy", b.name).apply()
 }
@@ -36,16 +44,22 @@ object NuqtaMotoru {
     /** Sayfayı okur; [kesildi] true olunca (ve [durdurucu] çağrılınca) bırakır. Açılamazsa null. */
     fun oku(c: Context, g: tr.mehaz.app.core.pdf.GriGoruntu, piksel: Int, kesildi: () -> Boolean, durdurucu: (Durdurulabilir?) -> Unit): Nuqta.Sonuc? =
         synchronized(kilit) {
-            if (kesildi()) return null
+            if (kesildi() || !OcrAyarlari.aktif(c)) return null
             ac(c)?.use { nq ->
                 durdurucu(Durdurulabilir { nq.durdur() })
+                calisan = nq
                 try {
                     if (kesildi()) null else nq.oku(g, piksel)
                 } finally {
+                    calisan = null
                     durdurucu(null)
                 }
             }
         }
+
+    @Volatile private var calisan: Nuqta? = null
+
+    fun durdur() { calisan?.durdur() }
 
     private const val ETIKET = "MehazNuqta"
 
@@ -79,8 +93,8 @@ object NuqtaMotoru {
         val k = klasor(c).apply { mkdirs() }
         val toplam = c.contentResolver.openAssetFileDescriptor(uri, "r")?.use { it.length } ?: -1L
         val tahmin = Nuqta.boyutaGore(toplam)
-            ?: throw EklemeHatasi("Bu dosya Nuqta dosyalarından biri değil (boyutu tutmadı). Gerekenler: ${Nuqta.Dosya.Q4.ad} ve ${Nuqta.Dosya.MMPROJ.ad}.")
-        if (k.usableSpace < toplam + 200L * 1024 * 1024) throw EklemeHatasi("Telefonda yer yetmiyor.")
+            ?: throw EklemeHatasi("Bu dosya Nuqta dosyası değil.")
+        if (k.usableSpace < toplam + 200L * 1024 * 1024) throw EklemeHatasi("Yer yetmiyor.")
         val gecici = File(k, "${tahmin.ad}.tmp")
         val md = MessageDigest.getInstance("SHA-256")
         try {
@@ -99,7 +113,7 @@ object NuqtaMotoru {
                 }
             } ?: throw EklemeHatasi("Dosya açılamadı.")
             val ozet = md.digest().joinToString("") { "%02x".format(it) }
-            if (ozet != tahmin.ozet) throw EklemeHatasi("Dosya bozuk ya da farklı bir sürüm (özet tutmadı). Hugging Face'ten yeniden indirin.")
+            if (ozet != tahmin.ozet) throw EklemeHatasi("Dosya bozuk; yeniden indir.")
             val hedef = File(k, tahmin.ad)
             hedef.delete()
             if (!gecici.renameTo(hedef)) throw EklemeHatasi("Dosya yerine konamadı.")

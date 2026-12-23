@@ -14,6 +14,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -44,7 +45,7 @@ import tr.mehaz.app.mim.SonucIsaretleri
 import tr.mehaz.app.mim.TaramaDurumu
 import tr.mehaz.app.okuyucu.OkuyucuActivity
 
-/** Ayarlar › Mim › Modelleri karşılaştır (3.1.0, K81): kendi sorunu iki modele sor, sonuçları yan yana gör. */
+/** Ayarlar › Modeller › Karşılaştır (3.1.0, K81): kendi sorunu iki modele sor, sonuçları yan yana gör. */
 @Composable
 internal fun MimDenemeSayfasi() {
     val context = LocalContext.current
@@ -72,17 +73,17 @@ internal fun MimDenemeSayfasi() {
     AyarGrubu(
         {
             AcilirSecim(
-                "Ne karşılaştırılsın", k.rol,
+                "Tür", k.rol,
                 listOf(
-                    Secenek(ModelRolu.ANLAM, "Anlam modelleri", aciklama = "Bulduğu yerler yan yana"),
-                    Secenek(ModelRolu.DIL, "Dil modelleri", aciklama = "Arapça çevirileri yan yana"),
+                    Secenek(ModelRolu.ANLAM, ModelRolu.ANLAM.ad),
+                    Secenek(ModelRolu.DIL, ModelRolu.DIL.ad),
                 ),
                 { k.rol = it; k.temizle() }, etkin = k.calisan == null,
             )
         },
     )
     if (modeller.size < 2) {
-        Not("Karşılaştırmak için Ayarlar › Mim'de iki ${k.rol.ad} modeli ekli olmalı; şimdi ${modeller.size} tane var.")
+        Not("İki ${k.rol.ad} modeli gerekli; ${modeller.size} tane var.")
         return
     }
     val secenekler = modeller.map { Secenek(it.id, it.ad) }
@@ -90,29 +91,30 @@ internal fun MimDenemeSayfasi() {
         { AcilirSecim("Birinci model", secim.getOrNull(0) ?: "", secenekler, { sec(0, it) }, etkin = k.calisan == null) },
         { AcilirSecim("İkinci model", secim.getOrNull(1) ?: "", secenekler, { sec(1, it) }, etkin = k.calisan == null) },
         *if (k.rol == ModelRolu.ANLAM) arrayOf<@Composable () -> Unit>({
-            AyarSatiri(MehazIcons.library, "Kitaplar", alt = "Birkaç kitap yeter; ne kadar az, o kadar çabuk", deger = if (k.kitaplar.isEmpty()) "Seç" else "${k.kitaplar.size} kitap", onClick = { kitapSecimi = true })
+            AyarSatiri(MehazIcons.library, "Kitaplar", deger = if (k.kitaplar.isEmpty()) "Seç" else "${k.kitaplar.size} kitap", onClick = { kitapSecimi = true })
         }) else emptyArray(),
     )
     if (secim.size != 2) return
     if (secim[0] == secim[1]) { Not("İki farklı model seç."); return }
 
     if (k.rol == ModelRolu.ANLAM) {
-        if (k.kitaplar.isEmpty()) { Not("Önce denemede aranacak birkaç kitap seç."); return }
+        if (k.kitaplar.isEmpty()) { Not("Birkaç kitap seç."); return }
         if (k.hazir != true) {
             val d = AnlamDizinleyici.durum
             if (AnlamDizinleyici.deneme != null) {
+                if (d is TaramaDurumu.Suruyor) PilIsisi(Modifier.padding(horizontal = MehazTokens.Space.L.dp))
+                if (d is TaramaDurumu.Durduruldu) OutlinedButton(onClick = { AnlamDizinleyici.surdur(context) }) { Text("Devam") }
                 Not(
                     when (d) {
-                        is TaramaDurumu.Suruyor -> "Hazırlanıyor · ${d.model} · ${sayiYaz(d.hazir)} / ${sayiYaz(d.toplam)} sayfa" + (d.kalanDakika?.let { " · yaklaşık ${sureYaz(it)}" } ?: "")
+                        is TaramaDurumu.Suruyor -> "%${yuzde(d.hazir, d.toplam)}" + (d.kalanDakika?.let { " · ${sureYaz(it)}" } ?: "")
                         is TaramaDurumu.Bekliyor -> d.sebep
                         is TaramaDurumu.Hata -> d.mesaj
-                        is TaramaDurumu.Durduruldu -> "Tarama durduruldu; Ayarlar › Mim'den devam ettir."
+                        is TaramaDurumu.Durduruldu -> "Tarama durdu"
                         else -> "Hazırlanıyor…"
                     },
                 )
             } else {
-                Button(onClick = { AnlamDizinleyici.denemeyeHazirla(context, secim, k.kitaplar.toList()) }, enabled = k.hazir != null) { Text("Kitapları iki modelle tara") }
-                Not("Seçtiğin kitaplar iki modelle de bir kez taranır; sonra istediğin kadar soru sorabilirsin.")
+                Button(onClick = { AnlamDizinleyici.denemeyeHazirla(context, secim, k.kitaplar.toList()) }, enabled = k.hazir != null) { Text("Tara") }
             }
             return
         }
@@ -129,6 +131,8 @@ internal fun MimDenemeSayfasi() {
             CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
             Spacer(Modifier.width(MehazTokens.Space.S.dp))
             Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.width(MehazTokens.Space.S.dp))
+            PilIsisi()
         }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp), modifier = Modifier.fillMaxWidth()) {
@@ -141,8 +145,6 @@ internal fun MimDenemeSayfasi() {
             k.sonuc.firstOrNull { it.model == id }?.let { TarafSonucu(it, k.sorulan) }
         }
     }
-    if (k.rol == ModelRolu.ANLAM) Not("Sonuçları İlgili / İlgisiz diye işaretle; hangi modelin senin sorularında daha iyi olduğu üstteki sayılardan görünür.")
-    else Not("Çeviriyi model yazar; yalnız Arapça kitaplarda arama için kullanılır.")
 }
 
 private fun sec(sira: Int, id: String) {

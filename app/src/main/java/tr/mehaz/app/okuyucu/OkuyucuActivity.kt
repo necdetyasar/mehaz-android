@@ -206,7 +206,7 @@ class OkuyucuActivity : ComponentActivity() {
                 })
                 val durum = Kopru.okuyucuDurumu(kayitliDurum, kitapId, sonKonum)
                 if (!durumYuklendi) ana.post {
-                    android.widget.Toast.makeText(this, "Okuma ayarları, yer imleri ve notlar okunamadı; bu oturumda bunlardaki değişiklikler kaydedilmeyecek.", android.widget.Toast.LENGTH_LONG).show()
+                    android.widget.Toast.makeText(this, "Notlar okunamadı; şimdiki değişiklikler kaydedilmez.", android.widget.Toast.LENGTH_LONG).show()
                 }
                 ana.post {
                     if (isDestroyed) return@post
@@ -349,7 +349,7 @@ class OkuyucuActivity : ComponentActivity() {
             val kip = if (istek.tumKelimeler) tr.mehaz.app.core.database.arama.AramaNormu.Kip.TUM_KELIMELER else tr.mehaz.app.core.database.arama.AramaNormu.Kip.TAM_IFADE
             val s = tr.mehaz.app.core.database.arama.LafizSorgusu.olustur(istek.sorgu, kip)
             val cevap = if (s == null) {
-                Kopru.bulYaniti(istek.id, uyari = "En az ${tr.mehaz.app.core.database.arama.LafizSorgusu.EN_AZ_HARF} harf veya rakam yazın.")
+                Kopru.bulYaniti(istek.id, uyari = "En az ${tr.mehaz.app.core.database.arama.LafizSorgusu.EN_AZ_HARF} harf yaz.")
             } else {
                 runCatching {
                     val a = tr.mehaz.app.core.database.arama.LafizArama(KutuphaneDeposu.arama(app))

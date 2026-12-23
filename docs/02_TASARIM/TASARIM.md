@@ -52,5 +52,15 @@ Google Sans Flex (arayüz), Amiri (Arapça metin), Amiri Quran (Kur'an ve Arapç
 ## 8. Erişilebilirlik
 Normal metinde 4.5:1 kontrast; renk tek gösterge değil (simge + yazı). TalkBack sırası, seçili/devre dışı/yükleniyor durumları, içerik açıklamaları. Döndürme ve tema değişiminde durum korunur. Güvenli alanlar, klavye, kenar hareketleri.
 
-## 9. Onay süreci
+## 9. Yazı ve düzen kuralları (K86)
+- **Bir iş, bir yer.** Aynı iş, düğme ya da bilgi iki ekranda bulunmaz. Yeni özellik eklenmeden önce yeri seçilir: günlük işse kendi sekmesi, ayarsa Ayarlar'ın var olan gruplarından biri.
+- **Ad bir kelimedir**, olmazsa iki.
+- Adın altındaki küçük yazı yalnız **durum** gösterir ("%17 · 2 sa 10 dk", "318 MB · Pasif"). Açıklama, tarif, tanıtım yazılmaz.
+- Yol tarif edilmez ("Ayarlar › X'ten aç"); oraya götüren düğme konur.
+- Kısa ama duran yazılar: silme ve geri yükleme uyarıları, "OCR – kontrol edilmedi", "yanılabilir" notları, gizlilik.
+- Hata yazısı tek kısa cümledir: ne oldu, gerekiyorsa ne yapılacak.
+- **Pil ısısı** (termometre ve derece) yalnız ağır iş sürerken o işin yanındadır: kitap taraması, kitap ekleme, Sor, Mim, Mana, Nuqta, karşılaştırma, ilerleme bildirimi. 38°'ye kadar yeşil, 38–42° sarı, üstü kırmızı; renkle birlikte derece de yazar.
+- Mim'in her yerdeki işareti mim harfidir (`mehaz_mim_harf`); Sor mim harfi taşımaz.
+
+## 10. Onay süreci
 Ekranlar önce uygulamanın içinde "Örnek" etiketli veriyle yapılır (Görev 1.3), kullanıcı telefonda onaylar. Onaylanan ekran görüntüleri görsel karşılaştırma (golden) testi olur. Ayrı bir "UI Lab" uygulaması yoktur.

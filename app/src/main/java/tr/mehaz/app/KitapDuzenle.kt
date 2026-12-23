@@ -79,7 +79,7 @@ fun KitapDuzenleme(k: KitapKaydi, onBitti: () -> Unit) {
         KitapKapagi(onizleme, Modifier.width(104.dp))
         Spacer(Modifier.width(MehazTokens.Space.L.dp))
         Text(
-            "Kapak, bilgiler değişince kendiliğinden yenilenir. Rengi ilim dalından gelir. Kitabın metni değişmez.",
+            "Kapak kendiliğinden yenilenir.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
@@ -106,7 +106,7 @@ fun KitapDuzenleme(k: KitapKaydi, onBitti: () -> Unit) {
         value = cilt,
         onValueChange = { cilt = it.replace('\n', ' ') },
         label = { Text("Cilt") },
-        placeholder = { Text("ör. 3. cilt veya 4 cilt (boş bırakılabilir)") },
+        placeholder = { Text("ör. 3. cilt") },
         singleLine = true,
         modifier = Modifier.fillMaxWidth().klavyeAlani(),
     )
@@ -115,7 +115,7 @@ fun KitapDuzenleme(k: KitapKaydi, onBitti: () -> Unit) {
         value = baski,
         onValueChange = { baski = it.replace('\n', ' ') },
         label = { Text("Baskı") },
-        placeholder = { Text("ör. Dârü'l-Kütübi'l-İlmiyye, Beyrut 1994 (boş bırakılabilir)") },
+        placeholder = { Text("ör. Beyrut 1994") },
         singleLine = true,
         modifier = Modifier.fillMaxWidth().klavyeAlani(),
     )
@@ -144,29 +144,17 @@ fun KitapDuzenleme(k: KitapKaydi, onBitti: () -> Unit) {
     }
 
     SectionTitle("Dil")
-    Text(
-        "Okuyucunun yönünü ve Araştır'daki Dil süzgecini belirler. Kitabın metni değişmez.",
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
     FlowRow(horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
         listOf("tr" to "Türkçe", "ar" to "Arapça", "karma" to "Karma").forEach { (deger, ad) ->
             FilterChip(selected = dil == deger, onClick = { dil = deger }, label = { Text(ad) })
         }
-    }
-    if (dil == "karma") {
-        Text(
-            "Karma: metin soldan sağa okunur; kitap Araştır'da hem Türkçe hem Arapça süzgecinde çıkar.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 
     SectionTitle("İlim dalı")
     // K73: içe aktarmada kendiliğinden seçilen dal; kullanıcı kaydedince onaylanmış sayılır.
     if (k.dalOtomatik && dal == k.dal) {
         Text(
-            "Bu dal eklerken başlıktaki kelimelerden kendiliğinden seçildi. Doğruysa Kaydet'e dokun; değilse başka dal seç.",
+            "Öneri; doğruysa kaydet.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

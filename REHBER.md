@@ -4,7 +4,7 @@ Uygulamanın özellikleri, ekran ekran, sade dille (3.0.0). Bu belge senin okuma
 ## Kısaca Me'haz
 Telefonunda çalışan, internete hiç bağlanmayan bir İslami ilimler kütüphanesi. Alt çubukta dört sekme vardır: **Araştır · Kütüphane · Defterim · Ayarlar**. Uygulama Araştır'la açılır; Araştır'da iki kez geri kaydırınca çıkılır.
 
-3.1.0 ile **Mim › Sor** geldi (en alttaki bölüm).
+Yapay zekâlı bölümler (Sor, Mim, Mana) en altta anlatılır.
 
 ## 1. Araştır
 Kitaplarında kelime araması; Türkçe ve Arapça. Hareke ve ş/s gibi farklardan etkilenmez.
@@ -18,11 +18,11 @@ Kitapların raflarda.
 - Her ilim dalı (Kur'an-ı Kerim, Tefsir, Hadis, Fıkıh… 12 ana dal, her birinin alt dalları) ayrı bir raf; yanında "Tümünü gör".
 - **Kapaklar:** Bütün kitaplar aynı boy ve tasarımda (2:3). Rengi ilim dalından gelir; üzerinde eser adı, müellif, varsa cilt numarası yazar. Sen yalnız bilgileri girersin ya da önerilenleri onaylarsın; kapak kendiliğinden oluşur. Bilgiyi değiştirirsen kapak da değişir.
 - Kapağa dokun: kitap kaldığın yerden açılır. Uzun bas: kitap bilgileri, düzenle, arşivle.
-- Ara, filtrele, sırala.
-- **Kitap ekle (3.0.0):** Ayarlar › Kütüphane › İçe aktarma. PDF (metinli, taranmış, parolalı), EPUB, Word (DOCX), TXT, MD, OpenITI; **Fotoğraflardan** ya da **Kamerayla çek** (her fotoğraf bir sayfa). Taranmış sayfa ve fotoğraf telefonda OCR ile okunur: Türkçe Tesseract, Arapça Waraqa; Nuqta modeli isteğe bağlıdır, kitap eklerken çalışmaz: kötü okunan sayfada **Kontrol et › Nuqta ile yeniden oku** ile yalnız o sayfayı okur, beğenirsen kaydedersin (dosyaları Ayarlar › Kütüphane › OCR'dan eklenir). Uzun OCR'ı **Duraklat**, sonra **Sürdür**; düğmeler dosya kartının altındadır. Arapça PDF'in harfleri bozuksa uygulama birkaç örnek sayfayı OCR ile okuyup yazı tipini öğrenir; tutmazsa o yazılar OCR'a gider.
+- Ara, filtrele (sıralama da Filtre'nin içinde).
+- **Kitap ekle (3.0.0):** sağ üstteki yeşil **+** → Dosya, Fotoğraf ya da Kamera. Eklenirken üstte tek satır görünür; dokununca ayrıntısı açılır. PDF (metinli, taranmış, parolalı), EPUB, Word (DOCX), TXT, MD, OpenITI; fotoğraf ve kamera (her fotoğraf bir sayfa). Taranmış sayfa ve fotoğraf telefonda OCR ile okunur: Türkçe Tesseract, Arapça Waraqa; Nuqta modeli isteğe bağlıdır, kitap eklerken çalışmaz: kötü okunan sayfada **Kontrol et › Nuqta ile oku** ile yalnız o sayfayı okur, beğenirsen kaydedersin (dosyaları Ayarlar › Modeller'den eklenir). Uzun OCR'ı **Duraklat**, sonra **Sürdür**; düğmeler ayrıntıdadır. Arapça PDF'in harfleri bozuksa uygulama birkaç örnek sayfayı OCR ile okuyup yazı tipini öğrenir; tutmazsa o yazılar OCR'a gider.
 - **Bilgileri düzenle › Dil:** Türkçe · Arapça · Karma (Türkçe metinde çok Arapça varsa; Araştır'da iki dil süzgecinde de çıkar).
 - **Birden çok kitap (3.0.3):** birkaç dosyayı birlikte seç; sırayla eklenir. WhatsApp ya da dosya yöneticisinden **Paylaş / Birlikte aç › Me'haz** ile de eklenir. Bitince bildirim gelir; uygulama kapanırsa iş "Duraklatıldı" olarak bekler.
-- **Orijinal dosyalar (3.0.3):** eklediğin her dosyanın aslı uygulamada saklanır. PDF ve fotoğrafta okuyucudaki **Özgün sayfa**, öbürlerinde kitap bilgilerindeki **Özgün dosyayı aç**. Ayarlar › Kütüphane › **Orijinal dosyalar**'dan silebilirsin; kitabın metni ve notların kalır. Yedeğe girmez.
+- **Orijinal dosyalar (3.0.3):** eklediğin her dosyanın aslı uygulamada saklanır. PDF ve fotoğrafta okuyucudaki **Özgün sayfa**, öbürlerinde kitap bilgilerindeki **Özgün dosyayı aç**. Ayarlar › Depolama › **Orijinaller**'den silebilirsin; kitabın metni ve notların kalır. Yedeğe girmez.
 - Orijinali olmayan (eski, yedekten dönen, silinmiş) kitapta aynı dosyayı yeniden seç; notlar kalır, dosya bağlanır.
 - **Kontrol takibi (3.0.3):** kitap bilgilerinde "180/200 sayfa kontrol edildi"; **Sıradaki kontrol edilmemiş sayfa** ya da **En şüpheli sayfadan başla**.
 - **Metin dosyası olarak kaydet (3.0.3):** kitabın düzelttiğin metnini .txt olarak yazar.
@@ -41,32 +41,36 @@ Eski `Kütüphane.html` okuyucunun birebir aynısı; aynı kod kullanılıyor.
 
 ## 4. Defterim ve Ayarlar
 - **Defterim (alt çubukta kendi sekmesi):** Notlar, Vurgular, Yer İmleri, Pasajlar tek yerde; kitaba göre gruplu. Ara, sırala; dokununca tam yerine gider. Metin veya Markdown olarak dışa aktarabilirsin. Kitap silinse bile notların kalır.
-- **Ayarlar (2.2.0):** Görünüm (tema, cam efekti, yazı boyutu, hareketi azalt) · Kütüphane (kitap ekle, arşiv, içe aktarma, orijinal dosyalar, OCR, arama dizini) · Veriler (boyut, yedekleme ve geri yükleme, temizlik, sistem bakımı, hatalar ve kayıtlar) · Hakkında (sürüm, lisanslar, teknik bilgiler, gizlilik). Uygulama her zaman Araştır'la açılır; ilk açılış ekranı yok.
+- **Ayarlar (3.3.1):** Görünüm, Bildirimler · Modeller, Arama · Yedekleme, Depolama, Bakım · Hakkında. Her satırın sağında o anki durum yazar. Uygulama her zaman Araştır'la açılır.
 
 ## Gizlilik
 İnternet izni yoktur. Kitapların ve notların yalnız telefonunda durur; buluta gitmez. Yedeği nereye alacağını sen seçersin.
 
 ---
-## Mim (3.2.0)
-Araştır'da **+** düğmesinde üç seçenek var:
+## Bul, Sor, Mim (3.3.1)
+Araştır'da **+** düğmesinde üç seçenek var. Mim ayrıca sağ üstteki yeşil düğmeden açılır:
 - **Bul:** yazdığın kelimeyi arar (eskisi gibi).
 - **Sor:** sorunu yazarsın, kitaplarında anlamca en yakın yerleri gösterir; Türkçe ve Arapça kitaplardan ayrı ayrı. Cevap yazmaz. Yazdığın kelime kitaplarında yoksa "bulunamadı" der (altta düğmeyle yine de en yakın yerleri açabilirsin). Yere dokununca kitap o sayfada, yeri boyalı açılır. **İlgili / İlgisiz** ile işaretleyebilirsin.
-- **Konuş:** seninle dertleşen arkadaş (Dil modeli gerekir). Üstten tonunu seçersin: Yumuşak, Dengeli, Sert; "bana sert ol" diye de yazabilirsin.
+- **Mim** (eski adı Konuş): seninle dertleşen arkadaş (Dil modeli gerekir). Üstten tonunu seçersin: Yumuşak, Dengeli, Sert; "bana sert ol" diye de yazabilirsin.
   - Söylediğin önemli bir şeyi "Bunu hatırlayayım mı?" diye sorar; **Hatırla** demezsen yazmaz. "Bunu hatırla: …" yazarsan sormadan yazar. Hepsi **Hafızam**'da (defter simgesi): düzeltir, siler ya da "Hepsini unut" dersin.
   - Dinî soruyu cevaplamaz, **Sor'da ara** düğmesini çıkarır.
   - Konuşmalar telefonda saklanır (saat simgesi); tek tek ya da toplu silinir. Hafızam yedeğe yalnız Yedekleme'de seçersen girer.
-  - Söz verdiysen ("yarın çalışacağım") vakti geçince Konuş'u açtığında "Yaptın mı?" diye sorar. Bildirim göndermez.
+  - Söz verdiysen ("yarın çalışacağım") vakti geçince Mim'i açtığında "Yaptın mı?" diye sorar. Bildirim göndermez.
 
 ### İlk kurulum
 1. Tarayıcıda `huggingface.co/ggml-org/embeddinggemma-300M-GGUF` sayfasından `embeddinggemma-300M-Q8_0.gguf` (334 MB) dosyasını indir.
-2. **Ayarlar › Mim › Anlam › Model ekle** ile seç.
-3. **Taranacak kitaplar**'dan önce birkaç kitap seç; tarama bitince Sor'u dene. Sonra "Hepsi" yap, gece şarjda sürsün.
+2. **Ayarlar › Modeller › Anlam › Ekle** ile seç.
+3. **Ayarlar › Arama › Taranacaklar**'dan önce birkaç kitap seç; tarama bitince Sor'u dene. Sonra "Hepsi" yap, gece şarjda sürsün.
 4. İstersen Arapça için `huggingface.co/ggml-org/gemma-4-E4B-it-GGUF` sayfasından `gemma-4-E4B-it-Q4_0.gguf` (4,6 GB) dosyasını indirip **Dil** bölümüne ekle. Soruyu Arapçaya da çevirir; Arapça kitaplarda daha iyi bulur. Mana da bununla çalışır.
 
-Eklenen dosya uygulamaya kopyalanır; indirdiğin kopyayı silebilirsin. Başka bir model denemek için onu da ekle, **Modelleri karşılaştır**'da aynı soruyu ikisine sor.
+Eklenen dosya uygulamaya kopyalanır; indirdiğin kopyayı silebilirsin. Başka bir model denemek için onu da ekle, **Karşılaştır**'da aynı soruyu ikisine sor.
+
+**Aktif / Pasif:** modelin yanındaki anahtarı kapatırsan model çalışmaz ve bellekten çıkar, dosyası uygulamada kalır. Anlam pasifken Sor ve tarama, Dil pasifken Mim ve Mana durur; Bul her zaman çalışır.
+
+**Pil ısısı:** ağır iş sürerken yanında termometre ve derece görünür: yeşil rahat, sarı ılık, kırmızı sıcak.
 
 ### Mana
 Okurken Arapça bir yeri seç, çıkan çubukta **Mana**'ya dokun. Alttan açılan kartta **kırık mana** (ibare ibare) ve altında **toplu mana**, en altta kitaplarındaki yakın yerler çıkar. Dil modeli gerekir. Arapça hep kitaptaki metindir; manayı model yazar, yanılabilir. Bir seferde birkaç cümle seç; uzun yer kısımlara bölünür; üstteki çubuk kaç kısmın bittiğini, sonunda "Tamamlandı"yı gösterir.
 
 ### Sırada
-Ezber defteri ve hatırlatma (3.3.1), Ses (3.4.0). Her biri önceki telefonda onaylanınca yapılır. Ayetler yapay sesle okunmaz.
+Ezber defteri ve hatırlatma (3.3.2), Ses (3.4.0). Her biri önceki telefonda onaylanınca yapılır. Ayetler yapay sesle okunmaz.

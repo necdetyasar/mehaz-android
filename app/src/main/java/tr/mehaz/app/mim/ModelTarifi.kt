@@ -7,7 +7,7 @@ import tr.mehaz.app.motor.DilModeli.Rol
 /** Mim'in dört model yeri (3.1.0, K81). Her yere, o işi yapan herhangi bir model takılabilir. */
 enum class ModelRolu(val anahtar: String, val ad: String, val aciklama: String) {
     ANLAM("anlam", "Anlam", "Sorunun anlamca yakın olduğu yerleri bulur"),
-    DIL("dil", "Dil", "Konuş'ta seninle konuşur, okuyucuda mana verir, soruyu Arapçaya çevirir"),
+    DIL("dil", "Dil", "Mim'de seninle konuşur, okuyucuda mana verir, soruyu Arapçaya çevirir"),
     DINLEME("dinleme", "Dinleme", "Konuşmanı yazıya çevirir"),
     SES("ses", "Ses", "Yazıyı sesli okur"),
     ;

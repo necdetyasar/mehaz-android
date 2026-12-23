@@ -15,6 +15,7 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
 import tr.mehaz.app.MainActivity
+import tr.mehaz.app.PilIsisi
 import tr.mehaz.app.R
 import tr.mehaz.app.kutuphane.AramaDizinleyici
 import tr.mehaz.app.kutuphane.DizinDurumu
@@ -131,11 +132,12 @@ class DizinHizmeti : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val (metin, hazir, toplam) = Dizinler.ozet(AramaDizinleyici.durum, AnlamDizinleyici.durum)
+        val yazi = metin + PilIsisi.ek(this)
         return Notification.Builder(this, KANAL)
             .setSmallIcon(R.drawable.ic_launcher_monochrome)
             .setContentTitle(Dizinler.baslik(AramaDizinleyici.durum, AnlamDizinleyici.durum))
-            .setContentText(metin)
-            .setStyle(Notification.BigTextStyle().bigText(metin))
+            .setContentText(yazi)
+            .setStyle(Notification.BigTextStyle().bigText(yazi))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(ac)

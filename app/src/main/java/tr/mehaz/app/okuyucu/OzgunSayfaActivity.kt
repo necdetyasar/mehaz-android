@@ -373,7 +373,7 @@ private fun OzgunSayfaEkrani(
 private fun ParolaSor(yanlis: Boolean, onParola: (String) -> Unit) {
     var p by remember { mutableStateOf("") }
     Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)) {
-        Text("Bu PDF parolalı. Özgün sayfayı görmek için parolasını yaz; parola saklanmaz.", style = MaterialTheme.typography.bodyMedium)
+        Text("PDF parolalı. Parola saklanmaz.", style = MaterialTheme.typography.bodyMedium)
         OutlinedTextField(
             value = p,
             onValueChange = { p = it },
@@ -402,8 +402,7 @@ private fun SayfaGoruntusu(a: Acilis) {
     if (g == null) {
         Bilgi(
             if (a.ozgun == null) {
-                "Bu kitabın orijinal dosyası uygulamada yok (silinmiş, eski sürümle eklenmiş ya da yedekten dönmüş olabilir). " +
-                    "Aynı dosyayı Kitap ekle'den yeniden seçersen özgün sayfa burada görünür; metin, notların ve yer imlerin korunur."
+                "Orijinal dosya yok. Kütüphane'de + ile aynı dosyayı seçersen geri gelir."
             } else {
                 "Özgün sayfa çizilemedi."
             },
@@ -460,7 +459,7 @@ private fun Duzeltme(
     var saniye by remember { mutableIntStateOf(0) }
     var nuqtaMetni by remember { mutableStateOf<String?>(null) }
     var nuqtaGoster by remember { mutableStateOf(false) }
-    val nuqtaKurulu = remember { NuqtaMotoru.kurulu(app) != null }
+    val nuqtaKurulu = remember { NuqtaMotoru.kurulu(app) != null && OcrAyarlari.aktif(app) }
     // Başka sayfa da kontrol bekliyor mu (açık sayfa hariç).
     val baskaVar = a.ilerleme.kalan - (if (sayfa.ocr == 1) 1 else 0) > 0
     val degisik = metin != sayfa.metin || (ozgunVar && kontrol != (sayfa.ocr == 2))
@@ -511,12 +510,12 @@ private fun Duzeltme(
                     val e = sonuc.exceptionOrNull()
                     Log.e(ETIKET, "Nuqta okuyamadı", e)
                     Sistem.olay(app, "OCR_HATASI", mapOf("motor" to 2L, "bellek_yetersiz" to if (e is OutOfMemoryError) 1L else 0L), e)
-                    mesaj = "Nuqta bu sayfayı okuyamadı; şimdiki metin değişmedi."
+                    mesaj = "Nuqta okuyamadı; metin değişmedi."
                 }
                 else -> {
                     nuqtaMetni = okunan.metin
                     nuqtaGoster = true
-                    if (okunan.dongu) mesaj = "Nuqta sayfanın bir yerinde takıldı; sonu eksik olabilir."
+                    if (okunan.dongu) mesaj = "Sonu eksik olabilir."
                 }
             }
         }
@@ -556,20 +555,21 @@ private fun Duzeltme(
             }
             Spacer(Modifier.weight(0.01f))
             if (nuqtaKurulu && ozgunVar && nuqtaIsi == null && nuqtaMetni == null) {
-                TextButton(onClick = { nuqtaBaslat() }, enabled = !yaziliyor) { Text("Nuqta ile yeniden oku") }
+                TextButton(onClick = { nuqtaBaslat() }, enabled = !yaziliyor) { Text("Nuqta ile oku") }
             }
         }
         val suren = nuqtaIsi
         if (suren != null) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    "Nuqta bu sayfayı okuyor · ${if (saniye >= 60) "${saniye / 60} dk " else ""}${saniye % 60} sn (dakikalar sürebilir)",
+                    "Okunuyor · ${if (saniye >= 60) "${saniye / 60} dk " else ""}${saniye % 60} sn",
                     style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f),
                 )
                 TextButton(onClick = {
                     suren.kes()
                     nuqtaIsi = null
                 }) { Text("İptal") }
+                tr.mehaz.app.PilIsisi()
             }
             LinearProgressIndicator(Modifier.fillMaxWidth())
         }
@@ -590,7 +590,7 @@ private fun Duzeltme(
                 readOnly = true,
                 modifier = Modifier.fillMaxWidth().weight(1f),
                 textStyle = MaterialTheme.typography.bodyMedium.copy(fontSize = 16.sp),
-                supportingText = { Text("Henüz kaydedilmedi. Üstteki özgün sayfayla karşılaştır.") },
+                supportingText = { Text("Kaydedilmedi") },
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 TextButton(onClick = {

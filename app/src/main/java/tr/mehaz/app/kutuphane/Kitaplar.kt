@@ -48,8 +48,8 @@ object Kitaplar {
                 val yerYok = generateSequence(t) { it.cause }.any { it is SqliteHatasi && it.birincilKod == 13 } ||
                     t.message?.contains("No space", ignoreCase = true) == true
                 KitapListesi.Hata(
-                    if (yerYok) "Telefonda yer kalmadı; kütüphane açılamadı. Biraz yer açıp uygulamayı yeniden açın. Kitapların ve notların silinmedi."
-                    else "Kütüphane okunamadı. Uygulamayı kapatıp yeniden açmayı deneyin.",
+                    if (yerYok) "Yer kalmadı; kütüphane açılamadı. Kitapların ve notların silinmedi."
+                    else "Kütüphane okunamadı. Uygulamayı yeniden aç.",
                 )
             }
             ana.post { liste = yeni }

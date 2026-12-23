@@ -257,7 +257,7 @@ fun BaslikDugmesi(@DrawableRes icon: Int, aciklama: String, secili: Boolean = fa
     }
 }
 
-/** Ayarlar › Gizlilik (K60): kullanıcıya açık bilgi; ayar değil. */
+/** Ayarlar › Hakkında › Gizlilik (K60): kullanıcıya açık bilgi; ayar değil. */
 @Composable
 fun GizlilikMetni() {
     CardColumn {

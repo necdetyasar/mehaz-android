@@ -30,7 +30,7 @@ object KitapSilmeIsi {
         IceAktarma.mesgul -> "Kitap ekleme sürüyor; bitince yeniden deneyin."
         YedekIsi.calisiyor -> "Yedek alma sürüyor; bitince yeniden deneyin."
         GeriYuklemeIsi.durum is GeriYuklemeDurumu.Calisiyor || GeriYuklemeIsi.durum is GeriYuklemeDurumu.Onizleme ->
-            "Yedekten geri yükleme açık; önce onu bitirin veya vazgeçin."
+            "Önce geri yüklemeyi bitir."
         else -> null
     }
 

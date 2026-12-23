@@ -76,9 +76,9 @@ internal fun ManaKarti(d: ManaServisi.Durum, altBosluk: Int, onYeniden: () -> Un
                 Modifier.verticalScroll(rememberScrollState()).padding(start = yatay, end = yatay, bottom = MehazTokens.Space.L.dp),
                 verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp),
             ) {
-                Text("Mim yazdı, yanılabilir; kaynak değildir.", style = kucuk, color = c.onSurfaceVariant)
-                if (d.ocr) Text("OCR – kontrol edilmedi: Arapça metinde okuma hatası olabilir.", style = kucuk, color = c.onSurfaceVariant)
-                if (!d.sayfadaVar) Text("Seçim, sayfanın kayıtlı metniyle harfi harfine eşleşmedi.", style = kucuk, color = c.onSurfaceVariant)
+                Text("Yapay zekâ yazdı, yanılabilir", style = kucuk, color = c.onSurfaceVariant)
+                if (d.ocr) Text("OCR – kontrol edilmedi", style = kucuk, color = c.onSurfaceVariant)
+                if (!d.sayfadaVar) Text("Seçim, sayfadaki metinle tam eşleşmedi", style = kucuk, color = c.onSurfaceVariant)
                 SelectionContainer {
                     Column(verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
                         d.parcalar.forEachIndexed { i, p -> Kisim(i, p, d) }
@@ -86,7 +86,7 @@ internal fun ManaKarti(d: ManaServisi.Durum, altBosluk: Int, onYeniden: () -> Un
                 }
                 d.not?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
                 if (d.yerler.isNotEmpty()) {
-                    Baslik("Kitaplarındaki yakın yerler")
+                    Baslik("Yakın yerler")
                     d.yerler.forEach { YakinYer(it) }
                 }
             }
@@ -109,7 +109,10 @@ private fun ManaIlerlemesi(d: ManaServisi.Durum, modifier: Modifier) {
                 Text(if (n > 1) "Tamamlandı · $n kısım" else "Tamamlandı", style = yazi, color = yesil, fontWeight = FontWeight.SemiBold)
             }
         } else {
-            Text(listOfNotNull(if (n > 1) "${d.biten} / $n kısım bitti" else null, d.asama ?: "Yarım kaldı").joinToString(" · "), style = yazi)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(listOfNotNull(if (n > 1) "${d.biten} / $n kısım" else null, d.asama ?: "Yarım kaldı").joinToString(" · "), Modifier.weight(1f), style = yazi)
+                if (d.asama != null) tr.mehaz.app.PilIsisi()
+            }
             LinearProgressIndicator(progress = { d.ilerleme }, modifier = Modifier.fillMaxWidth())
         }
     }
@@ -126,7 +129,7 @@ private fun Kisim(i: Int, p: ManaServisi.Parca, d: ManaServisi.Durum) {
     val s = p.satirlar
     if (s.isNullOrEmpty()) {
         Arapca(p.arapca, Modifier.fillMaxWidth())
-        if (s != null) Text("Bu kısım ibarelere ayrılamadı; toplu manasına bak.", style = kucuk, color = c.onSurfaceVariant)
+        if (s != null) Text("İbarelere ayrılamadı", style = kucuk, color = c.onSurfaceVariant)
     } else {
         if (!cok) Baslik("Kırık mana")
         s.forEach { KirikSatir(it) }
@@ -134,7 +137,7 @@ private fun Kisim(i: Int, p: ManaServisi.Parca, d: ManaServisi.Durum) {
     p.toplu?.let {
         if (cok) Text("Toplu mana", style = MaterialTheme.typography.labelMedium, color = c.onSurfaceVariant) else Baslik("Toplu mana")
         Text(it, style = MaterialTheme.typography.bodyLarge)
-        if (KirikMana.istisnaVar(p.arapca)) Text("Metinde istisna (إلا) var; hükmü kırık manayla karşılaştır.", style = kucuk, color = c.error)
+        if (KirikMana.istisnaVar(p.arapca)) Text("İstisna (إلا) var; kırık manaya bak", style = kucuk, color = c.error)
     }
 }
 
@@ -189,6 +192,6 @@ private fun kopya(d: ManaServisi.Durum): String = buildString {
     append(d.metin).append("\n\n")
     d.parcalar.flatMap { it.satirlar.orEmpty() }.forEach { append(it.arapca).append(" = ").append(it.mana ?: "—").append('\n') }
     append("\nToplu mana: ").append(d.parcalar.mapNotNull { it.toplu }.joinToString(" "))
-    append("\n\n(Mim yazdı, yanılabilir; kaynak değildir.)")
+    append("\n\n(Yapay zekâ yazdı, yanılabilir; kaynak değildir.)")
     if (d.ocr) append("\n(OCR – kontrol edilmedi)")
 }

@@ -92,6 +92,15 @@ fun ColumnScope.PanelIcerigi(
                 .verticalScroll(rememberScrollState()),
         ) {
             val kitaplar = (Kitaplar.liste as? KitapListesi.Hazir)?.kitaplar.orEmpty()
+            // 3.3.1 (K86): Sırala da burada; başlıkta üç düğme kalır.
+            androidx.compose.foundation.layout.Box {
+                var siraAcik by remember { mutableStateOf(false) }
+                SecenekSatiri("Sırala", kutuphane.sira.label, onClick = { siraAcik = true })
+                androidx.compose.foundation.layout.Box(Modifier.align(Alignment.TopEnd)) {
+                    SecimMenusu(siraAcik, { siraAcik = false }, KutuphaneSirasi.entries.map { Secenek(it, it.label) }, kutuphane.sira, { kutuphane.sira = it })
+                }
+            }
+            SecenekAyraci()
             DalListesi(
                 secili = kutuphane.dallar,
                 kitaplar = kitaplar,
@@ -199,7 +208,7 @@ private fun AraSecenekleri(ara: AraState, onKapat: () -> Unit) {
                 secili = s.eserler,
                 onChange = { ara.suzgec = ara.suzgec.copy(eserler = it) },
                 onGeri = geri,
-                bosMetin = if (kitaplar.isEmpty()) "Kütüphanede kitap yok." else "Kapsamda bu seçime uyan eser yok.",
+                bosMetin = if (kitaplar.isEmpty()) "Kütüphanede kitap yok." else "Uyan eser yok.",
                 aciklama = { k -> kitaplar.firstOrNull { it.id == k }?.muellif },
             )
             return
@@ -209,19 +218,19 @@ private fun AraSecenekleri(ara: AraState, onKapat: () -> Unit) {
 
     val s = ara.suzgec
     val baglam = LocalContext.current
-    // 3.1.0 (K81), 3.3.0 (K84): kipler. Konuş ayrı ekrandır; açıkken arama seçenekleri görünmez.
+    // 3.1.0 (K81), 3.3.1 (K86): kipler. Mim ayrı ekrandır; açıkken arama seçenekleri görünmez.
     Column(Modifier.selectableGroup()) {
         for (m in AraModu.entries) KipSatiri(
-            if (m == AraModu.BUL) tr.mehaz.app.core.designsystem.MehazIcons.search else tr.mehaz.app.core.designsystem.MehazIcons.mim,
-            m.ad, m.aciklama, ara.konus == null && ara.mod == m,
+            if (m == AraModu.BUL) tr.mehaz.app.core.designsystem.MehazIcons.search else tr.mehaz.app.core.designsystem.MehazIcons.research,
+            m.ad, ara.konus == null && ara.mod == m,
         ) { ara.konus = null; ara.modSec(baglam, m); onKapat() }
-        KipSatiri(tr.mehaz.app.core.designsystem.MehazIcons.mim, "Konuş", "Seni tanıyan, dertleşip yol gösteren arkadaş", ara.konus != null) {
+        KipSatiri(tr.mehaz.app.core.designsystem.MehazIcons.mimHarf, "Mim", ara.konus != null) {
             ara.konus = KonusSayfasi.SOHBET
             onKapat()
         }
     }
     if (ara.konus != null) return
-    SecenekGrubu("Arama")
+    SecenekAyraci()
     // K72: Eşleşme Claude tipi açılır menüyle (ayrı sayfa değil). Sor anlamca aradığı için onda yok.
     if (ara.mod == AraModu.BUL) androidx.compose.foundation.layout.Box {
         var eslesmeAcik by remember { mutableStateOf(false) }
@@ -232,7 +241,7 @@ private fun AraSecenekleri(ara: AraState, onKapat: () -> Unit) {
                 eslesmeAcik,
                 { eslesmeAcik = false },
                 LafizKipi.entries.map {
-                    Secenek(it, it.label, aciklama = if (it == LafizKipi.TAM) "İfade bir bütün olarak geçmeli" else "Her kelime aynı sayfada, sırası önemsiz")
+                    Secenek(it, it.label)
                 },
                 ara.kip,
                 { ara.kip = it },
@@ -249,7 +258,7 @@ private fun AraSecenekleri(ara: AraState, onKapat: () -> Unit) {
             SecimMenusu(
                 dilAcik,
                 { dilAcik = false },
-                DilSecimi.entries.map { Secenek(it, it.ad, aciklama = it.aciklama) },
+                DilSecimi.entries.map { Secenek(it, it.ad) },
                 dilSecimi,
                 { ara.suzgec = ara.suzgec.copy(diller = it.diller) },
             )
@@ -263,7 +272,7 @@ private fun AraSecenekleri(ara: AraState, onKapat: () -> Unit) {
         onClick = { sayfa = AraSayfasi.KAPSAM },
     )
 
-    SecenekGrubu("Süzgeç")
+    SecenekAyraci()
     SecenekSatiri(
         "Müellif",
         when (s.muellifler.size) {
@@ -296,13 +305,13 @@ private fun AraSecenekleri(ara: AraState, onKapat: () -> Unit) {
     ) { Text("Tümünü sıfırla") }
 }
 
-/** + panelinin kip satırı: simge, ad, tek cümle; seçili olan ✓ ile, gelmemiş olan önizleme etiketiyle. */
+/** + panelinin kip satırı: simge ve ad; seçili olan ✓ ile. */
 @Composable
-private fun KipSatiri(@androidx.annotation.DrawableRes simge: Int, ad: String, aciklama: String, secili: Boolean, onSec: () -> Unit) {
+private fun KipSatiri(@androidx.annotation.DrawableRes simge: Int, ad: String, secili: Boolean, onSec: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
-            .heightIn(min = 60.dp)
+            .heightIn(min = 52.dp)
             .selectable(selected = secili, role = Role.RadioButton, onClick = onSec)
             .padding(vertical = MehazTokens.Space.S.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -310,10 +319,7 @@ private fun KipSatiri(@androidx.annotation.DrawableRes simge: Int, ad: String, a
         val renk = if (secili) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
         androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(simge), contentDescription = null, tint = renk, modifier = Modifier.size(24.dp))
         Spacer(Modifier.width(MehazTokens.Space.L.dp))
-        Column(Modifier.weight(1f)) {
-            Text(ad, style = MaterialTheme.typography.bodyLarge, color = renk)
-            Text(aciklama, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+        Text(ad, style = MaterialTheme.typography.bodyLarge, color = renk, modifier = Modifier.weight(1f))
         if (secili) {
             androidx.compose.material3.Icon(
                 androidx.compose.ui.res.painterResource(tr.mehaz.app.core.designsystem.MehazIcons.check), contentDescription = null,
@@ -408,7 +414,7 @@ internal fun DalListesi(
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)) {
             RadioButton(selected = true, onClick = null)
             Spacer(Modifier.width(MehazTokens.Space.S.dp))
-            Text("Yalnız şu kitapta: $tekKitap", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            Text(tekKitap, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
             TextButton(onClick = onTekKitapKaldir) { Text("Kaldır") }
         }
     }
@@ -417,7 +423,7 @@ internal fun DalListesi(
         if (sorgu.isBlank()) {
             TekSecimSatiri(tumAdi, secili = tekKitap == null && durum == KapsamSecimi.Durum.Tum, sayi = kitaplar.size, onClick = { onSec(emptySet()) })
             if (durum is KapsamSecimi.Durum.Karisik) {
-                TekSecimSatiri(IlimDallari.ozet(secili), secili = true, onClick = {}, aciklama = "Önceki çoklu seçim; yenisini seçince kalkar")
+                TekSecimSatiri(IlimDallari.ozet(secili), secili = true, onClick = {})
             }
         }
         val (analar, altlar) = KapsamSecimi.ara(sorgu)
@@ -485,13 +491,6 @@ private fun KitapAyrintisi(k: KitapKaydi, onOku: () -> Unit, onDuzenle: () -> Un
     // Arşiv (Görev 4.5): kitap raftan ve aramadan kalkar; kitap ve notlar silinmez.
     OutlinedButton(onClick = onArsivle, modifier = Modifier.fillMaxWidth()) {
         Text(if (k.arsivlenme == null) "Arşivle" else "Arşivden çıkar")
-    }
-    if (k.arsivlenme == null) {
-        Text(
-            "Arşivdeki kitap raflarda ve aramada görünmez; notları, vurguları ve yer imleri kalır. Kütüphane › Arşiv'den geri alınır.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
     TextButton(onClick = onSil, modifier = Modifier.fillMaxWidth()) { Text("Kitabı sil", color = MaterialTheme.colorScheme.error) }
 }

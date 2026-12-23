@@ -47,9 +47,9 @@ private fun Kucuk(metin: String, modifier: Modifier = bosluk) {
     Not(metin, modifier)
 }
 
-/** Menü › Sistem (Görev 4.3): sağlık, cihaz, veritabanı, temizlik, kayıtlar. Bütün değerler ölçülür. */
+/** Ayarlar › Bakım (Görev 4.3; 3.3.1, K86): sorunlar, kayıtlar, veritabanı ve cihaz. Bütün değerler ölçülür. */
 @Composable
-fun SistemSayfasi() {
+internal fun BakimSayfasi(surum: String, onAc: (MenuSayfa) -> Unit) {
     val context = LocalContext.current
     LaunchedEffect(Unit) { Sistem.yenile(context) }
     val ozet = Sistem.ozet
@@ -91,10 +91,7 @@ fun SistemSayfasi() {
                     modifier = Modifier.size(24.dp),
                 )
                 Spacer(Modifier.width(MehazTokens.Space.M.dp))
-                Column(Modifier.weight(1f)) {
-                    Text("Sorun görünmüyor", style = MaterialTheme.typography.titleMedium)
-                    Kucuk("Boş yer, arama dizini, son denetim ve son 7 günün çökmeleri denetlendi.", Modifier)
-                }
+                Text("Sorun yok", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             }
         }
     } else {
@@ -111,8 +108,8 @@ fun SistemSayfasi() {
                                 OutlinedButton(onClick = { dizinOnayi = true }, enabled = islem !is Sistem.Islem.Suruyor) { Text(i.ad) }
                             GuvenliIslem.VERITABANINI_DENETLE ->
                                 OutlinedButton(onClick = { Sistem.denetle(context) }, enabled = islem !is Sistem.Islem.Suruyor) { Text("Yeniden denetle") }
-                            GuvenliIslem.TEMIZLIK -> Kucuk("Yer açmak için: Ayarlar › Veriler › Temizlik.", Modifier)
-                            GuvenliIslem.YEDEK_AL -> Kucuk("Yedek: Ayarlar › Veriler › Yedekleme.", Modifier)
+                            GuvenliIslem.TEMIZLIK -> OutlinedButton(onClick = { onAc(MenuSayfa.TEMIZLIK) }) { Text(MenuSayfa.TEMIZLIK.title) }
+                            GuvenliIslem.YEDEK_AL -> OutlinedButton(onClick = { onAc(MenuSayfa.YEDEKLEME) }) { Text(MenuSayfa.YEDEKLEME.title) }
                         }
                     }
                 }
@@ -120,21 +117,28 @@ fun SistemSayfasi() {
         }
     }
 
-    // 1.23.0 (K64): telefon bilgisi yalnız burada (model sayfalarındaki tekrarı kalktı).
+    val hatalar = ozet.kayitlar.count { it.tanim?.tur == KayitTuru.HATA }
+    AyarGrubu({
+        AyarSatiri(MehazIcons.history, MenuSayfa.KAYITLAR.title, deger = if (hatalar > 0) "${sayiYaz(hatalar)} hata" else "Hata yok", onClick = { onAc(MenuSayfa.KAYITLAR) }, ileri = true)
+    })
+
     AyarBasligi("Veritabanı")
     val vt = buildList {
-        add("Motor" to "${ozet.motor} · şema ${ozet.semaSurumu}")
+        add("Motor" to ozet.motor)
+        add("Şema" to ozet.semaSurumu.toString())
         ozet.depolama.dagilim?.let { add("Boyut" to mb(it.toplam + ozet.depolama.bekleyen)) }
     }
     AyarGrubuListe(vt) { (e, v) -> DegerSatiri(e, v) }
     OutlinedButton(onClick = { Sistem.denetle(context) }, enabled = islem !is Sistem.Islem.Suruyor, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-        Text("Veritabanını ve dizini denetle")
+        Text("Denetle")
     }
 
-    // 1.23.0 (K64): telefon bilgisi yalnız burada.
-    AyarBasligi("Cihaz bilgileri")
+    AyarBasligi("Cihaz")
     val c = ozet.cihaz
     val cihaz = buildList {
+        add("Uygulama" to surum)
+        add("Paket" to BuildConfig.APPLICATION_ID)
+        add("İnternet izni" to "Yok")
         add("Cihaz" to c.model)
         add("Android" to c.android)
         add("Bellek" to "${mb(c.ramBos)} boş / ${mb(c.ramToplam)}")
@@ -149,7 +153,7 @@ fun SistemSayfasi() {
             title = { Text("Arama dizini yeniden kurulsun mu?") },
             text = {
                 Text(
-                    "Dizin silinir ve kitaplardan baştan hazırlanır; bu birkaç dakika sürer ve o sırada arama eksik sonuç verebilir. Kitaplara, notlara ve ayarlara dokunulmaz.",
+                    "Birkaç dakika sürer; o sırada arama eksik kalabilir. Kitaplar ve notlar etkilenmez.",
                 )
             },
             confirmButton = {
@@ -197,7 +201,7 @@ internal fun TemizlikKarti(ozet: Sistem.Ozet, islem: Sistem.Islem) {
                 }
             }
         }
-        if (ozet.isSuruyor) Kucuk("Bir iş sürdüğü için geçici dosyalar şimdi gösterilmiyor.")
+        if (ozet.isSuruyor) Kucuk("Bir iş sürüyor; liste eksik olabilir.")
         if (ozet.kategoriler.isNotEmpty()) {
             Row(bosluk) {
                 OutlinedButton(
@@ -207,7 +211,7 @@ internal fun TemizlikKarti(ozet: Sistem.Ozet, islem: Sistem.Islem) {
                 ) { Text(if (secilen.isEmpty()) "Temizle" else "Temizle · ${mb(toplam)}") }
             }
         }
-        Kucuk("Kitaplar, notlar, ayarlar ve her türün en yeni güvenlik kopyası korunur.")
+        Kucuk("Kitaplar ve notlar korunur.")
     }
 
     if (onay) {
@@ -217,7 +221,7 @@ internal fun TemizlikKarti(ozet: Sistem.Ozet, islem: Sistem.Islem) {
             text = {
                 Text(
                     secilen.joinToString("\n") { "• ${it.ad}: ${it.dosyalar.size} dosya, ${mb(it.bayt)}" } +
-                        "\n\nKitapların, notların ve ayarların etkilenmez.",
+                        "\n\nKitaplar ve notlar etkilenmez.",
                 )
             },
             confirmButton = {
@@ -232,7 +236,7 @@ internal fun TemizlikKarti(ozet: Sistem.Ozet, islem: Sistem.Islem) {
     }
 }
 
-/** Ayarlar › Veriler › Hatalar ve kayıtlar (3.0.3, K80): son 14 günün olayları; dokununca ayrıntı ve Kopyala. */
+/** Ayarlar › Bakım › Kayıtlar (3.0.3, K80): son 14 günün olayları; dokununca ayrıntı ve Kopyala. */
 @Composable
 internal fun KayitlarSayfasi() {
     val context = LocalContext.current
@@ -273,12 +277,11 @@ internal fun KayitlarSayfasi() {
             )
         }
     }
-    Kucuk("Bir satıra dokununca ayrıntısı açılır; \"Kopyala\" ile sohbete yapıştırabilirsin. 14 gün saklanır. Kitap adı, not, arama ve dosya yolu yazılmaz.")
     if (ozet.kayitlar.isNotEmpty()) {
         OutlinedButton(onClick = {
             val gun = java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.ROOT).format(java.util.Date())
             disari.launch("mehaz-sistem-kaydi-$gun.txt")
-        }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Bütün kayıtları dosyaya kaydet") }
+        }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Dosyaya kaydet") }
         TextButton(onClick = { temizle = true }, modifier = Modifier.fillMaxWidth()) { Text("Kayıtları temizle") }
     }
 
@@ -307,7 +310,7 @@ internal fun KayitlarSayfasi() {
         AlertDialog(
             onDismissRequest = { temizle = false },
             title = { Text("Kayıtlar silinsin mi?") },
-            text = { Text("Yalnız hata ve işlem kayıtları silinir; kitaplar ve notlar kalır.") },
+            text = { Text("Kitaplar ve notlar kalır.") },
             confirmButton = { TextButton(onClick = { temizle = false; Sistem.kayitlariTemizle(context) }) { Text("Temizle") } },
             dismissButton = { TextButton(onClick = { temizle = false }) { Text("Vazgeç") } },
         )

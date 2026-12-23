@@ -49,7 +49,15 @@ object Sistem {
         val guvenlikKopyalari: Long,
         val gecici: Long,
         val bosYer: Long,
-    )
+        /** Model dosyaları (Anlam, Dil, Nuqta) ve saklanan orijinal kitap dosyaları (3.3.1, K86). */
+        val modeller: Long,
+        val orijinaller: Long,
+        val orijinalSayisi: Int,
+    ) {
+        val kitaplar: Long get() = dagilim?.let { it.kitaplar + it.aramaDizini } ?: 0L
+        val diger: Long get() = (dagilim?.let { it.kisisel + it.bos + it.diger } ?: 0L) + bekleyen + guvenlikKopyalari + gecici
+        val toplam: Long get() = modeller + kitaplar + orijinaller + diger
+    }
 
     data class Ozet(
         val cihaz: Cihaz,
@@ -200,18 +208,21 @@ object Sistem {
             null to 0
         }
         val kopyalar = File(app.filesDir, "yedek").listFiles().orEmpty().filter { it.isFile }.sumOf { it.length() }
-        val gecici = geciciKlasorler(app).sumOf { d -> d.walkTopDown().filter { it.isFile }.sumOf { it.length() } }
+        val gecici = geciciKlasorler(app).sumOf(::boy)
+        val ozgun = runCatching { OzgunDosya.hepsi(app) }.getOrDefault(emptyList())
         return Ozet(
             cihaz = cihaz(app),
             sorunlar = sorunlar,
             kayitlar = kayitlar,
             kategoriler = kategoriler,
             isSuruyor = isSuruyor,
-            depolama = DepolamaOzeti(dagilim, File(dosya.path + "-wal").length(), kopyalar, gecici, bos),
+            depolama = DepolamaOzeti(dagilim, File(dosya.path + "-wal").length(), kopyalar, gecici, bos, boy(File(app.filesDir, "modeller")) + boy(File(app.filesDir, "nuqta")), ozgun.sumOf { it.boyut }, ozgun.size),
             semaSurumu = sema,
             motor = runCatching { "SQLite ${Veritabani.motorSurumu}" }.getOrDefault("SQLite"),
         )
     }
+
+    private fun boy(d: File): Long = d.walkTopDown().filter { it.isFile }.sumOf { it.length() }
 
     private fun cihaz(app: Context): Cihaz {
         val am = app.getSystemService(ActivityManager::class.java)
