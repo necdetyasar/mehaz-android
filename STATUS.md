@@ -1,7 +1,7 @@
 # Durum
 
 - Tarih: 23 Aralık 2026
-- Sürüm: **3.4.0 (113)** (K90: Dinleme ve Ses, eski sözleri hatırlama, Arapça dersi; şema v17). CI bekleniyor. Telefonda denenmedi.
+- Sürüm: **3.4.0 (113)** (K90: Dinleme ve Ses, eski sözleri hatırlama, Arapça dersi; şema v17). İlk tam derlemede (`d56809f`) derleme, testler ve lint geçti; yalnız 75 MB boyut sınırı aşıldı (76 MB), sınır 85 MB oldu, CI yeniden bekleniyor. Telefonda denenmedi.
 - Önceki sürüm: 3.3.4 (112) (K89: altı bildirim sesi; şema değişmedi). APK: `95bd365`, CI 51273242672 başarılı (derleme, bütün testler, lint, imza), SHA-256 `7e998c679dca9f7f39b6efd88597b923b18e9e174e73c85e4885fffba7382ffe`. Deneme sonucu bildirilmedi.
 - Önceki sürüm: 3.3.3 (111) (K88: Durdur, bekleme yazısı, hatırlatmanın sebebi; şema değişmedi). APK: `a3ece21`, CI 51272865818 başarılı (derleme, bütün testler, lint, imza), SHA-256 `2e199f47788edfae53699c461e2661bcee4d3ff46e9a88c694919e003abd93ac`. Deneme sonucu bildirilmedi.
 - Önceki sürüm: 3.3.2 (110) (K87: Mim'in tek karakteri ve odası, ezber defteri, hatırlatma, ısı kuralı; şema v16). APK: `1eb7ae7`, CI 51266682729 başarılı (derleme, bütün testler, lint, imza), SHA-256 `eb1021a9246af960e93053a42554f85a29314eb2e6c2050ca13c321b7e7819c4`. Telefonda kurulu; Mim "Düşünüyor"da kaldı, bildirim gelmedi.
@@ -19,7 +19,7 @@
 ## Açık kalanlar
 - **3.4.0 telefonda denenmedi:** dinleme ve ses yalnız sunucu işlemcisinde ölçüldü; telefondaki hız, ısınma, mikrofonun gürültüdeki isabeti ve telefon çalınca susma ölçülmedi.
 - **Arapça dersi:** on dersin metnini Claude yazdı, hoca gözden geçirmedi; metinler kullanıcıya gösterildi. Kitap sayfasını Mim anlatır, yanılabilir (denemede fiil sigasında bir kelimeyi yanlış yazdı; sayfa hep yanında açılır). Konuşarak verilen cevapta hareke denetlenmez.
-- Gerçek modelle denemede künye sayfasında Mim "YOK" yazmadı, sayfayı anlattı; kural cümlesi değiştirildi ama yeniden denenmedi. Arapça ibaresi olmayan sayfa zaten geçilir.
+- Gerçek modelle denemede künye sayfasında Mim "YOK" yazmadı, sayfayı anlattı; kural cümlesi değişince de aynı oldu. Arapça ibaresi olmayan sayfa zaten geçilir.
 - Dinleme modelinin (mihu) lisansı yıllık 500.000 dolar gelir altında ücretsizdir ve "Powered by mihu" yazısını ister; ticari kullanımda kayıt isteyebilir.
 - **Mim'in telefonda takılmasının kesin sebebi bilinmiyor:** olası sebepler modelin açılması ve aynı anda süren kitap taraması. 3.3.3 süreleri Kayıtlar'a yazar.
 - **Bildirimin gelmeme sebebi** iki ihtimaldir: saat o dakikada seçildi ya da günün işi bitmişti; 3.3.3 ikisini de ekranda söyler. Isı sınırları (38/40/37), ezber süre tahmini ve tekrar sınırları seçilmiş değerdir, ölçüm değildir. Hatırlatmanın Xiaomi'de vaktinde gelmesi ölçülmedi.
