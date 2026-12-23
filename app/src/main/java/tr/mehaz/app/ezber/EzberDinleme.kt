@@ -11,6 +11,9 @@ import tr.mehaz.app.core.database.ezber.Ezber
 import tr.mehaz.app.core.database.ezber.Sureler
 import tr.mehaz.app.ses.Dinleyici
 
+/** "Mülk 5". Nesnenin dışında: nesne telefonun ses parçalarını kurar, bu kural onlarsız da çalışır. */
+internal fun yerAdi(sure: Int, no: Int) = "${Sureler.hepsi[sure - 1].ad} $no"
+
 /**
  * Ezberini dinler (3.5.0, K92): okunan, mushaftaki yeriyle karşılaştırılır. Ses de okunanın yazısı da saklanmaz; bölümün
  * değerlendirmesini kullanıcı kendisi yapar.
@@ -42,8 +45,6 @@ object EzberDinleme {
             return (if (tek) l.joinToString(", ") { it.no.toString() } + ". ayet" else l.joinToString(", ") { yerAdi(it.sure, it.no) }).take(500)
         }
     }
-
-    fun yerAdi(sure: Int, no: Int) = "${Sureler.hepsi[sure - 1].ad} $no"
 
     /** Dinlenen bölüm; dinlenmiyorsa null. */
     var dinlenen by mutableStateOf<String?>(null)

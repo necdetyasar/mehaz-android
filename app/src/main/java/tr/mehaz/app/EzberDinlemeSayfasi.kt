@@ -115,7 +115,7 @@ private fun Sonuc(s: EzberDinleme.Sonuc, onYeniden: () -> Unit, onDegerlendir: (
 private fun AyetSatiri(a: EzberDinleme.AyetSonucu) {
     val r = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth().padding(horizontal = MehazTokens.Space.XL.dp, vertical = MehazTokens.Space.L.dp), verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
-        Text(EzberDinleme.yerAdi(a.sure, a.no), style = MaterialTheme.typography.labelMedium, color = r.onSurfaceVariant)
+        Text(tr.mehaz.app.ezber.yerAdi(a.sure, a.no), style = MaterialTheme.typography.labelMedium, color = r.onSurfaceVariant)
         Text(
             buildAnnotatedString {
                 a.kelimeler.forEachIndexed { i, k ->
