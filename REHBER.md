@@ -10,7 +10,7 @@ Yapay zekâlı bölümler (Sor, Mim, Mana) en altta anlatılır.
 Kitaplarında kelime araması; Türkçe ve Arapça. Hareke ve ş/s gibi farklardan etkilenmez.
 - **+** ile arama seçenekleri: *Tam ifade* ya da *Tüm kelimeler*; Dil (Hepsi · Türkçe · Arapça); kapsam (ilim dalı), müellif, eser.
 - Sonuçlar ilim dalına göre dizilir. Pasaja dokununca kitap o sayfada, kelime boyalı açılır; geri dönünce sonuçlar yerindedir.
-- Pasajın yanındaki simge onu Defterim › Pasajlar'a kaydeder.
+- Pasajın yanındaki simge onu Defterim › Pasajlar'a kaydeder. **N yeri kaydet** ekrandaki yerlerin hepsini kaydeder; **Geri al** onları siler.
 
 ## 2. Kütüphane
 Kitapların raflarda.
@@ -36,10 +36,13 @@ Eski `Kütüphane.html` okuyucunun birebir aynısı; aynı kod kullanılıyor.
 - **Okuma ayarları:** 5 tema (Otomatik, Kâğıt, Sepya, Gece, Siyah), Türkçe ve Arapça için ayrı yazı boyutu, satır aralığı, yazı kalınlığı, kenar boşluğu, hizalama, kaydırma yönü, kopyalarken kaynak ekleme, ekran açık kalsın.
 - **Metin seçince:** sarı/yeşil/pembe vurgu, not, kaynaklı kopyala ("— Kitap adı, s. 45"), kaynağıyla başka uygulamaya paylaş (3.0.3).
 - İçindekiler, dipnotlar, ilgili yazılar, kitapta arama ("3 / 17" ile eşleşmeler arası gezinme). 3.0.0: seçtiğin satırı **Başlık olarak ekle**; İçindekiler › **Düzenle** ile başlık adlandır, sil ya da gizle.
+- **Dinle** (altta kulaklık): kitabın Türkçesini okur, Arapçayı atlar, sayfayı kendisi çevirir. Ses modeli ister. Uygulamadan çıkınca susar; dönünce oynat düğmesiyle kaldığı cümleden sürer. Arapça kitapta görünmez.
 - OCR ile okunmuş sayfanın üstünde **OCR – kontrol edilmedi**; böyle sayfadan kopyaladığın metin ve Defterim kaydı da bu notu taşır.
 - Kapatıp açınca aynı sayfadan devam.
 
 ## 4. Defterim ve Ayarlar
+- **Etiket:** kaydın altındaki düğmeyle "namaz", "ders" gibi etiket ver; süzgeçten seç ya da aramaya #namaz yaz.
+- **Ana ekran aracı:** Ayarlar'da Görünüm sayfasından eklenir; bugünün ezberini ve kaldığın kitabı gösterir.
 - **Defterim (alt çubukta kendi sekmesi):** Notlar, Vurgular, Yer İmleri, Pasajlar tek yerde; kitaba göre gruplu. Ara, sırala; dokununca tam yerine gider. Metin veya Markdown olarak dışa aktarabilirsin. Kitap silinse bile notların kalır.
 - **Ayarlar:** Görünüm, Bildirimler · Modeller, Arama · Yedekleme, Depolama, Bakım · Hakkında. Her satırın sağında o anki durum yazar. Uygulama her zaman Araştır'la açılır.
 
@@ -47,7 +50,7 @@ Eski `Kütüphane.html` okuyucunun birebir aynısı; aynı kod kullanılıyor.
 İnternet izni yoktur. Kitapların ve notların yalnız telefonunda durur; buluta gitmez. Yedeği nereye alacağını sen seçersin.
 
 ---
-## Bul, Sor, Mim (3.5.0)
+## Bul, Sor, Mim (3.6.0)
 Araştır'da **+** düğmesinde üç seçenek var. Mim ayrıca sağ üstteki yeşil düğmeden açılır:
 - **Bul:** yazdığın kelimeyi arar (eskisi gibi).
 - **Sor:** sorunu yazarsın, kitaplarında anlamca en yakın yerleri gösterir; Türkçe ve Arapça kitaplardan ayrı ayrı. Cevap yazmaz. Yazdığın kelime kitaplarında yoksa "bulunamadı" der (altta düğmeyle yine de en yakın yerleri açabilirsin). Yere dokununca kitap o sayfada, yeri boyalı açılır. **İlgili / İlgisiz** ile işaretleyebilirsin.

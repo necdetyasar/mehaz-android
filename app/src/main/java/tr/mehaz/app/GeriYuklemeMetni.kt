@@ -43,6 +43,7 @@ object GeriYuklemeMetni {
         degisim("Yer imleri", p.yerImi)?.let { l += it }
         degisim("Vurgular ve notlar", p.vurgu)?.let { l += it }
         degisim("Pasajlar", p.pasaj)?.let { l += it }
+        degisim("Etiketler", p.etiket)?.let { l += it }
         degisim("Konuşmalar", p.sohbet)?.let { l += it }
         degisim("Mim'in hafızası", p.hafiza)?.let { l += it }
         degisim("Ezber defteri", p.ezber)?.let { l += it }

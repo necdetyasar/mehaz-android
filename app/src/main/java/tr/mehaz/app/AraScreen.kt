@@ -72,6 +72,9 @@ fun BulSonuclari(
     val parcalar = remember(sonuc) {
         (sonuc as? AramaSonucu.Anlam)?.sor?.yerler?.associate { (it.bulgu.kitap to it.bulgu.sira) to Parcalayici.boyamaTerimleri(it.metin) }.orEmpty()
     }
+    val terimler: (LafizArama.Bulgu) -> List<String> = { b -> (sonuc as? AramaSonucu.Hazir)?.sorgu?.terimler ?: parcalar[b.kitap to b.sira].orEmpty() }
+    // Topluca kaydedilenler (3.6.0, K93); yeni aramada unutulur.
+    var topluca by remember(sonuc) { mutableStateOf(emptyList<String>()) }
     LazyColumn(
         state = state.liste,
         modifier = modifier,
@@ -81,12 +84,12 @@ fun BulSonuclari(
             Column(verticalArrangement = Arrangement.spacedBy(MehazTokens.Layout.CARD_GAP.dp)) {
                 SonucDurumu(sonuc, sor = state.mod == AraModu.SOR, onYenidenAra = { state.ara(context) }, onSuzgeciKaldir = { state.suzgeciKaldir(context) }, onAramaAyari = onAramaAyari, onModeller = onModeller)
                 if (sonuc is AramaSonucu.Anlam) SorBasligi(sonuc, state.bekleyen != null, state::bekleyeniGoster)
+                TopluKaydet(satirlar, terimler, topluca) { topluca = it }
                 Spacer(Modifier.height(MehazTokens.Space.XS.dp))
             }
         }
         items(satirlar, key = { it.anahtar }, contentType = { it::class }) { satir ->
             val h = sonuc as? AramaSonucu.Hazir
-            val terimler: (LafizArama.Bulgu) -> List<String> = { b -> h?.sorgu?.terimler ?: parcalar[b.kitap to b.sira].orEmpty() }
             SonucSatiri(
                 satir,
                 terimler = terimler,
@@ -103,6 +106,31 @@ fun BulSonuclari(
         }
         if (sonuc is AramaSonucu.Anlam) item(key = "son") { SorSonu(sonuc, state.dahaYukleniyor) { state.dahaFazla(context) } }
         if (sonuc is AramaSonucu.Anlam) item(key = "elenen") { ElenenYerler(sonuc, state.dahaYukleniyor) { state.elenenleriGoster(context) } }
+    }
+}
+
+/** Ekrana gelmiş yerleri tek dokunuşla Defterim'e alır (3.6.0, K93); zaten kayıtlı olanlar sayılmaz. "Geri al" yalnız az önce eklenenleri siler. */
+@Composable
+private fun TopluKaydet(satirlar: List<SonucDuzeni.Satir>, terimler: (LafizArama.Bulgu) -> List<String>, topluca: List<String>, onTopluca: (List<String>) -> Unit) {
+    val context = LocalContext.current
+    var isleniyor by remember { mutableStateOf(false) }
+    val kayitli = (tr.mehaz.app.kutuphane.Defterim.durum as? tr.mehaz.app.kutuphane.DefterDurumu.Hazir)?.pasajlar ?: return
+    val anahtarlar = remember(kayitli) { kayitli.mapTo(HashSet()) { Triple(it.kitapId, it.sayfa, it.alinti) } }
+    val yeni = satirlar.filterIsInstance<SonucDuzeni.Satir.Pasaj>().map { s ->
+        val (alinti, isaretler) = DefterListesi.pasajAlintisi(s.bulgu.pasaj)
+        tr.mehaz.app.core.database.kitap.Defter.YeniPasaj(s.eser.kitap.id, s.bulgu.sayfaNo, alinti, isaretler, terimler(s.bulgu))
+    }.filter { Triple(it.kitapId, it.sayfa, it.alinti) !in anahtarlar }
+    val bitti: (List<String>, String?) -> Unit = { idler, hata ->
+        isleniyor = false
+        if (hata == null) onTopluca(idler) else android.widget.Toast.makeText(context, hata, android.widget.Toast.LENGTH_LONG).show()
+    }
+    if (topluca.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically) {
+        Text("${sayi(topluca.size)} yer kaydedildi", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        TextButton(enabled = !isleniyor, onClick = { isleniyor = true; tr.mehaz.app.kutuphane.Defterim.pasajlariGeriAl(context, topluca, bitti) }) { Text("Geri al") }
+    } else if (yeni.size > 1) TextButton(enabled = !isleniyor, onClick = { isleniyor = true; tr.mehaz.app.kutuphane.Defterim.pasajlariKaydet(context, yeni, bitti) }) {
+        Icon(painterResource(MehazIcons.bookmark), contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(MehazTokens.Space.S.dp))
+        Text("${sayi(yeni.size)} yeri kaydet")
     }
 }
 

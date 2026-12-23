@@ -40,6 +40,17 @@ class DefterSuzgeciTest {
         assertEquals(listOf("3", "4"), ids(DefterSuzgeci(eserler = setOf("y"), renkler = setOf(2)), renkVar = false))
     }
 
+    @Test fun etiketSuzgeci() {
+        val l = listOf(liste[0].copy(etiketler = listOf("Işık", "ders")), liste[1].copy(etiketler = listOf("IŞIK")), liste[2])
+        fun s(vararg e: String) = DefterSuzgeci(etiketler = e.toSet()).uygula(l, false, simdi, tz).map { it.id }
+        assertEquals(listOf("1", "2"), s("ışık"))
+        assertEquals(listOf("1", "2"), s("ders", "ışık"))
+        assertEquals(emptyList<String>(), s("yok"))
+        assertFalse(DefterSuzgeci(etiketler = setOf("ders")).bos(false))
+        assertEquals(listOf(Triple("ders", "ders", 1), Triple("ışık", "Işık", 2)), DefterListesi.etiketler(l))
+        assertEquals(listOf("1"), DefterListesi.ara(l, "#ders").map { it.id })
+    }
+
     @Test fun hazirAraliklar() {
         assertEquals(listOf("1"), ids(DefterSuzgeci(tarih = DefterTarihi.BUGUN)))
         assertEquals(listOf("1", "2"), ids(DefterSuzgeci(tarih = DefterTarihi.HAFTA)))

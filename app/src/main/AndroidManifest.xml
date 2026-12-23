@@ -116,6 +116,17 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+        <!-- Ana ekran aracı (3.6.0, K93): bugünün ezberi ve kalınan kitap. -->
+        <receiver
+            android:name=".arac.AnaEkranAraci"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/ana_ekran_araci" />
+        </receiver>
         <!-- Görev 11.5: kamerayla sayfa çekimi; kamera uygulamasına yalnız çekilen dosya için geçici yazma izni. -->
         <provider
             android:name="androidx.core.content.FileProvider"

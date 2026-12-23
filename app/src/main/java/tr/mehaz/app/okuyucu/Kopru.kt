@@ -38,6 +38,17 @@ sealed interface KopruIstegi {
     /** Seçilen Arapça için Mana kartı (3.2.0, K82). */
     data class Mana(val kitap: String, val sayfaNo: Int, val metin: String) : KopruIstegi
 
+    /**
+     * Sesli okuma (3.6.0, K93): sayfanın paragrafları. [oturum] okumanın numarası; [ilk] ise yeni okuma başlar, değilse süren
+     * okumanın sonuna eklenir. [son]: kitapta okunacak başka yer yok.
+     */
+    data class Dinle(val kitap: String, val oturum: Int, val parcalar: List<Parca>, val ilk: Boolean, val son: Boolean) : KopruIstegi {
+        /** [pi] sayfa sırası, [b] ekrandaki paragraf; [atla]: baştan bu kadar cümle atlanır (kaldığı yerden sürerken). */
+        data class Parca(val pi: Int, val b: Int, val metin: String, val atla: Int)
+    }
+
+    data object Sus : KopruIstegi
+
     data object SifirlamaOnayi : KopruIstegi
 
     data class EkranAcik(val acik: Boolean) : KopruIstegi
@@ -68,6 +79,8 @@ object Kopru {
     const val EN_BUYUK_MESAJ = 4 * 1024 * 1024
     const val EN_BUYUK_KOPYA = 200_000
     const val EN_BUYUK_MANA = 4000
+    const val EN_COK_PARCA = 2000
+    const val EN_BUYUK_SES = 500_000
 
     private val KIMLIK = Regex("[A-Za-z0-9_-]{1,64}")
     private val DURUM_ALANLARI = setOf("prefs", "pos", "last", "marks", "hls")
@@ -131,6 +144,22 @@ object Kopru {
                 val metin = (m["text"] as? String)?.takeIf { t -> t.length <= EN_BUYUK_MANA && t.any { it in '\u0621'..'\u064A' } } ?: return null
                 KopruIstegi.Mana(kitap, n, metin.trim())
             }
+            "say" -> {
+                val kitap = kimlik(m["bk"]) ?: return null
+                val s = tamsayi(m["s"])?.takeIf { it >= 1 } ?: return null
+                val l = m["parts"] as? List<*> ?: return null
+                if (l.size > EN_COK_PARCA) return null
+                val p = l.map { o ->
+                    val x = o as? List<*> ?: return null
+                    KopruIstegi.Dinle.Parca(
+                        tamsayi(x.getOrNull(0))?.takeIf { it >= 0 } ?: return null, tamsayi(x.getOrNull(1))?.takeIf { it >= 0 } ?: return null,
+                        x.getOrNull(2) as? String ?: return null, tamsayi(x.getOrNull(3) ?: 0.0)?.takeIf { it >= 0 } ?: return null,
+                    )
+                }
+                if (p.sumOf { it.metin.length } > EN_BUYUK_SES) return null
+                KopruIstegi.Dinle(kitap, s, p, m["first"] == true, m["last"] == true)
+            }
+            "hush" -> KopruIstegi.Sus
             "confirmReset" -> KopruIstegi.SifirlamaOnayi
             "wake" -> (m["on"] as? Boolean)?.let { KopruIstegi.EkranAcik(it) }
             "theme" -> (m["dark"] as? Boolean)?.let { KopruIstegi.Tema(it, m["name"] as? String) }
@@ -232,11 +261,20 @@ object Kopru {
         append('}')
         append(",\"sa\":{\"top\":").append(ustBosluk).append(",\"bottom\":").append(altBosluk).append('}')
         append(",\"features\":{\"search\":").append(kitaptaAra).append(",\"orig\":").append(ozgunSayfa)
-            .append(",\"origNone\":").append(ozgunYok).append('}')
+            .append(",\"origNone\":").append(ozgunYok).append(",\"listen\":true}")
         // 1.7.0: kapak Kütüphane'deki gibi ilim dalının renginde; cilt bilgisi kapağın içinde.
         append(",\"cover\":{\"bg\":").append(kapakRengi?.let { MiniJson.tirnakla("#%06X".format(it and 0xFFFFFF)) } ?: "null")
         append(",\"vol\":").append(cilt?.take(80)?.let { MiniJson.tirnakla(it) } ?: "null").append("}}")
     }
+
+    /** Sesli okumada hoparlörden çıkmaya başlayan cümle: sayfa sırası, paragraf, paragraftaki cümle ve cümle sayısı. */
+    fun okunanYer(oturum: Int, pi: Int, b: Int, cumle: Int, sayi: Int): String = "{\"t\":\"say\",\"s\":$oturum,\"pi\":$pi,\"b\":$b,\"c\":$cumle,\"k\":$sayi}"
+
+    /** Sesli okuma bitti ([sonaGeldi]) ya da kesildi. */
+    fun okumaBitti(oturum: Int, sonaGeldi: Boolean): String = "{\"t\":\"say\",\"s\":$oturum,\"end\":${if (sonaGeldi) "true" else "false"}}"
+
+    /** Eklenen paragraflarda okunacak Türkçe çıkmadı; okuyucu sonraki sayfayı gönderir. */
+    fun okunacakYok(oturum: Int): String = "{\"t\":\"say\",\"s\":$oturum,\"none\":true}"
 
     /**
      * Okuyucuya giden arama terimleri (Görev 3.2): en çok 20 terim, her biri 1–200 karakter, yalnız normalize

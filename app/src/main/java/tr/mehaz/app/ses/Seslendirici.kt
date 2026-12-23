@@ -33,13 +33,20 @@ object Seslendirici {
     var hata by mutableStateOf<String?>(null)
         private set
 
-    private class Cumle(val metin: String, val dil: String)
+    private class Cumle(val metin: String, val dil: String, val yer: Any? = null)
+    /** Hoparlör bu noktaya gelince [Okuma.basladi] çağrılır. */
+    private class Isaret(val yer: Any)
 
     /** Cümleleri sırayla alan okuma. */
     class Okuma internal constructor(internal val kimlik: Any, internal val sonra: (tamam: Boolean) -> Unit) {
         private val sira = LinkedBlockingQueue<Any>()
         private var verilen = 0
         @Volatile internal var dur = false
+        /** Yeri verilmiş cümle hoparlörden çıkmaya başladı (ana iş parçacığı). */
+        var basladi: ((Any) -> Unit)? = null
+
+        /** Kitaptan bir cümle; [yer] okunurken [basladi]'ya döner. */
+        fun ekle(metin: String, yer: Any) { sira.put(Cumle(metin, "tr", yer)) }
 
         /** Akan cevabın şimdiye kadarki tamamı; biten cümleler sıraya girer. */
         fun ver(metin: String, bitti: Boolean) {
@@ -50,7 +57,8 @@ object Seslendirici {
         }
 
         internal fun ekle(metin: String, dil: String) { sira.put(Cumle(metin, dil)) }
-        internal fun bitir() { sira.put(SON) }
+        /** Başka cümle gelmeyecek. */
+        fun bitir() { sira.put(SON) }
         internal fun al(): Any? = sira.poll(100, TimeUnit.MILLISECONDS)
     }
 
@@ -120,6 +128,7 @@ object Seslendirici {
                         calan = Thread({ cal(o, y, hazir) }, "mim-hoparlor").apply { start() }
                     }
                     check(iz_.sampleRate == m.hiz)
+                    if (x.yer != null) while (!o.dur && !hazir.offer(Isaret(x.yer), 100, TimeUnit.MILLISECONDS)) Unit
                     // Ses parçası sırada yer açılana dek bekler; susturulunca hemen bırakır.
                     m.oku(x.metin, x.dil, ses.coerceAtMost(m.sesSayisi - 1), hizi) { p ->
                         if (ilk == 0L) { ilk = SystemClock.elapsedRealtime() - bas; ana.post { if (suren === o) hazirlaniyor = false } }
@@ -161,6 +170,7 @@ object Seslendirici {
             while (!o.dur) {
                 val x = hazir.poll(100, TimeUnit.MILLISECONDS) ?: continue
                 if (x === SON) break
+                if (x is Isaret) { ana.post { if (suren === o) o.basladi?.invoke(x.yer) }; continue }
                 x as FloatArray
                 var i = 0
                 while (i < x.size && !o.dur) {

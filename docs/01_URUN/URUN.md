@@ -8,7 +8,7 @@
 - 3.2.0 (K82): okuyucuda **Mana** (kırık ve toplu mana). 
 - 3.3.0 (K84): sohbet ve hafıza; 3.3.1'de adı **Mim** oldu (K86).
 - 3.3.1 (K86): yeni düzen; her işin tek yeri var, modeller Aktif/Pasif, pil ısısı. 
-- 3.3.2 (K87): Mim'in tek karakteri ve kendi odası, ezber defteri, hatırlatma, ısı kuralı. 3.4.0 (K90): Dinleme ve Ses, eski sözleri hatırlama, Arapça dersi. 3.5.0 (K92): pil tasarrufu, haftalık yedek, Mim kilidi, İngilizce dersi, Tekrar, ezber dinleme.
+- 3.3.2 (K87): Mim'in tek karakteri ve kendi odası, ezber defteri, hatırlatma, ısı kuralı. 3.4.0 (K90): Dinleme ve Ses, eski sözleri hatırlama, Arapça dersi. 3.5.0 (K92): pil tasarrufu, haftalık yedek, Mim kilidi, İngilizce dersi, Tekrar, ezber dinleme. 3.6.0 (K93): kitabı dinleme, etiket, toplu kaydetme, konuşma adı, ana ekran aracı.
 - Donanım: asgari 12 GB RAM (referans Xiaomi 14). Sabit bellek bütçesi yoktur; daha güçlü cihazda daha büyük model kod değişmeden çalışır.
 
 ## Mim'in kipleri (K81)
@@ -42,6 +42,11 @@ Arayüzde bu adlar kullanılır. Mim'in ekran adları: `docs/05_ARAMA_MIM/EKRANL
 | Ezber bildirimi (K87) | **Ertele · Tamamlandı** | Kapalı başlar; Düzenim'den açılır |
 | Araştır › Bul (K69) | **Tam ifade · Tüm kelimeler** | Eşleşme |
 | Okuyucu, Arapça seçim (K82) | **Mana** → **Kırık mana · Toplu mana · Yakın yerler** | "Yapay zekâ yazdı, yanılabilir" |
+| Okuyucu, altta (K93) | **Dinle**; açıkken *Önceki paragraf · Durdur / Sürdür · Sonraki paragraf · Dinlemeyi kapat* | Yalnız simge; Türkçe okunur, Arapça atlanır |
+| Defterim kaydı (K93) | **Etiket** | Süzgeçte **Etiket** satırı |
+| Araştır sonuçları (K93) | **N yeri kaydet** → **Geri al** | Pasajlar'a gider |
+| Mim › Konuşmalar (K93) | **Konuşmanın adı** | Kalem simgesi |
+| Ayarlar › Görünüm (K93) | **Ana ekran aracı** · **Ekle** | Bugünün ezberi, kaldığın kitap |
 | Defterim | **Notlar · Vurgular · Yer İmleri · Pasajlar** | Alt çubukta kendi sekmesi (K60) |
 | Kalite etiketi | **OCR – kontrol edilmedi** | Taranmış ve okunup onaylanmamış metin |
 | Araştır süzgeci (K76) | **Dil: Hepsi · Türkçe · Arapça** | Kitabın diline göre; "Karma" kitap Türkçe ve Arapça'da da çıkar |

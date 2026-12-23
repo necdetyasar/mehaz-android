@@ -40,3 +40,9 @@ Okuyucu, uygulama içine gömülü HTML/CSS/JS’in **WebView** içinde çalış
 
 ## Telefonda sınanacaklar
 Cam bulanıklığı, seçim ve vurgu, Arapça sayfa, 5.285 sayfalık kitapta içindekiler ve kaydırıcı, döndürme, uygulama kapanıp açılınca konum.
+
+## Sesli okuma köprüsü (3.6.0, K93)
+- Okuyucu → uygulama: `{t:'say', bk, s, first, last, parts:[[sayfa sırası, paragraf, metin, atlanacak cümle]]}` ve `{t:'hush'}`. Metni ekrandaki parçalardan okuyucu verir (`expand()` HTML bloklarını böldüğü için paragraf sırasını yalnız o bilir); dipnot numaraları çıkarılır.
+- Uygulama → okuyucu: `{t:'say', s, pi, b, c, k}` cümle hoparlörden çıkmaya başlayınca; `{…, none:true}` gelen sayfada okunacak Türkçe yok; `{…, end:true|false}` kitap bitti ya da kesildi. `s` eski okumadır → yok sayılır.
+- Neyin okunacağına `KitapMetni` karar verir (Arapça atlanır, kısaltma açılır). Okunan sayfa başlayınca sıradaki sayfa gönderilir.
+- `features.listen` yoksa ya da kitap Arapçaysa düğme görünmez.

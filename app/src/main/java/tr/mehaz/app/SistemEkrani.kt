@@ -29,6 +29,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -61,6 +62,7 @@ internal fun BakimSayfasi(surum: String, onAc: (MenuSayfa) -> Unit) {
         }
     }
     var dizinOnayi by rememberSaveable { mutableStateOf(false) }
+    var ayrinti by rememberSaveable { mutableStateOf(false) }
 
     // Süren veya biten işlem: en üstte.
     when (islem) {
@@ -118,10 +120,45 @@ internal fun BakimSayfasi(surum: String, onAc: (MenuSayfa) -> Unit) {
     }
 
     val hatalar = ozet.kayitlar.count { it.tanim?.tur == KayitTuru.HATA }
+    // Sorun yoksa sayfada yalnız durum görünür; ölçüler Ayrıntı'dadır (3.6.0, K93).
     AyarGrubu({
+        AyarSatiri(null, "Ayrıntı", onClick = { ayrinti = !ayrinti }, sag = {
+            androidx.compose.material3.Icon(
+                androidx.compose.ui.res.painterResource(MehazIcons.chevronRight), contentDescription = if (ayrinti) "Kapat" else "Aç",
+                tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp).rotate(if (ayrinti) 90f else 0f),
+            )
+        })
+    })
+    if (hatalar > 0 || ayrinti) AyarGrubu({
         AyarSatiri(MehazIcons.history, MenuSayfa.KAYITLAR.title, deger = if (hatalar > 0) "${sayiYaz(hatalar)} hata" else "Hata yok", onClick = { onAc(MenuSayfa.KAYITLAR) }, ileri = true)
     })
 
+    if (ayrinti) SistemAyrintisi(ozet, surum, islem)
+
+    if (dizinOnayi) {
+        AlertDialog(
+            onDismissRequest = { dizinOnayi = false },
+            title = { Text("Arama dizini yeniden kurulsun mu?") },
+            text = {
+                Text(
+                    "Birkaç dakika sürer; o sırada arama eksik kalabilir. Kitaplar ve notlar etkilenmez.",
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    dizinOnayi = false
+                    Sistem.dizinYenidenKur(context)
+                }) { Text("Yeniden kur") }
+            },
+            dismissButton = { TextButton(onClick = { dizinOnayi = false }) { Text("Vazgeç") } },
+        )
+    }
+}
+
+/** Bakım › Ayrıntı: veritabanı ve cihaz ölçüleri. */
+@Composable
+private fun SistemAyrintisi(ozet: Sistem.Ozet, surum: String, islem: Sistem.Islem) {
+    val context = LocalContext.current
     AyarBasligi("Veritabanı")
     val vt = buildList {
         add("Motor" to ozet.motor)
@@ -146,25 +183,6 @@ internal fun BakimSayfasi(surum: String, onAc: (MenuSayfa) -> Unit) {
         if (c.pil != null) add("Pil" to "%${c.pil}" + (c.pilIsisi?.let { " · " + String.format(java.util.Locale.forLanguageTag("tr"), "%.1f °C", it) } ?: ""))
     }
     AyarGrubuListe(cihaz) { (e, v) -> DegerSatiri(e, v) }
-
-    if (dizinOnayi) {
-        AlertDialog(
-            onDismissRequest = { dizinOnayi = false },
-            title = { Text("Arama dizini yeniden kurulsun mu?") },
-            text = {
-                Text(
-                    "Birkaç dakika sürer; o sırada arama eksik kalabilir. Kitaplar ve notlar etkilenmez.",
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    dizinOnayi = false
-                    Sistem.dizinYenidenKur(context)
-                }) { Text("Yeniden kur") }
-            },
-            dismissButton = { TextButton(onClick = { dizinOnayi = false }) { Text("Vazgeç") } },
-        )
-    }
 }
 
 @Composable

@@ -12,8 +12,9 @@
 | `v15-hafiza.sql` | library.db geçiş 15: Mim'in hafızası (`memory`); kişisel veridir, yedeğe kullanıcı seçerse girer | 3.3.0 |
 | `v16-ezber.sql` | library.db geçiş 16: ezber defteri (`hifz`, `hifz_log`; iki yedeğe de girer) ve Mim'in denediği yollar (`approach`; yalnız Hafızam seçilirse) | 3.3.2 |
 | `v17-hatirlama-ders.sql` | library.db geçiş 17: eski sözlerin anlam dizini ve Arapça dersinin yeri, yanlışları | 3.4.0 |
+| `v18-etiket.sql` | library.db geçiş 18: Defterim etiketleri (`tag`; iki yedeğe de girer, kayıt silinince silinir) | 3.6.0 |
 | `*.schema.json` | Mim ve Vird için JSON Schema 2020-12 sözleşme taslakları | İlk kullanıldıkları görevde örnek veri ve doğrulayıcı testle sabitlenir |
 
 SQL dosyaları bu pakette SQLite 3.53 (FTS5 trigram açık) ile çalıştırılıp denendi. Çapraz alan kuralları (ör. aralık başı ≤ sonu, özet doğrulaması, işlenen ≤ toplam) uygulama katmanında da kontrol edilir.
 
-`v1`–`v17` dosyaları testlerle koddaki şemaya bağlıdır; silinmez ve değiştirilmez.
+`v1`–`v18` dosyaları testlerle koddaki şemaya bağlıdır; silinmez ve değiştirilmez.

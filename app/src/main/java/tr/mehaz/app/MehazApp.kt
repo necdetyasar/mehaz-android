@@ -108,6 +108,22 @@ fun MehazApp(
         }
     }
 
+    // Okuyucudaki "Modeller" düğmesi ve ana ekran aracındaki kitap (3.6.0, K93).
+    val modellerAc = MainActivity.modellerAc
+    LaunchedEffect(modellerAc) {
+        if (modellerAc) {
+            MainActivity.modellerAc = false
+            ayarAc(MenuSayfa.MODELLER)
+        }
+    }
+    val kitapAc = MainActivity.kitapAc
+    LaunchedEffect(kitapAc) {
+        if (kitapAc != null) {
+            MainActivity.kitapAc = null
+            okuyucuyuAc(kitapAc)
+        }
+    }
+
     val mimAc = MainActivity.mimAc
     LaunchedEffect(mimAc) {
         if (mimAc) {

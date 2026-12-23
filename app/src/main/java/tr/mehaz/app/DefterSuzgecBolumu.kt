@@ -46,10 +46,10 @@ import java.time.ZoneOffset
 private val RENKLER = listOf(Triple(1, "Sarı", Color(0xFFF2B531)), Triple(2, "Yeşil", Color(0xFF4FB67B)), Triple(3, "Pembe", Color(0xFFE8607E)))
 
 /** Defterim süzgecinin açılır satırları. */
-private enum class DefterSatiri { ESER, TARIH, RENK }
+private enum class DefterSatiri { ESER, ETIKET, TARIH, RENK }
 
 /**
- * Defterim süzgeci (Görev 4.4, düzen K39): Eser · Tarih · Renk satırları; dokununca altında liste açılır
+ * Defterim süzgeci (Görev 4.4, düzen K39): Eser · Etiket · Tarih · Renk satırları; dokununca altında liste açılır
  * (aynı anda bir tane). [kayitlar]: bu bölümün bütün kayıtları (eser listesi buradan). Seçim [onChange] ile
  * [MenuState.defterSuzgec]'e yazılır.
  */
@@ -88,6 +88,25 @@ fun DefterSuzgecBolumu(
                     CokluSecimSatiri(ad, secili = on, sayi = sayi, onChange = {
                         onChange(suzgec.copy(eserler = if (on) suzgec.eserler - id else suzgec.eserler + id))
                     })
+                }
+            }
+        }
+        val etiketler = DefterListesi.etiketler(kayitlar)
+        // Hiç etiket yokken satır da yoktur; seçiliyken bölüm değişince kaldırılabilsin diye durur.
+        if (etiketler.isNotEmpty() || suzgec.etiketler.isNotEmpty()) {
+            SecenekAyraci()
+            AcilirSatir(
+                "Etiket",
+                if (suzgec.etiketler.isEmpty()) "Tümü" else etiketler.filter { it.first in suzgec.etiketler }.joinToString(", ") { it.second }.ifEmpty { "${suzgec.etiketler.size} etiket" },
+                acik == DefterSatiri.ETIKET,
+            ) { ac(DefterSatiri.ETIKET) }
+            if (acik == DefterSatiri.ETIKET) {
+                Column(Modifier.padding(start = MehazTokens.Space.M.dp)) {
+                    TekSecimSatiri("Tümü", secili = suzgec.etiketler.isEmpty(), onClick = { onChange(suzgec.copy(etiketler = emptySet())) })
+                    etiketler.forEach { (anahtar, ad, sayi) ->
+                        val on = anahtar in suzgec.etiketler
+                        CokluSecimSatiri(ad, secili = on, sayi = sayi, onChange = { onChange(suzgec.copy(etiketler = if (on) suzgec.etiketler - anahtar else suzgec.etiketler + anahtar)) })
+                    }
                 }
             }
         }

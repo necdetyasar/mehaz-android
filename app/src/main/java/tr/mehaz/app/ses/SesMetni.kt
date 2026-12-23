@@ -35,6 +35,15 @@ object SesMetni {
      */
     fun cumleler(metin: String, verilen: Int, bitti: Boolean): Pair<List<String>, Int> {
         val l = ArrayList<String>()
+        return l to bol(metin, verilen, bitti) { ham -> sade(ham).takeIf(::okunur)?.let { l += it } }
+    }
+
+    /** Bütün metnin cümleleri, olduğu gibi. */
+    fun bol(metin: String): List<String> = ArrayList<String>().also { l -> bol(metin, 0, true) { l += it } }
+
+    fun arapcaHarf(s: String): Int = s.count { arapca(it) && it.isLetter() }
+
+    private inline fun bol(metin: String, verilen: Int, bitti: Boolean, ekle: (String) -> Unit): Int {
         var bas = verilen.coerceAtMost(metin.length)
         var i = bas
         while (i < metin.length) {
@@ -46,14 +55,12 @@ object SesMetni {
                 c in ",;:" -> i - bas > UZUN && i + 1 < metin.length && metin[i + 1].isWhitespace()
                 else -> false
             }
-            if (son) { ekle(l, metin.substring(bas, i + 1)); bas = i + 1 }
+            if (son) { ekle(metin.substring(bas, i + 1)); bas = i + 1 }
             i++
         }
-        if (bitti && bas < metin.length) { ekle(l, metin.substring(bas)); bas = metin.length }
-        return l to bas
+        if (bitti && bas < metin.length) { ekle(metin.substring(bas)); bas = metin.length }
+        return bas
     }
-
-    private fun ekle(l: MutableList<String>, ham: String) { sade(ham).takeIf(::okunur)?.let { l += it } }
 
     private const val UZUN = 140
     private val TR = java.util.Locale.forLanguageTag("tr")

@@ -122,6 +122,12 @@ mark,.sm{background:var(--mark);color:inherit;border-radius:4px;padding:0 1px}
 #pill{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--sa-b) + 84px);z-index:9;display:none;align-items:center;gap:2px;padding:4px 6px;border-radius:999px;font-size:13px}
 #pill.on{display:flex}
 #pill .ib{width:36px;height:36px}
+/* 3.6.0 (K93): sesli okuma düğmeleri; açıkken arama eşleşmesi düğmeleri gizlenir. */
+#say{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--sa-b) + 84px);z-index:9;display:none;align-items:center;gap:6px;padding:4px 8px;border-radius:999px}
+.dinle #say{display:flex}.dinle #pill,.home #say{display:none}
+.okun{background:var(--tint);border-radius:8px;box-shadow:0 0 0 6px var(--tint)}
+.don{width:20px;height:20px;border-radius:50%;border:2px solid currentColor;border-top-color:transparent;animation:don 1s linear infinite}
+@keyframes don{to{transform:rotate(360deg)}}
 #selbar{position:fixed;z-index:60;display:none;gap:2px;padding:5px;border-radius:16px}
 #selbar.on{display:flex}
 #selbar button{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;position:relative;z-index:1}

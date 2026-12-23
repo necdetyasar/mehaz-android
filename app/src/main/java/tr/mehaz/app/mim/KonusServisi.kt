@@ -184,6 +184,12 @@ object KonusServisi {
         vtIsi({ gecmisi(app).sil(id) }) { gecmisiOku(app) }
     }
 
+    /** Konuşmaya kullanıcının verdiği ad (3.6.0, K93). */
+    fun sohbetAdi(c: Context, id: String, ad: String) {
+        val app = c.applicationContext
+        vtIsi({ gecmisi(app).yenidenAdlandir(id, ad) }) { gecmisiOku(app) }
+    }
+
     fun sohbetleriSil(c: Context) {
         val app = c.applicationContext
         yeni()
@@ -358,7 +364,8 @@ object KonusServisi {
         vtIsi({
             val g = gecmisi(app)
             g.kes(m.sohbetId, m.sira)
-            if (m.sira == 0) g.yenidenAdlandir(m.sohbetId, metin)
+            // İlk mesaj düzeltilince ad da değişir; kullanıcının kendi verdiği ad kalır.
+            if (m.sira == 0 && g.sohbet(m.sohbetId)?.baslik == SohbetGecmisi.baslikYap(m.metin)) g.yenidenAdlandir(m.sohbetId, SohbetGecmisi.baslikYap(metin))
             if (eski != null) Hafiza(vt(app)).let { h -> h.liste().filter(::ondan).forEach { h.sil(it.id) } }
         }) { if (eski != null) hafizayiOku(app) }
         gonder(app, metin)

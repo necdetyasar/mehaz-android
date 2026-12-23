@@ -46,6 +46,43 @@ class DefterTest {
         }
     }
 
+    @Test fun etiketVerilirDegisirVeKayitlaSilinir() {
+        vt().use { v ->
+            hazirla(v)
+            val d = Defter(v)
+            assertTrue(d.etiketle(Defter.Tur.VURGU, "h1796975721558", listOf(" #Işık ", "ışık", "", "vaaz  notu"), 5))
+            assertEquals(listOf("Işık", "vaaz notu"), d.notlar().single().etiketler)
+            // Başka kayıtta aynı etiket ilk yazılışıyla geçer.
+            assertTrue(d.etiketle(Defter.Tur.YER_IMI, "1796975725020", listOf("IŞIK"), 6))
+            assertEquals(listOf("Işık"), d.yerImleri().single().etiketler)
+            // Çıkarılan gider, kalan sırasını korur.
+            assertTrue(d.etiketle(Defter.Tur.VURGU, "h1796975721558", listOf("namaz", "vaaz notu"), 7))
+            assertEquals(listOf("vaaz notu", "namaz"), d.notlar().single().etiketler)
+            assertFalse(d.etiketle(Defter.Tur.PASAJ, "yok", listOf("a")))
+            // Okuyucu aynı vurguyu yeniden kaydederse etiketi durur; kayıt silinince gider.
+            OkuyucuVerisi(v).yaz(okuyucuKaydi.replace("not deneme", "yeni not"))
+            assertEquals(listOf("vaaz notu", "namaz"), d.notlar().single().etiketler)
+            d.notSil("h1796975721558")
+            assertEquals(2, d.vurgular().first { it.id == "h1796975721558" }.etiketler.size)
+            d.tumVurgulariSil(); d.yerImiSil("1796975725020")
+            assertEquals(0, v.tek("SELECT count(*) FROM tag") { it.int(0) })
+        }
+    }
+
+    @Test fun pasajlarTopluKaydedilirVeGeriAlinir() {
+        vt().use { v ->
+            hazirla(v)
+            val d = Defter(v)
+            fun p(s: Int, a: String) = Defter.YeniPasaj("kitap1", s, a, listOf(0..1), listOf("ab"))
+            val eski = d.pasajKaydet("kitap1", 1, "abc", listOf(0..1), listOf("ab"))!!
+            val yeni = d.pasajlariKaydet(listOf(p(1, "abc"), p(1, "abd"), p(2, "abc"), p(2, "abc"), p(3, " "), p(1, "x").copy(kitapId = "yok")))
+            assertEquals(2, yeni.size)
+            assertEquals(3, d.pasajlar().size)
+            assertEquals(2, d.pasajlariSil(yeni))
+            assertEquals(eski, d.pasajlar().single().id)
+        }
+    }
+
     @Test fun tekTekSilinirVeOkuyucuyaDaYansir() {
         vt().use { v ->
             hazirla(v)

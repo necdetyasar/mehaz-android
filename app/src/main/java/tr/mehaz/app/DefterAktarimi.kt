@@ -80,6 +80,7 @@ object DefterAktarimi {
             k.bolum?.takeIf { it.isNotBlank() && k.tur != Defter.Tur.YER_IMI },
             renkAdi(k.renk).takeIf { k.tur == Defter.Tur.VURGU && it.isNotEmpty() }?.let { "$it vurgu" },
             java.text.SimpleDateFormat("d MMM yyyy", tr).apply { timeZone = zamanDilimi }.format(java.util.Date(k.zaman)),
+            k.etiketler.takeIf { it.isNotEmpty() }?.joinToString(" ") { "#" + it.replace(' ', '_') },
             if (k.konumBelirsiz) "konum belirsiz" else null,
             if (k.ocrKontrolsuz) "OCR – kontrol edilmedi" else null,
         ).joinToString(" · ")

@@ -2,6 +2,7 @@ package tr.mehaz.app.okuyucu
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import tr.mehaz.app.core.database.MiniJson
 
@@ -69,11 +70,11 @@ class KopruTest {
         assertEquals(true, m["ok"])
         assertEquals(mapOf("bk" to "a", "n" to null), m["open"])
         assertEquals(mapOf("top" to 24.0, "bottom" to 16.0), m["sa"])
-        assertEquals(mapOf("search" to false, "orig" to false, "origNone" to false), m["features"])
+        assertEquals(mapOf("search" to false, "orig" to false, "origNone" to false, "listen" to true), m["features"])
         assertNull(m["state"])
         // Paket B (K75): özgün PDF cihazdaysa okuyucu "Özgün sayfa" düğmesini gösterir.
         val o = MiniJson.oku(Kopru.baslatYaniti(1, "[]", null, "a", null, 0, 0, false, ozgunSayfa = true)) as Map<*, *>
-        assertEquals(mapOf("search" to false, "orig" to true, "origNone" to false), o["features"])
+        assertEquals(mapOf("search" to false, "orig" to true, "origNone" to false, "listen" to true), o["features"])
     }
 
     /** Görev 3.2: Araştır sonucundan açılış; terimler okuyucuya gider, uygun olmayan terim atılır. */
@@ -81,7 +82,7 @@ class KopruTest {
     fun initReplyCarriesSearchTermsOnlyWithPage() {
         val m = MiniJson.oku(Kopru.baslatYaniti(1, "[]", null, "a", 12, 0, 0, true, listOf("kuran i kerim", "الصلاه"))) as Map<*, *>
         assertEquals(mapOf("bk" to "a", "n" to 12.0, "q" to listOf("kuran i kerim", "الصلاه")), m["open"])
-        assertEquals(mapOf("search" to true, "orig" to false, "origNone" to false), m["features"])
+        assertEquals(mapOf("search" to true, "orig" to false, "origNone" to false, "listen" to true), m["features"])
         // Sayfa yoksa terim gönderilmez.
         val m2 = MiniJson.oku(Kopru.baslatYaniti(1, "[]", null, "a", null, 0, 0, true, listOf("kuran"))) as Map<*, *>
         assertEquals(mapOf("bk" to "a", "n" to null), m2["open"])
@@ -189,4 +190,20 @@ class KopruTest {
         assertNull((bos["cover"] as Map<*, *>)["bg"])
     }
 
+
+    @Test
+    fun sesliOkumaIstegi() {
+        val d = Kopru.cozumle("""{"t":"say","bk":"a","s":3,"first":true,"last":false,"parts":[[4,0,"Bir.",2],[4,1,"İki.",0]]}""") as KopruIstegi.Dinle
+        assertEquals(listOf(KopruIstegi.Dinle.Parca(4, 0, "Bir.", 2), KopruIstegi.Dinle.Parca(4, 1, "İki.", 0)), d.parcalar)
+        assertTrue(d.ilk && !d.son)
+        assertEquals(KopruIstegi.Sus, Kopru.cozumle("""{"t":"hush"}"""))
+        for (b in listOf(
+            """{"t":"say","bk":"a","s":0,"parts":[]}""", """{"t":"say","bk":"../a","s":1,"parts":[]}""",
+            """{"t":"say","bk":"a","s":1,"parts":[[-1,0,"x",0]]}""", """{"t":"say","bk":"a","s":1,"parts":[[1,0,5,0]]}""", """{"t":"say","bk":"a","s":1}""",
+        )) assertNull(b, Kopru.cozumle(b))
+        val y = MiniJson.oku(Kopru.okunanYer(3, 4, 1, 0, 2)) as Map<*, *>
+        assertEquals(mapOf("t" to "say", "s" to 3.0, "pi" to 4.0, "b" to 1.0, "c" to 0.0, "k" to 2.0), y)
+        assertEquals(false, (MiniJson.oku(Kopru.okumaBitti(3, false)) as Map<*, *>)["end"])
+        assertEquals(true, (MiniJson.oku(Kopru.okunacakYok(3)) as Map<*, *>)["none"])
+    }
 }

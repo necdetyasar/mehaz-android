@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="window_background">#0B2017</color>
+    <color name="arac_zemin">#142C20</color>
+    <color name="arac_yazi">#E8EAE6</color>
+    <color name="arac_ikinci">#B1C6B7</color>
 </resources>

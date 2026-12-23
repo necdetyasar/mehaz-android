@@ -18,6 +18,7 @@ Aşama sırası ve kapsamın **tek yetkili belgesi** budur. Kullanım: Claude Co
 | **Mim'in tek karakteri, ezber defteri, hatırlatma, ısı kuralı** (3.3.2, K87) | Kodlandı, telefon denemesi bekliyor |
 | **Dinleme ve Ses, eski sözleri hatırlama, Arapça dersi** (3.4.0, K90) | Kodlandı, telefon denemesi bekliyor |
 | **Günlük kullanım, İngilizce dersi, Tekrar, ezber dinleme** (3.5.0, K92) | Kodlandı, telefon denemesi bekliyor |
+| **Kitabı dinleme, etiket, ana ekran aracı** (3.6.0, K93) | Kodlandı, telefon denemesi bekliyor |
 
 Biten aşamaların (0–5, T, 8, 9, 11) eski kartları git geçmişindedir (`3ef4ef9`, `PLAN.md`). Koddaki "Görev 2.4", "Görev 8.4" gibi atıflar o kartlaradır.
 
@@ -84,6 +85,12 @@ Oku: `docs/06_HIFZ_VIRD/HIFZ.md` bölüm 7, `docs/08_KARARLAR.md` K92
 - Pil tasarrufu, yalnız şarjda tarama, haftalık yedek, Mim kilidi, mesaj düzeltme, Defterim'de tek arama, İngilizce dersi, Tekrar, ezber dinleme.
 
 Telefonda: Mim kilidi, haftalık yedek klasörü, bir İngilizce ders, kısa bir sureyi dinletme.
+
+### 7.4 Kitabı dinleme, etiket, ana ekran aracı (3.6.0, K93) · Parçalı · Zor
+Oku: `docs/08_KARARLAR.md` K93, `docs/03_OKUYUCU/ANDROID_UYARLAMA.md`
+- Kitabı dinleme, Defterim etiketleri, Araştır'da toplu kaydetme, konuşmaya ad, ana ekran aracı, sade Bakım.
+
+Telefonda: kitaptan iki sayfa dinleme, bir nota etiket, ana ekran aracı.
 
 ---
 ## Görünürlük özeti

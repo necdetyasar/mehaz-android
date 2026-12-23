@@ -13,7 +13,7 @@ enum class DefterTarihi(val label: String, val gun: Int?) {
 }
 
 /**
- * Defterim süzgeci (Görev 4.4): eser, tarih aralığı, vurgu rengi. Arama ve sıralamayla birlikte çalışır.
+ * Defterim süzgeci (Görev 4.4): eser, tarih aralığı, vurgu rengi, etiket ([etiketler]: anahtar; seçilenlerden biri yeter). Arama ve sıralamayla birlikte çalışır.
  * [bas] ve [son] yalnız [tarih] = ARALIK iken kullanılır (epoch ms, ikisi de dahil).
  * Renk yalnız vurgu ve notlarda anlamlıdır; yer imi ve pasaj bölümlerinde yok sayılır.
  */
@@ -23,8 +23,9 @@ data class DefterSuzgeci(
     val bas: Long? = null,
     val son: Long? = null,
     val renkler: Set<Int> = emptySet(),
+    val etiketler: Set<String> = emptySet(),
 ) {
-    fun bos(renkVar: Boolean): Boolean = eserler.isEmpty() && tarih == DefterTarihi.TUMU && (!renkVar || renkler.isEmpty())
+    fun bos(renkVar: Boolean): Boolean = eserler.isEmpty() && etiketler.isEmpty() && tarih == DefterTarihi.TUMU && (!renkVar || renkler.isEmpty())
 
     /** [simdi] ve [zamanDilimi]: "Bugün" yerel günün başından itibaren sayılır. */
     fun uygula(
@@ -49,7 +50,8 @@ data class DefterSuzgeci(
         return kayitlar.filter { k ->
             (eserler.isEmpty() || k.kitapId in eserler) &&
                 (aralik == null || k.zaman in aralik) &&
-                (!renkVar || renkler.isEmpty() || k.renk in renkler)
+                (!renkVar || renkler.isEmpty() || k.renk in renkler) &&
+                (etiketler.isEmpty() || k.etiketler.any { Defter.etiketAnahtari(it) in etiketler })
         }
     }
 }
@@ -63,12 +65,17 @@ object DefterListesi {
 
     fun kitapAdi(k: Defter.Kayit): String = k.kitapAdi?.takeIf { it.isNotBlank() } ?: KITAP_YOK
 
-    /** Arama: alıntı, not, bölüm adı ve kitap adında; Türkçe büyük/küçük harf duyarsız. */
+    /** Kullanılan etiketler ve kayıt sayıları, ada göre; anahtar → (ad, sayı). */
+    fun etiketler(kayitlar: List<Defter.Kayit>): List<Triple<String, String, Int>> =
+        kayitlar.flatMap { it.etiketler }.groupBy { Defter.etiketAnahtari(it) }.map { (k, l) -> Triple(k, l.first(), l.size) }
+            .sortedWith(compareBy(java.text.Collator.getInstance(tr)) { it.second })
+
+    /** Arama: alıntı, not, etiket, bölüm adı ve kitap adında; Türkçe büyük/küçük harf duyarsız. */
     fun ara(kayitlar: List<Defter.Kayit>, sorgu: String): List<Defter.Kayit> {
-        val q = sorgu.trim().lowercase(tr)
+        val q = sorgu.trim().removePrefix("#").lowercase(tr)
         if (q.isEmpty()) return kayitlar
         return kayitlar.filter { k ->
-            listOf(k.alinti, k.not, k.bolum.orEmpty(), kitapAdi(k), k.muellif.orEmpty()).any { q in it.lowercase(tr) }
+            (listOf(k.alinti, k.not, k.bolum.orEmpty(), kitapAdi(k), k.muellif.orEmpty()) + k.etiketler).any { q in it.lowercase(tr) }
         }
     }
 

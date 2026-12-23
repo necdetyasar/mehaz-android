@@ -465,6 +465,13 @@ internal fun GorunumSayfasi(
             )
         },
     )
+
+    // Bugünün ezberi ve kalınan kitap telefonun ana ekranında (3.6.0, K93).
+    if (tr.mehaz.app.arac.AnaEkranAraci.eklenebilir(context)) AyarGrubu({
+        AyarSatiri(null, "Ana ekran aracı", deger = "Ekle", onClick = {
+            if (!tr.mehaz.app.arac.AnaEkranAraci.ekle(context)) android.widget.Toast.makeText(context, "Telefon izin vermedi", android.widget.Toast.LENGTH_SHORT).show()
+        })
+    })
 }
 
 // ───────────────────────────── Arama ─────────────────────────────

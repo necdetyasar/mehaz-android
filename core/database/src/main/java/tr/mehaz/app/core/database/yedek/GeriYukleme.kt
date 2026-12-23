@@ -55,9 +55,11 @@ class GeriYukleme(private val vt: Veritabani) {
         val hafiza: Degisim = Degisim(0, 0, 0),
         /** Ezber defteri (v16, 3.3.2): iki kapsamda da yalnız eklenir; cihazdaki bölümün günü ve kaydı değişmez. */
         val ezber: Degisim = Degisim(0, 0, 0),
+        /** Defterim etiketleri (v18, 3.6.0): kişiselde eklenir; tamda yedektekiyle değişir. */
+        val etiket: Degisim = Degisim(0, 0, 0),
     ) {
         val degisiklikYok: Boolean
-            get() = listOf(kitap, konum, yerImi, vurgu, pasaj, ayar, sohbet, baslik, duzeltme, hafiza, ezber).all { it.bos }
+            get() = listOf(kitap, konum, yerImi, vurgu, pasaj, ayar, sohbet, baslik, duzeltme, hafiza, ezber, etiket).all { it.bos }
     }
 
     /** Yedek kopyasını güncel şemaya yükseltir (kopyada; özgün yedek dosyasına dokunulmaz). */
@@ -113,6 +115,7 @@ class GeriYukleme(private val vt: Veritabani) {
                 duzeltme = tablo("page_edit", "m.book_id=s.book_id AND m.page_no=s.page_no").copy(degisecek = n(DUZELTME_FARKLI)),
                 hafiza = Degisim(n(HAFIZA_YENI), 0, 0),
                 ezber = Degisim(n(EZBER_YENI), 0, 0),
+                etiket = tablo("tag", "m.kind=s.kind AND m.ref=s.ref AND m.key=s.key"),
                 gidecekKitaplar = vt.sorgu("SELECT title FROM main.book m WHERE NOT EXISTS (SELECT 1 FROM y.book s WHERE s.id=m.id) ORDER BY title") { it.metin(0) ?: "" },
                 eksikKitaplar = emptyList(),
                 gerekenYer = gereken,
@@ -143,6 +146,7 @@ class GeriYukleme(private val vt: Veritabani) {
             ),
             hafiza = Degisim(n(HAFIZA_YENI), 0, 0),
             ezber = Degisim(n(EZBER_YENI), 0, 0),
+            etiket = Degisim(n(ETIKET_YENI), 0, 0),
             gidecekKitaplar = emptyList(),
             eksikKitaplar = vt.sorgu("SELECT title FROM y.book s WHERE NOT EXISTS (SELECT 1 FROM main.book m WHERE m.id=s.id) ORDER BY title") { it.metin(0) ?: "" },
             gerekenYer = gereken,
@@ -180,10 +184,10 @@ class GeriYukleme(private val vt: Veritabani) {
 
     private fun tamDegistir() {
         // Çocuk tablolardan başlayarak boşalt, sonra ana tablolardan başlayarak yedektekini yaz.
-        for (t in listOf("page_fts", "search_index", "position", "toc", "toc_user", "page", "book", "bookmark", "highlight", "saved_passage", "pref", "chat_message", "chat_thread", "page_edit")) {
+        for (t in listOf("page_fts", "search_index", "position", "toc", "toc_user", "page", "book", "bookmark", "highlight", "saved_passage", "pref", "chat_message", "chat_thread", "page_edit", "tag")) {
             vt.calistir("DELETE FROM main.$t")
         }
-        for (t in listOf("book", "page", "toc", "toc_user", "position", "search_index", "bookmark", "highlight", "saved_passage", "pref", "chat_thread", "chat_message", "page_edit")) {
+        for (t in listOf("book", "page", "toc", "toc_user", "position", "search_index", "bookmark", "highlight", "saved_passage", "pref", "chat_thread", "chat_message", "page_edit", "tag")) {
             vt.calistir("INSERT INTO main.$t SELECT * FROM y.$t")
         }
         vt.calistir("INSERT INTO main.page_fts(rowid, text) SELECT rowid, text FROM y.page_fts")
@@ -225,6 +229,8 @@ class GeriYukleme(private val vt: Veritabani) {
                  AND NOT EXISTS (SELECT 1 FROM main.saved_passage o WHERE o.book_id=s.book_id AND o.page_no=s.page_no AND o.quote=s.quote AND o.id<>s.id)""",
         )
         vt.calistir("INSERT OR IGNORE INTO main.saved_passage SELECT * FROM y.saved_passage")
+        // 3.6.0 (v18): yedekteki etiketler eklenir, cihazdakiler kalır; kaydı gelmeyen etiket yazılmaz.
+        vt.calistir("INSERT OR IGNORE INTO main.tag SELECT s.* FROM y.tag s WHERE $ETIKET_KAYDI_VAR")
         vt.calistir("INSERT INTO main.pref(key,value) SELECT key,value FROM y.pref WHERE true ON CONFLICT(key) DO UPDATE SET value=excluded.value")
         // Sohbetler: cihazdaki mesajlar hiç silinmez. Ad, kip ve sabitleme yedektekinden gelir; yedekte olup cihazda
         // olmayan mesajlar (kimliğe göre) sohbetin sonuna, yedekteki sırasıyla eklenir; yeni sohbetler eklenir.
@@ -290,6 +296,15 @@ class GeriYukleme(private val vt: Veritabani) {
         const val BASKI_SURUMU = 9
         const val HAFIZA_YENI = "SELECT count(*) FROM y.memory s WHERE NOT EXISTS (SELECT 1 FROM main.memory m WHERE m.id=s.id)"
         const val EZBER_YENI = "SELECT count(*) FROM y.hifz s WHERE NOT EXISTS (SELECT 1 FROM main.hifz m WHERE m.id=s.id)"
+        fun kayitVar(sema: String) =
+            "((s.kind='bookmark' AND s.ref IN (SELECT id FROM $sema.bookmark)) OR (s.kind='highlight' AND s.ref IN (SELECT id FROM $sema.highlight)) OR (s.kind='passage' AND s.ref IN (SELECT id FROM $sema.saved_passage)))"
+        val ETIKET_KAYDI_VAR = kayitVar("main")
+        /** Kaydı birazdan eklenecek etiketler de sayılır. Aynı yerde kendi kaydı olduğu için gelmeyen kayıt sayılmaz. */
+        val ETIKET_YENI =
+            "SELECT count(*) FROM y.tag s WHERE NOT EXISTS (SELECT 1 FROM main.tag m WHERE m.kind=s.kind AND m.ref=s.ref AND m.key=s.key) AND (${kayitVar("main")} OR " +
+                "(s.kind='bookmark' AND EXISTS (SELECT 1 FROM y.bookmark b WHERE b.id=s.ref AND NOT EXISTS (SELECT 1 FROM main.bookmark o WHERE o.book_id=b.book_id AND o.page_no=b.page_no))) OR " +
+                "(s.kind='highlight' AND s.ref IN (SELECT id FROM y.highlight)) OR " +
+                "(s.kind='passage' AND EXISTS (SELECT 1 FROM y.saved_passage b WHERE b.id=s.ref AND NOT EXISTS (SELECT 1 FROM main.saved_passage o WHERE o.book_id=b.book_id AND o.page_no=b.page_no AND o.quote=b.quote))))"
         /** Kitap dilinin elle seçilebildiği şema (v12, 3.0.0). */
         const val DIL_SURUMU = 12
         const val KITAP_FARK_KOSULU =

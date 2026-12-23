@@ -12,7 +12,7 @@ object Depolama {
     }
 
     private val KITAP = setOf("book", "page", "toc")
-    private val KISISEL = setOf("position", "bookmark", "highlight", "saved_passage", "pref")
+    private val KISISEL = setOf("position", "bookmark", "highlight", "saved_passage", "tag", "pref")
 
     fun dagilim(vt: Veritabani): Dagilim {
         var kitap = 0L

@@ -124,6 +124,30 @@ object Defterim {
         }
     }
 
+    /**
+     * Araştır'da görünen yerleri topluca kaydeder (3.6.0, K93). [sonuc] ana iş parçacığında: yeni eklenenlerin kimlikleri
+     * ya da hata yazısı.
+     */
+    fun pasajlariKaydet(context: Context, l: List<Defter.YeniPasaj>, sonuc: (List<String>, String?) -> Unit) = yaz(context, sonuc) { it.pasajlariKaydet(l) }
+
+    /** Az önce topluca kaydedilenleri geri alır. */
+    fun pasajlariGeriAl(context: Context, idler: List<String>, sonuc: (List<String>, String?) -> Unit) = yaz(context, sonuc) { it.pasajlariSil(idler); emptyList() }
+
+    fun etiketle(context: Context, k: Defter.Kayit, adlar: List<String>, sonuc: (String?) -> Unit) =
+        yaz(context, { _, h -> sonuc(h) }) { it.etiketle(k.tur, k.id, adlar); emptyList() }
+
+    private fun yaz(context: Context, sonuc: (List<String>, String?) -> Unit, islem: (Defter) -> List<String>) {
+        val app = context.applicationContext
+        KutuphaneDeposu.yazici.execute {
+            val r = runCatching {
+                KutuphaneDeposu.bekleyenDurumuYaz(app)
+                islem(Defter(KutuphaneDeposu.okuma(app)))
+            }.onFailure { Log.e(ETIKET, "Defterim'e yazılamadı", it) }
+            ana.post { sonuc(r.getOrDefault(emptyList()), if (r.isFailure) "Kaydedilemedi. Biraz sonra yeniden dene." else null) }
+            yenile(app)
+        }
+    }
+
     /** "Tümünü sil" öncesi kopya: okuyucu verisi (ayar, yer imi, vurgu, not) ve kayıtlı pasajlar. */
     private fun yedekJson(v: tr.mehaz.app.core.database.Veritabani): String {
         val okuyucu = tr.mehaz.app.core.database.MiniJson.oku(OkuyucuVerisi(v).oku())
@@ -134,7 +158,9 @@ object Defterim {
                 "terms" to p.terimler, "ts" to p.zaman.toDouble(),
             )
         }
-        return tr.mehaz.app.core.database.MiniJson.yaz(linkedMapOf("okuyucu" to okuyucu, "pasajlar" to pasajlar))
+        val etiketler = Defter(v).run { yerImleri() + vurgular() + pasajlar() }.filter { it.etiketler.isNotEmpty() }
+            .map { linkedMapOf("tur" to it.tur.name, "id" to it.id, "etiketler" to it.etiketler) }
+        return tr.mehaz.app.core.database.MiniJson.yaz(linkedMapOf("okuyucu" to okuyucu, "pasajlar" to pasajlar, "etiketler" to etiketler))
     }
 
     private fun yedekYaz(app: Context, json: String) {

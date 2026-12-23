@@ -250,6 +250,7 @@ private fun DefterimListesi(padding: PaddingValues, state: MenuState, onOpenKayi
     var hata by remember { mutableStateOf<String?>(null) }
     var bilgi by remember { mutableStateOf<String?>(null) }
     var aktarma by remember { mutableStateOf(false) }
+    var etiketlenen by remember { mutableStateOf<Defter.Kayit?>(null) }
     // Dışa aktarılacak metin; kullanıcı dosya yerini seçince yazılır.
     var bekleyenAktarim by remember { mutableStateOf<String?>(null) }
     val dosyayaYaz: (android.net.Uri?) -> Unit = yaz@{ uri ->
@@ -392,10 +393,10 @@ private fun DefterimListesi(padding: PaddingValues, state: MenuState, onOpenKayi
             if (arama) item("b-${b.name}") { SectionTitle("${b.label} · ${l.size}") }
             val sil: (Defter.Kayit) -> Unit = { k -> b.silme()?.let { silme = tekSilme(it, k) } }
             when (state.defterSira) {
-                DefterSirasi.EN_YENI -> items(DefterListesi.enYeni(l), key = { "${b.name}-${it.id}" }) { k -> DefterKarti(k, b, eserAdiyla = true, onOpen = { onOpenKayit(k) }, onSil = { sil(k) }) }
+                DefterSirasi.EN_YENI -> items(DefterListesi.enYeni(l), key = { "${b.name}-${it.id}" }) { k -> DefterKarti(k, b, eserAdiyla = true, onOpen = { onOpenKayit(k) }, onEtiket = { etiketlenen = k }, onSil = { sil(k) }) }
                 DefterSirasi.ESERE_GORE -> for ((kitap, liste) in DefterListesi.esereGore(l)) {
                     item("${b.name}-kitap-$kitap") { EserBasligi(liste) }
-                    items(liste, key = { "${b.name}-${it.id}" }) { k -> DefterKarti(k, b, eserAdiyla = false, onOpen = { onOpenKayit(k) }, onSil = { sil(k) }) }
+                    items(liste, key = { "${b.name}-${it.id}" }) { k -> DefterKarti(k, b, eserAdiyla = false, onOpen = { onOpenKayit(k) }, onEtiket = { etiketlenen = k }, onSil = { sil(k) }) }
                 }
             }
         }
@@ -427,6 +428,12 @@ private fun DefterimListesi(padding: PaddingValues, state: MenuState, onOpenKayi
             pencere.launch(DefterAktarimi.dosyaAdi(bicim, simdi))
         },
     )
+    etiketlenen?.let { k ->
+        EtiketPenceresi(k, hazir?.let { DefterListesi.etiketler(it.vurgular + it.yerImleri + it.pasajlar).map { e -> e.second } }.orEmpty(), onKapat = { etiketlenen = null }) { adlar ->
+            etiketlenen = null
+            Defterim.etiketle(context, k, adlar) { hata = it }
+        }
+    }
     silme?.let { s ->
         AlertDialog(
             onDismissRequest = { if (!siliniyor) silme = null },
@@ -573,7 +580,7 @@ private fun SecimSatiri(metin: String, secili: Boolean, etkin: Boolean, onClick:
 }
 
 @Composable
-private fun DefterKarti(k: Defter.Kayit, bolum: DefterBolumu, eserAdiyla: Boolean, onOpen: () -> Unit, onSil: () -> Unit) {
+private fun DefterKarti(k: Defter.Kayit, bolum: DefterBolumu, eserAdiyla: Boolean, onOpen: () -> Unit, onEtiket: () -> Unit, onSil: () -> Unit) {
     val extra = LocalMehazColors.current
     Surface(
         onClick = onOpen,
@@ -640,6 +647,12 @@ private fun DefterKarti(k: Defter.Kayit, bolum: DefterBolumu, eserAdiyla: Boolea
                     modifier = Modifier.padding(top = MehazTokens.Space.S.dp, end = MehazTokens.Space.S.dp),
                 )
             }
+            if (k.etiketler.isNotEmpty()) Text(
+                k.etiketler.joinToString("  ") { "#$it" },
+                style = MaterialTheme.typography.labelLarge,
+                color = extra.accent,
+                modifier = Modifier.padding(top = MehazTokens.Space.S.dp, end = MehazTokens.Space.S.dp),
+            )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     DefterListesi.altSatir(k, eserAdiyla),
@@ -647,6 +660,7 @@ private fun DefterKarti(k: Defter.Kayit, bolum: DefterBolumu, eserAdiyla: Boolea
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
                 )
+                TextButton(onClick = onEtiket) { Text("Etiket") }
                 TextButton(
                     onClick = onSil,
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),

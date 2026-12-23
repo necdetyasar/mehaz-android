@@ -22,7 +22,13 @@ import java.io.File
 import tr.mehaz.app.core.database.kitap.Kitaplik
 import tr.mehaz.app.core.designsystem.MehazTheme
 import tr.mehaz.app.core.designsystem.ResolvedTheme
+import tr.mehaz.app.MainActivity
+import tr.mehaz.app.arac.AnaEkranAraci
 import tr.mehaz.app.kutuphane.KutuphaneDeposu
+import tr.mehaz.app.mim.ModelRolu
+import tr.mehaz.app.mim.Modeller
+import tr.mehaz.app.ses.KitapMetni
+import tr.mehaz.app.ses.Seslendirici
 import tr.mehaz.app.mim.ManaServisi
 import java.util.concurrent.Executors
 import kotlin.math.roundToInt
@@ -92,6 +98,10 @@ class OkuyucuActivity : ComponentActivity() {
     private var sonMana: KopruIstegi.Mana? = null
     private var manaTema by androidx.compose.runtime.mutableStateOf(ResolvedTheme.LIGHT)
     private var manaGorunumu: androidx.compose.ui.platform.ComposeView? = null
+    private var dinleme: Seslendirici.Okuma? = null
+    private var dinlemeOturumu = 0
+    /** Ekran önde değilken gelen son konum ana ekran aracına da yansır. */
+    private var onde = false
     private var ustBosluk = 0
     private var altBosluk = 0
 
@@ -266,6 +276,8 @@ class OkuyucuActivity : ComponentActivity() {
                     .onFailure { Log.w(ETIKET, "Alıntı paylaşılamadı", it) }
             }
             is KopruIstegi.Mana -> if (istek.kitap == kitapId) manaAc(istek)
+            is KopruIstegi.Dinle -> if (istek.kitap == kitapId) dinle(istek)
+            KopruIstegi.Sus -> dinlemeyiBirak()
             KopruIstegi.SifirlamaOnayi -> sifirlamaSor()
             is KopruIstegi.EkranAcik -> if (istek.acik) {
                 window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -335,6 +347,7 @@ class OkuyucuActivity : ComponentActivity() {
         if (konum == yazilanKonum || metaJson == null) return
         yazilanKonum = konum
         KutuphaneDeposu.konumYaz(applicationContext, kitapId, konum)
+        if (!onde) AnaEkranAraci.guncelle(applicationContext)
     }
 
     /** Okuyucunun içinde kitapta arama (1.7.0): uygulamanın arama dizininde, yalnız açık kitapta, 30'ar sonuç. */
@@ -370,6 +383,42 @@ class OkuyucuActivity : ComponentActivity() {
             }
             ana.post { if (!isDestroyed) yanit.postMessage(cevap) }
         }
+    }
+
+    /** Sesli okuma (3.6.0, K93). Sayfaları okuyucu sırayla gönderir; ekrandan çıkınca susar. */
+    private fun dinle(istek: KopruIstegi.Dinle) {
+        fun yolla(m: String) { if (!isDestroyed) yanitci?.postMessage(m) }
+        if (istek.ilk) {
+            if (Modeller.liste != null && ModelRolu.SES !in Modeller.secili) {
+                yolla(Kopru.okumaBitti(istek.oturum, false))
+                AlertDialog.Builder(this).setTitle("Model gerekli").setMessage(ModelRolu.SES.ad)
+                    .setPositiveButton("Modeller") { _, _ -> startActivity(MainActivity.modellerNiyeti(this)) }
+                    .setNegativeButton("Vazgeç", null).show()
+                return
+            }
+            dinleme = null
+            dinleme = Seslendirici.basla(this, OKUMA) { tamam ->
+                webView.keepScreenOn = false
+                dinleme = null
+                yolla(Kopru.okumaBitti(istek.oturum, tamam))
+                if (!tamam) Seslendirici.hata?.let { android.widget.Toast.makeText(this, it, android.widget.Toast.LENGTH_SHORT).show() }
+            }.also { o ->
+                dinlemeOturumu = istek.oturum
+                webView.keepScreenOn = true
+                o.basladi = { y -> y as IntArray; yolla(Kopru.okunanYer(istek.oturum, y[0], y[1], y[2], y[3])) }
+            }
+        }
+        val o = dinleme?.takeIf { dinlemeOturumu == istek.oturum } ?: return
+        var var_ = false
+        for (p in istek.parcalar) {
+            val l = KitapMetni.cumleler(p.metin)
+            for (i in p.atla until l.size) { o.ekle(l[i], intArrayOf(p.pi, p.b, i, l.size)); var_ = true }
+        }
+        if (istek.son) o.bitir() else if (!var_) yolla(Kopru.okunacakYok(istek.oturum))
+    }
+
+    private fun dinlemeyiBirak() {
+        if (dinleme != null) Seslendirici.sus()
     }
 
     /** Mana kartı (3.2.0, K82): okuyucunun üstünde, alttan açılan Compose paneli. */
@@ -445,16 +494,25 @@ class OkuyucuActivity : ComponentActivity() {
 
     override fun onPause() {
         super.onPause()
+        onde = false
+        dinlemeyiBirak()
         // Sayfa gizlenir; okuyucu bekleyen kaydı gönderir (visibilitychange).
         if (::webView.isInitialized) webView.onPause()
     }
 
     override fun onResume() {
         super.onResume()
+        onde = true
         if (::webView.isInitialized) webView.onResume()
     }
 
+    override fun onStop() {
+        super.onStop()
+        AnaEkranAraci.guncelle(applicationContext)
+    }
+
     override fun onDestroy() {
+        dinlemeyiBirak()
         if (mana != null) ManaServisi.birak()
         ana.removeCallbacksAndMessages(null)
         arkaPlan.shutdown()
@@ -468,6 +526,7 @@ class OkuyucuActivity : ComponentActivity() {
     companion object {
         private const val ETIKET = "Okuyucu"
         private const val BUL_ADET = 30
+        private const val OKUMA = "kitap"
         private const val EK_KITAP = "kitap"
         private const val EK_SAYFA = "sayfa"
         private const val EK_ARAMA = "arama"

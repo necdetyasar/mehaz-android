@@ -1,4 +1,4 @@
-# Ekranlar (3.5.0)
+# Ekranlar (3.6.0)
 Referans genişlik 360dp; 320dp ve büyük yazı tipiyle denenir; 600/840dp uyarlanır. Kenar 16dp, öğe arası 12dp, dokunma hedefi en az 48dp. Adlar: `URUN.md`. Gelecek Mim ve Vird ekranları: `docs/05_ARAMA_MIM/EKRANLAR_MIM_VIRD.md`.
 
 ## Araştır
@@ -10,6 +10,7 @@ Kitaplarda kelime araması (K69, K70, K76). Uygulama bu ekranla açılır.
 - Pasaja dokununca okuyucu tam yerde, boyalı açılır; geri dönünce sonuçlar ve kaydırma yerindedir. Kaydet simgesi pasajı Defterim › Pasajlar'a ekler ya da kaldırır (K34).
 
 - Kutu boşken üç örnek (K92); dokununca aranır.
+- **N yeri kaydet** (K93): ekrana gelmiş ve henüz kayıtlı olmayan yerleri Pasajlar'a alır; yerine "N yer kaydedildi · Geri al" gelir.
 - **Mikrofon** (K90): Mim'in, Araştır'ın ve dersin kutusunda. Basınca dolar ve sesle büyür; söylenen kutuya yazılır, yeniden basınca biter.
 
 ## Dersler (K90, K92)
@@ -23,11 +24,13 @@ Mim › + içinden. Kaldığı yerden açılır; sağ üstte ders listesi: **Tek
 - Boş kütüphanede ortada "Henüz kitap yok" ve tek düğme: "Kitap ekle" (aynı menü).
 
 ## Okuyucu
+- **Dinle** (K93): alt çubukta kulaklık. Ekranda görünen ilk paragraftan başlar; okunan paragraf işaretli, sayfa kendiliğinden döner. Üstünde küçük düğmeler: önceki paragraf, durdur, sonraki paragraf, kapat. Uygulamadan çıkınca durur, dönünce aynı cümleden sürer.
 `docs/03_OKUYUCU/OKUYUCU.md`, `docs/03_OKUYUCU/ANDROID_UYARLAMA.md` ve `referans/okuyucu/`. Tam ekran.
 
 ## Defterim
 Alt çubukta kendi sekmesi.
 - **Ezber defteri** (K87): en üstte giriş satırı. *Bugün*: özet ve çubuk, Yeni ders · Yakın tekrar · Eski tekrar; satıra dokununca "nasıl geçti" (Sağlam · İyi · Zayıf · Yarım kaldı, her birinde kaç gün sonra geleceği; takıldığım yer). Sağ üstte *Ezberim* (bütün bölümler; dokununca düzelt, tekrar ettim, sil) ve bölümün sayfasında **Ezberimi dinle** (K92; sonuçta atlanan kırmızı, farklı altı çizili), Bugün'ün altında son yedi günün özeti, *Düzenim* (hoca günleri, hatırlatma ve sıradaki bildirimin vakti ya da gelmeme sebebi, saatler, bildirim sesi, sessiz saat).
+- **Etiket** (K93): kaydın altında; pencerede var olan etiketler ve yeni ad. Satırda #etiket olarak görünür, süzgeçte ve aramada kullanılır.
 - **Defterim:** tek sırada eşit bölüm seçici Notlar · Vurgular · Yer İmleri · Pasajlar (Araştırmalar v2.0). Arama bütün bölümlerde birden, sonuç bölüm başlıkları altında (K92); sıra *Esere göre* (küçük kapak, eser adı, kayıt sayısı başlığı altında) veya *En yeni*. Süzgeç (Görev 4.4, satır düzeni K39): Eser (aramalı, çoklu) · Tarih (Tüm zamanlar · Bugün · Son 7 gün · Son 30 gün · Son 1 yıl · Aralık seç…) · Renk (yalnız Vurgular ve Notlar) satırları; dokunulan satırın altında liste açılır; arama ve sıralamayla birlikte; "N / M kayıt"; süzgeç veya arama varken "Tümünü sil" gizli; "Bu bölüm" dışa aktarması süzülmüş kayıtları alır. Kartlar: **Not** — üstte soluk, tırnaklı ilgili cümle, altında not; **Vurgu** — solda vurgu renginde şerit, metin; **Yer imi** — bölüm adı; **Pasaj** — Araştır'dan kaydedilen alıntı, eşleşen kısım boyalı (K34). Altta cilt/sayfa ve tarih. Dokununca tam yere döner (vurgu/nota kaydırılır, pasaj boyalı açılır; geri Defterim'e döner). Kaynak metin veya sayfa değiştiyse kayıt korunur, "konum belirsiz" uyarısı. Dışa aktarma: *Bu bölüm* veya *Tüm Defterim*; metin / Markdown (K34).
 
 ## Ayarlar
@@ -35,10 +38,10 @@ Kök (K86) dört grup: **Görünüm, Bildirimler** · **Modeller, Arama** · **Y
 - **Mim kilidi** (K92): kökte anahtar; açıkken Mim ve Hafızam parmak iziyle açılır.
 - **Görünüm:** Renk modu (Açık · Koyu · Sepya · Sistem), Yazı tipi, Yazı boyutu, Cam efekti, Hareketi azalt. Okuma ayarları okuyucunun içindedir.
 - **Bildirimler:** izinler, Söz bildirimi (K90). Ezber hatırlatmasının saatleri Defterim › Ezber defteri › Düzenim'dedir.
-- **Modeller:** Anlam, Dil, Dinleme, Ders dinleme, Ezber dinleme, Ses, Okuma; **Pil tasarrufu** ve **Okuma hızı** (K92); her modelde Aktif/Pasif anahtarı, satıra dokununca menü (Ayar dosyası, Kaldır); "Ekle" indirilecek dosyanın adresini gösterir. İki Anlam modeli varken Karşılaştır.
+- **Modeller:** Anlam, Dil, Dinleme, Ders dinleme, Ezber dinleme, Ses, Okuma; **Pil tasarrufu** ve **Okuma hızı** (K92); her modelde Aktif/Pasif anahtarı, satıra dokununca menü (Ayar dosyası, Kaldır); "Ekle" indirilecek dosyanın adresini gösterir. İki Anlam ya da Dil modeli varken Karşılaştır.
 - **Arama:** kelime dizini, kitap taraması, taranacak kitaplar, ilgili/ilgisiz işaretleri.
 - **Yedekleme:** Kişisel / Tam, Hafızam da, **Haftalık yedek** (K92); geri yüklemede önce deneme gösterimi.
-- **Depolama:** toplam ve dağılım; Orijinaller, Temizlik. **Bakım:** sorunlar, kayıtlar, veritabanı, cihaz. Yıkıcı işlemden önce etki özeti ve ayrı onay.
+- **Depolama:** toplam ve dağılım; Orijinaller, Temizlik. **Bakım** (K93): sorun yoksa yalnız durum; veritabanı, kayıtlar ve cihaz **Ayrıntı**'da. Yıkıcı işlemden önce etki özeti ve ayrı onay.
 - **Hakkında:** sürüm, Gizlilik, Lisanslar.
 
 ## Klavye (her ekranda, 1.6.6)

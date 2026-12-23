@@ -128,6 +128,8 @@ class MainActivity : ComponentActivity() {
         super.onStop()
         Kilit.cikildi()
         tr.mehaz.app.ses.sesiKapat()
+        // Ana ekran aracı çıkarken güncellenir: ezber, son kitap, silinen kitap (3.6.0, K93).
+        tr.mehaz.app.arac.AnaEkranAraci.guncelle(this)
     }
 
     override fun onPause() {
@@ -146,6 +148,11 @@ class MainActivity : ComponentActivity() {
         }
         if (i.getBooleanExtra(EK_MIM, false)) {
             if (i.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) mimAc = true
+            return
+        }
+        if (i.getBooleanExtra(EK_MODELLER, false) || i.hasExtra(EK_KITAP)) {
+            if (i.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+            if (i.hasExtra(EK_KITAP)) kitapAc = i.getStringExtra(EK_KITAP) else modellerAc = true
             return
         }
         if (i.getBooleanExtra(EK_KITAP_EKLE, false)) {
@@ -190,6 +197,23 @@ class MainActivity : ComponentActivity() {
             Intent(context, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
                 .putExtra(EK_EZBER, true).putExtra(EK_TAMAM, tamam)
+
+        private const val EK_MODELLER = "modeller"
+        private const val EK_KITAP = "kitap"
+
+        /** Okuyucudaki "Modeller" düğmesi: Ayarlar'ın o sayfası açılır (3.6.0, K93). */
+        var modellerAc by mutableStateOf(false)
+
+        /** Ana ekran aracındaki kitap: okuyucu kaldığı yerde açılır (3.6.0, K93). */
+        var kitapAc by mutableStateOf<String?>(null)
+
+        fun modellerNiyeti(context: Context): Intent = niyet(context).putExtra(EK_MODELLER, true)
+        fun kitapNiyeti(context: Context, id: String): Intent = niyet(context).putExtra(EK_KITAP, id)
+
+        fun acNiyeti(context: Context): Intent = niyet(context)
+
+        private fun niyet(context: Context) = Intent(context, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
 
         /** Ana ekran önde: "kitap eklendi" bildirimi gösterilmez, sonuç zaten ekrandadır. */
         @Volatile var onde = false

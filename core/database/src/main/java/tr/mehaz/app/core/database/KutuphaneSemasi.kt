@@ -187,6 +187,16 @@ CREATE TABLE lesson(key TEXT PRIMARY KEY,pos INTEGER NOT NULL DEFAULT 0,done INT
 CREATE TABLE lesson_miss(id TEXT PRIMARY KEY,right INTEGER NOT NULL DEFAULT 0,day INTEGER NOT NULL,updated_at INTEGER NOT NULL);
 """
 
+    /** v18 Defterim etiketleri — `semalar/v18-etiket.sql` ile aynı (3.6.0, K93). */
+    const val V18 = """-- Me'haz kütüphane veritabanı, sürüm 18 (3.6.0, K93): Defterim etiketleri.
+-- kind + ref kaydı gösterir (bookmark, highlight, saved_passage); not vurgunun parçasıdır, etiketi de vurgununkidir.
+-- name yazıldığı gibi, key küçük harfli hâli: aynı etiket bir kayda iki kez girmez. Kayıt silinince etiketi de silinir.
+CREATE TABLE tag(kind TEXT NOT NULL CHECK(kind IN ('bookmark','highlight','passage')),ref TEXT NOT NULL,key TEXT NOT NULL,name TEXT NOT NULL,created_at INTEGER NOT NULL,PRIMARY KEY(kind,ref,key));
+CREATE TRIGGER tag_bookmark_del AFTER DELETE ON bookmark BEGIN DELETE FROM tag WHERE kind='bookmark' AND ref=old.id; END;
+CREATE TRIGGER tag_highlight_del AFTER DELETE ON highlight BEGIN DELETE FROM tag WHERE kind='highlight' AND ref=old.id; END;
+CREATE TRIGGER tag_passage_del AFTER DELETE ON saved_passage BEGIN DELETE FROM tag WHERE kind='passage' AND ref=old.id; END;
+"""
+
     val GECISLER: List<Gecis> = listOf(
         Gecis(1, "v1 okuyucu şeması") { it.betik(V1) },
         Gecis(2, "kitap bilgisi: ilim dalı ve cilt") { it.betik(V2) },
@@ -205,6 +215,7 @@ CREATE TABLE lesson_miss(id TEXT PRIMARY KEY,right INTEGER NOT NULL DEFAULT 0,da
         Gecis(15, "Mim'in hafızası") { it.betik(V15) },
         Gecis(16, "ezber defteri") { it.betik(V16) },
         Gecis(17, "hatırlama ve Arapça dersi") { it.betik(V17) },
+        Gecis(18, "Defterim etiketleri") { it.betik(V18) },
     )
 
     /**

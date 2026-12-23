@@ -406,6 +406,7 @@ private fun YazmaKutusu(yazi: String, onYazi: (String) -> Unit, onGonder: (Strin
 private fun ColumnScope.Konusmalar(onGeri: () -> Unit) {
     val context = LocalContext.current
     var silinecek by remember { mutableStateOf<SohbetGecmisi.Sohbet?>(null) }
+    var adlanan by remember { mutableStateOf<SohbetGecmisi.Sohbet?>(null) }
     var hepsi by remember { mutableStateOf(false) }
     val arama = remember { mutableStateOf("") }
     val l = KonusServisi.gecmis
@@ -427,9 +428,18 @@ private fun ColumnScope.Konusmalar(onGeri: () -> Unit) {
         if (g.isEmpty() && l.isNotEmpty()) Not("Bulunamadı.")
         }
         ayarGrubu(g, { it.id }) { s ->
-            AyarSatiri(null, s.baslik, alt = KonusIstemi.tarih(s.guncelleme), onClick = { KonusServisi.sec(context, s); onGeri() }, sag = { SilDugmesi("“${s.baslik}” konuşmasını sil") { silinecek = s } })
+            AyarSatiri(null, s.baslik, alt = KonusIstemi.tarih(s.guncelleme), onClick = { KonusServisi.sec(context, s); onGeri() }, sag = { Row { SimgeDugmesi(MehazIcons.edit, "“${s.baslik}” adını değiştir") { adlanan = s }; SilDugmesi("“${s.baslik}” konuşmasını sil") { silinecek = s } } })
         }
         if (l.isNotEmpty() && arama.value.isBlank()) item("sil") { Ortada { TextButton(onClick = { hepsi = true }) { Text("Bütün konuşmaları sil", color = MaterialTheme.colorScheme.error) } } }
+    }
+    adlanan?.let { s ->
+        var ad by remember(s.id) { mutableStateOf(s.baslik) }
+        AlertDialog(
+            onDismissRequest = { adlanan = null }, title = { Text("Konuşmanın adı") },
+            text = { OutlinedTextField(ad, { ad = it.take(SohbetGecmisi.BASLIK_UZUNLUGU) }, singleLine = true, modifier = Modifier.fillMaxWidth()) },
+            confirmButton = { TextButton(enabled = ad.isNotBlank(), onClick = { KonusServisi.sohbetAdi(context, s.id, ad); adlanan = null }) { Text("Kaydet") } },
+            dismissButton = { TextButton(onClick = { adlanan = null }) { Text("Vazgeç") } },
+        )
     }
     silinecek?.let { s -> Onay("Bu konuşma silinsin mi?", "“${s.baslik}”\n\nGeri getirilemez.", "Sil", { silinecek = null }) { KonusServisi.sohbetSil(context, s.id) } }
     if (hepsi) Onay("Bütün konuşmalar silinsin mi?", "${l.size} konuşma silinir, geri gelmez. Hafızam kalır.", "Hepsini sil", { hepsi = false }) { KonusServisi.sohbetleriSil(context) }

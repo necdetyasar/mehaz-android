@@ -144,6 +144,40 @@ class GeriYuklemeTest {
     }
 
     /** 3.0.0 (K76, denetçi): kullanıcının İçindekiler başlıkları deneme gösteriminde sayılır, kişiselde eklenir, tamda aynen gelir. */
+    @Test fun etiketlerYedektenDoner() {
+        val (dosyaA, a) = yeniVt("ea")
+        val (acikK, acikT) = a.use {
+            kitaplar(a, "k1", "k2")
+            kisisel(a)
+            Defter(a).etiketle(Defter.Tur.VURGU, "h1", listOf("namaz", "ders"), 1)
+            Defter(a).etiketle(Defter.Tur.YER_IMI, "b1", listOf("namaz"), 1)
+            yedekle(dosyaA, YedekKapsami.KISISEL, "ek") to yedekle(dosyaA, YedekKapsami.TAM, "et")
+        }
+        val (_, c) = yeniVt("ec")
+        c.use {
+            kitaplar(c, "k1")
+            // Aynı sayfada cihazın kendi yer imi var: yedekteki yer imi ve etiketi gelmez. Cihazdaki etiket kalır.
+            c.calistir("INSERT INTO bookmark(id,book_id,page_no,created_at) VALUES('b7','k1',4,8)")
+            Defter(c).etiketle(Defter.Tur.YER_IMI, "b7", listOf("kendi"), 1)
+            val g = GeriYukleme(c)
+            g.hazirla(acikK.vt)
+            val p = g.plan(acikK.vt, YedekKapsami.KISISEL)
+            assertEquals(GeriYukleme.Degisim(2, 0, 0), p.etiket)
+            g.uygula(acikK.vt, YedekKapsami.KISISEL, File(klasor.root, "e1.db"), p)
+            assertEquals(listOf("namaz", "ders"), Defter(c).vurgular().first { it.id == "h1" }.etiketler)
+            assertEquals(listOf("kendi"), Defter(c).yerImleri().single().etiketler)
+            assertEquals(3, c.tek("SELECT count(*) FROM tag") { it.int(0) })
+            assertTrue(g.plan(acikK.vt, YedekKapsami.KISISEL).etiket.bos)
+
+            g.hazirla(acikT.vt)
+            val t = g.plan(acikT.vt, YedekKapsami.TAM)
+            assertEquals(GeriYukleme.Degisim(1, 0, 1), t.etiket)
+            g.uygula(acikT.vt, YedekKapsami.TAM, File(klasor.root, "e2.db"), t)
+            assertEquals(listOf("namaz"), Defter(c).yerImleri().single().etiketler)
+            assertTrue(g.plan(acikT.vt, YedekKapsami.TAM).degisiklikYok)
+        }
+    }
+
     @Test fun kullaniciBasliklariYedektenDoner() {
         val (dosyaA, a) = yeniVt("ba")
         val (acikK, acikT) = a.use {
