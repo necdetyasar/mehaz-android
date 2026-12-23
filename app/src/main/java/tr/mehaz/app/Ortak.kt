@@ -63,12 +63,29 @@ fun ScreenColumn(padding: PaddingValues, content: @Composable ColumnScope.() -> 
             content = content,
         )
         // 2.4.0 (K73): kaydırılan içerik saydam durum çubuğunun altında yazıyla çakışmasın diye zemin renginde şerit.
-        androidx.compose.foundation.layout.Box(
-            Modifier
-                .fillMaxWidth()
-                .windowInsetsTopHeight(androidx.compose.foundation.layout.WindowInsets.statusBars)
-                .background(MaterialTheme.colorScheme.background),
+        DurumSeridi()
+    }
+}
+
+@Composable
+private fun DurumSeridi() = androidx.compose.foundation.layout.Box(
+    Modifier
+        .fillMaxWidth()
+        .windowInsetsTopHeight(androidx.compose.foundation.layout.WindowInsets.statusBars)
+        .background(MaterialTheme.colorScheme.background),
+)
+
+/** [ScreenColumn]'un uzun listeler için olanı: yalnız görünen satırlar çizilir (3.5.0, K92). */
+@Composable
+fun ScreenList(padding: PaddingValues, content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) {
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
+        androidx.compose.foundation.lazy.LazyColumn(
+            modifier = Modifier.fillMaxSize().imePadding(),
+            contentPadding = padding,
+            verticalArrangement = Arrangement.spacedBy(MehazTokens.Layout.CARD_GAP.dp),
+            content = content,
         )
+        DurumSeridi()
     }
 }
 

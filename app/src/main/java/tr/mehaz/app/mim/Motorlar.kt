@@ -9,6 +9,7 @@ import tr.mehaz.app.motor.AcikModel
 import tr.mehaz.app.motor.AnlamModeli
 import tr.mehaz.app.motor.DilModeli
 import tr.mehaz.app.motor.DinlemeModeli
+import tr.mehaz.app.motor.EzberModeli
 import tr.mehaz.app.motor.SesModeli
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -85,23 +86,26 @@ object Motorlar {
             return blok(a.model)
         } finally {
             synchronized(kilit) { a.kullanan--; a.son = System.nanoTime() }
-            temizlikci.schedule({ bostakileriKapat(BOS_SURE) }, BOS_SURE + 1, TimeUnit.SECONDS)
+            val bos = PilTasarrufu.bosSure(PilTasarrufu.etkin(c))
+            temizlikci.schedule({ bostakileriKapat(bos) }, bos + 1, TimeUnit.SECONDS)
         }
     }
 
     private fun ac(c: Context, k: ModelKaydi, acilis: Acilis?): AutoCloseable {
         val f = Modeller.dosya(c, k)
         val d = c.applicationInfo.nativeLibraryDir
-        val cekirdek = Runtime.getRuntime().availableProcessors()
+        val cekirdek = PilTasarrufu.cekirdek(k.rol, Runtime.getRuntime().availableProcessors(), PilTasarrufu.etkin(c))
         return when (k.rol) {
-            ModelRolu.DIL -> DilModeli.ac(f, d, k.tarif.baglam, cekirdek.coerceIn(2, 6), acilis)
-            ModelRolu.ANLAM -> AnlamModeli.ac(f, d, k.tarif.enCok, k.tarif.havuz.kod, cekirdek.coerceIn(2, 4))
+            ModelRolu.DIL -> DilModeli.ac(f, d, k.tarif.baglam, cekirdek, acilis)
+            ModelRolu.ANLAM -> AnlamModeli.ac(f, d, k.tarif.enCok, k.tarif.havuz.kod, cekirdek)
             else -> SesKurulumu.ac(k.rol, Modeller.dosyalar(c, k), k.boyut)
         }
     }
 
     /** Dinleme ve ses (3.4.0, K90); çağıran kısa parçalarla çalışır, kapatma en çok bir parça bekler. */
     fun <T> dinleme(c: Context, k: ModelKaydi, blok: (DinlemeModeli) -> T): T = kullan(c, k) { blok(it as DinlemeModeli) }
+
+    fun <T> ezber(c: Context, k: ModelKaydi, blok: (EzberModeli) -> T): T = kullan(c, k) { blok(it as EzberModeli) }
 
     fun <T> ses(c: Context, k: ModelKaydi, blok: (SesModeli) -> T): T = kullan(c, k) { blok(it as SesModeli) }
 
@@ -130,6 +134,4 @@ object Motorlar {
             Thread.sleep(50)
         }
     }
-
-    private const val BOS_SURE = 180L
 }

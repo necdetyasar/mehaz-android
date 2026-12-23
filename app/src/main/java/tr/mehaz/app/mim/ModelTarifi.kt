@@ -9,12 +9,13 @@ enum class ModelRolu(val anahtar: String, val ad: String, val aciklama: String) 
     ANLAM("anlam", "Anlam", "Sorunun anlamca yakın olduğu yerleri bulur"),
     DIL("dil", "Dil", "Mim'de seninle konuşur, okuyucuda mana verir, soruyu Arapçaya çevirir"),
     DINLEME("dinleme", "Dinleme", "Konuşmanı yazıya çevirir"),
-    ARAPCA_DINLEME("dinleme_ar", "Arapça dinleme", "Arapça dersinde söylediğini yazıya çevirir"),
+    ARAPCA_DINLEME("dinleme_ar", "Ders dinleme", "Derslerde söylediğini yazıya çevirir"),
+    EZBER("ezber", "Ezber dinleme", "Ezberini dinler, atladığın kelimeyi gösterir"),
     SES("ses", "Ses", "Yazıyı sesli okur"),
     ;
 
     /** GGUF değil, sherpa-onnx motoruyla çalışan, birkaç dosyalı modeller. */
-    val sesli: Boolean get() = this == DINLEME || this == ARAPCA_DINLEME || this == SES
+    val sesli: Boolean get() = this == DINLEME || this == ARAPCA_DINLEME || this == EZBER || this == SES
 
     companion object {
         fun of(a: Any?): ModelRolu? = entries.firstOrNull { it.anahtar == a }

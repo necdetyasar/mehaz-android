@@ -1,5 +1,7 @@
 # Hıfz — hafızlık algoritması
 > **K87 (3.3.2):** kurulan bölüm Ezber defteri (`core/database/ezber`, şema v16): Kur'an metni yok, kullanıcı mushaftan çalışır. FSRS-6, yakın tekrar 14 gün (en çok 2 gün ara), eski tekrar en çok 30 gün ara ve günde 3. Mushaf, tilavet ve plan bölümleri yapılmadı.
+> **K92 (3.5.0):** ezber dinleme kuruldu (bölüm 7) ve haftalık özet eklendi. Kur'an metni yalnız bunun için uygulamadadır: derlemede sabit özetle indirilir (`mushafIndir`), depoya girmez. Bölüm 1'deki Tanzil dosyası yolu yapılmadı.
+
 Hıfz modelsiz çalışır. Vird (v2.5) bunun üstüne eklenen bir katmandır; Hıfz ona bağlı değildir.
 
 ## 1. Kur'an metni
@@ -53,10 +55,9 @@ süre çok kısaysa: "2 dakika" başlangıcı veya kısmî görev; yarım iş "t
 ## 6. Ezber ekranı modları
 Dinle (A–B, tekrar sayısı) · bak/gizle · ilk kelime ipucu · ayet başından devam · Yakın/Eski karışık · müteşabih ayet çiftleri (sonraki sürüm; elle seçilmiş liste) · 2 dakikalık kurtarma · hocanın notu. Kanonik metin bozulmaz.
 
-## 7. Ezber kontrolü (yapılmadı; ayrı onay ister)
-- Kullanıcı başlatır; mikrofon izni açıkça istenir; sürekli dinleme yok; 16 kHz mono.
-- Aday modeller: FastConformer-Quran (CTC, harekeli çıktı) ve Tilawi. Aynı kayıtlarla karşılaştırılır.
-- Kelime hizalama (düzenleme mesafesi) etiketleri: DOĞRU, EKSİK, YANLIŞ, FAZLA, BELİRSİZ, OKUNMADI. Tekrar, düzeltme ve erken durma hata sayılmaz.
-- Güven düşükse: "Kontrol edemedim, hocanla veya kendin kontrol et."
-- Tecvid otomatik değerlendirilmez. Model kelimeyi bulsa da "tecvid doğru" denmez.
-- Kabul kapısı (`docs/07_KALITE/TEST.md`, T-ASR) geçmeden otomatik uyarı kapalıdır. Otomatik sonuç FSRS değerlendirmesi üretmez.
+## 7. Ezber dinleme (3.5.0, K92)
+- Kullanıcı **Ezberimi dinle** ile başlatır, bitince **Bitir**; 60 saniye sessizlikte ya da 90 dakikada kendiliğinden biter. Ses ve yazısı saklanmaz.
+- Yol: `Dinleyici.ezber` → `DurakKesici` (okuyuşu duraklarından böler) → `EzberModeli` (quran-asr-small, harf yazar) → `EzberDenetimi` (bölümün metniyle hizalar) → `EzberDinleme.Sonuc`.
+- Kelimenin hali: TUTTU, FARKLI, ATLANDI, OKUNMADI. Geri dönüp yeniden okumak, istiaze ve besmele hata sayılmaz. Elif ve hemze sayılmaz (mushaf yazısı ile bugünkü yazı ayrı).
+- **Hareke, med ve tecvid denetlenmez;** ekranda "Hareke ve tecvid denetlenmez; son söz hocanındır." yazar. Sonuç yalnız "Takıldığım yer" kutusunu doldurur; değerlendirmeyi kullanıcı seçer, tekrar günü kendiliğinden değişmez.
+- Sunucuda ölçüm (gerçek okuyuşlar, sonradan konmuş hatalar): atlanan kelimenin %94'ü (293/312), değişen kelimenin %93'ü (212/227), art arda üç atlanan kelimenin %89'u (277/312) bulundu. Temiz tek ayetlerde 2.130 kelimenin 6'sı işaretlendi; gürültülü amatör kayıtlarda 2.374 kelimenin 164'ü (bir kısmı gerçekten eksik). Telefonda ölçülmedi.

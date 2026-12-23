@@ -67,6 +67,9 @@ object Licenses {
         ),
         LicenseEntry("mihu turkish-stt-66m-v2 — Powered by mihu", "Model APK'da değildir; kullanıcı ekler", "mihu Community License 1.0", "lisanslar/mihu-turkish-stt.txt"),
         LicenseEntry("Supertonic 3 (Supertone)", "Model APK'da değildir; kullanıcı ekler", "OpenRAIL-M", "lisanslar/supertonic-openrail-m.txt"),
+        // 3.5.0 (K92): ezber dinleme. Metin derlemede indirilir (SHA-256 sabit); modeli kullanıcı ekler.
+        LicenseEntry("Kur'an metni (QuranEnc, quran-json)", "quran-json 3.1.2; metin değiştirilmedi, yalnız üç tenvin işaretinin kodu yenilendi", "CC BY-SA 4.0", "lisanslar/mushaf-CC-BY-SA-4.0.txt"),
+        LicenseEntry("quran-asr-small (Abdou)", "Model APK'da değildir; kullanıcı ekler", "MIT", "lisanslar/quran-asr-MIT.txt"),
         LicenseEntry("Google Sans Flex", "google/fonts 021c06b", "OFL-1.1", "lisanslar/google-sans-flex-OFL.txt"),
         LicenseEntry("Amiri", "google/fonts 021c06b", "OFL-1.1", "lisanslar/amiri-OFL.txt"),
         LicenseEntry("Amiri Quran", "google/fonts 021c06b", "OFL-1.1", "lisanslar/amiri-quran-OFL.txt"),

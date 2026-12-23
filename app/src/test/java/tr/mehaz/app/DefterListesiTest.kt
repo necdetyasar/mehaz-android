@@ -52,4 +52,13 @@ class DefterListesiTest {
         assertEquals("p1", DefterListesi.kayitliPasaj(listOf(kayit), "k1", 3, metin))
         assertEquals(null, DefterListesi.kayitliPasaj(listOf(kayit), "k1", 4, metin))
     }
+
+    /** 3.5.0 (K92): arama bütün bölümlerde; notlu vurgu yalnız Notlar'da çıkar. */
+    @Test fun heryerdeArama() {
+        val im = k("i", "k1", 7, 10, alinti = "delil bahsi")
+        val r = DefterListesi.heryerde(liste, listOf(im), emptyList(), "delil")
+        assertEquals(listOf(DefterBolumu.NOTLAR to listOf("b"), DefterBolumu.YER_IMLERI to listOf("i")), r.map { (b, l) -> b to l.map { it.id } })
+        assertEquals(listOf("a"), DefterListesi.heryerde(liste, listOf(im), emptyList(), "ilim").single().second.map { it.id })
+        assertEquals(emptyList<Any>(), DefterListesi.heryerde(liste, listOf(im), emptyList(), "zzz"))
+    }
 }

@@ -51,7 +51,7 @@ object SozHatirlatma {
     @Synchronized internal fun kur(app: Context) {
         val an = if (okuAcik(app)) SozPlani.sonraki(System.currentTimeMillis(), sozler(app).map { it.vakit!! to it.olusturma }) else null
         val am = app.getSystemService(AlarmManager::class.java)
-        val n = PendingIntent.getBroadcast(app, KOD, Intent(app, HatirlatmaAlicisi::class.java).setAction(VAKTI).putExtra(BildirimDenemesi.EK_PLAN, an ?: 0L), BAYRAK)
+        val n = PendingIntent.getBroadcast(app, KOD, Intent(app, HatirlatmaAlicisi::class.java).setAction(VAKTI).putExtra(HatirlatmaAlicisi.EK_PLAN, an ?: 0L), BAYRAK)
         if (an == null) { am.cancel(n); return }
         try {
             if (am.canScheduleExactAlarms()) { am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, an, n); return }

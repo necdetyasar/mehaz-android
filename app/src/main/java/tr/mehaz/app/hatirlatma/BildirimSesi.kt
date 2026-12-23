@@ -35,10 +35,15 @@ enum class BildirimSesi(val ad: String, val baslik: String, @param:RawRes val do
         fun secili(c: Context) = of(kayit(c).getString("ses", null))
 
         fun sec(c: Context, s: BildirimSesi) {
+            yaz(c, s)
+            cal(c.applicationContext, s)
+        }
+
+        /** Dinletmeden seçer (yedekten geri yükleme). */
+        fun yaz(c: Context, s: BildirimSesi) {
             val app = c.applicationContext
             kayit(app).edit().putString("ses", s.ad).commit()
             kanal(app)
-            cal(app, s)
         }
 
         /** Seçili sesin kanalını hazırlar, öbürlerini kaldırır (telefonun ayarında tek "Hatırlatmalar" görünsün). */

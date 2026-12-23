@@ -28,6 +28,7 @@ import tr.mehaz.app.core.database.kitap.KitapSonucu
 import tr.mehaz.app.core.database.kitap.KunyeTahmini
 import tr.mehaz.app.core.database.kitap.KutuphaneOzeti
 import tr.mehaz.app.core.database.kitap.kutuphaneOzeti
+import tr.mehaz.app.mim.PilOlcumu
 import java.io.File
 import java.text.NumberFormat
 import java.util.Locale
@@ -573,6 +574,7 @@ object IceAktarma {
             yaz(IceAktarmaDurumu.Hata(m))
             sonuc = DosyaSonucu(is_.ad ?: "Dosya", m, false)
         }
+        var pil: PilOlcumu? = null
         try {
             try {
                 is_.kopya?.get()
@@ -592,6 +594,7 @@ object IceAktarma {
                 ?: throw KitapDosyasiHatasi("Bu tür eklenemiyor. Olanlar: PDF, EPUB, DOCX, TXT, MD, OpenITI, fotoğraf, Me'haz HTML.")
             tur = t
             yaz(IceAktarmaDurumu.Taraniyor)
+            pil = PilOlcumu(app)
             val rapor = when (t) {
                 DosyaTuru.MEHAZ -> mehaz(app, dosya, sha, a)
                 DosyaTuru.TXT, DosyaTuru.MD -> metin(app, dosya, sha, ad ?: "Adsız.txt", t, a)
@@ -626,6 +629,8 @@ object IceAktarma {
                 else -> hata(e, "Beklenmeyen sorun; kitap eklenmedi.")
             }
         } finally {
+            pil?.yaz(PilOlcumu.Is.OCR)
+            sogutuluyor = false
             ocrOzeti = null
             ekrana(son = true) { ocrAdimda = false }
             if (!kalsin) is_.klasor.deleteRecursively()
@@ -784,8 +789,13 @@ object IceAktarma {
     // ---------------------------------------------------------------- Fotoğraf (Görev 11.5)
 
     /** Fotoğrafları OCR ile okuyup kitap yazar (her fotoğraf bir sayfa; metin "OCR – kontrol edilmedi"). */
+    /** Isındığı için ara verdi (3.5.0, K92): [IceAktarmaHizmeti] bu sırada işlemciyi uyanık tutmaz. */
+    @Volatile var sogutuluyor = false
+        private set
+
     /** Isınınca satır ve bildirim "Soğuyor · 41°" der (3.3.2, K87); [yazi] null: iş sürüyor. */
     private fun soguyor(baslik: String, yazi: String?, a: Adimlar, once: Triple<String, Int, Int>?) {
+        sogutuluyor = yazi != null
         ocrOzeti = if (yazi == null) once else Triple(yazi, once?.second ?: 0, once?.third ?: 0)
         val oran = once?.takeIf { it.third > 0 }?.let { it.second.toFloat() / it.third }
         a.yaz("ocr", baslik, AdimDurumu.SURUYOR, yazi ?: once?.takeIf { it.third > 0 }?.let { "${sayi(it.second)}/${sayi(it.third)}" }, oran)

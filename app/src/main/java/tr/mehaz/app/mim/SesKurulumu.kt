@@ -6,6 +6,7 @@ import android.provider.OpenableColumns
 import tr.mehaz.app.core.database.MiniJson
 import tr.mehaz.app.motor.Bz2Girdisi
 import tr.mehaz.app.motor.DinlemeModeli
+import tr.mehaz.app.motor.EzberModeli
 import tr.mehaz.app.motor.ModelHatasi
 import tr.mehaz.app.motor.SesDenetimi
 import tr.mehaz.app.motor.SesDosyalari
@@ -71,7 +72,11 @@ internal object SesKurulumu {
                     }
                 } else yaz(ad, g)
             }
-            val adlar = if (rol == ModelRolu.SES) SesDenetimi.ses(ozetler.keys) else SesDenetimi.dinleme(ozetler.keys)
+            val adlar = when (rol) {
+                ModelRolu.SES -> SesDenetimi.ses(ozetler.keys)
+                ModelRolu.EZBER -> SesDenetimi.ezber(ozetler.keys)
+                else -> SesDenetimi.dinleme(ozetler.keys)
+            }
             gecici.listFiles().orEmpty().filter { it.name !in adlar }.forEach { it.delete() }
             // Kimlik içerikten gelir; dosya adı değişse de aynı modeldir.
             val id = MessageDigest.getInstance("SHA-256").digest(adlar.joinToString("") { ozetler.getValue(it) }.toByteArray()).joinToString("") { "%02x".format(it) }
@@ -105,6 +110,12 @@ internal object SesKurulumu {
             if (ornek < 4000) throw ModelHatasi("Model ses üretmedi.")
             return false
         }
+        if (rol == ModelRolu.EZBER) {
+            SesDenetimi.ezberKunyesi(f[0])
+            SesDenetimi.harfler(f[1], "ar")
+            (ac(rol, f, 0) as EzberModeli).use { it.yaz(FloatArray(DinlemeModeli.HIZ)) }
+            return false
+        }
         SesDenetimi.encoder(f[0], f[1])
         val cok = SesDenetimi.harfler(f[3], if (rol == ModelRolu.ARAPCA_DINLEME) "ar" else "tr")
         (ac(rol, f, if (cok) 1 else 0) as DinlemeModeli).use { m -> m.basla().use { it.ver(FloatArray(DinlemeModeli.HIZ)); it.bitir() } }
@@ -114,6 +125,7 @@ internal object SesKurulumu {
     /** [boyut]: çok dilli dinleme modelinde 1 ([ModelKaydi.boyut]). */
     fun ac(rol: ModelRolu, f: List<File>, boyut: Int): AutoCloseable =
         if (rol == ModelRolu.SES) SesModeli.ac(SesDosyalari(f[0], f[1], f[2], f[3], f[4], f[5], f[6]), CEKIRDEK)
+        else if (rol == ModelRolu.EZBER) EzberModeli.ac(f[0], f[1], CEKIRDEK)
         else DinlemeModeli.ac(f[0], f[1], f[2], f[3], if (boyut == 1) (if (rol == ModelRolu.ARAPCA_DINLEME) "ar" else "tr") else null, CEKIRDEK)
 
     /** Görünen ad ve gösterilmesi gereken yazı: bilinen model içeriğinden tanınır, öbürü arşivinin adını alır. */

@@ -72,6 +72,15 @@ object DefterListesi {
         }
     }
 
+    /**
+     * Bütün bölümlerde arama (3.5.0, K92). Notlu vurgu yalnız Notlar'da çıkar, iki kez görünmez; boş bölüm dönmez.
+     */
+    fun heryerde(vurgular: List<Defter.Kayit>, yerImleri: List<Defter.Kayit>, pasajlar: List<Defter.Kayit>, sorgu: String): List<Pair<DefterBolumu, List<Defter.Kayit>>> {
+        val (notlu, notsuz) = vurgular.partition { it.not.isNotBlank() }
+        return listOf(DefterBolumu.NOTLAR to notlu, DefterBolumu.VURGULAR to notsuz, DefterBolumu.YER_IMLERI to yerImleri, DefterBolumu.PASAJLAR to pasajlar)
+            .map { (b, l) -> b to ara(l, sorgu) }.filter { it.second.isNotEmpty() }
+    }
+
     /** En yeni önce. */
     fun enYeni(kayitlar: List<Defter.Kayit>): List<Defter.Kayit> = kayitlar.sortedWith(compareByDescending<Defter.Kayit> { it.zaman }.thenBy { it.id })
 

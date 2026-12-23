@@ -58,18 +58,19 @@ import tr.mehaz.app.core.designsystem.MehazFonts
 import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
 import tr.mehaz.app.ders.DersServisi
-import tr.mehaz.app.ders.HazirDersler
+import tr.mehaz.app.ders.DersDizisi
 import tr.mehaz.app.kutuphane.KitapListesi
 import tr.mehaz.app.kutuphane.Kitaplar
 import tr.mehaz.app.mim.KonusKurallari
 import tr.mehaz.app.mim.ModelRolu
+import tr.mehaz.app.mim.Modeller
 import tr.mehaz.app.okuyucu.OkuyucuActivity
 import tr.mehaz.app.ses.DinleDugmesi
 import tr.mehaz.app.ses.Dinleyici
 import tr.mehaz.app.ses.MikrofonDugmesi
 import tr.mehaz.app.ses.Seslendirici
 
-/** Arapça dersi (3.4.0, K90): kaldığı yerden sürer; sağ üstte ders seçimi. Bütün işler [DersServisi]'nde. */
+/** Dersler (3.4.0, K90; İngilizce ve Tekrar 3.5.0, K92): kaldığı yerden sürer; sağ üstte ders seçimi. Bütün işler [DersServisi]'nde. */
 @Composable
 internal fun ColumnScope.DersEkrani(onModeller: () -> Unit, onGeri: () -> Unit) {
     val context = LocalContext.current
@@ -95,7 +96,7 @@ internal fun ColumnScope.DersEkrani(onModeller: () -> Unit, onGeri: () -> Unit) 
         d.hata?.let { Not(it, renk = MaterialTheme.colorScheme.error) }
     }
     if (d.sonraki != null) Button(onClick = { DersServisi.sonraki(context) }, modifier = Modifier.fillMaxWidth().padding(bottom = MehazTokens.Space.M.dp)) { Text(d.sonraki) }
-    else if (d.soruVar) CevapKutusu(onModeller)
+    else if (d.soruVar) CevapKutusu(d.dil, onModeller)
 }
 
 @Composable
@@ -106,6 +107,7 @@ private fun ColumnScope.Dersler(d: DersServisi.Durum) {
     val yerler = DersServisi.yerler
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = MehazTokens.Space.L.dp), verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.M.dp)) {
         d.hata?.let { Not(it, renk = MaterialTheme.colorScheme.error) }
+        if (DersServisi.tekrarSayisi > 0) AyarGrubu({ AyarSatiri(MehazIcons.refresh, "Tekrar", alt = "${DersServisi.tekrarSayisi} soru", onClick = { DersServisi.tekrarAc(context) }, ileri = true) })
         AyarBasligi("Kitabımdan")
         val sen = yerler.values.filter { it.anahtar.startsWith("kitap:") }.mapNotNull { y -> kitaplar.firstOrNull { "kitap:${it.id}" == y.anahtar }?.let { it to y } }
         AyarGrubu(
@@ -113,12 +115,14 @@ private fun ColumnScope.Dersler(d: DersServisi.Durum) {
                 { AyarSatiri(MehazIcons.library, listOfNotNull(k.baslik, k.cilt).joinToString(" · "), alt = "Sayfa ${y.yer}", onClick = { DersServisi.kitapAc(context, k.id) }, ileri = true) }
             } + listOf<@Composable () -> Unit> { AyarSatiri(MehazIcons.plus, "Kitap seç", onClick = { kitapSec = true }) }).toTypedArray(),
         )
-        AyarBasligi("Hazır dersler")
-        AyarGrubuListe(HazirDersler.hepsi) { x ->
-            val y = yerler["hazir:${x.no}"]
-            AyarSatiri(null, "${x.no}. ${x.ad}", alt = if (y != null && !y.bitti) "Kaldığın yer" else null, onClick = { DersServisi.dersAc(context, x) }, sag = {
+        for (z in DersDizisi.hepsi) {
+        AyarBasligi(z.ad)
+        AyarGrubuListe(z.hepsi) { x ->
+            val y = yerler["${z.anahtar}${x.no}"]
+            AyarSatiri(null, "${x.no}. ${x.ad}", alt = if (y != null && !y.bitti) "Kaldığın yer" else null, onClick = { DersServisi.dersAc(context, z, x) }, sag = {
                 if (y?.bitti == true) Icon(painterResource(MehazIcons.check), contentDescription = "Bitti", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
             })
+        }
         }
     }
     if (kitapSec) {
@@ -163,9 +167,9 @@ private fun OgeSatiri(i: Int, o: DersServisi.Oge, onModeller: () -> Unit) {
         is DersServisi.Oge.Yonerge -> Text(o.metin, style = MaterialTheme.typography.titleMedium.copy(lineHeight = 34.sp))
         is DersServisi.Oge.Ornek -> kart {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                DinleDugmesi("ders$i", o.ar, "ar", onModeller)
+                DinleDugmesi("ders$i", o.yazi, o.dil, onModeller)
                 Column(Modifier.weight(1f)) {
-                    Text(o.ar, style = ARAPCA, modifier = Modifier.fillMaxWidth())
+                    Text(o.yazi, style = yaziBicimi(o.dil), modifier = Modifier.fillMaxWidth())
                     Text(o.tr, style = MaterialTheme.typography.bodyMedium, color = r.onSurfaceVariant)
                 }
             }
@@ -185,7 +189,7 @@ private fun OgeSatiri(i: Int, o: DersServisi.Oge, onModeller: () -> Unit) {
         }
         is DersServisi.Oge.Benim -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
             Surface(shape = RoundedCornerShape(20.dp), color = r.surface, border = BorderStroke(1.dp, r.outline), modifier = Modifier.widthIn(max = 310.dp)) {
-                Text(o.metin, style = ARAPCA, modifier = Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp))
+                Text(o.metin, style = yaziBicimi(o.dil), modifier = Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp))
             }
         }
         is DersServisi.Oge.Sonuc -> {
@@ -196,7 +200,7 @@ private fun OgeSatiri(i: Int, o: DersServisi.Oge, onModeller: () -> Unit) {
             kart {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     val tam = o.kelimeler.joinToString(" ") { it.first }
-                    if (o.sesli) DinleDugmesi("ders$i", tam, "ar", onModeller)
+                    if (o.sesli) DinleDugmesi("ders$i", tam, o.dil, onModeller)
                     Text(
                         buildAnnotatedString {
                             o.kelimeler.forEachIndexed { n, (k, tuttu) ->
@@ -204,7 +208,7 @@ private fun OgeSatiri(i: Int, o: DersServisi.Oge, onModeller: () -> Unit) {
                                 if (tuttu) append(k) else withStyle(SpanStyle(color = r.primary)) { append(k) }
                             }
                         },
-                        style = ARAPCA, modifier = Modifier.weight(1f),
+                        style = yaziBicimi(o.dil), modifier = Modifier.weight(1f),
                     )
                 }
             }
@@ -214,13 +218,13 @@ private fun OgeSatiri(i: Int, o: DersServisi.Oge, onModeller: () -> Unit) {
 
 /** Yazarak ya da konuşarak cevap. Klavyede hareke bulmak zor olduğu için harekeler kutunun üstündedir. */
 @Composable
-private fun CevapKutusu(onModeller: () -> Unit) {
+private fun CevapKutusu(dil: String, onModeller: () -> Unit) {
     val context = LocalContext.current
     val r = MaterialTheme.colorScheme
     var yazi by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue("")) }
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().klavyeAlani()) {
         Row(Modifier.weight(1f).horizontalScroll(rememberScrollState())) {
-            for (h in HAREKELER) Box(
+            if (dil == "ar") for (h in HAREKELER) Box(
                 Modifier.size(40.dp).clip(CircleShape).clickable(role = Role.Button) {
                     val s = yazi.selection.max
                     val t = yazi.text.substring(0, s) + h + yazi.text.substring(s)
@@ -234,16 +238,18 @@ private fun CevapKutusu(onModeller: () -> Unit) {
     Surface(shape = RoundedCornerShape(28.dp), color = r.surface, border = BorderStroke(0.5.dp, LocalMehazColors.current.border.copy(alpha = 0.7f)), modifier = Modifier.fillMaxWidth().padding(bottom = MehazTokens.Space.S.dp).klavyeAlani()) {
         Row(Modifier.padding(MehazTokens.Space.S.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
             BasicTextField(
-                value = yazi, onValueChange = { if (it.text.length <= 300) yazi = it }, textStyle = ARAPCA.copy(color = r.onSurface, fontSize = 24.sp), cursorBrush = SolidColor(r.primary), maxLines = 3,
+                value = yazi, onValueChange = { if (it.text.length <= 300) yazi = it }, textStyle = if (dil == "ar") ARAPCA.copy(color = r.onSurface, fontSize = 24.sp) else MaterialTheme.typography.bodyLarge.copy(color = r.onSurface), cursorBrush = SolidColor(r.primary), maxLines = 3,
                 modifier = Modifier.weight(1f).heightIn(min = 44.dp).padding(horizontal = MehazTokens.Space.M.dp),
                 decorationBox = { ic ->
                     Box(contentAlignment = Alignment.CenterStart) {
-                        if (yazi.text.isEmpty()) Text("Arapça yaz", style = MaterialTheme.typography.bodyLarge, color = r.onSurfaceVariant)
+                        if (yazi.text.isEmpty()) Text(if (dil == "ar") "Arapça yaz" else "İngilizce yaz", style = MaterialTheme.typography.bodyLarge, color = r.onSurfaceVariant)
                         ic()
                     }
                 },
             )
-            MikrofonDugmesi("ders", 44.dp, yazi.text, { yazi = TextFieldValue(it, TextRange(it.length)) }, onModeller, ModelRolu.ARAPCA_DINLEME)
+            // Yalnız Arapça bilen modelle İngilizce dinlenmez.
+            val ekli = Modeller.liste.orEmpty().firstOrNull { it.id == Modeller.secili[ModelRolu.ARAPCA_DINLEME] }
+            if (dil == "ar" || ekli == null || ekli.boyut == 1) MikrofonDugmesi("ders", 44.dp, yazi.text, { yazi = TextFieldValue(it, TextRange(it.length)) }, onModeller, ModelRolu.ARAPCA_DINLEME, dil)
             Surface(
                 shape = CircleShape, color = r.primary,
                 modifier = Modifier.size(44.dp).clip(CircleShape).clickable(role = Role.Button, enabled = yazi.text.isNotBlank()) {
@@ -256,6 +262,9 @@ private fun CevapKutusu(onModeller: () -> Unit) {
         }
     }
 }
+
+@Composable
+private fun yaziBicimi(dil: String): TextStyle = if (dil == "ar") ARAPCA else MaterialTheme.typography.titleMedium
 
 /** Üstün, ötre, esre, cezim, şedde, iki üstün, iki ötre, iki esre. */
 private val HAREKELER = listOf('\u064E', '\u064F', '\u0650', '\u0652', '\u0651', '\u064B', '\u064C', '\u064D')

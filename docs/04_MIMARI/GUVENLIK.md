@@ -3,6 +3,8 @@
 ## Ağ ve depolama
 - INTERNET izni yok; reklam, telemetri, uzak analiz yok. Derleme sırasındaki indirmeler uygulamanın ağ kullanımı sayılmaz.
 - Uygulamaya özel depolama; dosya erişimi yalnız dosya seçici (SAF) ile, dar izinle. "Tüm dosyalar" izni istenmez.
+- Mim kilidi (K92, `USE_BIOMETRIC`): parmak izini telefon denetler, uygulama yalnız sonucu alır. Veritabanı ayrıca şifrelenmez; kilit ekrandan bakanı durdurur, telefonun ekran kilidini bileni durdurmaz.
+- Haftalık yedek (K92) yalnız kullanıcının seçtiği klasöre yazar; o klasör buluta bağlıysa gönderen kullanıcının bulut uygulamasıdır. Yalnız kendi haftalık dosyalarını siler.
 - Android otomatik yedeği kapalı; kitap, model, soru, hafıza buluta kendiliğinden gitmez.
 - İmza anahtarı ve gizli bilgiler depoda değil, GitHub Secrets'tadır.
 

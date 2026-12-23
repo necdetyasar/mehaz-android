@@ -20,7 +20,7 @@ class HazirDerslerTest {
         val bilinen = HashSet<String>()
         fun ekle(s: String) = s.split(Regex("[^\\u0600-\\u06FF]+")).forEach { bilinen += kok(it) }
         for (d in HazirDersler.hepsi) for (a in d.adimlar) {
-            ekle(a.metin); a.ornekler.forEach { ekle(it.ar) }; ekle(a.soru.yonerge)
+            ekle(a.metin); a.ornekler.forEach { ekle(it.yazi) }; ekle(a.soru.yonerge)
             for (k in a.soru.dogru.flatMap { it.split(' ') }) assertTrue("${d.no}: $k", kok(k) in bilinen || turemis(kok(k), bilinen))
         }
     }
@@ -32,7 +32,7 @@ class HazirDerslerTest {
     /** Harekesiz örnek ve cevap yoktur: sesli okuma ve denetim harekeye dayanır. */
     @Test
     fun orneklerHarekeli() {
-        for (d in HazirDersler.hepsi) for (a in d.adimlar) for (m in a.ornekler.map { it.ar } + a.soru.dogru) for (k in m.split(' ')) {
+        for (d in HazirDersler.hepsi) for (a in d.adimlar) for (m in a.ornekler.map { it.yazi } + a.soru.dogru) for (k in m.split(' ')) {
             val harf = k.count(DersKurali::arapcaHarf)
             assertTrue("${d.no}: $k", sade.findAll(k).count() * 2 >= harf - 2)
         }

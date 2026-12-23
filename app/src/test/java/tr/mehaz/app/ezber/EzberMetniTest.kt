@@ -30,4 +30,10 @@ class EzberMetniTest {
         assertEquals("yarın yine çıkar", EzberMetni.gelir(1))
         assertEquals(listOf("Bugün", "Dün", "9 gün önce"), listOf(100L, 99L, 91L).map { EzberMetni.once(it, 100) })
     }
+
+    @Test fun haftaninOzeti() {
+        assertNull(EzberMetni.hafta(0, 0))
+        assertEquals("Son 7 günde 4 gün · yaklaşık 12 sayfa", EzberMetni.hafta(4, 12))
+        assertEquals("Son 7 günde 1 gün", EzberMetni.hafta(1, 0))
+    }
 }

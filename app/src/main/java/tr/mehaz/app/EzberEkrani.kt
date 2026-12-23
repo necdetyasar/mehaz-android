@@ -64,7 +64,8 @@ import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
 import tr.mehaz.app.ezber.EzberDefteri
 import tr.mehaz.app.ezber.EzberMetni
-import tr.mehaz.app.hatirlatma.BildirimDenemesi
+import tr.mehaz.app.ezber.Mushaf
+import tr.mehaz.app.hatirlatma.BildirimIzni
 import tr.mehaz.app.hatirlatma.BildirimSesi
 import tr.mehaz.app.hatirlatma.Hatirlatma
 import tr.mehaz.app.hatirlatma.HatirlatmaAyari
@@ -77,7 +78,9 @@ sealed interface EzberSayfasi {
     data object Ezberim : EzberSayfasi
     data object Duzenim : EzberSayfasi
     /** Tekrar ettin, nasıl geçti? */
-    data class Degerlendir(val id: String) : EzberSayfasi
+    data class Degerlendir(val id: String, val takildigi: String? = null) : EzberSayfasi
+    /** Ezberden okur, uygulama dinler (3.5.0, K92). */
+    data class Dinle(val id: String) : EzberSayfasi
     /** [id]: düzeltilen bölüm; null: yeni. [ezberde]: "Ezberimde var" işareti açık başlar. */
     data class Form(val id: String?, val ezberde: Boolean) : EzberSayfasi
 }
@@ -105,7 +108,7 @@ internal fun EzberGirisi(onAc: () -> Unit) {
 }
 
 @Composable
-internal fun EzberEkrani(padding: PaddingValues, state: EzberState, onBildirimler: () -> Unit) {
+internal fun EzberEkrani(padding: PaddingValues, state: EzberState, onBildirimler: () -> Unit, onModeller: () -> Unit) {
     val context = LocalContext.current
     LaunchedEffect(Unit) { EzberDefteri.yenile(context) }
     val s = state.sayfa ?: return
@@ -115,7 +118,10 @@ internal fun EzberEkrani(padding: PaddingValues, state: EzberState, onBildirimle
                 EzberSayfasi.Bugun -> Bugun(state)
                 EzberSayfasi.Ezberim -> Ezberim(state)
                 EzberSayfasi.Duzenim -> Duzenim(state, onBildirimler)
-                is EzberSayfasi.Degerlendir -> Degerlendir(state, s.id)
+                is EzberSayfasi.Degerlendir -> Degerlendir(state, s)
+                is EzberSayfasi.Dinle -> EzberDefteri.durum?.hepsi?.firstOrNull { it.id == s.id }?.let { b ->
+                    EzberDinlemeSayfasi(b, state::geri, onModeller) { yerler -> state.geri(); state.geri(); state.git(EzberSayfasi.Degerlendir(b.id, yerler)) }
+                }
                 is EzberSayfasi.Form -> Form(state, s)
             }
             EzberDefteri.hata?.let { Not(it, renk = MaterialTheme.colorScheme.error) }
@@ -143,6 +149,7 @@ private fun Bugun(state: EzberState) {
             Text(EzberMetni.baslik(g), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             EzberMetni.alt(g, d.bugun)?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             if (g.toplam > 0) DuzCubuk(g.biten.size.toFloat() / g.toplam)
+            EzberMetni.hafta(d.calisilanGun, d.haftaSayfa)?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
     })
     // Bugün yapılan, yapıldığı bölümde ✓ ile kalır; dokununca düzeltilir.
@@ -179,15 +186,17 @@ private fun Bugun(state: EzberState) {
 }
 
 @Composable
-private fun Degerlendir(state: EzberState, id: String) {
+private fun Degerlendir(state: EzberState, s: EzberSayfasi.Degerlendir) {
     val context = LocalContext.current
+    val id = s.id
     val b = EzberDefteri.durum?.hepsi?.firstOrNull { it.id == id }
     SubpageHeader(b?.baslik ?: "", state::geri)
     if (b == null) return
     var secili by remember { mutableStateOf(EzberDefteri.durum?.gun?.biten?.firstOrNull { it.first.id == id }?.second) }
-    var takildigi by remember { mutableStateOf(b.takildigi) }
+    var takildigi by remember { mutableStateOf(s.takildigi?.ifEmpty { null } ?: b.takildigi) }
     var ara by remember { mutableStateOf<Map<EzberNotu, Int>>(emptyMap()) }
     LaunchedEffect(id) { EzberDefteri.araliklar(context, id) { ara = it } }
+    if (Mushaf.yer(b) != null) AyarGrubu({ AyarSatiri(MehazIcons.mic, "Ezberimi dinle", onClick = { state.git(EzberSayfasi.Dinle(id)) }, ileri = true) })
     Not("Mushafa bakmadan okuyunca nasıldı?")
     AyarGrubuListe(EzberNotu.entries) { n ->
         Row(
@@ -347,7 +356,7 @@ private fun Duzenim(state: EzberState, onBildirimler: () -> Unit) {
         }
     }
     Bolum("Hatırlatma")
-    val izinYok = !BildirimDenemesi.bildirimAcik(context)
+    val izinYok = !BildirimIzni.acik(context)
     val d = EzberDefteri.durum
     val siradaki by produceState("", a, d) { while (true) { value = Hatirlatma.siradaki(context, d?.hepsi?.size ?: 1, d?.gun?.kalan?.size ?: 1); delay(5_000) } }
     AyarGrubu({
@@ -360,7 +369,7 @@ private fun Duzenim(state: EzberState, onBildirimler: () -> Unit) {
             sag = { Switch(checked = a.acik, onCheckedChange = null) },
         )
     })
-    if (a.acik && (izinYok || !BildirimDenemesi.tamVar(context))) AyarGrubu({ AyarSatiri(MehazIcons.info, if (izinYok) "Bildirim izni ver" else "Vaktinde gelsin", deger = "Kapalı", onClick = onBildirimler, ileri = true) })
+    if (a.acik && (izinYok || !BildirimIzni.tamVakit(context))) AyarGrubu({ AyarSatiri(MehazIcons.info, if (izinYok) "Bildirim izni ver" else "Vaktinde gelsin", deger = "Kapalı", onClick = onBildirimler, ileri = true) })
     if (a.acik) {
         Bolum("Saatler")
         AyarGrubuListe(a.saatler) { dk ->

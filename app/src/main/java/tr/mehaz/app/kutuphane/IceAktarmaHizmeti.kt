@@ -1,5 +1,6 @@
 package tr.mehaz.app.kutuphane
 
+import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -12,6 +13,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
+import android.os.SystemClock
 import android.util.Log
 import tr.mehaz.app.MainActivity
 import tr.mehaz.app.PilIsisi
@@ -30,6 +32,16 @@ class IceAktarmaHizmeti : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == UYAN) {
+            // Soğuma alarmı: kısa süre uyanık kalınır, işçi dereceye yeniden bakar.
+            if (calisiyor) {
+                uyanikKal = SystemClock.elapsedRealtime() + BAKIS_SURESI
+                alarmKurulu = false
+                ana.removeCallbacksAndMessages(null)
+                denetle()
+            } else stopSelf()
+            return START_NOT_STICKY
+        }
         try {
             startForeground(BILDIRIM_NO, bildirim(), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         } catch (t: Throwable) {
@@ -54,14 +66,29 @@ class IceAktarmaHizmeti : Service() {
             bitir()
             return
         }
-        // Süreli kilit: her denetimde yenilenir; hizmet takılırsa kendiliğinden düşer.
-        kilit?.acquire(KILIT_SURESI)
+        if (IceAktarma.sogutuluyor && SystemClock.elapsedRealtime() > uyanikKal) {
+            // Soğurken işlemci uyanık tutulmaz (3.5.0, K92); ekran kapalıysa alarm yeniden baktırır.
+            if (!alarmKurulu) {
+                alarmKurulu = true
+                getSystemService(AlarmManager::class.java).setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime() + SOGUMA_ARASI, uyanma())
+            }
+            kilit?.takeIf { it.isHeld }?.release()
+        } else {
+            // Süreli kilit: her denetimde yenilenir; hizmet takılırsa kendiliğinden düşer.
+            kilit?.acquire(KILIT_SURESI)
+        }
         getSystemService(NotificationManager::class.java)?.notify(BILDIRIM_NO, bildirim())
         ana.postDelayed(::denetle, ARALIK)
     }
 
+    private var uyanikKal = 0L
+    private var alarmKurulu = false
+
+    private fun uyanma() = PendingIntent.getService(this, 3, Intent(this, IceAktarmaHizmeti::class.java).setAction(UYAN), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+
     private fun bitir() {
         calisiyor = false
+        getSystemService(AlarmManager::class.java).cancel(uyanma())
         ana.removeCallbacksAndMessages(null)
         kilit?.takeIf { it.isHeld }?.release()
         stopForeground(STOP_FOREGROUND_REMOVE)
@@ -139,6 +166,9 @@ class IceAktarmaHizmeti : Service() {
             context.getSystemService(NotificationManager::class.java)?.cancel(SONUC_NO)
         }
         private const val ARALIK = 3_000L
+        private const val UYAN = "tr.mehaz.app.OCR_UYAN"
+        private const val SOGUMA_ARASI = 3 * 60 * 1000L
+        private const val BAKIS_SURESI = 20_000L
         private const val KILIT_SURESI = 10 * 60 * 1000L
 
         fun baslat(context: Context) {

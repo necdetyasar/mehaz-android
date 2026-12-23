@@ -47,7 +47,7 @@ Eski `Kütüphane.html` okuyucunun birebir aynısı; aynı kod kullanılıyor.
 İnternet izni yoktur. Kitapların ve notların yalnız telefonunda durur; buluta gitmez. Yedeği nereye alacağını sen seçersin.
 
 ---
-## Bul, Sor, Mim (3.4.1)
+## Bul, Sor, Mim (3.5.0)
 Araştır'da **+** düğmesinde üç seçenek var. Mim ayrıca sağ üstteki yeşil düğmeden açılır:
 - **Bul:** yazdığın kelimeyi arar (eskisi gibi).
 - **Sor:** sorunu yazarsın, kitaplarında anlamca en yakın yerleri gösterir; Türkçe ve Arapça kitaplardan ayrı ayrı. Cevap yazmaz. Yazdığın kelime kitaplarında yoksa "bulunamadı" der (altta düğmeyle yine de en yakın yerleri açabilirsin). Yere dokununca kitap o sayfada, yeri boyalı açılır. **İlgili / İlgisiz** ile işaretleyebilirsin.
@@ -61,12 +61,20 @@ Araştır'da **+** düğmesinde üç seçenek var. Mim ayrıca sağ üstteki ye�
   - **Dinle:** Mim'in cevabının altındaki hoparlör okur. **Sesli konuşma**da daireye dokunup konuşursun; susunca cevabı sesli gelir. Yeniden konuşmak için dokun.
   - Eski konuşmalarını hatırlar. Konuşmalar'da arama var. Söz bildirimi: Ayarlar › Bildirimler.
   - "Yâsîn 12'ye kadar ezberledim" gibi yazınca **Deftere işle** çıkar.
+  - Son mesajını kalem simgesiyle düzeltir, son cevabı ok simgesiyle yeniden yazdırırsın.
+  - Kilitlemek için **Ayarlar**'daki **Mim kilidi**'ni aç: Mim parmak iziyle açılır.
 
-### Arapça dersi
-Mim'de **+ › Arapça dersi**. On hazır ders ya da kendi sarf, nahiv kitabın. Anlatır, örnek verir, sana sorar; yazarak ya da konuşarak cevaplarsın. Kaldığın yerden sürer, yanlışların sonra yeniden sorulur. Harekeye yalnız yazınca bakılır.
+### Dersler
+Mim'de **+ › Dersler**. On Arapça, yirmi İngilizce hazır ders ya da kendi sarf, nahiv kitabın. Anlatır, örnek verir, sana sorar; yazarak ya da konuşarak cevaplarsın. Kaldığın yerden sürer, yanlışların sonra yeniden sorulur; vakti gelenler listede **Tekrar** satırındadır. Harekeye yalnız yazınca bakılır.
 
 ### Ezber defteri
 **Defterim**'in en üstünde. **+ Yeni ders ekle** ile sure ve ayet seç; ezberinde olanları "Ezberimde var" ile ekle. Mushaftan çalışıp satıra dokun, nasıl geçtiğini seç: ne zaman yeniden geleceğini defter hesaplar. Hatırlatma için sağ üstteki **Düzenim**'den "Bildirim gönder"i aç, saatleri seç (günde en çok 3).
+
+**Ezberimi dinle:** bölüme dokun, düğmeye bas, ezberden oku, **Bitir** de. Atladığın kelime kırmızı, farklı okuduğun altı çizili çıkar. Harekeye ve tecvide bakmaz, yanılabilir; son söz hocanındır. Önce modeli ekle: tarayıcıda `huggingface.co/Abdou/quran-asr-small/tree/main` sayfasından `model.int8.onnx` ve `tokens.txt` (36 MB) indir, **Ayarlar › Modeller › Ezber dinleme › Ekle**'de ikisini birlikte seç.
+
+### Pil ve yedek
+- **Ayarlar › Modeller › Pil tasarrufu:** Mim biraz yavaşlar, telefon daha az ısınır. Kitap taramasını **Ayarlar › Arama**'da "Yalnız şarjda" yapabilirsin.
+- **Ayarlar › Yedekleme › Haftalık yedek:** bir klasör seç; haftada bir, uygulamayı açınca kendisi yedek alır, son dördünü saklar.
 
 ### İlk kurulum
 1. Tarayıcıda `huggingface.co/ggml-org/embeddinggemma-300M-GGUF` sayfasından `embeddinggemma-300M-Q8_0.gguf` (334 MB) dosyasını indir.

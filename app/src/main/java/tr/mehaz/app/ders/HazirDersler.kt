@@ -4,8 +4,8 @@ package tr.mehaz.app.ders
  * Hazır Arapça dersleri (3.4.0, K90). Kural, örnek ve doğru cevap burada yazılıdır; model hiçbirini üretmez. Örneklerde
  * ayet yoktur: örnekler sentetik sesle okunur. Değişen sorunun kimliği (ders.sıra) yanlış listesinde de kullanılır.
  */
-object HazirDersler {
-    class Ornek(val ar: String, val tr: String)
+object HazirDersler : DersDizisi("ar", "Arapça", 'h', "hazir:") {
+    class Ornek(val yazi: String, val tr: String)
     /** [dogru]: kabul edilen cevaplar; ilki gösterilir. [aciklama]: yanlışta hatırlatılan kural. */
     class Soru(val yonerge: String, val dogru: List<String>, val aciklama: String)
     class Adim(val metin: String, val ornekler: List<Ornek>, val soru: Soru)
@@ -14,7 +14,7 @@ object HazirDersler {
     private fun o(ar: String, tr: String) = Ornek(ar, tr)
     private fun s(yonerge: String, aciklama: String, vararg dogru: String) = Soru(yonerge, dogru.toList(), aciklama)
 
-    val hepsi: List<Ders> = listOf(
+    override val hepsi: List<Ders> = listOf(
         Ders(1, "Selamlaşma", listOf(
             Adim("Selam verirken ve alırken:", listOf(o("السَّلَامُ عَلَيْكُمْ", "Selam üzerinize olsun."), o("وَعَلَيْكُمُ السَّلَامُ", "Size de selam olsun.")),
                 s("Birine selam ver.", "Önce “selam”, sonra “üzerinize” gelir.", "السَّلَامُ عَلَيْكُمْ")),
@@ -110,11 +110,4 @@ object HazirDersler {
                 s("“Okula gidiyoruz” de.", "Biz için fiil nun ile başlar.", "نَذْهَبُ إِلَى الْمَدْرَسَةِ")),
         )),
     )
-
-    fun kimlik(ders: Int, adim: Int) = "h$ders.${adim + 1}"
-
-    /** Kaydedilmiş soru kimliğinden soru; ders değişip o adım kalktıysa null. */
-    fun soru(kimlik: String): Soru? = Regex("^h(\\d+)\\.(\\d+)$").find(kimlik)?.let { m ->
-        hepsi.firstOrNull { it.no == m.groupValues[1].toIntOrNull() }?.adimlar?.getOrNull((m.groupValues[2].toIntOrNull() ?: 0) - 1)?.soru
-    }
 }

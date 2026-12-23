@@ -110,6 +110,12 @@ fun KutuphaneScreen(
 ) {
     KitapSilmePenceresi()
     val ekleme = rememberKitapEkleme()
+    val rafId = state.dal
+    if (rafId != null && liste is KitapListesi.Hazir && liste.kitaplar.isNotEmpty() && !state.ekleAcik && !state.arsivAcik && liste.kitaplar.none { it.id == state.duzenle }) {
+        val raf = KutuphaneListesi.raflar(state.gorunenKitaplar(liste.kitaplar)).firstOrNull { it.id == rafId }
+        RafSayfasi(padding, rafId, raf, onBack = { state.dal = null }, onOku, onOpenKitap)
+        return
+    }
     ScreenColumn(padding) {
         if (state.ekleAcik) {
             KitapEkleSayfasi(ekleme, onBack = { state.ekleAcik = false }, onOku = onOku)
@@ -154,18 +160,6 @@ fun KutuphaneScreen(
         }
 
         val kitaplar = state.gorunenKitaplar(hepsi)
-        val rafId = state.dal
-        if (rafId != null) {
-            val raf = KutuphaneListesi.raflar(kitaplar).firstOrNull { it.id == rafId }
-            val baslik = if (rafId == KutuphaneListesi.DALSIZ_ID) KutuphaneListesi.DALSIZ else IlimDallari.all.firstOrNull { it.id == rafId }?.title ?: ""
-            SubpageHeader(baslik, onBack = { state.dal = null })
-            if (raf == null) {
-                Text("Raf boş", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            } else {
-                KapakIzgarasi(raf.kitaplar, onOku, onOpenKitap)
-            }
-            return@ScreenColumn
-        }
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             ScreenTitle("Kütüphane")
@@ -426,16 +420,18 @@ private fun RafGorunumu(raf: Raf, onSeeAll: () -> Unit, onOku: (String) -> Unit,
 }
 
 @Composable
-private fun KapakIzgarasi(kitaplar: List<KitapKaydi>, onOku: (String) -> Unit, onOpenKitap: (String) -> Unit) {
+private fun RafSayfasi(padding: PaddingValues, rafId: String, raf: Raf?, onBack: () -> Unit, onOku: (String) -> Unit, onOpenKitap: (String) -> Unit) {
     val columns = kapakSutunu()
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val gap = MehazTokens.Layout.CARD_GAP.dp
-        val w = (maxWidth - gap * (columns - 1)) / columns
-        Column(verticalArrangement = Arrangement.spacedBy(gap)) {
-            kitaplar.chunked(columns).forEach { satir ->
-                Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-                    satir.forEach { KapakOgesi(it, w, onOku, onOpenKitap) }
-                }
+    val satirlar = remember(raf, columns) { raf?.kitaplar.orEmpty().chunked(columns) }
+    val baslik = if (rafId == KutuphaneListesi.DALSIZ_ID) KutuphaneListesi.DALSIZ else IlimDallari.all.firstOrNull { it.id == rafId }?.title ?: ""
+    ScreenList(padding) {
+        item("baslik") { SubpageHeader(baslik, onBack) }
+        if (satirlar.isEmpty()) item("bos") { Text("Raf boş", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        items(satirlar, key = { it.first().id }) { satir ->
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val gap = MehazTokens.Layout.CARD_GAP.dp
+                val w = (maxWidth - gap * (columns - 1)) / columns
+                Row(horizontalArrangement = Arrangement.spacedBy(gap)) { satir.forEach { KapakOgesi(it, w, onOku, onOpenKitap) } }
             }
         }
     }

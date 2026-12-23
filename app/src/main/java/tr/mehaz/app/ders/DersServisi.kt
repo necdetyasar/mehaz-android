@@ -20,29 +20,31 @@ import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * Arapça dersi (3.4.0, K90): on hazır ders ya da kullanıcının kendi kitabı. Kuralı ve doğru cevabı ders metni ya da kitap
+ * Dersler (3.4.0, K90; İngilizce ve Tekrar 3.5.0, K92): hazır ders dizileri ya da kullanıcının kendi Arapça kitabı. Kuralı ve doğru cevabı ders metni ya da kitap
  * sayfası verir ([DersKurali]); Mim yalnız kitap sayfasını Türkçe anlatır. Cevaplar kaydedilmez, yalnız dersin yeri ve
  * yanlış yapılan sorunun numarası durur.
  */
 object DersServisi {
     sealed interface Oge {
         data class Anlatim(val metin: String) : Oge
-        data class Ornek(val ar: String, val tr: String) : Oge
+        data class Ornek(val yazi: String, val tr: String, val dil: String) : Oge
         data class Yonerge(val metin: String) : Oge
         data class Sayfa(val kitap: String, val ad: String, val no: Int, val ocr: Boolean) : Oge
         data class Mim(val metin: String) : Oge
-        data class Benim(val metin: String) : Oge
-        data class Sonuc(val metin: String, val kelimeler: List<Pair<String, Boolean>>, val dogru: Boolean, val sesli: Boolean) : Oge
+        data class Benim(val metin: String, val dil: String) : Oge
+        data class Sonuc(val metin: String, val kelimeler: List<Pair<String, Boolean>>, val dogru: Boolean, val sesli: Boolean, val dil: String) : Oge
     }
 
-    private class Soru(val kimlik: String, val dogru: List<String>, val aciklama: String, val tam: String, val sesli: Boolean, val tekrar: Boolean)
+    private class Soru(val kimlik: String, val dogru: List<String>, val aciklama: String, val tam: String, val sesli: Boolean, val tekrar: Boolean, val dizi: DersDizisi)
 
     data class Durum(
-        val baslik: String = "Arapça",
+        val baslik: String = "Dersler",
         /** false: ders seçilir. */
         val acik: Boolean = false,
         val ogeler: List<Oge> = emptyList(),
         val soruVar: Boolean = false,
+        /** Sorulan sorunun dili: "ar" ya da "en". */
+        val dil: String = "ar",
         /** Ders ya da sayfa bitti: "Sonraki ders" / "Sonraki sayfa". */
         val sonraki: String? = null,
         val hazirlaniyor: String? = null,
@@ -54,6 +56,10 @@ object DersServisi {
     var yerler by mutableStateOf<Map<String, DersDefteri.Yer>>(emptyMap())
         private set
 
+    /** Bugün yeniden sorulacak yanlış sayısı. */
+    var tekrarSayisi by mutableStateOf(0)
+        private set
+
     private val ana = Handler(Looper.getMainLooper())
     private val isci = Executors.newSingleThreadExecutor { Thread(it, "mim-ders").apply { isDaemon = true } }
     private val nesil = AtomicInteger()
@@ -61,6 +67,9 @@ object DersServisi {
     private val kesilsin = Any()
 
     private var ders: HazirDersler.Ders? = null
+    private var dizi: DersDizisi = HazirDersler
+    /** Yalnız eski yanlışlar soruluyor. */
+    private var yalnizTekrar = false
     private var kitap: Pair<String, String>? = null
     private var sayfaNo = 0
     private var adim = 0
@@ -84,14 +93,13 @@ object DersServisi {
     /** Ekran açılınca: ders açık değilse son bırakılan yerden sürer, hiç yapılmadıysa liste görünür. */
     fun ac(c: Context) {
         if (durum.acik) return
-        vt(c, { it.yerler() }) { l ->
+        vt(c, { it.yerler() to it.tekrarlar(bugun(), SAYIM).size }) { (l, t) ->
             yerler = l.associateBy { it.anahtar }
+            tekrarSayisi = t
             val son = l.firstOrNull() ?: return@vt
             if (durum.acik || son.bitti) return@vt
-            when {
-                son.anahtar.startsWith(HAZIR) -> HazirDersler.hepsi.firstOrNull { "$HAZIR${it.no}" == son.anahtar }?.let { dersAc(c, it) }
-                son.anahtar.startsWith(KITAP) -> kitapAc(c, son.anahtar.removePrefix(KITAP))
-            }
+            if (son.anahtar.startsWith(KITAP)) kitapAc(c, son.anahtar.removePrefix(KITAP))
+            else DersDizisi.hepsi.firstOrNull { son.anahtar.startsWith(it.anahtar) }?.let { z -> z.hepsi.firstOrNull { "${z.anahtar}${it.no}" == son.anahtar }?.let { dersAc(c, z, it) } }
         }
     }
 
@@ -99,7 +107,7 @@ object DersServisi {
     fun liste(c: Context) {
         birak()
         durum = Durum()
-        vt(c, { it.yerler() }) { yerler = it.associateBy { y -> y.anahtar } }
+        vt(c, { it.yerler() to it.tekrarlar(bugun(), SAYIM).size }) { (l, t) -> yerler = l.associateBy { y -> y.anahtar }; tekrarSayisi = t }
     }
 
     private fun birak() {
@@ -113,28 +121,63 @@ object DersServisi {
         deneme = 0
         dogruSayisi = 0
         yanlisSayisi = 0
+        yalnizTekrar = false
         durum = Durum(baslik, acik = true)
     }
 
-    fun dersAc(c: Context, d: HazirDersler.Ders) {
+    fun dersAc(c: Context, z: DersDizisi, d: HazirDersler.Ders) {
         sifirla(d.ad)
+        dizi = z
         ders = d
         kitap = null
         val no = nesil.get()
-        vt(c, { it.yerler().firstOrNull { y -> y.anahtar == "$HAZIR${d.no}" } to it.tekrarlar(bugun(), TEKRAR) }) { (yer, t) ->
+        vt(c, { it.yerler().firstOrNull { y -> y.anahtar == "${z.anahtar}${d.no}" } to it.tekrarlar(bugun(), SAYIM) }) { (yer, t) ->
             if (no != nesil.get()) return@vt
             // Bitmiş ders baştan yapılır.
             adim = yer?.takeIf { !it.bitti }?.yer?.coerceIn(0, d.adimlar.lastIndex) ?: 0
             // Önce geçen derslerin yanlışları; bu dersin soruları zaten sorulacak.
-            sorular = t.filter { !it.startsWith("h${d.no}.") }.mapNotNull { k -> HazirDersler.soru(k)?.let { s -> hazirSoru(k, s, tekrar = true) } }
+            sorular = t.filter { !it.startsWith("${z.on}${d.no}.") }.mapNotNull { k -> z.soru(k)?.let { s -> hazirSoru(k, z, s, tekrar = true) } }.take(TEKRAR)
             if (sorular.isNotEmpty()) ekle(Oge.Anlatim("Önce geçen sefer takıldığın yer:"))
             yaz(c)
             surdur(c)
         }
     }
 
-    private fun hazirSoru(k: String, s: HazirDersler.Soru, tekrar: Boolean) = Soru(k, s.dogru, s.aciklama, s.dogru.first(), sesli = true, tekrar = tekrar).also { yonergeler[k] = s.yonerge }
-    private val yonergeler = HashMap<String, String>()
+    /**
+     * Tekrar (3.5.0, K92): vakti gelmiş yanlışlar derslerden bağımsız, arka arkaya sorulur. Sorusu artık çıkarılamayan kayıt
+     * (kitabı kaldırılmış) silinir.
+     */
+    fun tekrarAc(c: Context) {
+        sifirla("Tekrar")
+        ders = null
+        kitap = null
+        yalnizTekrar = true
+        durum = durum.copy(hazirlaniyor = "Sorular hazırlanıyor")
+        val app = c.applicationContext
+        val no = nesil.get()
+        vt(app, { d ->
+            val v = KutuphaneDeposu.okuma(app)
+            d.tekrarlar(bugun(), TEKRAR_COK).mapNotNull { k ->
+                val hazir = DersDizisi.hepsi.firstNotNullOfOrNull { z -> z.soru(k)?.let { hazirSoru(k, z, it, tekrar = true) } }
+                hazir ?: run {
+                    val id = k.removePrefix("k:").substringBeforeLast(':')
+                    val n = k.substringAfterLast(':').toIntOrNull()
+                    val b = if (!k.startsWith("k:") || n == null) null else v.tek("SELECT p.blocks, b.title FROM page p JOIN book b ON b.id=p.book_id WHERE p.book_id=? AND p.no=?", id, n) { (it.metin(0) ?: "[]") to (it.metin(1) ?: "") }
+                        ?.let { (m, ad) -> DersKurali.bosluk(SayfaMetni.cikar(m))?.let { x -> kitapSorusu(k, x, "$ad, $n. sayfadan. Boşluğa hangi kelime gelir?\n${x.soru}", tekrar = true) } }
+                    if (b == null) d.yanlisSil(k)
+                    b
+                }
+            }
+        }) { l ->
+            if (no != nesil.get()) return@vt
+            sorular = l
+            durum = durum.copy(hazirlaniyor = null)
+            surdur(app)
+        }
+    }
+
+    private fun hazirSoru(k: String, z: DersDizisi, s: HazirDersler.Soru, tekrar: Boolean) = Soru(k, s.dogru, s.aciklama, s.dogru.first(), sesli = true, tekrar = tekrar, dizi = z).also { yonergeler[k] = s.yonerge }
+    private val yonergeler = java.util.concurrent.ConcurrentHashMap<String, String>()
 
     private fun ekle(vararg o: Oge) { durum = durum.copy(ogeler = durum.ogeler + o) }
 
@@ -143,19 +186,25 @@ object DersServisi {
         deneme = 0
         sorular.firstOrNull()?.let { s ->
             yonergeler[s.kimlik]?.let { ekle(Oge.Yonerge(it)) }
-            durum = durum.copy(soruVar = true)
+            durum = durum.copy(soruVar = true, dil = s.dizi.dil)
+            return
+        }
+        if (yalnizTekrar) {
+            durum = durum.copy(soruVar = false, sonraki = "Dersler")
+            ekle(Oge.Anlatim("Tekrar bitti."))
+            if (dogruSayisi + yanlisSayisi > 0) Sistem.olay(c, "DERS_YAPILDI", mapOf("dogru" to dogruSayisi.toLong(), "yanlis" to yanlisSayisi.toLong()))
             return
         }
         val d = ders ?: return
         val a = d.adimlar.getOrNull(adim)
         if (a == null) {
-            durum = durum.copy(soruVar = false, sonraki = if (d.no < HazirDersler.hepsi.size) "Sonraki ders" else "Dersler")
+            durum = durum.copy(soruVar = false, sonraki = if (d.no < dizi.hepsi.size) "Sonraki ders" else "Dersler")
             ekle(Oge.Anlatim("Bu ders bitti."))
             Sistem.olay(c, "DERS_YAPILDI", mapOf("ders" to d.no.toLong(), "dogru" to dogruSayisi.toLong(), "yanlis" to yanlisSayisi.toLong()))
             return
         }
-        ekle(Oge.Anlatim(a.metin), *a.ornekler.map { Oge.Ornek(it.ar, it.tr) }.toTypedArray())
-        sorular = listOf(hazirSoru(HazirDersler.kimlik(d.no, adim), a.soru, tekrar = false))
+        ekle(Oge.Anlatim(a.metin), *a.ornekler.map { Oge.Ornek(it.yazi, it.tr, dizi.dil) }.toTypedArray())
+        sorular = listOf(hazirSoru(dizi.kimlik(d.no, adim), dizi, a.soru, tekrar = false))
         surdur(c)
     }
 
@@ -163,7 +212,7 @@ object DersServisi {
         val d = ders
         val k = kitap
         val (anahtar, yer, bitti) = when {
-            d != null -> Triple("$HAZIR${d.no}", adim.coerceAtMost(d.adimlar.lastIndex), adim > d.adimlar.lastIndex)
+            d != null -> Triple("${dizi.anahtar}${d.no}", adim.coerceAtMost(d.adimlar.lastIndex), adim > d.adimlar.lastIndex)
             k != null -> Triple("$KITAP${k.first}", sayfaNo, false)
             else -> return
         }
@@ -174,12 +223,12 @@ object DersServisi {
         val metin = ham.trim().take(EN_UZUN)
         val s = sorular.firstOrNull() ?: return
         if (metin.isEmpty() || !durum.soruVar) return
-        ekle(Oge.Benim(metin))
-        val r = DersKurali.denetle(metin, s.dogru)
+        ekle(Oge.Benim(metin, s.dizi.dil))
+        val r = s.dizi.denetle(metin, s.dogru)
         if (r.dogru) {
             dogruSayisi++
             if (deneme == 0) vt(c, { it.cevap(s.kimlik, true, bugun()) })
-            ekle(Oge.Sonuc("Doğru.", listOf(s.tam to true), dogru = true, sesli = s.sesli))
+            ekle(Oge.Sonuc("Doğru.", listOf(s.tam to true), dogru = true, sesli = s.sesli, dil = s.dizi.dil))
             gec(c)
             return
         }
@@ -188,9 +237,9 @@ object DersServisi {
             yanlisSayisi++
             vt(c, { it.cevap(s.kimlik, false, bugun()) })
             // Doğru cevap hemen söylenmez: önce kural hatırlatılır, bir kez daha denenir.
-            ekle(Oge.Anlatim(if (r.harfler) "Çok yaklaştın, bir hareke yanlış. ${s.aciklama} Bir daha dene." else "Olmadı. ${s.aciklama} Bir daha dene.".replace("  ", " ")))
+            ekle(Oge.Anlatim(if (r.harfler) "Çok yaklaştın, bir ${if (s.dizi.dil == "ar") "hareke" else "harf"} yanlış. ${s.aciklama} Bir daha dene.".replace("  ", " ") else "Olmadı. ${s.aciklama} Bir daha dene.".replace("  ", " ")))
         } else {
-            ekle(Oge.Sonuc("Şöyle olacak:", if (s.dogru.size == 1 && s.tam == s.dogru[0]) r.kelimeler else listOf(s.tam to true), dogru = false, sesli = s.sesli))
+            ekle(Oge.Sonuc("Şöyle olacak:", if (s.dogru.size == 1 && s.tam == s.dogru[0]) r.kelimeler else listOf(s.tam to true), dogru = false, sesli = s.sesli, dil = s.dizi.dil))
             gec(c)
         }
     }
@@ -199,7 +248,7 @@ object DersServisi {
     fun bilmiyorum(c: Context) {
         val s = sorular.firstOrNull()?.takeIf { durum.soruVar } ?: return
         if (deneme == 0) { yanlisSayisi++; vt(c, { it.cevap(s.kimlik, false, bugun()) }) }
-        ekle(Oge.Sonuc("Şöyle:", listOf(s.tam to true), dogru = false, sesli = s.sesli), Oge.Anlatim(s.aciklama).takeIf { it.metin.isNotEmpty() } ?: Oge.Anlatim("Bunu sonra yine soracağım."))
+        ekle(Oge.Sonuc("Şöyle:", listOf(s.tam to true), dogru = false, sesli = s.sesli, dil = s.dizi.dil), Oge.Anlatim(s.aciklama).takeIf { it.metin.isNotEmpty() } ?: Oge.Anlatim("Bunu sonra yine soracağım."))
         gec(c)
     }
 
@@ -214,19 +263,19 @@ object DersServisi {
             }
             return
         }
-        if (!s.tekrar) { adim++; yaz(c) }
+        if (!s.tekrar && !yalnizTekrar) { adim++; yaz(c) }
         surdur(c)
     }
 
     fun sonraki(c: Context) {
         val d = ders
         if (d != null) {
-            HazirDersler.hepsi.firstOrNull { it.no == d.no + 1 }?.let { dersAc(c, it) } ?: liste(c)
+            dizi.hepsi.firstOrNull { it.no == d.no + 1 }?.let { dersAc(c, dizi, it) } ?: liste(c)
         } else if (kitap != null) {
             val k = kitap!!
             sifirla(k.second)
             sayfaIste(c, sayfaNo, sonra = true)
-        }
+        } else liste(c)
     }
 
     // ---- Kitaptan ----
@@ -234,6 +283,7 @@ object DersServisi {
     fun kitapAc(c: Context, id: String) {
         sifirla("Arapça")
         ders = null
+        kitap = null
         durum = durum.copy(hazirlaniyor = "Sayfa açılıyor")
         val app = c.applicationContext
         val no = nesil.get()
@@ -306,7 +356,7 @@ object DersServisi {
         }
     }
 
-    private fun kitapSorusu(k: String, b: DersKurali.Bosluk, yonerge: String, tekrar: Boolean) = Soru(k, listOf(b.gizli), "", b.ibare, sesli = false, tekrar = tekrar).also { yonergeler[k] = yonerge }
+    private fun kitapSorusu(k: String, b: DersKurali.Bosluk, yonerge: String, tekrar: Boolean) = Soru(k, listOf(b.gizli), "", b.ibare, sesli = false, tekrar = tekrar, dizi = HazirDersler).also { yonergeler[k] = yonerge }
 
     private fun sayfaAc(c: Context) {
         val app = c.applicationContext
@@ -349,9 +399,11 @@ object DersServisi {
         return DersIstemi.denetle(ham, sayfa)
     }
 
-    private const val HAZIR = "hazir:"
     private const val KITAP = "kitap:"
     private const val TEKRAR = 3
+    /** Bir oturuşta en çok bu kadar eski yanlış. */
+    private const val TEKRAR_COK = 10
+    private const val SAYIM = 200
     private const val EN_UZUN = 300
     /** Ders yapılacak sayfa aranırken en çok bu kadar sayfaya bakılır. */
     private const val BAKILAN = 60

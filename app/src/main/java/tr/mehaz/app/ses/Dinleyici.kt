@@ -21,6 +21,7 @@ import tr.mehaz.app.mim.ModelRolu
 import tr.mehaz.app.mim.Modeller
 import tr.mehaz.app.mim.Motorlar
 import tr.mehaz.app.motor.DinlemeModeli
+import tr.mehaz.app.motor.EzberModeli
 import tr.mehaz.app.motor.ModelHatasi
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
@@ -44,7 +45,7 @@ object Dinleyici {
     var seviye by mutableFloatStateOf(0f)
         private set
 
-    private class Is(val sahip: Any, val sonra: (String, String?) -> Unit) {
+    private class Is(val sahip: Any, val parca: ((String) -> Unit)?, val sonra: (String, String?) -> Unit) {
         @Volatile var dur = false
         @Volatile var iptal = false
     }
@@ -58,17 +59,26 @@ object Dinleyici {
      * Dinlemeye başlar (ana iş parçacığı). [kendiBitsin]: konuşan susunca biter (sesli konuşma); değilse yeniden basınca,
      * uzun sessizlikte ya da [EN_UZUN] sonunda. [sonra] ana iş parçacığında: yazı ve varsa hata.
      */
-    fun basla(c: Context, rol: ModelRolu, sahip: Any, kendiBitsin: Boolean, sonra: (String, String?) -> Unit) {
+    fun basla(c: Context, rol: ModelRolu, sahip: Any, kendiBitsin: Boolean, dil: String? = null, sonra: (String, String?) -> Unit) =
+        basla(c, rol, Is(sahip, null, sonra), kendiBitsin, dil)
+
+    /**
+     * Ezber dinleme (3.5.0, K92): okuyuş duraklarından bölünür, her parçanın yazısı [parca]'ya gelir (arka iş parçacığı).
+     * Kullanıcı bitirince ya da uzun sessizlikte biter; son parça da işlendikten sonra [sonra] çağrılır.
+     */
+    fun ezber(c: Context, sahip: Any, parca: (String) -> Unit, sonra: (String?) -> Unit) =
+        basla(c, ModelRolu.EZBER, Is(sahip, parca) { _, hata -> sonra(hata) }, kendiBitsin = false, dil = null)
+
+    private fun basla(c: Context, rol: ModelRolu, i: Is, kendiBitsin: Boolean, dil: String?) {
         iptal()
         Seslendirici.sus()
         val app = c.applicationContext
-        val i = Is(sahip, sonra)
         suren = i
-        this.sahip = sahip
+        sahip = i.sahip
         metin = ""
         seviye = 0f
         hal = Hal.DINLIYOR
-        Thread({ calis(app, rol, i, kendiBitsin) }, "mim-dinleme").start()
+        Thread({ calis(app, rol, i, kendiBitsin, dil) }, "mim-dinleme").start()
     }
 
     /** Konuşma bitti: söylenen yazıya çevrilir. */
@@ -91,7 +101,7 @@ object Dinleyici {
         seviye = 0f
     }
 
-    private fun calis(app: Context, rol: ModelRolu, i: Is, kendiBitsin: Boolean) {
+    private fun calis(app: Context, rol: ModelRolu, i: Is, kendiBitsin: Boolean, dil: String?) {
         val bas = SystemClock.elapsedRealtime()
         var sonuc = ""
         var hata: String? = null
@@ -107,9 +117,12 @@ object Dinleyici {
             if (!odak.al(dinleme = true)) throw ModelHatasi("Mikrofon başka işte.")
             // Model açılırken söylenen de kaçmasın: kayıt hemen başlar, kuyrukta bekler.
             kayit.start()
-            Motorlar.dinleme(app, k) { m ->
+            if (i.parca != null) Motorlar.ezber(app, k) { m ->
                 acildi = SystemClock.elapsedRealtime() - bas
-                m.basla().use { a ->
+                ses = ezberle(i, m, kuyruk, kayit)
+            } else Motorlar.dinleme(app, k) { m ->
+                acildi = SystemClock.elapsedRealtime() - bas
+                m.basla(dil).use { a ->
                     var sessizBas = 0L
                     while (true) {
                         val p = kuyruk.poll(200, TimeUnit.MILLISECONDS)
@@ -143,6 +156,25 @@ object Dinleyici {
             kapat(i)
             i.sonra(sonuc, hata ?: if (kesildi && kendiBitsin) "Dinleme kesildi." else null)
         }
+    }
+
+    /** Dönen: dinlenen örnek sayısı. */
+    private fun ezberle(i: Is, m: EzberModeli, kuyruk: LinkedBlockingQueue<FloatArray>, kayit: Thread): Long {
+        val kesici = DurakKesici(DinlemeModeli.HIZ)
+        var ses = 0L
+        var sonParca = 0L
+        while (true) {
+            val p = kuyruk.poll(200, TimeUnit.MILLISECONDS)
+            if (i.iptal) return ses
+            if (p === SON) break
+            if (p == null) { if (!kayit.isAlive && kuyruk.isEmpty()) break else continue }
+            if (p === BOZUK) throw ModelHatasi("Mikrofon açılamadı.")
+            ses += p.size
+            for (x in kesici.ver(p)) { i.parca!!(m.yaz(x)); sonParca = ses }
+            if ((ses - sonParca) / DinlemeModeli.HIZ >= EZBER_SESSIZLIK || ses / DinlemeModeli.HIZ >= EZBER_EN_UZUN) i.dur = true
+        }
+        kesici.bitir()?.let { if (!i.iptal) i.parca!!(m.yaz(it)) }
+        return ses
     }
 
     /** İzin [izinVar] ile önceden denetlenir. */
@@ -185,4 +217,7 @@ object Dinleyici {
     private const val EN_UZUN = 120
     private const val UZUN_SESSIZLIK = 8
     private const val BOS_BEKLEME = 12
+    /** Ezber dinlerken: takılıp düşünmeye yer kalsın; bir cüz bir oturuşta sığsın. */
+    private const val EZBER_SESSIZLIK = 60
+    private const val EZBER_EN_UZUN = 90 * 60
 }

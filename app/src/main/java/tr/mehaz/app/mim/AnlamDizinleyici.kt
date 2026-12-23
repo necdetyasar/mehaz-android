@@ -67,6 +67,14 @@ object AnlamDizinleyici {
         yenidenBasla(c)
     }
 
+    /** Tarama yalnız şarjda mı sürsün (3.5.0, K92). */
+    fun yalnizSarj(c: Context): Boolean = ayar(c).getBoolean("tarama_sarjda", false)
+
+    fun yalnizSarjSec(c: Context, y: Boolean) {
+        ayar(c).edit().putBoolean("tarama_sarjda", y).apply()
+        yenidenBasla(c)
+    }
+
     fun surdur(c: Context) {
         ayar(c).edit().putBoolean("tarama_durdu", false).apply()
         durdu = false
@@ -127,7 +135,10 @@ object AnlamDizinleyici {
                     if (durdu) { yaz(TaramaDurumu.Durduruldu(ilk.hazirSayfa, ilk.toplamSayfa)); return }
                     yaz(TaramaDurumu.Suruyor(i.model.ad, ilk.hazirSayfa, ilk.toplamSayfa, null))
                     tr.mehaz.app.dizin.DizinHizmeti.baslat(app)
-                    if (!tara(app, dizin, i, ilk)) return
+                    val pil = PilOlcumu(app)
+                    val bitti = tara(app, dizin, i, ilk)
+                    pil.yaz(PilOlcumu.Is.TARAMA)
+                    if (!bitti) return
                 }
                 // Tarama bitince ilgisizlik sınırı bir kez ölçülür (3.2.0); ölçülemezse Sor yine çalışır.
                 if (!durdu) runCatching { IlgiSiniri.al(app, i.model, dizin, taze = true) }.onFailure { Log.w(ETIKET, "İlgi sınırı ölçülemedi", it) }
@@ -193,7 +204,7 @@ object AnlamDizinleyici {
         val bm = c.getSystemService(BatteryManager::class.java)
         return TaramaKurali.beklemeSebebi(
             isi = pm.currentThermalStatus, pil = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY), sarjda = bm.isCharging,
-            tasarruf = pm.isPowerSaveMode, bosYer = c.filesDir.usableSpace,
+            tasarruf = PilTasarrufu.etkin(c), yalnizSarj = yalnizSarj(c), bosYer = c.filesDir.usableSpace,
         ) ?: PilIsisi.oku(c).let { derece ->
             hiz = IsiHizi.sonraki(hiz, derece)
             if (hiz == IsiHizi.BEKLE) IsiHizi.yazi(derece) else null
@@ -210,9 +221,10 @@ internal object TaramaKurali {
     /** Şarjda değilken tarama bu yüzdede durur (3.2.1, K83: 15'ten 30'a). */
     const val EN_AZ_PIL = 30
 
-    fun beklemeSebebi(isi: Int, pil: Int, sarjda: Boolean, tasarruf: Boolean, bosYer: Long): String? = when {
+    fun beklemeSebebi(isi: Int, pil: Int, sarjda: Boolean, tasarruf: Boolean, bosYer: Long, yalnizSarj: Boolean = false): String? = when {
         bosYer < 300L * 1024 * 1024 -> "Telefonda yer az; biraz yer aç"
         isi >= PowerManager.THERMAL_STATUS_SEVERE -> "Telefon ısındı, soğuyunca sürecek"
+        !sarjda && yalnizSarj -> "Şarja takınca sürecek"
         !sarjda && pil in 0..EN_AZ_PIL -> "Pil %$EN_AZ_PIL'un altında, şarja takınca sürecek"
         !sarjda && tasarruf -> "Pil tasarrufu açık, şarja takınca sürecek"
         else -> null

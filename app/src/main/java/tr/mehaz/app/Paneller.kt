@@ -231,7 +231,7 @@ private fun AraSecenekleri(ara: AraState, onKapat: () -> Unit) {
     }
     if (ara.konus != null) {
         SecenekAyraci()
-        SecenekSatiri("Arapça dersi", "", onClick = { ara.konus = KonusSayfasi.DERS; onKapat() })
+        SecenekSatiri("Dersler", "", onClick = { ara.konus = KonusSayfasi.DERS; onKapat() })
         return
     }
     SecenekAyraci()

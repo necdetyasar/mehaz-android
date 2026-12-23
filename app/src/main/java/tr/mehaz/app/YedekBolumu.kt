@@ -39,6 +39,7 @@ import tr.mehaz.app.core.database.yedek.YedekKapsami
 import tr.mehaz.app.core.designsystem.MehazTokens
 import tr.mehaz.app.kutuphane.GeriYuklemeDurumu
 import tr.mehaz.app.kutuphane.GeriYuklemeIsi
+import tr.mehaz.app.kutuphane.OtomatikYedek
 import tr.mehaz.app.kutuphane.YedekDurumu
 import tr.mehaz.app.kutuphane.YedekHatirlatma
 import tr.mehaz.app.kutuphane.YedekIsi
@@ -63,7 +64,10 @@ fun YedekKarti() {
     val geri = GeriYuklemeIsi.durum
     var kapsamAdi by rememberSaveable { mutableStateOf(YedekKapsami.KISISEL.name) }
     val kapsam = YedekKapsami.valueOf(kapsamAdi)
-    var hafiza by rememberSaveable { mutableStateOf(false) }
+    val hafiza = OtomatikYedek.hafiza(context)
+    val klasorSec = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) OtomatikYedek.sec(context, uri)
+    }
     val kaydet = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
         if (uri != null) YedekIsi.baslat(context, kapsam, uri, hafiza)
     }
@@ -101,10 +105,24 @@ fun YedekKarti() {
         // 3.3.0 (K84): Mim'in hafızası yedeğe yalnız kullanıcı seçerse girer.
         AyarSatiri(
             tr.mehaz.app.core.designsystem.MehazIcons.mimHarf, "Hafızam da",
-            onClick = if (yedek is YedekDurumu.Calisiyor) null else ({ hafiza = !hafiza }),
+            onClick = if (yedek is YedekDurumu.Calisiyor) null else ({ OtomatikYedek.hafizaSec(context, !hafiza) }),
             sag = { androidx.compose.material3.Switch(checked = hafiza, onCheckedChange = null) },
         )
     })
+    // Haftalık yedek (3.5.0, K92): kişisel tür, seçilen klasöre.
+    val klasor = OtomatikYedek.klasorAdi(context)
+    val otoHata = OtomatikYedek.hata(context)
+    AyarGrubu(*buildList<@Composable () -> Unit> {
+        add {
+            AyarSatiri(
+                tr.mehaz.app.core.designsystem.MehazIcons.history, "Haftalık yedek", alt = if (klasor == null) null else otoHata ?: "Kişisel, son dördü kalır",
+                altRenk = if (otoHata != null) MaterialTheme.colorScheme.error else null,
+                onClick = { if (klasor == null) klasorSec.launch(null) else OtomatikYedek.kapat(context) },
+                sag = { androidx.compose.material3.Switch(checked = klasor != null, onCheckedChange = null) },
+            )
+        }
+        if (klasor != null) add { AyarSatiri(null, "Klasör", deger = klasor, onClick = { klasorSec.launch(null) }, ileri = true) }
+    }.toTypedArray())
     Text(
         if (kapsam == YedekKapsami.KISISEL) "Notlar, vurgular, yer imleri, pasajlar, Mim konuşmaları, ezber defteri, düzelttiğin sayfalar ve ayarlar."
         else "Hepsi, kitaplarla birlikte.",

@@ -51,4 +51,14 @@ class DersDefteriTest {
             assertEquals(listOf("2-1"), DersDefteri(vt).tekrarlar(6, 9))
         }
     }
+
+    /** Kitabı kaldırılmış sorunun kaydı silinir, ötekine dokunulmaz. */
+    @Test fun sorusuKalmayanYanlisSilinir() {
+        KutuphaneSemasi.ac(File(klasor.root, "s.db"), File(klasor.root, "gs")).use { vt ->
+            val d = DersDefteri(vt)
+            d.cevap("k:x:3", false, 10); d.cevap("e1.2", false, 10)
+            d.yanlisSil("k:x:3")
+            assertEquals(listOf("e1.2"), d.tekrarlar(11, 9))
+        }
+    }
 }

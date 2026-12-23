@@ -107,6 +107,9 @@ class MimTest {
         assertNull(TaramaKurali.beklemeSebebi(0, 10, true, true, yer))
         assertNotNull(TaramaKurali.beklemeSebebi(0, 80, false, true, yer))
         assertNotNull(TaramaKurali.beklemeSebebi(0, 80, true, false, 1L shl 20))
+        // Yalnız şarjda (3.5.0, K92): şarjda sürer, şarjda değilken bekler.
+        assertNotNull(TaramaKurali.beklemeSebebi(0, 90, false, false, yer, yalnizSarj = true))
+        assertNull(TaramaKurali.beklemeSebebi(0, 90, true, false, yer, yalnizSarj = true))
         assertNull(TaramaKurali.kalanDakika(5_000, 100, 1000))
         assertEquals(11, TaramaKurali.kalanDakika(60_000, 100, 1000))
     }

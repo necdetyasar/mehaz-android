@@ -141,7 +141,7 @@ object Hatirlatma {
     }
 
     private fun niyet(c: Context, plan: Long, is_: String): PendingIntent = PendingIntent.getBroadcast(
-        c, KOD, Intent(c, HatirlatmaAlicisi::class.java).setAction(is_).putExtra(BildirimDenemesi.EK_PLAN, plan), BAYRAK,
+        c, KOD, Intent(c, HatirlatmaAlicisi::class.java).setAction(is_).putExtra(HatirlatmaAlicisi.EK_PLAN, plan), BAYRAK,
     )
 
     internal const val SAATI = "tr.mehaz.app.EZBER_SAATI"

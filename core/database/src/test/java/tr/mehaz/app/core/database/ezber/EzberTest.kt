@@ -149,4 +149,20 @@ class EzberTest {
             }
         }
     }
+
+    /** Son yedi günün bölümleri: aynı bölüm her çalışma günü için bir kez, yarım kalan hiç. */
+    @Test fun haftaninBolumleri() {
+        ac("hafta").use { vt ->
+            val e = Ezber(vt)
+            val g = 20_000L
+            val a = e.ekle("Mülk 1–5", 67, 1, 5, ezberde = true, bugun = g - 20)
+            val b = e.ekle("Kalem 1–5", 68, 1, 5, ezberde = true, bugun = g - 20)
+            e.kaydet(a.id, EzberNotu.IYI, "", g - 8)
+            e.kaydet(a.id, EzberNotu.IYI, "", g - 3)
+            e.kaydet(a.id, EzberNotu.IYI, "", g)
+            e.kaydet(b.id, EzberNotu.YARIM, "", g)
+            assertEquals(listOf(a.id, a.id), e.haftaninBolumleri(g).map { it.id })
+            assertEquals(2, e.calisilanGun(g))
+        }
+    }
 }

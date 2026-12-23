@@ -22,6 +22,8 @@
     <!-- Dinleme (3.4.0, K90): mikrofon yalnız düğmeye basınca açılır; ses kaydedilmez, telefondan çıkmaz. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <!-- Mim kilidi (3.5.0, K92): parmak izini telefon sorar ve denetler, uygulama görmez. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 
     <application
         android:name=".MehazUygulamasi"

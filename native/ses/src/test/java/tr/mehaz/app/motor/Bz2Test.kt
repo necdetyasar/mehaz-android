@@ -40,4 +40,11 @@ class Bz2Test {
         assertTrue(h is ModelHatasi && "decoder" in h.message!!)
         assertEquals(listOf("encoder.int8.onnx", "decoder (1).onnx", "joiner.onnx", "tokens.txt"), SesDenetimi.dinleme(listOf("tokens.txt", "joiner.onnx", "decoder (1).onnx", "encoder.int8.onnx")))
     }
+
+    @Test
+    fun ezberModelininIkiParcasi() {
+        assertEquals(listOf("model.int8.onnx", "tokens (1).txt"), SesDenetimi.ezber(listOf("tokens (1).txt", "model.int8.onnx")))
+        val h = runCatching { SesDenetimi.ezber(listOf("model.int8.onnx")) }.exceptionOrNull()
+        assertTrue(h is ModelHatasi && "tokens" in h.message!!)
+    }
 }

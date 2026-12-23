@@ -101,6 +101,10 @@ class Ezber(private val vt: Veritabani) {
     /** Son [gun] günde (bugün dahil) kaç ayrı günde çalışıldı; yarım kalan gün de emek sayılır. */
     fun calisilanGun(bugun: Long, gun: Int = 7): Int = vt.tek("SELECT count(DISTINCT day) FROM hifz_log WHERE day>? AND day<=?", bugun - gun, bugun) { it.int(0) } ?: 0
 
+    /** Son [gun] günde çalışılan bölümler, her çalışma günü için bir kez (yarım kalan sayılmaz). */
+    fun haftaninBolumleri(bugun: Long, gun: Int = 7): List<Bolum> =
+        vt.sorgu("SELECT ${SUTUN.split(',').joinToString(",") { "h.$it" }} FROM hifz_log l JOIN hifz h ON h.id=l.hifz_id WHERE l.day>? AND l.day<=? AND l.rating<>'half'", bugun - gun, bugun, oku = ::bolum)
+
     /** [andan] sonra yapılmış bir değerlendirme var mı (yarım kalan sayılmaz). */
     fun calistiMi(andan: Long, ana: Long): Boolean = vt.tek("SELECT 1 FROM hifz_log WHERE at>? AND at<=? AND rating<>'half' LIMIT 1", andan, ana) { 1 } != null
 

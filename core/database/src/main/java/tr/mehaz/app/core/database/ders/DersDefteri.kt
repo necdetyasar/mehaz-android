@@ -2,7 +2,7 @@ package tr.mehaz.app.core.database.ders
 
 import tr.mehaz.app.core.database.Veritabani
 
-/** Arapça dersinde nerede kalındı, hangi soru yanlış yapıldı (3.4.0, K90, şema v17). Ders metni burada durmaz. */
+/** Derslerde nerede kalındı, hangi soru yanlış yapıldı (3.4.0, K90, şema v17). Ders metni burada durmaz. */
 class DersDefteri(private val vt: Veritabani) {
     data class Yer(val anahtar: String, val yer: Int, val bitti: Boolean, val zaman: Long)
 
@@ -30,6 +30,9 @@ class DersDefteri(private val vt: Veritabani) {
             vt.calistir("DELETE FROM lesson_miss WHERE id=? AND right>=$GEREKEN", soru)
         }
     }
+
+    /** Sorusu artık çıkarılamayan kayıt. */
+    fun yanlisSil(soru: String) { vt.calistir("DELETE FROM lesson_miss WHERE id=?", soru) }
 
     /** Bugün yeniden sorulacaklar, en eskisi önce. */
     fun tekrarlar(bugun: Long, adet: Int): List<String> = vt.sorgu("SELECT id FROM lesson_miss WHERE day<=? ORDER BY day, updated_at, id LIMIT ?", bugun, adet) { it.metin(0) ?: "" }

@@ -50,8 +50,10 @@ import tr.mehaz.app.mim.AnlamDizinleyici
 import tr.mehaz.app.mim.ModelKaydi
 import tr.mehaz.app.mim.ModelRolu
 import tr.mehaz.app.mim.Modeller
+import tr.mehaz.app.mim.PilTasarrufu
 import tr.mehaz.app.mim.SesKurulumu
 import tr.mehaz.app.mim.TaramaDurumu
+import tr.mehaz.app.ses.OkumaHizi
 import tr.mehaz.app.ses.Seslendirici
 
 /** Eklenecek dosya nereden iner; "Ekle"ye dokununca gösterilir. Uygulama internete çıkmaz, dosyayı kullanıcı indirir. */
@@ -65,6 +67,7 @@ private val TARIFLER = mapOf(
     ModelRolu.DIL to Tarif("Gemma 4 E4B", "4,6 GB", "huggingface.co/ggml-org/gemma-4-E4B-it-GGUF", listOf("gemma-4-E4B-it-Q4_0.gguf")),
     ModelRolu.DINLEME to Tarif("mihu Türkçe", "71 MB", "huggingface.co/mihuai/turkish-stt-66m-v2/tree/main", listOf("encoder.int8.onnx", "decoder.int8.onnx", "joiner.int8.onnx", "tokens.txt")),
     ModelRolu.ARAPCA_DINLEME to Tarif("Nemotron", "475 MB", "github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/$NEMOTRON", listOf(NEMOTRON)),
+    ModelRolu.EZBER to Tarif("Quran ASR", "36 MB", "huggingface.co/Abdou/quran-asr-small/tree/main", listOf("model.int8.onnx", "tokens.txt")),
     ModelRolu.SES to Tarif("Supertonic", "129 MB", "github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/$SUPERTONIC", listOf(SUPERTONIC)),
 )
 private val NUQTA_TARIFI = Tarif("Nuqta", "765 MB", "huggingface.co/SalahALHaismawi/Nuqta-Arabic-OCR-0.8B-GGUF", listOf(Nuqta.Dosya.Q4.ad, Nuqta.Dosya.MMPROJ.ad))
@@ -119,8 +122,19 @@ internal fun ModellerSayfasi(onKarsilastir: () -> Unit) {
     OkumaModelleri()
     bolum(ModelRolu.DINLEME)
     bolum(ModelRolu.ARAPCA_DINLEME)
+    bolum(ModelRolu.EZBER)
     bolum(ModelRolu.SES)
-    AyarGrubu({ AyarSatiri(MehazIcons.sliders, MenuSayfa.KARSILASTIR.title, onClick = onKarsilastir, ileri = true) })
+    var tasarruf by remember { mutableStateOf(PilTasarrufu.acik(context)) }
+    AyarGrubu({
+        AyarSatiri(
+            MehazIcons.pulse, "Pil tasarrufu", alt = if (!tasarruf && PilTasarrufu.telefonda(context)) "Telefonunki açık, şimdi devrede" else null,
+            onClick = { tasarruf = !tasarruf; PilTasarrufu.sec(context, tasarruf) }, sag = { Switch(checked = tasarruf, onCheckedChange = null) },
+        )
+    })
+    // Karşılaştıracak iki model yoksa satır da yoktur (3.5.0, K92).
+    if (listOf(ModelRolu.ANLAM, ModelRolu.DIL).any { r -> Modeller.liste.orEmpty().count { it.rol == r } > 1 }) {
+        AyarGrubu({ AyarSatiri(MehazIcons.sliders, MenuSayfa.KARSILASTIR.title, onClick = onKarsilastir, ileri = true) })
+    }
 
     tarif?.let { rol ->
         TarifPenceresi(TARIFLER.getValue(rol), onKapat = { tarif = null }) { eklenenRol = rol; tarif = null; modelSecici.launch(arrayOf("*/*")) }
@@ -138,8 +152,17 @@ internal fun ModellerSayfasi(onKarsilastir: () -> Unit) {
 private fun sesSecimi(model: String): Array<@Composable () -> Unit> {
     val context = LocalContext.current
     val sesler = remember(model) { SesKurulumu.sesler(context, model) }
-    if (sesler.adlar.size < 2) return emptyArray()
-    return arrayOf({
+    val okumaHizi: @Composable () -> Unit = {
+        var hiz by remember { mutableStateOf(OkumaHizi.secili(context)) }
+        AcilirSecim("Okuma hızı", hiz, OkumaHizi.entries.map { Secenek(it, it.baslik) }, {
+            hiz = it
+            OkumaHizi.sec(context, it)
+            Seslendirici.sus()
+            Seslendirici.oku(context, SES_ORNEGI, "Selâmün aleyküm. Bugün nasılsın?")
+        })
+    }
+    if (sesler.adlar.size < 2) return arrayOf(okumaHizi)
+    return arrayOf(okumaHizi, {
         var secili by remember(model) { mutableIntStateOf(sesler.gecerli(SesKurulumu.kayitliSes(context))) }
         DisposableEffect(Unit) { onDispose { if (Seslendirici.okunan == SES_ORNEGI) Seslendirici.sus() } }
         AcilirSecim("Mim'in sesi", secili, sesler.adlar.mapIndexed { i, ad -> Secenek(i, ad) }, {

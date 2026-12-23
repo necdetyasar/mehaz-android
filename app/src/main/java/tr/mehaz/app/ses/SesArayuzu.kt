@@ -97,7 +97,7 @@ internal fun ModelGerek(roller: List<ModelRolu>, onModeller: () -> Unit, onKapat
  * Dinlerken simge dolar ve sesle büyür.
  */
 @Composable
-internal fun MikrofonDugmesi(sahip: Any, boy: Dp, yazi: String, onYazi: (String) -> Unit, onModeller: () -> Unit, rol: ModelRolu = ModelRolu.DINLEME) {
+internal fun MikrofonDugmesi(sahip: Any, boy: Dp, yazi: String, onYazi: (String) -> Unit, onModeller: () -> Unit, rol: ModelRolu = ModelRolu.DINLEME, dil: String? = null) {
     val context = LocalContext.current
     val r = MaterialTheme.colorScheme
     val guncel by rememberUpdatedState(onYazi)
@@ -110,7 +110,7 @@ internal fun MikrofonDugmesi(sahip: Any, boy: Dp, yazi: String, onYazi: (String)
     DisposableEffect(sahip) { onDispose { Dinleyici.iptal(sahip) } }
     val basla = mikrofonIzniyle {
         once = simdiki
-        Dinleyici.basla(context, rol, sahip, kendiBitsin = false) { soz, hata ->
+        Dinleyici.basla(context, rol, sahip, kendiBitsin = false, dil = dil) { soz, hata ->
             if (soz.isNotBlank()) guncel(SesMetni.birlestir(once, soz))
             if (hata != null) Toast.makeText(context, hata, Toast.LENGTH_SHORT).show()
         }

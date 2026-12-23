@@ -4,10 +4,14 @@ import com.k2fsa.sherpa.onnx.EndpointConfig
 import com.k2fsa.sherpa.onnx.EndpointRule
 import com.k2fsa.sherpa.onnx.FeatureConfig
 import com.k2fsa.sherpa.onnx.GenerationConfig
+import com.k2fsa.sherpa.onnx.OfflineModelConfig
+import com.k2fsa.sherpa.onnx.OfflineRecognizer
+import com.k2fsa.sherpa.onnx.OfflineRecognizerConfig
 import com.k2fsa.sherpa.onnx.OfflineTts
 import com.k2fsa.sherpa.onnx.OfflineTtsConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsModelConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsSupertonicModelConfig
+import com.k2fsa.sherpa.onnx.OfflineZipformerCtcModelConfig
 import com.k2fsa.sherpa.onnx.OnlineModelConfig
 import com.k2fsa.sherpa.onnx.OnlineRecognizer
 import com.k2fsa.sherpa.onnx.OnlineRecognizerConfig
@@ -44,7 +48,8 @@ class DinlemeModeli private constructor(private var r: OnlineRecognizer?, privat
 
     private fun <T> kullan(blok: (OnlineRecognizer) -> T): T = synchronized(this) { blok(checkNotNull(r) { "model kapalı" }) }
 
-    fun basla(): Akim = kullan { r -> Akim(r.createStream("").also { if (dil != null) it.setOption("language", dil) }) }
+    /** Modelin yazabildiği başka bir dil istenebilir ([istenen]; tek dilli modelde etkisizdir). */
+    fun basla(istenen: String? = null): Akim = kullan { r -> Akim(r.createStream("").also { if (dil != null) it.setOption("language", istenen ?: dil) }) }
 
     override fun close() = synchronized(this) { r?.release(); r = null }
 
@@ -68,6 +73,35 @@ class DinlemeModeli private constructor(private var r: OnlineRecognizer?, privat
                 decodingMethod = if (dil == null) "modified_beam_search" else "greedy_search",
             )
             return DinlemeModeli(yap { OnlineRecognizer(null, c) }, dil)
+        }
+    }
+}
+
+/** Kur'an okuyuşunu harf harf yazan açık model (3.5.0, K92): bir duraklık ses verilir, yazısı bir kerede çıkar. */
+class EzberModeli private constructor(private var r: OfflineRecognizer?) : AutoCloseable {
+    /** 16 kHz tek kanal ses; en çok yarım dakika verilmesi yeğlenir. */
+    fun yaz(ses: FloatArray): String = synchronized(this) {
+        val m = checkNotNull(r) { "model kapalı" }
+        val s = m.createStream()
+        try {
+            s.acceptWaveform(ses, DinlemeModeli.HIZ)
+            m.decode(s)
+            m.getResult(s).text.trim()
+        } finally {
+            s.release()
+        }
+    }
+
+    override fun close() = synchronized(this) { r?.release(); r = null }
+
+    companion object {
+        fun ac(model: File, tokens: File, cekirdek: Int): EzberModeli {
+            hazirla()
+            val c = OfflineRecognizerConfig(
+                featConfig = FeatureConfig(DinlemeModeli.HIZ, 80),
+                modelConfig = OfflineModelConfig(zipformerCtc = OfflineZipformerCtcModelConfig(model.path), tokens = tokens.path, numThreads = cekirdek, provider = "cpu"),
+            )
+            return EzberModeli(yap { OfflineRecognizer(null, c) })
         }
     }
 }
@@ -146,6 +180,18 @@ object SesDenetimi {
     fun ses(adlar: Collection<String>): List<String> {
         fun bul(p: String, son: String) = adlar.firstOrNull { p in ad(it) && ad(it).endsWith(son) } ?: throw ModelHatasi("Bu bir ses modeli değil ($p yok).")
         return listOf(bul("duration_predictor", ".onnx"), bul("text_encoder", ".onnx"), bul("vector_estimator", ".onnx"), bul("vocoder", ".onnx"), bul("tts", ".json"), bul("unicode_indexer", ".bin"), bul("voice", ".bin"))
+    }
+
+    /** Ezber dinleme modelinin iki parçası. */
+    fun ezber(adlar: Collection<String>): List<String> = listOf(
+        adlar.firstOrNull(::onnx) ?: throw ModelHatasi("Eksik dosya: model. İki dosyayı birlikte seç."),
+        adlar.firstOrNull { "tokens" in ad(it) && ad(it).endsWith(".txt") } ?: throw ModelHatasi("Eksik dosya: tokens.txt. İki dosyayı birlikte seç."),
+    )
+
+    /** Tek parça, harf yazan, akışsız model; başka tür dosyada motor uygulamayı kapatabilir. */
+    fun ezberKunyesi(model: File) {
+        val s = kuyruk(model)
+        if ("model_type" !in s || "zipformer2_ctc" !in s || "decode_chunk_len" in s) throw ModelHatasi("Bu bir ezber dinleme modeli değil.")
     }
 
     /** Akışlı dinleme modelinin künyesi; değilse ya da iki ayrı modelin parçaları karışmışsa hata. */

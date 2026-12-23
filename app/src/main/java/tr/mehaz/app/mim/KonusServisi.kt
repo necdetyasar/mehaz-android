@@ -342,6 +342,44 @@ object KonusServisi {
         yazdir(c.applicationContext, synchronized(kilit) { ++nesil })
     }
 
+    /** Kullanıcının son mesajı düzeltilebilir (3.5.0, K92); ağır söz cevabı silinmez. */
+    fun duzeltilebilir(m: Mesaj): Boolean = durum.yazilan == null && m.rol == Rol.BEN && durum.mesajlar.lastOrNull { it.rol == Rol.BEN }?.id == m.id &&
+        durum.mesajlar.lastOrNull()?.etiket?.startsWith(AGIR) != true
+
+    /** Mesajın eski hali ve cevabı silinir, yenisi gönderilir. Eski halinden alınan söz, yenisinde geçmiyorsa unutulur. */
+    fun duzelt(c: Context, m: Mesaj, ham: String) {
+        val metin = ham.trim().take(EN_UZUN_YAZI)
+        if (metin.isEmpty() || !duzeltilebilir(m)) return
+        val app = c.applicationContext
+        val eski = kart(m)?.takeIf { it.second == KABUL && it.first.soz !in metin }?.first
+        fun ondan(k: Hafiza.Kayit) = eski != null && k.sohbetId == m.sohbetId && k.tur == eski.tur.ad && k.soz == eski.soz
+        durum = durum.copy(mesajlar = durum.mesajlar.filter { it.sira < m.sira }, hata = null, modelGerek = false)
+        hatiralar = hatiralar.filterNot(::ondan)
+        vtIsi({
+            val g = gecmisi(app)
+            g.kes(m.sohbetId, m.sira)
+            if (m.sira == 0) g.yenidenAdlandir(m.sohbetId, metin)
+            if (eski != null) Hafiza(vt(app)).let { h -> h.liste().filter(::ondan).forEach { h.sil(it.id) } }
+        }) { if (eski != null) hafizayiOku(app) }
+        gonder(app, metin)
+    }
+
+    /** Son cevap Mim'in kendi yazdığıysa ya da son mesaj cevapsızsa yeniden yazdırılabilir. */
+    fun yenidenYazilabilir(): Boolean {
+        val son = durum.mesajlar.lastOrNull() ?: return false
+        return durum.yazilan == null && (son.rol == Rol.BEN || son.etiket.isEmpty() && durum.mesajlar.getOrNull(durum.mesajlar.size - 2)?.rol == Rol.BEN)
+    }
+
+    fun yenidenYaz(c: Context) {
+        if (!yenidenYazilabilir()) return
+        val app = c.applicationContext
+        durum.mesajlar.last().takeIf { it.rol == Rol.MODEL }?.let { m ->
+            durum = durum.copy(mesajlar = durum.mesajlar.dropLast(1))
+            vtIsi({ gecmisi(app).kes(m.sohbetId, m.sira) })
+        }
+        yeniden(app)
+    }
+
     private fun sistem(d: Durum, kitap: String?, agirGecti: Boolean): String {
         // Bu konuşmada söylenen zaten geçmiştedir; kart onaylanınca sistem metni değişip baştan işlenmesin.
         val h = hatiralar.filter { it.sohbetId == null || it.sohbetId != d.sohbet?.id }
@@ -412,6 +450,7 @@ object KonusServisi {
             var hata: Throwable? = null
             var model: ModelKaydi? = null
             val bas = SystemClock.elapsedRealtime()
+            val pil = PilOlcumu(app)
             var acildi = 0L
             var ilkParca = 0L
             var acildiMi = false
@@ -475,7 +514,8 @@ object KonusServisi {
             val metin = KonusKurallari.temizle(if (s >= 0) ham.substring(0, s) else ham)
             if (hata !is ModelYok) Sistem.olay(
                 app, if (hata == null) "MIM_CEVAP" else "MIM_CEVAPSIZ",
-                mapOf("acilis_sn" to acildi / 1000, "ilk_sn" to ilkParca / 1000, "sure_sn" to (SystemClock.elapsedRealtime() - bas) / 1000, "parca" to parca.toLong(), "bos_ram_mb" to bosBellek(app)),
+                mapOf("acilis_sn" to acildi / 1000, "ilk_sn" to ilkParca / 1000, "sure_sn" to (SystemClock.elapsedRealtime() - bas) / 1000, "parca" to parca.toLong(), "bos_ram_mb" to bosBellek(app)) +
+                    (pil.mah()?.let { mapOf("mah" to it) } ?: emptyMap()),
             )
             val sonra: (Mesaj?) -> Unit = { m ->
                 cevapGoster(sohbet.id, m)

@@ -25,6 +25,7 @@ object MehazIcons {
     @DrawableRes val sort = R.drawable.ic_mehaz_sort
     @DrawableRes val chevronRight = R.drawable.ic_mehaz_chevron_right
     @DrawableRes val close = R.drawable.ic_mehaz_close
+    @DrawableRes val kilit = R.drawable.ic_mehaz_lock
     @DrawableRes val check = R.drawable.ic_mehaz_check
     @DrawableRes val notebook = R.drawable.ic_mehaz_notebook
     @DrawableRes val palette = R.drawable.ic_mehaz_palette

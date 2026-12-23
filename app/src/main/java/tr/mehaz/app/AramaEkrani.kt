@@ -6,6 +6,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -67,6 +68,8 @@ import androidx.compose.ui.unit.dp
 import tr.mehaz.app.core.designsystem.LocalMehazColors
 import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
+import tr.mehaz.app.kutuphane.KitapListesi
+import tr.mehaz.app.kutuphane.Kitaplar
 import tr.mehaz.app.ses.MikrofonDugmesi
 
 /**
@@ -191,9 +194,24 @@ fun AramaEkrani(
             Spacer(Modifier.height(MehazTokens.Space.XL.dp))
             kutu(Modifier, odakli || ara.sorgu.isNotEmpty())
             if (ara.mod == AraModu.SOR) SorHazirligi(onAramaAyari, onModeller)
+            if (ara.sorgu.isEmpty() && !odakli && (Kitaplar.liste as? KitapListesi.Hazir)?.kitaplar?.isNotEmpty() == true) Ornekler(ara.mod) { ara.sorgu = it; ara.ara(context) }
             Spacer(Modifier.weight(1.25f))
         }
     }
+}
+
+/** Kutu boşken dokunup denenecek üç örnek (3.5.0, K92). */
+@Composable
+private fun Ornekler(mod: AraModu, onSec: (String) -> Unit) {
+    val l = if (mod == AraModu.SOR) listOf("Sabır neden önemlidir?", "Gıybetten nasıl korunulur?", "İlim öğrenmenin fazileti nedir?") else listOf("sabır", "ihlas", "tevekkül")
+    val satir: @Composable (String) -> Unit = { s ->
+        Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surface, border = BorderStroke(0.5.dp, LocalMehazColors.current.border), modifier = Modifier.clip(RoundedCornerShape(50)).clickable(role = Role.Button, onClickLabel = "Ara") { onSec(s) }) {
+            Text(s, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = 10.dp))
+        }
+    }
+    Spacer(Modifier.height(MehazTokens.Space.L.dp))
+    if (mod == AraModu.SOR) Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) { l.forEach { satir(it) } }
+    else Row(horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) { l.forEach { satir(it) } }
 }
 
 /** Mim'e geçiş (3.3.1, K86; kullanıcının seçtiği A düğmesi): yeşil daire, dışında ince altın halka, ortada mim harfi. */

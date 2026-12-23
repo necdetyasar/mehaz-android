@@ -39,6 +39,7 @@ class MainActivity : ComponentActivity() {
         setRecentsScreenshotEnabled(false)
         val preferences = AppearancePreferences(applicationContext)
         ArayuzAyari.yukle(applicationContext)
+        Kilit.yukle(applicationContext)
         // 3.0.3 (K80): yarıda kalan ekleme "Sürdür" ile döner; sonra (varsa) paylaşılan dosya sıraya girer.
         IceAktarma.acilista(applicationContext)
         if (savedInstanceState == null) paylasilaniAl(intent)
@@ -117,9 +118,15 @@ class MainActivity : ComponentActivity() {
         paylasilaniAl(intent)
     }
 
+    override fun onStart() {
+        super.onStart()
+        Kilit.donuldu()
+    }
+
     /** Uygulamadan çıkılınca mikrofon da ses de kapanır (3.4.0, K90). */
     override fun onStop() {
         super.onStop()
+        Kilit.cikildi()
         tr.mehaz.app.ses.sesiKapat()
     }
 
@@ -210,6 +217,7 @@ class MainActivity : ComponentActivity() {
         tr.mehaz.app.kutuphane.YedekHatirlatma.yenile(this)
         // Arama dizini eksikse arka planda tamamlanır; kesildiyse kaldığı yerden sürer (Görev 3.1).
         tr.mehaz.app.dizin.Dizinler.baslat(this)
+        tr.mehaz.app.kutuphane.OtomatikYedek.bak(this)
     }
 }
 

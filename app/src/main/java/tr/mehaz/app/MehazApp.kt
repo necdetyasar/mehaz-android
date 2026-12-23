@@ -239,6 +239,7 @@ fun MehazApp(
                                 state = menu,
                                 onYedek = { ayarAc(MenuSayfa.YEDEKLEME) },
                                 onBildirimler = { ayarAc(MenuSayfa.BILDIRIMLER) },
+                                onModeller = { ayarAc(MenuSayfa.MODELLER) },
                                 onOpenDefterKaydi = { k ->
                                     // Kitap kütüphaneden kalktıysa okuyucu açılamaz; kayıt yine Defterim'de durur.
                                     if (k.kitapAdi == null) {

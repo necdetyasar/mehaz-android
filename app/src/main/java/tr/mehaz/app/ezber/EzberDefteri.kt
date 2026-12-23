@@ -16,7 +16,7 @@ import java.time.LocalDate
 
 /** Ezber defterinin ekrandaki durumu (3.3.2, K87). Kurallar [Ezber] ve [EzberMetni]'nde; veritabanı işi arka planda. */
 object EzberDefteri {
-    data class Durum(val bugun: Long, val gun: Ezber.Gun, val hepsi: List<Ezber.Bolum>, val calisilanGun: Int)
+    data class Durum(val bugun: Long, val gun: Ezber.Gun, val hepsi: List<Ezber.Bolum>, val calisilanGun: Int, val haftaSayfa: Int)
 
     var durum by mutableStateOf<Durum?>(null)
         private set
@@ -44,12 +44,20 @@ object EzberDefteri {
                 val e = Ezber(KutuphaneDeposu.okuma(app))
                 yap(e)
                 val b = bugun()
-                Durum(b, e.gun(b, ESKI_SINIR), e.liste(), e.calisilanGun(b))
+                Durum(b, e.gun(b, ESKI_SINIR), e.liste(), e.calisilanGun(b), haftaSayfa(app, e.haftaninBolumleri(b)))
             }.onFailure { Log.e("MehazEzber", "Ezber defteri işlenemedi", it) }
             ana.post {
                 r.onSuccess { durum = it; hata = null }.onFailure { hata = "Kaydedilemedi, yeniden dene." }
             }
         }
+    }
+
+    /** Yaklaşık sayfa; aynı bölüm iki gün okunduysa iki kez sayılır. Yeri belli olmayan bölüm sayılmaz. */
+    private fun haftaSayfa(app: Context, l: List<Ezber.Bolum>): Int {
+        val yerler = l.mapNotNull(Mushaf::yer)
+        if (yerler.isEmpty()) return 0
+        val m = Mushaf.oku(app)
+        return Math.ceil(yerler.groupingBy { it }.eachCount().entries.sumOf { (y, n) -> n * Mushaf.sayfa(m, Mushaf.ayetler(m, y)) }).toInt()
     }
 
     fun ekle(c: Context, baslik: String, sure: Int?, ilk: Int?, son: Int?, ezberde: Boolean) = is_(c) { it.ekle(baslik, sure, ilk, son, ezberde, bugun()) }

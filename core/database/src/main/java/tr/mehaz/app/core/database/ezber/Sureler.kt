@@ -1,6 +1,6 @@
 package tr.mehaz.app.core.database.ezber
 
-/** Sure adları ve ayet sayıları (Kûfe sayımı, toplam 6.236). Yalnız yer adı ve sayıdır; Kur'an metni uygulamada yoktur. */
+/** Sure adları ve ayet sayıları (Kûfe sayımı, toplam 6.236). Yalnız yer adı ve sayıdır; metin `Mushaf`'tadır (3.5.0, K92). */
 object Sureler {
     data class Sure(val no: Int, val ad: String, val ayet: Int)
 

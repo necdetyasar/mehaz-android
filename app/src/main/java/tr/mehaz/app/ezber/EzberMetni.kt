@@ -52,6 +52,9 @@ object EzberMetni {
         else -> "Bugün ${g.toplam} işin var"
     }
 
+    /** Son yedi günün özeti: "Son 7 günde 4 gün · yaklaşık 12 sayfa"; hiç çalışılmadıysa null. */
+    fun hafta(gun: Int, sayfa: Int): String? = if (gun == 0) null else "Son 7 günde $gun gün" + (if (sayfa > 0) " · yaklaşık $sayfa sayfa" else "")
+
     fun alt(g: Ezber.Gun, bugun: Long): String? = listOfNotNull(
         g.biten.size.takeIf { it > 0 }?.let { "$it bitti" },
         g.kalan.takeIf { it.isNotEmpty() }?.let { "yaklaşık ${toplamDakika(it, bugun)} dakika kaldı" },

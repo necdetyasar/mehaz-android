@@ -3,6 +3,7 @@ package tr.mehaz.app
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.activity.compose.LocalActivity
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -100,6 +101,7 @@ fun KonusEkrani(padding: PaddingValues, ara: AraState, onSecenekler: () -> Unit,
     val yon = LocalLayoutDirection.current
     val d = KonusServisi.durum
     val acilis = ara.konus == KonusSayfasi.SOHBET && d.sohbet == null && d.mesajlar.isEmpty() && d.yazilan == null
+    if (Kilit.kapali && ara.konus != KonusSayfasi.DERS) { KilitliMim(padding) { ara.konus = null }; return }
     MimOdasi(isikli = acilis || ara.konus == KonusSayfasi.SES) { Column(
         Modifier
             .fillMaxSize()
@@ -117,6 +119,24 @@ fun KonusEkrani(padding: PaddingValues, ara: AraState, onSecenekler: () -> Unit,
     } }
 }
 
+/** Mim kilitliyken (3.5.0, K92): parmak izi bir kez kendiliğinden sorulur; vazgeçilirse düğmeyle. */
+@Composable
+private fun KilitliMim(padding: PaddingValues, onGeri: () -> Unit) {
+    val a = LocalActivity.current
+    val ac = { a?.let { Kilit.sor(it) }; Unit }
+    LaunchedEffect(Unit) { ac() }
+    MimOdasi(isikli = false) {
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            UstSatir("Mim", onGeri)
+            Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.L.dp, Alignment.CenterVertically)) {
+                Icon(painterResource(MehazIcons.kilit), contentDescription = null, tint = MaterialTheme.colorScheme.onBackground, modifier = Modifier.size(48.dp))
+                Text("Kilitli", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground)
+                Button(onClick = ac) { Text("Aç") }
+            }
+        }
+    }
+}
+
 @Composable
 private fun UstSatir(baslik: String, onGeri: () -> Unit, sag: @Composable () -> Unit = {}) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp), modifier = Modifier.fillMaxWidth()) {
@@ -130,6 +150,9 @@ private fun UstSatir(baslik: String, onGeri: () -> Unit, sag: @Composable () -> 
 private fun ColumnScope.Sohbet(ara: AraState, onSecenekler: () -> Unit, onModeller: () -> Unit, onDeftereIsle: (String) -> Unit) {
     val context = LocalContext.current
     val d = KonusServisi.durum
+    var yazi by rememberSaveable { mutableStateOf("") }
+    var duzeltilen by rememberSaveable { mutableStateOf<String?>(null) }
+    val eski = d.mesajlar.firstOrNull { it.id == duzeltilen }?.takeIf(KonusServisi::duzeltilebilir)
     UstSatir("Mim", { ara.konus = null }) {
         Spacer(Modifier.weight(1f))
         YuvarlakDugme(MehazIcons.history, "Konuşmalar") { ara.konus = KonusSayfasi.GECMIS }
@@ -138,9 +161,13 @@ private fun ColumnScope.Sohbet(ara: AraState, onSecenekler: () -> Unit, onModell
     if (d.sohbet == null && d.mesajlar.isEmpty() && d.yazilan == null) {
         Acilis(Modifier.weight(1f), onModeller)
     } else {
-        Mesajlar(d, Modifier.weight(1f), onSor = { ara.sordaAra(context, it) }, onModeller = onModeller, onDeftereIsle = onDeftereIsle)
+        Mesajlar(d, Modifier.weight(1f), onSor = { ara.sordaAra(context, it) }, onModeller = onModeller, onDeftereIsle = onDeftereIsle) { duzeltilen = it.id; yazi = it.metin }
     }
-    YazmaKutusu(d.yazilan != null, onSecenekler, onSes = { ara.konus = KonusSayfasi.SES }, onModeller = onModeller)
+    if (eski != null) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(start = MehazTokens.Space.L.dp)) {
+        Text("Mesajını düzeltiyorsun", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+        TextButton(onClick = { duzeltilen = null; yazi = "" }) { Text("Vazgeç") }
+    }
+    YazmaKutusu(yazi, { yazi = it }, { t -> if (eski != null) KonusServisi.duzelt(context, eski, t) else KonusServisi.gonder(context, t); duzeltilen = null; yazi = "" }, d.yazilan != null, onSecenekler, onSes = { ara.konus = KonusSayfasi.SES }, onModeller = onModeller)
     Text(
         "Mim yanılabilir, kaynak değildir.",
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
@@ -189,7 +216,7 @@ private fun IkiDugme(ilk: String, onIlk: () -> Unit, ikinci: String, onIkinci: (
 }
 
 @Composable
-private fun Mesajlar(d: KonusServisi.Durum, modifier: Modifier, onSor: (String) -> Unit, onModeller: () -> Unit, onDeftereIsle: (String) -> Unit) {
+private fun Mesajlar(d: KonusServisi.Durum, modifier: Modifier, onSor: (String) -> Unit, onModeller: () -> Unit, onDeftereIsle: (String) -> Unit, onDuzelt: (SohbetGecmisi.Mesaj) -> Unit) {
     val context = LocalContext.current
     val liste = rememberLazyListState()
     // Ters liste: en alttaki satır 0'dır. Kullanıcı yukarı kaydırmadıysa yazılan metin hep görünür.
@@ -223,7 +250,14 @@ private fun Mesajlar(d: KonusServisi.Durum, modifier: Modifier, onSor: (String) 
             val m = l[i]
             Column(verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.M.dp), modifier = Modifier.fillMaxWidth()) {
                 when {
-                    m.rol == SohbetGecmisi.Rol.BEN -> BenimMesaj(m)
+                    m.rol == SohbetGecmisi.Rol.BEN -> Column(horizontalAlignment = Alignment.End, modifier = Modifier.fillMaxWidth()) {
+                        BenimMesaj(m)
+                        if (KonusServisi.duzeltilebilir(m)) Row {
+                            // Cevapsız kalan mesaj; hata kartının kendi "Yeniden dene"si varsa burada tekrar etmez.
+                            if (i == l.lastIndex && d.hata == null) MesajDugmesi(MehazIcons.refresh, "Yeniden yazdır") { KonusServisi.yenidenYaz(context) }
+                            MesajDugmesi(MehazIcons.edit, "Mesajı düzelt") { onDuzelt(m) }
+                        }
+                    }
                     m.etiket == KonusServisi.SOR -> {
                         val soru = l.getOrNull(i - 1)?.metin.orEmpty()
                         Kart {
@@ -240,12 +274,11 @@ private fun Mesajlar(d: KonusServisi.Durum, modifier: Modifier, onSor: (String) 
                         MimYazisi(m.metin)
                         Row {
                             DinleDugmesi(m.id, m.metin, "tr", onModeller)
-                            Box(Modifier.size(40.dp).clip(CircleShape).clickable(role = Role.Button) {
+                            MesajDugmesi(MehazIcons.copy, "Kopyala") {
                                 panoyaKopyala(context, "Mim", m.metin)
                                 android.widget.Toast.makeText(context, "Kopyalandı", android.widget.Toast.LENGTH_SHORT).show()
-                            }, contentAlignment = Alignment.Center) {
-                                Icon(painterResource(MehazIcons.copy), contentDescription = "Kopyala", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
                             }
+                            if (i == l.lastIndex && KonusServisi.yenidenYazilabilir()) MesajDugmesi(MehazIcons.refresh, "Yeniden yazdır") { KonusServisi.yenidenYaz(context) }
                         }
                     }
                 }
@@ -254,6 +287,13 @@ private fun Mesajlar(d: KonusServisi.Durum, modifier: Modifier, onSor: (String) 
                 sahip?.let { HafizaKarti(it); DeftereIsle(it, onDeftereIsle) }
             }
         }
+    }
+}
+
+@Composable
+private fun MesajDugmesi(@DrawableRes simge: Int, ad: String, onClick: () -> Unit) {
+    Box(Modifier.size(40.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
+        Icon(painterResource(simge), contentDescription = ad, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
     }
 }
 
@@ -322,10 +362,8 @@ private fun HafizaKarti(m: SohbetGecmisi.Mesaj) {
 
 /** Kutu boşken sağda ses dalgası (sesli konuşma), yazınca "Gönder", cevap yazılırken "Durdur". Mikrofon söyleneni kutuya yazar. */
 @Composable
-private fun YazmaKutusu(yaziyor: Boolean, onSecenekler: () -> Unit, onSes: () -> Unit, onModeller: () -> Unit) {
-    val context = LocalContext.current
+private fun YazmaKutusu(yazi: String, onYazi: (String) -> Unit, onGonder: (String) -> Unit, yaziyor: Boolean, onSecenekler: () -> Unit, onSes: () -> Unit, onModeller: () -> Unit) {
     val renkler = MaterialTheme.colorScheme
-    var yazi by rememberSaveable { mutableStateOf("") }
     val sekil = RoundedCornerShape(28.dp)
     Surface(
         shape = sekil, color = renkler.surface, border = BorderStroke(0.5.dp, LocalMehazColors.current.border.copy(alpha = 0.7f)),
@@ -336,7 +374,7 @@ private fun YazmaKutusu(yaziyor: Boolean, onSecenekler: () -> Unit, onSes: () ->
                 Box(contentAlignment = Alignment.Center) { Icon(painterResource(MehazIcons.plus), contentDescription = "Bul, Sor, Mim", tint = renkler.onSurface, modifier = Modifier.size(24.dp)) }
             }
             BasicTextField(
-                value = yazi, onValueChange = { yazi = it.take(KonusServisi.EN_UZUN_YAZI) },
+                value = yazi, onValueChange = { onYazi(it.take(KonusServisi.EN_UZUN_YAZI)) },
                 textStyle = MaterialTheme.typography.bodyLarge.copy(color = renkler.onSurface), cursorBrush = SolidColor(renkler.primary), maxLines = 6,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 modifier = Modifier.weight(1f).heightIn(min = 44.dp).padding(vertical = 10.dp),
@@ -348,11 +386,11 @@ private fun YazmaKutusu(yaziyor: Boolean, onSecenekler: () -> Unit, onSes: () ->
                 },
             )
             val dolu = yazi.isNotBlank()
-            MikrofonDugmesi("mim", 44.dp, yazi, { yazi = it.take(KonusServisi.EN_UZUN_YAZI) }, onModeller)
+            MikrofonDugmesi("mim", 44.dp, yazi, { onYazi(it.take(KonusServisi.EN_UZUN_YAZI)) }, onModeller)
             Surface(
                 shape = CircleShape, color = renkler.primary,
                 modifier = Modifier.size(44.dp).clip(CircleShape).semantics { contentDescription = if (yaziyor) "Durdur" else if (dolu) "Gönder" else "Sesli konuşma" }.clickable(role = Role.Button) {
-                    if (yaziyor) KonusServisi.durdur() else if (dolu) { Dinleyici.iptal("mim"); KonusServisi.gonder(context, yazi); yazi = "" } else onSes()
+                    if (yaziyor) KonusServisi.durdur() else if (dolu) { Dinleyici.iptal("mim"); onGonder(yazi) } else onSes()
                 },
             ) {
                 Box(contentAlignment = Alignment.Center) {
@@ -377,19 +415,21 @@ private fun ColumnScope.Konusmalar(onGeri: () -> Unit) {
         Spacer(Modifier.weight(1f))
         TextButton(onClick = { KonusServisi.yeni(); onGeri() }) { Text("Yeni konuşma") }
     }
-    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = MehazTokens.Space.L.dp), verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.M.dp)) {
+    val g = if (arama.value.isBlank()) l else bulunan ?: l
+    LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(vertical = MehazTokens.Space.L.dp)) {
+        item("ara") {
         if (l.isEmpty()) Not("Henüz konuşma yok.")
         else OutlinedTextField(
             arama.value, { arama.value = it.take(100) }, singleLine = true, placeholder = { Text("Konuşmalarda ara") },
             leadingIcon = { Icon(painterResource(MehazIcons.search), contentDescription = null, modifier = Modifier.size(20.dp)) },
-            shape = RoundedCornerShape(50), modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(50), modifier = Modifier.fillMaxWidth().padding(bottom = MehazTokens.Space.M.dp),
         )
-        val g = if (arama.value.isBlank()) l else bulunan ?: l
         if (g.isEmpty() && l.isNotEmpty()) Not("Bulunamadı.")
-        AyarGrubuListe(g) { s ->
+        }
+        ayarGrubu(g, { it.id }) { s ->
             AyarSatiri(null, s.baslik, alt = KonusIstemi.tarih(s.guncelleme), onClick = { KonusServisi.sec(context, s); onGeri() }, sag = { SilDugmesi("“${s.baslik}” konuşmasını sil") { silinecek = s } })
         }
-        if (l.isNotEmpty() && arama.value.isBlank()) TextButton(onClick = { hepsi = true }, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text("Bütün konuşmaları sil", color = MaterialTheme.colorScheme.error) }
+        if (l.isNotEmpty() && arama.value.isBlank()) item("sil") { Ortada { TextButton(onClick = { hepsi = true }) { Text("Bütün konuşmaları sil", color = MaterialTheme.colorScheme.error) } } }
     }
     silinecek?.let { s -> Onay("Bu konuşma silinsin mi?", "“${s.baslik}”\n\nGeri getirilemez.", "Sil", { silinecek = null }) { KonusServisi.sohbetSil(context, s.id) } }
     if (hepsi) Onay("Bütün konuşmalar silinsin mi?", "${l.size} konuşma silinir, geri gelmez. Hafızam kalır.", "Hepsini sil", { hepsi = false }) { KonusServisi.sohbetleriSil(context) }
@@ -405,21 +445,23 @@ private fun ColumnScope.Hafizam(onGeri: () -> Unit) {
     val l = KonusServisi.hatiralar
     val yollar = KonusServisi.yollar
     UstSatir("Hafızam", onGeri)
-    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = MehazTokens.Space.M.dp), verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
-        Not("Mim'in senin hakkında bildiği her şey burada. Yalnız bu telefonda durur.")
-        if (l.isEmpty() && yollar.isEmpty()) Not("Henüz bir şey yok.")
+    LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(vertical = MehazTokens.Space.M.dp)) {
+        item("not") {
+            Not("Mim'in senin hakkında bildiği her şey burada. Yalnız bu telefonda durur.")
+            if (l.isEmpty() && yollar.isEmpty()) Not("Henüz bir şey yok.")
+        }
         for (t in listOf(HafizaTuru.TANI, null, HafizaTuru.HEDEF, HafizaTuru.SOZ, HafizaTuru.SEVDIGI, HafizaTuru.ZORLUK)) {
             if (t == null) {
                 // Mim'in önerdiği yollardan hangisi tuttu? Sayıları kod tutar (3.3.2, K87).
                 if (yollar.isEmpty()) continue
-                Bolum("Bana iyi gelen")
-                AyarGrubuListe(yollar) { y -> AyarSatiri(null, y.yol.ad, alt = y.yazi, sag = { SilDugmesi("${y.yol.ad} kaydını sil") { silinecekYol = y.yol } }) }
+                item("yol") { Bolum("Bana iyi gelen") }
+                ayarGrubu(yollar, { "yol-${it.yol.name}" }) { y -> AyarSatiri(null, y.yol.ad, alt = y.yazi, sag = { SilDugmesi("${y.yol.ad} kaydını sil") { silinecekYol = y.yol } }) }
                 continue
             }
             val k = l.filter { it.tur == t.ad }
             if (k.isEmpty()) continue
-            Bolum(t.baslik)
-            AyarGrubuListe(k) { h ->
+            item(t.ad) { Bolum(t.baslik) }
+            ayarGrubu(k, { it.id }) { h ->
                 AyarSatiri(
                     null, h.metin,
                     alt = listOfNotNull(
@@ -435,7 +477,7 @@ private fun ColumnScope.Hafizam(onGeri: () -> Unit) {
                 )
             }
         }
-        if (l.isNotEmpty() || yollar.isNotEmpty()) TextButton(onClick = { hepsi = true }, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text("Hepsini unut", color = MaterialTheme.colorScheme.error) }
+        if (l.isNotEmpty() || yollar.isNotEmpty()) item("unut") { Ortada { TextButton(onClick = { hepsi = true }) { Text("Hepsini unut", color = MaterialTheme.colorScheme.error) } } }
     }
     duzenlenen?.let { h ->
         var yazi by remember(h.id) { mutableStateOf(h.metin) }
@@ -454,8 +496,11 @@ private fun ColumnScope.Hafizam(onGeri: () -> Unit) {
 @Composable
 private fun Bolum(metin: String) = Text(
     metin, style = MaterialTheme.typography.titleSmall, color = LocalMehazColors.current.accent,
-    modifier = Modifier.padding(start = MehazTokens.Space.S.dp, top = MehazTokens.Space.S.dp),
+    modifier = Modifier.padding(start = MehazTokens.Space.S.dp, top = MehazTokens.Space.L.dp, bottom = MehazTokens.Space.S.dp),
 )
+
+@Composable
+private fun Ortada(icerik: @Composable () -> Unit) = Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { icerik() }
 
 @Composable
 private fun SimgeDugmesi(@DrawableRes simge: Int, ad: String, onClick: () -> Unit) {

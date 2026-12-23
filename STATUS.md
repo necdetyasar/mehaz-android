@@ -1,7 +1,8 @@
 # Durum
 
 - Tarih: 23 Aralık 2026
-- Sürüm: **3.4.1 (114)** (K91: Mim'in sesi seçilir; şema değişmedi). APK: `412ec35`, CI 51304925846 başarılı (derleme, bütün testler, lint, imza), SHA-256 `ca80fc0e0e38efe43542f27d242d6361139276150e80d2668c683051e2a12569`. Telefonda denenmedi.
+- Sürüm: **3.5.0 (115)** (K92: günlük kullanım, İngilizce dersi, Tekrar, ezber dinleme; şema değişmedi). APK: derleme bekleniyor.
+- Önceki sürüm: 3.4.1 (114) (K91: Mim'in sesi seçilir; şema değişmedi). APK: `412ec35`, CI 51304925846 başarılı (derleme, bütün testler, lint, imza), SHA-256 `ca80fc0e0e38efe43542f27d242d6361139276150e80d2668c683051e2a12569`. Telefonda denenmedi.
 - Önceki sürüm: 3.4.0 (113) (K90: Dinleme ve Ses, eski sözleri hatırlama, Arapça dersi; şema v17). APK: `50d1471`, CI 51288479889 başarılı (derleme, bütün testler, lint, imza), SHA-256 `3826a98f4c9686bb126261d93acc00608e257368e8e5efc2eb177d714b754f4a`. Telefonda kurulu; Arapça dinleme modeli eklendi, başka sonuç bildirilmedi.
 - Önceki sürüm: 3.3.4 (112) (K89: altı bildirim sesi; şema değişmedi). APK: `95bd365`, CI 51273242672 başarılı (derleme, bütün testler, lint, imza), SHA-256 `7e998c679dca9f7f39b6efd88597b923b18e9e174e73c85e4885fffba7382ffe`. Deneme sonucu bildirilmedi.
 - Önceki sürüm: 3.3.3 (111) (K88: Durdur, bekleme yazısı, hatırlatmanın sebebi; şema değişmedi). APK: `a3ece21`, CI 51272865818 başarılı (derleme, bütün testler, lint, imza), SHA-256 `2e199f47788edfae53699c461e2661bcee4d3ff46e9a88c694919e003abd93ac`. Deneme sonucu bildirilmedi.
@@ -14,10 +15,12 @@
 - Ondan önceki: 3.1.0 (104) (K81: Mim'in esnek model altyapısı, Sor, karşılaştırma ekranı). APK: `33eba5c`, CI 51126115175 başarılı (derleme, bütün testler, lint, imza), SHA-256 `0063f532d6988b94ea0a3a8f6fe7761c6af4640c16b9f2b8d452d5e16b0f4283`. Telefonda kurulu ve denendi.
 - Ondan önceki: 3.0.3 (103) (K80: orijinal dosyalar, kontrol takibi, sırayla ve paylaşarak ekleme, hata kayıtları). APK: `d63e91c`, CI 51060223554 başarılı (derleme, bütün testler, lint, imza), SHA-256 `b8d737ae815fd0302c7b1d28dd7431f3480e5b042111a2bccea413b7414d0000`. Telefonda kurulu ve denendi.
 - Dal: yalnız `main` (K77).
-- **Sıradaki:** 3.4.0 ve 3.4.1 telefon denemesi; kullanıcının istediği uçtan uca incelemenin maddeleri onay bekliyor (`docs/arastirma/06_INCELEME.md`).
+- **Sıradaki:** 3.5.0 telefon denemesi (3.4.0 ve 3.4.1 maddeleriyle birlikte). Ölçüm isteyenler: ekran kartıyla hızlandırma, yeniden sıralama modeli.
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM
 
 ## Açık kalanlar
+- **3.5.0 telefonda denenmedi.** Ezber dinleme yalnız sunucuda ölçüldü (`docs/06_HIFZ_VIRD/HIFZ.md` bölüm 7); telefon mikrofonuyla isabeti, hızı ve ısınması bilinmiyor. Pil tasarrufunun kazancı ölçülmedi; Kayıtlar'daki pil satırı bunun içindir.
+- **İngilizce dersi:** yirmi dersin metnini Claude yazdı, öğretmen gözden geçirmedi. Cevap yazılı kabul listesiyle denetlenir; listede olmayan başka doğru söyleyiş "yanlış" sayılabilir.
 - **3.4.0 telefonda denenmedi:** dinleme ve ses yalnız sunucu işlemcisinde ölçüldü; telefondaki hız, ısınma, mikrofonun gürültüdeki isabeti ve telefon çalınca susma ölçülmedi.
 - **Arapça dersi:** on dersin metnini Claude yazdı, hoca gözden geçirmedi; metinler kullanıcıya gösterildi. Kitap sayfasını Mim anlatır, yanılabilir (denemede fiil sigasında bir kelimeyi yanlış yazdı; sayfa hep yanında açılır). Konuşarak verilen cevapta hareke denetlenmez.
 - Gerçek modelle denemede künye sayfasında Mim "YOK" yazmadı, sayfayı anlattı; kural cümlesi değişince de aynı oldu. Arapça ibaresi olmayan sayfa zaten geçilir.
@@ -41,12 +44,17 @@
 - 3.0.0'ın telefon denemesi madde madde kaydedilmedi; OCR hızı, Waraqa/Nuqta isabeti ve bellek telefonda ölçülmedi.
 
 ## Kullanıcıdan beklenenler
-- İncelemedeki maddelerden hangilerinin yapılacağı.
-- 3.4.0 ve 3.4.1 deneme sonucu.
+- 3.4.0, 3.4.1 ve 3.5.0 deneme sonucu.
 - Kendi sorularıyla deneme ve ilgili / ilgisiz işaretleri.
 
 ## Görev günlüğü
 (Her görev sonunda: tarih · görev · yapılan · test sonucu · açık kalan · telefonda onay durumu. 3.0.0'dan önceki günlük git geçmişindedir: `git show 3ef4ef9:STATUS.md`.)
+
+### 23.12.2026 · 3.5.0 (K92) · Günlük kullanım, İngilizce dersi, Tekrar, ezber dinleme
+- Kullanıcı: "hepsini bir olarak kodlasan olmaz mı"; incelemedeki 3.5.0 ve 3.6.0 tek sürümde, ara APK yok.
+- Yapılan: `PilTasarrufu`, `PilOlcumu`, `OtomatikYedek`, `Kilit`, `OkumaHizi`, `HatirlatmaAlicisi`; `DersDizisi`, `IngilizceDersleri`, `IngilizceKurali`, Tekrar; `Mushaf`, `DurakKesici`, `EzberDenetimi`, `EzberDinleme`, `EzberModeli`, `mushafIndir`; Mim'de düzelt ve yeniden yazdır; Defterim'de tek arama; `ScreenList`, `ayarGrubu` (uzun listeler). "Kaldığın kitap" zaten vardı (`DevamKarti`). Kısa cevap ayarı eklenmedi.
+- Test: yerelde tip denetimi, veritabanı 276, uygulama 66, Mim 36 test geçti. Ezber dinleme gerçek modelle, 14 okuyuş ve iki gürültü seviyesinde sunucuda baştan sona çalıştı.
+- Açık: telefonda denenmedi. Bağımsız denetçi çalıştırılmadı.
 
 ### 23.12.2026 · 3.4.1 (K91) · Mim'in sesi ve inceleme
 - Kullanıcı: "istediğimiz sesi seçebilirim"; ayrıca bütün ekranların ve ayarların incelenmesini, araştırma ve fikir istedi.

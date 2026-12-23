@@ -17,6 +17,7 @@ Aşama sırası ve kapsamın **tek yetkili belgesi** budur. Kullanım: Claude Co
 | **Yeni düzen** (3.3.1, K86): tek yer kuralı, Aktif/Pasif modeller, pil ısısı, kısa yazılar | Kodlandı, telefonda "neredeyse hepsi çalışıyor" |
 | **Mim'in tek karakteri, ezber defteri, hatırlatma, ısı kuralı** (3.3.2, K87) | Kodlandı, telefon denemesi bekliyor |
 | **Dinleme ve Ses, eski sözleri hatırlama, Arapça dersi** (3.4.0, K90) | Kodlandı, telefon denemesi bekliyor |
+| **Günlük kullanım, İngilizce dersi, Tekrar, ezber dinleme** (3.5.0, K92) | Kodlandı, telefon denemesi bekliyor |
 
 Biten aşamaların (0–5, T, 8, 9, 11) eski kartları git geçmişindedir (`3ef4ef9`, `PLAN.md`). Koddaki "Görev 2.4", "Görev 8.4" gibi atıflar o kartlaradır.
 
@@ -77,6 +78,12 @@ Telefonda: ders ekle ve değerlendir, hatırlatma gelsin, Mim'e söz ver ve geri
 - Arapça dersi: on hazır ders ya da kullanıcının sarf ve nahiv kitabı. Kural ve doğru cevap ders metninden ya da sayfadan gelir, model uydurmaz; yanlışlar sonraki derste yeniden sorulur.
 
 Telefonda: modelleri ekle, mikrofonla yaz, Dinle, sesli konuş, bir ders yap, telefon çalınca susma.
+
+### 7.3 Günlük kullanım, İngilizce dersi, ezber dinleme (3.5.0, K92) · Parçalı · Zor
+Oku: `docs/06_HIFZ_VIRD/HIFZ.md` bölüm 7, `docs/08_KARARLAR.md` K92
+- Pil tasarrufu, yalnız şarjda tarama, haftalık yedek, Mim kilidi, mesaj düzeltme, Defterim'de tek arama, İngilizce dersi, Tekrar, ezber dinleme.
+
+Telefonda: Mim kilidi, haftalık yedek klasörü, bir İngilizce ders, kısa bir sureyi dinletme.
 
 ---
 ## Görünürlük özeti

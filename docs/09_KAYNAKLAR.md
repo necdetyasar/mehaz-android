@@ -26,7 +26,10 @@ Aralık 2026 araştırmasıdır; sürüm ve commit'ler kullanıldıkları görev
 | sqlite-vec | Vektör araması (SQLite içinde). **Görev 6.3'te sabitlendi:** v0.1.9 amalgamation, `core/database/src/main/cpp/sqlite-vec` (kaynak ve özet `KAYNAK.md`) | MIT/Apache-2.0 |
 | SQLite | Veritabanı | Kamu malı |
 | py-fsrs 6.3.0 (open-spaced-repetition) | Ezber defterinin tekrar günleri (FSRS-6). **3.3.2'de (K87)** formül ve varsayılan değerler Kotlin'e uyarlandı (`core/database/ezber/Fsrs.kt`); paketin çıktısı testte karşılaştırma değeridir. Bağımlılık eklenmedi | MIT |
-| ~~Tanzil Kur'an metni~~ | K42 ile kaldırıldı (uygulamada Kur'an metni yok) | — |
+| ~~Tanzil Kur'an metni~~ | K42 ile kaldırıldı | — |
+| quran-json 3.1.2 (npm; QuranEnc metni, Hafs, Medine yazısı) | **3.5.0 (K92):** ezber dinleme. Derlemede indirilir, paketin ve çıkan metnin SHA-256'sı `app/build.gradle.kts`'de sabit. İkinci bir kaynakla (fawazahmed0/quran-api) karşılaştırıldı: 6.236 ayette fark yok. Metin değiştirilmez, yalnız üç eski tenvin işaretinin kodu yazı tipine göre yenilenir | CC BY-SA 4.0 |
+| quran-asr-small (huggingface.co/Abdou/quran-asr-small, `89fa27a5f643fe6c565725f7869a7312337d9e3c`) | **3.5.0 (K92):** ezber dinleme modeli; kullanıcı ekler (`model.int8.onnx`, `tokens.txt`, 36 MB). Yalnız harf yazar, hareke yazmaz | MIT |
+| quran-recitation-errors (huggingface.co/datasets/sobolev210) | Ezber dinlemenin sunucudaki ölçümü; depoda ve APK'da yok | MIT |
 | FastConformer-Quran (Muno459) | Tilavet tanıma adayı | NPL-1.1: kâr amacı yasak; taban model NVIDIA CC-BY-4.0 atıf |
 | Tilawi Quran ASR | Tilavet tanıma adayı | Kod MIT; model hakları ayrıca |
 | Tesseract OCR — Tesseract4Android (github.com/adaptech-cz/Tesseract4Android) `4.9.0`, `tesseract4android-openmp` (JitPack) | **2.6.0 (K75, Paket B):** taranmış PDF sayfası ve okunamayan satırlar telefonda OCR ile okunur. İçinde Tesseract 5.5.1, Leptonica 1.85.0, libjpeg 9f, libpng 1.6.48 (16 KB sayfa destekli) | Apache-2.0 (Tesseract, Tesseract4Android); Leptonica (BSD-2 benzeri), libjpeg (IJG), libpng (libpng lisansı). Tam metin: uygulamada `lisanslar/tesseract-lisanslari.txt` |

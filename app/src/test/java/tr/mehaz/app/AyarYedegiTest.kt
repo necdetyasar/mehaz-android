@@ -52,4 +52,17 @@ class AyarYedegiTest {
         assertEquals(null, oku("""{"gorunum":{}}"""))
         assertEquals(null, oku("""{"mim":{"ses":-4}}"""))
     }
+
+    /** 3.5.0 (K92): bildirim sesi, pil ve okuma hızı yedekte; eski yedekte yoksa şimdiki ayar kalır. */
+    @Test
+    fun bildirimSesiVeCalisma() {
+        fun oku(j: String) = MiniJson.oku(AyarYedegi.normalize(j)) as Map<*, *>
+        assertEquals(setOf("gorunum"), oku("""{"bildirim":{"ses":"yok-boyle-ses"}}""").keys)
+        val ses = tr.mehaz.app.hatirlatma.BildirimSesi.entries.last().ad
+        assertEquals(mapOf("ses" to ses), oku("""{"bildirim":{"ses":"$ses"}}""")["bildirim"])
+        val c = oku("""{"calisma":{"pil_tasarrufu":true,"okuma_hizi":"<b>"}}""")["calisma"] as Map<*, *>
+        assertEquals(true, c["pil_tasarrufu"])
+        assertEquals(false, c["tarama_sarjda"])
+        assertEquals(tr.mehaz.app.ses.OkumaHizi.of(null).ad, c["okuma_hizi"])
+    }
 }

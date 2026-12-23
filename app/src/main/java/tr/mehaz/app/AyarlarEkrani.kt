@@ -120,6 +120,19 @@ internal fun AyarGrubu(vararg satirlar: @Composable () -> Unit) {
     }
 }
 
+/** Uzun liste için: aynı grup biçimi, yalnız görünen satırlar çizilir (3.5.0, K92). */
+internal fun <T> androidx.compose.foundation.lazy.LazyListScope.ayarGrubu(ogeler: List<T>, anahtar: (T) -> Any, satir: @Composable (T) -> Unit) {
+    items(ogeler.size, key = { anahtar(ogeler[it]) }) { i ->
+        val ust = if (i == 0) GRUP_DIS else GRUP_IC
+        val alt = if (i == ogeler.lastIndex) GRUP_DIS else GRUP_IC
+        Surface(
+            shape = RoundedCornerShape(topStart = ust, topEnd = ust, bottomStart = alt, bottomEnd = alt),
+            color = MaterialTheme.colorScheme.surface,
+            modifier = Modifier.fillMaxWidth().padding(top = if (i == 0) 0.dp else 2.dp),
+        ) { satir(ogeler[i]) }
+    }
+}
+
 /** Liste için: aynı grup biçimi, satırlar bir listeden. */
 @Composable
 internal fun <T> AyarGrubuListe(ogeler: List<T>, satir: @Composable (T) -> Unit) {
@@ -301,7 +314,11 @@ internal fun AyarlarKok(tema: AppTheme, onAc: (MenuSayfa) -> Unit) {
         AyarSatiri(icon, s.title, deger = deger, altRenk = renk, onClick = { onAc(s) }, ileri = true)
     AyarGrubu(
         { satir(MehazIcons.palette, MenuSayfa.GORUNUM, THEME_OPTIONS.first { it.first == tema }.second) },
-        { satir(MehazIcons.history, MenuSayfa.BILDIRIMLER, if (tr.mehaz.app.hatirlatma.BildirimDenemesi.bildirimAcik(context)) "Açık" else "Kapalı") },
+        { satir(MehazIcons.history, MenuSayfa.BILDIRIMLER, if (tr.mehaz.app.hatirlatma.BildirimIzni.acik(context)) "Açık" else "Kapalı") },
+        {
+            val etkinlik = androidx.activity.compose.LocalActivity.current
+            AyarSatiri(MehazIcons.mimHarf, "Mim kilidi", onClick = { etkinlik?.let(Kilit::degistir) }, sag = { Switch(checked = Kilit.acik, onCheckedChange = null) })
+        },
     )
     AyarGrubu(
         {
@@ -515,6 +532,13 @@ internal fun AramaAyarSayfasi(onModeller: () -> Unit) {
                 MehazIcons.library, "Taranacaklar",
                 deger = if (kapsam == null) "Hepsi" else "${kapsam.count { id -> hepsi.any { it.id == id } }} kitap",
                 onClick = { kitapSecimi = true }, ileri = true,
+            )
+        },
+        {
+            var sarjda by remember { mutableStateOf(tr.mehaz.app.mim.AnlamDizinleyici.yalnizSarj(context)) }
+            AyarSatiri(
+                MehazIcons.pulse, "Yalnız şarjda",
+                onClick = { sarjda = !sarjda; tr.mehaz.app.mim.AnlamDizinleyici.yalnizSarjSec(context, sarjda) }, sag = { Switch(checked = sarjda, onCheckedChange = null) },
             )
         },
         { AyarSatiri(MehazIcons.check, "İşaretler", deger = sayiYaz(sayi), onClick = if (sayi > 0) ({ isaretler = true }) else null, ileri = sayi > 0) },

@@ -71,7 +71,8 @@ object HataKodlari {
         HataKodu("MIM_HATIRLAMA", KayitTuru.ISLEM, "Mim eski sözlere baktı", "Yalnız süre ve bulunan sayısı yazılır; sözler yazılmaz."),
         HataKodu("SES_DINLENDI", KayitTuru.ISLEM, "Konuşma yazıya çevrildi", "Yalnız süreler yazılır; ses saklanmaz, söz yazılmaz."),
         HataKodu("SES_OKUNDU", KayitTuru.ISLEM, "Yazı sesli okundu", "Yalnız süreler yazılır; metin yazılmaz."),
-        HataKodu("DERS_YAPILDI", KayitTuru.ISLEM, "Arapça dersi yapıldı", "Yalnız ders numarası ve sayılar yazılır; cevaplar yazılmaz."),
+        HataKodu("DERS_YAPILDI", KayitTuru.ISLEM, "Ders yapıldı", "Yalnız ders numarası ve sayılar yazılır; cevaplar yazılmaz."),
+        HataKodu("PIL_KULLANIMI", KayitTuru.ISLEM, "Pil kullanımı", "Süren işin başı ile sonu arasında pilden giden; ekran ve telefonun diğer işleri de içindedir. Şarjdayken ölçülmez."),
         HataKodu("TEMIZLIK_YAPILDI", KayitTuru.ISLEM, "Temizlik yapıldı", "Seçilen geçici dosyalar silindi."),
         HataKodu("VT_DENETLENDI", KayitTuru.ISLEM, "Veritabanı denetlendi", "Veritabanı ve arama dizini denetimi geçti."),
         HataKodu("DIZIN_YENIDEN_KURULDU", KayitTuru.ISLEM, "Arama dizini yeniden kuruldu", "Dizin silindi ve baştan hazırlanmaya başladı."),
@@ -102,6 +103,8 @@ object HataKodlari {
         "ilk_sn" -> "İlk kelimeye kadar" to "$deger sn"
         "sure_sn" -> "Toplam" to "$deger sn"
         "parca" -> "Yazılan parça" to "$deger"
+        "mah" -> "Pilden giden" to "yaklaşık $deger mAh"
+        "is" -> "İş" to (listOf("Kitap taraması", "Kitap ekleme").getOrNull(deger.toInt() - 1) ?: "belirlenemedi")
         "bos_ram_mb" -> "Boş bellek" to "$deger MB"
         "sayfa" -> "Sayfa sayısı" to "$deger"
         "kitap" -> "Kitap sayısı" to "$deger"
