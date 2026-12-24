@@ -8,3 +8,16 @@
 -keep class tr.mehaz.app.motor.SesParcasi { *; }
 # Dil motoru (LiteRT-LM, 3.7.0): yerel kod sınıfları ve yöntemleri adıyla çağırır; paket kendi kuralını getirmiyor.
 -keep class com.google.ai.edge.litertlm.** { *; }
+
+# 3.7.0 (K94): yalnız kullanılmayan kod atılır; adlar değişmez (Hata kayıtları okunur kalır), kod yeniden düzenlenmez.
+-dontobfuscate
+-dontoptimize
+# Uygulamanın kendi kodu ve yerel kodun adıyla çağırdığı kütüphaneler aynen kalır.
+-keep class tr.mehaz.app.** { *; }
+-keep class ai.onnxruntime.** { *; }
+-keep class com.googlecode.tesseract.android.** { *; }
+-keep class com.googlecode.leptonica.android.** { *; }
+# LiteRT-LM Kotlin yansımasını kullanır.
+-keep class kotlin.reflect.** { *; }
+-keep class kotlin.Metadata { *; }
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,SourceFile,LineNumberTable

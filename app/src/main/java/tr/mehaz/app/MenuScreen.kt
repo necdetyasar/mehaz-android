@@ -164,14 +164,6 @@ internal val THEME_OPTIONS = listOf(
     AppTheme.SEPIA to "Sepya",
 )
 
-/** Kayıt sayıları: veritabanından (Defterim). Pasajlar Araştır sonucundan kaydedilir (Görev 4.1). */
-private fun DefterBolumu.sayi(d: DefterDurumu.Hazir?): Int? = when (this) {
-    DefterBolumu.NOTLAR -> d?.notlar?.size
-    DefterBolumu.VURGULAR -> d?.vurgular?.size
-    DefterBolumu.YER_IMLERI -> d?.yerImleri?.size
-    DefterBolumu.PASAJLAR -> d?.pasajlar?.size
-}
-
 @Composable
 private fun SolSeritli(renk: Color, content: @Composable () -> Unit) {
     Row(Modifier.height(IntrinsicSize.Min)) {

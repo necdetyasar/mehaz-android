@@ -54,7 +54,9 @@ android {
             if (releaseSigningAvailable) {
                 signingConfig = signingConfigs.getByName("release")
             }
-            isMinifyEnabled = false
+            // 3.7.0 (K94): kütüphanelerden gelen ve hiç çağrılmayan kod pakete girmez; uygulamanın kendi kodu aynen kalır.
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
@@ -75,6 +77,8 @@ android {
     // 3.0.0 (K76): ONNX Runtime ve llama.cpp kütüphaneleri büyük; APK içinde sıkıştırılmış dursunlar (indirme ve
     // telefona aktarma boyutu yarıya iner). Kurulumda sistem açar.
     packaging {
+        // Yalnız geliştirme araçlarının okuduğu dosyalar.
+        resources.excludes += listOf("DebugProbesKt.bin", "kotlin-tooling-metadata.json", "META-INF/*.version", "META-INF/androidx/**/LICENSE.txt")
         jniLibs {
             useLegacyPackaging = true
             // LiteRT'nin aynı kütüphanesi iki pakette de var.
@@ -239,7 +243,6 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.material3)
-    implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.webkit)
     implementation(libs.tesseract4android)
     debugImplementation(libs.androidx.compose.ui.tooling)

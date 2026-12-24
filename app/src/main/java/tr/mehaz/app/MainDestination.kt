@@ -1,6 +1,5 @@
 package tr.mehaz.app
 
-import tr.mehaz.app.core.designsystem.DockItem
 import tr.mehaz.app.core.designsystem.MehazIcons
 
 /**
@@ -12,8 +11,6 @@ enum class MainDestination(val route: String, val label: String, val icon: Int, 
     KUTUPHANE("kutuphane", "Kütüphane", MehazIcons.library, MehazIcons.libraryDolu),
     DEFTERIM("defterim", "Defterim", MehazIcons.notebook, MehazIcons.notebookDolu),
     AYARLAR("ayarlar", "Ayarlar", MehazIcons.settings, MehazIcons.settingsDolu);
-
-    fun toDockItem() = DockItem(key = route, label = label, icon = icon)
 
     companion object {
         /** Uygulama Araştır ile açılır; Ana Sayfa yoktur. */

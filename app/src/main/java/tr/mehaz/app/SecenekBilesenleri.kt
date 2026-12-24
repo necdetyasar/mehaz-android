@@ -100,17 +100,6 @@ fun SecenekAyraci() {
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
 }
 
-/** Satır grubu başlığı ("Arama", "Süzgeç", "Daha sonra"). */
-@Composable
-fun SecenekGrubu(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(top = MehazTokens.Space.L.dp, bottom = MehazTokens.Space.XS.dp),
-    )
-}
-
 /** Alt listenin üstü: ‹ geri, başlık, sağda isteğe bağlı eylem ("Temizle"). */
 @Composable
 fun AltSayfaBasligi(baslik: String, onGeri: () -> Unit, eylem: String? = null, eylemAcik: Boolean = true, onEylem: () -> Unit = {}) {
