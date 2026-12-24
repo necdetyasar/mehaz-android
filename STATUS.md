@@ -1,7 +1,7 @@
 # Durum
 
 - Tarih: 24 Aralık 2026
-- Sürüm: **3.7.0 (117)** (K94: büyük kütüphane, Eleyici, grafik çipi, kaldığı yerden devam; şema v19). Telefonda denenmedi.
+- Sürüm: **3.7.0 (117)** (K94: büyük kütüphane, Eleyici, grafik çipi, kaldığı yerden devam; şema v19). APK: `1904b15`, CI 51648883277 başarılı (derleme, bütün testler, lint, imza), SHA-256 `5ec9effc2351d0ab4bbf24964191bb1d4ed8610fc60f316aed4a2a33e998dc87`. Telefonda denenmedi.
 - Önceki sürüm: 3.6.0 (116) (K93: kitabı dinleme, etiket, toplu kaydetme, konuşma adı, ana ekran aracı, sade Bakım; şema v18). APK: `2fb5348`, CI 51349696141 başarılı (derleme, bütün testler, lint, imza), SHA-256 `789dc550941ee918b95fe1c63494d6e56c63151fbd622f53431b38c9a7062881`. Telefonda 108 maddeyle denendi (24.12); kusurları 3.7.0'da.
 - Önceki sürüm: 3.5.0 (115) (K92: günlük kullanım, İngilizce dersi, Tekrar, ezber dinleme; şema değişmedi). APK: `99d66de`, CI 51346537427 başarılı (derleme, bütün testler, lint, imza), SHA-256 `d00e075df9d97df4b17b6c144abd1465f924f63f13445976c7bf7ba2cbf94d7f`. İlk derleme (`12de4f3`) bir testte kaldı, düzeltildi. Telefonda denenmedi.
 - Önceki sürüm: 3.4.1 (114) (K91: Mim'in sesi seçilir; şema değişmedi). APK: `412ec35`, CI 51304925846 başarılı (derleme, bütün testler, lint, imza), SHA-256 `ca80fc0e0e38efe43542f27d242d6361139276150e80d2668c683051e2a12569`. Telefonda denenmedi.
