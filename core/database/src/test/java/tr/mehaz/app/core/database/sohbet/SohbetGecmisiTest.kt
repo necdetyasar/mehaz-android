@@ -57,6 +57,10 @@ class SohbetGecmisiTest {
             assertEquals(2, g.kes(s.id, 2))
             assertEquals(listOf(0, 1), g.mesajlar(s.id).map { it.sira })
             assertEquals(2, g.ekle(s.id, Rol.BEN, "sohbet", "iki (düzeltildi)").sira)
+            // Uzun bas › Sil: yalnız o mesajlar gider, kalanın sırası değişmez.
+            assertEquals(1, g.mesajSil(listOf(c.id, "yok")))
+            assertEquals(listOf(0, 2), g.mesajlar(s.id).map { it.sira })
+            assertEquals(3, g.ekle(s.id, Rol.BEN, "sohbet", "üç").sira)
             // Başka sohbete dokunmaz.
             val t = g.yeni("sohbet", "öteki")
             g.ekle(t.id, Rol.BEN, "sohbet", "x")

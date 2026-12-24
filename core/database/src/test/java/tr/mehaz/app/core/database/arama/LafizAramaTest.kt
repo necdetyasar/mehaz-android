@@ -267,6 +267,7 @@ class LafizAramaTest {
             assertTrue(o.kismi)
             assertEquals(listOf("fikih", "arapca", "zengin"), o.eksikKitaplar)
             assertEquals(listOf("zengin"), a.ozet(sorgu("namaz"), listOf("zengin")).eksikKitaplar)
+            vt.calistir("DELETE FROM word_todo")
             AramaDizini(vt).calis(parti = 10, iptalMi = object : () -> Boolean {
                 var n = 0
                 override fun invoke() = n++ >= 2

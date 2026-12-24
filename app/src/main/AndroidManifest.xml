@@ -35,6 +35,9 @@
         android:supportsRtl="true"
         android:largeHeap="true"
         android:theme="@style/Theme.Mehaz">
+        <!-- Dil modelinin grafik çipinde çalışması (3.7.0, K94); yoksa işlemci kullanılır. -->
+        <uses-native-library android:name="libvndksupport.so" android:required="false" />
+        <uses-native-library android:name="libOpenCL.so" android:required="false" />
         <activity
             android:name=".MainActivity"
             android:windowSoftInputMode="adjustResize"
@@ -59,13 +62,9 @@
                 <action android:name="android.intent.action.SEND" />
                 <action android:name="android.intent.action.SEND_MULTIPLE" />
                 <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="application/pdf" />
-                <data android:mimeType="application/epub+zip" />
-                <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
-                <data android:mimeType="text/plain" />
-                <data android:mimeType="text/markdown" />
-                <data android:mimeType="application/octet-stream" />
-                <data android:mimeType="text/html" />
+                <!-- Uygulamalar aynı dosyaya başka tür yazabiliyor (3.7.0, K94); tanınmayan dosyayı ekleme ekranı söyler. -->
+                <data android:mimeType="application/*" />
+                <data android:mimeType="text/*" />
                 <data android:mimeType="image/*" />
             </intent-filter>
         </activity>

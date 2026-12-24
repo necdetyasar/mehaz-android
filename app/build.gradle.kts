@@ -17,8 +17,8 @@ android {
         applicationId = "tr.mehaz.app"
         minSdk = 35
         targetSdk = 36
-        versionCode = 116
-        versionName = "3.6.0"
+        versionCode = 117
+        versionName = "3.7.0"
 
         ndk {
             // Telefon: yalnız arm64-v8a (K70: release APK küçük kalsın). Emülatör için debug'a x86_64 eklenir.
@@ -75,7 +75,11 @@ android {
     // 3.0.0 (K76): ONNX Runtime ve llama.cpp kütüphaneleri büyük; APK içinde sıkıştırılmış dursunlar (indirme ve
     // telefona aktarma boyutu yarıya iner). Kurulumda sistem açar.
     packaging {
-        jniLibs { useLegacyPackaging = true }
+        jniLibs {
+            useLegacyPackaging = true
+            // LiteRT'nin aynı kütüphanesi iki pakette de var.
+            pickFirsts += "**/libLiteRt.so"
+        }
     }
 
     lint {

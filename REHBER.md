@@ -21,7 +21,7 @@ Kitapların raflarda.
 - Ara, filtrele (sıralama da Filtre'nin içinde).
 - **Kitap ekle (3.0.0):** sağ üstteki yeşil **+** → Dosya, Fotoğraf ya da Kamera. Eklenirken üstte tek satır görünür; dokununca ayrıntısı açılır. PDF (metinli, taranmış, parolalı), EPUB, Word (DOCX), TXT, MD, OpenITI; fotoğraf ve kamera (her fotoğraf bir sayfa). Taranmış sayfa ve fotoğraf telefonda OCR ile okunur: Türkçe Tesseract, Arapça Waraqa; Nuqta modeli isteğe bağlıdır, kitap eklerken çalışmaz: kötü okunan sayfada **Kontrol et › Nuqta ile oku** ile yalnız o sayfayı okur, beğenirsen kaydedersin (dosyaları Ayarlar › Modeller'den eklenir). Uzun OCR'ı **Duraklat**, sonra **Sürdür**; düğmeler ayrıntıdadır. Arapça PDF'in harfleri bozuksa uygulama birkaç örnek sayfayı OCR ile okuyup yazı tipini öğrenir; tutmazsa o yazılar OCR'a gider.
 - **Bilgileri düzenle › Dil:** Türkçe · Arapça · Karma (Türkçe metinde çok Arapça varsa; Araştır'da iki dil süzgecinde de çıkar).
-- **Birden çok kitap (3.0.3):** birkaç dosyayı birlikte seç; sırayla eklenir. WhatsApp ya da dosya yöneticisinden **Paylaş / Birlikte aç › Me'haz** ile de eklenir. Bitince bildirim gelir; uygulama kapanırsa iş "Duraklatıldı" olarak bekler.
+- **Birden çok kitap (3.0.3):** birkaç dosyayı birlikte seç; sırayla eklenir. WhatsApp ya da dosya yöneticisinden **Paylaş / Birlikte aç › Me'haz** ile de eklenir. Bitince bildirim gelir; uygulama kapanırsa iş yeniden açılınca kendiliğinden sürer.
 - **Orijinal dosyalar (3.0.3):** eklediğin her dosyanın aslı uygulamada saklanır. PDF ve fotoğrafta okuyucudaki **Özgün sayfa**, öbürlerinde kitap bilgilerindeki **Özgün dosyayı aç**. Ayarlar › Depolama › **Orijinaller**'den silebilirsin; kitabın metni ve notların kalır. Yedeğe girmez.
 - Orijinali olmayan (eski, yedekten dönen, silinmiş) kitapta aynı dosyayı yeniden seç; notlar kalır, dosya bağlanır.
 - **Kontrol takibi (3.0.3):** kitap bilgilerinde "180/200 sayfa kontrol edildi"; **Sıradaki kontrol edilmemiş sayfa** ya da **En şüpheli sayfadan başla**.
@@ -34,7 +34,7 @@ Eski `Kütüphane.html` okuyucunun birebir aynısı; aynı kod kullanılıyor.
 - Alt: önceki/sonraki, sayfa kaydırıcısı, "sayfa / son" (dokununca sayfaya git).
 - Kaydırarak sayfa çevirme; Arapça kitapta sağdan sola.
 - **Okuma ayarları:** 5 tema (Otomatik, Kâğıt, Sepya, Gece, Siyah), Türkçe ve Arapça için ayrı yazı boyutu, satır aralığı, yazı kalınlığı, kenar boşluğu, hizalama, kaydırma yönü, kopyalarken kaynak ekleme, ekran açık kalsın.
-- **Metin seçince:** sarı/yeşil/pembe vurgu, not, kaynaklı kopyala ("— Kitap adı, s. 45"), kaynağıyla başka uygulamaya paylaş (3.0.3).
+- **Metin seçince:** sarı/yeşil/pembe vurgu (vurguya dokununca çöp kutusuyla kalkar), not, kaynaklı kopyala ("— Kitap adı, s. 45"), kaynağıyla başka uygulamaya paylaş (3.0.3).
 - İçindekiler, dipnotlar, ilgili yazılar, kitapta arama ("3 / 17" ile eşleşmeler arası gezinme). 3.0.0: seçtiğin satırı **Başlık olarak ekle**; İçindekiler › **Düzenle** ile başlık adlandır, sil ya da gizle.
 - **Dinle** (altta kulaklık): kitabın Türkçesini okur, Arapçayı atlar, sayfayı kendisi çevirir. Ses modeli ister. Uygulamadan çıkınca susar; dönünce oynat düğmesiyle kaldığı cümleden sürer. Arapça kitapta görünmez.
 - OCR ile okunmuş sayfanın üstünde **OCR – kontrol edilmedi**; böyle sayfadan kopyaladığın metin ve Defterim kaydı da bu notu taşır.
@@ -64,7 +64,7 @@ Araştır'da **+** düğmesinde üç seçenek var. Mim ayrıca sağ üstteki ye�
   - **Dinle:** Mim'in cevabının altındaki hoparlör okur. **Sesli konuşma**da daireye dokunup konuşursun; susunca cevabı sesli gelir. Yeniden konuşmak için dokun.
   - Eski konuşmalarını hatırlar. Konuşmalar'da arama var. Söz bildirimi: Ayarlar › Bildirimler.
   - "Yâsîn 12'ye kadar ezberledim" gibi yazınca **Deftere işle** çıkar.
-  - Son mesajını kalem simgesiyle düzeltir, son cevabı ok simgesiyle yeniden yazdırırsın.
+  - Mesaja uzun bas: **Düzenle**, **Kopyala**, **Sil**. Son cevabı ok simgesiyle yeniden yazdırırsın. Durdurduğun cevap **Devam et** ile kaldığı yerden sürer.
   - Kilitlemek için **Ayarlar**'daki **Mim kilidi**'ni aç: Mim parmak iziyle açılır.
 
 ### Dersler
@@ -81,9 +81,9 @@ Mim'de **+ › Dersler**. On Arapça, yirmi İngilizce hazır ders ya da kendi s
 
 ### İlk kurulum
 1. Tarayıcıda `huggingface.co/ggml-org/embeddinggemma-300M-GGUF` sayfasından `embeddinggemma-300M-Q8_0.gguf` (334 MB) dosyasını indir.
-2. **Ayarlar › Modeller › Anlam › Ekle** ile seç.
+2. **Ayarlar › Modeller › Anlam › Ekle** ile seç. İlgisiz sonuçlar için **Eleyici** bölümüne de `huggingface.co/Q-P1NG/multilingual-reranker-small-GGUF` sayfasındaki `multilingual-reranker-small-v1.2-Q8_0.gguf` (157 MB) dosyasını ekle.
 3. **Ayarlar › Arama › Taranacaklar**'dan önce birkaç kitap seç; tarama bitince Sor'u dene. Sonra "Hepsi" yap, gece şarjda sürsün.
-4. İstersen Arapça için `huggingface.co/ggml-org/gemma-4-E4B-it-GGUF` sayfasından `gemma-4-E4B-it-Q4_0.gguf` (4,6 GB) dosyasını indirip **Dil** bölümüne ekle. Soruyu Arapçaya da çevirir; Arapça kitaplarda daha iyi bulur. Mana da bununla çalışır.
+4. İstersen Arapça için `huggingface.co/litert-community/gemma-4-E4B-it-litert-lm` sayfasından `gemma-4-E4B-it.litertlm` (3,2 GB) dosyasını indirip **Dil** bölümüne ekle; telefonun grafik çipinde çalışır, olmazsa işlemciye döner. Eski GGUF dosyası da çalışır. Soruyu Arapçaya da çevirir; Arapça kitaplarda daha iyi bulur. Mana da bununla çalışır.
 
 Eklenen dosya uygulamaya kopyalanır; indirdiğin kopyayı silebilirsin. Başka bir model denemek için onu da ekle, **Karşılaştır**'da aynı soruyu ikisine sor.
 
@@ -92,7 +92,7 @@ Eklenen dosya uygulamaya kopyalanır; indirdiğin kopyayı silebilirsin. Başka 
 **Pil ısısı:** ağır iş sürerken yanında termometre ve derece görünür: yeşil rahat, sarı ılık, kırmızı sıcak. Kitap taraması ve kitap ekleme 38 derecede yavaşlar, 40'ta durup "Soğuyor" yazar, 37'ye inince kendisi sürer.
 
 ### Mana
-Okurken Arapça bir yeri seç, çıkan çubukta **Mana**'ya dokun. Alttan açılan kartta **kırık mana** (ibare ibare) ve altında **toplu mana**, en altta kitaplarındaki yakın yerler çıkar. Dil modeli gerekir. Arapça hep kitaptaki metindir; manayı model yazar, yanılabilir. Bir seferde birkaç cümle seç; uzun yer kısımlara bölünür; üstteki çubuk kaç kısmın bittiğini, sonunda "Tamamlandı"yı gösterir.
+Okurken Arapça bir yeri seç, çıkan çubukta **Mana**'ya dokun. Alttan açılan kartta **kırık mana** (ibare ibare) çıkar. **Durdur** dersen **Devam** ile kaldığı yerden sürer. Dil modeli gerekir. Arapça hep kitaptaki metindir; manayı model yazar, yanılabilir. Bir seferde birkaç cümle seç; uzun yer kısımlara bölünür; üstteki çubuk kaç kısmın bittiğini, sonunda "Tamamlandı"yı gösterir.
 
 ### Dinleme ve Ses modelleri
 Ayarlar › Modeller'de **Ekle** indirme adresini gösterir:

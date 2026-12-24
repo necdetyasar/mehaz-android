@@ -64,7 +64,7 @@ object AramaDizinleyici {
             val ilk = dizin.durum()
             yayinla(ilk)
             // İş varsa arka plan hizmeti açılır: uygulama kapansa da ekran kilitlense de sürer (Görev 6.3 düzeltmesi).
-            if (!ilk.hazir) tr.mehaz.app.dizin.DizinHizmeti.baslat(app)
+            if (!ilk.hazir || dizin.kokBekleyen()) tr.mehaz.app.dizin.DizinHizmeti.baslat(app)
             val klasor = vt.dosya?.parentFile ?: app.filesDir
             val sonuc = dizin.calis(yerVar = { klasor.usableSpace >= EN_AZ_BOS_YER }, ilerleme = ::yayinla)
             val d = dizin.durum()

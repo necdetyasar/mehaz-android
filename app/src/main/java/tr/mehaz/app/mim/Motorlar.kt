@@ -5,12 +5,13 @@ import android.util.Log
 import tr.mehaz.app.core.database.anlam.Gomucu
 import tr.mehaz.app.core.database.anlam.Vektor
 import tr.mehaz.app.motor.Acilis
-import tr.mehaz.app.motor.AcikModel
 import tr.mehaz.app.motor.AnlamModeli
 import tr.mehaz.app.motor.DilModeli
 import tr.mehaz.app.motor.DinlemeModeli
+import tr.mehaz.app.motor.EleyiciModeli
 import tr.mehaz.app.motor.EzberModeli
 import tr.mehaz.app.motor.SesModeli
+import tr.mehaz.app.motor.SurenModel
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
@@ -59,6 +60,16 @@ object Motorlar {
         }
     }
 
+    /** Metinlerin soruya uygunluğu; kısa parçalarla çağrılır, kitap taraması bu sırada bekler. */
+    fun eleme(c: Context, k: ModelKaydi, soru: String, metinler: List<String>): List<Double> {
+        oncelikli.incrementAndGet()
+        try {
+            return kullan(c, k) { m -> (m as EleyiciModeli).puanla(soru, metinler) }
+        } finally {
+            oncelikli.decrementAndGet()
+        }
+    }
+
     /** Kitap taraması için: her çağrı kısa sürer, aralarda bekleyen soruya yol verir. */
     fun gomucu(c: Context, k: ModelKaydi) = object : Gomucu {
         override val ozet = k.id
@@ -98,6 +109,7 @@ object Motorlar {
         return when (k.rol) {
             ModelRolu.DIL -> DilModeli.ac(f, d, k.tarif.baglam, cekirdek, acilis)
             ModelRolu.ANLAM -> AnlamModeli.ac(f, d, k.tarif.enCok, k.tarif.havuz.kod, cekirdek)
+            ModelRolu.ELEYICI -> EleyiciModeli.ac(f, d, k.tarif.enCok, cekirdek)
             else -> SesKurulumu.ac(k.rol, Modeller.dosyalar(c, k), k.boyut)
         }
     }
@@ -128,7 +140,7 @@ object Motorlar {
             synchronized(kilit) {
                 val harita = aciklar.getValue(rol)
                 val a = harita[id]
-                if (a == null || a.kullanan == 0) kapat(harita, id) else (a.model as? AcikModel)?.durdur()
+                if (a == null || a.kullanan == 0) kapat(harita, id) else (a.model as? SurenModel)?.durdur()
                 a == null || a.kullanan == 0
             }.let { if (it) break }
             Thread.sleep(50)

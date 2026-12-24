@@ -71,7 +71,7 @@ class AnlamDiziniTest {
     }
 
     @Test fun sayfadaEnYakinParcaBirKezGorunur() {
-        val dolgu = List(60) { "kelime$it" }.joinToString(" ")
+        val dolgu = List(100) { "kelime$it" }.joinToString(" ")
         kitap("k", "tr", "$dolgu burada su geçer")
         val g = Uydurma(a)
         dizin.calis(g)
@@ -132,6 +132,32 @@ class AnlamDiziniTest {
         assertEquals(0, dizin.ara(a, soru(g, "su"), "tr", emptyList(), 5).size)
     }
 
+    /** İz yalnız aday seçer: bin parçadan çoğunda da sonuç tam vektör sırasıyla aynıdır (benzer vektörlerde). */
+    @Test fun izleSecilenSiraTamTaramaylaAyni() {
+        val r = java.util.Random(7)
+        fun kume() = FloatArray(256) { r.nextGaussian().toFloat() }
+        val merkez = List(20) { kume() }
+        val vektorler = List(3000) { i -> Vektor.normalize(merkez[i % 20].map { it + 0.8f * r.nextGaussian().toFloat() }.toFloatArray())!! }
+        kitap("k", "tr", *Array(3000) { "sayfa n$it" })
+        val g = object : Gomucu {
+            override val ozet = a
+            override val boyut = 256
+            override fun belgeler(parcalar: List<Pair<String?, String>>) = parcalar.map { (_, m) -> vektorler[m.substringAfter("n").toInt()] }
+        }
+        dizin.calis(g)
+        assertEquals(3000, vt.tek("SELECT sum(length(ids))/8 FROM sem_sketch") { it.int(0) })
+        for (q in merkez.take(5)) {
+            val soru = Vektor.normalize(q)!!
+            fun nokta(v: FloatArray) = v.indices.sumOf { (v[it] * soru[it]).toDouble() }
+            val tam = vektorler.indices.sortedByDescending { nokta(vektorler[it]) }.take(10).toSet()
+            val bulunan = dizin.ara(a, soru, "tr", null, 10).map { it.bulgu.sira }.toSet()
+            assertTrue("$tam $bulunan", (tam intersect bulunan).size >= 9)
+        }
+        // Kitap silinince izleri de gider.
+        vt.calistir("DELETE FROM book")
+        assertEquals(0, vt.tek("SELECT count(*) FROM sem_sketch") { it.int(0) })
+    }
+
     @Test fun degisenKitapYenidenTaranir() {
         kitap("k", "tr", "su")
         val g = Uydurma(a)
@@ -165,13 +191,13 @@ class AnlamDiziniTest {
     }
 
     @Test fun parcalamaButunKelimeleriKapsar() {
-        val metin = List(95) { "k$it" }.joinToString("  ")
+        val metin = List(195) { "k$it" }.joinToString("  ")
         val p = Parcalayici.parcala("\u0001$metin\u0002 ")
         assertEquals(3, p.size)
         assertEquals("k0", metin.take(p[0].son).substringBefore(' '))
         val t = "\u0001$metin\u0002 "
-        assertTrue(t.substring(p[1].bas, p[1].son).startsWith("k30") && t.substring(p[1].bas, p[1].son).endsWith("k69"))
-        assertTrue(t.substring(p[2].bas, p[2].son).endsWith("k94"))
+        assertTrue(t.substring(p[1].bas, p[1].son).startsWith("k70") && t.substring(p[1].bas, p[1].son).endsWith("k149"))
+        assertTrue(t.substring(p[2].bas, p[2].son).endsWith("k194"))
         assertEquals(1, Parcalayici.parcala("tek kelime").size)
         assertEquals(0, Parcalayici.parcala(" \n ").size)
         assertEquals(0, Parcalayici.parcala("12 34 — 5").size)

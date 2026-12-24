@@ -422,25 +422,25 @@ class OkuyucuActivity : ComponentActivity() {
     }
 
     /** Mana kartı (3.2.0, K82): okuyucunun üstünde, alttan açılan Compose paneli. */
-    private fun manaAc(istek: KopruIstegi.Mana) {
+    private fun manaAc(istek: KopruIstegi.Mana, onceki: ManaServisi.Durum? = null) {
         sonMana = istek
         if (manaGorunumu == null) {
             manaGorunumu = androidx.compose.ui.platform.ComposeView(this).also { v ->
                 v.setContent {
                     MehazTheme(manaTema) {
-                        mana?.let { d -> ManaKarti(d, altBosluk, onYeniden = { sonMana?.let(::manaAc) }, onDurdur = ::manaDurdur, onKapat = ::manaKapat) }
+                        mana?.let { d -> ManaKarti(d, altBosluk, onYeniden = { sonMana?.let { manaAc(it, d) } }, onDurdur = ::manaDurdur, onKapat = ::manaKapat) }
                     }
                 }
                 val y = android.widget.FrameLayout.LayoutParams(-1, -2, android.view.Gravity.BOTTOM)
                 (webView.parent as android.widget.FrameLayout).addView(v, y)
             }
         }
-        ManaServisi.baslat(this, istek.kitap, istek.sayfaNo, istek.metin) { if (!isDestroyed) mana = it }
+        ManaServisi.baslat(this, istek.kitap, istek.sayfaNo, istek.metin, onceki) { if (!isDestroyed) mana = it }
     }
 
     private fun manaDurdur() {
         ManaServisi.birak()
-        mana = mana?.copy(asama = null, not = "Durduruldu.")
+        mana = mana?.copy(asama = null, not = "Durdu")
     }
 
     private fun manaKapat() {

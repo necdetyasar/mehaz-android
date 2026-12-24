@@ -7,6 +7,7 @@ import tr.mehaz.app.motor.DilModeli.Rol
 /** Mim'in model yerleri (3.1.0, K81; 3.4.0 K90: dinleme ve ses). Her yere, o işi yapan herhangi bir model takılabilir. */
 enum class ModelRolu(val anahtar: String, val ad: String, val aciklama: String) {
     ANLAM("anlam", "Anlam", "Sorunun anlamca yakın olduğu yerleri bulur"),
+    ELEYICI("eleyici", "Eleyici", "Bulunan yerleri soruyla karşılaştırır, ilgisizleri atar"),
     DIL("dil", "Dil", "Mim'de seninle konuşur, okuyucuda mana verir, soruyu Arapçaya çevirir"),
     DINLEME("dinleme", "Dinleme", "Konuşmanı yazıya çevirir"),
     ARAPCA_DINLEME("dinleme_ar", "Ders dinleme", "Derslerde söylediğini yazıya çevirir"),
@@ -39,6 +40,9 @@ data class ModelTarifi(
     val baglam: Int = 4096,
     /** Arapçaya çeviri için sistem metni; null ise [MimIstemleri.CEVIRI]. */
     val ceviri: String? = null,
+    /** Eleyici: bu puandan (0–1) düşük yer gösterilmez; [baslikEsik] başlığı tutan sayfa içindir (3.7.0, K94). */
+    val esik: Double = 0.5,
+    val baslikEsik: Double = 0.1,
 ) {
     enum class Havuz(val anahtar: String, val kod: Int) { OTO("oto", -1), ORTALAMA("ortalama", 1), CLS("cls", 2), SON("son", 3) }
 
@@ -51,6 +55,7 @@ data class ModelTarifi(
 
     fun harita(): Map<String, Any?> = linkedMapOf(
         "soru" to soru, "belge" to belge, "basliksiz" to basliksiz, "havuz" to havuz.anahtar, "enCok" to enCok, "baglam" to baglam, "ceviri" to ceviri,
+        "esik" to esik, "baslikEsik" to baslikEsik,
     )
 
     companion object {
@@ -60,6 +65,8 @@ data class ModelTarifi(
             fun metin(a: String): String? = m[a]?.let { (it as? String)?.takeIf { s -> s.length <= 2000 } ?: throw IllegalArgumentException("“$a” alanı yazı olmalı.") }
             fun sayi(a: String, aralik: IntRange, varsayilan: Int): Int =
                 m[a]?.let { (it as? Double)?.toInt()?.takeIf { n -> n in aralik } ?: throw IllegalArgumentException("“$a” ${aralik.first}–${aralik.last} arası sayı olmalı.") } ?: varsayilan
+            fun puan(a: String, varsayilan: Double): Double =
+                m[a]?.let { (it as? Double)?.takeIf { n -> n in 0.0..1.0 } ?: throw IllegalArgumentException("“$a” 0–1 arası sayı olmalı.") } ?: varsayilan
             val t = ModelTarifi(
                 soru = metin("soru") ?: v.soru,
                 belge = metin("belge") ?: v.belge,
@@ -68,6 +75,8 @@ data class ModelTarifi(
                 enCok = sayi("enCok", 64..4096, v.enCok),
                 baglam = sayi("baglam", 512..32768, v.baglam),
                 ceviri = metin("ceviri"),
+                esik = puan("esik", v.esik),
+                baslikEsik = puan("baslikEsik", v.baslikEsik),
             )
             require("{metin}" in t.soru && "{metin}" in t.belge) { "“soru” ve “belge” içinde {metin} geçmeli." }
             return t
@@ -140,39 +149,28 @@ object MimIstemleri {
 
     private const val EN_COK_HARF = 300
 
-    // Mana (3.2.0, K82): kullanıcının verdiği kurallar.
-    private const val TOPLU = "Sen klasik Arapça İslamî ilim metinlerini Türkçeye çeviren usta bir mütercimsin. Son verilen Arapça metnin tamamını " +
-        "doğru, akıcı ve doğal Türkçeyle çevir. Olumsuzluğu, şartı ve istisnayı aynen koru: \"لا … إلا\" kalıbında önce hükmü olumsuz söyle, sonra " +
-        "istisnayı ayrıca belirt. Metinde olmayan bilgi, yorum ya da açıklama ekleme; Arapça yazma. Yalnız çeviriyi yaz."
-    private const val KIRIK = "Sen medrese usulüyle kırık mana veren bir hocasın. Arapça metni sarf, nahiv, cümle yapısı ve anlam bütünlüğüne göre, " +
+    // Mana (3.2.0, K82; 3.7.0, K94: yalnız kırık mana): kullanıcının verdiği kurallar. İlk satırdaki çeviri ekrana
+    // gelmez; model ibareleri ona bakarak yazar. O satır olmayınca ibareler ölçümde zayıfladı.
+    private const val KIRIK = "Sen medrese usulüyle kırık mana veren bir hocasın. İlk satıra \"Mana:\" yazıp Arapça metnin tamamını doğru Türkçeyle çevir. " +
+        "Sonra metni sarf, nahiv, cümle yapısı ve anlam bütünlüğüne göre, " +
         "sırasını bozmadan anlamlı ibarelere ayır ve her ibarenin Türkçe manasını yaz.\n" +
-        "- Her satır: ibare | mana\n" +
+        "- Sonraki her satır: ibare | mana\n" +
         "- İbareyi metinden aynen kopyala; hiçbir kelimeyi atlama, ekleme, tekrarlama.\n" +
         "- Kelimeleri mekanik şekilde parçalama: harf-i cer ile ismini, muzaf ile muzafun ileyhi, sıfat ile mevsufu, fiil ile failini ayırma. İbare çoğunlukla 2-4 kelimedir.\n" +
-        "- Mana, ibarenin cümledeki görevine ve verilen toplu manaya uysun; terimler toplu manadakiyle aynı olsun.\n" +
+        "- Mana, ibarenin cümledeki görevine ve ilk satırdaki çeviriye uysun; terimler aynı olsun. Olumsuzluğu, şartı ve istisnayı aynen koru.\n" +
         "- Metne dayanmayan yorum veya bilgi ekleme."
 
     /** Yalnız biçimi gösteren iki kısa cümle; kullanıcıya gösterilmez. */
     private val KIRIK_ORNEK = listOf(
-        Rol.KULLANICI to "Metin: من ستر مسلما ستره الله في الدنيا والآخرة\nToplu mana: Kim bir Müslümanın kusurunu örterse Allah da onun kusurunu dünyada ve ahirette örter.",
-        Rol.MODEL to "من ستر مسلما | Her kim bir Müslümanın kusurunu örterse\nستره الله | Allah da onun kusurunu örter\nفي الدنيا والآخرة | Dünyada ve ahirette",
-        Rol.KULLANICI to "Metin: ولا تجوز الصلاة عند طلوع الشمس إلا عصر يومه عند غروبها\nToplu mana: Güneş doğarken namaz kılmak caiz değildir; güneş batarken de yalnız o günün ikindisi kılınabilir.",
-        Rol.MODEL to "ولا تجوز الصلاة | Namaz kılmak caiz olmaz\nعند طلوع الشمس | Güneş doğarken\nإلا عصر يومه | Ancak o günün ikindisi müstesna\nعند غروبها | Güneş batarken",
+        Rol.KULLANICI to "من ستر مسلما ستره الله في الدنيا والآخرة",
+        Rol.MODEL to "Mana: Kim bir Müslümanın kusurunu örterse Allah da onun kusurunu dünyada ve ahirette örter.\nمن ستر مسلما | Her kim bir Müslümanın kusurunu örterse\nستره الله | Allah da onun kusurunu örter\nفي الدنيا والآخرة | Dünyada ve ahirette",
+        Rol.KULLANICI to "ولا تجوز الصلاة عند طلوع الشمس إلا عصر يومه عند غروبها",
+        Rol.MODEL to "Mana: Güneş doğarken namaz kılmak caiz değildir; güneş batarken de yalnız o günün ikindisi kılınabilir.\nولا تجوز الصلاة | Namaz kılmak caiz olmaz\nعند طلوع الشمس | Güneş doğarken\nإلا عصر يومه | Ancak o günün ikindisi müstesna\nعند غروبها | Güneş batarken",
     )
 
-    fun topluMana(arapca: String): List<Pair<Rol, String>> = listOf(Rol.SISTEM to TOPLU, Rol.KULLANICI to Parcalayici.modelMetni(arapca))
-
-    fun kirikMana(arapca: String, toplu: String): List<Pair<Rol, String>> =
-        listOf(Rol.SISTEM to KIRIK) + KIRIK_ORNEK + (Rol.KULLANICI to "Metin: ${Parcalayici.modelMetni(arapca)}\nToplu mana: $toplu")
-
-    /** Toplu mana Türkçe olmalı; boşsa ya da çoğu Arapçaysa null. */
-    fun manayiDenetle(ham: String): String? {
-        val t = ham.substringAfterLast("</think>").lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.joinToString(" ")
-            .removePrefix("Toplu mana:").trim().trim('"', '“', '”', '*', ' ')
-        val harf = t.count { it.isLetter() }
-        val latin = t.count { it.isLetter() && Character.UnicodeScript.of(it.code) == Character.UnicodeScript.LATIN }
-        return t.takeIf { harf >= 2 && latin * 10 >= harf * 7 }
-    }
+    /** [yarim]: durdurulan yazının bitmiş satırları; model oradan sürdürür. */
+    fun kirikMana(arapca: String, yarim: String = ""): List<Pair<Rol, String>> =
+        listOf(Rol.SISTEM to KIRIK) + KIRIK_ORNEK + (Rol.KULLANICI to Parcalayici.modelMetni(arapca)) + (if (yarim.isEmpty()) emptyList() else listOf(Rol.MODEL to yarim))
 
     /**
      * Model çevirisinin denetimi: ilk dolu satır, baştaki sayı ve tırnak atılır; çoğu Arapça harf değilse ya da

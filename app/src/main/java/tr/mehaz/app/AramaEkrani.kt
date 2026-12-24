@@ -248,9 +248,9 @@ private fun AramaKutusu(
     val ekstra = LocalMehazColors.current
     val dugme = if (ince) INCE_DUGME else DUGME
     val yazi: @Composable (Modifier) -> Unit = { mod ->
+        val (deger, degis) = imlecSonda(ara.sorgu) { ara.sorgu = it.replace('\n', ' ') }
         BasicTextField(
-            value = ara.sorgu,
-            onValueChange = { ara.sorgu = it.replace('\n', ' ') },
+            value = deger, onValueChange = degis,
             textStyle = MaterialTheme.typography.bodyLarge.copy(color = renkler.onSurface),
             cursorBrush = SolidColor(renkler.primary),
             singleLine = ara.mod == AraModu.BUL || !genis,

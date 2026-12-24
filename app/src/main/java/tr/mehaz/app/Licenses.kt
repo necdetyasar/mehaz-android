@@ -9,7 +9,7 @@ object Licenses {
     val entries = listOf(
         LicenseEntry("Jetpack Compose", "BOM 2025.09.00; ui ve foundation 1.9.3 (Haze gereği)", "Apache-2.0", APACHE),
         LicenseEntry("AndroidX Activity", "1.11.0", "Apache-2.0", APACHE),
-        LicenseEntry("Kotlin standart kütüphanesi", "2.2.21", "Apache-2.0", APACHE),
+        LicenseEntry("Kotlin standart kütüphanesi", "2.3.21", "Apache-2.0", APACHE),
         LicenseEntry("Haze (chrisbanes/haze)", "1.7.1", "Apache-2.0", APACHE),
         LicenseEntry("AndroidX WebKit", "1.14.0", "Apache-2.0", APACHE),
         LicenseEntry("SQLite", "3.54.1 (FTS5; uygulamayla derlenir)", "Kamu malı", "lisanslar/sqlite-kamu-mali.txt"),
@@ -50,6 +50,10 @@ object Licenses {
             "MIT · bileşenlerin kendi lisansları",
             "lisanslar/llama-cpp-MIT.txt",
         ),
+        // 3.7.0 (K94): Dil modeli grafik çipinde.
+        LicenseEntry("LiteRT-LM (Google AI Edge)", "0.21.0 (içinde LiteRT 2.5.0, Gson 2.14.0)", "Apache-2.0", APACHE),
+        LicenseEntry("LiteRT-LM bileşenleri", "Abseil, XNNPACK, SentencePiece…; LiteRT-LM ile gelir", "Bileşenlerin kendi lisansları", "lisanslar/litertlm-bilesenler.txt"),
+        LicenseEntry("Multilingual Reranker small v1.2", "Model APK'da değildir; kullanıcı ekler", "Apache-2.0", APACHE),
         LicenseEntry(
             "Nuqta Arabic OCR (köprü kodu nuqta-ocr'den uyarlandı)",
             "Model APK'da değildir; kullanıcı ekler (0.8B GGUF Q4_K_M / Q8_0 + mmproj)",

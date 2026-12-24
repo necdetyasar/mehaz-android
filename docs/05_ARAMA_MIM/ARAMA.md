@@ -37,8 +37,8 @@ alt dallar ve devamı sayfalı (imleç); tüm sonuç belleğe alınmaz
 
 ## 6. Anlam dizini (3.1.0, K81)
 - Kod: `core/database/anlam` (`Parcalayici`, `AnlamDizini`). Şema v6 + v14. Türetilmiş veridir, yedeğe girmez.
-- Parça: 40 kelimelik pencere, 30 kelime adım; başlık parçaya eklenir; hareke modele verilmez. Her parçanın dili (`tr` / `ar`) harflerinden belirlenir.
-- Vektörler int8 olarak `library.db` içinde, sqlite-vec kosinüs uzaklığıyla tam tarama.
+- Parça: 80 kelimelik pencere, 70 kelime adım (3.7.0, K94; önce 40/30); başlık parçaya eklenir; hareke modele verilmez. Her parçanın dili (`tr` / `ar`) harflerinden belirlenir.
+- Vektörler int8 olarak `library.db` içinde. Her vektörün bit izi `sem_sketch` tablosundadır (şema v19): önce bütün izler puanlanır, en iyi adaylar (en az 1.000, en çok 5.000) tam vektörle ölçülür. İz, vektörle aynı işlemde yazılır.
 - **Kuşak = model dosyasının SHA-256'sı + boyut + kural sürümleri.** Modellerin dizinleri yan yana durur; yeni model taranırken eskisi aramada kalır, geri dönünce yeniden tarama gerekmez. Model kaldırılınca dizini silinir.
 - Tarama kitap kitap, kaldığı yerden sürer; bildirimde görünür. Isı yüksekse, pil %15 ve altındaysa ya da pil tasarrufu açıksa (şarjda değilken) ve yer azsa bekler. Kullanıcı taranacak kitapları seçebilir, durdurup sürdürebilir.
 
@@ -54,7 +54,17 @@ gösterim: tr1, ar1, tr2, ar2 … → üst dal → alt dal → eser; en ilgili o
 - Metin, sayfa, bölüm veritabanından gelir; model cevap yazmaz. Arapça soru "modelin çevirisi" diye gösterilir.
 - Dokununca okuyucu o sayfada açılır, bulunan parça boyanır.
 - Taranmamış kitap varsa sayısı yazılır. Anlam araması bütün yerleri bulmayı garanti etmez; "Mim yanılabilir" yazılır.
-- Sözlük, Hibrit ve model elemesi yoktur.
+- Sözlük yoktur.
+### Eleyici (3.7.0, K94)
+Eleyici modeli varken yukarıdaki sıra ve aşağıdaki "İlgisizleri ayırma" kullanılmaz:
+```
+adaylar = anlam (tr, ar) + kelime kökü (page_word, bm25) + başlık araması
+puan    = Eleyici(soru, parça): Türkçe parça Türkçe soruyla, Arapça parça iki soruyla (büyük olan)
+göster  = puan ≥ esik, puana göre;  hiç yoksa "bulunamadı"
+          + başlığı tutan sayfalardan puan ≥ baslikEsik olan en çok 3'ü (yalnız esik'i geçen varsa)
+```
+- Kod: `SorServisi`, `EleyiciKurali`, `KelimeArama`. Sınırlar `tarifler.json`'da. Bir iki kelimelik yazıda kelime kapısı sürer, Eleyici yalnız sıralar.
+- Anlam taraması bitmemiş kitap kelimeyle aranır.
 
 ### İlgisizleri ayırma (3.2.0, K82)
 Anlam araması her zaman en yakın yerleri verir; kitaplarda konu yoksa onlar da ilgisizdir.

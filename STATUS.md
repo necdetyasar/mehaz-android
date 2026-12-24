@@ -1,7 +1,8 @@
 # Durum
 
-- Tarih: 23 Aralık 2026
-- Sürüm: **3.6.0 (116)** (K93: kitabı dinleme, etiket, toplu kaydetme, konuşma adı, ana ekran aracı, sade Bakım; şema v18). APK: `2fb5348`, CI 51349696141 başarılı (derleme, bütün testler, lint, imza), SHA-256 `789dc550941ee918b95fe1c63494d6e56c63151fbd622f53431b38c9a7062881`. Telefonda denenmedi.
+- Tarih: 24 Aralık 2026
+- Sürüm: **3.7.0 (117)** (K94: büyük kütüphane, Eleyici, grafik çipi, kaldığı yerden devam; şema v19). Telefonda denenmedi.
+- Önceki sürüm: 3.6.0 (116) (K93: kitabı dinleme, etiket, toplu kaydetme, konuşma adı, ana ekran aracı, sade Bakım; şema v18). APK: `2fb5348`, CI 51349696141 başarılı (derleme, bütün testler, lint, imza), SHA-256 `789dc550941ee918b95fe1c63494d6e56c63151fbd622f53431b38c9a7062881`. Telefonda 108 maddeyle denendi (24.12); kusurları 3.7.0'da.
 - Önceki sürüm: 3.5.0 (115) (K92: günlük kullanım, İngilizce dersi, Tekrar, ezber dinleme; şema değişmedi). APK: `99d66de`, CI 51346537427 başarılı (derleme, bütün testler, lint, imza), SHA-256 `d00e075df9d97df4b17b6c144abd1465f924f63f13445976c7bf7ba2cbf94d7f`. İlk derleme (`12de4f3`) bir testte kaldı, düzeltildi. Telefonda denenmedi.
 - Önceki sürüm: 3.4.1 (114) (K91: Mim'in sesi seçilir; şema değişmedi). APK: `412ec35`, CI 51304925846 başarılı (derleme, bütün testler, lint, imza), SHA-256 `ca80fc0e0e38efe43542f27d242d6361139276150e80d2668c683051e2a12569`. Telefonda denenmedi.
 - Önceki sürüm: 3.4.0 (113) (K90: Dinleme ve Ses, eski sözleri hatırlama, Arapça dersi; şema v17). APK: `50d1471`, CI 51288479889 başarılı (derleme, bütün testler, lint, imza), SHA-256 `3826a98f4c9686bb126261d93acc00608e257368e8e5efc2eb177d714b754f4a`. Telefonda kurulu; Arapça dinleme modeli eklendi, başka sonuç bildirilmedi.
@@ -16,10 +17,15 @@
 - Ondan önceki: 3.1.0 (104) (K81: Mim'in esnek model altyapısı, Sor, karşılaştırma ekranı). APK: `33eba5c`, CI 51126115175 başarılı (derleme, bütün testler, lint, imza), SHA-256 `0063f532d6988b94ea0a3a8f6fe7761c6af4640c16b9f2b8d452d5e16b0f4283`. Telefonda kurulu ve denendi.
 - Ondan önceki: 3.0.3 (103) (K80: orijinal dosyalar, kontrol takibi, sırayla ve paylaşarak ekleme, hata kayıtları). APK: `d63e91c`, CI 51060223554 başarılı (derleme, bütün testler, lint, imza), SHA-256 `b8d737ae815fd0302c7b1d28dd7431f3480e5b042111a2bccea413b7414d0000`. Telefonda kurulu ve denendi.
 - Dal: yalnız `main` (K77).
-- **Sıradaki:** 3.5.0 ve 3.6.0 telefon denemesi (3.4.x maddeleriyle birlikte). Ölçüm isteyenler: ekran kartıyla hızlandırma, yeniden sıralama modeli.
+- **Sıradaki:** 3.7.0 telefon denemesi. Kullanıcı 3.6.0'ı 108 maddeyle denedi (24.12); bildirdiği kusurlar 3.7.0'dadır.
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM
 
 ## Açık kalanlar
+- **3.7.0 telefonda denenmedi:** grafik çipinin hızı ve yazısının düzgünlüğü (Adreno 750'de bozuk yazı bildirilmiş, dosyanın yeni sürümünde düzeltildiği yazıyor), Eleyici'nin telefondaki süresi ve anlam taramasının süresi bilinmiyor. LiteRT-LM motoru sunucu işlemcisinde gerçek model dosyasıyla denendi (akış, durdurma, kelimenin ortasından devam, uzun metin); grafik çipi sunucuda denenemedi.
+- **Anlam taraması NPU'da değil:** hazır dosya Google hesabı ve şart onayı, Qualcomm'un kapalı kütüphanesini de istiyor (lisansı okunmadı). Tarama işlemcide kalır; parça sayısı yarıdan aza indi.
+- **Eleyici sınırı (0,45):** 45 yeni soruda dinî 20 sorunun hepsi geçti; konu dışı 25 sorudan üçü ("çamaşır makinesi", "köpek eğitimi", "pilav") yanlışlıkla yer gösterdi.
+- **"Paylaş"ta görünmeme sebebi kesin bilinmiyor;** kabul edilen dosya türleri genişletildi.
+- **Mim'in 3.6.0'daki takılmasının kesin sebebi hâlâ bilinmiyor.**
 - **3.6.0 telefonda denenmedi.** Kitabı dinlemenin okuyucu tarafı sunucuda tarayıcıyla, cümle kuralı uydurma metinle denendi; gerçek sesle uzun okumada hız, ısınma ve cümle araları bilinmiyor. Listede olmayan kısaltma harf harf okunabilir. Ana ekran aracı yalnız derlenir, görüntüsü telefonda görülmedi.
 - **3.5.0 telefonda denenmedi.** Ezber dinleme yalnız sunucuda ölçüldü (`docs/06_HIFZ_VIRD/HIFZ.md` bölüm 7); telefon mikrofonuyla isabeti, hızı ve ısınması bilinmiyor. Pil tasarrufunun kazancı ölçülmedi; Kayıtlar'daki pil satırı bunun içindir.
 - **İngilizce dersi:** yirmi dersin metnini Claude yazdı, öğretmen gözden geçirmedi. Cevap yazılı kabul listesiyle denetlenir; listede olmayan başka doğru söyleyiş "yanlış" sayılabilir.
@@ -46,11 +52,17 @@
 - 3.0.0'ın telefon denemesi madde madde kaydedilmedi; OCR hızı, Waraqa/Nuqta isabeti ve bellek telefonda ölçülmedi.
 
 ## Kullanıcıdan beklenenler
-- 3.4.0, 3.4.1, 3.5.0 ve 3.6.0 deneme sonucu.
+- 3.7.0 deneme sonucu; Eleyici ve yeni Dil dosyasını indirip eklemek.
 - Kendi sorularıyla deneme ve ilgili / ilgisiz işaretleri.
 
 ## Görev günlüğü
 (Her görev sonunda: tarih · görev · yapılan · test sonucu · açık kalan · telefonda onay durumu. 3.0.0'dan önceki günlük git geçmişindedir: `git show 3ef4ef9:STATUS.md`.)
+
+### 24.12.2026 · 3.7.0 (K94) · Büyük kütüphane, Eleyici, grafik çipi
+- Kullanıcı: "Planı onaylıyorum, 3.7.0'ı kodlamaya başla"; ölçü binlerce kitap.
+- Yapılan: şema v19 (`sem_sketch`, `page_word`, `word_todo`), `KelimeArama`, `EleyiciModeli`, `EleyiciKurali`, `SorServisi`; `LitertDil`, `GrafikKaydi`; `KonusServisi.devamEt`, `mesajSil`; `ManaServisi` yeniden yazıldı; okuyucuda vurgu çubuğu, başlık silme; ses, bildirim, imleç, paylaşma.
+- Test: veritabanı ve uygulama birim testleri, lint ve yerel derleme sunucuda geçti; Dil motoru gerçek dosyayla, okuyucu tarayıcıda 11 adımda denendi; Mana sekiz cümlede karşılaştırıldı.
+- Açık: telefonda denenmedi. Bağımsız denetçi çalıştırılmadı.
 
 ### 23.12.2026 · 3.6.0 (K93) · Kitabı dinleme, etiket, ana ekran aracı
 - Kullanıcı: "Evet, 6 maddeyi 3.6.0 olarak kodlamaya başla".

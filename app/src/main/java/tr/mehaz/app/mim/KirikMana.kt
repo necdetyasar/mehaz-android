@@ -111,12 +111,8 @@ object KirikMana {
         return if (olumsuz && !TR_OLUMSUZ.containsMatchIn(mana.lowercase(java.util.Locale.forLanguageTag("tr")))) "Arapçada olumsuzluk var, manada görünmüyor" else null
     }
 
-    /** "لا … إلا": modelin hükmü en çok ters çevirdiği kalıp; toplu mananın kırık manayla karşılaştırılması istenir. */
-    fun istisnaVar(metin: String): Boolean = AramaNormu.normallestir(metin).split(' ').let { k -> k.any { it == ILLA } && k.any(::olumsuz) }
-
     private fun olumsuz(k: String) = k in AR_OLUMSUZ || (k.length > 2 && k[0] in "وف" && k.drop(1) in AR_OLUMSUZ)
 
-    private val ILLA = AramaNormu.normallestir("إلا")
     private val BOSLUK = Regex("\\s+")
     private const val ATLANDI = -1
     private const val EN_AZ_ESLESME = 0.7

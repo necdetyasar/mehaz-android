@@ -76,6 +76,8 @@ class AramaDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
             vt.calistir("DELETE FROM page_fts WHERE rowid NOT IN (SELECT id FROM page)")
             vt.calistir("DELETE FROM search_index WHERE book_id NOT IN (SELECT id FROM book)")
         }
+        // Önce kökler: yeni kitap Sor'da hemen bulunur, yazması kısa sürer.
+        kokleriYaz(parti, iptalMi, yerVar)?.let { return it }
         val kitaplar = vt.sorgu("SELECT id, text_revision FROM book ORDER BY added_at, rowid") { it.metin(0)!! to it.int(1) }
         for ((kitap, surum) in kitaplar) kitabiHazirla(kitap, surum)
         var d = durum()
@@ -113,7 +115,8 @@ class AramaDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
      */
     fun yenidenKur() {
         vt.islem {
-            vt.betik("DROP TABLE IF EXISTS page_fts; $FTS_TANIMI")
+            vt.betik("DROP TABLE IF EXISTS page_fts; $FTS_TANIMI DROP TABLE IF EXISTS page_word; $KOK_TANIMI")
+            vt.calistir("INSERT OR IGNORE INTO word_todo SELECT id FROM page")
             vt.calistir("DELETE FROM search_index")
         }
     }
@@ -138,6 +141,44 @@ class AramaDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
 
     private fun bitmemis(kitap: String, surum: Int): Boolean =
         vt.tek("SELECT done FROM search_index WHERE book_id=? AND text_revision=? AND norm_version=?", kitap, surum, AramaNormu.SURUM) { it.int(0) } == 0
+
+    /** Kökleri yazılmayı bekleyen sayfa var mı (3.7.0, K94). */
+    fun kokBekleyen(): Boolean = vt.tek("SELECT 1 FROM word_todo LIMIT 1") { 1 } != null
+
+    private class Kok(val id: Long, val baslik: String, val metin: String, val ham: Triple<String?, String, Boolean>)
+
+    /** `word_todo`'daki sayfaların köklerini yazar. Yarıda kalırsa nedeni, biterse null. */
+    private fun kokleriYaz(parti: Int, iptalMi: () -> Boolean, yerVar: () -> Boolean): Sonuc? {
+        while (kokBekleyen()) {
+            if (iptalMi()) return Sonuc.IPTAL
+            if (!yerVar()) return Sonuc.YER_YOK
+            val l = vt.sorgu(
+                """SELECT p.id, p.title, p.blocks, p.searchable,
+                          (SELECT group_concat(x.title, ' ') FROM (SELECT title FROM toc WHERE book_id=p.book_id AND page_no=p.no
+                             UNION ALL SELECT title FROM toc_user WHERE book_id=p.book_id AND page_no=p.no AND hidden=0) x)
+                   FROM word_todo t JOIN page p ON p.id=t.page_id ORDER BY t.page_id LIMIT ?""", parti,
+            ) { r -> Kok(r.long(0), r.metin(4).orEmpty(), "", Triple(r.metin(1), r.metin(2) ?: "[]", r.int(3) == 1)) }
+                .map { k ->
+                    val (ad, bloklar, aranir) = k.ham
+                    if (!aranir) return@map k
+                    val b = SayfaMetni.bolumler(bloklar)
+                    val baslik = (listOf(ad.orEmpty(), k.baslik) + b.filter { it.baslik }.map { it.metin }).joinToString(" ")
+                    // Aynı başlık birkaç yerden gelir; tekrar, sıralamayı bozmasın.
+                    Kok(k.id, KabaKok.metin(baslik).split(' ').distinct().joinToString(" "), KabaKok.metin(b.joinToString(" ") { it.metin }), k.ham)
+                }
+            vt.islem {
+                if (l.isEmpty()) vt.calistir("DELETE FROM word_todo")
+                for (k in l) {
+                    // Hazırlanırken sayfa değiştiyse sırada kalır, sonraki turda yeniden okunur.
+                    if (vt.tek("SELECT blocks=? FROM page WHERE id=?", k.ham.second, k.id) { it.int(0) } != 1) continue
+                    vt.calistir("DELETE FROM page_word WHERE rowid=?", k.id)
+                    if (k.ham.third) vt.calistir("INSERT INTO page_word(rowid,title,text) VALUES(?,?,?)", k.id, k.baslik, k.metin)
+                    vt.calistir("DELETE FROM word_todo WHERE page_id=?", k.id)
+                }
+            }
+        }
+        return null
+    }
 
     private class Satir(val id: Long, val sira: Int, val metin: String)
 
@@ -174,6 +215,8 @@ class AramaDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
         private const val SQLITE_CORRUPT = 11
 
         /** `semalar/v1-reader.sql` ile aynı (AramaDiziniTest denetler). */
+        const val KOK_TANIMI = "CREATE VIRTUAL TABLE page_word USING fts5(title,text,content='',contentless_delete=1,tokenize='unicode61');"
+
         const val FTS_TANIMI = "CREATE VIRTUAL TABLE page_fts USING fts5(text,tokenize='trigram');"
     }
 }

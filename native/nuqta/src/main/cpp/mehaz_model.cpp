@@ -1,6 +1,6 @@
 // Me'haz model motoru (3.1.0, K81): modelden bağımsız JNI katmanı. Aynı llama.cpp'yi (Nuqta ile ortak) kullanır.
 //
-// İki iş: metinden vektör (Anlam) ve sohbet şablonuyla metin üretimi (Dil). Modele özgü hiçbir şey burada yazılmaz:
+// Üç iş: metinden vektör (Anlam), soru ile metnin uygunluk puanı (Eleyici) ve sohbet şablonuyla metin üretimi (Dil). Modele özgü hiçbir şey burada yazılmaz:
 // istem kalıpları tarif dosyasından (Kotlin) gelir; havuzlama, özel belirteçler ve sohbet şablonu GGUF'un kendi bilgisidir.
 // Her açılan model ayrı bir tutamaçtır; Kotlin tarafı bir tutamacı aynı anda tek iş parçacığından kullanır ve
 // kapandıktan sonra kullanmaz. Yalnız durdur() başka iş parçacığından gelir. Ağ yok.
@@ -120,6 +120,47 @@ std::vector<llama_token> belirtecler(const Model * m, const std::string & metin)
     return b;
 }
 
+// Eleyici: [baş] soru [son] metin [son]; sığmazsa yalnız metin kısalır.
+std::vector<llama_token> cift(const Model * m, const std::string & soru, const std::string & metin) {
+    const llama_vocab * vocab = llama_model_get_vocab(m->model);
+    const llama_token son = llama_vocab_eos(vocab) != LLAMA_TOKEN_NULL ? llama_vocab_eos(vocab) : llama_vocab_sep(vocab);
+    const llama_token ara = llama_vocab_sep(vocab) != LLAMA_TOKEN_NULL ? llama_vocab_sep(vocab) : son;
+    std::vector<llama_token> s = common_tokenize(vocab, soru, false, false);
+    std::vector<llama_token> p = common_tokenize(vocab, metin, false, false);
+    if ((int) s.size() > m->en_cok / 2) s.resize((size_t) m->en_cok / 2);
+    p.resize(std::min(p.size(), (size_t) std::max(0, m->en_cok - (int) s.size() - 3)));
+    std::vector<llama_token> b;
+    if (llama_vocab_bos(vocab) != LLAMA_TOKEN_NULL) b.push_back(llama_vocab_bos(vocab));
+    b.insert(b.end(), s.begin(), s.end());
+    b.push_back(ara);
+    b.insert(b.end(), p.begin(), p.end());
+    b.push_back(son);
+    return b;
+}
+
+// Dizileri birlikte sığdıkları kadar partilerle işler; sonuc(sıra, çıktı) her dizi için bir kez çağrılır.
+template <typename F>
+bool diziler(Model * m, const std::vector<std::vector<llama_token>> & l, F sonuc) {
+    common_batch parti(m->ctx);
+    for (size_t i = 0; i < l.size();) {
+        parti.clear();
+        size_t j = i;
+        while (j < l.size() && (int) (j - i) < ANLAM_SIRA && (j == i || parti.size() + (int) l[j].size() <= m->en_cok)) {
+            for (size_t k = 0; k < l[j].size(); k++) parti.add(l[j][k], (llama_pos) k, (llama_seq_id) (j - i), true);
+            j++;
+        }
+        llama_memory_clear(llama_get_memory(m->ctx), true);
+        if (llama_process(m->ctx, LLAMA_PROCESS_TYPE_DECODE, parti.get()) != 0) return false;
+        for (size_t k = i; k < j; k++) {
+            const float * e = llama_get_embeddings_seq(m->ctx, (llama_seq_id) (k - i));
+            if (!e) return false;
+            sonuc(k, e);
+        }
+        i = j;
+    }
+    return true;
+}
+
 size_t tam_utf8(const std::string & s) {
     size_t i = 0;
     while (i < s.size()) {
@@ -165,9 +206,9 @@ Java_tr_mehaz_app_motor_ModelYerel_baslat(JNIEnv * env, jobject, jbyteArray jkla
 }
 
 // Dönüş: tutamaç, 0 ise hata[0]: 1 dosya açılamadı (bozuk ya da mimari desteklenmiyor) · 2 bellek/bağlam ·
-// 3 sohbet şablonu yok (Dil) ya da vektör vermiyor (Anlam) · 4 beklenmeyen ·
+// 3 sohbet şablonu yok (Dil) ya da vektör ya da puan vermiyor (Anlam, Eleyici) · 4 beklenmeyen ·
 // 5 açılırken bırakıldı (acilis false döndü; acilis null olabilir).
-// anlam: havuz -1 otomatik, 1 ortalama, 2 cls, 3 son; baglam: bir parçadaki en çok belirteç. Dil: baglam = konuşma penceresi.
+// anlam: havuz -1 otomatik, 1 ortalama, 2 cls, 3 son, 4 uygunluk puanı (Eleyici); baglam: bir parçadaki en çok belirteç. Dil: baglam = konuşma penceresi.
 // Not: arm64'te etiketli işaretçi negatif long olabilir; hata bu yüzden ayrı kanaldan döner.
 JNIEXPORT jlong JNICALL
 Java_tr_mehaz_app_motor_ModelYerel_ac(JNIEnv * env, jobject, jbyteArray jyol, jboolean anlam, jint baglam, jint havuz,
@@ -213,9 +254,10 @@ Java_tr_mehaz_app_motor_ModelYerel_ac(JNIEnv * env, jobject, jbyteArray jyol, jb
         if (!m->ctx) { hata_yaz(env, jhata, 2); return 0; }
         if (anlam) {
             const auto p = llama_pooling_type(m->ctx);
-            m->boyut = llama_model_n_embd_out(m->model);
+            const bool puan = havuz == LLAMA_POOLING_TYPE_RANK;
+            m->boyut = puan ? (int) llama_model_n_cls_out(m->model) : llama_model_n_embd_out(m->model);
             m->en_cok = pencere;
-            if (p == LLAMA_POOLING_TYPE_NONE || p == LLAMA_POOLING_TYPE_RANK || m->boyut <= 0 || m->boyut > 4096) {
+            if (p == LLAMA_POOLING_TYPE_NONE || (p == LLAMA_POOLING_TYPE_RANK) != puan || m->boyut <= 0 || m->boyut > 4096 || (puan && m->boyut != 1)) {
                 hata_yaz(env, jhata, 3);
                 return 0;
             }
@@ -267,35 +309,14 @@ Java_tr_mehaz_app_motor_ModelYerel_vektor(JNIEnv * env, jobject, jlong t, jobjec
     try {
         const jsize n = env->GetArrayLength(jmetinler);
         std::vector<float> sonuc((size_t) n * m->boyut);
-        common_batch parti(m->ctx);
-        int sira = 0;    // partideki metin sayısı
-        jsize ilk = 0;   // partideki ilk metin
-        auto calistir = [&]() -> bool {
-            if (sira == 0) return true;
-            llama_memory_clear(llama_get_memory(m->ctx), true);
-            if (llama_process(m->ctx, LLAMA_PROCESS_TYPE_DECODE, parti.get()) != 0) return false;
-            for (int s = 0; s < sira; s++) {
-                const float * e = llama_get_embeddings_seq(m->ctx, s);
-                if (!e) return false;
-                std::memcpy(sonuc.data() + (size_t) (ilk + s) * m->boyut, e, sizeof(float) * m->boyut);
-            }
-            ilk += sira;
-            sira = 0;
-            parti.clear();
-            return true;
-        };
+        std::vector<std::vector<llama_token>> l;
         for (jsize i = 0; i < n; i++) {
             auto ja = (jbyteArray) env->GetObjectArrayElement(jmetinler, i);
-            const std::vector<llama_token> b = belirtecler(m, dize(env, ja));
+            l.push_back(belirtecler(m, dize(env, ja)));
             env->DeleteLocalRef(ja);
-            // Kısa parçalar tek çalıştırmada birlikte hesaplanır (birbirlerini görmezler).
-            if (sira >= ANLAM_SIRA || parti.size() + (int) b.size() > m->en_cok) {
-                if (!calistir()) return nullptr;
-            }
-            for (size_t j = 0; j < b.size(); j++) parti.add(b[j], (llama_pos) j, sira, true);
-            sira++;
         }
-        if (!calistir()) return nullptr;
+        const bool tamam = diziler(m, l, [&](size_t i, const float * e) { std::memcpy(sonuc.data() + i * m->boyut, e, sizeof(float) * m->boyut); });
+        if (!tamam) return nullptr;
         jfloatArray r = env->NewFloatArray((jsize) sonuc.size());
         if (r) env->SetFloatArrayRegion(r, 0, (jsize) sonuc.size(), sonuc.data());
         return r;
@@ -306,7 +327,33 @@ Java_tr_mehaz_app_motor_ModelYerel_vektor(JNIEnv * env, jobject, jlong t, jobjec
     return nullptr;
 }
 
-// Sohbet: roller 0 sistem · 1 kullanıcı · 2 model; son mesaj kullanıcınındır. Düşünme kipi kapalı.
+// Eleyici: her metnin [soru]ya uygunluğu (ham puan, sigmoid uygulanmamış) · null: hata ya da durduruldu
+JNIEXPORT jfloatArray JNICALL
+Java_tr_mehaz_app_motor_ModelYerel_puan(JNIEnv * env, jobject, jlong t, jbyteArray jsoru, jobjectArray jmetinler) {
+    Model * m = tut(t);
+    try {
+        const jsize n = env->GetArrayLength(jmetinler);
+        const std::string soru = dize(env, jsoru);
+        std::vector<float> sonuc((size_t) n);
+        std::vector<std::vector<llama_token>> l;
+        for (jsize i = 0; i < n; i++) {
+            auto ja = (jbyteArray) env->GetObjectArrayElement(jmetinler, i);
+            l.push_back(cift(m, soru, dize(env, ja)));
+            env->DeleteLocalRef(ja);
+        }
+        if (!diziler(m, l, [&](size_t i, const float * e) { sonuc[i] = e[0]; })) return nullptr;
+        jfloatArray r = env->NewFloatArray(n);
+        if (r) env->SetFloatArrayRegion(r, 0, n, sonuc.data());
+        return r;
+    } catch (const std::exception & e) {
+        LOGE("puan: %s", e.what());
+    } catch (...) {
+    }
+    return nullptr;
+}
+
+// Sohbet: roller 0 sistem · 1 kullanıcı · 2 model; son mesaj kullanıcınındır. Son mesaj modelinse yarım cevaptır: istemin
+// sonuna aynen eklenir, yazma oradan sürer. Düşünme kipi kapalı.
 // sicaklik 0 ise hep en olası kelime (aynı soruya aynı cevap). Kullanıcı metnindeki özel işaretler komut sayılmaz.
 // akis (null olabilir): her tam UTF-8 parçada çağrılır, false dönerse yazma durur (3).
 // Dönüş: UTF-8 metin · null: hata, kodu hata[0]'da: 1 sığmadı · 2 işleme · 3 durduruldu · 4 şablon
@@ -320,13 +367,14 @@ Java_tr_mehaz_app_motor_ModelYerel_yaz(JNIEnv * env, jobject, jlong t, jintArray
         std::vector<jint> roller((size_t) n);
         env->GetIntArrayRegion(jroller, 0, n, roller.data());
         common_chat_templates_inputs girdi;
+        std::string yarim;
         for (jsize i = 0; i < n; i++) {
             auto a = (jbyteArray) env->GetObjectArrayElement(jmetinler, i);
             common_chat_msg msg;
             msg.role = roller[(size_t) i] == 0 ? "system" : roller[(size_t) i] == 2 ? "assistant" : "user";
             msg.content = dize(env, a);
             env->DeleteLocalRef(a);
-            girdi.messages.push_back(msg);
+            if (i == n - 1 && roller[(size_t) i] == 2) yarim = msg.content; else girdi.messages.push_back(msg);
         }
         girdi.add_generation_prompt = true;
         girdi.use_jinja = true;
@@ -345,6 +393,10 @@ Java_tr_mehaz_app_motor_ModelYerel_yaz(JNIEnv * env, jobject, jlong t, jintArray
             return hata(4);
         }
         if (b.empty()) return hata(4);
+        if (!yarim.empty()) {
+            const auto x = common_tokenize(vocab, yarim, false, false);
+            b.insert(b.end(), x.begin(), x.end());
+        }
         if ((int) b.size() + BAGLAM_PAYI >= m->baglam) return hata(1);
 
         // Sabit sistem istemi gibi ortak baş yeniden işlenmez.

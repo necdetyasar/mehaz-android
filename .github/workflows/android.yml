@@ -73,17 +73,13 @@ jobs:
           fi
           echo "INTERNET izni yok."
 
-      - name: APK özeti (SHA-256) ve boyut sınırı
+      - name: APK özeti (SHA-256) ve boyut
         run: |
           cd app/build/outputs/apk/debug
           sha256sum *.apk | tee SHA256SUMS.txt
-          # K70: debug APK (arm64 + x86_64, küçültülmemiş) sınırı aşarsa bir fazlalık girmiştir.
-          # K74: pdfium her ABI için ~7 MB (sıkıştırılmadan saklanır) → sınır 60 MB'tan 72 MB'a. Release (yalnız arm64) 50 MB kalır.
           BOYUT=$(stat -c %s $(ls *.apk | head -1))
           echo "Debug APK: $((BOYUT / 1024)) KB"
-          # K90: sherpa-onnx (Dinleme, Ses; her ABI için ~11 MB) → sınır 135 MB.
-          # K75: Tesseract (her ABI için yerel kütüphane) + tessdata_fast tur/ara (~6 MB) → sınır 110 MB. Release 50 MB kalır.
-          if [ "$BOYUT" -gt 141557760 ]; then echo "::error::Debug APK $((BOYUT / 1048576)) MB; sınır 135 MB."; exit 1; fi
+          # Boyut sınırı yok (kullanıcı kararı, K94); yalnız bilgi.
           echo "### Debug APK" >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           cat SHA256SUMS.txt >> "$GITHUB_STEP_SUMMARY"
@@ -149,11 +145,8 @@ jobs:
           cd app/build/outputs/apk/release
           sha256sum app-release.apk | tee SHA256SUMS.txt
           BOYUT=$(stat -c %s app-release.apk)
-          # K70: uygulama sade. K76: Waraqa (ONNX Runtime ~10 MB + modeller ~14 MB) ve llama.cpp (~5 MB) → 75 MB. K90: ses motoru (sherpa-onnx ~11 MB) → sınır 85 MB.
-          if [ "$BOYUT" -gt 89128960 ]; then
-            echo "::error::Release APK $((BOYUT / 1048576)) MB; sınır 85 MB."
-            exit 1
-          fi
+          # Boyut sınırı yok (kullanıcı kararı, K94); yalnız bilgi.
+          echo "Release APK $((BOYUT / 1048576)) MB"
           {
             echo "### Release APK (imzalı)"
             echo '```'

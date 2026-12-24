@@ -48,9 +48,11 @@ internal fun SorHazirligi(onAramaAyari: () -> Unit, onModeller: () -> Unit) {
     val context = LocalContext.current
     LaunchedEffect(Unit) { Modeller.yukle(context) }
     val pasif = Modeller.liste != null && ModelRolu.ANLAM !in Modeller.secili
+    val eleyicisiz = Modeller.liste != null && ModelRolu.ELEYICI !in Modeller.secili
     val metin = when {
         Modeller.liste == null -> null
         pasif -> "Anlam modeli pasif"
+        ModelRolu.ELEYICI !in Modeller.secili -> "Eleyici modeli pasif"
         else -> when (val d = AnlamDizinleyici.durum) {
             is TaramaDurumu.Suruyor -> "Taranıyor · %${yuzde(d.hazir, d.toplam)}"
             is TaramaDurumu.Bekliyor -> "Tarama bekliyor · ${d.sebep}"
@@ -60,8 +62,8 @@ internal fun SorHazirligi(onAramaAyari: () -> Unit, onModeller: () -> Unit) {
         }
     } ?: return
     Row(verticalAlignment = Alignment.CenterVertically) {
-        TextButton(onClick = if (pasif) onModeller else onAramaAyari) { Text(metin, textAlign = TextAlign.Center) }
-        if (AnlamDizinleyici.durum is TaramaDurumu.Suruyor && !pasif) PilIsisi()
+        TextButton(onClick = if (pasif || eleyicisiz) onModeller else onAramaAyari) { Text(metin, textAlign = TextAlign.Center) }
+        if (AnlamDizinleyici.durum is TaramaDurumu.Suruyor && !pasif && !eleyicisiz) PilIsisi()
     }
 }
 

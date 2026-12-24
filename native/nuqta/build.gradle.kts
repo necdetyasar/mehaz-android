@@ -59,5 +59,6 @@ kotlin {
 
 dependencies {
     implementation(project(":core:pdf"))
+    implementation(libs.litertlm.android)
     testImplementation(libs.junit)
 }

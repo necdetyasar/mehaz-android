@@ -150,7 +150,13 @@ object Yedek {
                 if (anlamSilindi) s.calistir("DELETE FROM sem_gen")
                 // Konuşmaların anlam vektörleri de türetilmiştir; geri yüklenince yeniden kurulur (3.4.0, K90).
                 val izSilindi = s.tek("SELECT 1 FROM sqlite_master WHERE name='recall'") { 1 } != null && s.calistir("DELETE FROM recall") > 0
-                sikistir = anlamSilindi || hafizaSilindi || izSilindi
+                // Kelime kökleri de öyle (3.7.0, K94): sayfalar geri yazılınca sıraya girer.
+                val kokSilindi = s.tek("SELECT 1 FROM sqlite_master WHERE name='page_word'") { 1 } != null
+                if (kokSilindi) {
+                    s.calistir("INSERT INTO page_word(page_word) VALUES('delete-all')")
+                    s.calistir("INSERT OR IGNORE INTO word_todo SELECT id FROM page")
+                }
+                sikistir = anlamSilindi || hafizaSilindi || izSilindi || kokSilindi
                 if (kapsam == YedekKapsami.KISISEL) s.islem { KITAP_ICERIGI.forEach { t -> s.calistir("DELETE FROM $t") } }
                 butunluk(s)
             }

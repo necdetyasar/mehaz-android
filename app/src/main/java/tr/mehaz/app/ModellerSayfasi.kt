@@ -64,7 +64,8 @@ private const val SUPERTONIC = "sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar
 
 private val TARIFLER = mapOf(
     ModelRolu.ANLAM to Tarif("EmbeddingGemma", "334 MB", "huggingface.co/ggml-org/embeddinggemma-300M-GGUF", listOf("embeddinggemma-300M-Q8_0.gguf")),
-    ModelRolu.DIL to Tarif("Gemma 4 E4B", "4,6 GB", "huggingface.co/ggml-org/gemma-4-E4B-it-GGUF", listOf("gemma-4-E4B-it-Q4_0.gguf")),
+    ModelRolu.ELEYICI to Tarif("Multilingual Reranker", "157 MB", "huggingface.co/Q-P1NG/multilingual-reranker-small-GGUF", listOf("multilingual-reranker-small-v1.2-Q8_0.gguf")),
+    ModelRolu.DIL to Tarif("Gemma 4 E4B", "3,2 GB", "huggingface.co/litert-community/gemma-4-E4B-it-litert-lm", listOf("gemma-4-E4B-it.litertlm")),
     ModelRolu.DINLEME to Tarif("mihu Türkçe", "71 MB", "huggingface.co/mihuai/turkish-stt-66m-v2/tree/main", listOf("encoder.int8.onnx", "decoder.int8.onnx", "joiner.int8.onnx", "tokens.txt")),
     ModelRolu.ARAPCA_DINLEME to Tarif("Nemotron", "475 MB", "github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/$NEMOTRON", listOf(NEMOTRON)),
     ModelRolu.EZBER to Tarif("Quran ASR", "36 MB", "huggingface.co/Abdou/quran-asr-small/tree/main", listOf("model.int8.onnx", "tokens.txt")),
@@ -80,6 +81,7 @@ private val NUQTA_TARIFI = Tarif("Nuqta", "765 MB", "huggingface.co/SalahALHaism
 internal fun ModellerSayfasi(onKarsilastir: () -> Unit) {
     val context = LocalContext.current
     LaunchedEffect(Unit) { Modeller.yukle(context) }
+    DisposableEffect(Unit) { onDispose { Modeller.hatayiKapat() } }
     var kaldirilacak by remember { mutableStateOf<ModelKaydi?>(null) }
     var eklenenRol by rememberSaveable { mutableStateOf(ModelRolu.ANLAM) }
     var tarif by rememberSaveable { mutableStateOf<ModelRolu?>(null) }
@@ -99,7 +101,7 @@ internal fun ModellerSayfasi(onKarsilastir: () -> Unit) {
             {
                 ModelSatiri(
                     modelAdi(k.ad), Modeller.boyutYaz(k.bayt), aktif = Modeller.secili[rol] == k.id,
-                    ek = k.aciklama.takeIf { rol.sesli && it.isNotBlank() }, onDegis = { if (it) Modeller.sec(context, k) else Modeller.pasif(context, k) },
+                    ek = Modeller.grafikte(context, k)?.let { if (it) "Grafik çipi" else "İşlemci" } ?: k.aciklama.takeIf { rol.sesli && it.isNotBlank() }, onDegis = { if (it) Modeller.sec(context, k) else Modeller.pasif(context, k) },
                     uyari = k.uyari,
                     menu = (if (rol.sesli) emptyList() else listOf("Ayar dosyası" to { tarifModeli = k.id; tarifSecici.launch(arrayOf("*/*")) })) + ("Kaldır" to { kaldirilacak = k }),
                 )
@@ -118,6 +120,7 @@ internal fun ModellerSayfasi(onKarsilastir: () -> Unit) {
     }
 
     bolum(ModelRolu.ANLAM)
+    bolum(ModelRolu.ELEYICI)
     bolum(ModelRolu.DIL)
     OkumaModelleri()
     bolum(ModelRolu.DINLEME)

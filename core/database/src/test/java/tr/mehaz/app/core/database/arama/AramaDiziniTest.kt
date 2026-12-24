@@ -74,6 +74,7 @@ class AramaDiziniTest {
         }
         hazir().use { vt ->
             var parti = 0
+            vt.calistir("DELETE FROM word_todo") // yalnız lafız dizininin partileri sayılsın
             assertEquals(AramaDizini.Sonuc.IPTAL, AramaDizini(vt).calis(parti = 4, iptalMi = { parti++ >= 3 }))
             val ara = AramaDizini(vt).durum()
             assertEquals(12, ara.hazirSayfa)
@@ -141,6 +142,7 @@ class AramaDiziniTest {
         hazir().use { vt ->
             val d = AramaDizini(vt)
             var sayac = 0
+            vt.calistir("DELETE FROM word_todo")
             val gorulen = ArrayList<AramaDizini.Durum>()
             assertEquals(AramaDizini.Sonuc.YER_YOK, d.calis(parti = 5, yerVar = { sayac++ < 2 }, ilerleme = { gorulen += it }))
             assertEquals(listOf(5, 10), gorulen.map { it.hazirSayfa })

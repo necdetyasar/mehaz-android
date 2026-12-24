@@ -5,6 +5,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import tr.mehaz.app.motor.DilModeli.Rol
 
 class KirikManaTest {
     private val asil = "مَنْ كَتَبَ إِلَى جَارٍ رُقْعَةً مِنْ رُقَعِ السَّفَرِ، كَتَبَ الْجَارُ إِلَيْهِ"
@@ -61,17 +62,13 @@ class KirikManaTest {
     }
 
     @Test
-    fun istisnaliHukumTaninir() {
-        assertTrue(KirikMana.istisnaVar("ولا يَجُوزُ المسحُ إلَّا أنْ يَكُونَا مُنَعَّلَيْنِ"))
-        assertTrue(!KirikMana.istisnaVar("ولا يجوز المسح"))
-        assertTrue(!KirikMana.istisnaVar("الماء طاهر"))
-    }
-
-    @Test
-    fun topluManaTurkceOlmali() {
-        assertEquals("Su temizdir.", MimIstemleri.manayiDenetle("Toplu mana: Su\ntemizdir."))
-        assertNull(MimIstemleri.manayiDenetle("الماء طاهر"))
-        assertNull(MimIstemleri.manayiDenetle("  \n"))
-        assertTrue(MimIstemleri.kirikMana("مَاءٌ", "su").last().second.contains("ماء"))
+    fun istemMetniVeYarimYaziyiTasir() {
+        val l = MimIstemleri.kirikMana("مَاءٌ")
+        assertEquals(Rol.KULLANICI, l.last().first)
+        assertTrue(l.last().second.contains("ماء"))
+        val y = MimIstemleri.kirikMana("مَاءٌ", "ماء | su\n").last()
+        assertEquals(Rol.MODEL, y.first)
+        assertEquals("ماء | su\n", y.second)
+        assertTrue(l.none { "Toplu" in it.second })
     }
 }

@@ -14,6 +14,8 @@ import tr.mehaz.app.core.database.MiniJson
 import tr.mehaz.app.core.database.anlam.Vektor
 import tr.mehaz.app.motor.AnlamModeli
 import tr.mehaz.app.motor.DilModeli
+import tr.mehaz.app.motor.EleyiciModeli
+import tr.mehaz.app.motor.GrafikKaydi
 import tr.mehaz.app.motor.ModelHatasi
 import java.io.File
 import java.security.MessageDigest
@@ -38,13 +40,19 @@ object Modeller {
     var eklemeHatasi: Pair<ModelRolu, String>? by mutableStateOf(null)
         private set
 
+    /** Ekrandan çıkınca kırmızı yazı kalkar (3.7.0, K94). */
+    fun hatayiKapat() { eklemeHatasi = null }
+
     private val isci = Executors.newSingleThreadExecutor()
     private val ana = Handler(Looper.getMainLooper())
     private const val ETIKET = "MehazModeller"
 
     private fun kok(c: Context) = File(c.filesDir, "modeller")
     private fun ayar(c: Context) = c.getSharedPreferences("mim", Context.MODE_PRIVATE)
-    fun dosya(c: Context, k: ModelKaydi) = File(File(kok(c), k.id), "model.gguf")
+    fun dosya(c: Context, k: ModelKaydi) = File(File(kok(c), k.id), dosyaAdi(k))
+
+    /** LiteRT-LM dosyayı uzantısından tanır. */
+    private fun dosyaAdi(k: ModelKaydi) = if (k.mimari == LITERT) "model.litertlm" else "model.gguf"
 
     /** Birkaç dosyalı modelin dosyaları, [ModelKaydi.dosyalar] sırasıyla. */
     fun dosyalar(c: Context, k: ModelKaydi): List<File> = k.dosyalar.map { File(File(kok(c), k.id), it.first) }
@@ -54,7 +62,7 @@ object Modeller {
         liste?.let { return it }
         kok(c).listFiles()?.filter { it.name.endsWith(".tmp") }?.forEach { it.deleteRecursively() }
         val l = kok(c).listFiles().orEmpty().filter { it.isDirectory }.mapNotNull { d ->
-            runCatching { ModelKaydi.oku(File(d, "tarif.json").readText()).takeIf { k -> k.id == d.name && (if (k.dosyalar.isEmpty()) File(d, "model.gguf").length() == k.bayt else k.dosyalar.all { File(d, it.first).length() == it.second }) } }
+            runCatching { ModelKaydi.oku(File(d, "tarif.json").readText()).takeIf { k -> k.id == d.name && (if (k.dosyalar.isEmpty()) File(d, dosyaAdi(k)).length() == k.bayt else k.dosyalar.all { File(d, it.first).length() == it.second }) } }
                 // Denenirken uygulama kapandıysa yarım kalan klasör yer kaplamasın.
                 .getOrNull().also { if (it == null && !File(d, "tarif.json").exists()) d.deleteRecursively() }
         }.sortedBy { it.ad }
@@ -186,6 +194,7 @@ object Modeller {
         try {
             val md = MessageDigest.getInstance("SHA-256")
             var say = 0L
+            var litert = false
             (c.contentResolver.openInputStream(uri) ?: throw ModelHatasi("Dosya açılamadı.")).use { g ->
                 gecici.outputStream().use { o ->
                     val t = ByteArray(1 shl 20)
@@ -193,8 +202,10 @@ object Modeller {
                     while (true) {
                         val n = g.read(t)
                         if (n < 0) break
-                        if (say == 0L && !(n >= 4 && t[0] == 'G'.code.toByte() && t[1] == 'G'.code.toByte() && t[2] == 'U'.code.toByte() && t[3] == 'F'.code.toByte())) {
-                            throw ModelHatasi("Model dosyası değil (.gguf olmalı).")
+                        if (say == 0L) litert = imza(t, n, "LITERTLM")
+                        // Grafik çipinde çalışan tür yalnız Dil içindir (3.7.0, K94).
+                        if (say == 0L && !imza(t, n, "GGUF") && !(rol == ModelRolu.DIL && litert)) {
+                            throw ModelHatasi(if (rol == ModelRolu.DIL) "Model dosyası değil (.litertlm ya da .gguf olmalı)." else "Model dosyası değil (.gguf olmalı).")
                         }
                         md.update(t, 0, n)
                         o.write(t, 0, n)
@@ -209,7 +220,7 @@ object Modeller {
             adim(rol, "Model deneniyor")
             val hedef = File(k, id).apply { deleteRecursively(); mkdirs() }
             try {
-                val f = File(hedef, "model.gguf")
+                val f = File(hedef, if (litert) "model.litertlm" else "model.gguf")
                 if (!gecici.renameTo(f)) throw ModelHatasi("Dosya yerine konamadı.")
                 return dene(c, rol, id, ad, say, f).also { yaz(c, it) }
             } catch (t: Throwable) {
@@ -221,10 +232,15 @@ object Modeller {
         }
     }
 
+    private fun imza(t: ByteArray, n: Int, s: String) = n >= s.length && s.indices.all { t[it] == s[it].code.toByte() }
+
+    /** Dil modeli grafik çipinde mi çalışıyor; GGUF'ta null (hep işlemci). */
+    fun grafikte(c: Context, k: ModelKaydi): Boolean? = if (k.mimari == LITERT) GrafikKaydi.of(dosya(c, k)).denenebilir() else null
+
     /** Modeli açar, künyesine göre tarifini bulur ve küçük bir işle dener. */
     private fun dene(c: Context, rol: ModelRolu, id: String, dosyaAdi: String, bayt: Long, f: File): ModelKaydi {
         val tarifler = c.assets.open("mim/tarifler.json").use { String(it.readBytes(), Charsets.UTF_8) }
-        val yalin = dosyaAdi.removeSuffix(".gguf")
+        val yalin = dosyaAdi.removeSuffix(".gguf").removeSuffix(".litertlm")
         val klasor = c.applicationInfo.nativeLibraryDir
         if (rol == ModelRolu.ANLAM) {
             // Tarif künyeye bağlı, havuzlama tarife: model önce kendi ayarıyla açılıp tanınır.
@@ -236,13 +252,27 @@ object Modeller {
                 ModelKaydi(id, rol, yalin, dosyaAdi, bayt, kunye.mimari, kunye.aciklama, m.boyut, tarif)
             }
         }
-        return DilModeli.ac(f, klasor, 1024, 6).use { m ->
+        if (rol == ModelRolu.ELEYICI) {
+            return EleyiciModeli.ac(f, klasor, 384, 4).use { m ->
+                val tarif = ModelTarifi.sec(tarifler, rol, listOf(yalin, m.kunye.ad, m.kunye.mimari))
+                val p = m.puanla(MimIstemleri.DENEME_SORUSU, listOf("Abdestin farzları dörttür: yüzü yıkamak, kolları yıkamak, başı meshetmek, ayakları yıkamak.", "Deniz kıyısında rüzgâr esiyordu."))
+                if (p[0] < tarif.esik || p[1] >= tarif.esik) throw ModelHatasi("Model doğru çalışmadı.")
+                ModelKaydi(id, rol, yalin, dosyaAdi, bayt, m.kunye.mimari, m.kunye.aciklama, 0, tarif)
+            }
+        }
+        fun dil(): Pair<ModelKaydi, Boolean> = DilModeli.ac(f, klasor, ModelTarifi().baglam, 6).use { m ->
             val kunye = m.kunye
             val tarif = ModelTarifi.sec(tarifler, rol, listOf(yalin, kunye.ad, kunye.mimari))
-            val cevap = m.yaz(ceviriMesajlari(tarif, MimIstemleri.DENEME_SORUSU), 60)
+            // Grafik çipi hata verirse de işlemciye dönülür; işlemcideki hata modelin hatasıdır.
+            val cevap = try { m.yaz(ceviriMesajlari(tarif, MimIstemleri.DENEME_SORUSU), 60) } catch (t: ModelHatasi) { if (!m.grafik) throw t; "" }
             val uyari = if (MimIstemleri.ceviriyiDenetle(cevap) == null) "Deneme sorusunu Arapçaya çeviremedi" else null
-            ModelKaydi(id, rol, yalin, dosyaAdi, bayt, kunye.mimari, kunye.aciklama, 0, tarif, uyari)
+            ModelKaydi(id, rol, yalin, dosyaAdi, bayt, kunye.mimari, kunye.aciklama, 0, tarif, uyari) to m.grafik
         }
+        val (k, grafik) = dil()
+        if (k.uyari == null || !grafik) return k
+        // Bazı telefonların grafik çipinde yazı bozuk çıkıyor.
+        GrafikKaydi.of(f).kapat()
+        return dil().first
     }
 
     fun ceviriMesajlari(t: ModelTarifi, soru: String) = listOf(
@@ -252,5 +282,6 @@ object Modeller {
     fun boyutYaz(bayt: Long): String =
         if (bayt >= 1L shl 30) "%.1f GB".format(java.util.Locale.forLanguageTag("tr"), bayt / (1L shl 30).toDouble()) else "${bayt / (1L shl 20)} MB"
 
+    private const val LITERT = "litertlm"
     internal const val EN_AZ_BOS_YER = 500L * 1024 * 1024
 }

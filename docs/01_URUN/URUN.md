@@ -5,7 +5,7 @@
 - İnternetsiz, reklamsız, hesapsız. Kitap, not, sohbet, hafıza ve model telefonda kalır.
 - 3.0.0: **Kütüphane ve okuyucu**, kelime araması, Defterim, OCR'lı kitap ekleme.
 - 3.1.0 (K81): **Mim** (ميم) — Sor: kitaplarda anlamca arama. 
-- 3.2.0 (K82): okuyucuda **Mana** (kırık ve toplu mana). 
+- 3.2.0 (K82): okuyucuda **Mana** (3.7.0, K94: yalnız kırık mana). 
 - 3.3.0 (K84): sohbet ve hafıza; 3.3.1'de adı **Mim** oldu (K86).
 - 3.3.1 (K86): yeni düzen; her işin tek yeri var, modeller Aktif/Pasif, pil ısısı. 
 - 3.3.2 (K87): Mim'in tek karakteri ve kendi odası, ezber defteri, hatırlatma, ısı kuralı. 3.4.0 (K90): Dinleme ve Ses, eski sözleri hatırlama, Arapça dersi. 3.5.0 (K92): pil tasarrufu, haftalık yedek, Mim kilidi, İngilizce dersi, Tekrar, ezber dinleme. 3.6.0 (K93): kitabı dinleme, etiket, toplu kaydetme, konuşma adı, ana ekran aracı.
@@ -15,7 +15,7 @@
 | | Bul | Sor | Mim (3.3.0; eski adı Konuş) |
 |---|---|---|---|
 | İş | Yazılan kelimeyi arar | Soruya anlamca yakın yerleri bulur | Arkadaşlık, hafıza, ezber takibi |
-| Model | Yok | Anlam; isteğe bağlı Dil | Dil, sonra ses |
+| Model | Yok | Anlam, Eleyici; isteğe bağlı Dil | Dil, sonra ses |
 | Yazdığı | Yok | Cevap yazmaz, yer gösterir | Sohbet; "Söyledikleri kaynak değildir" |
 | Kişisel hafıza | Yok | Yok (yalnız ilgili / ilgisiz işaretleri, telefonda) | Var; görülür, düzeltilir, silinir |
 | Dinî soru | — | Kitaptaki yerleri gösterir | Sor'a yollar |
@@ -41,7 +41,7 @@ Arayüzde bu adlar kullanılır. Mim'in ekran adları: `docs/05_ARAMA_MIM/EKRANL
 | Defterim › Ezber defteri (K87) | **Yeni ders · Yakın tekrar · Eski tekrar**; **Sağlam · İyi · Zayıf · Yarım kaldı**; **Ezberim · Düzenim**; **Ezberimi dinle** (K92) | Ezber mushaftan yapılır, defter takip eder; dinleme yalnız kelimeye bakar |
 | Ezber bildirimi (K87) | **Ertele · Tamamlandı** | Kapalı başlar; Düzenim'den açılır |
 | Araştır › Bul (K69) | **Tam ifade · Tüm kelimeler** | Eşleşme |
-| Okuyucu, Arapça seçim (K82) | **Mana** → **Kırık mana · Toplu mana · Yakın yerler** | "Yapay zekâ yazdı, yanılabilir" |
+| Okuyucu, Arapça seçim (K82) | **Mana** (kırık mana; K94) · **Durdur / Devam** | "Yapay zekâ yazdı, yanılabilir" |
 | Okuyucu, altta (K93) | **Dinle**; açıkken *Önceki paragraf · Durdur / Sürdür · Sonraki paragraf · Dinlemeyi kapat* | Yalnız simge; Türkçe okunur, Arapça atlanır |
 | Defterim kaydı (K93) | **Etiket** | Süzgeçte **Etiket** satırı |
 | Araştır sonuçları (K93) | **N yeri kaydet** → **Geri al** | Pasajlar'a gider |
@@ -52,7 +52,7 @@ Arayüzde bu adlar kullanılır. Mim'in ekran adları: `docs/05_ARAMA_MIM/EKRANL
 | Araştır süzgeci (K76) | **Dil: Hepsi · Türkçe · Arapça** | Kitabın diline göre; "Karma" kitap Türkçe ve Arapça'da da çıkar |
 | Kitap bilgisi (K76, 11.6) | **Dil: Türkçe · Arapça · Karma** | Bilgileri düzenle; Karma soldan sağa okunur |
 | Okuyucu (K76) | **Başlık olarak ekle** (seçim çubuğu) · İçindekiler **Düzenle / Bitti** · **Gizlenen başlıkları geri getir** | Kullanıcı başlığı yedeğe girer |
-| Ayarlar › Modeller (K86) | **Anlam · Dil · Dinleme · Ders dinleme · Ezber dinleme · Ses · Okuma**, **Pil tasarrufu**, **Okuma hızı** (K92), **Karşılaştır**; model satırında **Aktif / Pasif** anahtarı, **Ekle · Ayar dosyası · Kaldır** | Pasif model çalışmaz, bellekten çıkar, dosyası kalır. Okuma: Tesseract ve Waraqa yerleşik, Nuqta isteğe bağlı |
+| Ayarlar › Modeller (K86) | **Anlam · Eleyici (K94) · Dil · Dinleme · Ders dinleme · Ezber dinleme · Ses · Okuma**, **Pil tasarrufu**, **Okuma hızı** (K92), **Karşılaştır**; model satırında **Aktif / Pasif** anahtarı, **Ekle · Ayar dosyası · Kaldır** | Pasif model çalışmaz, bellekten çıkar, dosyası kalır. Okuma: Tesseract ve Waraqa yerleşik, Nuqta isteğe bağlı |
 | Kütüphane › + (K86) | **Dosya · Fotoğraf · Kamera**; ayrıntıda **Duraklat · Sürdür · İptal** | Kamera sistem uygulamasıyla, izin istemez |
 | Kitap bilgisi (K66) | **Baskı · Şerh ettiği kitap** | Kütüphane › kitap › Düzenle; elle girilir, otomatik eşleştirme yok |
 | Ayarlar (K86) | **Görünüm · Bildirimler** / **Modeller · Arama** / **Yedekleme · Depolama · Bakım** / **Hakkında** | Satırın sağında o anki değer; Hakkında › Gizlilik · Lisanslar |

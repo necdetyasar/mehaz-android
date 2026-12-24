@@ -35,6 +35,7 @@ internal object ModelYerel {
     external fun okunan(t: Long): Int
     external fun kunye(t: Long): ByteArray
     external fun vektor(t: Long, metinler: Array<ByteArray>): FloatArray?
+    external fun puan(t: Long, soru: ByteArray, metinler: Array<ByteArray>): FloatArray?
     external fun yaz(t: Long, roller: IntArray, metinler: Array<ByteArray>, enCok: Int, sicaklik: Float, tohum: Int, akis: Akis?, hata: IntArray): ByteArray?
 }
 
@@ -44,11 +45,21 @@ class ModelHatasi(mesaj: String, val durduruldu: Boolean = false) : Exception(me
 /** GGUF'un kendi bilgisi: [mimari] (ör. "gemma4"), [ad], [aciklama] (ör. "gemma3 300M Q8_0"). */
 data class ModelKunyesi(val mimari: String, val ad: String, val aciklama: String)
 
-/** Açık bir model. Bütün çağrılar nesnenin kilidindedir; [durdur] beklemeden süren işi keser. */
-abstract class AcikModel internal constructor(private var t: Long) : AutoCloseable {
+/** Açık model: süren işi başka iş parçacığından kesilebilir. */
+interface SurenModel : AutoCloseable {
+    /** Süren hesabı keser; [surdur] çağrılana dek yeni iş de başlamaz. */
+    fun durdur()
+    fun surdur()
+
+    /** Süren işte istemin okunan yüzdesi; okunmuyorsa ya da bilinmiyorsa null. Beklemez. */
+    fun okunan(): Int?
+}
+
+/** llama.cpp ile açık bir model. Bütün çağrılar nesnenin kilidindedir; [durdur] beklemeden süren işi keser. */
+abstract class AcikModel internal constructor(private var t: Long) : SurenModel {
     private val durdurKilidi = Any()
 
-    protected fun <T> kullan(blok: (Long) -> T): T = synchronized(this) {
+    internal fun <T> kullan(blok: (Long) -> T): T = synchronized(this) {
         check(t != 0L) { "model kapalı" }
         blok(t)
     }
@@ -58,13 +69,11 @@ abstract class AcikModel internal constructor(private var t: Long) : AutoCloseab
         ModelKunyesi(a.getOrElse(0) { "" }, a.getOrElse(1) { "" }, a.getOrElse(2) { "" })
     }
 
-    /** Süren hesabı keser; [surdur] çağrılana dek yeni iş de başlamaz. */
-    fun durdur() = synchronized(durdurKilidi) { if (t != 0L) ModelYerel.durdur(t, true) }
+    override fun durdur() = synchronized(durdurKilidi) { if (t != 0L) ModelYerel.durdur(t, true) }
 
-    /** Süren işte istemin okunan yüzdesi; okunmuyorsa null. Beklemez. */
-    fun okunan(): Int? = synchronized(durdurKilidi) { if (t != 0L) ModelYerel.okunan(t).takeIf { it >= 0 } else null }
+    override fun okunan(): Int? = synchronized(durdurKilidi) { if (t != 0L) ModelYerel.okunan(t).takeIf { it >= 0 } else null }
 
-    fun surdur() = synchronized(durdurKilidi) { if (t != 0L) ModelYerel.durdur(t, false) }
+    override fun surdur() = synchronized(durdurKilidi) { if (t != 0L) ModelYerel.durdur(t, false) }
 
     override fun close() = synchronized(this) {
         synchronized(durdurKilidi) {
@@ -84,7 +93,7 @@ abstract class AcikModel internal constructor(private var t: Long) : AutoCloseab
                 when (hata[0]) {
                     1 -> "Model açılamadı: dosya bozuk ya da bu model türü bu sürümde desteklenmiyor."
                     2 -> "Model belleğe sığmadı."
-                    3 -> if (anlam) "Bu model anlam araması için vektör üretmiyor." else "Bu dosya konuşan bir dil modeli değil (sohbet şablonu yok)."
+                    3 -> if (havuz == EleyiciModeli.PUAN) "Bu model eleme modeli değil." else if (anlam) "Bu model anlam araması için vektör üretmiyor." else "Bu dosya konuşan bir dil modeli değil (sohbet şablonu yok)."
                     else -> "Model açılırken beklenmeyen hata."
                 },
             )
@@ -110,29 +119,74 @@ class AnlamModeli private constructor(t: Long) : AcikModel(t) {
     }
 }
 
+/** Eleyici (3.7.0, K94): bir metin soruyu karşılıyor mu, 0–1 arası puan. Metin üretmez. */
+class EleyiciModeli private constructor(t: Long) : AcikModel(t) {
+    fun puanla(soru: String, metinler: List<String>): List<Double> = kullan { t ->
+        if (metinler.isEmpty()) return@kullan emptyList()
+        val d = ModelYerel.puan(t, soru.toByteArray(), Array(metinler.size) { metinler[it].toByteArray() }) ?: throw ModelHatasi("Eleyici modeli hesabı tamamlayamadı.")
+        d.map { 1 / (1 + Math.exp(-it.toDouble())) }
+    }
+
+    companion object {
+        internal const val PUAN = 4
+
+        fun ac(dosya: File, kitaplikKlasoru: String, enCok: Int, isSayisi: Int): EleyiciModeli =
+            EleyiciModeli(ac(dosya, kitaplikKlasoru, true, enCok, PUAN, isSayisi))
+    }
+}
+
 /** Dil modeli: sohbet şablonuyla metin üretir. Ürettiği metin hiçbir zaman kaynak sayılmaz. */
-class DilModeli private constructor(t: Long) : AcikModel(t) {
+abstract class DilModeli internal constructor() : SurenModel {
     enum class Rol { SISTEM, KULLANICI, MODEL }
     data class Mesaj(val rol: Rol, val metin: String)
 
-    /** [sicaklik] 0: aynı soruya hep aynı cevap. [akis]: yazıldıkça gelen parçalar. [enCok] 0: metin yalnız işlenir, yazılmaz. */
-    fun yaz(mesajlar: List<Mesaj>, enCok: Int, sicaklik: Float = 0f, tohum: Int = -1, akis: Akis? = null): String = kullan { t ->
-        require(mesajlar.lastOrNull()?.rol == Rol.KULLANICI) { "son mesaj kullanıcının olmalı" }
+    abstract val kunye: ModelKunyesi
+
+    /** Grafik çipinde mi çalışıyor. */
+    open val grafik: Boolean get() = false
+
+    /**
+     * [sicaklik] 0: aynı soruya hep aynı cevap. [akis]: yazıldıkça gelen parçalar. [enCok] 0: metin yalnız işlenir, yazılmaz.
+     * Son mesaj modelinse yarım kalmış cevaptır: kaldığı yerden sürer, dönen metin yalnız devamıdır.
+     */
+    fun yaz(mesajlar: List<Mesaj>, enCok: Int, sicaklik: Float = 0f, tohum: Int = -1, akis: Akis? = null): String {
+        val soru = if (mesajlar.lastOrNull()?.rol == Rol.MODEL) mesajlar.getOrNull(mesajlar.size - 2) else mesajlar.lastOrNull()
+        require(soru?.rol == Rol.KULLANICI) { "son mesaj kullanıcının ya da ona verilen yarım cevap olmalı" }
+        return uret(mesajlar, enCok, sicaklik, tohum, akis)
+    }
+
+    protected abstract fun uret(mesajlar: List<Mesaj>, enCok: Int, sicaklik: Float, tohum: Int, akis: Akis?): String
+
+    companion object {
+        /** Motor dosyanın türüne göre seçilir: GGUF llama.cpp ile işlemcide, LITERTLM grafik çipinde (olmazsa işlemcide). */
+        fun ac(dosya: File, kitaplikKlasoru: String, baglam: Int, isSayisi: Int, acilis: Acilis? = null): DilModeli =
+            if (LitertDil.mi(dosya)) LitertDil.ac(dosya, baglam, isSayisi, acilis)
+            else GgufDil(AcikModel.ac(dosya, kitaplikKlasoru, false, baglam, -1, isSayisi, acilis))
+    }
+}
+
+/** llama.cpp ile çalışan Dil modeli (GGUF). */
+internal class GgufDil(t: Long) : DilModeli() {
+    private val m = object : AcikModel(t) {}
+    override val kunye get() = m.kunye
+    override fun durdur() = m.durdur()
+    override fun surdur() = m.surdur()
+    override fun okunan() = m.okunan()
+    override fun close() = m.close()
+
+    override fun uret(mesajlar: List<Mesaj>, enCok: Int, sicaklik: Float, tohum: Int, akis: Akis?): String = m.kullan { t ->
         val hata = IntArray(1)
         val b = ModelYerel.yaz(
             t, IntArray(mesajlar.size) { mesajlar[it].rol.ordinal }, Array(mesajlar.size) { mesajlar[it].metin.toByteArray() },
             enCok, sicaklik, tohum, akis, hata,
         ) ?: throw when (hata[0]) {
-            1 -> ModelHatasi("Metin modelin alabileceğinden uzun.")
+            1 -> ModelHatasi(SIGMADI)
             3 -> ModelHatasi("Durduruldu.", durduruldu = true)
             4 -> ModelHatasi("Modelin sohbet şablonu çalışmadı.")
             else -> ModelHatasi("Dil modeli yazarken hata verdi.")
         }
         String(b, Charsets.UTF_8)
     }
-
-    companion object {
-        fun ac(dosya: File, kitaplikKlasoru: String, baglam: Int, isSayisi: Int, acilis: Acilis? = null): DilModeli =
-            DilModeli(ac(dosya, kitaplikKlasoru, false, baglam, -1, isSayisi, acilis))
-    }
 }
+
+internal const val SIGMADI = "Metin modelin alabileceğinden uzun."

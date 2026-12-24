@@ -584,9 +584,10 @@ private fun DosyaIslemleri(k: KitapKaydi) {
 @Composable
 private fun ColumnScope.LisansMetni(entry: LicenseEntry) {
     val context = LocalContext.current
-    val text by produceState(initialValue = "", entry.asset) {
+    // Bir megabayta varan metin parça parça çizilir; tek Text ekranı dondururdu (3.7.0).
+    val parcalar by produceState(initialValue = emptyList<String>(), entry.asset) {
         value = withContext(Dispatchers.IO) {
-            context.assets.open(entry.asset).bufferedReader().use { it.readText() }
+            context.assets.open(entry.asset).bufferedReader().useLines { l -> l.chunked(30) { it.joinToString("\n") }.toList() }
         }
     }
     Text(
@@ -594,12 +595,7 @@ private fun ColumnScope.LisansMetni(entry: LicenseEntry) {
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodySmall,
-        modifier = Modifier
-            .weight(1f, fill = false)
-            .padding(top = MehazTokens.Space.S.dp)
-            .verticalScroll(rememberScrollState()),
-    )
+    androidx.compose.foundation.lazy.LazyColumn(Modifier.weight(1f, fill = false).padding(top = MehazTokens.Space.S.dp)) {
+        items(parcalar.size) { Text(parcalar[it], style = MaterialTheme.typography.bodySmall) }
+    }
 }

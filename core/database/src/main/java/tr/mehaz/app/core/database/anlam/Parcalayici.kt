@@ -4,14 +4,15 @@ import tr.mehaz.app.core.database.arama.AramaNormu
 
 /**
  * Anlam dizini parçalaması (3.1.0, K81): sayfanın aranan metni (SayfaMetni.cikar) [KELIME] kelimelik pencerelere
- * bölünür, pencere [ADIM] kelime kayar. Küçük parça ölçümde büyük parçadan iyi çıktı. Parça sayfayı aşmaz; gösterilen
+ * bölünür, pencere [ADIM] kelime kayar. Binlerce kitapta tarama süresi parça sayısıyla arttığı için pencere 3.7.0'da
+ * (K94) 40'tan 80 kelimeye çıktı; ince eleme artık Eleyici'nindir. Parça sayfayı aşmaz; gösterilen
  * metin her zaman veritabanındaki kitap metnidir, [Parca.bas]–[Parca.son] oradaki yeridir.
  */
 object Parcalayici {
-    /** Kurallar değişirse artar; dizin yeni kuşakla yeniden kurulur. 4: küçük pencereler, int8 vektör, parça dili. */
-    const val SURUM = 4
-    const val KELIME = 40
-    const val ADIM = 30
+    /** Kurallar değişirse artar; dizin yeni kuşakla yeniden kurulur. 5: 80 kelimelik pencere ve kısa iz (K94). */
+    const val SURUM = 5
+    const val KELIME = 80
+    const val ADIM = 70
 
     /** [bas], [son]: sayfa metninde karakter aralığı, son hariç. */
     data class Parca(val sira: Int, val bas: Int, val son: Int, val dil: String)

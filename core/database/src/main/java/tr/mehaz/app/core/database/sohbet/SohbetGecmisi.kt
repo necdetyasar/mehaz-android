@@ -135,6 +135,9 @@ class SohbetGecmisi(private val vt: Veritabani) {
      */
     fun kes(sohbetId: String, sira: Int): Int = vt.calistir("DELETE FROM chat_message WHERE thread_id=? AND ord>=?", sohbetId, sira)
 
+    /** Tek tek mesaj siler (uzun bas › Sil, 3.7.0). Silinen mesaj sayısı döner. */
+    fun mesajSil(idler: List<String>): Int = vt.islem { idler.sumOf { vt.calistir("DELETE FROM chat_message WHERE id=?", it) } }
+
     /** Başlığı değiştirir; boş başlık kabul edilmez (false döner). */
     fun yenidenAdlandir(id: String, baslik: String): Boolean {
         val b = baslik.trim().replace(Regex("\\s+"), " ").take(BASLIK_UZUNLUGU)

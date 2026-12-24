@@ -141,7 +141,8 @@ object AnlamDizinleyici {
                     if (!bitti) return
                 }
                 // Tarama bitince ilgisizlik sınırı bir kez ölçülür (3.2.0); ölçülemezse Sor yine çalışır.
-                if (!durdu) runCatching { IlgiSiniri.al(app, i.model, dizin, taze = true) }.onFailure { Log.w(ETIKET, "İlgi sınırı ölçülemedi", it) }
+                // Eleyici varsa sınır gerekmez.
+                if (!durdu && Modeller.model(app, ModelRolu.ELEYICI) == null) runCatching { IlgiSiniri.al(app, i.model, dizin, taze = true) }.onFailure { Log.w(ETIKET, "İlgi sınırı ölçülemedi", it) }
                 if (i.deneme && i === isler.last { it.deneme }) ana.post { if (deneme === d) deneme = null }
                 if (!i.deneme) dizin.durum(i.model.id, i.kitaplar).let { s -> yaz(TaramaDurumu.Hazir(s.hazirKitap, s.toplamSayfa)) }
             }

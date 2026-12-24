@@ -27,6 +27,7 @@ internal class SesOdagi(c: Context, private val kayip: () -> Unit) {
     @Synchronized fun birak() { istek?.let { am.abandonAudioFocusRequest(it) }; istek = null }
 
     companion object {
-        val NITELIK: AudioAttributes = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANT).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
+        /** Medya sesi: telefonun ses tuşları bunu değiştirir. Yardımcı kanalı bazı telefonlarda ayrı ve kısıktır (3.7.0, K94). */
+        val NITELIK: AudioAttributes = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
     }
 }

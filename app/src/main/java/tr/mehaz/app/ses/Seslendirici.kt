@@ -2,11 +2,13 @@ package tr.mehaz.app.ses
 
 import android.content.Context
 import android.media.AudioFormat
+import android.media.AudioManager
 import android.media.AudioTrack
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
+import android.widget.Toast
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -78,6 +80,7 @@ object Seslendirici {
         sus()
         Dinleyici.iptal()
         val app = c.applicationContext
+        if (app.getSystemService(AudioManager::class.java).getStreamVolume(AudioManager.STREAM_MUSIC) == 0) Toast.makeText(app, "Medya sesi kapalı", Toast.LENGTH_SHORT).show()
         val o = Okuma(kimlik, sonra)
         suren = o
         okunan = kimlik

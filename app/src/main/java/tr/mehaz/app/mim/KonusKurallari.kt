@@ -363,10 +363,12 @@ internal object KonusGecmisi {
 internal object KonusAsamasi {
     /** Bu kadar süre hiç ilerleme olmazsa iş bırakılır. */
     const val EN_COK_BEKLEME = 180_000L
+    /** Grafik çipi ilk açılışta modeli kendine göre hazırlar, arada yüzde vermez (3.7.0, K94). */
+    const val EN_COK_ACILIS = 600_000L
 
     /** [acilan]: modelin açılan yüzdesi; [okunan]: istemin okunan yüzdesi; [parca]: yazılan parça. */
     fun yazi(acilan: Int?, okunan: Int?, parca: Int): String? = when {
-        acilan != null -> "Model açılıyor · %${acilan.coerceIn(0, 100)}"
+        acilan != null -> "Model açılıyor" + if (acilan > 0) " · %${acilan.coerceAtMost(100)}" else ""
         okunan != null -> "Okuyor" + if (okunan > 0) " · %$okunan" else ""
         parca > 0 -> "Yazıyor"
         else -> null
