@@ -253,6 +253,19 @@ data class Pasaj(
             return Pasaj(metin.substring(a, z), vurgular, a > 0, z < metin.length, gecis)
         }
 
+        /**
+         * Anlam eşleşmesinin pasajı (Görev 6.3c): sayfa metninde parçanın başından itibaren 2–4 satır, boyasız
+         * (anlam eşleşmesinde boyanacak kelime yoktur). [bas]: parçanın sayfa metnindeki başlangıcı.
+         */
+        fun kesit(sayfaMetni: String, bas: Int, arapca: Boolean): Pasaj {
+            val metin = sayfaMetni.replace("\u0001", "").replace("\u0002", "")
+            // Kalın yazı imleri silinince konum kayar: başlangıçtan önceki imler düşülür.
+            val b = bas.coerceIn(0, sayfaMetni.length)
+            val a = (b - sayfaMetni.substring(0, b).count { it == '\u0001' || it == '\u0002' }).coerceIn(0, metin.length)
+            val z = kelimeSonu(metin, minOf(metin.length, a + if (arapca) 125 else 165)).coerceAtLeast(a)
+            return Pasaj(metin.substring(a, z).trim(), emptyList(), a > 0, z < metin.length, 0)
+        }
+
         /** [aday]'dan ileri, ilk kelime başına (en çok [sinir]'e kadar; bulunamazsa [aday]). */
         private fun kelimeBasi(t: String, aday: Int, sinir: Int): Int {
             if (aday == 0) return 0

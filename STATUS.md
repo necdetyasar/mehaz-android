@@ -61,7 +61,7 @@
 ### 24.12.2026 · 3.7.0 (K94) · Büyük kütüphane, Eleyici, grafik çipi
 - Kullanıcı: "Planı onaylıyorum, 3.7.0'ı kodlamaya başla"; ölçü binlerce kitap.
 - Yapılan: şema v19 (`sem_sketch`, `page_word`, `word_todo`), `KelimeArama`, `EleyiciModeli`, `EleyiciKurali`, `SorServisi`; `LitertDil`, `GrafikKaydi`; `KonusServisi.devamEt`, `mesajSil`; `ManaServisi` yeniden yazıldı; okuyucuda vurgu çubuğu, başlık silme; ses, bildirim, imleç, paylaşma.
-- Paket temizliği: kullanılmayan kod ve kaynak ayıklandı (97 → 79 MB). Yerel kodun, bildirimin ve kalan kodun aradığı her sınıfın pakette durduğu denetlendi; ayıklanmış paket telefonda çalıştırılmadı.
+- Paket temizliği (R8) 25.12'de kullanıcı isteğiyle koddan geri alındı. Verilen APK (`1904b15`) temizlenmiş pakettir; geri alınmış hali sonraki sürümle çıkar, bunun için ayrıca APK verilmedi.
 - Test: veritabanı ve uygulama birim testleri, lint ve yerel derleme sunucuda geçti; Dil motoru gerçek dosyayla, okuyucu tarayıcıda 11 adımda denendi; Mana sekiz cümlede karşılaştırıldı.
 - Açık: telefonda denenmedi. Bağımsız denetçi çalıştırılmadı.
 
