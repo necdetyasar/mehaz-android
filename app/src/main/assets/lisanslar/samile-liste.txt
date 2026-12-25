@@ -1,0 +1,7 @@
+Şamile kitap listesi
+
+Kaynak: AuthenticIlm/Shamela4_Full_DB (huggingface.co). Veri kümesinin sayfasında lisans "MIT" olarak işaretlidir.
+Aynı sayfada verinin araştırma ve kişisel kullanım için olduğu, muhakkik ve yayınevlerinin haklarına uyulması gerektiği yazar.
+
+Uygulamada yalnız kitapların künyesi vardır: ad, müellif, vefat yılı, baskı bilgisi, dosya adresi.
+Kitap metni uygulamayla gelmez. Metni kullanıcı kendi tarayıcısıyla indirir ve kendi telefonunda okur.

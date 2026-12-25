@@ -25,6 +25,7 @@ Kitapların raflarda.
 - **Orijinal dosyalar (3.0.3):** eklediğin her dosyanın aslı uygulamada saklanır. PDF ve fotoğrafta okuyucudaki **Özgün sayfa**, öbürlerinde kitap bilgilerindeki **Özgün dosyayı aç**. Ayarlar › Depolama › **Orijinaller**'den silebilirsin; kitabın metni ve notların kalır. Yedeğe girmez.
 - Orijinali olmayan (eski, yedekten dönen, silinmiş) kitapta aynı dosyayı yeniden seç; notlar kalır, dosya bağlanır.
 - **Kontrol takibi (3.0.3):** kitap bilgilerinde "180/200 sayfa kontrol edildi"; **Sıradaki kontrol edilmemiş sayfa** ya da **En şüpheli sayfadan başla**.
+- **Şamile (3.8.0):** sağ üstteki **+** → **Şamile**. 8.589 kitabın listesi uygulamanın içinde; Türkçe harfle de aranır ("mülteka", "ibni abidin"), dala göre süzülür, ada, vefat yılına ya da boya göre sıralanır. Kitaba dokun, bilgisini gör, **İndir** de: dosyayı tarayıcın indirir. Sonra aynı sayfada **İnen dosyayı ekle** de. İnternet yalnız indirirken gerekir.
 - **Metin dosyası olarak kaydet (3.0.3):** kitabın düzelttiğin metnini .txt olarak yazar.
 
 ## 3. Okuyucu
@@ -37,6 +38,7 @@ Eski `Kütüphane.html` okuyucunun birebir aynısı; aynı kod kullanılıyor.
 - **Metin seçince:** sarı/yeşil/pembe vurgu (vurguya dokununca çöp kutusuyla kalkar), not, kaynaklı kopyala ("— Kitap adı, s. 45"), kaynağıyla başka uygulamaya paylaş (3.0.3).
 - İçindekiler, dipnotlar, ilgili yazılar, kitapta arama ("3 / 17" ile eşleşmeler arası gezinme). 3.0.0: seçtiğin satırı **Başlık olarak ekle**; İçindekiler › **Düzenle** ile başlık adlandır, sil ya da gizle.
 - **Dinle** (altta kulaklık): kitabın Türkçesini okur, Arapçayı atlar, sayfayı kendisi çevirir. Ses modeli ister. Uygulamadan çıkınca susar; dönünce oynat düğmesiyle kaldığı cümleden sürer. Arapça kitapta görünmez.
+- **İkinci kitap (3.8.0):** alttaki düğmeyle ikinci kitabı seç; metin üstte, şerhi altta açılır. Aradaki çizgiyi sürükle. Alttakinde **Üstteki bahse git** aynı başlığı bulur.
 - OCR ile okunmuş sayfanın üstünde **OCR – kontrol edilmedi**; böyle sayfadan kopyaladığın metin ve Defterim kaydı da bu notu taşır.
 - Kapatıp açınca aynı sayfadan devam.
 
@@ -65,6 +67,7 @@ Araştır'da **+** düğmesinde üç seçenek var. Mim ayrıca sağ üstteki ye�
   - Eski konuşmalarını hatırlar. Konuşmalar'da arama var. Söz bildirimi: Ayarlar › Bildirimler.
   - "Yâsîn 12'ye kadar ezberledim" gibi yazınca **Deftere işle** çıkar.
   - Mesaja uzun bas: **Düzenle**, **Kopyala**, **Sil**. Son cevabı ok simgesiyle yeniden yazdırırsın. Durdurduğun cevap **Devam et** ile kaldığı yerden sürer.
+  - **İş yaptır (3.8.0):** "Sabah yediye ezber için uyandır", "Hidaye'nin 45. sayfasını aç", "Kitaplarımda sabırla ilgili yer bul", "Arapça çalışalım", "Ezberime bakayım". Kart çıkar; düğmeye basmadan hiçbir şey olmaz. Kurduğun hatırlatmalar Ayarlar'da **Bildirimler**'dedir.
   - Kilitlemek için **Ayarlar**'daki **Mim kilidi**'ni aç: Mim parmak iziyle açılır.
 
 ### Dersler
@@ -73,9 +76,12 @@ Mim'de **+ › Dersler**. On Arapça, yirmi İngilizce hazır ders ya da kendi s
 ### Ezber defteri
 **Defterim**'in en üstünde. **+ Yeni ders ekle** ile sure ve ayet seç; ezberinde olanları "Ezberimde var" ile ekle. Mushaftan çalışıp satıra dokun, nasıl geçtiğini seç: ne zaman yeniden geleceğini defter hesaplar. Hatırlatma için sağ üstteki **Düzenim**'den "Bildirim gönder"i aç, saatleri seç (günde en çok 3).
 
+**Benzeyen ayetler (3.8.0):** bölüme dokun; o bölümdeki ayetlerin mushafta karıştırılabilecek benzerleri alt alta çıkar, farklı kelimeler boyalıdır.
+
 **Ezberimi dinle:** bölüme dokun, düğmeye bas, ezberden oku, **Bitir** de. Atladığın kelime kırmızı, farklı okuduğun altı çizili çıkar. Harekeye ve tecvide bakmaz, yanılabilir; son söz hocanındır. Önce modeli ekle: tarayıcıda `huggingface.co/Abdou/quran-asr-small/tree/main` sayfasından `model.int8.onnx` ve `tokens.txt` (36 MB) indir, **Ayarlar › Modeller › Ezber dinleme › Ekle**'de ikisini birlikte seç.
 
 ### Pil ve yedek
+- **Hız testi (3.8.0):** Ayarlar › Modeller'de Dil modeline dokun; telefonunun saniyede kaç kelime yazdığını ölçer.
 - **Ayarlar › Modeller › Pil tasarrufu:** Mim biraz yavaşlar, telefon daha az ısınır. Kitap taramasını **Ayarlar › Arama**'da "Yalnız şarjda" yapabilirsin.
 - **Ayarlar › Yedekleme › Haftalık yedek:** bir klasör seç; haftada bir, uygulamayı açınca kendisi yedek alır, son dördünü saklar.
 

@@ -17,6 +17,7 @@ import tr.mehaz.app.hatirlatma.BildirimSesi
 import tr.mehaz.app.hatirlatma.Hatirlatma
 import tr.mehaz.app.hatirlatma.HatirlatmaAyari
 import tr.mehaz.app.hatirlatma.HatirlatmaPlani
+import tr.mehaz.app.hatirlatma.MimHatirlatma
 import tr.mehaz.app.hatirlatma.SozHatirlatma
 import tr.mehaz.app.mim.AnlamDizinleyici
 import tr.mehaz.app.mim.PilTasarrufu
@@ -212,6 +213,8 @@ object AyarYedegi {
                     "pil_tasarrufu" to (calisma["pil_tasarrufu"] == true), "tarama_sarjda" to (calisma["tarama_sarjda"] == true),
                     "okuma_hizi" to OkumaHizi.of(calisma["okuma_hizi"] as? String).ad,
                 )
+                // Mim'e kurdurulan hatırlatmalar (3.8.0, K95).
+                if (m["mim_hatirlatma"] is List<*>) s["mim_hatirlatma"] = MimHatirlatma.yaziya(MimHatirlatma.coz(m["mim_hatirlatma"]))
                 if (h != null) {
                     val v = HatirlatmaAyari()
                     fun dk(ad: String, yoksa: Int) = (h[ad] as? Number)?.toInt()?.takeIf { it in 0 until 1440 } ?: yoksa
@@ -248,6 +251,7 @@ object AyarYedegi {
             AnlamDizinleyici.yalnizSarjSec(context, it["tarama_sarjda"] as Boolean)
             OkumaHizi.sec(context, OkumaHizi.of(it["okuma_hizi"] as String))
         }
+        (m["mim_hatirlatma"] as? List<*>)?.let { MimHatirlatma.yaz(context, MimHatirlatma.coz(it)) }
         val h = m["hatirlatma"] as? Map<*, *>
         Handler(Looper.getMainLooper()).post {
             if (h != null) {
@@ -276,6 +280,7 @@ object AyarYedegi {
                 "hatirlatma" to Hatirlatma.oku(context).let { a ->
                     linkedMapOf("acik" to a.acik, "saatler" to a.saatler, "sessiz_bas" to a.sessizBas, "sessiz_son" to a.sessizSon, "soz" to SozHatirlatma.okuAcik(context))
                 },
+                "mim_hatirlatma" to MimHatirlatma.yaziya(MimHatirlatma.oku(context)),
             ).also { s -> SesKurulumu.kayitliSes(context)?.let { s["mim"] = linkedMapOf("ses" to it) } },
         )
     }

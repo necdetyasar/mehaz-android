@@ -160,6 +160,7 @@ fun MehazApp(
         destination == MainDestination.ARASTIR && ara.gonderildi -> { { ara.kapat() } }
         destination == MainDestination.DEFTERIM && menu.ezber.sayfa != null -> { { menu.ezber.geri() } }
         destination == MainDestination.KUTUPHANE && kutuphane.ekleAcik -> { { kutuphane.ekleAcik = false } }
+        destination == MainDestination.KUTUPHANE && kutuphane.samileAcik -> { { if (kutuphane.samile.kitap != null) kutuphane.samile.kitap = null else kutuphane.samileAcik = false } }
         destination == MainDestination.KUTUPHANE && kutuphane.duzenle != null && Kitaplar.kitap(kutuphane.duzenle!!) != null -> { { kutuphane.duzenle = null } }
         destination == MainDestination.KUTUPHANE && kutuphane.arsivAcik -> { { kutuphane.arsivAcik = false } }
         destination == MainDestination.KUTUPHANE && kutuphane.dal != null -> { { kutuphane.dal = null } }
@@ -229,6 +230,11 @@ fun MehazApp(
                                 onDeftereIsle = {
                                     ara.konus = null
                                     menu.ezber.ac(); menu.ezber.git(EzberSayfasi.Degerlendir(it))
+                                    current = MainDestination.DEFTERIM.route
+                                },
+                                onEzber = {
+                                    ara.konus = null
+                                    menu.ezber.ac()
                                     current = MainDestination.DEFTERIM.route
                                 },
                             ) else AramaEkrani(

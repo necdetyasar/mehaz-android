@@ -7,9 +7,11 @@ import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
 import com.google.ai.edge.litertlm.ExperimentalApi
+import com.google.ai.edge.litertlm.ExperimentalFlags
 import com.google.ai.edge.litertlm.InputData
 import com.google.ai.edge.litertlm.LogSeverity
 import com.google.ai.edge.litertlm.Message
+import com.google.ai.edge.litertlm.ModelInfo
 import com.google.ai.edge.litertlm.ResponseCallback
 import com.google.ai.edge.litertlm.SamplerConfig
 import com.google.ai.edge.litertlm.Session
@@ -22,7 +24,7 @@ import java.util.concurrent.CountDownLatch
  * kendi şablonu kurar; metin, ham oturuma verilir. Böylece yarım cevap kaldığı yerden sürer ve ortak baş yeniden okunmaz. Ağ yok.
  */
 @OptIn(ExperimentalApi::class)
-internal class LitertDil private constructor(private val motor: Engine, dosya: File, override val grafik: Boolean, private val kayit: GrafikKaydi) : DilModeli() {
+internal class LitertDil private constructor(private val motor: Engine, dosya: File, override val grafik: Boolean, override val hizli: Boolean, private val kayit: GrafikKaydi) : DilModeli() {
     override val kunye = ModelKunyesi("litertlm", dosya.name, if (grafik) "Grafik çipi" else "İşlemci")
 
     private class Oturum(val o: Session, val ayar: SessionConfig) { var bellekte = "" }
@@ -151,17 +153,33 @@ internal class LitertDil private constructor(private val motor: Engine, dosya: F
             if (acilis?.ilerledi(0f) == false) throw kesildi()
             // Modelin çipe göre hazırlanmış hali: sonraki açılış hızlanır, bellekte ikinci kopya tutulmaz. Modelle birlikte silinir.
             val onbellek = File(dosya.parentFile, "onbellek").apply { mkdirs() }.absolutePath
+            // Hızlı yazma (3.8.0, K95): dosyadaki küçük yardımcı birkaç kelimeyi önden tahmin eder, asıl model onaylar; cevap değişmez.
+            // Uygulamayı kapatırsa ya da açılmazsa bir daha denenmez, model eskisi gibi çalışır.
+            val hizKaydi = GrafikKaydi.hizli(dosya)
+            if (hizKaydi.denenebilir() && hizlanir(dosya)) {
+                val grafik = kayit.denenebilir()
+                hizKaydi.deneniyor()
+                try {
+                    val b = if (grafik) Backend.GPU() else Backend.CPU(isSayisi)
+                    val yer = if (grafik || dosya.parentFile!!.usableSpace > dosya.length()) onbellek else ":nocache"
+                    return LitertDil(baslat(EngineConfig(dosya.absolutePath, b, maxNumTokens = baglam, cacheDir = yer), hizli = true), dosya, grafik, true, hizKaydi)
+                } catch (t: Exception) {
+                    Log.w(ETIKET, "hızlı yazma açılamadı", t)
+                    hizKaydi.kapat()
+                }
+            }
+            if (acilis?.ilerledi(0f) == false) throw kesildi()
             if (kayit.denenebilir()) {
                 kayit.deneniyor()
                 try {
-                    return LitertDil(baslat(EngineConfig(dosya.absolutePath, Backend.GPU(), maxNumTokens = baglam, cacheDir = onbellek)), dosya, true, kayit)
+                    return LitertDil(baslat(EngineConfig(dosya.absolutePath, Backend.GPU(), maxNumTokens = baglam, cacheDir = onbellek)), dosya, true, false, kayit)
                 } catch (t: Exception) {
                     Log.w(ETIKET, "grafik çipinde açılamadı", t)
                     kayit.kapat()
                 }
             }
             try {
-                return LitertDil(baslat(EngineConfig(dosya.absolutePath, Backend.CPU(isSayisi), maxNumTokens = baglam, cacheDir = if (dosya.parentFile!!.usableSpace > dosya.length()) onbellek else ":nocache")), dosya, false, kayit)
+                return LitertDil(baslat(EngineConfig(dosya.absolutePath, Backend.CPU(isSayisi), maxNumTokens = baglam, cacheDir = if (dosya.parentFile!!.usableSpace > dosya.length()) onbellek else ":nocache")), dosya, false, false, kayit)
             } catch (t: Exception) {
                 Log.e(ETIKET, "açılamadı", t)
                 throw ModelHatasi("Model açılamadı: dosya bozuk ya da bu model türü bu sürümde desteklenmiyor.")
@@ -170,7 +188,11 @@ internal class LitertDil private constructor(private val motor: Engine, dosya: F
             }
         }
 
-        private fun baslat(a: EngineConfig): Engine {
+        private fun hizlanir(f: File) = runCatching { ModelInfo.from(f.absolutePath).use { it is ModelInfo.Llm && it.hasSpeculativeDecodingSupport() } }.getOrDefault(false)
+
+        private fun baslat(a: EngineConfig, hizli: Boolean = false): Engine {
+            // Bütün motorlar için ortak ayardır; Dil modeli zaten birer birer açılır.
+            ExperimentalFlags.enableSpeculativeDecoding = hizli
             val e = Engine(a)
             try { e.initialize() } catch (t: Throwable) { runCatching { e.close() }; throw t }
             return e
@@ -193,5 +215,7 @@ class GrafikKaydi(private val f: File) {
         private const val SINIR = 2
         private const val KAPALI = 9
         fun of(model: File) = GrafikKaydi(File(model.parentFile, "grafik"))
+        /** Hızlı yazma için aynı sayaç (3.8.0, K95). */
+        fun hizli(model: File) = GrafikKaydi(File(model.parentFile, "hizli"))
     }
 }

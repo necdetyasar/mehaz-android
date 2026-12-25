@@ -272,6 +272,7 @@ object Modeller {
         if (k.uyari == null || !grafik) return k
         // Bazı telefonların grafik çipinde yazı bozuk çıkıyor.
         GrafikKaydi.of(f).kapat()
+        GrafikKaydi.hizli(f).kapat()
         return dil().first
     }
 

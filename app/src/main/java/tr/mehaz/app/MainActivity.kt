@@ -238,6 +238,7 @@ class MainActivity : ComponentActivity() {
         tr.mehaz.app.ezber.EzberDefteri.yenile(this)
         tr.mehaz.app.hatirlatma.Hatirlatma.yukle(this)
         tr.mehaz.app.hatirlatma.SozHatirlatma.yenile(this)
+        tr.mehaz.app.hatirlatma.MimHatirlatma.yukle(this)
         tr.mehaz.app.kutuphane.YedekHatirlatma.yenile(this)
         // Arama dizini eksikse arka planda tamamlanır; kesildiyse kaldığı yerden sürer (Görev 3.1).
         tr.mehaz.app.dizin.Dizinler.baslat(this)

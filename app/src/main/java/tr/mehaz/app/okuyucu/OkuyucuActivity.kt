@@ -102,6 +102,11 @@ class OkuyucuActivity : ComponentActivity() {
     private var dinlemeOturumu = 0
     /** Ekran önde değilken gelen son konum ana ekran aracına da yansır. */
     private var onde = false
+    /** Altta açık ikinci kitap (3.8.0, K95). */
+    private var ikinci: IkinciKitap? = null
+    private var ikinciGorunumu: androidx.compose.ui.platform.ComposeView? = null
+    private var ikinciAdaylar: List<tr.mehaz.app.core.database.kitap.KitapKaydi>? by androidx.compose.runtime.mutableStateOf(null)
+    private var dikey: android.widget.LinearLayout? = null
     private var ustBosluk = 0
     private var altBosluk = 0
 
@@ -167,7 +172,11 @@ class OkuyucuActivity : ComponentActivity() {
         // düğmelerini örter. Bu yüzden okuyucu bir kabın içindedir; klavye açıkken kabın altı klavye kadar
         // boşaltılır, okuyucu klavyenin üstünde kalır (tarayıcıdaki gibi).
         val kap = android.widget.FrameLayout(this)
-        kap.addView(webView, android.widget.FrameLayout.LayoutParams(-1, -1))
+        dikey = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            addView(webView, android.widget.LinearLayout.LayoutParams(-1, 0, 1f))
+            kap.addView(this, android.widget.FrameLayout.LayoutParams(-1, -1))
+        }
         setContentView(kap)
 
         // Üst/alt boşluk uygulamadan verilir (madde 10): sistem çubukları + çentik. CSS pikseli = dp.
@@ -182,7 +191,7 @@ class OkuyucuActivity : ComponentActivity() {
             if (ust != ustBosluk || alt != altBosluk) {
                 ustBosluk = ust
                 altBosluk = alt
-                yanitci?.postMessage(Kopru.bosluklar(ustBosluk, altBosluk))
+                bosluklariYolla()
             }
             // Boşluklar burada verildi; okuyucu ayrıca kenar boşluğu uygulamasın.
             WindowInsetsCompat.CONSUMED
@@ -233,7 +242,7 @@ class OkuyucuActivity : ComponentActivity() {
                             kitap = kitapId,
                             sayfaNo = acilacakSayfa,
                             ustBosluk = ustBosluk,
-                            altBosluk = altBosluk,
+                            altBosluk = if (ikinci == null) altBosluk else 0,
                             kitaptaAra = true,
                             ozgunSayfa = ozgunSayfa,
                             ozgunYok = ozgunYok,
@@ -260,7 +269,12 @@ class OkuyucuActivity : ComponentActivity() {
                     }
                 }
             }
-            is KopruIstegi.Kaydet -> kaydet(istek.durumJson)
+            is KopruIstegi.Kaydet -> {
+                kaydet(istek.durumJson)
+                ikinci?.let { i -> Kopru.ayarlar(istek.durumJson)?.takeIf { it != sonAyar }?.let { sonAyar = it; i.gonder(it) } }
+            }
+            KopruIstegi.IkinciKitapSec -> ikinciSec()
+            KopruIstegi.AyniBahis -> Unit
             KopruIstegi.Geri -> finish()
             KopruIstegi.GeriAlindi -> yanitsizGeri = 0
             // Okuyucu bekleyen kaydı önce gönderdi; Araştır bu kitapla açılır (Görev 3.2).
@@ -290,6 +304,7 @@ class OkuyucuActivity : ComponentActivity() {
                     isAppearanceLightNavigationBars = !istek.koyu
                 }
                 // Mana kartı okuyucunun rengindedir (3.2.1, K83).
+                window.decorView.setBackgroundColor(if (istek.ad == "oled") Color.BLACK else if (istek.koyu) 0xFF121826.toInt() else if (istek.ad == "sepia") 0xFFEADDBF.toInt() else 0xFFF6F2E9.toInt())
                 manaTema = if (istek.koyu) ResolvedTheme.DARK else if (istek.ad == "sepia") ResolvedTheme.SEPIA else ResolvedTheme.LIGHT
             }
             is KopruIstegi.Panel -> Unit // geri tuşu kararını okuyucu verir (K28)
@@ -351,8 +366,9 @@ class OkuyucuActivity : ComponentActivity() {
     }
 
     /** Okuyucunun içinde kitapta arama (1.7.0): uygulamanın arama dizininde, yalnız açık kitapta, 30'ar sonuç. */
-    private fun kitaptaBul(istek: KopruIstegi.KitaptaBul, yanit: JavaScriptReplyProxy) {
-        if (istek.kitap != kitapId) {
+    internal fun kitaptaBul(istek: KopruIstegi.KitaptaBul, yanit: JavaScriptReplyProxy) {
+        val kitapId = istek.kitap
+        if (kitapId != this.kitapId && kitapId != ikinci?.kitapId) {
             yanit.postMessage(Kopru.hataYaniti(istek.id))
             return
         }
@@ -432,10 +448,65 @@ class OkuyucuActivity : ComponentActivity() {
                     }
                 }
                 val y = android.widget.FrameLayout.LayoutParams(-1, -2, android.view.Gravity.BOTTOM)
-                (webView.parent as android.widget.FrameLayout).addView(v, y)
+                (dikey!!.parent as android.widget.FrameLayout).addView(v, y)
             }
         }
         ManaServisi.baslat(this, istek.kitap, istek.sayfaNo, istek.metin, onceki) { if (!isDestroyed) mana = it }
+    }
+
+    private var sonAyar: String? = null
+
+    /** Ekranın alt boşluğu hangi okuyucu alttaysa ona verilir. */
+    private fun bosluklariYolla() {
+        yanitci?.postMessage(Kopru.bosluklar(ustBosluk, if (ikinci == null) altBosluk else 0))
+        ikinci?.bosluk(altBosluk)
+    }
+
+    /** İki kitap birlikte (3.8.0, K95): altta açılacak kitabı seçtirir. */
+    private fun ikinciSec() {
+        val app = applicationContext
+        arkaPlan.execute {
+            val l = runCatching {
+                val hepsi = KutuphaneDeposu.yazici.submit<List<tr.mehaz.app.core.database.kitap.KitapKaydi>> { KutuphaneDeposu.kitaplik(app).liste() }.get().filter { it.arsivlenme == null || it.id == kitapId }
+                ikinciAdaylari(hepsi.first { it.id == kitapId }, hepsi, ikiliKayit().getString(kitapId, null))
+            }.onFailure { Log.e(ETIKET, "Kitaplar okunamadı", it) }.getOrNull() ?: return@execute
+            ana.post { if (!isDestroyed) ikinciListe(l) }
+        }
+    }
+
+    private fun ikinciListe(l: List<tr.mehaz.app.core.database.kitap.KitapKaydi>) {
+        dinlemeyiBirak()
+        ikinciAdaylar = l
+        if (ikinciGorunumu != null) return
+        ikinciGorunumu = androidx.compose.ui.platform.ComposeView(this).also { v ->
+            v.setContent {
+                MehazTheme(manaTema) {
+                    ikinciAdaylar?.let { a -> IkinciKitapSecimi(a, altBosluk, onSec = { ikinciAdaylar = null; ikinciAc(it) }, onKapat = { ikinciAdaylar = null }) }
+                }
+            }
+            (dikey!!.parent as android.widget.FrameLayout).addView(v, android.widget.FrameLayout.LayoutParams(-1, -2, android.view.Gravity.BOTTOM))
+        }
+    }
+
+    private fun ikiliKayit() = getSharedPreferences("ikili", MODE_PRIVATE)
+
+    private fun ikinciAc(id: String) {
+        ikinci?.birak()
+        ikiliKayit().edit().putString(kitapId, id).putString(id, kitapId).apply()
+        sonAyar = null
+        ikinci = IkinciKitap(
+            this, dikey!!, id, durumJson = { yazilanDurum }, ustKitap = kitapId, ustSayfa = { yazilanKonum }, altBosluk = { altBosluk },
+            ortak = { istek -> if (istek is KopruIstegi.Mana) manaAc(istek) else yanitci?.let { isle(istek, it) } }, kapat = ::ikinciKapat,
+        )
+        yanitci?.postMessage(Kopru.ikili(true))
+        bosluklariYolla()
+    }
+
+    private fun ikinciKapat() {
+        ikinci?.birak() ?: return
+        ikinci = null
+        yanitci?.postMessage(Kopru.ikili(false))
+        bosluklariYolla()
     }
 
     private fun manaDurdur() {
@@ -451,6 +522,14 @@ class OkuyucuActivity : ComponentActivity() {
     private fun geri() {
         if (mana != null) {
             manaKapat()
+            return
+        }
+        if (ikinciAdaylar != null) {
+            ikinciAdaylar = null
+            return
+        }
+        ikinci?.let {
+            if (!it.panelKapat()) ikinciKapat()
             return
         }
         val y = yanitci
@@ -498,12 +577,14 @@ class OkuyucuActivity : ComponentActivity() {
         dinlemeyiBirak()
         // Sayfa gizlenir; okuyucu bekleyen kaydı gönderir (visibilitychange).
         if (::webView.isInitialized) webView.onPause()
+        ikinci?.duraklat()
     }
 
     override fun onResume() {
         super.onResume()
         onde = true
         if (::webView.isInitialized) webView.onResume()
+        ikinci?.surdur()
     }
 
     override fun onStop() {
@@ -515,6 +596,8 @@ class OkuyucuActivity : ComponentActivity() {
         dinlemeyiBirak()
         if (mana != null) ManaServisi.birak()
         ana.removeCallbacksAndMessages(null)
+        ikinci?.birak()
+        ikinci = null
         arkaPlan.shutdown()
         if (::webView.isInitialized) {
             webView.removeAllViews()

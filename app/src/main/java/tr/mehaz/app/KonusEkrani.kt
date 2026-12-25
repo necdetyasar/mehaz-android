@@ -82,6 +82,8 @@ import tr.mehaz.app.ezber.EzberSozu
 import tr.mehaz.app.mim.HafizaTuru
 import tr.mehaz.app.mim.KonusIstemi
 import tr.mehaz.app.mim.KonusServisi
+import tr.mehaz.app.mim.MimIsKurali
+import tr.mehaz.app.mim.MimIsi
 import tr.mehaz.app.mim.MimYolu
 import tr.mehaz.app.mim.ModelRolu
 import tr.mehaz.app.mim.Modeller
@@ -94,7 +96,7 @@ import tr.mehaz.app.ses.MikrofonDugmesi
  * yazma kutusu. Bütün işler [KonusServisi]'nde; ekran yalnız gösterir.
  */
 @Composable
-fun KonusEkrani(padding: PaddingValues, ara: AraState, onSecenekler: () -> Unit, onModeller: () -> Unit, onDeftereIsle: (String) -> Unit) {
+fun KonusEkrani(padding: PaddingValues, ara: AraState, onSecenekler: () -> Unit, onModeller: () -> Unit, onDeftereIsle: (String) -> Unit, onEzber: () -> Unit) {
     val context = LocalContext.current
     LaunchedEffect(Unit) {
         Modeller.yukle(context)
@@ -116,7 +118,7 @@ fun KonusEkrani(padding: PaddingValues, ara: AraState, onSecenekler: () -> Unit,
             KonusSayfasi.HAFIZAM -> Hafizam { ara.konus = KonusSayfasi.SOHBET }
             KonusSayfasi.SES -> SesEkrani(onModeller) { ara.konus = KonusSayfasi.SOHBET }
             KonusSayfasi.DERS -> DersEkrani(onModeller) { ara.konus = KonusSayfasi.SOHBET }
-            else -> Sohbet(ara, onSecenekler, onModeller, onDeftereIsle)
+            else -> Sohbet(ara, onSecenekler, onModeller, onDeftereIsle, onEzber)
         }
     } }
 }
@@ -149,7 +151,7 @@ private fun UstSatir(baslik: String, onGeri: () -> Unit, sag: @Composable () -> 
 }
 
 @Composable
-private fun ColumnScope.Sohbet(ara: AraState, onSecenekler: () -> Unit, onModeller: () -> Unit, onDeftereIsle: (String) -> Unit) {
+private fun ColumnScope.Sohbet(ara: AraState, onSecenekler: () -> Unit, onModeller: () -> Unit, onDeftereIsle: (String) -> Unit, onEzber: () -> Unit) {
     val context = LocalContext.current
     val d = KonusServisi.durum
     var yazi by rememberSaveable { mutableStateOf("") }
@@ -163,7 +165,7 @@ private fun ColumnScope.Sohbet(ara: AraState, onSecenekler: () -> Unit, onModell
     if (d.sohbet == null && d.mesajlar.isEmpty() && d.yazilan == null) {
         Acilis(Modifier.weight(1f), onModeller)
     } else {
-        Mesajlar(d, Modifier.weight(1f), onSor = { ara.sordaAra(context, it) }, onModeller = onModeller, onDeftereIsle = onDeftereIsle) { duzeltilen = it.id; yazi = it.metin }
+        Mesajlar(d, Modifier.weight(1f), onSor = { ara.sordaAra(context, it) }, onModeller = onModeller, onDeftereIsle = onDeftereIsle, onDers = { dil -> tr.mehaz.app.ders.DersServisi.diziAc(context, dil); ara.konus = KonusSayfasi.DERS }, onEzber = onEzber) { duzeltilen = it.id; yazi = it.metin }
     }
     if (eski != null) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(start = MehazTokens.Space.L.dp)) {
         Text(if (d.mesajlar.any { it.rol == SohbetGecmisi.Rol.BEN && it.sira > eski.sira }) "Düzenliyorsun, sonrası silinir" else "Mesajını düzenliyorsun", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
@@ -218,7 +220,7 @@ private fun IkiDugme(ilk: String, onIlk: () -> Unit, ikinci: String, onIkinci: (
 }
 
 @Composable
-private fun Mesajlar(d: KonusServisi.Durum, modifier: Modifier, onSor: (String) -> Unit, onModeller: () -> Unit, onDeftereIsle: (String) -> Unit, onDuzelt: (SohbetGecmisi.Mesaj) -> Unit) {
+private fun Mesajlar(d: KonusServisi.Durum, modifier: Modifier, onSor: (String) -> Unit, onModeller: () -> Unit, onDeftereIsle: (String) -> Unit, onDers: (String) -> Unit, onEzber: () -> Unit, onDuzelt: (SohbetGecmisi.Mesaj) -> Unit) {
     val context = LocalContext.current
     val liste = rememberLazyListState()
     // Ters liste: en alttaki satır 0'dır. Kullanıcı yukarı kaydırmadıysa yazılan metin hep görünür.
@@ -269,6 +271,7 @@ private fun Mesajlar(d: KonusServisi.Durum, modifier: Modifier, onSor: (String) 
                             Button(onClick = { onSor(soru) }, modifier = Modifier.padding(top = MehazTokens.Space.S.dp)) { Text("Sor'da ara") }
                         }
                     }
+                    m.etiket == KonusServisi.IS -> IsKarti(m, onSor, onDers, onEzber)
                     m.etiket.startsWith(KonusServisi.AGIR) -> Kart {
                         Text(m.metin, style = MaterialTheme.typography.bodyLarge)
                         IkiDugme("112'yi ara", { ara(context, "112") }, "183'ü ara", { ara(context, "183") })
@@ -287,6 +290,60 @@ private fun Mesajlar(d: KonusServisi.Durum, modifier: Modifier, onSor: (String) 
                 val sahip = if (m.rol == SohbetGecmisi.Rol.BEN) m.takeIf { l.getOrNull(i + 1)?.rol != SohbetGecmisi.Rol.MODEL && !(i == l.lastIndex && d.yazilan != null) } else l.getOrNull(i - 1)
                 sahip?.let { HafizaKarti(it); DeftereIsle(it, onDeftereIsle) }
             }
+        }
+    }
+}
+
+/** Mim'in yapacağı iş (3.8.0, K95): düğmeye basılmadan hiçbir şey olmaz. */
+@Composable
+private fun IsKarti(m: SohbetGecmisi.Mesaj, onSor: (String) -> Unit, onDers: (String) -> Unit, onEzber: () -> Unit) {
+    val context = LocalContext.current
+    val k = KonusServisi.isKarti(m) ?: return
+    fun kur() { KonusServisi.hatirlatmaKur(context, m)?.let { android.widget.Toast.makeText(context, it, android.widget.Toast.LENGTH_SHORT).show() } }
+    // Bildirim izni yoksa önce sorulur; verilmezse hatırlatma kurulmaz, çünkü görünmezdi.
+    val izin = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { verildi ->
+        if (verildi) kur() else android.widget.Toast.makeText(context, "Bildirim izni gerekli", android.widget.Toast.LENGTH_LONG).show()
+    }
+    val solgun = MaterialTheme.colorScheme.onSurfaceVariant
+    when (val i = k.is_) {
+        is MimIsi.Hatirlat -> {
+            val yazi = listOf(MimIsKurali.vakitYazisi(i.an, i.tekrar, m.zaman), i.ne).filter { it.isNotEmpty() }.joinToString(" · ")
+            when (k.durum) {
+                KonusServisi.BEKLIYOR -> Kart {
+                    Text(m.metin, style = MaterialTheme.typography.bodyLarge)
+                    Text(yazi, style = MaterialTheme.typography.titleMedium)
+                    IkiDugme("Kur", { if (tr.mehaz.app.hatirlatma.BildirimIzni.acik(context)) kur() else izin.launch(android.Manifest.permission.POST_NOTIFICATIONS) }, "Vazgeç", { KonusServisi.isBirak(context, m) })
+                }
+                KonusServisi.KABUL -> Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = MehazTokens.Space.XS.dp)) {
+                    Icon(painterResource(MehazIcons.check), contentDescription = null, tint = LocalMehazColors.current.accent, modifier = Modifier.size(18.dp))
+                    Text("Kuruldu · $yazi", style = MaterialTheme.typography.bodyMedium, color = solgun, modifier = Modifier.weight(1f).padding(start = MehazTokens.Space.S.dp))
+                    TextButton(onClick = { KonusServisi.isBirak(context, m) }) { Text("Geri al") }
+                }
+                else -> Text("Kurulmadı · $yazi", style = MaterialTheme.typography.bodyMedium, color = solgun)
+            }
+        }
+        is MimIsi.SaatSor -> MimYazisi(m.metin)
+        is MimIsi.KitapAc -> if (k.kitaplar.isEmpty()) MimYazisi(m.metin) else Kart {
+            Text(m.metin, style = MaterialTheme.typography.bodyLarge)
+            k.kitaplar.forEach { (id, ad) ->
+                OutlinedButton(onClick = {
+                    if (tr.mehaz.app.kutuphane.Kitaplar.kitap(id) == null) android.widget.Toast.makeText(context, "Kitap kütüphanede bulunamadı", android.widget.Toast.LENGTH_SHORT).show()
+                    else tr.mehaz.app.okuyucu.OkuyucuActivity.ac(context, id, i.sayfa)
+                }, modifier = Modifier.fillMaxWidth()) { Text(ad + (i.sayfa?.let { " · s. $it" } ?: ""), maxLines = 2) }
+            }
+        }
+        is MimIsi.Ara -> Kart {
+            Text(m.metin, style = MaterialTheme.typography.bodyLarge)
+            Text("“${i.soru}”", style = MaterialTheme.typography.bodyMedium, color = solgun)
+            Button(onClick = { onSor(i.soru) }, modifier = Modifier.padding(top = MehazTokens.Space.S.dp)) { Text("Sor'da ara") }
+        }
+        is MimIsi.Ders -> Kart {
+            Text(m.metin, style = MaterialTheme.typography.bodyLarge)
+            Button(onClick = { onDers(if (i.ingilizce) "en" else "ar") }) { Text(if (i.ingilizce) "İngilizce dersi" else "Arapça dersi") }
+        }
+        MimIsi.EzberAc -> Kart {
+            Text(m.metin, style = MaterialTheme.typography.bodyLarge)
+            Button(onClick = onEzber) { Text("Ezber defteri") }
         }
     }
 }

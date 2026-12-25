@@ -31,6 +31,7 @@ Aralık 2026 araştırmasıdır; sürüm ve commit'ler kullanıldıkları görev
 | py-fsrs 6.3.0 (open-spaced-repetition) | Ezber defterinin tekrar günleri (FSRS-6). **3.3.2'de (K87)** formül ve varsayılan değerler Kotlin'e uyarlandı (`core/database/ezber/Fsrs.kt`); paketin çıktısı testte karşılaştırma değeridir. Bağımlılık eklenmedi | MIT |
 | ~~Tanzil Kur'an metni~~ | K42 ile kaldırıldı | — |
 | quran-json 3.1.2 (npm; QuranEnc metni, Hafs, Medine yazısı) | **3.5.0 (K92):** ezber dinleme. Derlemede indirilir, paketin ve çıkan metnin SHA-256'sı `app/build.gradle.kts`'de sabit. İkinci bir kaynakla (fawazahmed0/quran-api) karşılaştırıldı: 6.236 ayette fark yok. Metin değiştirilmez, yalnız üç eski tenvin işaretinin kodu yazı tipine göre yenilenir | CC BY-SA 4.0 |
+| Şamile künyeleri (huggingface.co/datasets/AuthenticIlm/Shamela4_Full_DB; sürüm `SamileListesi.SURUM`) | **3.8.0 (K95):** 8.589 kitabın adı, müellifi, baskısı ve dosya adresi. Kitap metni depoda ve APK'da yoktur; kullanıcı indirir | Sayfada MIT işaretli; aynı sayfa araştırma ve kişisel kullanım der, muhakkik ve yayınevi haklarını hatırlatır. Uygulama ticarî dağıtılacaksa yeniden bakılır |
 | quran-asr-small (huggingface.co/Abdou/quran-asr-small, `89fa27a5f643fe6c565725f7869a7312337d9e3c`) | **3.5.0 (K92):** ezber dinleme modeli; kullanıcı ekler (`model.int8.onnx`, `tokens.txt`, 36 MB). Yalnız harf yazar, hareke yazmaz | MIT |
 | quran-recitation-errors (huggingface.co/datasets/sobolev210) | Ezber dinlemenin sunucudaki ölçümü; depoda ve APK'da yok | MIT |
 | FastConformer-Quran (Muno459) | Tilavet tanıma adayı | NPL-1.1: kâr amacı yasak; taban model NVIDIA CC-BY-4.0 atıf |
@@ -87,6 +88,8 @@ Lisans metinleri APK'ya girer (`app/src/main/assets/lisanslar/apache-2.0.txt`, `
 | iShamela, libaby | Kitap başına SQLite, Arapça harekesiz arama |
 | Arabic-Islamic-Rag (Ihebdhouibi) | Şamile tabanlı RAG tasarımı; râvi, isnad, ayet-tefsir bağları, Arapça kök sözlüğü (VIZYON) |
 | Shamela Link | Alıntıdan önce sayfayı okuma, cilt/sayfa atıf disiplini |
+| hifz-tasmeea | **3.8.0 (K95):** karışan ayetleri yan yana gösterme fikri; kod ve model alınmadı |
+| Readest (AGPL) | **3.8.0 (K95):** iki kitabı birlikte açma fikri; kod alınmadı |
 | ashira-memory | İlişki odaklı eşlikçi hafızası fikri |
 | takhrij (MIT, v2.5.0) | **1.25.0 (K68):** alıntı denetiminin yöntemi (birebir / normalize / yaklaşık eşleşme, kesik alıntıda olumsuzluk ve istisna uyarısı) Kotlin'de yeniden yazıldı (`AlintiDenetimi.kt`); kod ve Kur'an/hadis verisi alınmadı |
 | dalil (MIT) | **1.25.0 (K68):** RRF ağırlıkları ve aday bütçesi seçeneklerine örnek (Arama ölçümü yöntemleri); kod alınmadı |

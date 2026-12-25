@@ -1,7 +1,8 @@
 # Durum
 
-- Tarih: 24 Aralık 2026
-- Sürüm: **3.7.0 (117)** (K94: büyük kütüphane, Eleyici, grafik çipi, kaldığı yerden devam; şema v19). APK: `1904b15`, CI 51648883277 başarılı (derleme, bütün testler, lint, imza), SHA-256 `5ec9effc2351d0ab4bbf24964191bb1d4ed8610fc60f316aed4a2a33e998dc87`. Telefonda denenmedi.
+- Tarih: 25 Aralık 2026
+- Sürüm: **3.8.0 (118)** (K95: Şamile, iki kitap birlikte, Mim'in işleri, hızlı yazma ve hız testi, benzeyen ayetler; şema değişmedi). Telefonda denenmedi. Bağımsız denetçi çalıştırılmadı.
+- Önceki sürüm: 3.7.0 (117) (K94: büyük kütüphane, Eleyici, grafik çipi, kaldığı yerden devam; şema v19). APK: `1904b15`, CI 51648883277 başarılı (derleme, bütün testler, lint, imza), SHA-256 `5ec9effc2351d0ab4bbf24964191bb1d4ed8610fc60f316aed4a2a33e998dc87`. Telefonda denenmedi.
 - Önceki sürüm: 3.6.0 (116) (K93: kitabı dinleme, etiket, toplu kaydetme, konuşma adı, ana ekran aracı, sade Bakım; şema v18). APK: `2fb5348`, CI 51349696141 başarılı (derleme, bütün testler, lint, imza), SHA-256 `789dc550941ee918b95fe1c63494d6e56c63151fbd622f53431b38c9a7062881`. Telefonda 108 maddeyle denendi (24.12); kusurları 3.7.0'da.
 - Önceki sürüm: 3.5.0 (115) (K92: günlük kullanım, İngilizce dersi, Tekrar, ezber dinleme; şema değişmedi). APK: `99d66de`, CI 51346537427 başarılı (derleme, bütün testler, lint, imza), SHA-256 `d00e075df9d97df4b17b6c144abd1465f924f63f13445976c7bf7ba2cbf94d7f`. İlk derleme (`12de4f3`) bir testte kaldı, düzeltildi. Telefonda denenmedi.
 - Önceki sürüm: 3.4.1 (114) (K91: Mim'in sesi seçilir; şema değişmedi). APK: `412ec35`, CI 51304925846 başarılı (derleme, bütün testler, lint, imza), SHA-256 `ca80fc0e0e38efe43542f27d242d6361139276150e80d2668c683051e2a12569`. Telefonda denenmedi.
@@ -17,10 +18,14 @@
 - Ondan önceki: 3.1.0 (104) (K81: Mim'in esnek model altyapısı, Sor, karşılaştırma ekranı). APK: `33eba5c`, CI 51126115175 başarılı (derleme, bütün testler, lint, imza), SHA-256 `0063f532d6988b94ea0a3a8f6fe7761c6af4640c16b9f2b8d452d5e16b0f4283`. Telefonda kurulu ve denendi.
 - Ondan önceki: 3.0.3 (103) (K80: orijinal dosyalar, kontrol takibi, sırayla ve paylaşarak ekleme, hata kayıtları). APK: `d63e91c`, CI 51060223554 başarılı (derleme, bütün testler, lint, imza), SHA-256 `b8d737ae815fd0302c7b1d28dd7431f3480e5b042111a2bccea413b7414d0000`. Telefonda kurulu ve denendi.
 - Dal: yalnız `main` (K77).
-- **Sıradaki:** 3.7.0 telefon denemesi. Kullanıcı 3.6.0'ı 108 maddeyle denedi (24.12); bildirdiği kusurlar 3.7.0'dadır.
+- **Sıradaki:** 3.8.0 telefon denemesi (3.7.0'dakilerle birlikte). Kullanıcı 3.6.0'ı 108 maddeyle denedi (24.12); bildirdiği kusurlar 3.7.0'dadır.
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM
 
 ## Açık kalanlar
+- **3.8.0 telefonda denenmedi.** Şamile dosyaları sunucuda 47 gerçek kitapla denendi, biri "eksik ya da bozuk" çıktı (`2839`; örnek dosya yarım inmiş olabilir). Sayfa numarası düzensiz birkaç ciltte sayfa yerine sıra numarası kullanılır. İki kitap ekranı tarayıcıda uydurma metinle görüldü.
+- **Mim'in işleri kurala bağlıdır:** kalıba uymayan istek sohbet sayılır. Uyandırmanın Xiaomi'de vaktinde ve yeterince sesli çaldığı denenmedi; önemli işte telefonun kendi alarmı da kurulmalı.
+- **Hızlı yazma** sunucu işlemcisinde denendi (aynı cevaplar, 9 cevabın toplam süresi 76 saniyeden 67 saniyeye indi); grafik çipinde denenemedi. Hız testi telefondaki gerçek sayıyı verir.
+- **Benzeyen ayetler** yalnız ayet içindeki benzerliğe bakar; aynısı tekrar eden ayetler listelenmez. Listeyi hoca gözden geçirmedi.
 - **3.7.0 telefonda denenmedi:** grafik çipinin hızı ve yazısının düzgünlüğü (Adreno 750'de bozuk yazı bildirilmiş, dosyanın yeni sürümünde düzeltildiği yazıyor), Eleyici'nin telefondaki süresi ve anlam taramasının süresi bilinmiyor. LiteRT-LM motoru sunucu işlemcisinde gerçek model dosyasıyla denendi (akış, durdurma, kelimenin ortasından devam, uzun metin); grafik çipi sunucuda denenemedi.
 - **Anlam taraması NPU'da değil:** hazır dosya Google hesabı ve şart onayı, Qualcomm'un kapalı kütüphanesini de istiyor (lisansı okunmadı). Tarama işlemcide kalır; parça sayısı yarıdan aza indi.
 - **Eleyici sınırı (0,45):** 45 yeni soruda dinî 20 sorunun hepsi geçti; konu dışı 25 sorudan üçü ("çamaşır makinesi", "köpek eğitimi", "pilav") yanlışlıkla yer gösterdi.

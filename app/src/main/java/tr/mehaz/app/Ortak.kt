@@ -77,9 +77,10 @@ private fun DurumSeridi() = androidx.compose.foundation.layout.Box(
 
 /** [ScreenColumn]'un uzun listeler için olanı: yalnız görünen satırlar çizilir (3.5.0, K92). */
 @Composable
-fun ScreenList(padding: PaddingValues, content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) {
+fun ScreenList(padding: PaddingValues, yer: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState(), content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) {
     androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
         androidx.compose.foundation.lazy.LazyColumn(
+            state = yer,
             modifier = Modifier.fillMaxSize().imePadding(),
             contentPadding = padding,
             verticalArrangement = Arrangement.spacedBy(MehazTokens.Layout.CARD_GAP.dp),

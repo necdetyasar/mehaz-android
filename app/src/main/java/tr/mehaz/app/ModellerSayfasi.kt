@@ -47,6 +47,7 @@ import tr.mehaz.app.core.designsystem.MehazTokens
 import tr.mehaz.app.kutuphane.KitapListesi
 import tr.mehaz.app.kutuphane.Kitaplar
 import tr.mehaz.app.mim.AnlamDizinleyici
+import tr.mehaz.app.mim.HizTesti
 import tr.mehaz.app.mim.ModelKaydi
 import tr.mehaz.app.mim.ModelRolu
 import tr.mehaz.app.mim.Modeller
@@ -84,6 +85,7 @@ internal fun ModellerSayfasi(onKarsilastir: () -> Unit) {
     DisposableEffect(Unit) { onDispose { Modeller.hatayiKapat() } }
     var kaldirilacak by remember { mutableStateOf<ModelKaydi?>(null) }
     var eklenenRol by rememberSaveable { mutableStateOf(ModelRolu.ANLAM) }
+    var hizi by remember { mutableStateOf<ModelKaydi?>(null) }
     var tarif by rememberSaveable { mutableStateOf<ModelRolu?>(null) }
     var tarifModeli by rememberSaveable { mutableStateOf<String?>(null) }
     val modelSecici = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uriler ->
@@ -103,7 +105,8 @@ internal fun ModellerSayfasi(onKarsilastir: () -> Unit) {
                     modelAdi(k.ad), Modeller.boyutYaz(k.bayt), aktif = Modeller.secili[rol] == k.id,
                     ek = Modeller.grafikte(context, k)?.let { if (it) "Grafik çipi" else "İşlemci" } ?: k.aciklama.takeIf { rol.sesli && it.isNotBlank() }, onDegis = { if (it) Modeller.sec(context, k) else Modeller.pasif(context, k) },
                     uyari = k.uyari,
-                    menu = (if (rol.sesli) emptyList() else listOf("Ayar dosyası" to { tarifModeli = k.id; tarifSecici.launch(arrayOf("*/*")) })) + ("Kaldır" to { kaldirilacak = k }),
+                    menu = (if (rol == ModelRolu.DIL) listOf("Hız testi" to { hizi = k; HizTesti.baslat(context, k) }) else emptyList()) +
+                        (if (rol.sesli) emptyList() else listOf("Ayar dosyası" to { tarifModeli = k.id; tarifSecici.launch(arrayOf("*/*")) })) + ("Kaldır" to { kaldirilacak = k }),
                 )
             }
         } + listOf<@Composable () -> Unit> {
@@ -142,12 +145,30 @@ internal fun ModellerSayfasi(onKarsilastir: () -> Unit) {
     tarif?.let { rol ->
         TarifPenceresi(TARIFLER.getValue(rol), onKapat = { tarif = null }) { eklenenRol = rol; tarif = null; modelSecici.launch(arrayOf("*/*")) }
     }
+    hizi?.let { k -> HizPenceresi(k) { HizTesti.kapat(); hizi = null } }
     kaldirilacak?.let { k ->
         KaldirPenceresi(
             k.ad, Modeller.boyutYaz(k.bayt), if (k.rol == ModelRolu.ANLAM) "Bu modelin kitap taraması da silinir." else null,
             onKapat = { kaldirilacak = null },
         ) { Modeller.kaldir(context, k); kaldirilacak = null }
     }
+}
+
+/** Modelin bu telefondaki hızı: ölçüm bitince sayılar; kapatınca ölçüm bırakılır. */
+@Composable
+private fun HizPenceresi(k: ModelKaydi, onKapat: () -> Unit) {
+    val context = LocalContext.current
+    val d = HizTesti.durum?.takeIf { it.model == k.id }
+    AlertDialog(
+        onDismissRequest = onKapat,
+        title = { Text(d?.saniyede?.let { "Saniyede ${HizTesti.sayi(it)} kelime" } ?: "Hız testi") },
+        text = {
+            if (d == null || d.suruyor) LinearProgressIndicator(Modifier.fillMaxWidth())
+            else Text(d.hata ?: listOf("İlk kelime ${HizTesti.sayi(d.ilk!!)} sn", "Açılış ${HizTesti.sayi(d.acilis!!)} sn", if (d.grafik) "Grafik çipi" else "İşlemci", "Hızlı yazma ${if (d.hizli) "açık" else "kapalı"}").joinToString("\n"))
+        },
+        confirmButton = { if (d != null && !d.suruyor) TextButton(onClick = { HizTesti.baslat(context, k) }) { Text("Yeniden ölç") } },
+        dismissButton = { TextButton(onClick = onKapat) { Text(if (d == null || d.suruyor) "Vazgeç" else "Kapat") } },
+    )
 }
 
 /** Mim'in ve derslerin sesi (3.4.1, K91): seçince kısa bir selamla dinletir. Tek sesli modelde satır çıkmaz. */

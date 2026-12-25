@@ -81,6 +81,8 @@ sealed interface EzberSayfasi {
     data class Degerlendir(val id: String, val takildigi: String? = null) : EzberSayfasi
     /** Ezberden okur, uygulama dinler (3.5.0, K92). */
     data class Dinle(val id: String) : EzberSayfasi
+    /** Bölümün mushaftaki benzerleri, yan yana (3.8.0, K95). */
+    data class Benzer(val id: String) : EzberSayfasi
     /** [id]: düzeltilen bölüm; null: yeni. [ezberde]: "Ezberimde var" işareti açık başlar. */
     data class Form(val id: String?, val ezberde: Boolean) : EzberSayfasi
 }
@@ -122,6 +124,7 @@ internal fun EzberEkrani(padding: PaddingValues, state: EzberState, onBildirimle
                 is EzberSayfasi.Dinle -> EzberDefteri.durum?.hepsi?.firstOrNull { it.id == s.id }?.let { b ->
                     EzberDinlemeSayfasi(b, state::geri, onModeller) { yerler -> state.geri(); state.geri(); state.git(EzberSayfasi.Degerlendir(b.id, yerler)) }
                 }
+                is EzberSayfasi.Benzer -> EzberDefteri.durum?.hepsi?.firstOrNull { it.id == s.id }?.let { BenzerAyetSayfasi(it, state::geri) }
                 is EzberSayfasi.Form -> Form(state, s)
             }
             EzberDefteri.hata?.let { Not(it, renk = MaterialTheme.colorScheme.error) }
@@ -196,7 +199,10 @@ private fun Degerlendir(state: EzberState, s: EzberSayfasi.Degerlendir) {
     var takildigi by remember { mutableStateOf(s.takildigi?.ifEmpty { null } ?: b.takildigi) }
     var ara by remember { mutableStateOf<Map<EzberNotu, Int>>(emptyMap()) }
     LaunchedEffect(id) { EzberDefteri.araliklar(context, id) { ara = it } }
-    if (Mushaf.yer(b) != null) AyarGrubu({ AyarSatiri(MehazIcons.mic, "Ezberimi dinle", onClick = { state.git(EzberSayfasi.Dinle(id)) }, ileri = true) })
+    if (Mushaf.yer(b) != null) AyarGrubu(
+        { AyarSatiri(MehazIcons.mic, "Ezberimi dinle", onClick = { state.git(EzberSayfasi.Dinle(id)) }, ileri = true) },
+        { AyarSatiri(MehazIcons.notebook, "Benzeyen ayetler", onClick = { state.git(EzberSayfasi.Benzer(id)) }, ileri = true) },
+    )
     Not("Mushafa bakmadan okuyunca nasıldı?")
     AyarGrubuListe(EzberNotu.entries) { n ->
         Row(

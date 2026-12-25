@@ -41,7 +41,7 @@ object HtmlTemizleyici {
     val OKUYUCU_KIMLIKLERI = setOf(
         "app", "v-reader", "rTop", "back", "rTitle", "rsearch", "tocb", "bmb", "aab", "rScroll", "page", "pill",
         "pm2", "pc", "pm", "rBot", "prv", "slider", "pn", "nxt", "selbar", "bd", "sheet", "toast",
-        "say", "sPrv", "sPly", "sNxt", "sKap", "lis",
+        "say", "sPrv", "sPly", "sNxt", "sKap", "lis", "iki", "ayni",
         "pp", "pn2", "hDevam", "hBas", "bf", "bq", "bl", "bmore", "gp", "gpb", "hd", "tf", "tl", "tced", "tcun", "dflt", "rst", "hn", "hq", "hs", "hsv",
     )
 

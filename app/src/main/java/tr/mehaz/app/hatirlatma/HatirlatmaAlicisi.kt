@@ -27,10 +27,13 @@ class HatirlatmaAlicisi : BroadcastReceiver() {
                         app.deleteSharedPreferences("hatirlatma")
                         Hatirlatma.yukle(app)
                         SozHatirlatma.kur(app)
+                        MimHatirlatma.vardi(app)
                     }
                     Hatirlatma.SAATI -> Hatirlatma.vardi(app, plan, ertelenen = false)
                     Hatirlatma.ERTELENEN -> Hatirlatma.vardi(app, plan, ertelenen = true)
                     Hatirlatma.ERTELE -> Hatirlatma.ertele(app)
+                    MimHatirlatma.VAKTI -> MimHatirlatma.vardi(app)
+                    MimHatirlatma.SUSTUR -> MimHatirlatma.sustur(app, plan.toInt())
                     SozHatirlatma.VAKTI -> SozHatirlatma.vardi(app, plan)
                 }
             } catch (t: Throwable) {

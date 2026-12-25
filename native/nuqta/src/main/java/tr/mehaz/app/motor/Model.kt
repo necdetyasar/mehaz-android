@@ -144,6 +144,8 @@ abstract class DilModeli internal constructor() : SurenModel {
 
     /** Grafik çipinde mi çalışıyor. */
     open val grafik: Boolean get() = false
+    /** Hızlı yazma (önden tahmin) açık mı (3.8.0, K95). */
+    open val hizli: Boolean get() = false
 
     /**
      * [sicaklik] 0: aynı soruya hep aynı cevap. [akis]: yazıldıkça gelen parçalar. [enCok] 0: metin yalnız işlenir, yazılmaz.

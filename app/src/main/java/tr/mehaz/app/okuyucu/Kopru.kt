@@ -60,6 +60,12 @@ sealed interface KopruIstegi {
     /** Paket B (K75): sayfanın özgün PDF görüntüsü ([duzelt] ise OCR metnini kontrol/düzeltme ekranı). */
     data class OzgunSayfa(val kitap: String, val sayfaNo: Int, val duzelt: Boolean) : KopruIstegi
 
+    /** İki kitap birlikte (3.8.0, K95): ikinci kitabı seç. */
+    data object IkinciKitapSec : KopruIstegi
+
+    /** Alttaki kitapta üsttekinin bahsine git. */
+    data object AyniBahis : KopruIstegi
+
     /** Okuyucuda yakalanmamış JS hatası (günlüğe yazılır; okuyucu ekranda da bildirir). */
     data class Hata(val mesaj: String) : KopruIstegi
 
@@ -160,6 +166,8 @@ object Kopru {
                 KopruIstegi.Dinle(kitap, s, p, m["first"] == true, m["last"] == true)
             }
             "hush" -> KopruIstegi.Sus
+            "second" -> KopruIstegi.IkinciKitapSec
+            "same" -> KopruIstegi.AyniBahis
             "confirmReset" -> KopruIstegi.SifirlamaOnayi
             "wake" -> (m["on"] as? Boolean)?.let { KopruIstegi.EkranAcik(it) }
             "theme" -> (m["dark"] as? Boolean)?.let { KopruIstegi.Tema(it, m["name"] as? String) }
@@ -245,6 +253,8 @@ object Kopru {
         ozgunSayfa: Boolean = false,
         /** 3.0.0 (11.6): PDF kitabı ama özgün dosya cihazda yok (yedekten dönmüş); OCR şeridinde not çıkar. */
         ozgunYok: Boolean = false,
+        /** İki kitap birlikte (3.8.0, K95): bu, alttaki okuyucudur; ayar, vurgu ve dinleme düğmeleri görünmez. */
+        ikinci: Boolean = false,
     ): String = buildString {
         append("{\"id\":").append(id).append(",\"ok\":true")
         append(",\"meta\":").append(metaJson)
@@ -261,7 +271,7 @@ object Kopru {
         append('}')
         append(",\"sa\":{\"top\":").append(ustBosluk).append(",\"bottom\":").append(altBosluk).append('}')
         append(",\"features\":{\"search\":").append(kitaptaAra).append(",\"orig\":").append(ozgunSayfa)
-            .append(",\"origNone\":").append(ozgunYok).append(",\"listen\":true}")
+            .append(",\"origNone\":").append(ozgunYok).append(",\"listen\":").append(!ikinci).append(",\"second\":").append(ikinci).append('}')
         // 1.7.0: kapak Kütüphane'deki gibi ilim dalının renginde; cilt bilgisi kapağın içinde.
         append(",\"cover\":{\"bg\":").append(kapakRengi?.let { MiniJson.tirnakla("#%06X".format(it and 0xFFFFFF)) } ?: "null")
         append(",\"vol\":").append(cilt?.take(80)?.let { MiniJson.tirnakla(it) } ?: "null").append("}}")
@@ -334,6 +344,15 @@ object Kopru {
 
     /** Sayfa metni değişti (OCR düzeltmesi): okuyucu önbelleğini boşaltıp açık sayfayı yeniden okur. */
     const val YENILE = "{\"t\":\"reload\"}"
+    /** Alttaki kitap [sayfaNo]ya gider (3.8.0, K95). */
+    fun sayfayaGit(sayfaNo: Int): String = "{\"t\":\"goto\",\"n\":$sayfaNo}"
+
+    /** Üstteki okuyucunun ayarları alttakine de uygulanır; [durumJson] doğrulanmış kayıttır. */
+    fun ayarlar(durumJson: String): String? = (runCatching { MiniJson.oku(durumJson) as? Map<*, *> }.getOrNull()?.get("prefs") as? Map<*, *>)?.let { "{\"t\":\"prefs\",\"prefs\":${MiniJson.yaz(it)}}" }
+
+    /** İki kitap açıldı ya da kapandı: dar alanda çubuklar gizli başlar. */
+    fun ikili(acik: Boolean): String = "{\"t\":\"split\",\"on\":$acik}"
+
     const val SIFIRLA = "{\"t\":\"reset\"}"
 
     /** Okuyucu bekleyen kaydı gönderir, sonra "back" yollar. */

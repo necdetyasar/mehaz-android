@@ -101,7 +101,7 @@ object SesliKonusma {
         if (son?.rol == SohbetGecmisi.Rol.MODEL) {
             bekliyor = false
             okuma?.ver(son.metin, true)
-            if (son.etiket == KonusServisi.SOR || son.etiket.startsWith(KonusServisi.AGIR)) yaziyaDon = true
+            if (son.etiket == KonusServisi.SOR || son.etiket == KonusServisi.IS || son.etiket.startsWith(KonusServisi.AGIR)) yaziyaDon = true
         } else if (d.hata != null) {
             bekliyor = false
             hata = d.hata

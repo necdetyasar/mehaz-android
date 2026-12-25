@@ -18,7 +18,9 @@ Aşama sırası ve kapsamın **tek yetkili belgesi** budur. Kullanım: Claude Co
 | **Mim'in tek karakteri, ezber defteri, hatırlatma, ısı kuralı** (3.3.2, K87) | Kodlandı, telefon denemesi bekliyor |
 | **Dinleme ve Ses, eski sözleri hatırlama, Arapça dersi** (3.4.0, K90) | Kodlandı, telefon denemesi bekliyor |
 | **Günlük kullanım, İngilizce dersi, Tekrar, ezber dinleme** (3.5.0, K92) | Kodlandı, telefon denemesi bekliyor |
-| **Kitabı dinleme, etiket, ana ekran aracı** (3.6.0, K93) | Kodlandı, telefon denemesi bekliyor |
+| **Kitabı dinleme, etiket, ana ekran aracı** (3.6.0, K93) | Kodlandı, telefonda denendi (24.12) |
+| **Büyük kütüphane, Eleyici, grafik çipi** (3.7.0, K94) | Kodlandı, telefon denemesi bekliyor |
+| **Şamile, iki kitap, Mim'in işleri, hızlı yazma, benzeyen ayetler** (3.8.0, K95) | Kodlandı, telefon denemesi bekliyor |
 
 Biten aşamaların (0–5, T, 8, 9, 11) eski kartları git geçmişindedir (`3ef4ef9`, `PLAN.md`). Koddaki "Görev 2.4", "Görev 8.4" gibi atıflar o kartlaradır.
 
@@ -91,6 +93,12 @@ Oku: `docs/08_KARARLAR.md` K93, `docs/03_OKUYUCU/ANDROID_UYARLAMA.md`
 - Kitabı dinleme, Defterim etiketleri, Araştır'da toplu kaydetme, konuşmaya ad, ana ekran aracı, sade Bakım.
 
 Telefonda: kitaptan iki sayfa dinleme, bir nota etiket, ana ekran aracı.
+
+### 7.5 Şamile, iki kitap, Mim'in işleri (3.8.0, K95) · Parçalı · Zor
+Oku: `docs/08_KARARLAR.md` K95, `docs/03_OKUYUCU/ANDROID_UYARLAMA.md`
+- Şamile listesi (arama, süzme, sıralama, ekleme); metin ile şerhi birlikte; Mim'den hatırlatma ve kitap açma; hızlı yazma ve hız testi; benzeyen ayetler.
+
+Telefonda: Şamile'den bir kitap indirip ekleme, iki kitabı açma, sabaha uyandırma, hız testi, bir bölümün benzeyen ayetleri.
 
 ---
 ## Görünürlük özeti

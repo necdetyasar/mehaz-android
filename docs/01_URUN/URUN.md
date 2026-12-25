@@ -43,6 +43,12 @@ Arayüzde bu adlar kullanılır. Mim'in ekran adları: `docs/05_ARAMA_MIM/EKRANL
 | Araştır › Bul (K69) | **Tam ifade · Tüm kelimeler** | Eşleşme |
 | Okuyucu, Arapça seçim (K82) | **Mana** (kırık mana; K94) · **Durdur / Devam** | "Yapay zekâ yazdı, yanılabilir" |
 | Okuyucu, altta (K93) | **Dinle**; açıkken *Önceki paragraf · Durdur / Sürdür · Sonraki paragraf · Dinlemeyi kapat* | Yalnız simge; Türkçe okunur, Arapça atlanır |
+| Okuyucu, altta (K95) | **İkinci kitap**; alttakinde **Üstteki bahse git** | Metin üstte, şerhi altta |
+| Kütüphane › + (K95) | **Şamile**; **İndir · İnen dosyayı ekle**; sıra **İlgi · Ad · Vefat yılı · Boy** | Liste uygulamada, kitabı tarayıcı indirir |
+| Mim'in iş kartı (K95) | **Kur · Vazgeç**; kurulunca **Kuruldu · Geri al** | Düğmeye basılmadan iş yapılmaz |
+| Ayarlar › Bildirimler (K95) | **Hatırlatmalar** | Mim'e kurdurulanlar; çöp kutusu siler |
+| Dil modelinin menüsü (K95) | **Hız testi** | Saniyede kelime |
+| Ezber, bölüm (K95) | **Benzeyen ayetler** | Boyalı kelimeler farktır |
 | Defterim kaydı (K93) | **Etiket** | Süzgeçte **Etiket** satırı |
 | Araştır sonuçları (K93) | **N yeri kaydet** → **Geri al** | Pasajlar'a gider |
 | Mim › Konuşmalar (K93) | **Konuşmanın adı** | Kalem simgesi |

@@ -19,7 +19,9 @@ import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.delay
 import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.hatirlatma.BildirimIzni
+import tr.mehaz.app.hatirlatma.MimHatirlatma
 import tr.mehaz.app.hatirlatma.SozHatirlatma
+import tr.mehaz.app.mim.MimIsKurali
 
 /** Ayarlar › Bildirimler (3.3.1, K86; 3.5.0, K92: deneme kaldırıldı): izinler ve Söz bildirimi. */
 @Composable
@@ -68,6 +70,18 @@ internal fun BildirimlerSayfasi() {
     }
     AyarBasligi("İzinler")
     AyarGrubu(*izinler.toTypedArray())
+    val kurulu = MimHatirlatma.liste
+    if (kurulu.isNotEmpty()) {
+        AyarBasligi("Hatırlatmalar")
+        AyarGrubu(*kurulu.map<MimHatirlatma.Kayit, @Composable () -> Unit> { k ->
+            {
+                AyarSatiri(
+                    if (k.uyandir) MehazIcons.history else MehazIcons.info, k.ne.ifEmpty { if (k.uyandir) "Uyandırma" else "Hatırlatma" }, alt = MimIsKurali.vakitYazisi(k.an, k.tekrar),
+                    sag = { MehazIconButton(MehazIcons.trash, "Sil") { MimHatirlatma.sil(context, k.id) } },
+                )
+            }
+        }.toTypedArray())
+    }
     AyarBasligi("Mim")
     AyarGrubu({
         AyarSatiri(null, "Söz bildirimi", alt = "Söz verdiğin günün akşamı", onClick = { SozHatirlatma.degistir(context, !SozHatirlatma.acik) }, sag = { Switch(checked = SozHatirlatma.acik, onCheckedChange = null) })

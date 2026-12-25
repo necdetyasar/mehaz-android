@@ -27,6 +27,7 @@ internal object DosyaTanima {
             return null
         }
         if (Bicimler.openItiMi(String(ilkBaytlar, Charsets.UTF_8))) return DosyaTuru.OPENITI
+        if (tr.mehaz.app.core.database.kitap.SamileDosyasi.samileMi(String(ilkBaytlar, Charsets.UTF_8))) return DosyaTuru.SAMILE
         when (uzanti) {
             "jpg", "jpeg", "png", "webp", "heic", "heif" -> return DosyaTuru.GORSEL
             "pdf" -> return DosyaTuru.PDF

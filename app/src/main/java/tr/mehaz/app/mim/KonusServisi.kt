@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import tr.mehaz.app.core.database.MiniJson
 import tr.mehaz.app.core.database.ezber.Ezber
+import tr.mehaz.app.core.database.kitap.KitapBulucu
 import tr.mehaz.app.core.database.sohbet.Hafiza
 import tr.mehaz.app.core.database.sohbet.SohbetGecmisi
 import tr.mehaz.app.core.database.sohbet.SohbetGecmisi.Mesaj
@@ -32,6 +33,7 @@ object KonusServisi {
     const val SOR = KonusGecmisi.SOR
     const val AGIR = KonusGecmisi.AGIR
     const val ONERI = "oneri"
+    const val IS = KonusGecmisi.IS
 
     data class Durum(
         val sohbet: SohbetGecmisi.Sohbet? = null,
@@ -330,6 +332,86 @@ object KonusServisi {
         vtIsi({ gecmisi(app).mesajSil(idler) })
     }
 
+    // ---- Mim'in işleri (3.8.0, K95) ----
+
+    /** Karttaki iş. [kitaplar]: açılacak kitap (birden çoksa kullanıcı seçer); [kurulan]: kurulan hatırlatmanın kimliği. */
+    data class IsKarti(val is_: MimIsi, val durum: String, val kitaplar: List<Pair<String, String>> = emptyList(), val kurulan: Long? = null)
+
+    fun isKarti(m: Mesaj): IsKarti? {
+        if (m.etiket != IS) return null
+        val k = (runCatching { MiniJson.oku(m.kaynaklar) }.getOrNull() as? List<*>)?.firstOrNull() as? Map<*, *> ?: return null
+        fun sayi(ad: String) = (k[ad] as? Number)?.toLong()
+        val i = when (k["is"]) {
+            "hatirlat" -> MimIsi.Hatirlat(k["ne"] as? String ?: "", sayi("an") ?: return null, MimIsi.Tekrar.entries.firstOrNull { it.name == k["tekrar"] } ?: return null, k["uyandir"] == true)
+            "saat" -> MimIsi.SaatSor(k["ne"] as? String ?: "", k["uyandir"] == true)
+            "ac" -> MimIsi.KitapAc(k["ad"] as? String, sayi("sayfa")?.toInt(), null, true)
+            "ara" -> MimIsi.Ara(k["soru"] as? String ?: return null)
+            "ders" -> MimIsi.Ders(k["ingilizce"] == true)
+            "ezber" -> MimIsi.EzberAc
+            else -> return null
+        }
+        val l = (k["kitaplar"] as? List<*>).orEmpty().mapNotNull { x -> (x as? List<*>)?.let { (it.getOrNull(0) as? String ?: return@mapNotNull null) to (it.getOrNull(1) as? String ?: "") } }
+        return IsKarti(i, k["durum"] as? String ?: BEKLIYOR, l, sayi("kurulan"))
+    }
+
+    private fun isJson(k: IsKarti): String = MiniJson.yaz(listOf(linkedMapOf<String, Any?>().also { m ->
+        when (val i = k.is_) {
+            is MimIsi.Hatirlat -> { m["is"] = "hatirlat"; m["ne"] = i.ne; m["an"] = i.an; m["tekrar"] = i.tekrar.name; m["uyandir"] = i.uyandir }
+            is MimIsi.SaatSor -> { m["is"] = "saat"; m["ne"] = i.ne; m["uyandir"] = i.uyandir }
+            is MimIsi.KitapAc -> { m["is"] = "ac"; m["ad"] = i.ad; m["sayfa"] = i.sayfa; m["kitaplar"] = k.kitaplar.map { listOf(it.first, it.second) } }
+            is MimIsi.Ara -> { m["is"] = "ara"; m["soru"] = i.soru }
+            is MimIsi.Ders -> { m["is"] = "ders"; m["ingilizce"] = i.ingilizce }
+            MimIsi.EzberAc -> m["is"] = "ezber"
+        }
+        m["durum"] = k.durum
+        k.kurulan?.let { m["kurulan"] = it }
+    }))
+
+    /** Açık istek varsa kartı ve Mim'in sözü; yoksa null (söz modele gider). Kitabı kod kütüphanede bulur. */
+    private fun isBul(metin: String): Pair<IsKarti, String>? {
+        val soru = durum.mesajlar.lastOrNull()?.let(::isKarti)?.is_ as? MimIsi.SaatSor
+        val i = soru?.let { MimIsKurali.saatCevabi(metin, it) } ?: MimIsKurali.coz(metin) ?: return null
+        val hepsi = (tr.mehaz.app.kutuphane.Kitaplar.liste as? tr.mehaz.app.kutuphane.KitapListesi.Hazir)?.kitaplar.orEmpty()
+        return when (i) {
+            is MimIsi.Hatirlat -> IsKarti(i, BEKLIYOR) to if (i.uyandir) "Uyandırayım mı?" else "Hatırlatayım mı?"
+            is MimIsi.SaatSor -> IsKarti(i, BEKLIYOR) to if (i.uyandir) "Saat kaçta uyandırayım?" else "Saat kaçta hatırlatayım?"
+            is MimIsi.Ara -> IsKarti(i, BEKLIYOR) to "Kitaplarına bakalım."
+            is MimIsi.Ders, MimIsi.EzberAc -> IsKarti(i, BEKLIYOR) to "Açayım mı?"
+            is MimIsi.KitapAc -> {
+                val l = if (i.ad == null) listOfNotNull(hepsi.filter { it.konumZamani != null }.maxByOrNull { it.konumZamani!! })
+                else KitapBulucu.bul(i.ad, hepsi.map { KitapBulucu.Kitap(it.id, it.baslik, it.arapcaBaslik, it.muellif, it.cilt) }, i.cilt).mapNotNull { b -> hepsi.firstOrNull { it.id == b.id } }
+                when {
+                    l.isNotEmpty() -> IsKarti(i, BEKLIYOR, l.take(EN_COK_KITAP).map { it.id to listOfNotNull(it.baslik, it.cilt).joinToString(" · ") }) to if (l.size > 1) "Hangisini açayım?" else "Açayım mı?"
+                    i.kesin -> IsKarti(i, RET) to "Bu kitap kütüphanende bulunamadı."
+                    else -> null
+                }
+            }
+        }
+    }
+
+    /** Karttaki "Kur": hatırlatma ancak burada kurulur. Dönüş: kurulamadıysa sebebi. */
+    fun hatirlatmaKur(c: Context, m: Mesaj): String? {
+        val k = isKarti(m) ?: return null
+        val h = k.is_ as? MimIsi.Hatirlat ?: return null
+        val id = tr.mehaz.app.hatirlatma.MimHatirlatma.ekle(c, h) ?: return if (h.an <= System.currentTimeMillis()) "Saati geçmiş" else "Çok fazla hatırlatma var"
+        isYaz(c, m, k.copy(durum = KABUL, kurulan = id))
+        return null
+    }
+
+    /** "Vazgeç" ya da kurulmuş hatırlatmada "Geri al". */
+    fun isBirak(c: Context, m: Mesaj) {
+        val k = isKarti(m) ?: return
+        k.kurulan?.let { tr.mehaz.app.hatirlatma.MimHatirlatma.sil(c, it) }
+        isYaz(c, m, k.copy(durum = RET, kurulan = null))
+    }
+
+    private fun isYaz(c: Context, m: Mesaj, k: IsKarti) {
+        val app = c.applicationContext
+        val yeni = isJson(k)
+        durum = durum.copy(mesajlar = durum.mesajlar.map { if (it.id == m.id) it.copy(kaynaklar = yeni) else it })
+        vtIsi({ gecmisi(app).isaretle(m.id, IS, yeni) })
+    }
+
     private fun cevapYaz(app: Context, sohbet: String, metin: String, d: SohbetGecmisi.Durum, model: String, sonra: (Mesaj?) -> Unit) = vtIsi({
         val g = gecmisi(app)
         // Konuşma bu arada silinmiş olabilir.
@@ -350,9 +432,10 @@ object KonusServisi {
         val app = c.applicationContext
         uyg = app
         val agir = KonusKurallari.agir(metin)
-        val dini = agir == null && oneriAra && KonusKurallari.diniSoru(metin)
+        val isi = if (agir == null && oneriAra) isBul(metin) else null
+        val dini = agir == null && isi == null && oneriAra && KonusKurallari.diniSoru(metin)
         val bilinen = hatiralar.map { it.soz } + durum.mesajlar.mapNotNull { kart(it)?.first?.soz }
-        val oneri = if (oneriAra && agir == null && !dini) KonusKurallari.oneri(metin, bilinen) else null
+        val oneri = if (oneriAra && agir == null && isi == null && !dini) KonusKurallari.oneri(metin, bilinen) else null
         val yazilir = oneri != null && KonusKurallari.kendiliginden(oneri)
         val no = synchronized(kilit) { ++nesil }
         val once = durum
@@ -369,6 +452,7 @@ object KonusServisi {
             if (oneri != null && yazilir) hatirla(app, oneri, m)
             val hazir = when {
                 agir != null -> g.ekle(s.id, Rol.MODEL, KIP, KonusKurallari.agirMetin(agir), etiket = AGIR + agir.name)
+                isi != null -> g.ekle(s.id, Rol.MODEL, KIP, isi.second, etiket = IS, kaynaklar = isJson(isi.first))
                 dini -> g.ekle(s.id, Rol.MODEL, KIP, SOR_METNI, etiket = SOR)
                 else -> null
             }
@@ -602,6 +686,7 @@ object KonusServisi {
     const val KABUL = "kabul"
     const val RET = "ret"
     const val EN_UZUN_YAZI = 2000
+    private const val EN_COK_KITAP = 8
     private const val KIP = "sohbet"
     private const val SOR_METNI = "Bunu ben cevaplamam, kitaplarına bakalım."
     private const val KITAP_YERI = "\u0001"

@@ -25,6 +25,8 @@ import tr.mehaz.app.core.database.kitap.IceAktarmaRaporu
 import tr.mehaz.app.core.database.kitap.IptalEdildi
 import tr.mehaz.app.core.database.kitap.KitapDosyasiHatasi
 import tr.mehaz.app.core.database.kitap.KitapSonucu
+import tr.mehaz.app.core.database.kitap.SamileDosyasi
+import tr.mehaz.app.core.database.kitap.SamileListesi
 import tr.mehaz.app.core.database.kitap.KunyeTahmini
 import tr.mehaz.app.core.database.kitap.KutuphaneOzeti
 import tr.mehaz.app.core.database.kitap.kutuphaneOzeti
@@ -77,6 +79,8 @@ enum class DosyaTuru(val ad: String) {
     DOCX("Word (DOCX)"),
     OPENITI("OpenITI mARkdown"),
     GORSEL("Fotoğraf"),
+    /** Şamile arşivinin kitap dosyası (3.8.0, K95). */
+    SAMILE("Şamile"),
 }
 
 /**
@@ -591,7 +595,7 @@ object IceAktarma {
                 if (cok) "${sayi(is_.dosyalar.size)} fotoğraf" else listOfNotNull(ad, boyut(dosya.length())).joinToString(" · "),
             )
             val t = if (cok) DosyaTuru.GORSEL else turBul(ilkBaytlar(dosya), ad, is_.mime)
-                ?: throw KitapDosyasiHatasi("Bu tür eklenemiyor. Olanlar: PDF, EPUB, DOCX, TXT, MD, OpenITI, fotoğraf, Me'haz HTML.")
+                ?: throw KitapDosyasiHatasi("Bu tür eklenemiyor. Olanlar: PDF, EPUB, DOCX, TXT, MD, OpenITI, Şamile, fotoğraf, Me'haz HTML.")
             tur = t
             yaz(IceAktarmaDurumu.Taraniyor)
             pil = PilOlcumu(app)
@@ -600,9 +604,11 @@ object IceAktarma {
                 DosyaTuru.TXT, DosyaTuru.MD -> metin(app, dosya, sha, ad ?: "Adsız.txt", t, a)
                 DosyaTuru.PDF -> pdf(app, dosya, sha, ad ?: "Adsız.pdf", a, parola)
                 DosyaTuru.EPUB, DosyaTuru.DOCX, DosyaTuru.OPENITI -> bicim(app, dosya, sha, ad ?: "Adsız", t, a)
+                DosyaTuru.SAMILE -> samile(app, is_, a)
                 DosyaTuru.GORSEL -> gorsel(app, is_.dosyalar, sha, ad ?: "Fotoğraf", a)
             }
-            if (t != DosyaTuru.MEHAZ) rapor.kitaplar.firstOrNull()?.let { ozgunuSakla(app, is_, t, it, a) }
+            // Şamile dosyası saklanmaz: metnin tamamı kitaba yazılmıştır, dosya tek başına okunmaz.
+            if (t != DosyaTuru.MEHAZ && t != DosyaTuru.SAMILE) rapor.kitaplar.firstOrNull()?.let { ozgunuSakla(app, is_, t, it, a) }
             if (rapor.eklenenKitap > 0) Sistem.olay(app, "KITAP_EKLENDI", mapOf("kitap" to rapor.eklenenKitap.toLong(), "sayfa" to rapor.eklenenSayfa.toLong()))
             if (rapor.kitaplar.any { it.durum == KitapSonucu.Durum.HATA }) Sistem.olay(app, "ICE_AKTARMA_HATASI", mapOf("adim" to HataKodlari.adimNo("yaz"), "tur" to HataKodlari.turNo(t.name)))
             a.bitti()
@@ -652,6 +658,7 @@ object IceAktarma {
         val k = r.kitaplar.singleOrNull()
         val ad = k?.baslik ?: i.ad ?: "Dosya"
         return when {
+            r.kitaplar.size > 1 && r.kitaplar.all { it.durum == KitapSonucu.Durum.ZATEN_VAR } -> DosyaSonucu(i.ad ?: ad, "Zaten kütüphanede", true, r.kitaplar[0].id)
             r.kitaplar.size > 1 -> DosyaSonucu(ad, "${sayi(r.eklenenKitap)} kitap eklendi", r.kitaplar.none { it.durum == KitapSonucu.Durum.HATA })
             k == null -> DosyaSonucu(ad, "Yeni kitap eklenmedi", !r.iptalEdildi)
             else -> when (k.durum) {
@@ -784,6 +791,49 @@ object IceAktarma {
         )
         // Kaynak türü: Markdown'a çevrildiği için "md" (şemadaki izinli türler: txt, md, pdf).
         return kitapYaz(app, sha, ad, "md", BelgeMetni.dil(md), icerik, a, metinSurumu = if (tur == DosyaTuru.EPUB) Bicimler.EPUB_METIN_SURUMU else 1)
+    }
+
+    // ---------------------------------------------------------------- Şamile (3.8.0, K95)
+
+    /** Şamile dosyası: ad, müellif, dal ve baskı uygulamadaki listeden gelir; her cilt ayrı kitaptır. */
+    private fun samile(app: Context, i: Is, a: Adimlar): IceAktarmaRaporu {
+        a.ekle("tur", "Tür: ${DosyaTuru.SAMILE.ad}", AdimDurumu.SURUYOR)
+        a.ekle("yaz", "Kütüphaneye yazılacak")
+        a.ekle("dizin", "Arama dizinine eklenecek")
+        val d = SamileDosyasi.tara(i.dosyalar.first()) { i.iptal }
+        val k = SamileKatalogu.liste(app).bul(d.kitapNo)
+        val baslik = k?.turkceAd ?: k?.ad ?: "Şamile ${d.kitapNo}"
+        i.ad = baslik
+        ekrana(i = i) { dosyaAdi = baslik }
+        val toplam = d.ciltler.sumOf { it.sayfaSayisi }
+        a.yaz("tur", "Tür: ${DosyaTuru.SAMILE.ad}", AdimDurumu.TAMAM, (if (d.ciltler.size > 1) "${sayi(d.ciltler.size)} cilt · " else "") + "${sayi(toplam)} sayfa")
+        val sonuclar = ArrayList<KitapSonucu>()
+        var biten = 0
+        for ((n, c) in d.ciltler.withIndex()) {
+            val icerik = d.icerik(c) { i.iptal }
+            // Tek ciltte dosyanın özeti, çok ciltte cilt başına ayrı özet: aynı dosya yeniden eklenince kopya oluşmaz.
+            val sha = if (d.ciltler.size == 1) i.sha else java.security.MessageDigest.getInstance("SHA-256").digest("${i.sha}/$n".toByteArray()).joinToString("") { "%02x".format(it) }
+            val dal = k?.let { SamileListesi.DALLAR[it.dal]?.dal }
+            val kitap = BelgeKitabi(
+                baslik = baslik, muellif = k?.muellif, dil = BelgeMetni.dil(icerik.sayfalar.asSequence().take(40).flatMap { it.bloklar }.joinToString(" ") { it[1] }),
+                dal = dal, dalOtomatik = false, kaynakTuru = "md", kaynakAdi = SamileListesi.kaynakAdi(d.kitapNo), icerik = icerik,
+                arapcaBaslik = k?.ad?.takeIf { it != baslik }, cilt = c.ad, baski = k?.baski, birim = if (c.sirali) "sıra" else null,
+            )
+            val once = biten
+            sonuclar += BelgeYazici(KutuphaneDeposu.vt(app)).yaz(kitap, sha, { i.iptal }) { s ->
+                yaz(IceAktarmaDurumu.Aktariliyor(n + 1, d.ciltler.size, baslik, once + s, toplam))
+                a.yaz("yaz", "Kütüphaneye yazılıyor", AdimDurumu.SURUYOR, "${sayi(once + s)}/${sayi(toplam)} sayfa", (once + s).toFloat() / toplam.coerceAtLeast(1))
+            }
+            biten += c.sayfaSayisi
+        }
+        if (sonuclar.all { it.durum == KitapSonucu.Durum.ZATEN_VAR }) {
+            a.yaz("yaz", "Bu kitap zaten kütüphanede", AdimDurumu.UYARI)
+            a.yaz("dizin", "Arama dizini değişmedi", AdimDurumu.ATLANDI)
+        } else {
+            a.yaz("yaz", "Kütüphaneye eklendi", AdimDurumu.TAMAM, "${sayi(toplam)} sayfa")
+            a.yaz("dizin", "Arama dizini arka planda hazırlanıyor", AdimDurumu.TAMAM, "Bitince kitap Araştır'da aranabilir olur.")
+        }
+        return IceAktarmaRaporu(sonuclar, false, 0, 0)
     }
 
     // ---------------------------------------------------------------- Fotoğraf (Görev 11.5)

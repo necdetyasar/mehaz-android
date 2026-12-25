@@ -74,6 +74,8 @@ object Licenses {
         // 3.5.0 (K92): ezber dinleme. Metin derlemede indirilir (SHA-256 sabit); modeli kullanıcı ekler.
         LicenseEntry("Kur'an metni (QuranEnc, quran-json)", "quran-json 3.1.2; metin değiştirilmedi, yalnız üç tenvin işaretinin kodu yenilendi", "CC BY-SA 4.0", "lisanslar/mushaf-CC-BY-SA-4.0.txt"),
         LicenseEntry("quran-asr-small (Abdou)", "Model APK'da değildir; kullanıcı ekler", "MIT", "lisanslar/quran-asr-MIT.txt"),
+        // 3.8.0 (K95): yalnız künye listesi; kitap metni APK'da değildir.
+        LicenseEntry("Şamile kitap listesi (AuthenticIlm/Shamela4_Full_DB)", "Yalnız künyeler; kitabı kullanıcı indirir", "MIT (veri sayfasındaki işaret)", "lisanslar/samile-liste.txt"),
         LicenseEntry("Google Sans Flex", "google/fonts 021c06b", "OFL-1.1", "lisanslar/google-sans-flex-OFL.txt"),
         LicenseEntry("Amiri", "google/fonts 021c06b", "OFL-1.1", "lisanslar/amiri-OFL.txt"),
         LicenseEntry("Amiri Quran", "google/fonts 021c06b", "OFL-1.1", "lisanslar/amiri-quran-OFL.txt"),

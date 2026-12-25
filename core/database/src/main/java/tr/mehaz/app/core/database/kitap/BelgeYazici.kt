@@ -23,6 +23,12 @@ data class BelgeKitabi(
      * yenilenir (Paket A2: 2.4.0'ın PDF okuyucusuyla eklenenler).
      */
     val metinSurumu: Int = 1,
+    // Şamile kitabı (3.8.0, K95): kart bilgileri listeden gelir.
+    val arapcaBaslik: String? = null,
+    val cilt: String? = null,
+    val baski: String? = null,
+    /** Sayfa yerine kullanılan birim ("sıra"); null: sayfa. */
+    val birim: String? = null,
 )
 
 /**
@@ -64,10 +70,11 @@ class BelgeYazici(private val vt: Veritabani, private val saat: () -> Long = Sys
         if (iptalMi()) throw IptalEdildi()
         vt.islem {
             vt.calistir(
-                "INSERT INTO book(id,title,title_ar,author,lang,unit,hue,source_sha256,text_revision,added_at,category,source_kind,source_name,category_auto) " +
-                    "VALUES(?,?,NULL,?,?,NULL,NULL,?,?,?,?,?,?,?)",
-                id, baslik, kitap.muellif?.trim()?.takeIf { it.isNotEmpty() }?.take(KitapBilgisi.EN_UZUN_MUELLIF), kitap.dil, kaynakOzeti, kitap.metinSurumu.coerceAtLeast(1), saat(),
+                "INSERT INTO book(id,title,title_ar,author,lang,unit,hue,source_sha256,text_revision,added_at,category,source_kind,source_name,category_auto,volume,edition) " +
+                    "VALUES(?,?,?,?,?,?,NULL,?,?,?,?,?,?,?,?,?)",
+                id, baslik, kitap.arapcaBaslik?.take(KitapBilgisi.EN_UZUN_AD), kitap.muellif?.trim()?.takeIf { it.isNotEmpty() }?.take(KitapBilgisi.EN_UZUN_MUELLIF), kitap.dil, kitap.birim, kaynakOzeti, kitap.metinSurumu.coerceAtLeast(1), saat(),
                 kitap.dal, kitap.kaynakTuru, kitap.kaynakAdi.take(255).ifEmpty { null }, if (kitap.dal != null && kitap.dalOtomatik) 1 else 0,
+                kitap.cilt?.take(KitapBilgisi.EN_UZUN_CILT), kitap.baski?.take(KitapBilgisi.EN_UZUN_BASKI),
             )
             sayfalariYaz(id, kitap.icerik, iptalMi, ilerleme)
             // Kitap daha önce silindiyse ya da Kişisel yedekten yalnız düzeltmeleri döndüyse sayfalara geri yazılır (v13).

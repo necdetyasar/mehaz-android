@@ -125,6 +125,17 @@ object DersServisi {
         durum = Durum(baslik, acik = true)
     }
 
+    /** Mim'den "Arapça çalışalım" (3.8.0, K95): o dilde kalınan ders; bittiyse sıradaki, hiç başlanmadıysa ilki. */
+    fun diziAc(c: Context, dil: String) {
+        val z = DersDizisi.hepsi.firstOrNull { it.dil == dil } ?: return
+        vt(c, { it.yerler() }) { l ->
+            yerler = l.associateBy { it.anahtar }
+            val son = l.firstOrNull { y -> z.hepsi.any { "${z.anahtar}${it.no}" == y.anahtar } }
+            val i = son?.let { y -> z.hepsi.indexOfFirst { "${z.anahtar}${it.no}" == y.anahtar } } ?: -1
+            z.hepsi.getOrNull(if (son?.bitti == true) i + 1 else i.coerceAtLeast(0))?.let { dersAc(c, z, it) } ?: liste(c)
+        }
+    }
+
     fun dersAc(c: Context, z: DersDizisi, d: HazirDersler.Ders) {
         sifirla(d.ad)
         dizi = z

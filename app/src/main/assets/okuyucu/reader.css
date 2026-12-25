@@ -91,6 +91,8 @@ mark,.sm{background:var(--mark);color:inherit;border-radius:4px;padding:0 1px}
 .ib:active{background:var(--tint)}
 .ib.on{color:var(--ai)}
 .aa{font-weight:700;font-size:17px;letter-spacing:-.02em}
+/* 3.8.0 (K95): iki kitap birlikte; alttaki okuyucuda ayar, yer imi, dinleme ve özgün sayfa yok. */
+#ayni{display:none}.ikinci #ayni{display:inline-flex}.ikinci #bmb,.ikinci #aab,.ikinci #lis,.ikinci #iki,.ikinci [data-orig],.ikinci [data-fix]{display:none!important}
 #rTitle{flex:1;min-width:0;padding:0 4px;position:relative;z-index:1;text-align:start}
 #rTitle b{display:block;font-size:14.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #rTitle small{display:block;font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
