@@ -17,6 +17,11 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- İnternetli iki işi (kitap indirme, tercüme) yapan ayrı uygulama (K99). -->
+    <queries>
+        <package android:name="tr.mehaz.yardimci" />
+    </queries>
+
     <application
         android:name=".MehazUygulamasi"
         android:allowBackup="false"

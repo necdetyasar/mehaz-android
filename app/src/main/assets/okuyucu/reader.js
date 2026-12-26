@@ -3,7 +3,7 @@
 (()=>{'use strict';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-const IC={back:'<path d="M15 18l-6-6 6-6"/>',fwd:'<path d="M9 18l6-6-6-6"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',bm:'<path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/>',x:'<path d="M18 6L6 18M6 6l12 12"/>',book:'<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2.5z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H19"/>',sl:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',pen:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',notes:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',up:'<path d="M18 15l-6-6-6 6"/>',down:'<path d="M6 9l6 6 6-6"/>',iki:'<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M4 12h16M8 7.5h8M8 16.5h8"/>',ayni:'<path d="M12 3v13M7 11.5l5 5 5-5M5 21h14"/>'};
+const IC={back:'<path d="M15 18l-6-6 6-6"/>',fwd:'<path d="M9 18l6-6-6-6"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',bm:'<path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/>',x:'<path d="M18 6L6 18M6 6l12 12"/>',book:'<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2.5z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H19"/>',sl:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',pen:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',notes:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',up:'<path d="M18 15l-6-6-6 6"/>',yenile:'<path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/>',down:'<path d="M6 9l6 6 6-6"/>',iki:'<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M4 12h16M8 7.5h8M8 16.5h8"/>',ayni:'<path d="M12 3v13M7 11.5l5 5 5-5M5 21h14"/>'};
 const ic=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
 /* ---------- state ---------- */
 const DEF={theme:'auto',fsTr:18,fsAr:28,lh:1.75,mx:'m',al:'start',wt:400,swipe:true,swap:false,cite:true,wake:false};
@@ -99,7 +99,35 @@ async function renderPage(){const b=cur.b,pi=cur.pi;selbar.classList.remove('on'
  if(CTX.rx&&CTX.rx.parca)smBirlestir();const sm=$$('.sm',pageEl);setPill(sm);
  if(CTX.rx&&sm.length){CTX.k=0;sm[0].classList.add('cur');rS.scrollTop=Math.max(0,sm[0].offsetTop-180)}else rS.scrollTop=0;
  if(CTX.hl){const id=CTX.hl;CTX.hl=null;goHl(id)}
- if(pi+1<b.nums.length)fetchPage(b,pi+1).catch(()=>{});if(pi>0)fetchPage(b,pi-1).catch(()=>{})}
+ trCiz();if(pi+1<b.nums.length)fetchPage(b,pi+1).catch(()=>{});if(pi>0)fetchPage(b,pi-1).catch(()=>{})}
+/* Tercüme (K99): yalnız kitabın paragrafları gider; tercüme her paragrafın altında, özgün metin hep görünür. */
+let TR={on:false,no:0};const TRC=new Map(),trv=()=>S.prefs.trv==='kirik'?'kirik':'akici';
+function trText(bl){const[ty,raw]=bl;let t='';if(ty==='H'){const e=document.createElement('template');e.innerHTML=raw;$$('sup',e.content).forEach(x=>x.remove());t=e.content.textContent}else if(ty==='p'||ty==='q'||/^h\d?$/.test(ty))t=plainOf(raw).t;return t.replace(/\s+/g,' ').trim()}
+const trParas=bls=>expand(bls).map((bl,i)=>[i,trText(bl)]).filter(x=>ARX.test(x[1]));
+async function trIste(b,pi,pre,fresh){const v=trv(),k=b.id+':'+pi+':'+v;if(!fresh&&TRC.has(k))return TRC.get(k);
+ const pg=await getPage(b,pi);if(!pg)throw 0;const ps=trParas(pg[1]);if(!ps.length)return{tr:[]};
+ let prev='';if(pi>0){const o=await getPage(b,pi-1),q=o?trParas(o[1]):[];if(q.length)prev=q[q.length-1][1].slice(-500)}
+ const m=await ask({t:'tr',bk:b.id,n:pg[0],view:v,ps,prev,sec:secOf(b,pg[0])||'',pre:!!pre,fresh:!!fresh});
+ if(Array.isArray(m.tr)){TRC.set(k,m);if(TRC.size>12)TRC.delete(TRC.keys().next().value)}return m}
+function trSatir(o){if(!Array.isArray(o)||!Number.isInteger(o[0]))return;const e=pageEl.querySelector(`[data-b="${o[0]}"]`);if(!e)return;const v=o[1];let h;
+ if(typeof v==='string')h=`<div class="trb" dir="ltr" lang="tr">${esc(v)}</div>`;
+ else if(Array.isArray(v))h=`<div class="trb kr" dir="rtl">${v.map(r=>`<span class="kr1${r[2]?' uy':''}"${r[2]?` data-uy="${esc(String(r[2]))}"`:''}><b>${esc(String(r[0]))}</b><i dir="ltr" lang="tr">${typeof r[1]==='string'?esc(r[1]):'—'}</i></span>`).join('')}</div>`;
+ else h='<div class="trb tw" dir="ltr">Bu paragraf tercüme edilemedi</div>';
+ e.insertAdjacentHTML('afterend',h)}
+async function trCiz(fresh){const no=++TR.no,b=cur.b,pi=cur.pi,bt=$('#trk');bt.style.display=b.rtl?'':'none';bt.classList.toggle('on',TR.on);bt.setAttribute('aria-pressed',TR.on);
+ $$('.trb,.trh',pageEl).forEach(e=>e.remove());if(!TR.on||!b.rtl||cur.home)return;const v=trv();
+ pageEl.insertAdjacentHTML('afterbegin',`<div class="trh" dir="ltr"><span class="trl">Yapay zekâ tercümesi</span><div class="seg"><button data-tv="akici" class="${v==='akici'?'on':''}">Akıcı</button><button data-tv="kirik" class="${v==='kirik'?'on':''}">Kırık mana</button></div><button class="ib" data-ty aria-label="Yeniden tercüme et">${ic('yenile')}</button><div class="trm"></div></div>`);
+ $$('[data-tv]',pageEl).forEach(e=>e.onclick=()=>{if(trv()===e.dataset.tv)return;S.prefs.trv=e.dataset.tv;save();trCiz()});$('[data-ty]',pageEl).onclick=()=>trCiz(true);
+ const say=(t,ayar)=>{const e=$('.trm',pageEl);if(!e)return;e.innerHTML=t?esc(t)+(ayar?' <button data-ta>Ayarla</button>':''):'';const a=$('[data-ta]',e);if(a)a.onclick=()=>{flush();send({t:'trset'})}};
+ const eski=()=>no!==TR.no||cur.b!==b||cur.pi!==pi||cur.home;
+ /* Sayfalar hızlı geçilirken her sayfa istenmez. */
+ if(!TRC.has(b.id+':'+pi+':'+v)||fresh){say('Tercüme ediliyor…');await new Promise(r=>setTimeout(r,350));if(eski())return}
+ let m;try{m=await trIste(b,pi,false,fresh)}catch(e){m={warn:'Tercüme alınamadı.'}}
+ if(eski())return;if(!Array.isArray(m.tr)){say(typeof m.warn==='string'?m.warn:'Tercüme alınamadı.',m.set===true);return}
+ say('');m.tr.forEach(trSatir);$$('.uy',pageEl).forEach(e=>e.onclick=x=>{x.stopPropagation();toast(e.dataset.uy,3000)});
+ if(pi+1<b.nums.length)trIste(b,pi+1,true).catch(()=>{})}
+/* Tercümeden alınan metin kitabın sözü sayılmaz; kopyaya ve paylaşıma etiketi eklenir. */
+const TRK='Yapay zekâ tercümesi';function trSec(){const s=getSelection();if(!s||!s.rangeCount||s.isCollapsed)return false;const r=s.getRangeAt(0);return $$('.trb',pageEl).some(e=>r.intersectsNode(e))}
 /* Görev 4.1: Defterim'den açılınca vurguya kaydırılır, kısa süre çerçevelenir (hareket azaltmada çerçevesiz). */
 function goHl(id){const es=$$('.hl',pageEl).filter(e=>e.dataset.h===id);if(!es.length){toast('Vurgu bu sayfada bulunamadı (konum belirsiz).',3000);return}
  rS.scrollTop=Math.max(0,es[0].offsetTop-180);if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -138,6 +166,7 @@ $('#pn').onclick=()=>openSheet(`<div class="sh"><h3>Sayfaya git</h3><button clas
 $('#pm').onclick=()=>stepMatch(1);$('#pm2').onclick=()=>stepMatch(-1);
 $('#bmb').onclick=()=>{const b=cur.b,n=cur.n,i=S.marks.findIndex(m=>m.bk===b.id&&m.n===n);if(i>=0){S.marks.splice(i,1);toast('Yer imi kaldırıldı')}else{S.marks.push({id:Date.now(),bk:b.id,n,ts:Date.now()});toast('Yer imi eklendi')}save();updBars()};
 $('#tocb').onclick=()=>tocSheet();
+$('#trk').onclick=()=>{TR.on=!TR.on;trCiz()};
 $('#aab').onclick=()=>settingsSheet(true);
 /* İki kitap birlikte (3.8.0, K95): ikinci kitabı uygulama altta açar; alttaki okuyucuda FEAT.second doğrudur. */
 $('#iki').onclick=()=>{flush();send({t:'second'})};$('#ayni').onclick=()=>send({t:'same'});
@@ -233,15 +262,15 @@ selbar.addEventListener('touchend',e=>{e.preventDefault();e.target.closest('butt
 selbar.addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;if(bt.dataset.v){hlSec(bt.dataset.v);return}const a=bt.dataset.a,i=selInfo();if(!i)return;
  if(a==='copy'){copyText(i.text);return}
  if(a==='share'){if(!i.text.trim())return;send({t:'share',text:i.text.trim()+'\n'+cite()});selbar.classList.remove('on');return}
- if(a==='toc'){tocAdd(i.text);return}
+ if(a==='toc'){if(trSec()){toast('Başlık kitabın kendi metninden seçilir');return}tocAdd(i.text);return}
  if(i.a!==i.z||!i.a){toast('Vurgu için tek paragraf içinde seçim yapın');return}
  const el=i.a,s=offs(el,i.r.startContainer,i.r.startOffset),en=offs(el,i.r.endContainer,i.r.endOffset);if(en<=s)return;
  const h={id:'h'+Date.now(),bk:cur.b.id,n:cur.n,b:+el.dataset.b,s,e:en,c:a==='note'?1:+a[1],t:el.textContent.slice(s,en).slice(0,400),note:'',ts:Date.now()};S.hls.push(h);save();getSelection().removeAllRanges();selbar.classList.remove('on');const st=rS.scrollTop;renderPage().then(()=>{rS.scrollTop=st;if(a==='note')hlSheet(h.id)})});
 const OCRK='OCR – kontrol edilmedi',ocrK=()=>isObj(cur.ex)&&cur.ex.o===1;
-function cite(){return(cur.b.at?`— ${cur.b.title}, ${cur.b.at[cur.n-1]}`:`— ${cur.b.title}, s. ${cur.n}`)+(ocrK()?' · '+OCRK:'')}
-function kuyruk(){return S.prefs.cite?'\n'+cite():(ocrK()?`\n(${OCRK})`:'')}
+function cite(){return(cur.b.at?`— ${cur.b.title}, ${cur.b.at[cur.n-1]}`:`— ${cur.b.title}, s. ${cur.n}`)+(ocrK()?' · '+OCRK:'')+(trSec()?' · '+TRK:'')}
+function kuyruk(){return S.prefs.cite?'\n'+cite():(ocrK()||trSec()?`\n(${[ocrK()?OCRK:'',trSec()?TRK:''].filter(Boolean).join(' · ')})`:'')}
 async function copyText(t){t=t.trim()+kuyruk();send({t:'copy',text:t});toast('Kopyalandı'+(S.prefs.cite?' (kaynakla)':''));selbar.classList.remove('on')}
-document.addEventListener('copy',e=>{if(view!=='reader'||!(S.prefs.cite||ocrK()))return;const i=selInfo();if(!i)return;e.clipboardData.setData('text/plain',i.text.trim()+kuyruk());e.preventDefault()});
+document.addEventListener('copy',e=>{if(view!=='reader'||!(S.prefs.cite||ocrK()||trSec()))return;const i=selInfo();if(!i)return;e.clipboardData.setData('text/plain',i.text.trim()+kuyruk());e.preventDefault()});
 rS.addEventListener('scroll',()=>{if(selbar.classList.contains('hb'))selbar.classList.remove('on','hb')},{passive:true});
 /* 3.7.0 (K94): vurguya dokununca küçük çubuk: çöp kutusu tek dokunuşla kaldırır, renk değiştirir, kalem nota gider. */
 function barYeri(rc){selbar.classList.add('on');const w=selbar.offsetWidth;let top=rc.top-62;if(top<80)top=rc.bottom+14;top=Math.max(80,Math.min(innerHeight-150,top));selbar.style.top=top+'px';selbar.style.left=Math.max(8,Math.min(innerWidth-w-8,rc.left+rc.width/2-w/2))+'px'}
@@ -308,10 +337,10 @@ BR.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(!isObj(m))ret
  else if(m.t==='goto'&&Number.isInteger(m.n)&&cur)gotoPage(m.n);else if(m.t==='prefs'&&isObj(m.prefs)){S.prefs={...DEF,...m.prefs};applyPrefs()}else if(m.t==='split')ikili(m.on===true)};
 /* Paket B (K75): OCR ile okunan sayfanın etiketi; düzeltme sonrası sayfa yeniden okunur. */
 function ocrBanner(ex){if(!isObj(ex)||(ex.o!==1&&ex.o!==2))return'';const ok=ex.o===2,g=typeof ex.g==='number'?` · güven %${Math.round(ex.g)}`:'';return`<div class="ocrb${ok?' ok':''}" dir="ltr"><span class="ocrt">${ok?'OCR · kontrol edildi':'OCR – kontrol edilmedi'}${g}</span><span class="ocrd">${FEAT.orig===true?'<button data-orig>Özgün sayfa</button>':FEAT.origNone===true?'<span class="ocrn">Özgün dosya yok · aynı dosya yeniden eklenince bağlanır</span>':''}<button data-fix>${ok?'Düzelt':'Kontrol et'}</button></span></div>`}
-function reloadPage(){CACHE.clear();if(cur&&cur.b&&!cur.home)renderPage()}
+function reloadPage(){CACHE.clear();TRC.clear();if(cur&&cur.b&&!cur.home)renderPage()}
 function fail(){document.body.insertAdjacentHTML('afterbegin','<p style="padding:20px;position:relative;z-index:99">Okuyucu açılamadı.</p>')}
 ask({t:'init'}).then(m=>{if(!Array.isArray(m.meta)){fail();return}META=m.meta;BOOKS=META.map((x,i)=>({...x,i,rtl:x.lang==='ar'}));BY=Object.fromEntries(BOOKS.map(b=>[b.id,b]));
- FEAT=isObj(m.features)?m.features:{};KAPAK=isObj(m.cover)?m.cover:{};$('#rsearch').style.display=FEAT.search===true?'':'none';$('#v-reader').classList.toggle('ikinci',FEAT.second===true);if(FEAT.second===true){$('#back').innerHTML=ic('x');$('#back').setAttribute('aria-label','İkinci kitabı kapat')}
+ FEAT=isObj(m.features)?m.features:{};KAPAK=isObj(m.cover)?m.cover:{};$('#rsearch').style.display=FEAT.search===true?'':'none';$('#v-reader').classList.toggle('ikinci',FEAT.second===true);TR.on=FEAT.tr===true;if(FEAT.second===true){$('#back').innerHTML=ic('x');$('#back').setAttribute('aria-label','İkinci kitabı kapat')}
  const st=m.state;if(isObj(st))S={prefs:{...DEF,...(isObj(st.prefs)?st.prefs:{})},pos:isObj(st.pos)?st.pos:{},last:typeof st.last==='string'?st.last:null,marks:Array.isArray(st.marks)?st.marks:[],hls:Array.isArray(st.hls)?st.hls:[]};
  if(isObj(m.sa))setSa(m.sa);READY=true;applyPrefs();
  const o=isObj(m.open)?m.open:{},b=BY[o.bk];

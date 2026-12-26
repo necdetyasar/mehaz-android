@@ -60,6 +60,11 @@ sealed interface KopruIstegi {
      * hide (sayfa + başlık; otomatik başlığı gizler), unhide (gizlenenler geri gelir). Yanıt güncel İçindekiler'dir.
      */
     data class Baslik(val id: Int, val kitap: String, val islem: String, val sayfa: Int?, val baslik: String?, val kimlik: String?) : KopruIstegi
+
+    /** Sayfanın tercümesi (K99); metin kitabın okuyucuda görünen paragraflarıdır. */
+    data class Tercume(val id: Int, val istek: tr.mehaz.app.tercume.TercumeServisi.Istek) : KopruIstegi
+
+    data object TercumeAyari : KopruIstegi
 }
 
 object Kopru {
@@ -134,6 +139,8 @@ object Kopru {
             "theme" -> (m["dark"] as? Boolean)?.let { KopruIstegi.Tema(it, m["name"] as? String) }
             "sheet" -> (m["open"] as? Boolean)?.let { KopruIstegi.Panel(it) }
             "error" -> (m["msg"] as? String)?.let { KopruIstegi.Hata(it.take(500)) }
+            "tr" -> tercume(m)
+            "trset" -> KopruIstegi.TercumeAyari
             "orig", "fix" -> {
                 val kitap = kimlik(m["bk"]) ?: return null
                 val n = tamsayi(m["n"]) ?: return null
@@ -141,6 +148,30 @@ object Kopru {
             }
             else -> null
         }
+    }
+
+    private fun tercume(m: Map<*, *>): KopruIstegi? {
+        val gorunus = tr.mehaz.app.tercume.Gorunus.bul(m["view"] as? String) ?: return null
+        val ham = m["ps"] as? List<*> ?: return null
+        if (ham.size > 3000) return null
+        val p = ham.map { o ->
+            val a = o as? List<*> ?: return null
+            tr.mehaz.app.tercume.Paragraf(tamsayi(a.getOrNull(0)) ?: return null, a.getOrNull(1) as? String ?: return null)
+        }
+        return KopruIstegi.Tercume(
+            tamsayi(m["id"]) ?: return null,
+            tr.mehaz.app.tercume.TercumeServisi.Istek(
+                kitap = kimlik(m["bk"]) ?: return null, sayfa = tamsayi(m["n"]) ?: return null, gorunus = gorunus, paragraflar = p,
+                onceki = (m["prev"] as? String)?.take(2000), bab = (m["sec"] as? String)?.take(300)?.ifBlank { null },
+                onden = m["pre"] == true, yenile = m["fresh"] == true,
+            ),
+        )
+    }
+
+    /** [json] doğrulanmış tercümedir ([tr.mehaz.app.tercume.TercumeMetni.yaz]). */
+    fun tercumeYaniti(id: Int, y: tr.mehaz.app.tercume.TercumeServisi.Yanit): String = when (y) {
+        is tr.mehaz.app.tercume.TercumeServisi.Yanit.Hazir -> "{\"id\":$id,\"ok\":true,\"tr\":${y.json}}"
+        is tr.mehaz.app.tercume.TercumeServisi.Yanit.Olmadi -> "{\"id\":$id,\"ok\":true,\"warn\":${MiniJson.tirnakla(y.mesaj)},\"set\":${y.ayar}}"
     }
 
     /** Durum yalnız bilinen alanları ve doğru türleri taşıyabilir; yeniden yazılarak saklanır. */
@@ -216,6 +247,8 @@ object Kopru {
         ozgunYok: Boolean = false,
         /** İki kitap birlikte (3.8.0, K95): bu, alttaki okuyucudur; ayar, vurgu ve dinleme düğmeleri görünmez. */
         ikinci: Boolean = false,
+        /** Araştır › Tercüme'den açıldı: tercüme açık başlar (K99). */
+        tercume: Boolean = false,
     ): String = buildString {
         append("{\"id\":").append(id).append(",\"ok\":true")
         append(",\"meta\":").append(metaJson)
@@ -232,7 +265,7 @@ object Kopru {
         append('}')
         append(",\"sa\":{\"top\":").append(ustBosluk).append(",\"bottom\":").append(altBosluk).append('}')
         append(",\"features\":{\"search\":").append(kitaptaAra).append(",\"orig\":").append(ozgunSayfa)
-            .append(",\"origNone\":").append(ozgunYok).append(",\"listen\":").append(!ikinci).append(",\"second\":").append(ikinci).append('}')
+            .append(",\"origNone\":").append(ozgunYok).append(",\"tr\":").append(tercume).append(",\"second\":").append(ikinci).append('}')
         // 1.7.0: kapak Kütüphane'deki gibi ilim dalının renginde; cilt bilgisi kapağın içinde.
         append(",\"cover\":{\"bg\":").append(kapakRengi?.let { MiniJson.tirnakla("#%06X".format(it and 0xFFFFFF)) } ?: "null")
         append(",\"vol\":").append(cilt?.take(80)?.let { MiniJson.tirnakla(it) } ?: "null").append("}}")

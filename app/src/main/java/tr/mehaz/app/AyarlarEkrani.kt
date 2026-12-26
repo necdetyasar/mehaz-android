@@ -320,6 +320,10 @@ internal fun AyarlarKok(tema: AppTheme, onAc: (MenuSayfa) -> Unit) {
                 },
             )
         },
+        {
+            val s = remember { tr.mehaz.app.tercume.TercumeAyari.secili(context) }
+            satir(MehazIcons.tercume, MenuSayfa.TERCUME, if (remember { tr.mehaz.app.tercume.TercumeAyari.anahtarVar(context, s) }) s.ad else "Anahtar yok")
+        },
     )
     AyarGrubu(
         { satir(MehazIcons.refresh, MenuSayfa.YEDEKLEME, YedekHatirlatma.kisa(context), if (YedekHatirlatma.gecikti(context)) hata else null) },

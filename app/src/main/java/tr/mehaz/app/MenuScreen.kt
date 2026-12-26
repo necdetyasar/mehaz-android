@@ -63,6 +63,7 @@ enum class MenuSayfa(val title: String) {
     GORUNUM("Görünüm"),
     MODELLER("Modeller"),
     ARAMA("Arama"),
+    TERCUME("Tercüme"),
     YEDEKLEME("Yedekleme"),
     DEPOLAMA("Depolama"),
     ORIJINALLER("Orijinaller"),
@@ -119,6 +120,7 @@ fun MenuScreen(
             MenuSayfa.GORUNUM -> GorunumSayfasi(theme, onThemeChange, glassUserEnabled, onGlassUserEnabledChange, glassExplanation)
             MenuSayfa.MODELLER -> ModellerSayfasi()
             MenuSayfa.ARAMA -> AramaAyarSayfasi(onModeller = { ac(MenuSayfa.MODELLER) })
+            MenuSayfa.TERCUME -> TercumeSayfasi()
             MenuSayfa.YEDEKLEME -> YedekKarti()
             MenuSayfa.DEPOLAMA -> DepolamaSayfasi(ac)
             MenuSayfa.ORIJINALLER -> OrijinalDosyalarSayfasi()

@@ -11,6 +11,7 @@ object MehazIcons {
     @DrawableRes val notebookDolu = R.drawable.ic_mehaz_notebook_dolu
     @DrawableRes val settingsDolu = R.drawable.ic_mehaz_settings_dolu
     @DrawableRes val research = R.drawable.ic_mehaz_research
+    @DrawableRes val tercume = R.drawable.ic_mehaz_tercume
     @DrawableRes val settings = R.drawable.ic_mehaz_settings
     @DrawableRes val history = R.drawable.ic_mehaz_history
     @DrawableRes val arrowLeft = R.drawable.ic_mehaz_arrow_left

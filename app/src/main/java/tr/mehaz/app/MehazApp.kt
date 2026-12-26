@@ -98,12 +98,12 @@ fun MehazApp(
         }
     }
 
-    // Okuyucudaki "Modeller" düğmesi (3.6.0, K93).
-    val modellerAc = MainActivity.modellerAc
-    LaunchedEffect(modellerAc) {
-        if (modellerAc) {
-            MainActivity.modellerAc = false
-            ayarAc(MenuSayfa.MODELLER)
+    // Okuyucuda tercüme ayarı eksik (K99).
+    val tercumeAc = MainActivity.tercumeAc
+    LaunchedEffect(tercumeAc) {
+        if (tercumeAc) {
+            MainActivity.tercumeAc = false
+            ayarAc(MenuSayfa.TERCUME)
         }
     }
     val blocker = GlassPolicy.blocker(

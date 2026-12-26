@@ -155,6 +155,7 @@ internal class IkinciKitap(
                     KutuphaneDeposu.konumYaz(app, kitapId, it)
                 }
             }
+            is KopruIstegi.Tercume -> if (istek.istek.kitap == kitapId) ekran.tercume(istek, yanit)
             is KopruIstegi.KitaptaBul -> if (istek.kitap == kitapId) ekran.kitaptaBul(istek, yanit)
             KopruIstegi.Geri -> kapat()
             is KopruIstegi.Panel -> panelAcik = istek.acik
@@ -162,7 +163,7 @@ internal class IkinciKitap(
                 val n = runCatching { ayniBahis() }.onFailure { Log.e(ETIKET, "Bahis aranamadı", it) }.getOrNull()
                 ana { if (n != null) gonder(Kopru.sayfayaGit(n)) else Toast.makeText(ekran, "Bu bahis bulunamadı", Toast.LENGTH_SHORT).show() }
             }
-            is KopruIstegi.Kopyala, is KopruIstegi.Paylas -> ortak(istek)
+            KopruIstegi.TercumeAyari, is KopruIstegi.Kopyala, is KopruIstegi.Paylas -> ortak(istek)
             is KopruIstegi.Hata -> Log.e(ETIKET, "Alt okuyucu hatası: ${istek.mesaj}")
             // Ayar, vurgu ve başlık üstteki okuyucunundur.
             else -> Unit

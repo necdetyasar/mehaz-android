@@ -177,6 +177,9 @@ fun AramaEkrani(
                 kutu(Modifier.weight(1f), false)
             }
             BulSonuclari(ara, Modifier.weight(1f).fillMaxWidth(), onOpenBulgu, onAramaAyari, onModeller)
+        } else if (ara.mod == AraModu.TERCUME) {
+            kutu(Modifier.padding(top = MehazTokens.Space.S.dp), false)
+            TercumeKitaplari(ara.sorgu, Modifier.weight(1f).fillMaxWidth())
         } else {
             Spacer(Modifier.weight(1f))
             // 3.3.1 (K86): Bul ve Sor aynı ekrandır; yalnız kutudaki yazı değişir.
@@ -192,6 +195,26 @@ fun AramaEkrani(
             if (ara.mod == AraModu.SOR) SorHazirligi(onAramaAyari, onModeller)
             if (ara.sorgu.isEmpty() && !odakli && (Kitaplar.liste as? KitapListesi.Hazir)?.kitaplar?.isNotEmpty() == true) Ornekler(ara.mod) { ara.sorgu = it; ara.ara(context) }
             Spacer(Modifier.weight(1.25f))
+        }
+    }
+}
+
+/** Tercüme kipi (K99): Arapça kitaplar, son okunan önce; dokununca okuyucu tercümesi açık başlar. */
+@Composable
+private fun TercumeKitaplari(sorgu: String, modifier: Modifier) {
+    val context = LocalContext.current
+    val hepsi = (Kitaplar.liste as? KitapListesi.Hazir)?.kitaplar.orEmpty()
+    val arapca = remember(hepsi) { hepsi.filter { it.dil == "ar" }.sortedWith(compareByDescending<tr.mehaz.app.core.database.kitap.KitapKaydi> { it.konumZamani ?: 0 }.thenByDescending { it.eklenme }) }
+    val gorunen = remember(arapca, sorgu) { KutuphaneListesi.ara(arapca, sorgu) }
+    val renkler = MaterialTheme.colorScheme
+    androidx.compose.foundation.lazy.LazyColumn(modifier, contentPadding = PaddingValues(vertical = MehazTokens.Space.L.dp)) {
+        if (gorunen.isEmpty()) item { Text(if (arapca.isEmpty()) "Henüz Arapça kitap yok" else "Bulunamadı", style = MaterialTheme.typography.bodyLarge, color = renkler.onSurfaceVariant) }
+        ayarGrubu(gorunen, { it.id }) { k ->
+            AyarSatiri(
+                null, listOfNotNull(k.baslik, k.cilt).joinToString(" · "),
+                alt = listOfNotNull(k.muellif, k.konum?.let { konumYazisi(k, it) }).joinToString(" · "),
+                onClick = { tr.mehaz.app.okuyucu.OkuyucuActivity.ac(context, k.id, tercume = true) }, ileri = true,
+            )
         }
     }
 }
@@ -235,14 +258,14 @@ private fun AramaKutusu(
             value = deger, onValueChange = degis,
             textStyle = MaterialTheme.typography.bodyLarge.copy(color = renkler.onSurface),
             cursorBrush = SolidColor(renkler.primary),
-            singleLine = ara.mod == AraModu.BUL || !genis,
-            maxLines = if (ara.mod == AraModu.BUL || !genis) 1 else 4,
+            singleLine = ara.mod != AraModu.SOR || !genis,
+            maxLines = if (ara.mod != AraModu.SOR || !genis) 1 else 4,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { onGonder() }),
             modifier = mod,
             decorationBox = { ic ->
                 Box(contentAlignment = Alignment.CenterStart) {
-                    if (ara.sorgu.isEmpty()) Text(if (ara.mod == AraModu.SOR) "Sorunu yaz" else "Kelime veya ifade", style = MaterialTheme.typography.bodyLarge, color = renkler.onSurfaceVariant)
+                    if (ara.sorgu.isEmpty()) Text(when (ara.mod) { AraModu.SOR -> "Sorunu yaz"; AraModu.BUL -> "Kelime veya ifade"; AraModu.TERCUME -> "Tercüme edilecek kitap" }, style = MaterialTheme.typography.bodyLarge, color = renkler.onSurfaceVariant)
                     ic()
                 }
             },

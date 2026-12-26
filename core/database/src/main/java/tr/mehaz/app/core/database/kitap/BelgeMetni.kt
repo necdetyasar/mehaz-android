@@ -122,7 +122,7 @@ object BelgeMetni {
         return if (arapca > latin) "ar" else "tr"
     }
 
-    internal fun arapcaHarf(c: Char): Boolean =
+    fun arapcaHarf(c: Char): Boolean =
         c in '\u0600'..'\u06FF' || c in '\u0750'..'\u077F' || c in '\u08A0'..'\u08FF' || c in '\uFB50'..'\uFDFF' || c in '\uFE70'..'\uFEFF'
 
     // ---------------------------------------------------------------- başlık sezgisi (TXT ve PDF)

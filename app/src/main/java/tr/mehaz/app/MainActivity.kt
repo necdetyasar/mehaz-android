@@ -125,8 +125,8 @@ class MainActivity : ComponentActivity() {
     /** "Paylaş" ya da "Birlikte aç" ile gelen dosyalar (3.0.3): yalnız content: adresleri; uygulamanın kendi dosyaları alınmaz. */
     private fun paylasilaniAl(i: Intent?) {
         if (i == null) return
-        if (i.getBooleanExtra(EK_MODELLER, false)) {
-            if (i.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) modellerAc = true
+        if (i.getBooleanExtra(EK_TERCUME, false)) {
+            if (i.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) tercumeAc = true
             return
         }
         if (i.getBooleanExtra(EK_KITAP_EKLE, false)) {
@@ -152,14 +152,12 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         private const val EK_KITAP_EKLE = "kitap-ekle"
-        private const val EK_MODELLER = "modeller"
+        private const val EK_TERCUME = "tercume"
 
-        /** Okuyucudaki "Modeller" düğmesi: Ayarlar'ın o sayfası açılır (3.6.0, K93). */
-        var modellerAc by mutableStateOf(false)
+        /** Okuyucuda tercüme ayarı eksikse Ayarlar'ın o sayfası açılır (K99). */
+        var tercumeAc by mutableStateOf(false)
 
-        fun modellerNiyeti(context: Context): Intent = niyet(context).putExtra(EK_MODELLER, true)
-
-        fun acNiyeti(context: Context): Intent = niyet(context)
+        fun tercumeNiyeti(context: Context): Intent = niyet(context).putExtra(EK_TERCUME, true)
 
         private fun niyet(context: Context) = Intent(context, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)

@@ -1,7 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Me\'haz</string>
-    <string name="arac_aciklama">Bugünün ezberi ve kaldığın kitap</string>
-    <string name="arac_ezber_ornek">Bugünün ezberi</string>
-    <string name="arac_kitap_ornek">Kaldığın kitap</string>
 </resources>

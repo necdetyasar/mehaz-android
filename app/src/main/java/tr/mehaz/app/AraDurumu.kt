@@ -22,8 +22,8 @@ enum class LafizKipi(val label: String, val kip: AramaNormu.Kip) {
     TUM("Tüm kelimeler", AramaNormu.Kip.TUM_KELIMELER),
 }
 
-/** Araştır'ın kipleri (3.1.0, K81): Bul kelimeyi, Sor anlamı arar. */
-enum class AraModu(val ad: String) { BUL("Bul"), SOR("Sor") }
+/** Me'haz'ın üç kipi (K96): Bul kelimeyi, Sor anlamı arar; Tercüme Arapça kitabı Türkçesiyle açar. */
+enum class AraModu(val ad: String) { BUL("Bul"), SOR("Sor"), TERCUME("Tercüme") }
 
 /** Uyarının altındaki düğmenin açtığı ayar sayfası (3.3.1, K86). */
 enum class UyariAyari { MODELLER, ARAMA }
@@ -96,7 +96,11 @@ class AraState {
     /** Arama kutusundaki özet hap: "Lafız · Tam ifade" (+ kapsam ve dal). */
     val ozet: String
         get() = buildString {
-            if (mod == AraModu.SOR) append("Sor") else append("Bul · ").append(kip.label)
+            when (mod) {
+                AraModu.SOR -> append("Sor")
+                AraModu.BUL -> append("Bul · ").append(kip.label)
+                AraModu.TERCUME -> { append("Tercüme"); return@buildString }
+            }
             kapsamOzeti()?.let { append(" · ").append(it) }
             if (dallar.isNotEmpty()) append(" · ").append(KapsamSecimi.ozet(dallar))
             suzgec.ozet((Kitaplar.liste as? KitapListesi.Hazir)?.kitaplar.orEmpty())?.let { append(" · ").append(it) }
@@ -115,7 +119,7 @@ class AraState {
 
     /** Sorguyu çalıştırır. Kısa sorgu, boş kütüphane veya boş kapsamda sebebini yazar. */
     fun ara(context: Context) {
-        if (sorgu.isBlank()) return
+        if (sorgu.isBlank() || mod == AraModu.TERCUME) return
         gonderildi = true
         bulgular.clear()
         yukleniyor.clear()
@@ -273,7 +277,7 @@ class AraState {
     fun modSec(context: Context, yeni: AraModu) {
         if (mod == yeni) return
         mod = yeni
-        if (gonderildi && sorgu.isNotBlank()) ara(context) else kapat()
+        if (gonderildi && sorgu.isNotBlank() && yeni != AraModu.TERCUME) ara(context) else kapat()
     }
 
     /** Eserin sonraki [SonucDuzeni.DEVAM] pasajı. */

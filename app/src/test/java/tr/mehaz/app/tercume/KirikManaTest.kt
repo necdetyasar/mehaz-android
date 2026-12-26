@@ -1,11 +1,10 @@
-package tr.mehaz.app.model
+package tr.mehaz.app.tercume
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import tr.mehaz.app.motor.DilModeli.Rol
 
 class KirikManaTest {
     private val asil = "مَنْ كَتَبَ إِلَى جَارٍ رُقْعَةً مِنْ رُقَعِ السَّفَرِ، كَتَبَ الْجَارُ إِلَيْهِ"
@@ -45,12 +44,12 @@ class KirikManaTest {
     }
 
     @Test
-    fun uzunSecimCumleSonundanBolunur() {
-        val k = List(70) { if (it == 24 || it == 50) "كلمة." else "كلمة" }
+    fun uzunParagrafCumleSonundanBolunur() {
+        val k = List(170) { if (it == 64 || it == 130) "كلمة." else "كلمة" }
         val r = KirikMana.parcala(k.joinToString(" "))
         assertEquals(k.joinToString(" "), r.joinToString(" "))
         assertTrue(r.all { it.split(" ").size <= KirikMana.PARCA_KELIME })
-        assertEquals(25, r[0].split(" ").size)
+        assertEquals(65, r[0].split(" ").size)
     }
 
     @Test

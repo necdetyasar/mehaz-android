@@ -2,7 +2,4 @@
 <resources>
     <color name="ic_launcher_background">#1B4332</color>
     <color name="window_background">#F1F1ED</color>
-    <color name="arac_zemin">#FFFFFF</color>
-    <color name="arac_yazi">#202820</color>
-    <color name="arac_ikinci">#526359</color>
 </resources>

@@ -1,18 +1,18 @@
-package tr.mehaz.app.model
+package tr.mehaz.app.tercume
 
 import tr.mehaz.app.core.database.arama.AramaNormu
 
 /**
- * Kırık mananın denetimi (3.2.0, K82). Model "ibare | mana" satırları yazar; ekrandaki Arapça modelin yazdığı değil,
- * kitaptan seçilen metnin kendisidir. Modelin ibareleri kitap metniyle harf harf hizalanır: harf yanlışı düzelir,
+ * Kırık mananın denetimi (3.2.0, K82; Tercüme'de K99). Model "ibare | mana" satırları yazar; ekrandaki Arapça modelin yazdığı değil,
+ * kitabın kendi metnidir. Modelin ibareleri kitap metniyle harf harf hizalanır: harf yanlışı düzelir,
  * eklediği atılır, atladığı kelime manasız ayrı satır olarak görünür.
  */
 object KirikMana {
     /** [mana] null: model bu kelimeleri atladı. [uyari]: kodun gördüğü şüphe. */
     data class Satir(val arapca: String, val mana: String?, val uyari: String? = null)
 
-    /** Bir seferde çevrilen en çok kelime; uzun seçim cümle sonlarından bölünür. */
-    const val PARCA_KELIME = 30
+    /** Bir numarada gönderilen en çok kelime; uzun paragraf cümle sonlarından bölünür (hizalama belleği de sınırlı kalır). */
+    const val PARCA_KELIME = 80
 
     /** Modelin çıktısı kitap metnine oturmuyorsa (kelimelerin [EN_AZ_ESLESME]'sinden azı) null. */
     fun hizala(asil: String, cikti: String): List<Satir>? {
@@ -83,7 +83,7 @@ object KirikMana {
         return r
     }
 
-    /** Uzun seçimi, cümle sonuna yakın yerlerden en çok [PARCA_KELIME] kelimelik parçalara böler; kelime kaybolmaz. */
+    /** Uzun paragrafı, cümle sonuna yakın yerlerden en çok [PARCA_KELIME] kelimelik parçalara böler; kelime kaybolmaz. */
     fun parcala(metin: String): List<String> {
         val k = metin.trim().split(BOSLUK).filter { it.isNotEmpty() }
         val l = ArrayList<String>()

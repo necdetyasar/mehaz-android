@@ -201,6 +201,7 @@ dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":core:database"))
     implementation(project(":core:pdf"))
+    implementation(project(":core:ag"))
     implementation(project(":native:nuqta"))
 
     implementation(platform(libs.androidx.compose.bom))
