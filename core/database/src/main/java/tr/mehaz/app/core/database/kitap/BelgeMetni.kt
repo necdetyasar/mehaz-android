@@ -503,9 +503,6 @@ object BelgeMetni {
 
     private val CUMLE_SONU = setOf('.', '!', '?', ':', '…', '"', '”', '»', ')', '؟', '۔')
 
-    /** Bir PDF sayfasının satırlarını paragraflara çevirir. */
-    internal fun pdfParagraflari(satirlar: List<String>): List<List<String>> = pdfBloklari(satirlar.map { PdfSatiri(it) })
-
     /**
      * Satırları paragraf ve başlık bloklarına çevirir. Okuyucunun ipuçları (yazı boyu/kalınlık → başlık, satır arası
      * boşluk → paragraf başı) metin kurallarından önce gelir; ipucu yoksa yalnız metin kuralları çalışır.

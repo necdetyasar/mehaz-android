@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Yalnız iki iş için (K100): Şamile'den kitap indirme ve tercüme. Tek ağ kodu ag/Ag.kt'dir; CI izin listesini denetler. -->
+    <!-- Yalnız iki iş için (K100): Şamile'den kitap indirme ve yapay zekâ. Tek ağ kodu ag/Ag.kt'dir; CI izin listesini denetler. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Dizinleri uygulama kapalıyken de tamamlamak için (Görev 6.3 düzeltmesi, K49): bildirimli ön plan hizmeti,
@@ -27,7 +27,7 @@
         android:theme="@style/Theme.Mehaz">
         <!-- Okuyucunun tarayıcı parçası Google'a kullanım bilgisi göndermesin. -->
         <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />
-        <!-- Dil modelinin grafik çipinde çalışması (3.7.0, K94); yoksa işlemci kullanılır. -->
+        <!-- Telefondaki çeviri modeli grafik çipinde çalışır (K103); yoksa işlemci kullanılır. -->
         <uses-native-library android:name="libvndksupport.so" android:required="false" />
         <uses-native-library android:name="libOpenCL.so" android:required="false" />
         <activity

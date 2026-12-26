@@ -150,7 +150,7 @@ class BelgeMetniTest {
             "Yeni paragraf burada başlıyor ve yine uzunca devam eden bir satır olur.",
             "BÖLÜM BAŞLIĞI",
         )
-        val b = BelgeMetni.pdfParagraflari(satirlar)
+        val b = BelgeMetni.pdfBloklari(satirlar.map { BelgeMetni.PdfSatiri(it) })
         assertEquals("p", b[0][0])
         assertTrue(b[0][1].contains("kelimeyi bölüyor"))
         assertTrue(b[0][1].endsWith("Kısa son satır."))

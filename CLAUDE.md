@@ -43,7 +43,6 @@ Dur ve kullanıcıya sor. Öncelik sırası: `PLAN.md` > `docs/03_OKUYUCU` (okuy
 | `docs/03_OKUYUCU` | Okuyucu şartnamesi, kitap biçimi, Android uyarlaması |
 | `docs/04_MIMARI` | Modüller, veri, güvenlik, şemalar |
 | `docs/05_ARAMA_SOR` | Bul, Sor, Tercüme, belge işleme |
-| `docs/arastirma` | Eski araştırma notları (OCR, anlam araması); uygulama sözlük kullanmaz |
 | `docs/07_KALITE` | Derleme, test, performans, riskler |
 | `docs/08_KARARLAR.md` | Karar kaydı |
 | `docs/09_KAYNAKLAR.md` | Dış projeler, modeller, lisanslar |

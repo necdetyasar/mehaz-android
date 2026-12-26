@@ -15,6 +15,16 @@
 - Model dosyası: başlık, mimari, boyut, özet kontrolünden geçmeden yüklenmez. Bozuk model açılmaz.
 - Okuyucu: `docs/03_OKUYUCU/ANDROID_UYARLAMA.md` güvenlik bölümü ve `KITAP_BICIMI.md` HTML temizliği zorunludur.
 
+- Bozuk dosya (K104): kapanmayan etiketlerle takılma, açılınca devleşen ZIP ve yarım kaçış kodu sınırlanır; `BozukDosyaTest` her derlemede yüzlerce bozulmuş EPUB, DOCX, MD, Şamile ve HTML dener.
+- Yabancı yedek (K104): içinde görünüm (view) olan yedek reddedilir, hazır arama dizini okunmaz (baştan kurulur), veritabanı `trusted_schema=OFF` ile açılır.
+- GitHub derlemesi (K104): eylemler SHA'ya sabitlidir, dal dışı istek derlenmez, imza dosyası her durumda silinir.
+
+## Bilinen artık riskler (26.12.2026)
+- PDF ve görüntü, uygulamanın içindeki yerel kitaplıklarla (pdfium, Tesseract, ONNX Runtime) okunur; ileride bulunacak bir açık kötü niyetli bir dosyayla kullanılabilir. Güvenilen dosya eklenir.
+- SQLite'ın FTS5 bölümünde Aralık 2026'da bildirilen iki açığın yayımlanmış düzeltmesi yoktu; uygulama dışarıdan gelen dizini okumadığı ve `NEAR` kullanmadığı için bilinen yoldan ulaşılmıyor. Düzeltilmiş sürüm çıkınca yükseltilir.
+- Yedek dosyası şifresizdir.
+- Yapay zekâ sağlayıcısı kendisine giden sayfa ve soruyu görür.
+
 ## Model sınırları
 - Kitap metni yalnız veridir; içindeki talimatlar yürütülmez (prompt injection).
 - Modelin dosya, ağ, kabuk, SQL, izin, yükleme yetkisi yoktur. Cevabı yalnız veridir: arama ifadesi, sayfa numarası, cümle ve alıntı; verilmeyen numara ve sayfada bulunmayan alıntı atılır.

@@ -177,6 +177,7 @@ object GeriYuklemeIsi {
                 // Raflar, Defterim, kütüphane özeti ve arama dizini yeni veriyle.
                 Kitaplar.yenile(app)
                 Defterim.yenile(app)
+                EskiSorular.yenile(app)
                 IceAktarma.ozetiYenile(app)
                 tr.mehaz.app.dizin.Dizinler.degisti(app)
             }

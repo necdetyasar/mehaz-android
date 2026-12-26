@@ -45,19 +45,4 @@ class MiniJsonTest {
     fun rejectsTooDeepNesting() {
         MiniJson.oku("[".repeat(200) + "]".repeat(200))
     }
-
-    @Test
-    fun splitsTopLevelArrayWithoutTouchingElements() {
-        val parca = """ [ [1,[["p","a, [b] \"c\" ]"]]] , [2,[["h","}{"]]],[3,[]] ] """
-        assertEquals(
-            listOf("""[1,[["p","a, [b] \"c\" ]"]]]""", """[2,[["h","}{"]]]""", "[3,[]]"),
-            MiniJson.ustDuzeyOgeler(parca),
-        )
-        assertEquals(emptyList<String>(), MiniJson.ustDuzeyOgeler("[ ]"))
-    }
-
-    @Test(expected = MiniJson.JsonHatasi::class)
-    fun splitRejectsUnclosedArray() {
-        MiniJson.ustDuzeyOgeler("[[1,2]")
-    }
 }

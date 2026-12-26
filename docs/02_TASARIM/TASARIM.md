@@ -6,7 +6,6 @@ Renk ve ölçülerin tek kaynağı `DESIGN_TOKENS.json`; Kotlin tokenları ondan
 - Bileşen dili **Material 3 Expressive**, yalnız kararlı sürüm (material3 sürümü sabit). Yuvarlak, yumuşak biçimler; yay (spring) hareketleri; kenardan kenara (edge-to-edge) yerleşim; tahmini geri hareketi (predictive back).
 - Cam yalnız yüzen parçalarda: alt çubuk, alt paneller, okuyucu çubukları. İçerik, liste ve kartlar düz ve nettir.
 - Temalar: açık, koyu, sepya, sistem. Android dinamik rengi (duvar kâğıdından renk) kullanılmaz.
-- Görsel yön referansı: `referans/estetik/01_eski_acik_koyu_estetik.png` yalnız havası için; birebir hedef değildir.
 
 ## 2. Ölçüler
 - Boşluk: 4 / 8 / 12 / 16 / 20 / 24 / 32. Kenar 16dp, kartlar arası 12dp.
@@ -23,7 +22,7 @@ Google Sans Flex (arayüz), Amiri (Arapça metin), Amiri Quran (Kur'an ve Arapç
 - Tek aile, çizgisel 24dp vektör, çizgi ~1.75–2dp, yuvarlak uç. Emoji yok. Aynı işlev her yerde aynı simge; farklı işlevler farklı.
 - Alt çubuk: Araştır büyüteç, Kütüphane iki dik bir eğik kitap, Defterim not defteri, Ayarlar; seçilince dolu simge.
 - Diğerleri: Defterim not defteri-kalem, Görünüm palet, Yönetim kaydırıcılar, Sistem nabız, Hakkında bilgi, Model işlemci, Kitap ekle dosya-artı, OCR taranmış metin, yedek veritabanı-ok, yer imi, filtre, geçmiş, hata.
-- Alt çubuk: yüzen hap, 56dp (yalnız simge, K33; 12.12.2026 inceltildi), kenarlardan 12dp; 4 veya 5 eşit hücre; seçili hücrede opak kapsül, yatay kayarak geçer. Klavye, okuyucu ve tam ekran panellerde gizlenir. İçeriğin alt boşluğu çubuk yüksekliği + güvenli alandan büyüktür.
+- Alt çubuk: yüzen hap, 66dp, simge ve altında adı (K104), kenarlardan 12dp; 4 eşit hücre; seçili hücrede opak kapsül, yatay kayarak geçer. Klavye, okuyucu ve tam ekran panellerde gizlenir. İçeriğin alt boşluğu çubuk yüksekliği + güvenli alandan büyüktür.
 - Logo: `brand/` klasöründeki biçim korunur; açık/koyu sürümler oradadır.
 
 ## 5. Cam

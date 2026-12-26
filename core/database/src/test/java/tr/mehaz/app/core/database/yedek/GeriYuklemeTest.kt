@@ -97,6 +97,34 @@ class GeriYuklemeTest {
         }
     }
 
+    /** 4.2.0 (v22): eski sorular; cevaplı olan cevapsızın, yenisi eskinin yerine geçer. Aynı eser bağı kitap bilgisiyle gelir. */
+    @Test fun eskiSorularBirlestirilir() {
+        fun soru(v: Veritabani, k: String, body: String, z: Long) = v.calistir("INSERT INTO asked(key,scope,question,body,created_at) VALUES(?,'',?,?,?)", k, k, body, z)
+        for (kapsam in YedekKapsami.entries) {
+            val (dosyaA, a) = yeniVt("ea$kapsam")
+            val acik = a.use {
+                kitaplar(a, "k1", "k2")
+                a.calistir("UPDATE book SET same_work='k2' WHERE id='k1'")
+                soru(a, "yalnız yedekte", "[1]", 5); soru(a, "yedekte yeni", "[2]", 9); soru(a, "yedekte eski", "[3]", 1); soru(a, "yedekte cevapsız", "", 9); soru(a, "burada cevapsız", "[4]", 1)
+                yedekle(dosyaA, kapsam, "eski$kapsam")
+            }
+            val (_, c) = yeniVt("ec$kapsam")
+            c.use {
+                kitaplar(c, "k1", "k2")
+                soru(c, "yalnız burada", "[x]", 5); soru(c, "yedekte yeni", "[x]", 5); soru(c, "yedekte eski", "[x]", 5); soru(c, "yedekte cevapsız", "[x]", 5); soru(c, "burada cevapsız", "", 5)
+                val g = GeriYukleme(c)
+                g.hazirla(acik.vt)
+                assertEquals(if (kapsam == YedekKapsami.TAM) GeriYukleme.Degisim(1, 4, 1) else GeriYukleme.Degisim(1, 2, 0), g.plan(acik.vt, kapsam).soru)
+                g.uygula(acik.vt, kapsam, File(klasor.root, "onceki/e$kapsam.db"))
+                val l = c.sorgu("SELECT key,body FROM asked ORDER BY key") { it.metin(0) to it.metin(1) }.toMap()
+                if (kapsam == YedekKapsami.TAM) assertEquals(mapOf("yalnız yedekte" to "[1]", "yedekte yeni" to "[2]", "yedekte eski" to "[3]", "yedekte cevapsız" to "", "burada cevapsız" to "[4]"), l)
+                else assertEquals(mapOf("yalnız burada" to "[x]", "yalnız yedekte" to "[1]", "yedekte yeni" to "[2]", "yedekte eski" to "[x]", "yedekte cevapsız" to "[x]", "burada cevapsız" to "[4]"), l)
+                assertEquals("k2", c.tek("SELECT same_work FROM book WHERE id='k1'") { it.metin(0) })
+                assertTrue(g.plan(acik.vt, kapsam).soru.let { it.eklenecek == 0 && it.degisecek == 0 })
+            }
+        }
+    }
+
     @Test fun kisiselYedekBirlestirilir() {
         val (dosyaA, a) = yeniVt("a")
         val acik = a.use {

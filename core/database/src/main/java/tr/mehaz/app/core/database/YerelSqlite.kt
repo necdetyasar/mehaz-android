@@ -18,10 +18,6 @@ internal object YerelSqlite {
     const val ACIK_COK_ISPARCACIGI = 0x00008000 // SQLITE_OPEN_NOMUTEX
     const val ACIK_OZEL_ONBELLEK = 0x00040000 // SQLITE_OPEN_PRIVATECACHE
 
-    const val TUR_TAM = 1
-    const val TUR_ONDALIK = 2
-    const val TUR_METIN = 3
-    const val TUR_BLOB = 4
     const val TUR_BOS = 5
 
     init {

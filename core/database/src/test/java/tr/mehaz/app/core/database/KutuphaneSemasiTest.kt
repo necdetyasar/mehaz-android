@@ -46,6 +46,7 @@ class KutuphaneSemasiTest {
         assertEquals(File(System.getProperty("mehaz.semalar"), "v19-buyuk-kutuphane.sql").readText(), KutuphaneSemasi.V19)
         assertEquals(File(System.getProperty("mehaz.semalar"), "v20-uc-kip.sql").readText(), KutuphaneSemasi.V20)
         assertEquals(File(System.getProperty("mehaz.semalar"), "v21-hazirlik.sql").readText(), KutuphaneSemasi.V21)
+        assertEquals(File(System.getProperty("mehaz.semalar"), "v22-eski-sorular.sql").readText(), KutuphaneSemasi.V22)
     }
 
     /** 4.0.1 veritabanı (v20): önce yedek; kitap, not ve kırık mana kalır, anlam dizini ve akıcı tercüme gider. */
@@ -496,8 +497,8 @@ class KutuphaneSemasiTest {
     @Test fun kurulumTablolariOlusturur() {
         KutuphaneSemasi.ac(File(klasor.root, "library.db"), File(klasor.root, "yedek")).use { vt ->
             assertEquals(KutuphaneSemasi.GECISLER.size, vt.semaSurumu)
-            val tablolar = vt.sorgu("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'page_fts%' AND name NOT LIKE 'page_word%' AND name NOT LIKE 'ask_%' ORDER BY name") { it.metin(0) }
-            assertEquals(listOf("book", "book_stat", "bookmark", "highlight", "page", "page_ask", "page_edit", "page_tr", "position", "pref", "saved_passage", "search_index", "tag", "toc", "toc_user", "word_todo"), tablolar)
+            val tablolar = vt.sorgu("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'page_fts%' AND name NOT LIKE 'page_word%' AND name NOT GLOB 'ask_*' ORDER BY name") { it.metin(0) }
+            assertEquals(listOf("asked", "book", "book_stat", "bookmark", "highlight", "page", "page_ask", "page_edit", "page_tr", "position", "pref", "saved_passage", "search_index", "tag", "toc", "toc_user", "word_todo"), tablolar)
             assertEquals(1, vt.tek("SELECT count(*) FROM sqlite_master WHERE name='page_fts'") { it.int(0) })
         }
         // İkinci açılış: şema güncel, yedek gerekmez.

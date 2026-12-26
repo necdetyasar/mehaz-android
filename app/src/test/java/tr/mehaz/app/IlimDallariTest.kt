@@ -36,16 +36,13 @@ class IlimDallariTest {
     }
 
     @Test
-    fun mainCheckboxSelectsAndClearsAllChildren() {
+    fun anaDalinSecimi() {
         val fikih = IlimDallari.byId("cat-04")
         assertEquals(IlimDallari.Secim.YOK, IlimDallari.secim(fikih, emptySet()))
-        val hepsi = IlimDallari.anaDalDegistir(fikih, emptySet())
-        assertEquals(fikih.children.map { it.id }.toSet(), hepsi)
+        val hepsi = fikih.children.map { it.id }.toSet()
         assertEquals(IlimDallari.Secim.TAMAMI, IlimDallari.secim(fikih, hepsi))
-        assertEquals(emptySet<String>(), IlimDallari.anaDalDegistir(fikih, hepsi))
         val kismen = setOf("cat-04-01")
         assertEquals(IlimDallari.Secim.KISMEN, IlimDallari.secim(fikih, kismen))
-        assertEquals(hepsi, IlimDallari.anaDalDegistir(fikih, kismen))
     }
 
     @Test

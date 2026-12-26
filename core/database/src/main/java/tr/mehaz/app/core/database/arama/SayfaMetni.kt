@@ -21,6 +21,9 @@ object SayfaMetni {
     /** [bloklarJson]: `page.blocks` (`[[tür, içerik], …]`). Geçersizse boş metin. */
     fun cikar(bloklarJson: String): String = bolumler(bloklarJson).joinToString(" ") { it.metin }
 
+    /** Ekranda gösterilen hâli: kalın yazı imleri (\\u0001 \\u0002) olmadan. */
+    fun duz(bloklarJson: String): String = cikar(bloklarJson).replace("\u0001", "").replace("\u0002", "")
+
     /** Aranan bloklar sırayla ([cikar] bunları tek boşlukla birleştirir). [tur] blok türü (ör. "p", "h2"). */
     data class Bolum(val tur: String, val metin: String) {
         val baslik: Boolean get() = tur == "h" || tur == "h1" || tur == "h2" || tur == "h3"

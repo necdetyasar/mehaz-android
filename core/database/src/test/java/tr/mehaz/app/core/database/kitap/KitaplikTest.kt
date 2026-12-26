@@ -203,12 +203,6 @@ class KitaplikTest {
             val s = k.kitap(serh)!!
             assertEquals("Beyrut 1994", s.baski)
             assertEquals(metin, s.serhEttigi)
-            assertEquals(metin, k.serhBaglari(serh).first?.id)
-            assertEquals(listOf(serh), k.serhBaglari(metin).second.map { it.id })
-            assertNull(k.serhBaglari(metin).first)
-            // Kütüphanede olmayan kimlik görmezden gelinir.
-            vt.calistir("UPDATE book SET commentary_of='yokkitap' WHERE id=?", serh)
-            assertNull(k.serhBaglari(serh).first)
             assertTrue(k.bilgiGuncelle(serh, KitapBilgisi("Şerh", null, null, null)))
             assertNull(k.kitap(serh)!!.serhEttigi)
             assertNull(k.kitap(serh)!!.baski)

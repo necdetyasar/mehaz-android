@@ -182,6 +182,7 @@ class MainActivity : ComponentActivity() {
         IceAktarmaHizmeti.sonucuKaldir(this)
         Kitaplar.yenile(this)
         tr.mehaz.app.kutuphane.Defterim.yenile(this)
+        tr.mehaz.app.kutuphane.EskiSorular.yenile(this)
         // Arama dizini eksikse arka planda tamamlanır; kesildiyse kaldığı yerden sürer (Görev 3.1).
         tr.mehaz.app.dizin.Dizinler.baslat(this)
         tr.mehaz.app.kutuphane.OtomatikYedek.bak(this)

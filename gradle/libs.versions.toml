@@ -5,7 +5,7 @@ kotlin = "2.3.21"
 composeBom = "2025.09.00"
 activityCompose = "1.11.0"
 junit = "4.13.2"
-# Haze 2.x Kotlin 2.4 + Compose 1.12 ister; 1.7.1 mevcut Kotlin 2.2.21 ile birebir uyumlu kararlı sürüm.
+# Haze 2.x Kotlin 2.4 + Compose 1.12 ister; 1.7.1 kullanılan Kotlin ile uyumlu kararlı sürüm.
 haze = "1.7.1"
 # Okuyucu WebView: WebViewAssetLoader ve addWebMessageListener (Görev 2.1).
 webkit = "1.14.0"
@@ -19,7 +19,6 @@ tesseract4android = "4.9.0"
 # Arapça OCR (3.0.0, K76): Waraqa ONNX modelleri. 1.29.0 ve sonrası Android paketine ağ telemetrisi ve INTERNET izni
 # ekledi (K49); 1.28.0'da yok. Waraqa v1 modelleri 1.28.0 ile denendi (bilgisayarda, gerçek modelle).
 onnxruntime = "1.28.0"
-# Dil modelini telefonun grafik çipinde çalıştırır (3.7.0, K94). Ağ izni istemez.
 
 [libraries]
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }

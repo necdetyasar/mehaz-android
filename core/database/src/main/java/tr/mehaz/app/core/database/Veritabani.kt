@@ -28,7 +28,8 @@ class Veritabani private constructor(@Volatile private var db: Long, val dosya: 
                 YerelSqlite.ACIK_COK_ISPARCACIGI or YerelSqlite.ACIK_OZEL_ONBELLEK
             val v = Veritabani(YerelSqlite.ac(yolBaytlari(dosya.absolutePath), bayrak), dosya)
             try {
-                v.betik("PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;")
+                // Son ikisi: dışarıdan gelen yedekteki veritabanı da burada açılır.
+                v.betik("PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000; PRAGMA trusted_schema=OFF; PRAGMA cell_size_check=ON;")
                 // Yeni dosyada: silinen kitabın yeri, bütün dosya yeniden yazılmadan geri verilebilsin (K97).
                 if (!salt && v.tek("PRAGMA page_count") { it.int(0) } == 0) v.betik("PRAGMA auto_vacuum=INCREMENTAL")
                 if (!salt) {

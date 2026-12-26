@@ -378,9 +378,17 @@ object Yedek {
         )
     }
 
+    /**
+     * Yalnız düz tablolar denetlenir: yedek dışarıdan gelen dosyadır, içindeki arama dizini (FTS5) hiç okunmaz. Bozuk dizin SQLite'ta
+     * bellek hatasına yol açabiliyor (CVE-2026-154740); dizin zaten geri yüklemeden sonra yeniden kurulur.
+     */
     private fun butunluk(v: Veritabani) {
-        val sonuc = v.sorgu("PRAGMA integrity_check") { it.metin(0) }
-        if (sonuc != listOf("ok")) throw YedekHatasi("Veritabanı bütünlük denetiminden geçmedi.")
+        if (v.tek("SELECT 1 FROM sqlite_master WHERE type='view'") { 1 } != null) throw YedekHatasi("Yedek bozuk: beklenmeyen veritabanı öğesi.")
+        val duz = v.sorgu("PRAGMA main.table_list") { Triple(it.metin(0), it.metin(1)!!, it.metin(2)) }.filter { it.first == "main" && it.third == "table" }.map { it.second }
+        for (t in duz) {
+            val sonuc = v.sorgu("PRAGMA integrity_check(\"${t.replace("\"", "\"\"")}\")") { it.metin(0) }
+            if (sonuc != listOf("ok")) throw YedekHatasi("Veritabanı bütünlük denetiminden geçmedi.")
+        }
     }
 
     private fun tamsayi(o: Any?): Int? = (o as? Double)?.takeIf { it == Math.rint(it) && it >= Int.MIN_VALUE && it <= Int.MAX_VALUE }?.toInt()

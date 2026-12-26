@@ -5,7 +5,9 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -19,6 +21,8 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -30,30 +34,30 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import tr.mehaz.app.core.designsystem.LocalMehazColors
 import tr.mehaz.app.core.designsystem.MehazGlassSurface
 import tr.mehaz.app.core.designsystem.MehazTokens
 import tr.mehaz.app.core.designsystem.mehazTween
 
 /** Alt çubuğun kapladığı yükseklik (gezinme çubuğu hariç; yüzen hap + alt boşluk). */
-val ALT_CUBUK: Dp = 70.dp
+val ALT_CUBUK: Dp = 78.dp
 
 /**
  * K72 (kullanıcının telefonunda ölçüldü: 32dp kenar boşluğu kısa kaldı): kap kenarlardan 16dp içeride, ekranın
- * neredeyse tamamı; ince (58dp). Seçili hap hücreyi doldurur, kapla arası 5dp; çerçeve 1dp, tema renginde.
+ * neredeyse tamamı; 66dp. Seçili hap hücreyi doldurur, kapla arası 5dp; çerçeve 1dp, tema renginde.
  */
-private val KAP_BOY = 58.dp
+private val KAP_BOY = 66.dp
 private val KAP_IC = 5.dp
 private val KENAR = 16.dp
 
 /**
  * Yüzen hap alt çubuk (K69, K70; kullanıcının verdiği Claude örneği): dört sekme ekran kenarlarından içeride,
  * yuvarlak uçlu tek bir kabın içinde; kabın çevresinde yumuşak gölge, ince açık çerçeve. Seçili sekmenin arkasında
- * hücreyi dolduran uzun hap (açık gri zemin, ince gri çerçeve) ve dolu simge; diğerleri ince çizgi. Etiketsiz; sekme adı ekran okuyucuya söylenir.
+ * hücreyi dolduran uzun hap (açık gri zemin, ince gri çerçeve) ve dolu simge; diğerleri ince çizgi. Altlarında sekme adı (K104).
  * Klavye açıkken [MehazApp] çubuğu gizler.
  */
 @Composable
@@ -106,12 +110,12 @@ fun AltCubuk(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight()
-                            .selectable(selected = etkin, interactionSource = dokunma, indication = null, role = Role.Tab, onClick = { onSec(d) })
-                            .semantics { contentDescription = d.label },
+                            .selectable(selected = etkin, interactionSource = dokunma, indication = null, role = Role.Tab, onClick = { onSec(d) }),
                     ) {
                         // Seçili hap hücrenin tamamını doldurur (uzun hap); ince gri çerçeveli.
-                        Box(
-                            contentAlignment = Alignment.Center,
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
                             modifier = Modifier
                                 .fillMaxSize()
                                 .padding(horizontal = 1.dp)
@@ -124,6 +128,14 @@ fun AltCubuk(
                                 contentDescription = null,
                                 tint = simgeRengi,
                                 modifier = Modifier.size(24.dp),
+                            )
+                            // Büyük yazıda küçülür, taşmaz.
+                            BasicText(
+                                d.label,
+                                style = MaterialTheme.typography.labelSmall.copy(color = simgeRengi, fontWeight = if (etkin) FontWeight.Bold else FontWeight.Medium, lineHeight = 14.sp),
+                                maxLines = 1,
+                                autoSize = TextAutoSize.StepBased(minFontSize = 7.sp, maxFontSize = 11.sp),
+                                modifier = Modifier.padding(horizontal = 6.dp),
                             )
                         }
                     }

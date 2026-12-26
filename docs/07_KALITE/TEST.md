@@ -6,7 +6,7 @@ Her aşamada yalnız o aşamada var olan özelliklerin testleri uygulanır. Her 
 - İzinler yalnız `araclar/izin_denetle.sh` listesinden; uçak modunda tam yaşam döngüsü.
 - Şema: her geçiş eski örnek veriyle; yabancı anahtar, işlem geri alma, çökme; ileri sürüm reddi.
 - JNI: bozuk UTF-8, iptal, tekrar açıp kapatma (10 tur), bellek hatası, eşzamanlı ömür.
-- Sözleşme şemaları: geçersiz JSON, desteklenmeyen sürüm, sınır değerleri.
+- Bozuk dosya: `BozukDosyaTest` (kapanmayan etiket, rastgele bozulmuş EPUB, DOCX, MD, Şamile, HTML); çökme ve takılma yok.
 
 ## Okuyucu ve kitaplar (Aşama 2)
 İçe aktarma: 9 kitap / 10.647 sayfa; ikinci içe aktarmada kopya yok; yarıda kesilince tamamlanan kitaplar kalır. HTML temizliği: betik, `on*` nitelikleri, dış bağlantı silinir. Okuyucu: `OKUYUCU.md` ayar tablosunun her satırı, Arapça sağdan sola, son konum, vurgu/not, kaynaklı kopya, tema, döndürme. Referans ekran görüntüleriyle karşılaştırma.

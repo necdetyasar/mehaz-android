@@ -17,6 +17,8 @@ object Bicimler {
     /** Toplam çıkan metin sınırı (metin dosyalarıyla aynı: 20 MB). */
     private const val EN_BUYUK_METIN = 20 * 1024 * 1024
 
+    private const val EN_COK_TARAMA = 1_000_000_000L
+
     // ------------------------------------------------------------ ortak
 
     /** Metindeki Markdown işaretlerini kaçırır (kitap metni işaret sanılmasın). */
@@ -54,7 +56,28 @@ object Bicimler {
         getInputStream(e).use { girdi ->
             val b = girdi.readNBytes(EN_BUYUK_GIRDI.toInt() + 1)
             if (b.size > EN_BUYUK_GIRDI) throw KitapDosyasiHatasi("Dosyanın içindeki bir parça çok büyük; eklenemedi.")
-            return BelgeMetni.coz(b).metin
+            return BelgeMetni.coz(b).metin.also(::kapanmayanDenetle)
+        }
+    }
+
+    private val CIFTLER = listOf("<" to ">", "<!--" to "-->", "<![cdata[" to "]]>", "<?" to "?>", "<head" to "</head", "<script" to "</script", "<style" to "</style", "<svg" to "</svg", "<math" to "</math", "<nav" to "</nav", "<w:p" to "</w:p>", "<w:style" to "</w:style>", "<w:t" to "</w:t>", "<w:deltext" to "</w:deltext>")
+
+    /**
+     * Kötü niyetli ya da bozuk dosyada kapanmayan milyonlarca etiket, düzenli ifadeyi saatlerce çalıştırabilir. Her açılıştan kapanışına
+     * olan uzaklıkların toplamı ölçülür; olağan kitapta metnin birkaç katıdır.
+     */
+    internal fun kapanmayanDenetle(metin: String) {
+        val s = metin.lowercase(java.util.Locale.ROOT)
+        for ((bas, son) in CIFTLER) {
+            var toplam = 0L
+            var kapanis = 0
+            var i = s.indexOf(bas)
+            while (i >= 0) {
+                if (kapanis < i + bas.length && kapanis >= 0) kapanis = s.indexOf(son, i + bas.length)
+                toplam += (if (kapanis < 0) s.length else kapanis) - i
+                if (toplam > EN_COK_TARAMA) throw KitapDosyasiHatasi("Dosya bozuk: etiketleri kapanmıyor.")
+                i = s.indexOf(bas, i + bas.length)
+            }
         }
     }
 
@@ -75,7 +98,7 @@ object Bicimler {
     private val NAV_TOC = Regex("<nav\\b[^>]*epub:type=\"toc\"[^>]*>.*?</nav\\s*>", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE))
     private val YORUM = Regex("<!--.*?-->", RegexOption.DOT_MATCHES_ALL)
     /** Dosyanın teknik başlığı: `<?xml … ?>` ve `<!DOCTYPE … [ … ]>`; metin değildir (3.0.2). */
-    private val BILDIRIM = Regex("<\\?.*?\\?>|<!DOCTYPE\\b(?:[^>\\[]|\\[.*?\\])*>", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE))
+    private val BILDIRIM = Regex("<\\?.*?\\?>|<!DOCTYPE\\b(?:[^>\\[]++|\\[.*?\\])*+>", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE))
     private val CDATA = Regex("<!\\[CDATA\\[(.*?)\\]\\]>", RegexOption.DOT_MATCHES_ALL)
     /** EPUB dönüştürücüsünün sürümü: daha düşük sürümle eklenmiş aynı dosya yerinde yenilenir. */
     const val EPUB_METIN_SURUMU = 2
@@ -124,7 +147,7 @@ object Bicimler {
     }
 
     private fun yolBirlestir(taban: String, href: String): String {
-        val h = java.net.URLDecoder.decode(href.substringBefore('#'), "UTF-8")
+        val h = href.substringBefore('#').let { h -> runCatching { java.net.URLDecoder.decode(h.replace("+", "%2B"), "UTF-8") }.getOrDefault(h) }
         val parcalar = ArrayList<String>()
         for (p in (if (h.startsWith("/")) h.drop(1) else taban + h).split('/')) {
             when (p) {
@@ -166,13 +189,17 @@ object Bicimler {
             val href = nitelik(m.value, "href") ?: continue
             ogeler[id] = href to (nitelik(m.value, "media-type") ?: "")
         }
-        val sira = Regex("<(opf:)?itemref\\b[^>]*>").findAll(opf).mapNotNull { nitelik(it.value, "idref") }.toList()
+        val sira = Regex("<(opf:)?itemref\\b[^>]*>").findAll(opf).mapNotNull { nitelik(it.value, "idref") }.distinct().toList()
         val baslik = Regex("<dc:title[^>]*>(.*?)</dc:title>", RegexOption.DOT_MATCHES_ALL).find(opf)?.groupValues?.get(1)?.let { varliklar(it).trim() }
         val sb = StringBuilder()
+        var okunan = 0L
         for (id in sira) {
             val (href, tur) = ogeler[id] ?: continue
             if (tur.isNotEmpty() && "html" !in tur) continue
             val html = z.oku(yolBirlestir(taban, href)) ?: continue
+            // Açılınca devleşen (sıkıştırma bombası) dosya sonsuza kadar sürmesin.
+            okunan += html.length
+            if (okunan > EN_COK_TARAMA / 2) throw KitapDosyasiHatasi("EPUB bozuk: içeriği çok büyük.")
             sb.append(htmlMd(html))
             sinir(sb)
         }

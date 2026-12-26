@@ -3,7 +3,7 @@
 ## Kimlik
 - **Me'haz** (مأخذ, "kaynak"). `tr.mehaz.app`, mehaz.tr. Yalnız kişisel kullanım; mağaza yayını yok.
 - Kaynak ve araştırma kütüphanesi. Reklamsız, hesapsız. Kitap ve not telefonda durur; internete yalnız kitap indirme ve yapay zekâ için bağlanır; notlar hiç gitmez.
-- 4.1.0 (K101): iki kip (Bul · Sor) ve okuyucuda Tercüme. Mim (sohbet, hafıza, ezber, ders, ses) kalktı.
+- İki kip (Bul · Sor) ve okuyucuda Tercüme (K101).
 - Donanım: asgari 12 GB RAM. Kod tek bir telefona göre yazılmaz.
 
 ## Kipler (K96, K101)
@@ -18,7 +18,7 @@
 Alt çubuk, sırasıyla: **Araştır · Kütüphane · Defterim · Ayarlar**. Uygulama Araştır ile açılır; ilk açılış ekranı yoktur (K71). Okuyucu tam ekrandır.
 - Araştır kökünde iki kez geri kaydırınca uygulamadan çıkılır.
 - Ayarlar'da her alt sayfada sol üstte yuvarlak geri oku; ok ve kenardan kaydırma bir önceki sayfaya döner.
-- Arama geçmişi tutulmaz.
+- Bul'da arama geçmişi tutulmaz. Sor'da soru ve cevabı saklanır (K104).
 - Silinmiş veya bozuk hedefte açıklayıcı hata gösterilir, yanlış sayfaya gidilmez.
 
 Rotalar: `arastir`, `kutuphane`, `defterim`, `ayarlar`.
@@ -28,8 +28,11 @@ Arayüzde bu adlar kullanılır. Kısa, anlaşılır; uygun yerde dinî/ilmî te
 
 | Yer | Ad | Anlamı |
 |---|---|---|
-| Alt çubuk (K60, K70) | **Araştır · Kütüphane · Defterim · Ayarlar** | Yalnız simge |
+| Alt çubuk (K60, K70) | **Araştır · Kütüphane · Defterim · Ayarlar** | Simge ve altında adı (K104) |
 | Araştır kipleri (K96, K101) | **Bul · Sor** | Bul: kelime araması, yapay zekâ yok. Sor: kitaplardan kaynaklı cevap; altında **Yapay zekâ yazdı, yanılabilir**; yoksa **bulunamadı · Yakın yerleri göster** |
+| Sor'un cevabında (K104) | **Cevap tarihi · Paylaş · Yenile** | Yenile soruyu yeniden sorar; paylaşılan yazıda kitap adı ve sayfa vardır |
+| Araştır, kutunun altında (K104) | Eski sorular · **Hepsini sil** | Dokununca kayıtlı cevap açılır; ✕ tek soruyu siler |
+| Kitap bilgisi (K104) | **Arapçası · Türkçesi** | Aynı eserin öteki dildeki kitabı; uygulama önerir, kullanıcı düzeltir |
 | Okuyucu, altta (K101) | **Tercüme** | Kırık mana Arapçanın altında; telefonda saklanır |
 | Ayarlar › Yapay zekâ (K99, K101) | **Sağlayıcı · Adres · Anahtar · Modeller · Dene** | Anahtar telefonda şifreli durur |
 | Telefon modeli (K103) | **Telefon modeli · Model ekle · Kaldır** | Sağlayıcılara ulaşılamayınca çeviri yapar; okuyucuda **Telefon çeviriyor… · Telefondaki model çevirdi** |
@@ -46,7 +49,7 @@ Arayüzde bu adlar kullanılır. Kısa, anlaşılır; uygun yerde dinî/ilmî te
 | Araştır süzgeci (K76) | **Dil: Hepsi · Türkçe · Arapça** | Kitabın diline göre; "Karma" kitap Türkçe ve Arapça'da da çıkar |
 | Kitap bilgisi (K76, 11.6) | **Dil: Türkçe · Arapça · Karma** | Bilgileri düzenle; Karma soldan sağa okunur |
 | Okuyucu (K76) | **Başlık olarak ekle** (seçim çubuğu) · İçindekiler **Düzenle / Bitti** · **Gizlenen başlıkları geri getir** | Kullanıcı başlığı yedeğe girer |
-| Kütüphane › + (K86) | **Dosya · Fotoğraf · Kamera**; ayrıntıda **Duraklat · Sürdür · İptal** | Kamera sistem uygulamasıyla, izin istemez |
+| Kütüphane › + (K86) | Ekleme ayrıntısında **Duraklat · Sürdür · İptal** | Kamera sistem uygulamasıyla, izin istemez |
 | Kitap bilgisi (K66) | **Baskı · Şerh ettiği kitap** | Kütüphane › kitap › Düzenle; elle girilir, otomatik eşleştirme yok |
 | Ayarlar (K86) | **Görünüm** / **Yapay zekâ · Arama · Okuma** / **Yedekleme · Depolama · Bakım** / **Hakkında** | Satırın sağında o anki değer; Hakkında › Gizlilik · Lisanslar |
 | Ayarlar › Arama (K86, K101, K103) | Bul: **Kelime dizini** · Sor: **İyileştirme** (Durdur · Devam) | |
@@ -62,15 +65,15 @@ Arayüzde bu adlar kullanılır. Kısa, anlaşılır; uygun yerde dinî/ilmî te
 Henüz çalışmayan ekran ve düğme yalnız **"Önizleme · vX"** etiketiyle görünür; dokununca "Bu özellik vX'te gelir" der, hiçbir düğme sessiz kalmaz. Örnek veri **"Örnek"** etiketlidir, kaydedilmez, yedeğe girmez. Sahte istatistik ve uydurma kaynak hiç gösterilmez (K42).
 
 ## Tek yer kuralı (K86)
-- Bir iş yalnız bir ekranda bulunur. Günlük iş kendi sekmesinde, onun ayarı Ayarlar'dadır. Kitap ekleme ve Arşiv Kütüphane'de.
+- Bir iş yalnız bir ekranda bulunur. Günlük iş kendi sekmesinde, onun ayarı Ayarlar'dadır. Kitap ekleme ve Kaldırılanlar Kütüphane'de.
 - Bir yeri yazıyla tarif etmek ("Ayarlar › X") yerine oraya götüren düğme konur.
 - Yeni ayar var olan gruplardan birine girer; Ayarlar'ın kökü büyütülmez.
 
 ## Akışlar
 - **Araştır → kaynak:** sorgu → kitap başına üç yer → pasaja dokun → okuyucu doğru sayfada, eşleşme boyalı → geri dönünce sonuçlar ve kaydırma yerinde.
-- **Kitap ekle → oku:** Kütüphane › **+** → Dosya, Fotoğraf ya da Kamera → üstte tek satırda ilerleme (dokununca ayrıntı) → rafta kapak → dokun → son konum; kayıtlı konum yoksa kitap kapağı (K28).
+- **Kitap ekle → oku:** Kütüphane › **+** → Dosya, Klasör, Fotoğraf, Kamera ya da Şamile → üstte tek satırda ilerleme (dokununca ayrıntı) → rafta kapak → dokun → son konum; kayıtlı konum yoksa kitap kapağı (K28).
 - **Sor → kaynak:** soru → cevabın cümleleri kendi kitap kartında → yere dokun → okuyucu o sayfada, alıntı boyalı.
-- **Tercüme:** okurken **Tercüme** düğmesi → sayfanın altına kırık mana gelir, sonraki sayfa hazırlanır → saklanan tercüme internetsiz açılır.
+- **Tercüme:** okurken **Tercüme** düğmesi → ibarelerin altına kırık mana gelir, sonraki sayfa hazırlanır → saklanan tercüme internetsiz açılır.
 - **Okuma ve Defterim:** metne uzun bas → vurgu, not, kopyala (kaynaklı) → Defterim'de nota dokun → tam yere dön.
 - **Silme, yedek, sistem:** her yıkıcı işlemde önce etkisi gösterilir, ayrı onay alınır. Yedekten geri yüklemede önce deneme gösterimi.
 

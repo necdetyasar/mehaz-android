@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import tr.mehaz.app.core.database.SqliteHatasi
+import tr.mehaz.app.core.database.kitap.AyniEser
 import tr.mehaz.app.core.database.kitap.KitapBilgisi
 import tr.mehaz.app.core.database.kitap.KitapKaydi
 import tr.mehaz.app.core.database.kitap.Kitaplik
@@ -16,8 +17,8 @@ import java.util.concurrent.Executors
 /** Kütüphane rafları için kitap listesi durumu. */
 sealed interface KitapListesi {
     data object Yukleniyor : KitapListesi
-    /** [kitaplar]: raftakiler (raflar, arama, süzgeç); [arsiv]: arşivdekiler (Görev 4.5), arşive kaldırılma sırasıyla. */
-    data class Hazir(val kitaplar: List<KitapKaydi>, val arsiv: List<KitapKaydi> = emptyList()) : KitapListesi
+    /** [kitaplar]: raftakiler (raflar, arama, süzgeç); [arsiv]: arşivdekiler (Görev 4.5), arşive kaldırılma sırasıyla. [ayniEser]: [AyniEser.kumeler]. */
+    data class Hazir(val kitaplar: List<KitapKaydi>, val arsiv: List<KitapKaydi> = emptyList(), val ayniEser: Map<String, String> = emptyMap()) : KitapListesi
     data class Hata(val mesaj: String) : KitapListesi
 }
 
@@ -41,7 +42,7 @@ object Kitaplar {
         KutuphaneDeposu.yazici.execute {
             val yeni = try {
                 val (arsiv, raf) = KutuphaneDeposu.kitaplik(app).liste().partition { it.arsivlenme != null }
-                KitapListesi.Hazir(raf, arsiv.sortedByDescending { it.arsivlenme })
+                KitapListesi.Hazir(raf, arsiv.sortedByDescending { it.arsivlenme }, ayniEserler(raf))
             } catch (t: Throwable) {
                 Log.e(ETIKET, "Kitap listesi okunamadı", t)
                 // Veritabanı yükseltmesi önce yedek alır; yer yoksa yükseltme yapılmaz, veri olduğu gibi kalır.
@@ -54,6 +55,15 @@ object Kitaplar {
             }
             ana.post { liste = yeni }
         }
+    }
+
+    private var eserler: Pair<Any, Map<String, String>>? = null
+
+    /** Adlar değişmedikçe yeniden hesaplanmaz; yalnız [KutuphaneDeposu.yazici] iş parçacığında. */
+    private fun ayniEserler(l: List<KitapKaydi>): Map<String, String> {
+        val anahtar = l.map { listOf(it.id, it.baslik, it.arapcaBaslik, it.muellif, it.dil, it.ayniEser) }
+        eserler?.let { if (it.first == anahtar) return it.second }
+        return AyniEser.kumeler(l).also { eserler = anahtar to it }
     }
 
     /** Raftaki veya arşivdeki kitap. */

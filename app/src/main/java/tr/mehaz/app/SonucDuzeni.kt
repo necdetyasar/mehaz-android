@@ -1,6 +1,7 @@
 package tr.mehaz.app
 
 import tr.mehaz.app.core.database.arama.LafizArama
+import tr.mehaz.app.core.database.kitap.AyniEser
 import tr.mehaz.app.core.database.kitap.KitapKaydi
 
 /**
@@ -26,16 +27,18 @@ object SonucDuzeni {
     /**
      * [sayilar]: kitap başına eşleşen sayfa; listede olmayan kitap (ör. bu arada silinmiş) atlanır. [sirali]: eserler
      * verilen sırada kalır (Sor: en ilgili yeri olan eser önce); değilse çok eşleşen önce.
+     * [ayniEser]: bir eserin Arapçası ve Türkçesi peş peşe gelir, önce Arapçası (K104).
      */
-    fun grupla(kitaplar: List<KitapKaydi>, sayilar: List<LafizArama.KitapSayisi>, sirali: Boolean = false): List<AnaGrup> {
+    fun grupla(kitaplar: List<KitapKaydi>, sayilar: List<LafizArama.KitapSayisi>, sirali: Boolean = false, ayniEser: Map<String, String> = emptyMap()): List<AnaGrup> {
         val kayit = kitaplar.associateBy { it.id }
         val eserler = sayilar.filter { it.sayfa > 0 }.mapNotNull { s -> kayit[s.kitap]?.let { EserGrubu(it, s.sayfa) } }
             .let { l -> if (sirali) l else l.sortedWith(compareByDescending<EserGrubu> { it.sayfa }.thenBy(collator) { it.kitap.baslik }) }
         val dallar = IlimDallari.all.mapNotNull { dal ->
             val bu = eserler.filter { KutuphaneListesi.anaDal(it.kitap)?.id == dal.id }
             if (bu.isEmpty()) return@mapNotNull null
+            fun yanYana(l: List<EserGrubu>) = AyniEser.yanYana(l, ayniEser) { it.kitap }
             // Kur'an-ı Kerim'de mushaf ve meal, öteki eserlerden önce.
-            AnaGrup(dal.id, dal.title, if (dal.id != KURAN) bu else bu.sortedBy { e -> dal.children.indexOfFirst { it.id == KutuphaneListesi.altDal(e.kitap)?.id }.let { if (it < 0) dal.children.size else it } })
+            AnaGrup(dal.id, dal.title, if (dal.id != KURAN) yanYana(bu) else bu.sortedBy { e -> dal.children.indexOfFirst { it.id == KutuphaneListesi.altDal(e.kitap)?.id }.let { if (it < 0) dal.children.size else it } })
         }
         val dalsiz = eserler.filter { KutuphaneListesi.anaDal(it.kitap) == null }
         return if (dalsiz.isEmpty()) dallar else dallar + AnaGrup(KutuphaneListesi.DALSIZ_ID, KutuphaneListesi.DALSIZ, dalsiz)

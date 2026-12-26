@@ -58,7 +58,7 @@ object MehazTokens {
     }
 
     object Radius {
-        const val SMALL = 10; const val FIELD = 16; const val CARD = 20
+        const val FIELD = 16; const val CARD = 20
         const val SHEET = 28; const val COVER = 6
     }
 

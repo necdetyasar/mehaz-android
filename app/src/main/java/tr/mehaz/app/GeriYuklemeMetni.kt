@@ -47,6 +47,7 @@ object GeriYuklemeMetni {
         degisim("İçindekiler başlıkları", p.baslik)?.let { l += it }
         degisim("Düzeltilen ya da kontrol edilen sayfalar", p.duzeltme)?.let { l += it }
         degisim("Tercüme edilmiş sayfalar", p.tercume)?.let { l += it }
+        degisim("Eski sorular", p.soru)?.let { l += it }
         degisim("Okuma ayarları", p.ayar)?.let { l += it }
         if (ayarDegisecek) l += "Görünüm ayarları yedektekiyle değişecek."
         if (p.degisiklikYok && !ayarDegisecek) {

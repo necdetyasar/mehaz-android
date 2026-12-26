@@ -77,12 +77,6 @@ object IlimDallari {
         }
     }
 
-    /** Ana dal işaretlenince bütün alt dalları seçilir; tamamı seçiliyse hepsi kalkar. */
-    fun anaDalDegistir(dal: IlimDali, secili: Set<String>): Set<String> {
-        val ids = dal.children.map { it.id }.toSet()
-        return if (secim(dal, secili) == Secim.TAMAMI) secili - ids else secili + ids
-    }
-
     /** Kısa özet: "Fıkıh · Tefsir (2)" — tamamı seçili dal adıyla, kısmen seçili dal alt dal sayısıyla. */
     fun ozet(secili: Set<String>): String = all.mapNotNull { dal ->
         when (secim(dal, secili)) {

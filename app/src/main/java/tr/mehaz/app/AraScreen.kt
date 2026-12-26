@@ -87,7 +87,7 @@ fun BulSonuclari(
         item(key = "kutu") {
             Column(verticalArrangement = Arrangement.spacedBy(MehazTokens.Layout.CARD_GAP.dp)) {
                 SonucDurumu(sonuc, onYenidenAra = { state.ara(context) }, onTumKelimeler = { state.kip = LafizKipi.TUM; state.ara(context) }, onSuzgeciKaldir = { state.suzgeciKaldir(context) })
-                if (sonuc is AramaSonucu.Cevap) SorCevabi(sonuc, sonuc.gosterilen.isNotEmpty(), state::yakinlariGoster, onYapayZeka)
+                if (sonuc is AramaSonucu.Cevap) SorCevabi(sonuc, sonuc.gosterilen.isNotEmpty(), state::yakinlariGoster, onYapayZeka) { state.sorYenile(context) }
                 TopluKaydet(satirlar, terimler, topluca) { topluca = it }
                 Spacer(Modifier.height(MehazTokens.Space.XS.dp))
             }

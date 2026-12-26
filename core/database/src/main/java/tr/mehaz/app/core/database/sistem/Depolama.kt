@@ -12,7 +12,7 @@ object Depolama {
     }
 
     private val KITAP = setOf("book", "page", "toc", "book_stat")
-    private val KISISEL = setOf("position", "bookmark", "highlight", "saved_passage", "tag", "pref", "toc_user", "page_edit", "page_tr")
+    private val KISISEL = setOf("position", "bookmark", "highlight", "saved_passage", "tag", "pref", "toc_user", "page_edit", "page_tr", "asked")
 
     /** Bundan büyük dosyada her sayfaya tek tek bakmak dakikalar sürer; kitap metni örnekten hesaplanır (K97). */
     private const val BUYUK = 1L shl 30

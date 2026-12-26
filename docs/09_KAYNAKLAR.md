@@ -31,13 +31,11 @@ Aralık 2026 araştırmasıdır; sürüm ve commit'ler kullanıldıkları görev
 ## Sabitlenmiş derleme bağımlılıkları
 Sürümler `gradle/libs.versions.toml` ve `gradle/wrapper/gradle-wrapper.properties` içinde sabittir.
 
-> **2.1.0 (K70):** ONNX Runtime, LiteRT-LM (+ Gson) ve llama.cpp (+ cpp-httplib, JSON, subprocess.h, KleidiAI, libomp, libc++_shared) APK'dan çıkarıldı; `native/llm` modülü ve alt modülü silindi. Yukarıdaki model ve motor satırları geçmiş kayıttır, APK'da değildir.
-
 | Bileşen | Sürüm | Görev | Lisans |
 |---|---|---|---|
 | Gradle (wrapper) | 8.14.3 | 0.1 | Apache-2.0 |
 | Android Gradle Plugin | 8.13.0 | 0.1 | Apache-2.0 |
-| Kotlin (+ Compose derleyici eklentisi) | 2.2.21 | 0.1 | Apache-2.0 |
+| Kotlin (+ Compose derleyici eklentisi) | 2.3.21 | 0.1 | Apache-2.0 |
 | Jetpack Compose BOM (ui, material3, ui-tooling) | 2025.09.00 | 0.1 | Apache-2.0 |
 | AndroidX Activity Compose | 1.11.0 (Görev 1.2'de 1.10.1'den yükseltildi: Haze, Activity 1.11.0 istiyor) | 0.1 | Apache-2.0 |
 | AndroidX WebKit (androidx.webkit:webkit) | 1.14.0 | 2.1 | Apache-2.0 |
@@ -47,13 +45,12 @@ Sürümler `gradle/libs.versions.toml` ve `gradle/wrapper/gradle-wrapper.propert
 | Haze (dev.chrisbanes.haze:haze) | 1.7.1 (Compose ui/foundation'ı 1.9.3'e çeker; Gradle bunu sabit çözer) | 1.2 | Apache-2.0 |
 | Geçişli AndroidX/Kotlin bileşenleri (core, lifecycle, savedstate, collection, kotlinx-coroutines…) | bağımlılıklarla gelen sürümler | 0.1+ | Apache-2.0 |
 | Google Sans Flex (değişken, tam dosya) | google/fonts @ 021c06b · SHA-256 a9ac7707… | 1.1 | OFL-1.1 (+ Google marka notu, `assets/lisanslar/google-sans-flex-TRADEMARKS.md`) |
-| Google Sans Flex Bold (sabit örnek, `google_sans_flex_bold.ttf`) | Yukarıdaki dosyadan fontTools 4 `varLib.instancer` ile wght=700, opsz=18, wdth=100 (1.14.3; metin içi kalın) | 1.1 | OFL-1.1 (aynı lisans; ad korunmuş adlar içermez) |
 | Amiri Regular, Bold | google/fonts @ 021c06b (aliftype/amiri 04d40ee) | 1.1 | OFL-1.1 |
 | Amiri Quran | google/fonts @ 021c06b (aliftype/amiri 480bb74) | 1.1 | OFL-1.1 |
 
-Lisans metinleri APK'ya girer (`app/src/main/assets/lisanslar/apache-2.0.txt`, `core/designsystem/src/main/assets/lisanslar/`, `core/database/src/main/assets/lisanslar/`) ve Menü > Hakkında > Lisanslar'da gösterilir (`Licenses.kt`; listesi bu tabloyla aynı tutulur).
+Lisans metinleri APK'ya girer (`app/src/main/assets/lisanslar/apache-2.0.txt`, `core/designsystem/src/main/assets/lisanslar/`, `core/database/src/main/assets/lisanslar/`) ve Ayarlar > Hakkında > Lisanslar'da gösterilir (`Licenses.kt`; listesi bu tabloyla aynı tutulur).
 
-> **4.1.0 (K101):** LiteRT-LM, sqlite-vec ve telefonda çalışan Dil, Anlam, Eleyici modelleri kalktı; llama.cpp yalnız Nuqta içindir.
+> **4.1.0 (K101):** LiteRT-LM, sqlite-vec ve telefonda çalışan Dil, Anlam, Eleyici modelleri kalktı; llama.cpp Nuqta ve yedek çeviri modeli içindir.
 
 ## İncelenecek örnek projeler (kod kopyalanmaz, fikir ve yapı)
 | Proje | Neden |

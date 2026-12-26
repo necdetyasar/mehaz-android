@@ -12,7 +12,7 @@ Aşama sırası ve kapsamın **tek yetkili belgesi** budur. Kullanım: Claude Co
 | Sor, model altyapısı, Eleyici, Şamile listesi, iki kitap birlikte | Bitti (3.1.0–3.8.0) |
 | Üç kip, tek APK (4.0.1, K96–K100) | Bitti |
 | Kaynaklı cevap (4.1.0, K101), kopmayan bağlantı ve yedek çeviri (4.1.2, K103) | Kodlandı, telefon denemesi bekliyor |
-| **Sonraki sürüm** (12.3) | Planda; başlamak için kullanıcı onayı gerekir |
+| Eski sorular, güvenlik taraması, temizlik (4.2.0, K104; 12.3) | Kodlandı, telefon denemesi bekliyor |
 
 Biten aşamaların kartları git geçmişindedir (`3ef4ef9` ve `f9d5568`, `PLAN.md`). Koddaki "Görev 2.4", "Görev 8.4" gibi atıflar o kartlaradır.
 
@@ -31,12 +31,18 @@ Oku: `docs/08_KARARLAR.md` K101, `docs/05_ARAMA_SOR/ARAMA.md`, `docs/05_ARAMA_SO
 
 Telefonda: Sor'a dolaylı sorular ve süresi, kaynağa dokunma, sonuç kartları, bir sayfanın tercümesi, bildirim.
 
-## 12.3 Sonraki sürüm · Başlamadı
-Kullanıcı 26.12.2026'da plana aldı; kodlama 4.1.2'nin telefon denemesinden sonra, onayla başlar.
-- a) **Aynı eserin Arapçası ve Türkçesi peş peşe iki kart:** önce Arapçası, hemen altında Türkçesi; kartlar birleşmez. Aynı eser olduğunu uygulama önerir, yanlışsa kitabın bilgilerinden düzeltilir.
+## 12.3 Eski sorular ve sağlamlaştırma (4.2.0) · Tek seferde · Zor
+Oku: `docs/08_KARARLAR.md` K104, `docs/05_ARAMA_SOR/ARAMA.md`, `docs/04_MIMARI/GUVENLIK.md`
+- a) **Eski sorular:** soru, cevabı ve yerleriyle telefonda durur; aynısı sorulunca internetsiz, hemen açılır.
+- b) **Aynı eserin Arapçası ve Türkçesi** peş peşe iki kart.
+- c) **Cevabı paylaş:** kitap adı ve sayfasıyla.
+- d) Ana ekranda (مأخذ), her açılışta üç yeni örnek soru, alt çubukta yazı, Defterim'de belirgin başlıklar.
+- e) **Güvenlik taraması ve temizlik.**
+
+Telefonda: aynı soruyu uçak modunda yeniden sorma, kutunun altındaki eski sorular, Paylaş, örnek sorular, alt çubuk.
 
 ## Yapılmayacaklar
-Mim ve parçaları · bulut hesabı · sosyal akış · puan ve rozet · sözlük · telefonda sohbet modeli (yalnız yedek çeviri modeli vardır, K103).
+Mim ve parçaları · bulut hesabı · sosyal akış · puan ve rozet · sözlük · telefonda sohbet modeli (yalnız yedek çeviri modeli vardır, K103) · Mana'yı kaydetme · şifreli yedek (onaylanmadı, K104).
 
 ---
 ## Görünürlük özeti

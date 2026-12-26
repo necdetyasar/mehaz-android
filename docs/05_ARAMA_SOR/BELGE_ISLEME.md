@@ -13,7 +13,7 @@ Kullanıcı yalnız dosya seçer, önerilen bilgileri gerekirse düzeltir, başl
 | 5 | Dijital metin çıkarımı; gerekirse OCR | Metin çıkarıldı / OCR gerekmedi |
 | 6 | Blok, başlık, paragraf, dipnot; konumlar; kitap biçimine yazım | Yapı kuruldu |
 | 7 | Kalite kontrolü, şüpheli sayfa işaretleri | Kontrol / inceleme bekliyor |
-| 8 | Lafız dizini (ve model varsa anlam dizini) | Arama hazır |
+| 8 | Kelime dizini | Arama hazır |
 | 9 | Son kontrol, katalog durumu | Kitap hazır |
 
 - Tik yalnız gerçek başarıda. Atlanan OCR "Gerekmedi". Kısmî başarı tam başarı sayılmaz. Sayfa sayısı bilinmiyorsa belirsiz ilerleme.

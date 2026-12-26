@@ -61,7 +61,7 @@ class SorArama(private val vt: Veritabani) {
     private fun oku(id: Long): Yer? = vt.tek(
         "SELECT p.book_id, p.idx, p.no, p.title, p.blocks, p.ocr, b.title, b.author FROM page p JOIN book b ON b.id=p.book_id WHERE p.id=? AND b.archived_at IS NULL AND p.searchable=1", id,
     ) { r ->
-        val metin = SayfaMetni.cikar(r.metin(4) ?: "[]").replace("\u0001", "").replace("\u0002", "")
+        val metin = SayfaMetni.duz(r.metin(4) ?: "[]")
         Yer(id, r.metin(0)!!, listOfNotNull(r.metin(6), r.metin(7)).filter { it.isNotBlank() }.joinToString(" · "), r.int(1), r.int(2), r.metin(3), r.int(5), metin)
     }?.let { y -> if (y.bolum != null) y else Yer(y.sayfaId, y.kitap, y.ad, y.sira, y.sayfaNo, LafizArama(vt).bolum(y.kitap, y.sayfaNo), y.ocr, y.metin) }
 

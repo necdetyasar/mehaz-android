@@ -38,6 +38,8 @@ data class KitapKaydi(
     val kaynakTuru: String? = null,
     /** Kullanıcı dili "Karma" seçti (3.0.0, 11.6): [dil] "tr", Araştır'da Arapça süzgecinde de görünür. */
     val karma: Boolean = false,
+    /** Aynı eserin öbür dildeki kitabı (v22): null uygulama bulur, "" yok, değilse kimlik ([AyniEser]). */
+    val ayniEser: String? = null,
     /** OCR ile okunmuş sayfa sayısı ve özgün sayfayla kontrol edilmiş olanları (3.0.3). */
     val ocrSayfa: Int = 0,
     val kontrolSayfa: Int = 0,
@@ -60,6 +62,8 @@ data class KitapBilgisi(
     /** 3.0.0 (11.6): kitabın dili elle: "tr", "ar"; null = değişmez. [karma] yalnız "tr" ile. */
     val dil: String? = null,
     val karma: Boolean = false,
+    /** [KitapKaydi.ayniEser] gibi. */
+    val ayniEser: String? = null,
 ) {
     /** Geçersizse sade Türkçe sebep; geçerliyse null. */
     fun hata(): String? = when {
@@ -69,6 +73,7 @@ data class KitapBilgisi(
         (cilt?.trim()?.length ?: 0) > EN_UZUN_CILT -> "Cilt bilgisi en çok $EN_UZUN_CILT harf olabilir."
         (baski?.trim()?.length ?: 0) > EN_UZUN_BASKI -> "Baskı bilgisi en çok $EN_UZUN_BASKI harf olabilir."
         serhEttigi != null && !KIMLIK.matches(serhEttigi) -> "Şerh ettiği kitap geçersiz."
+        !ayniEser.isNullOrEmpty() && !KIMLIK.matches(ayniEser) -> "Aynı eser geçersiz."
         dal != null && !DAL.matches(dal) -> "İlim dalı geçersiz."
         dil != null && dil !in setOf("tr", "ar") -> "Dil geçersiz."
         karma && dil != "tr" -> "Karma dil yalnız Türkçe metinle seçilir."
@@ -86,6 +91,7 @@ data class KitapBilgisi(
         serhEttigi = serhEttigi,
         dil = dil,
         karma = karma,
+        ayniEser = ayniEser,
     )
 
     companion object {
@@ -112,7 +118,7 @@ class Kitaplik(private val vt: Veritabani, private val saat: () -> Long = System
                b.added_at, pos.page_no,
                (SELECT idx FROM page p WHERE p.book_id=b.id AND p.no=pos.page_no),
                pos.updated_at, b.archived_at, b.edition, b.commentary_of, b.category_auto, b.source_kind, b.lang_mixed,
-               ${KitapSayilari.sutun("ocr")}, ${KitapSayilari.sutun("checked")}, b.source_name
+               ${KitapSayilari.sutun("ocr")}, ${KitapSayilari.sutun("checked")}, b.source_name, b.same_work
         FROM book b LEFT JOIN book_stat bs ON bs.book_id=b.id LEFT JOIN position pos ON pos.book_id=b.id
     """.trimIndent()
 
@@ -142,6 +148,7 @@ class Kitaplik(private val vt: Veritabani, private val saat: () -> Long = System
         ocrSayfa = s.int(21),
         kontrolSayfa = s.int(22),
         samile = SamileListesi.kaynakNo(s.metin(23)),
+        ayniEser = s.metin(24),
     )
 
     /** Bütün kitaplar, eklenme sırasıyla. */
@@ -160,24 +167,15 @@ class Kitaplik(private val vt: Veritabani, private val saat: () -> Long = System
     fun bilgiGuncelle(id: String, bilgi: KitapBilgisi): Boolean {
         bilgi.hata()?.let { throw IllegalArgumentException(it) }
         require(bilgi.serhEttigi != id) { "Kitap kendisinin şerhi olamaz." }
+        require(bilgi.ayniEser != id) { "Kitap kendisiyle eşlenemez." }
         val b = bilgi.duzenlenmis()
         // Tek UPDATE (11.6): dil verilmezse (null) değişmez. Dil değişince okuyucu yönü ve Araştır süzgeci değişir;
         // kitap metni ve arama dizini değişmez. Kullanıcı bilgiyi kaydedince dal onaylanmış sayılır (K73).
         return vt.calistir(
-            "UPDATE book SET title=?, author=?, category=?, volume=?, edition=?, commentary_of=?, category_auto=0, " +
+            "UPDATE book SET title=?, author=?, category=?, volume=?, edition=?, commentary_of=?, same_work=?, category_auto=0, " +
                 "lang=coalesce(?, lang), lang_mixed=coalesce(?, lang_mixed) WHERE id=?",
-            b.baslik, b.muellif, b.dal, b.cilt, b.baski, b.serhEttigi, b.dil, b.dil?.let { if (b.karma) 1 else 0 }, id,
+            b.baslik, b.muellif, b.dal, b.cilt, b.baski, b.serhEttigi, b.ayniEser, b.dil, b.dil?.let { if (b.karma) 1 else 0 }, id,
         ) == 1
-    }
-
-    /**
-     * Şerh bağlantısı (1.24.0, K66): [id]'nin şerh ettiği kitap (metin) ve [id]'yi şerh eden kitaplar (şerhler).
-     * Yalnız kütüphanede (arşiv dahil) bulunan kitaplar döner; otomatik eşleştirme yoktur, bağ elle girilir.
-     */
-    fun serhBaglari(id: String): Pair<KitapKaydi?, List<KitapKaydi>> {
-        val metin = vt.tek("SELECT commentary_of FROM book WHERE id=?", id) { it.metin(0) }?.takeIf { it != id }?.let { kitap(it) }
-        val serhler = vt.sorgu("$listeSql WHERE b.commentary_of=? AND b.id<>? ORDER BY b.added_at, b.rowid", id, id) { kayit(it) }
-        return metin to serhler
     }
 
     /**

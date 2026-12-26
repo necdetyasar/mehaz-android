@@ -53,9 +53,10 @@ class GeriYukleme(private val vt: Veritabani) {
         val etiket: Degisim = Degisim(0, 0, 0),
         /** Saklanan sayfa tercümeleri (v20, K99). */
         val tercume: Degisim = Degisim(0, 0, 0),
+        val soru: Degisim = Degisim(0, 0, 0),
     ) {
         val degisiklikYok: Boolean
-            get() = listOf(kitap, konum, yerImi, vurgu, pasaj, ayar, baslik, duzeltme, etiket, tercume).all { it.bos }
+            get() = listOf(kitap, konum, yerImi, vurgu, pasaj, ayar, baslik, duzeltme, etiket, tercume, soru).all { it.bos }
     }
 
     /** Yedek kopyasını güncel şemaya yükseltir (kopyada; özgün yedek dosyasına dokunulmaz). */
@@ -110,6 +111,7 @@ class GeriYukleme(private val vt: Veritabani) {
                 duzeltme = tablo("page_edit", "m.book_id=s.book_id AND m.page_no=s.page_no").copy(degisecek = n(DUZELTME_FARKLI)),
                 etiket = tablo("tag", "m.kind=s.kind AND m.ref=s.ref AND m.key=s.key"),
                 tercume = tablo("page_tr", TERCUME_AYNI).copy(degisecek = n(TERCUME_FARKLI)),
+                soru = tablo("asked", SORU_AYNI).copy(degisecek = n(SORU_FARKLI)),
                 gidecekKitaplar = vt.sorgu("SELECT title FROM main.book m WHERE NOT EXISTS (SELECT 1 FROM y.book s WHERE s.id=m.id) ORDER BY title") { it.metin(0) ?: "" },
                 eksikKitaplar = emptyList(),
                 gerekenYer = gereken,
@@ -139,6 +141,7 @@ class GeriYukleme(private val vt: Veritabani) {
             ),
             etiket = Degisim(n(ETIKET_YENI), 0, 0),
             tercume = Degisim(n("SELECT count(*) FROM y.page_tr s WHERE NOT EXISTS (SELECT 1 FROM main.page_tr m WHERE $TERCUME_AYNI)"), n("$TERCUME_FARKLI AND s.created_at>m.created_at"), 0),
+            soru = Degisim(n("SELECT count(*) FROM y.asked s WHERE NOT EXISTS (SELECT 1 FROM main.asked m WHERE $SORU_AYNI)"), n("$SORU_FARKLI AND $SORU_YENI"), 0),
             gidecekKitaplar = emptyList(),
             eksikKitaplar = vt.sorgu("SELECT title FROM y.book s WHERE NOT EXISTS (SELECT 1 FROM main.book m WHERE m.id=s.id) ORDER BY title") { it.metin(0) ?: "" },
             gerekenYer = gereken,
@@ -170,10 +173,10 @@ class GeriYukleme(private val vt: Veritabani) {
 
     private fun tamDegistir() {
         // Çocuk tablolardan başlayarak boşalt, sonra ana tablolardan başlayarak yedektekini yaz.
-        for (t in listOf("search_index", "position", "toc", "toc_user", "page", "book", "bookmark", "highlight", "saved_passage", "pref", "page_edit", "tag", "page_tr", "page_ask")) {
+        for (t in listOf("search_index", "position", "toc", "toc_user", "page", "book", "bookmark", "highlight", "saved_passage", "pref", "page_edit", "tag", "page_tr", "page_ask", "asked")) {
             vt.calistir("DELETE FROM main.$t")
         }
-        for (t in listOf("book", "page", "toc", "toc_user", "position", "bookmark", "highlight", "saved_passage", "pref", "page_edit", "tag", "page_tr", "page_ask")) {
+        for (t in listOf("book", "page", "toc", "toc_user", "position", "bookmark", "highlight", "saved_passage", "pref", "page_edit", "tag", "page_tr", "page_ask", "asked")) {
             vt.calistir("INSERT INTO main.$t SELECT * FROM y.$t")
         }
         // Arama dizini yedekte yoktur; kitaplar geri gelince yeniden kurulur.
@@ -183,7 +186,7 @@ class GeriYukleme(private val vt: Veritabani) {
         vt.calistir(
             // K73: dal değişiyorsa "otomatik" işareti yedektekinden gelir; değişmiyorsa cihazdaki kalır.
             """UPDATE main.book SET category_auto=CASE WHEN main.book.category IS s.category THEN main.book.category_auto ELSE s.category_auto END,
-                  title=s.title, title_ar=s.title_ar, author=s.author, lang=s.lang, lang_mixed=s.lang_mixed, category=s.category, volume=s.volume, edition=s.edition, commentary_of=s.commentary_of, archived_at=s.archived_at
+                  title=s.title, title_ar=s.title_ar, author=s.author, lang=s.lang, lang_mixed=s.lang_mixed, category=s.category, volume=s.volume, edition=s.edition, commentary_of=s.commentary_of, same_work=s.same_work, archived_at=s.archived_at
                FROM y.book s WHERE main.book.id=s.id AND ($KITAP_FARK_KOSULU)""",
         )
         vt.calistir(
@@ -225,6 +228,9 @@ class GeriYukleme(private val vt: Veritabani) {
         )
         // 4.1.0 (v21): hazırlık; cihazda olan kalır.
         vt.calistir("INSERT OR IGNORE INTO main.page_ask SELECT * FROM y.page_ask")
+        // 4.2.0 (v22): eski sorular; cevaplı olan cevapsızın, yenisi eskinin yerine geçer.
+        vt.calistir("DELETE FROM main.asked WHERE EXISTS (SELECT 1 FROM y.asked s, main.asked m WHERE m.key=main.asked.key AND m.scope=main.asked.scope AND $SORU_AYNI AND $SORU_YENI)")
+        vt.calistir("INSERT OR IGNORE INTO main.asked SELECT * FROM y.asked")
         vt.calistir("INSERT INTO main.pref(key,value) SELECT key,value FROM y.pref WHERE true ON CONFLICT(key) DO UPDATE SET value=excluded.value")
     }
 
@@ -282,9 +288,12 @@ class GeriYukleme(private val vt: Veritabani) {
         /** Kitap dilinin elle seçilebildiği şema (v12, 3.0.0). */
         const val DIL_SURUMU = 12
         const val KITAP_FARK_KOSULU =
-            "main.book.title IS NOT s.title OR main.book.lang IS NOT s.lang OR main.book.lang_mixed IS NOT s.lang_mixed OR main.book.title_ar IS NOT s.title_ar OR main.book.author IS NOT s.author OR main.book.category IS NOT s.category OR main.book.volume IS NOT s.volume OR main.book.edition IS NOT s.edition OR main.book.commentary_of IS NOT s.commentary_of OR main.book.archived_at IS NOT s.archived_at"
+            "main.book.title IS NOT s.title OR main.book.lang IS NOT s.lang OR main.book.lang_mixed IS NOT s.lang_mixed OR main.book.title_ar IS NOT s.title_ar OR main.book.author IS NOT s.author OR main.book.category IS NOT s.category OR main.book.volume IS NOT s.volume OR main.book.edition IS NOT s.edition OR main.book.commentary_of IS NOT s.commentary_of OR main.book.same_work IS NOT s.same_work OR main.book.archived_at IS NOT s.archived_at"
+        const val SORU_AYNI = "m.key=s.key AND m.scope=s.scope"
+        const val SORU_FARKLI = "SELECT count(*) FROM main.asked m JOIN y.asked s ON $SORU_AYNI WHERE m.body<>s.body"
+        const val SORU_YENI = "((s.body<>'')>(m.body<>'') OR (s.body<>'')=(m.body<>'') AND s.created_at>m.created_at)"
         const val KITAP_FARKLI =
-            "SELECT count(*) FROM main.book m JOIN y.book s ON s.id=m.id WHERE m.title IS NOT s.title OR m.lang IS NOT s.lang OR m.lang_mixed IS NOT s.lang_mixed OR m.title_ar IS NOT s.title_ar OR m.author IS NOT s.author OR m.category IS NOT s.category OR m.volume IS NOT s.volume OR m.edition IS NOT s.edition OR m.commentary_of IS NOT s.commentary_of OR m.archived_at IS NOT s.archived_at"
+            "SELECT count(*) FROM main.book m JOIN y.book s ON s.id=m.id WHERE m.title IS NOT s.title OR m.lang IS NOT s.lang OR m.lang_mixed IS NOT s.lang_mixed OR m.title_ar IS NOT s.title_ar OR m.author IS NOT s.author OR m.category IS NOT s.category OR m.volume IS NOT s.volume OR m.edition IS NOT s.edition OR m.commentary_of IS NOT s.commentary_of OR m.same_work IS NOT s.same_work OR m.archived_at IS NOT s.archived_at"
         const val BASLIK_FARKLI =
             "SELECT count(*) FROM main.toc_user m JOIN y.toc_user s ON s.id=m.id WHERE m.book_id IS NOT s.book_id OR m.page_no<>s.page_no OR m.title IS NOT s.title OR m.level<>s.level OR m.hidden<>s.hidden"
         const val DUZELTME_FARKLI =

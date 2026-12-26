@@ -45,6 +45,12 @@ class SonucDuzeniTest {
     }
 
     @Test
+    fun ayniEserinArapcasiVeTurkcesiPesPese() {
+        val g = SonucDuzeni.grupla(kitaplar.map { if (it.id == "hanefi") it.copy(dil = "ar") else it }, sayilar, ayniEser = mapOf("hanefi" to "x", "safii2" to "x"))
+        assertEquals(listOf("hanefi", "safii2", "safii1", "fikih"), g.first { it.id == "cat-04" }.eserler.map { it.kitap.id })
+    }
+
+    @Test
     fun kuranVeMealHerZamanUstte() {
         val l = listOf(k("tecvid", "Tecvid", "cat-01-04"), k("genel", "Genel", "cat-01"), k("meal", "Meal", "cat-01-02"), k("mushaf", "Mushaf", "cat-01-01"), k("tefsir", "Tefsir", "cat-02-01"))
         val g = SonucDuzeni.grupla(l, listOf(s("tefsir", 90), s("tecvid", 50), s("genel", 40), s("meal", 3), s("mushaf", 1)), sirali = true)

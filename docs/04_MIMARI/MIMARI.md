@@ -21,18 +21,18 @@ minSdk 35, hedef/derleme SDK ve NDK kararlı sürümde sabit; yerel kütüphanel
 ## Kurallar
 - Arayüz doğrudan SQL, JNI veya dosya çağırmaz. Modüller ihtiyaç doğdukça açılır; boş modül açılmaz.
 
-## Modüller (4.1.0)
+## Modüller
 | Modül | Sorumluluk |
 |---|---|
 | app | Ekranlar, gezinme, okuyucu, içe aktarma, OCR işi, yedek, manifest |
 | core:database | Paketli SQLite (FTS5), şema ve geçişler, arama, kitap biçimleri, yedek, sistem kaydı |
 | core:designsystem | Tokenlar, tema, simgeler, cam, kapak |
 | core:pdf | pdfium ile PDF metni, yazı tipi öğrenme, Waraqa OCR |
-| native:nuqta | llama.cpp: isteğe bağlı Nuqta OCR |
+| native:nuqta | llama.cpp: isteğe bağlı Nuqta OCR ve yedek çeviri modeli |
 
 ## Dayanıklılık
 - Her şema değişikliği: işlem içinde geçiş + öncesinde yedek + bütünlük kontrolü; ileri sürüm şemayı sessizce düşürmez.
-- Sözleşmeler sürümlüdür: kitap biçimi, model manifest, SourceRef, olay, yedek.
+- Sözleşmeler sürümlüdür: kitap biçimi, yedek.
 - Uzun işler: kira (lease) + kontrol noktası; aynı iş iki kez çalışmaz; iptal güvenlidir; kaldığı yerden sürer.
 - Merkezi hata kodları, domain sonuç tipleri. Yerel bellek sahipliği ve iş parçacığı güvenliği JNI sınırında testlidir.
 - Yeni model veya dizin sürümü eskisiyle karışmaz; hazır olunca atomik geçiş.

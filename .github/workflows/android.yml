@@ -2,7 +2,6 @@ name: Android
 
 on:
   push:
-  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -12,19 +11,21 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 75
+    # Eylemler sürüme değil kayda (SHA) sabitlenir: etiketi sonradan değiştiren biri derlemeye giremez (K104).
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           # K76: Nuqta için llama.cpp alt modülü (sabit commit).
           submodules: true
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "17"
 
       # Gradle önbelleği ve gradle-wrapper.jar doğrulaması
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
 
       - name: Derle, birim testler, lint
         run: ./gradlew --no-daemon assembleDebug testDebugUnitTest lintDebug
@@ -73,7 +74,7 @@ jobs:
           echo '```' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Debug APK'yı yükle
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mehaz-debug-apk
           path: |
@@ -103,9 +104,10 @@ jobs:
         run: |
           set -euo pipefail
           export MEHAZ_KEYSTORE_FILE="$RUNNER_TEMP/mehaz-imza.p12"
+          # Derleme başarısız olsa da imza dosyası silinir.
+          trap 'rm -f "$MEHAZ_KEYSTORE_FILE"' EXIT
           printf '%s' "$KS_B64" | tr -d '[:space:]' | base64 -d > "$MEHAZ_KEYSTORE_FILE"
           ./gradlew --no-daemon assembleRelease
-          rm -f "$MEHAZ_KEYSTORE_FILE"
 
       - name: Release imzasını doğrula
         if: steps.imza.outputs.var == 'true'
@@ -144,7 +146,7 @@ jobs:
 
       - name: Release APK'yı yükle
         if: steps.imza.outputs.var == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mehaz-release-apk
           path: |
@@ -154,7 +156,7 @@ jobs:
 
       - name: Raporları yükle (test ve lint)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: raporlar
           path: |

@@ -28,7 +28,7 @@ Büyük kütüphanede (K97) eşleşenler dizinden akarak sayılır, bellekte yal
 ```
 sorgu → normalize → kapsam + filtre → dizin anlık görüntüsü
 eşleşmeler → aynı eser/sayfa/aralık tekrarları ayıklanır
-ana dal → her eser ayrı kart (taksonomi sırası; Kur'an-ı Kerim'de mushaf ve meal önce; K101)
+ana dal → her eser ayrı kart (taksonomi sırası; Kur'an-ı Kerim'de mushaf ve meal önce; aynı eserin Arapçası ve Türkçesi peş peşe; K101, K104)
 her eser: ilk 3 pasaj; "Devamı (N)" 20'şer
 devamı sayfalı (imleç); tüm sonuç belleğe alınmaz
 ```
@@ -48,6 +48,8 @@ kod: alıntı sayfada aranır (hareke, noktalama, büyük harf sayılmaz; başta
 - Metin, kitap adı, sayfa ve alıntı veritabanından gösterilir; model yalnız numara, cümle ve alıntı yazar. Yanlış numara verdiyse alıntının geçtiği sayfa kullanılır.
 - Alıntının bulunması cümlenin doğru anlaşıldığını ispatlamaz; ekranda "Yapay zekâ yazdı, yanılabilir" yazar.
 - Cevap yoksa "bulunamadı" ve **Yakın yerleri göster**. Anahtar, internet ya da hak yoksa sorunun kendi kelimeleri aranır ve sebep yazılır.
+- **Eski sorular (K104):** cevap, cümleleri ve yerleriyle `asked` tablosuna yazılır (`SorGecmisi`). Anahtar normalize soru + kapsamdır; yalnız birebir aynı soru kayıttan açılır, benzeyen soru aynı sayılmaz, yalnız kutunun altında gösterilir. Açılırken yerler kitaptan yeniden okunur; silinen kitabın yeri düşer. **Yenile** başarısız olursa eski cevap kalır.
+- **Aynı eser (K104):** `AyniEser` Arapça ve Türkçe kitabı ad ve müelliften eşler; kullanıcının seçtiği her zaman önce gelir. 8.749 kitaplık listede denendi: bilinen 160 eşten 115'ini buldu, 73 yanlış eş önerdi; yanlış kitap bilgilerinden düzeltilir.
 - Kapsam ve süzgeç Bul ile ortaktır. Sözlük yoktur.
 - Kod: `app/sor/SorServisi`, `SorIstemi`; `core/database/arama/SorArama`, `Kelimeler`. Ölçüm: `docs/07_KALITE/SOR_SINAVI.md`.
 

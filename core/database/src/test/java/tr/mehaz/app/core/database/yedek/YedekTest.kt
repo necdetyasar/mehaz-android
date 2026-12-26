@@ -198,6 +198,27 @@ class YedekTest {
         hataBekle("yeterli boş yer yok") { Yedek.ac(zip, File(klasor.root, "d"), File(klasor.root, "acik"), bosYer = 1000) }
     }
 
+    /** Özetleri doğru ama içine yabancı öğe konmuş yedek (4.2.0, K104). */
+    @Test fun gorunumluYedekReddedilir() {
+        val (dosya, v) = kutuphane()
+        v.use {
+            val (_, zip) = al(YedekKapsami.TAM, dosya)
+            fun dene(sql: String): File {
+                val db = vtCikar(zip)
+                Veritabani.ac(db).use { y -> y.calistir(sql) }
+                val b = db.readBytes()
+                val sha = java.security.MessageDigest.getInstance("SHA-256").digest(b).joinToString("") { "%02x".format(it) }
+                val eski = Yedek.manifestOku(ZipFile(zip).use { z -> String(z.getInputStream(z.getEntry(Yedek.MANIFEST)).readBytes()) }).dosyalar.first { it.yol == Yedek.VT_YOLU }
+                val f = File(klasor.root, "yabanci-${sql.hashCode()}.zip")
+                yenidenYaz(zip, f) { ad, x -> if (ad == Yedek.VT_YOLU) b else if (ad == Yedek.MANIFEST) String(x).replace(eski.sha256, sha).replace("\"boyut\":${eski.boyut}", "\"boyut\":${b.size}").toByteArray() else x }
+                return f
+            }
+            hataBekle("beklenmeyen") { Yedek.dogrula(dene("CREATE VIEW gizli AS SELECT 1"), File(klasor.root, "d")) }
+            // Zararsız bir ek yapılınca aynı yol geçerli yedek üretir: ret, görünümden kaynaklanır.
+            Yedek.dogrula(dene("UPDATE book SET title='Başka' WHERE id='k1'"), File(klasor.root, "d3"))
+        }
+    }
+
     @Test fun tamYedegeSayfaEklenirseReddedilir() {
         val (dosya, v) = kutuphane()
         v.use {

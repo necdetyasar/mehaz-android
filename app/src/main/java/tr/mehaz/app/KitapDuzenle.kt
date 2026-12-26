@@ -42,7 +42,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import tr.mehaz.app.core.database.kitap.AyniEser
 import tr.mehaz.app.core.database.kitap.KitapBilgisi
 import tr.mehaz.app.core.database.kitap.KitapKaydi
 import tr.mehaz.app.core.designsystem.MehazTokens
@@ -63,6 +65,7 @@ fun KitapDuzenleme(k: KitapKaydi, onBitti: () -> Unit) {
     var dal by rememberSaveable(k.id) { mutableStateOf(k.dal) }
     var baski by rememberSaveable(k.id) { mutableStateOf(k.baski ?: "") }
     var serhEttigi by rememberSaveable(k.id) { mutableStateOf(k.serhEttigi) }
+    var ayniEser by rememberSaveable(k.id) { mutableStateOf(k.ayniEser) }
     // 3.0.0 (11.6): kitap dili elle: "tr", "ar" ya da "karma" (Türkçe metin, Arapça süzgecinde de).
     var dil by rememberSaveable(k.id) { mutableStateOf(if (k.karma) "karma" else k.dil) }
     var hata by rememberSaveable(k.id) { mutableStateOf<String?>(null) }
@@ -70,7 +73,7 @@ fun KitapDuzenleme(k: KitapKaydi, onBitti: () -> Unit) {
 
     val bilgi = KitapBilgisi(
         ad, muellif, dal, cilt, baski, serhEttigi,
-        dil = if (dil == "karma") "tr" else dil, karma = dil == "karma",
+        dil = if (dil == "karma") "tr" else dil, karma = dil == "karma", ayniEser = ayniEser,
     )
     val onizleme = k.copy(baslik = ad.trim().ifEmpty { k.baslik }, muellif = muellif.trim().ifEmpty { null }, cilt = cilt.trim().ifEmpty { null }, dal = dal)
 
@@ -124,23 +127,15 @@ fun KitapDuzenleme(k: KitapKaydi, onBitti: () -> Unit) {
     SectionTitle("Şerh ettiği kitap")
     val digerleri = (Kitaplar.liste as? tr.mehaz.app.kutuphane.KitapListesi.Hazir)
         ?.let { it.kitaplar + it.arsiv }.orEmpty().filter { it.id != k.id }
-    var serhSecimi by remember { mutableStateOf(false) }
-    Box {
-        OutlinedButton(onClick = { serhSecimi = true }, enabled = digerleri.isNotEmpty() || serhEttigi != null, modifier = Modifier.fillMaxWidth()) {
-            Text(
-                serhEttigi?.let { id -> digerleri.firstOrNull { it.id == id }?.baslik ?: "Kütüphanede yok" } ?: "Yok (bu kitap bir şerh değil)",
-                maxLines = 1,
-            )
-        }
-        DropdownMenu(expanded = serhSecimi, onDismissRequest = { serhSecimi = false }) {
-            DropdownMenuItem(text = { Text("Yok") }, onClick = { serhEttigi = null; serhSecimi = false })
-            digerleri.forEach { d ->
-                DropdownMenuItem(
-                    text = { Text(d.baslik + (d.muellif?.let { " — $it" } ?: "") + if (d.id == serhEttigi) "  ✓" else "", maxLines = 2) },
-                    onClick = { serhEttigi = d.id; serhSecimi = false },
-                )
-            }
-        }
+    KitapSecimi(digerleri.firstOrNull { it.id == serhEttigi }?.baslik ?: if (serhEttigi == null) "Yok" else "Kütüphanede yok", digerleri, serhEttigi, onYok = { serhEttigi = null }) { serhEttigi = it }
+
+    // 4.2.0 (K104): sonuçlarda Arapçası ve Türkçesi peş peşe gelir. Seçilmedikçe adlardan bulunur.
+    if (dil == "tr" || dil == "ar") {
+        SectionTitle(if (dil == "tr") "Arapçası" else "Türkçesi")
+        val obur = digerleri.filter { it.dil != dil }
+        // Bağ öbür kitaptan da seçilmiş olabilir.
+        val bagli = ayniEser ?: obur.firstOrNull { it.ayniEser == k.id }?.id ?: remember(ad, muellif, dil, obur) { AyniEser.oneri(k.copy(baslik = ad, muellif = muellif, dil = dil), obur.filter { it.ayniEser == null })?.id }
+        KitapSecimi(obur.firstOrNull { it.id == bagli }?.baslik ?: "Yok", obur, bagli, onYok = { ayniEser = "" }) { ayniEser = it }
     }
 
     SectionTitle("Dil")
@@ -182,6 +177,26 @@ fun KitapDuzenleme(k: KitapKaydi, onBitti: () -> Unit) {
     }
     // Klavye açıkken son alanlar ve düğmeler kaydırılarak görülebilsin.
     Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.ime))
+}
+
+/** Kütüphaneden bir kitap ya da "Yok". */
+@Composable
+private fun KitapSecimi(yazi: String, kitaplar: List<KitapKaydi>, secili: String?, onYok: () -> Unit, onSec: (String) -> Unit) {
+    var acik by remember { mutableStateOf(false) }
+    Box {
+        OutlinedButton(onClick = { acik = true }, enabled = kitaplar.isNotEmpty() || !secili.isNullOrEmpty(), modifier = Modifier.fillMaxWidth()) {
+            Text(yazi, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        DropdownMenu(expanded = acik, onDismissRequest = { acik = false }) {
+            DropdownMenuItem(text = { Text("Yok") }, onClick = { onYok(); acik = false })
+            kitaplar.forEach { d ->
+                DropdownMenuItem(
+                    text = { Text(d.baslik + (d.muellif?.let { " — $it" } ?: "") + if (d.id == secili) "  ✓" else "", maxLines = 2) },
+                    onClick = { onSec(d.id); acik = false },
+                )
+            }
+        }
+    }
 }
 
 /** Tek ilim dalı seçimi: ana dal (kapak rengi örneğiyle) ve isteğe bağlı alt dal; "Dalı belirlenmemiş" de seçilebilir. */
