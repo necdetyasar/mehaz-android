@@ -46,6 +46,21 @@ android {
         }
     }
 
+    testOptions {
+        unitTests.all { test ->
+            // Sor sınavı (docs/07_KALITE/SOR_SINAVI.md) gerçek modellerle uzun sürer; yalnız istenince koşar.
+            System.getenv("MEHAZ_SINAV")?.let { klasor ->
+                test.dependsOn(":core:database:yerelSqliteDerle")
+                test.systemProperty("mehaz.sqlite.yerel", project(":core:database").layout.buildDirectory.file("yerel-sqlite/libmehaz_sqlite.so").get().asFile.absolutePath)
+                test.systemProperty("mehaz.sinav", klasor)
+                test.environment("LC_ALL", "C.UTF-8")
+                test.maxHeapSize = "3g"
+                test.outputs.upToDateWhen { false }
+                test.testLogging.showStandardStreams = true
+            }
+        }
+    }
+
     buildTypes {
         debug {
             ndk { abiFilters += listOf("x86_64") }

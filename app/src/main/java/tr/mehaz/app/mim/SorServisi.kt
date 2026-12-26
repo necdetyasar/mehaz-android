@@ -13,7 +13,6 @@ import tr.mehaz.app.core.database.anlam.KelimeEsi
 import tr.mehaz.app.core.database.anlam.KelimeKapisi
 import tr.mehaz.app.core.database.anlam.Parcalayici
 import tr.mehaz.app.core.database.anlam.Vektor
-import tr.mehaz.app.core.database.arama.KelimeArama
 import tr.mehaz.app.kutuphane.AramaServisi
 import tr.mehaz.app.kutuphane.KutuphaneDeposu
 import tr.mehaz.app.motor.DilModeli
@@ -60,13 +59,10 @@ data class SorSonucu(
  */
 object SorServisi {
     const val ADIM = 10
-    private const val EN_COK = 100
+    const val EN_COK = 100
     /** Kısa yazıda, içinde kelimenin geçtiği yerler bu kadar en yakın yerin arasından seçilir. */
-    private const val KISA_HAVUZ = 200
+    const val KISA_HAVUZ = 200
     private const val CEVIRI_BELIRTEC = 80
-    private const val BASLIK_ADEDI = 6
-    /** Eleyici bu kadar yeri bir seferde okur; aralarda yeni soru gelirse bırakır. */
-    private const val ELEME_GRUBU = 4
 
     sealed interface Yanit {
         data class Sonuc(val sonuc: SorSonucu, val yenidenSiralandi: Boolean) : Yanit
@@ -179,54 +175,17 @@ object SorServisi {
         }
     }
 
-    /** Bir aramanın adayları. [taslak]: sonucun yerler dışındaki alanları. */
-    private class Toplanan(val adaylar: List<EleyiciKurali.Aday>, val kisa: Boolean, val hepsi: Boolean, val arapca: String?, val dahaVar: Boolean, val taslak: SorSonucu)
-
-    private fun topla(app: Context, i: Is): Toplanan {
-        val vt = KutuphaneDeposu.arama(app)
-        val dizin = AnlamDizini(vt)
-        val arapca = (i.ceviri as? Ceviri.Hazir)?.metin
-        val metinler = listOfNotNull(i.soru, arapca)
-        val d = i.model?.let { dizin.durum(it.id, i.kapsam) }
-        val kapi = if (i.hepsi) null else KelimeKapisi(vt).bak(i.soru, arapca, i.kapsam)
-        val taslak = SorSonucu(i.soru, i.model?.id ?: i.eleyici!!.id, emptyList(), i.ceviri, d?.hazirKitap ?: 0, d?.toplamKitap ?: 0, dahaVar = false, eksik = kapi?.eksik.orEmpty())
-        // Bir iki kelimelik yazıda ölçü kelimenin kendisidir (K83): geçmiyorsa "bulunamadı", geçiyorsa yalnız geçtiği yerler.
-        val kisa = kapi?.kisa == true
-        if (kisa && !kapi.gecti) return Toplanan(emptyList(), kisa = true, i.hepsi, arapca, false, taslak)
-        fun kelimeli(l: List<AnlamDizini.Yer>) = if (!kisa) l else l.mapNotNull { y ->
-            KelimeEsi.yerler(kapi.kelimeler, y.metin).takeIf { it.isNotEmpty() }?.let { r -> y.copy(bulgu = y.bulgu.copy(pasaj = y.bulgu.pasaj.copy(vurgular = r))) }
-        }
-        var dahaVar = false
-        val kopyalar = HashMap<Pair<String, Int>, List<AnlamDizini.Yer>>()
-        fun tekil(l: List<AnlamDizini.Yer>, adet: Int): List<AnlamDizini.Yer> {
-            val t = AyniMetin.birlestir(l)
-            if (t.size > adet) dahaVar = true
-            return t.take(adet).map { (y, k) -> if (k.isNotEmpty()) kopyalar[y.bulgu.kitap to y.bulgu.sira] = k; y }
-        }
-        val kelime = KelimeArama(vt)
-        val l = i.vektor?.let { v -> i.diller.flatMap { dil -> tekil(kelimeli(dizin.ara(i.model!!.id, v, dil, i.kapsam, if (kisa) KISA_HAVUZ else i.adet * 3)), i.adet) } }.orEmpty() +
-            tekil(kelimeli(kelime.ara(metinler, i.diller, i.kapsam, i.adet * 3)), i.adet)
-        val basliklar = tekil(kelime.ara(metinler, i.diller, i.kapsam, BASLIK_ADEDI * 2, baslikta = true), BASLIK_ADEDI)
-        val adaylar = l.map { EleyiciKurali.Aday(it, false, null) } + basliklar.map { EleyiciKurali.Aday(it, true, null) }
-        return Toplanan(adaylar, kisa, i.hepsi, arapca, dahaVar && i.adet < EN_COK, taslak.copy(kopyalar = kopyalar))
-    }
+    private fun topla(app: Context, i: Is): SorAramasi.Toplanan =
+        SorAramasi(KutuphaneDeposu.arama(app)).topla(
+            SorAramasi.Istek(i.soru, (i.ceviri as? Ceviri.Hazir)?.metin, i.model?.id, i.vektor, i.kapsam, i.diller, i.adet, i.hepsi),
+        )
 
     /** Yeni soru gelirse null. Puanlar saklanır: çeviri gelince ya da "Daha fazla"da yalnız okunmamış yer okunur. */
-    private fun ele(app: Context, i: Is, el: ModelKaydi, t: Toplanan): SorSonucu? {
-        fun anahtar(y: AnlamDizini.Yer, arapca: Boolean) = listOf(arapca, y.bulgu.kitap, y.bulgu.sira, y.bas)
-        for ((soru, ar) in listOfNotNull(i.soru to false, t.arapca?.let { it to true })) {
-            // Türkçe metin Türkçe soruyla, Arapça metin iki soruyla da okunur.
-            t.adaylar.map { it.yer }.filter { (!ar || it.dil == "ar") && anahtar(it, ar) !in i.puanlar }.distinctBy { anahtar(it, ar) }.chunked(ELEME_GRUBU).forEach { g ->
-                if (i.no != nesil.get()) return null
-                Motorlar.eleme(app, el, Parcalayici.modelMetni(soru), g.map { el.tarif.belgeMetni(it.bulgu.bolum, Parcalayici.modelMetni(it.metin)) })
-                    .forEachIndexed { k, p -> i.puanlar[anahtar(g[k], ar)] = p }
-            }
-        }
-        val okunan = t.adaylar.map { a -> a.copy(puan = listOf(false, true).mapNotNull { i.puanlar[anahtar(a.yer, it)] }.maxOrNull()) }
-        val yerler = if (t.kisa || t.hepsi) EleyiciKurali.sirala(okunan.filter { !t.kisa || !it.baslik }) else EleyiciKurali.sec(okunan, el.tarif.esik, el.tarif.baslikEsik)
-        return t.taslak.copy(
-            yerler = yerler, bulunamadi = yerler.isEmpty(), dahaVar = t.dahaVar && yerler.isNotEmpty(),
-            elenen = if (t.kisa) 0 else okunan.distinctBy { it.yer.bulgu.kitap to it.yer.bulgu.sira }.size - yerler.size,
+    private fun ele(app: Context, i: Is, el: ModelKaydi, t: SorAramasi.Toplanan): SorSonucu? {
+        val e = SorAramasi.ele(t, i.puanlar, el.tarif, { i.no == nesil.get() }) { soru, metinler -> Motorlar.eleme(app, el, soru, metinler) } ?: return null
+        return SorSonucu(
+            i.soru, i.model?.id ?: el.id, e.yerler, i.ceviri, t.durum?.hazirKitap ?: 0, t.durum?.toplamKitap ?: 0,
+            dahaVar = t.dahaVar && e.yerler.isNotEmpty(), elenen = e.elenen, bulunamadi = e.yerler.isEmpty(), eksik = t.eksik, kopyalar = t.kopyalar,
         )
     }
 

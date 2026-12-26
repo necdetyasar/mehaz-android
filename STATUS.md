@@ -22,6 +22,7 @@
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM
 
 ## Açık kalanlar
+- **Sor sınavı sürüyor** (`docs/07_KALITE/SOR_SINAVI.md`): arama kodu davranışı değişmeden `SorAramasi`'na ayrıldı; çoklu soru uygulamada açık değil. Bu değişiklikten sonra bütün testler ve lint henüz çalıştırılmadı.
 - **3.8.0 telefonda denenmedi.** Şamile dosyaları sunucuda 47 gerçek kitapla denendi, biri "eksik ya da bozuk" çıktı (`2839`; örnek dosya yarım inmiş olabilir). Sayfa numarası düzensiz birkaç ciltte sayfa yerine sıra numarası kullanılır. İki kitap ekranı tarayıcıda uydurma metinle görüldü.
 - **Mim'in işleri kurala bağlıdır:** kalıba uymayan istek sohbet sayılır. Uyandırmanın Xiaomi'de vaktinde ve yeterince sesli çaldığı denenmedi; önemli işte telefonun kendi alarmı da kurulmalı.
 - **Hızlı yazma** sunucu işlemcisinde denendi (aynı cevaplar, 9 cevabın toplam süresi 76 saniyeden 67 saniyeye indi); grafik çipinde denenemedi. Hız testi telefondaki gerçek sayıyı verir.
