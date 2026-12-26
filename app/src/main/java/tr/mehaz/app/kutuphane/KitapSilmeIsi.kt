@@ -1,5 +1,6 @@
 package tr.mehaz.app.kutuphane
 
+import tr.mehaz.app.core.database.kitap.SamileListesi
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
@@ -9,11 +10,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import tr.mehaz.app.core.database.kitap.KitapSilme
 
-/** Kütüphane › kapağa uzun bas › "Kitabı sil" (Görev 4.2c, K36): önce onay (sayılarla), sonra tek işlemde silme. */
+/** Kütüphane › kapağa uzun bas › "Kaldır" (Görev 4.2c, K36): önce onay (sayılarla), sonra tek işlemde silme. */
 object KitapSilmeIsi {
     sealed interface Durum {
         data object Kapali : Durum
-        data class Onay(val id: String, val ozet: KitapSilme.Ozet, val ozgunBoyut: Long? = null) : Durum
+        data class Onay(val idler: List<String>, val ozet: KitapSilme.Ozet, val ozgunBoyut: Long? = null) : Durum
         data class Siliniyor(val baslik: String) : Durum
         data class Hata(val mesaj: String) : Durum
     }
@@ -34,14 +35,17 @@ object KitapSilmeIsi {
         else -> null
     }
 
-    fun sor(context: Context, id: String) {
+    /** [idler]: bir kitap ya da bir eserin bütün ciltleri. */
+    fun sor(context: Context, idler: List<String>) {
         val app = context.applicationContext
         mesgul()?.let { durum = Durum.Hata(it); return }
         KutuphaneDeposu.yazici.execute {
             val d = try {
-                KitapSilme(KutuphaneDeposu.vt(app)).ozet(id)?.let { o ->
-                    val sha = KutuphaneDeposu.vt(app).tek("SELECT source_sha256 FROM book WHERE id=?", id) { it.metin(0) }
-                    Durum.Onay(id, o, OzgunDosya.bul(app, sha)?.boyut)
+                val s = KitapSilme(KutuphaneDeposu.vt(app))
+                idler.mapNotNull { s.ozet(it) }.reduceOrNull { a, b ->
+                    KitapSilme.Ozet(a.baslik, a.sayfa + b.sayfa, a.yerImi + b.yerImi, a.vurgu + b.vurgu, a.not + b.not, a.pasaj + b.pasaj, a.duzeltme + b.duzeltme)
+                }?.let { o ->
+                    Durum.Onay(idler, o, ozgunler(app, idler).sumOf { it.boyut }.takeIf { it > 0 })
                 } ?: Durum.Hata("Kitap bulunamadı.")
             } catch (t: Throwable) {
                 Log.e(ETIKET, "Silme özeti okunamadı", t)
@@ -50,6 +54,13 @@ object KitapSilmeIsi {
             ana.post { durum = d }
         }
     }
+
+    /** Kitapların saklanan orijinalleri; çok ciltli Şamile eserinin orijinali tek dosyadır. */
+    private fun ozgunler(app: Context, idler: List<String>): List<OzgunDosya.Oge> = idler.mapNotNull { id ->
+        KutuphaneDeposu.vt(app).tek("SELECT source_sha256, source_name FROM book WHERE id=?", id) { s ->
+            OzgunDosya.bul(app, s.metin(0)) ?: SamileListesi.kaynakNo(s.metin(1))?.let { OzgunDosya.samile(app, it) }
+        }
+    }.distinctBy { it.sha }
 
     fun kapat() {
         if (durum !is Durum.Siliniyor) durum = Durum.Kapali
@@ -65,12 +76,18 @@ object KitapSilmeIsi {
             val sonuc = try {
                 KutuphaneDeposu.bekleyenleriYaz(app)
                 val s = KitapSilme(KutuphaneDeposu.vt(app))
-                val (sha, dal) = KutuphaneDeposu.vt(app).tek("SELECT source_sha256, category FROM book WHERE id=?", onay.id) { it.metin(0) to it.metin(1) } ?: (null to null)
-                if (!s.sil(onay.id, kisiselDeSil)) {
+                val dal = KutuphaneDeposu.vt(app).tek("SELECT category FROM book WHERE id=?", onay.idler.first()) { it.metin(0) }
+                val dosyalar = ozgunler(app, onay.idler)
+                if (onay.idler.count { s.sil(it, kisiselDeSil) } == 0) {
                     Durum.Hata("Kitap bulunamadı; zaten silinmiş olabilir.")
                 } else {
-                    // 3.0.3 (K80): orijinal dosya yalnız istenirse silinir; kalırsa Orijinal dosyalar'da "Kitabı silinmiş" altındadır.
-                    if (sha != null) { if (ozgunDeSil) OzgunDosya.sil(app, sha) else OzgunDosya.kitapSilindi(app, sha, onay.ozet.baslik, dal) }
+                    // 3.0.3 (K80): orijinal dosya yalnız istenirse silinir; kalırsa Orijinal dosyalar'da "Kaldırılanlar" altındadır.
+                    for (o in dosyalar) {
+                        // Başka cildi rafta duran eserin orijinali durur.
+                        val kalan = o.samile?.let { no -> KutuphaneDeposu.vt(app).tek("SELECT count(*) FROM book WHERE source_name=?", SamileListesi.kaynakAdi(no)) { it.int(0) } } ?: 0
+                        if (kalan > 0) continue
+                        if (ozgunDeSil) OzgunDosya.sil(app, o.sha) else OzgunDosya.kitapSilindi(app, o.sha, onay.ozet.baslik, dal)
+                    }
                     // Boşalan yer telefona geri verilir.
                     runCatching { s.kucult() }.onFailure { Log.w(ETIKET, "Küçültme yapılamadı", it) }
                     null
@@ -83,7 +100,7 @@ object KitapSilmeIsi {
                 durum = sonuc ?: Durum.Kapali
                 if (sonuc == null) Sistem.olay(app, "KITAP_SILINDI", mapOf("kisisel" to if (kisiselDeSil) 1L else 0L))
                 else if (sonuc is Durum.Hata) Sistem.olay(app, "KITAP_SILME_HATASI")
-                if (sonuc == null) bildirim = "“${onay.ozet.baslik}” silindi."
+                if (sonuc == null) bildirim = "“${onay.ozet.baslik}” kaldırıldı."
             }
             Kitaplar.yenile(app)
             Defterim.yenile(app)

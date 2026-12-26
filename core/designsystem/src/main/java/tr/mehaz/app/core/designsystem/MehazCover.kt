@@ -79,7 +79,10 @@ fun MehazCover(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                val titleMax = (w.value * 0.13f).coerceIn(8f, 20f).sp
+                // Uzun kelime ortasından bölünmesin: yazı, en uzun kelime satıra sığacak kadar küçülür.
+                val uzun = title.split(' ', '-').maxOfOrNull { k -> k.count { it.isLetterOrDigit() } } ?: 0
+                val sigan = w.value * 0.72f / (uzun.coerceAtLeast(1) * if (arabicTitle) 0.5f else 0.62f)
+                val titleMax = (w.value * 0.13f).coerceIn(8f, 20f).coerceAtMost(sigan.coerceAtLeast(6f)).sp
                 BasicText(
                     text = title,
                     modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
@@ -90,6 +93,7 @@ fun MehazCover(
                         textAlign = TextAlign.Center,
                         textDirection = if (arabicTitle) TextDirection.Rtl else TextDirection.Content,
                         lineHeight = titleMax * 1.2f,
+                        lineBreak = androidx.compose.ui.text.style.LineBreak.Heading,
                     ),
                     maxLines = 4,
                     autoSize = TextAutoSize.StepBased(minFontSize = 6.sp, maxFontSize = titleMax, stepSize = 0.5.sp),

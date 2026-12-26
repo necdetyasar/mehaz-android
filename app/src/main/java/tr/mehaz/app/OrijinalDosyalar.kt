@@ -1,5 +1,6 @@
 package tr.mehaz.app
 
+import tr.mehaz.app.core.database.kitap.SamileListesi
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -39,21 +40,26 @@ import tr.mehaz.app.kutuphane.Sistem
 import tr.mehaz.app.kutuphane.Sistem.mb
 
 /** Listedeki bir orijinal: kitabı varsa adı ve dalı kitaptan, yoksa silinirken saklanan bilgiden. */
-private class Orijinal(val sha: String, val baslik: String, val dal: String?, val kitapVar: Boolean, val tur: String, val boyut: Long, val kontrolsuz: Int)
+internal class Orijinal(val oge: OzgunDosya.Oge, val sha: String, val baslik: String, val dal: String?, val kitapVar: Boolean, val tur: String, val boyut: Long, val kontrolsuz: Int)
 
-private fun oku(app: android.content.Context): List<Orijinal> {
+internal fun orijinalleriOku(app: android.content.Context): List<Orijinal> {
     class K(val baslik: String, val dal: String?, val kalan: Int)
     val kitaplar = HashMap<String, K>()
     KutuphaneDeposu.yazici.submit {
         KutuphaneDeposu.okuma(app).sorgu(
-            "SELECT source_sha256, title, category, (SELECT count(*) FROM page p WHERE p.book_id=b.id AND p.ocr=1) FROM book b",
-        ) { kitaplar[it.metin(0) ?: ""] = K(it.metin(1) ?: "", it.metin(2), it.int(3)) }
+            "SELECT source_sha256, title, category, (SELECT count(*) FROM page p WHERE p.book_id=b.id AND p.ocr=1), source_name FROM book b",
+        ) { s ->
+            val k = K(s.metin(1) ?: "", s.metin(2), s.int(3))
+            kitaplar[s.metin(0) ?: ""] = k
+            // Çok ciltli Şamile eserinin orijinali tek dosyadır.
+            SamileListesi.kaynakNo(s.metin(4))?.let { kitaplar["s$it"] = k }
+        }
     }.get()
     return OzgunDosya.hepsi(app).map { o ->
-        val k = kitaplar[o.sha]
+        val k = kitaplar[o.sha] ?: o.samile?.let { kitaplar["s$it"] }
         Orijinal(
-            o.sha, k?.baslik ?: o.silinenBaslik ?: o.ad ?: "Adı bilinmiyor", if (k != null) k.dal else o.silinenDal, k != null,
-            if (o.fotograf) "${sayiYaz(o.dosyalar.size)} fotoğraf" else o.uzanti.uppercase(java.util.Locale.ROOT), o.boyut, k?.kalan ?: 0,
+            o, o.sha, k?.baslik ?: o.silinenBaslik ?: o.ad ?: "Adı bilinmiyor", if (k != null) k.dal else o.silinenDal, k != null,
+            if (o.samile != null) "Şamile" else if (o.fotograf) "${sayiYaz(o.dosyalar.size)} fotoğraf" else o.uzanti.uppercase(java.util.Locale.ROOT), o.boyut, k?.kalan ?: 0,
         )
     }
 }
@@ -73,7 +79,7 @@ internal fun OrijinalDosyalarSayfasi() {
     var secili by remember { mutableStateOf(setOf<String>()) }
     var onay by remember { mutableStateOf(false) }
     LaunchedEffect(surum) {
-        withContext(Dispatchers.IO) { runCatching { oku(app) } }.onSuccess { liste = it }.onFailure { hata = true }
+        withContext(Dispatchers.IO) { runCatching { orijinalleriOku(app) } }.onSuccess { liste = it }.onFailure { hata = true }
     }
     val l = liste
     if (hata) { Not("Liste okunamadı."); return }
@@ -98,7 +104,7 @@ internal fun OrijinalDosyalarSayfasi() {
         }
     }
     if (silinmis.isNotEmpty()) {
-        AyarBasligi("Kitabı silinmiş")
+        AyarBasligi("Kaldırılanlar")
         AyarGrubuListe(silinmis.sortedWith { a, b -> tr.compare(a.baslik, b.baslik) }) { o -> OrijinalSatiri(o, o.sha in secili) { sec(o) } }
     }
 
@@ -161,5 +167,20 @@ private fun OrijinalSatiri(o: Orijinal, secili: Boolean, onDegis: () -> Unit) {
         }
         Spacer(Modifier.width(MehazTokens.Space.S.dp))
         Text(mb(o.boyut), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** Kütüphane › Kaldırılanlar (K97): raftan kaldırılan, dosyası duran kitaplar; internet gerekmeden geri yüklenir. */
+@Composable
+internal fun KaldirilanlarSayfasi(liste: List<Orijinal>, onBack: () -> Unit) {
+    val context = LocalContext.current
+    SubpageHeader("Kaldırılanlar", onBack = onBack)
+    val sirada = IceAktarma.kuyruk.map { it.ad }.toSet() + setOfNotNull(IceAktarma.dosyaAdi.takeIf { IceAktarma.calisiyor })
+    if (liste.isEmpty()) { Not("Kaldırılan kitap yok"); return }
+    AyarGrubuListe(liste) { o ->
+        AyarSatiri(null, o.baslik, alt = "${o.tur} · ${mb(o.boyut)}", sag = {
+            if (o.baslik in sirada) Text("Sırada", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            else TextButton(onClick = { IceAktarma.geriYukle(context, o.oge) }) { Text("Geri yükle") }
+        })
     }
 }

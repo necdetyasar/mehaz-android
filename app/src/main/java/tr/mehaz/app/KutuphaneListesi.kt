@@ -17,6 +17,14 @@ data class Raf(val dal: IlimDali?, val kitaplar: List<KitapKaydi>) {
     val id: String get() = dal?.id ?: KutuphaneListesi.DALSIZ_ID
 }
 
+/** Rafta tek kapakla görünen eser (K97): bir kitap ya da aynı eserin ciltleri, cilt sırasıyla. */
+class Eser(val anahtar: String, val ciltler: List<KitapKaydi>) {
+    val ilk: KitapKaydi get() = ciltler.first()
+    val tek: Boolean get() = ciltler.size == 1
+    /** Son okunan cilt. */
+    val okunan: KitapKaydi? get() = ciltler.filter { it.konumZamani != null }.maxByOrNull { it.konumZamani!! }
+}
+
 /** Kütüphane rafları, arama, süzme ve sıralama (gerçek kitaplar, Görev 2.3). */
 object KutuphaneListesi {
     const val DALSIZ = "Dalı belirlenmemiş"
@@ -101,6 +109,18 @@ object KutuphaneListesi {
         val dalsiz = kitaplar.filter { anaDal(it) == null }
         return if (dalsiz.isEmpty()) dallar else dallar + Raf(null, dalsiz)
     }
+
+    /** Ciltleri tek eserde toplar; sıra, eserin listedeki ilk cildinin yeridir. */
+    fun eserler(kitaplar: List<KitapKaydi>): List<Eser> = kitaplar.groupBy(::eserAnahtari).map { (a, l) -> Eser(a, if (l.size == 1) l else l.sortedBy(::ciltSirasi)) }
+
+    fun eserAnahtari(k: KitapKaydi): String = when {
+        k.cilt == null -> k.id
+        k.samile != null -> "s${k.samile}"
+        else -> "c${k.baslik.trim().lowercase(tr)}|${k.muellif?.trim()?.lowercase(tr)}"
+    }
+
+    /** "2. cilt" → 2; "Mukaddime" gibi numarasızlar başta. */
+    private fun ciltSirasi(k: KitapKaydi): Int = Regex("\\d+").find(k.cilt ?: "")?.value?.toIntOrNull() ?: 0
 
     /** "Kaldığın yerden devam et": en son okunan kitap; hiç okunmadıysa null. */
     fun devam(kitaplar: List<KitapKaydi>): KitapKaydi? =

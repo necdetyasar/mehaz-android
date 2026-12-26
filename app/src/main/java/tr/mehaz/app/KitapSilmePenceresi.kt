@@ -29,7 +29,7 @@ import tr.mehaz.app.core.database.kitap.KitapSilme
 import tr.mehaz.app.core.designsystem.MehazTokens
 import tr.mehaz.app.kutuphane.KitapSilmeIsi
 
-/** "Kitabı sil" onayı (Görev 4.2c, K36). Kişisel kayıtlar yalnız kutu işaretlenirse silinir. */
+/** "Kaldır" onayı (Görev 4.2c, K36). Kişisel kayıtlar yalnız kutu işaretlenirse silinir. */
 @Composable
 fun KitapSilmePenceresi() {
     val context = LocalContext.current
@@ -43,14 +43,14 @@ fun KitapSilmePenceresi() {
     when (val d = KitapSilmeIsi.durum) {
         KitapSilmeIsi.Durum.Kapali -> Unit
         is KitapSilmeIsi.Durum.Onay -> {
-            var kisisel by rememberSaveable(d.id) { mutableStateOf(false) }
-            var ozgun by rememberSaveable(d.id) { mutableStateOf(false) }
+            var kisisel by rememberSaveable(d.idler) { mutableStateOf(false) }
+            var ozgun by rememberSaveable(d.idler) { mutableStateOf(false) }
             AlertDialog(
                 onDismissRequest = { KitapSilmeIsi.kapat() },
-                title = { Text("“${d.ozet.baslik}” silinsin mi?") },
+                title = { Text("“${d.ozet.baslik}” kaldırılsın mı?") },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
-                        Text("${sayiYaz(d.ozet.sayfa)} sayfa, içindekiler, son okunan yer ve arama dizinindeki kaydı silinir. Geri alınamaz; kitabı yeniden eklemek için dosyası gerekir.")
+                        Text("${sayiYaz(d.ozet.sayfa)} sayfa raftan ve aramadan kalkar. " + if (d.ozgunBoyut != null && !ozgun) "Dosyası telefonda kalır; istediğinde geri yüklersin." else "Yeniden eklemek için dosyası gerekir.")
                         if (d.ozet.kisiselVar) {
                             OnayKutusu(kisisel, kisiselYazisi(d.ozet)) { kisisel = it }
                             Text(
@@ -62,7 +62,7 @@ fun KitapSilmePenceresi() {
                         d.ozgunBoyut?.let { b ->
                             OnayKutusu(ozgun, "Orijinal dosyasını da sil (${tr.mehaz.app.kutuphane.Sistem.mb(b)})") { ozgun = it }
                             Text(
-                                if (ozgun) "Orijinal dosya da kalıcı olarak silinir." else "İşaretlemezsen Depolama'da kalır.",
+                                if (ozgun) "Orijinal dosya da kalıcı olarak silinir." else "İşaretlemezsen telefonda kalır.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (ozgun) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -71,7 +71,7 @@ fun KitapSilmePenceresi() {
                 },
                 confirmButton = {
                     TextButton(onClick = { KitapSilmeIsi.sil(context, kisisel, ozgun) }) {
-                        Text("Sil", color = MaterialTheme.colorScheme.error)
+                        Text("Kaldır", color = MaterialTheme.colorScheme.error)
                     }
                 },
                 dismissButton = { TextButton(onClick = { KitapSilmeIsi.kapat() }) { Text("Vazgeç") } },
@@ -79,10 +79,10 @@ fun KitapSilmePenceresi() {
         }
         is KitapSilmeIsi.Durum.Siliniyor -> AlertDialog(
             onDismissRequest = {},
-            title = { Text("Siliniyor…") },
+            title = { Text("Kaldırılıyor…") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
-                    Text("“${d.baslik}” siliniyor ve yer açılıyor.")
+                    Text("“${d.baslik}” kaldırılıyor ve yer açılıyor.")
                     DuzCubuk(null)
                 }
             },
@@ -90,7 +90,7 @@ fun KitapSilmePenceresi() {
         )
         is KitapSilmeIsi.Durum.Hata -> AlertDialog(
             onDismissRequest = { KitapSilmeIsi.kapat() },
-            title = { Text("Silinemedi") },
+            title = { Text("Kaldırılamadı") },
             text = { Text(d.mesaj) },
             confirmButton = { TextButton(onClick = { KitapSilmeIsi.kapat() }) { Text("Tamam") } },
         )

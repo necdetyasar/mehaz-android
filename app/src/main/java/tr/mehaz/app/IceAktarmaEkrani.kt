@@ -1,5 +1,9 @@
 package tr.mehaz.app
 
+import tr.mehaz.app.kutuphane.KlasorOkuyucu
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -70,6 +74,7 @@ internal val KITAP_TURLERI = arrayOf(
 /** Kitap eklemenin üç yolu (3.3.1, K86): Kütüphane'deki + menüsü ve ayrıntı sayfası aynı seçicileri kullanır. */
 internal class KitapEkleme(
     val dosya: () -> Unit,
+    val klasor: () -> Unit,
     val fotograf: () -> Unit,
     val kamera: () -> Unit,
     /** Kamerayla çekilip henüz eklenmemiş sayfa sayısı. */
@@ -84,6 +89,15 @@ internal fun rememberKitapEkleme(): KitapEkleme {
     // 3.0.3 (K80): birden çok dosya seçilebilir; her biri sırayla ayrı kitap olarak eklenir.
     val secici = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uriler ->
         IceAktarma.ekle(context, uriler)
+    }
+    // K97: klasördeki (alt klasörler dahil) bütün kitaplar sıraya girer.
+    val kapsam = androidx.compose.runtime.rememberCoroutineScope()
+    val klasorSecici = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { agac ->
+        if (agac != null) kapsam.launch {
+            val l = withContext(Dispatchers.IO) { runCatching { KlasorOkuyucu.kitaplar(context, agac) }.getOrNull() }
+            if (l.isNullOrEmpty()) android.widget.Toast.makeText(context, if (l == null) "Klasör okunamadı" else "Klasörde eklenebilir dosya yok", android.widget.Toast.LENGTH_LONG).show()
+            else IceAktarma.klasorEkle(context, l)
+        }
     }
     // Görev 11.5: galeriden fotoğraflar (sistem fotoğraf seçicisi; izin gerekmez) ve kamera (sistemin kamera uygulaması;
     // uygulama CAMERA izni istemez). Her fotoğraf bir sayfa olur, OCR ile okunur.
@@ -100,6 +114,7 @@ internal fun rememberKitapEkleme(): KitapEkleme {
     BildirimIzni()
     return KitapEkleme(
         dosya = { secici.launch(KITAP_TURLERI) },
+        klasor = { klasorSecici.launch(null) },
         fotograf = { galeri.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
         kamera = {
             val u = Kamera.yeniDosya(context, ilk = cekilenler.isEmpty())
@@ -154,7 +169,7 @@ internal fun EklemeSatiri(ekleme: KitapEkleme, onAyrinti: () -> Unit) {
             Column {
                 AyarSatiri(
                     null, IceAktarma.dosyaAdi ?: "Dosya",
-                    alt = (if (suruyor) eklemeYazisi(adim?.baslik, adim?.ayrinti) else "Duraklatıldı") + sira,
+                    alt = (if (suruyor) eklemeYazisi(adim?.baslik, adim?.ayrinti) else IceAktarma.duraklamaSebebi ?: "Duraklatıldı") + sira,
                     onClick = onAyrinti, ileri = true, sag = if (suruyor) ({ PilIsisi() }) else null,
                 )
                 if (suruyor) DuzCubuk(ilerlemeOrani(durum), Modifier.padding(start = MehazTokens.Space.XL.dp, end = MehazTokens.Space.XL.dp, bottom = MehazTokens.Space.M.dp))
@@ -355,7 +370,8 @@ private fun Kuyruk() {
     val l = IceAktarma.kuyruk
     if (l.isEmpty()) return
     AyarBasligi("Sırada · ${sayiYaz(l.size)}")
-    AyarGrubuListe(l) { b ->
+    if (l.size > 30) Not("İlk 30 gösteriliyor")
+    AyarGrubuListe(l.take(30)) { b ->
         AyarSatiri(null, b.ad, sag = { MehazIconButton(MehazIcons.close, "${b.ad} dosyasını sıradan çıkar") { IceAktarma.kuyruktanCikar(b.no) } })
     }
 }

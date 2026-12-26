@@ -27,6 +27,7 @@ object MehazIcons {
     @DrawableRes val sliders = R.drawable.ic_mehaz_sliders
     @DrawableRes val pulse = R.drawable.ic_mehaz_pulse
     @DrawableRes val info = R.drawable.ic_mehaz_info
+    @DrawableRes val indir = R.drawable.ic_mehaz_indir
     @DrawableRes val plus = R.drawable.ic_mehaz_plus
     @DrawableRes val arrowUp = R.drawable.ic_mehaz_arrow_up
     @DrawableRes val bookmark = R.drawable.ic_mehaz_bookmark

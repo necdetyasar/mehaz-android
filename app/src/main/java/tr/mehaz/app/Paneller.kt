@@ -134,7 +134,7 @@ fun ColumnScope.PanelIcerigi(
                         },
                         onSil = {
                             onClose()
-                            tr.mehaz.app.kutuphane.KitapSilmeIsi.sor(baglam, k.id)
+                            tr.mehaz.app.kutuphane.KitapSilmeIsi.sor(baglam, listOf(k.id))
                         },
                         onArsivle = {
                             onClose()
@@ -491,7 +491,7 @@ private fun KitapAyrintisi(k: KitapKaydi, onOku: () -> Unit, onDuzenle: () -> Un
     OutlinedButton(onClick = onArsivle, modifier = Modifier.fillMaxWidth()) {
         Text(if (k.arsivlenme == null) "Arşivle" else "Arşivden çıkar")
     }
-    TextButton(onClick = onSil, modifier = Modifier.fillMaxWidth()) { Text("Kitabı sil", color = MaterialTheme.colorScheme.error) }
+    TextButton(onClick = onSil, modifier = Modifier.fillMaxWidth()) { Text("Kaldır", color = MaterialTheme.colorScheme.error) }
 }
 
 /** OCR'lı kitapta kontrol sayısı ve sıradaki sayfa (3.0.3, K80). */
@@ -556,7 +556,7 @@ private fun DosyaIslemleri(k: KitapKaydi) {
             mesaj = sonuc.fold({ "${sayiYaz(it)} sayfa kaydedildi." }, { "Kaydedilemedi; telefonda yer kalmamış olabilir." })
         }
     }
-    ozgun?.takeIf { !it.fotograf }?.let { o ->
+    ozgun?.takeIf { !it.fotograf && it.samile == null }?.let { o ->
         OutlinedButton(
             onClick = {
                 val m = OzgunDosya.baskaUygulamadaAc(context, o, k.baslik)

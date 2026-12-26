@@ -1,5 +1,9 @@
 package tr.mehaz.app
 
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
+import tr.mehaz.app.kutuphane.IceAktarma
+import tr.mehaz.app.ag.Yardimci
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -70,9 +74,9 @@ internal fun samileAlti(k: SamileKitabi): String = listOfNotNull(
     if (k.cilt > 1) "${sayiYaz(k.cilt)} cilt" else k.sayfa.takeIf { it > 0 }?.let { "${sayiYaz(it)} s." },
 ).joinToString(" · ")
 
-/** Kütüphane › + › Şamile (3.8.0, K95): arşivdeki kitapları arama, süzme ve tarayıcıyla indirme. */
+/** Kütüphane › + › Şamile (3.8.0, K95): arşivdeki kitapları arama, süzme ve indirme. */
 @Composable
-internal fun SamileSayfasi(padding: PaddingValues, state: SamileState, ekleme: KitapEkleme, onBack: () -> Unit) {
+internal fun SamileSayfasi(padding: PaddingValues, state: SamileState, ekleme: KitapEkleme, onAyrinti: () -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
     val app = context.applicationContext
     val liste by produceState<SamileListesi?>(null) { value = withContext(Dispatchers.IO) { SamileKatalogu.liste(app) } }
@@ -80,10 +84,27 @@ internal fun SamileSayfasi(padding: PaddingValues, state: SamileState, ekleme: K
     val eklenenler by produceState(emptySet<Int>(), (Kitaplar.liste as? KitapListesi.Hazir)) {
         value = withContext(Dispatchers.IO) { runCatching { SamileKatalogu.eklenenler(app) }.getOrDefault(emptySet()) }
     }
+    val saklanan by produceState(emptySet<Int>(), eklenenler) { value = withContext(Dispatchers.IO) { runCatching { SamileKatalogu.saklananlar(app) }.getOrDefault(emptySet()) } }
+    val sirada = IceAktarma.kuyruk.mapNotNull { it.samile }.toSet()
+    val suren = IceAktarma.samileNo.takeIf { IceAktarma.calisiyor || IceAktarma.duraklatildi }
+    fun hal(no: Int) = when (no) {
+        suren -> SamileHali.SURUYOR
+        in sirada -> SamileHali.SIRADA
+        in eklenenler -> SamileHali.EKLI
+        in saklanan -> SamileHali.KALDIRILMIS
+        else -> SamileHali.YOK
+    }
+    fun al(l: List<SamileKitabi>) {
+        val yardimci = Yardimci.durum(context)
+        if (yardimci != Yardimci.Durum.HAZIR && l.any { it.no !in saklanan }) {
+            android.widget.Toast.makeText(context, if (yardimci == Yardimci.Durum.YOK) "Önce Me'haz Yardımcı'yı kur" else "Me'haz Yardımcı başka imzalı", android.widget.Toast.LENGTH_LONG).show()
+        } else IceAktarma.samileEkle(context, l)
+    }
+    var toplu by remember { mutableStateOf<List<SamileKitabi>?>(null) }
     val l = liste
     val secili = l?.let { state.kitap?.let(it::bul) }
     if (secili != null) {
-        SamileKitapSayfasi(padding, secili, secili.no in eklenenler, ekleme, onMuellif = {
+        SamileKitapSayfasi(padding, secili, hal(secili.no), ekleme, onAyrinti, onAl = { al(listOf(secili)) }, onMuellif = {
             state.sorgu = it
             state.dal = null
             state.kitap = null
@@ -104,6 +125,7 @@ internal fun SamileSayfasi(padding: PaddingValues, state: SamileState, ekleme: K
     }
     ScreenList(padding, state.yer) {
         item("baslik") { SubpageHeader("Şamile", onBack) }
+        item("ekleme") { EklemeSatiri(ekleme, onAyrinti) }
         item("ara") {
             MehazSearchField(
                 value = state.sorgu, onValueChange = { state.sorgu = it }, placeholder = "Kitap veya müellif",
@@ -125,39 +147,62 @@ internal fun SamileSayfasi(padding: PaddingValues, state: SamileState, ekleme: K
             item("bekle") { CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp) }
         } else {
             item("sayi") {
-                Text(
-                    if (s.isEmpty()) "Bulunamadı" else "${sayiYaz(s.size)} kitap",
-                    style = if (s.isEmpty()) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        if (s.isEmpty()) "Bulunamadı" else "${sayiYaz(s.size)} kitap",
+                        style = if (s.isEmpty()) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (s.size > 1 && (state.sorgu.isNotBlank() || state.dal != null)) TextButton(onClick = { toplu = s.filter { hal(it.no) == SamileHali.YOK || hal(it.no) == SamileHali.KALDIRILMIS } }) { Text("Hepsini indir") }
+                }
             }
-            items(s, key = { it.no }) { k -> SamileSatiri(k, k.no in eklenenler) { state.kitap = k.no } }
+            items(s, key = { it.no }) { k -> SamileSatiri(k, hal(k.no), onAl = { al(listOf(k)) }) { state.kitap = k.no } }
         }
+    }
+    toplu?.let { t ->
+        AlertDialog(
+            onDismissRequest = { toplu = null },
+            title = { Text(if (t.isEmpty()) "Hepsi zaten var" else "${sayiYaz(t.size)} kitap indirilsin mi?") },
+            text = if (t.isEmpty()) null else ({ Text(listOfNotNull(t.sumOf { it.sayfa.toLong() }.takeIf { it > 0 }?.let { "En az ${sayiYaz(it)} sayfa" }, "sırayla iner, istediğinde durur").joinToString(" · ")) }),
+            confirmButton = { TextButton(onClick = { toplu = null; if (t.isNotEmpty()) al(t) }) { Text(if (t.isEmpty()) "Tamam" else "İndir") } },
+            dismissButton = if (t.isEmpty()) null else ({ TextButton(onClick = { toplu = null }) { Text("Vazgeç") } }),
+        )
     }
 }
 
+/** Şamile kitabının telefondaki hâli. */
+internal enum class SamileHali { YOK, SIRADA, SURUYOR, EKLI, KALDIRILMIS }
+
 @Composable
-private fun SamileSatiri(k: SamileKitabi, ekli: Boolean, onAc: () -> Unit) {
+private fun SamileSatiri(k: SamileKitabi, hal: SamileHali, onAl: () -> Unit, onAc: () -> Unit) {
     Surface(shape = RoundedCornerShape(MehazTokens.Radius.CARD.dp), color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.clickable(role = Role.Button, onClick = onAc).padding(end = MehazTokens.Space.XS.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(
-            Modifier.clickable(role = Role.Button, onClick = onAc).padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.M.dp),
+            Modifier.weight(1f).padding(start = MehazTokens.Space.L.dp, top = MehazTokens.Space.M.dp, bottom = MehazTokens.Space.M.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             k.turkceAd?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
             Text(k.ad, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
             val alt = samileAlti(k)
             if (alt.isNotEmpty()) Text(alt, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (ekli) Text("Kütüphanede", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+        }
+            when (hal) {
+                SamileHali.YOK -> MehazIconButton(MehazIcons.indir, "İndir", onClick = onAl)
+                SamileHali.KALDIRILMIS -> MehazIconButton(MehazIcons.refresh, "Geri yükle", onClick = onAl)
+                SamileHali.SIRADA -> MehazIconButton(MehazIcons.close, "Sıradan çıkar") { IceAktarma.kuyruk.firstOrNull { it.samile == k.no }?.let { IceAktarma.kuyruktanCikar(it.no) } }
+                SamileHali.SURUYOR -> Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) }
+                SamileHali.EKLI -> Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { Icon(painterResource(MehazIcons.check), contentDescription = "Kütüphanede", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp)) }
+            }
         }
     }
 }
 
-/** Kitabın bilgisi, indirme ve inen dosyayı ekleme. */
+/** Kitabın bilgisi; indirme ya da geri yükleme. */
 @Composable
-private fun SamileKitapSayfasi(padding: PaddingValues, k: SamileKitabi, ekli: Boolean, ekleme: KitapEkleme, onMuellif: (String) -> Unit, onBack: () -> Unit) {
-    val context = LocalContext.current
-    var indirildi by remember(k.no) { mutableStateOf(false) }
+private fun SamileKitapSayfasi(padding: PaddingValues, k: SamileKitabi, hal: SamileHali, ekleme: KitapEkleme, onAyrinti: () -> Unit, onAl: () -> Unit, onMuellif: (String) -> Unit, onBack: () -> Unit) {
     ScreenColumn(padding) {
         SubpageHeader(k.turkceAd ?: "Kitap", onBack)
+        EklemeSatiri(ekleme, onAyrinti)
         Text(k.ad, style = MaterialTheme.typography.titleLarge, modifier = Modifier.fillMaxWidth())
         AyarGrubu(
             *listOfNotNull<@Composable () -> Unit>(
@@ -173,20 +218,13 @@ private fun SamileKitapSayfasi(padding: PaddingValues, k: SamileKitabi, ekli: Bo
                 k.kart.forEach { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.fillMaxWidth()) }
             }
         }
-        if (ekli) Text("Kütüphanede", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
-        val indir = {
-            if (SamileKatalogu.indir(context, k)) indirildi = true
-            else android.widget.Toast.makeText(context, "Tarayıcı açılamadı", android.widget.Toast.LENGTH_LONG).show()
+        when (hal) {
+            SamileHali.EKLI -> Text("Kütüphanede", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+            SamileHali.SIRADA -> Text("Sırada", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            SamileHali.SURUYOR -> Unit
+            else -> Button(onClick = onAl, modifier = Modifier.fillMaxWidth()) { Text(if (hal == SamileHali.YOK) "İndir" else "Geri yükle") }
         }
-        // İndirmeyi tarayıcı yapar; dönünce sıradaki iş dosyayı eklemektir.
-        if (indirildi) {
-            Button(onClick = ekleme.dosya, modifier = Modifier.fillMaxWidth()) { Text("İnen dosyayı ekle") }
-            OutlinedButton(onClick = indir, modifier = Modifier.fillMaxWidth()) { Text("Yeniden indir") }
-        } else {
-            Button(onClick = indir, modifier = Modifier.fillMaxWidth()) { Text("İndir") }
-            OutlinedButton(onClick = ekleme.dosya, modifier = Modifier.fillMaxWidth()) { Text("İnen dosyayı ekle") }
-        }
-        Not("Tarayıcıda iner · kişisel kullanım içindir", modifier = Modifier)
+        Not("Kişisel kullanım içindir", modifier = Modifier)
     }
 }
 

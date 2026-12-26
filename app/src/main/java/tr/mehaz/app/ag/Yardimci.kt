@@ -28,7 +28,10 @@ object Yardimci {
         val tamam: Boolean get() = durum in 200..299
     }
 
-    class YardimciYok(mesaj: String) : IOException(mesaj)
+    /** Bağlantı düzelince ya da yardımcı kurulunca aynı iş yeniden denenebilir. */
+    open class AgSorunu(mesaj: String, neden: Throwable? = null) : IOException(mesaj, neden)
+
+    class YardimciYok(mesaj: String) : AgSorunu(mesaj)
 
     fun durum(c: Context): Durum {
         val pm = c.packageManager
@@ -108,7 +111,7 @@ object Yardimci {
             cevap.readException()
             return Acik(cevap.readInt(), cevap.readLong(), cevap.readTypedObject(ParcelFileDescriptor.CREATOR))
         } catch (e: android.os.RemoteException) {
-            throw IOException("Me'haz Yardımcı kapandı.", e)
+            throw AgSorunu("Me'haz Yardımcı kapandı.", e)
         } finally {
             veri.recycle()
             cevap.recycle()
@@ -136,9 +139,9 @@ object Yardimci {
     fun indir(c: Context, adres: String, hedef: File, iptalMi: () -> Boolean, ilerleme: (Long, Long?) -> Unit) {
         val a = iste(c, AgKoprusu.KITAP, adres, null, null, 60_000)
         when {
-            a.durum == AgKoprusu.AG_YOK -> throw IOException("İnternet yok.")
-            a.durum == AgKoprusu.ZAMAN_ASIMI -> throw IOException("Sunucu cevap vermedi.")
-            a.durum == 429 -> { a.boru?.close(); throw IOException("Sunucu yoğun; biraz sonra dene.") }
+            a.durum == AgKoprusu.AG_YOK -> throw AgSorunu("İnternet yok.")
+            a.durum == AgKoprusu.ZAMAN_ASIMI -> throw AgSorunu("Sunucu cevap vermedi.")
+            a.durum == 429 || a.durum >= 500 -> { a.boru?.close(); throw AgSorunu("Sunucu yoğun.") }
             a.durum !in 200..299 || a.boru == null -> { a.boru?.close(); throw IOException("İndirilemedi (${a.durum}).") }
         }
         val toplam = a.boy.takeIf { it > 0 }
@@ -163,8 +166,8 @@ object Yardimci {
                         if (inen - son >= 1 shl 18) { son = inen; ilerleme(inen, toplam) }
                     }
                 }
-                try { p.checkError() } catch (e: IOException) { throw IOException("Bağlantı koptu.", e) }
-                if (toplam != null && inen != toplam) throw IOException("Bağlantı koptu.")
+                try { p.checkError() } catch (e: IOException) { throw AgSorunu("Bağlantı koptu.", e) }
+                if (toplam != null && inen != toplam) throw AgSorunu("Bağlantı koptu.")
             }
             tamam = true
         } finally {

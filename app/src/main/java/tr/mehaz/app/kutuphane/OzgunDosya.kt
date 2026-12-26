@@ -22,7 +22,7 @@ object OzgunDosya {
     enum class Sonuc { SAKLANDI, ZATEN, OLMADI }
 
     /** Saklanan bir orijinal. [fotograf] ise [dosyalar] sayfa sırasıyla fotoğraflardır, değilse tek dosyadır. */
-    class Oge(val sha: String, val dosyalar: List<File>, val fotograf: Boolean, val ad: String?, val silinenBaslik: String?, val silinenDal: String?) {
+    class Oge(val sha: String, val dosyalar: List<File>, val fotograf: Boolean, val ad: String?, val silinenBaslik: String?, val silinenDal: String?, val samile: Int? = null) {
         val boyut: Long get() = dosyalar.sumOf { it.length() }
         val uzanti: String get() = if (fotograf) "fotoğraf" else dosyalar.first().extension
         val pdf: Boolean get() = !fotograf && uzanti == "pdf"
@@ -43,7 +43,7 @@ object OzgunDosya {
         val dosyalar = if (foto) f.listFiles().orEmpty().filter { it.isFile }.sortedBy { it.name } else listOf(f)
         if (dosyalar.isEmpty()) return null
         val b = bilgiOku(app, sha)
-        return Oge(sha, dosyalar, foto, b["ad"] as? String, b["baslik"] as? String, b["dal"] as? String)
+        return Oge(sha, dosyalar, foto, b["ad"] as? String, b["baslik"] as? String, b["dal"] as? String, (b["samile"] as? Number)?.toInt())
     }
 
     fun hepsi(app: Context): List<Oge> = klasor(app).listFiles().orEmpty().mapNotNull { oge(app, it) }.distinctBy { it.sha }
@@ -87,6 +87,27 @@ object OzgunDosya {
         }
     }
 
+    /** İnen Şamile kitabının saklanan sıkıştırılmış hâli; kitap kaldırılınca durur, internetsiz geri yüklenir (K97). */
+    fun samile(app: Context, no: Int): Oge? = hepsi(app).firstOrNull { it.samile == no }
+
+    fun samileSakla(app: Context, sha: String, kaynak: File, no: Int, ad: String): Sonuc {
+        if (!OZET.matches(sha)) return Sonuc.OLMADI
+        if (bul(app, sha) != null) return Sonuc.ZATEN
+        val d = klasor(app).apply { mkdirs() }
+        val gecici = File(d, "$sha.tmp")
+        return try {
+            java.util.zip.GZIPOutputStream(gecici.outputStream(), 1 shl 16).use { o -> kaynak.inputStream().use { it.copyTo(o, 1 shl 16) } }
+            File(d, "$sha.json").writeText(MiniJson.yaz(linkedMapOf<String, Any?>("ad" to ad, "samile" to no)))
+            if (!gecici.renameTo(File(d, "$sha.gz"))) throw java.io.IOException("yerine konamadı")
+            Sonuc.SAKLANDI
+        } catch (e: Exception) {
+            Log.w(ETIKET, "Şamile dosyası saklanamadı", e)
+            gecici.delete()
+            File(d, "$sha.json").delete()
+            Sonuc.OLMADI
+        }
+    }
+
     private fun tasi(kaynak: File, hedef: File) {
         if (kaynak.renameTo(hedef)) return
         if ((hedef.parentFile?.usableSpace ?: 0L) < kaynak.length() + 50L * 1024 * 1024) throw java.io.IOException("yer yetmiyor")
@@ -104,11 +125,11 @@ object OzgunDosya {
         }
     }
 
-    /** Kitap silindi, orijinali kaldı: listede "Kitabı silinmiş" altında adıyla görünsün. */
+    /** Kitap silindi, orijinali kaldı: listede "Kaldırılanlar" altında adıyla görünsün. */
     fun kitapSilindi(app: Context, sha: String, baslik: String, dal: String?) {
         val o = bul(app, sha) ?: return
         runCatching {
-            File(klasor(app), "$sha.json").writeText(MiniJson.yaz(linkedMapOf<String, Any?>("ad" to o.ad, "baslik" to baslik, "dal" to dal)))
+            File(klasor(app), "$sha.json").writeText(MiniJson.yaz(linkedMapOf<String, Any?>("ad" to o.ad, "baslik" to baslik, "dal" to dal, "samile" to o.samile)))
         }.onFailure { Log.w(ETIKET, "Orijinal dosya bilgisi yazılamadı", it) }
     }
 

@@ -26,28 +26,33 @@ class SamileDosyasi private constructor(private val dosya: File, val kitapNo: In
     /** Cildin metni. Bölük pörçük satırlar aynı basılı sayfada birleşir. */
     fun icerik(cilt: Cilt, iptalMi: () -> Boolean = { false }): BelgeIcerigi {
         val icindekiler = ArrayList<IcindekilerSatiri>()
+        val etiketsiz = HashSet<Int>()
         val sayfalar = ArrayList<BelgeSayfasi>(cilt.sayfalar.size)
         RandomAccessFile(dosya, "r").use { r ->
             for ((i, s) in cilt.sayfalar.withIndex()) {
                 if (i % 50 == 0 && iptalMi()) throw IptalEdildi()
                 val bloklar = ArrayList<List<String>>()
+                val supheli = ArrayList<List<String>>()
                 val dipnot = StringBuilder()
                 for (satir in s.second) {
                     val b = ByteArray(satir.boy)
                     r.seek(satir.yer)
                     r.readFully(b)
                     val m = coz(String(b, Charsets.UTF_8)) ?: continue
-                    bloklar += govde(m["body"] as? String ?: "")
+                    bloklar += govde(m["body"] as? String ?: "", supheli)
                     (m["footnotes"] as? String)?.takeIf { it.isNotBlank() }?.let { dipnot.append(it).append('\r') }
                 }
-                for (b in bloklar) if (b[0].startsWith("h")) icindekiler += IcindekilerSatiri(b[0][1] - '0', b[1], s.first)
+                for (b in bloklar) if (b[0].startsWith("h")) {
+                    if (supheli.any { it === b }) etiketsiz += icindekiler.size
+                    icindekiler += IcindekilerSatiri(b[0][1] - '0', b[1], s.first)
+                }
                 val aranir = bloklar.any { it[0] != "H" }
                 if (dipnot.isNotEmpty()) bloklar += listOf("F", dipnotHtml(dipnot.toString()))
                 if (bloklar.isEmpty()) bloklar += listOf("M", BelgeMetni.BOS_METIN_SAYFASI)
                 sayfalar += BelgeSayfasi(s.first, bloklar, aranabilir = aranir)
             }
         }
-        return BelgeIcerigi(sayfalar, icindekiler)
+        return BelgeIcerigi(sayfalar, IcindekilerDuzeni.temizle(icindekiler) { it in etiketsiz })
     }
 
     companion object {
@@ -204,7 +209,9 @@ class SamileDosyasi private constructor(private val dosya: File, val kitapNo: In
 
         // ------------------------------------------------------------ metin
 
-        private val BASLIK = Regex("<span[^>]*data-type=[\"']title[\"'][^>]*>(.*?)</span>", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE))
+        private val BASLIK = Regex("<span([^>]*data-type=[\"']title[\"'][^>]*)>(.*?)</span>", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE))
+        /** Kitabın kendi içindekiler listesindeki başlık; işareti olmayan "başlık" sayfa üstü yazısı da olabilir. */
+        private val LISTEDE = Regex("\\bid\\s*=\\s*[\"']?toc-", RegexOption.IGNORE_CASE)
         private val RESIM = Regex("<img\\b[^>]*>", RegexOption.IGNORE_CASE)
         private val CIZGI = Regex("<hr\\b[^>]*>", RegexOption.IGNORE_CASE)
         private val ETIKET = Regex("</?[a-zA-Z][^>]*>")
@@ -213,7 +220,7 @@ class SamileDosyasi private constructor(private val dosya: File, val kitapNo: In
         private fun duz(s: String): String = COK_BOSLUK.replace(Bicimler.varliklar(ETIKET.replace(s, "")).replace("¬", ""), " ").trim()
 
         /** Sayfa gövdesi → bloklar: başlıklar h1–h3, satırlar paragraf, gömülü resim temizlenmiş H. */
-        internal fun govde(ham: String): List<List<String>> {
+        internal fun govde(ham: String, etiketsiz: MutableList<List<String>>? = null): List<List<String>> {
             val r = ArrayList<List<String>>()
             fun metin(s: String) {
                 for (satir in CIZGI.replace(s, "\r").split('\r', '\n')) {
@@ -232,10 +239,10 @@ class SamileDosyasi private constructor(private val dosya: File, val kitapNo: In
             for (m in BASLIK.findAll(s)) {
                 metin(s.substring(i, m.range.first))
                 i = m.range.last + 1
-                val b = duz(m.groupValues[1].replace('\n', ' '))
+                val b = duz(m.groupValues[2].replace('\n', ' '))
                 if (b.isEmpty()) continue
                 // Uzun "başlık" aslında metindir (bazı kitaplarda hadisin tamamı işaretli).
-                r += if (b.length > 300) listOf("p", b) else listOf("h${BelgeMetni.arapcaBaslikDuzeyi(b) ?: 2}", b)
+                r += if (b.length > 300) listOf("p", b) else listOf("h${BelgeMetni.arapcaBaslikDuzeyi(b) ?: 2}", b).also { if (!LISTEDE.containsMatchIn(m.groupValues[1])) etiketsiz?.add(it) }
             }
             metin(s.substring(i))
             return r

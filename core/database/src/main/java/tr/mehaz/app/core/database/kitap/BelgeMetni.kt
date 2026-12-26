@@ -482,7 +482,7 @@ object BelgeMetni {
             .take(5000)
         // 3.0.0 (K76): yer imi yoksa kitabın basılı fihristi (başlık … sayfa); o da yoksa sezilen başlıklar.
         val fihrist = if (yerImleri.isEmpty()) Fihrist.coz(sayfalar.map { sy -> sy.map { it.metin } }, etiketler) else emptyList()
-        val secilen = yerImleri.ifEmpty { fihrist.ifEmpty { icindekiler } }
+        val secilen = yerImleri.ifEmpty { fihrist.ifEmpty { IcindekilerDuzeni.temizle(icindekiler) } }
         return PdfSonucu(BelgeIcerigi(sonuc, secilen), atilanSatir, bosSayfa, okunamayan, yerImleri.isNotEmpty())
     }
 

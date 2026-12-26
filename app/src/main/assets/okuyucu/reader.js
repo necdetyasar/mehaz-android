@@ -300,18 +300,26 @@ function coverHTML(b){const ad=b.rtl?(b.ar||b.title||''):(b.title||''),ar2=!b.rt
  `${b.author?`<div class="ka">${esc(b.author)}</div>`:''}${vol?`<div class="kv">${esc(vol)}</div>`:''}</div>`+
  `<div class="kp">${b.nums.length.toLocaleString('tr')} ${esc(b.unit||'sayfa')}</div></div>`}
 function leaveHome(){exitT=0;if(cur&&cur.home){cur.home=false;$('#v-reader').classList.remove('home')}}
+/* Kapaktaki içindekiler: önce ana bölümler; ok, altındaki başlıkları açar. */
+function homeToc(b){const t=b.toc,L=$('#hToc'),en=t.reduce((a,e)=>Math.min(a,e[0]),9),acik=new Set(),ilk=t.findIndex(e=>e[0]===en);
+ /* Ana bölümden önceki başlıklar (mukaddime gibi) da en üstte görünür. */
+ const ust=t.map((e,i)=>i).filter(i=>i<ilk||t[i][0]===en);
+ const son=i=>{let j=i+1;while(j<t.length&&t[j][0]>t[i][0])j++;return j},alt=i=>{const r=[],s=son(i);let d=9;for(let j=i+1;j<s;j++){d=Math.min(d,t[j][0]);if(t[j][0]<=d)r.push(j)}return r};
+ const row=(i,l)=>{const k=i>=ilk&&son(i)>i+1;return`<div class="tr l${Math.min(l,5)}"><span class="cv ${acik.has(i)?'o':''}" ${k?`data-hc="${i}"`:''}>${k?ic('fwd'):''}</span><button class="tt ${b.rtl?'ar':''}" style="text-align:start;flex:1" data-hg="${t[i][2]}">${esc(t[i][1])}</button><span class="pp">${t[i][2]}</span></div>`+(k&&acik.has(i)?alt(i).map(j=>row(j,l+1)).join(''):'')};
+ if(ust.length===1)acik.add(ust[0]);
+ const draw=()=>{L.innerHTML=ust.slice(0,400).map(i=>row(i,1)).join('');$$('[data-hc]',L).forEach(x=>x.onclick=()=>{const i=+x.dataset.hc;if(!acik.delete(i))acik.add(i);draw()});$$('[data-hg]',L).forEach(x=>x.onclick=()=>{gotoPage(+x.dataset.hg);cur.jumped=true})};draw()}
 function showHome(){const b=cur.b;cur.home=true;cur.jumped=false;exitT=0;selbar.classList.remove('on');try{getSelection().removeAllRanges()}catch(e){}
  barsHidden=false;const v=$('#v-reader');v.classList.remove('hide');v.classList.add('home');setPill(null);
- const n=S.pos[b.id],t=b.toc,rows=[];for(let i=0;i<t.length&&rows.length<300;i++)if(t[i][0]<=2)rows.push(i);
+ const n=S.pos[b.id],t=b.toc;
  $('#rTitle').innerHTML=`<b>${esc(b.title||'')}</b><small>Kitap kapağı</small>`;
  pageEl.className='home';pageEl.dir='ltr';
  pageEl.style.setProperty('--cv',kapakRengi(b));
  pageEl.innerHTML=`<div class="kapak">${coverHTML(b)}</div>`+
   (n?`<button class="kb p" id="hDevam"><span class="kbm"><small>Kaldığın yerden devam et</small><b>${esc(PG(b))} ${n}${secOf(b,n)?` · <span class="${b.rtl?'ar':''}">${esc(secOf(b,n).slice(0,40))}</span>`:''}</b></span><span class="kbo">${ic('fwd')}</span></button>`:'')+
   `<button class="kb ${n?'s':'p'}" id="hBas">${n?'Baştan oku':`<span class="kbm"><b>Okumaya başla</b></span><span class="kbo">${ic('fwd')}</span>`}</button>`+
-  (rows.length?`<h2 class="kt">İçindekiler</h2><div class="ktl" dir="${b.rtl?'rtl':'ltr'}">${rows.map(i=>`<div class="tr l${t[i][0]}"><button class="tt ${b.rtl?'ar':''}" style="text-align:start;flex:1" data-hg="${t[i][2]}">${esc(t[i][1])}</button><span class="pp">${t[i][2]}</span></div>`).join('')}</div>`:'');
+  (t.length?`<h2 class="kt">İçindekiler</h2><div class="ktl" id="hToc" dir="${b.rtl?'rtl':'ltr'}"></div>`:'');if(t.length)homeToc(b);
  const dv=$('#hDevam');if(dv)dv.onclick=()=>gotoPage(n);$('#hBas').onclick=()=>gotoPage(b.nums[0]);
- $$('[data-hg]',pageEl).forEach(e=>e.onclick=()=>{gotoPage(+e.dataset.hg);cur.jumped=true});rS.scrollTop=0}
+ rS.scrollTop=0}
 function navBack(){try{
  if($('#sheet').classList.contains('on')){closeSheet();return}
  if(!cur){leave();return}

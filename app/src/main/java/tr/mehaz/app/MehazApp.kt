@@ -130,7 +130,9 @@ fun MehazApp(
         destination == MainDestination.KUTUPHANE && kutuphane.ekleAcik -> { { kutuphane.ekleAcik = false } }
         destination == MainDestination.KUTUPHANE && kutuphane.samileAcik -> { { if (kutuphane.samile.kitap != null) kutuphane.samile.kitap = null else kutuphane.samileAcik = false } }
         destination == MainDestination.KUTUPHANE && kutuphane.duzenle != null && Kitaplar.kitap(kutuphane.duzenle!!) != null -> { { kutuphane.duzenle = null } }
+        destination == MainDestination.KUTUPHANE && kutuphane.kaldirilanAcik -> { { kutuphane.kaldirilanAcik = false } }
         destination == MainDestination.KUTUPHANE && kutuphane.arsivAcik -> { { kutuphane.arsivAcik = false } }
+        destination == MainDestination.KUTUPHANE && kutuphane.eser != null -> { { kutuphane.eser = null } }
         destination == MainDestination.KUTUPHANE && kutuphane.dal != null -> { { kutuphane.dal = null } }
         else -> null
     }

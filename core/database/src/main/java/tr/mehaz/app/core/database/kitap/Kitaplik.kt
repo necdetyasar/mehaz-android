@@ -41,6 +41,8 @@ data class KitapKaydi(
     /** OCR ile okunmuş sayfa sayısı ve özgün sayfayla kontrol edilmiş olanları (3.0.3). */
     val ocrSayfa: Int = 0,
     val kontrolSayfa: Int = 0,
+    /** Şamile kitabının listedeki numarası (K95). */
+    val samile: Int? = null,
 ) {
     /** Okunan kısım yüzdesi (son okunan sayfa dahil); hiç açılmadıysa null. */
     val yuzde: Int?
@@ -110,7 +112,7 @@ class Kitaplik(private val vt: Veritabani, private val saat: () -> Long = System
                b.added_at, pos.page_no,
                (SELECT idx FROM page p WHERE p.book_id=b.id AND p.no=pos.page_no),
                pos.updated_at, b.archived_at, b.edition, b.commentary_of, b.category_auto, b.source_kind, b.lang_mixed,
-               ${KitapSayilari.sutun("ocr")}, ${KitapSayilari.sutun("checked")}
+               ${KitapSayilari.sutun("ocr")}, ${KitapSayilari.sutun("checked")}, b.source_name
         FROM book b LEFT JOIN book_stat bs ON bs.book_id=b.id LEFT JOIN position pos ON pos.book_id=b.id
     """.trimIndent()
 
@@ -139,6 +141,7 @@ class Kitaplik(private val vt: Veritabani, private val saat: () -> Long = System
         karma = s.int(20) == 1,
         ocrSayfa = s.int(21),
         kontrolSayfa = s.int(22),
+        samile = SamileListesi.kaynakNo(s.metin(23)),
     )
 
     /** Bütün kitaplar, eklenme sırasıyla. */

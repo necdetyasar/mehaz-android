@@ -1,5 +1,7 @@
 package tr.mehaz.app.kutuphane
 
+import tr.mehaz.app.core.database.kitap.SamileKitabi
+import tr.mehaz.app.ag.Yardimci
 import android.content.Context
 import android.net.Uri
 import android.os.Handler
@@ -107,7 +109,7 @@ object IceAktarma {
         private set
 
     /** Sırada bekleyen dosya. */
-    data class Bekleyen(val no: Long, val ad: String)
+    data class Bekleyen(val no: Long, val ad: String, val samile: Int? = null)
     var kuyruk: List<Bekleyen> by mutableStateOf(emptyList())
         private set
 
@@ -116,14 +118,28 @@ object IceAktarma {
     var sonuclar: List<DosyaSonucu> by mutableStateOf(emptyList())
         private set
 
+    /** Ekrandaki iş bir Şamile kitabıysa numarası. */
+    var samileNo: Int? by mutableStateOf(null)
+        private set
+
     val calisiyor: Boolean
         get() = durum is IceAktarmaDurumu.Kopyalaniyor || durum is IceAktarmaDurumu.Taraniyor || durum is IceAktarmaDurumu.Aktariliyor
+
+    /** Dosyası sırası gelince hazırlanan iş (K97): çok kitap seçilince hepsi birden yer kaplamaz. */
+    private sealed interface Kaynak {
+        /** Şamile'den inecek ya da saklanan hâlinden açılacak kitap. */
+        class Samile(val no: Int) : Kaynak
+        /** Kaldırılmış kitabın saklanan orijinali. */
+        class Ozgun(val sha: String) : Kaynak
+        /** Seçilen klasördeki dosya (okuma izni kalıcı alınır). */
+        class Klasordeki(val uri: Uri) : Kaynak
+    }
 
     /**
      * Tek bir ekleme işi. Duraklat ve İptal ekranı hemen değiştirir ([kes]); işçi arkada kendi işinin bayrağını görüp
      * durur. İptal edilmiş ya da yerine yenisi başlamış işin geç gelen ilerlemesi ekrana yazılmaz (3.0.2, K79).
      */
-    private class Is(val klasor: File, val uriler: List<Uri>, @Volatile var ad: String?) {
+    private class Is(val klasor: File, val uriler: List<Uri>, @Volatile var ad: String?, val kaynak: Kaynak? = null) {
         val no = SAYAC.incrementAndGet()
         @Volatile var iptal = false
         @Volatile var duraklat = false
@@ -219,7 +235,67 @@ object IceAktarma {
 
     private fun siraKlasoru(app: Context) = File(app.filesDir, "sirada")
 
-    private fun kuyrukYaz() { kuyruk = bekleyenler.map { Bekleyen(it.no, it.ad ?: "Dosya") } }
+    private fun kuyrukYaz() { kuyruk = bekleyenler.map { Bekleyen(it.no, it.ad ?: "Dosya", (it.kaynak as? Kaynak.Samile)?.no) } }
+
+    /** Şamile kitaplarını indirip ekler; saklanan hâli duruyorsa internetsiz geri yükler. Sırada olan yinelenmez. */
+    fun samileEkle(context: Context, kitaplar: List<SamileKitabi>) {
+        val var_ = kuyruk.mapNotNull { it.samile }.toSet() + setOfNotNull(samileNo.takeIf { calisiyor || duraklatildi })
+        siraya(context, kitaplar.filter { it.no !in var_ }.map { Kaynak.Samile(it.no) to (it.turkceAd ?: it.ad) })
+    }
+
+    /** Kaldırılan kitabı saklanan orijinalinden yeniden ekler. */
+    fun geriYukle(context: Context, o: OzgunDosya.Oge) =
+        siraya(context, listOf((o.samile?.let { Kaynak.Samile(it) } ?: Kaynak.Ozgun(o.sha)) to (o.silinenBaslik ?: o.ad ?: "Kitap")))
+
+    /** Klasördeki dosyalar (ad, adres); kopya sırası gelince alınır. */
+    fun klasorEkle(context: Context, dosyalar: List<Pair<String, Uri>>) = siraya(context, dosyalar.map { (ad, u) -> Kaynak.Klasordeki(u) to ad })
+
+    private fun siraya(context: Context, isler: List<Pair<Kaynak, String>>) {
+        if (isler.isEmpty()) return
+        val app = context.applicationContext
+        if (!hazirMi()) return
+        for ((k, ad) in isler) {
+            val i = Is(yeniKlasor(app), listOfNotNull((k as? Kaynak.Klasordeki)?.uri), ad, k)
+            i.kopya = kopyaci.submit {
+                if (i.iptal) throw IptalEdildi()
+                i.klasor.mkdirs()
+                val m = linkedMapOf<String, Any?>("ad" to ad)
+                when (k) {
+                    is Kaynak.Samile -> m["samile"] = k.no
+                    is Kaynak.Ozgun -> m["ozgun"] = k.sha
+                    is Kaynak.Klasordeki -> m["uri"] = k.uri.toString()
+                }
+                bilgiYaz(i, m)
+            }
+            bekleyenler += i
+        }
+        kuyrukYaz()
+        ilerlet(app)
+    }
+
+    private fun yeniKlasor(app: Context) = File(siraKlasoru(app), "%013d-%05d".format(Locale.ROOT, System.currentTimeMillis(), SIRA.incrementAndGet()))
+    private val SIRA = AtomicLong()
+
+    private fun bilgiYaz(i: Is, m: Map<String, Any?>) {
+        val gecici = File(i.klasor, "$BILGI.tmp")
+        gecici.writeText(MiniJson.yaz(m))
+        if (!gecici.renameTo(File(i.klasor, BILGI))) throw java.io.IOException("Sıra bilgisi yazılamadı")
+    }
+
+    /** Yeni iş alınabilir mi; geri yükleme sürüyorsa ekranda söylenir. */
+    private fun hazirMi(): Boolean {
+        if (calisiyor || bekleyenler.isNotEmpty() || duraklatilan != null) return true
+        parolayiBirak()
+        sonuclar = emptyList()
+        if (!GeriYuklemeIsi.calisiyor) return true
+        val m = "Geri yükleme sürüyor."
+        aktif = null
+        adimlar = listOf(Adim("hata", "Eklenemedi", AdimDurumu.HATA, m))
+        eklenen = null
+        dosyaAdi = null
+        durum = IceAktarmaDurumu.Hata(m)
+        return false
+    }
 
     /**
      * Seçilen ya da paylaşılan dosyaları ekler. Her dosya ayrı kitaptır; birden çok fotoğraf birlikte tek kitap olur
@@ -228,25 +304,11 @@ object IceAktarma {
     fun ekle(context: Context, uriler: List<Uri>) {
         if (uriler.isEmpty()) return
         val app = context.applicationContext
-        val bosta = !calisiyor && bekleyenler.isEmpty() && duraklatilan == null
-        if (bosta) {
-            parolayiBirak()
-            sonuclar = emptyList()
-            if (GeriYuklemeIsi.calisiyor) {
-                val m = "Geri yükleme sürüyor."
-                aktif = null
-                adimlar = listOf(Adim("hata", "Eklenemedi", AdimDurumu.HATA, m))
-                eklenen = null
-                dosyaAdi = null
-                durum = IceAktarmaDurumu.Hata(m)
-                return
-            }
-        }
+        if (!hazirMi()) return
         val resimler = uriler.filter { u -> runCatching { app.contentResolver.getType(u) }.getOrNull()?.startsWith("image/") == true }
         val gruplar = if (resimler.size > 1) listOf(resimler) + (uriler - resimler.toSet()).map { listOf(it) } else uriler.map { listOf(it) }
         for (g in gruplar) {
-            val klasor = File(siraKlasoru(app), "%013d-%05d".format(Locale.ROOT, System.currentTimeMillis(), SAYAC.get()))
-            val i = Is(klasor, g, if (g.size > 1) "${g.size} fotoğraf" else null)
+            val i = Is(yeniKlasor(app), g, if (g.size > 1) "${g.size} fotoğraf" else null)
             i.kopya = kopyaci.submit { kopyala(app, i) }
             bekleyenler += i
         }
@@ -271,8 +333,10 @@ object IceAktarma {
         adimlar = emptyList()
         eklenen = null
         dosyaAdi = i.ad
-        // Birden çok dosya uzun sürer: ekran kapansa da sıra ilerlesin.
-        if (bekleyenler.isNotEmpty()) IceAktarmaHizmeti.baslat(app)
+        samileNo = (i.kaynak as? Kaynak.Samile)?.no
+        duraklamaSebebi = null
+        // İndirme ve birden çok dosya uzun sürer: ekran kapansa da sıra ilerlesin.
+        if (bekleyenler.isNotEmpty() || i.kaynak != null) IceAktarmaHizmeti.baslat(app)
         isci.execute { yurut(app, i, parola) }
     }
 
@@ -348,9 +412,9 @@ object IceAktarma {
             // Kopya (1×) + veritabanında açılmış sayfalar (yaklaşık 3×).
             val bosYer = minOf(app.filesDir.usableSpace, app.getDatabasePath("x").parentFile?.usableSpace ?: Long.MAX_VALUE)
             val t = toplam
-            if (t != null && t * 4 > bosYer) {
-                throw KitapDosyasiHatasi("Yer yetmiyor: dosya ${boyut(t)}, dört katı gerekir, boş ${boyut(bosYer)}.")
-            }
+            // PDF ve fotoğrafın metni dosyasından çok küçüktür.
+            val gerek = t?.let { if (i.mime == "application/pdf" || ad?.endsWith(".pdf", ignoreCase = true) == true || i.mime?.startsWith("image/") == true) it + it / 4 else it * 4 }
+            if (t != null && gerek!! > bosYer) throw KitapDosyasiHatasi("Yer yetmiyor: dosya ${boyut(t)}, ${boyut(gerek)} gerekir, boş ${boyut(bosYer)}.")
             val f = File(i.klasor, "%04d.bin".format(Locale.ROOT, k))
             tekSha = app.contentResolver.openInputStream(u)?.use { girdi ->
                 IceAktarici.kopyalaVeOzetle(girdi, f, { i.iptal }) { n ->
@@ -373,14 +437,68 @@ object IceAktarma {
         i.sha = if (!cok) tekSha else java.security.MessageDigest.getInstance("SHA-256").digest(ozetler.toString().toByteArray())
             .joinToString("") { "%02x".format(it) }
         if (cok) i.ad = ilkAd?.substringBeforeLast('.')?.let { "$it ve ${i.uriler.size - 1} fotoğraf" } ?: "Fotoğraflar"
-        val gecici = File(i.klasor, "$BILGI.tmp")
-        gecici.writeText(MiniJson.yaz(linkedMapOf<String, Any?>("ad" to i.ad, "sha" to i.sha, "mime" to i.mime, "sayi" to i.dosyalar.size)))
-        if (!gecici.renameTo(File(i.klasor, BILGI))) throw java.io.IOException("Sıra bilgisi yazılamadı")
+        bilgiYaz(i, linkedMapOf("ad" to i.ad, "sha" to i.sha, "mime" to i.mime, "sayi" to i.dosyalar.size))
     }
+
+    /** Sırası gelen işin dosyasını hazırlar ([Kaynak]). */
+    private fun hazirla(app: Context, i: Is) {
+        val a = i.adimlar
+        when (val k = i.kaynak!!) {
+            is Kaynak.Klasordeki -> kopyala(app, i)
+            is Kaynak.Ozgun -> {
+                val o = OzgunDosya.bul(app, k.sha) ?: throw KitapDosyasiHatasi("Orijinal dosya bulunamadı.")
+                i.dosyalar += o.dosyalar
+                i.sha = k.sha
+                i.mime = null
+                o.ad?.let { i.ad = it }
+            }
+            is Kaynak.Samile -> {
+                val f = File(i.klasor, "0000.bin")
+                val sakli = OzgunDosya.samile(app, k.no)
+                if (sakli != null) {
+                    a.ekle("dosya", "Dosya açılıyor", AdimDurumu.SURUYOR)
+                    java.util.zip.GZIPInputStream(sakli.dosyalar.first().inputStream(), 1 shl 16).use { g -> i.sha = IceAktarici.kopyalaVeOzetle(g, f, { i.iptal }) { } }
+                } else {
+                    val kitap = SamileKatalogu.liste(app).bul(k.no) ?: throw KitapDosyasiHatasi("Kitap listede yok.")
+                    a.ekle("dosya", "İndiriliyor", AdimDurumu.SURUYOR)
+                    for (deneme in 0..BEKLEMELER.size) {
+                        try {
+                            Yardimci.indir(app, SamileListesi.adres(kitap), f, { i.iptal }) { n, t ->
+                                val yazi = "İndiriliyor · " + boyut(n) + (t?.let { " / ${boyut(it)}" } ?: "")
+                                ocrOzeti = Triple("${i.ad} · $yazi", if (t != null) (n * 100 / t).toInt() else 0, if (t != null) 100 else 0)
+                                ekrana(i = i) { if (durum is IceAktarmaDurumu.Kopyalaniyor) durum = IceAktarmaDurumu.Kopyalaniyor(n, t) }
+                                a.yaz("dosya", yazi, AdimDurumu.SURUYOR, null, t?.let { n.toFloat() / it })
+                            }
+                            break
+                        } catch (e: Yardimci.YardimciYok) {
+                            throw e
+                        } catch (e: Yardimci.AgSorunu) {
+                            if (deneme == BEKLEMELER.size) throw e
+                            a.yaz("dosya", "Yeniden deneniyor", AdimDurumu.SURUYOR, e.message)
+                            val son = android.os.SystemClock.elapsedRealtime() + BEKLEMELER[deneme] * 1000L
+                            while (android.os.SystemClock.elapsedRealtime() < son) { if (i.iptal) throw IptalEdildi(); Thread.sleep(200) }
+                        } catch (e: java.io.IOException) {
+                            throw KitapDosyasiHatasi(e.message ?: "İndirilemedi.")
+                        }
+                    }
+                    ocrOzeti = null
+                    i.sha = f.inputStream().use { g -> val m = java.security.MessageDigest.getInstance("SHA-256"); val b = ByteArray(1 shl 16); while (true) { val n = g.read(b); if (n < 0) break; m.update(b, 0, n) }; m.digest().joinToString("") { "%02x".format(it) } }
+                }
+                i.dosyalar += f
+                val bosYer = app.filesDir.usableSpace
+                if (f.length() * 3 > bosYer) throw KitapDosyasiHatasi("Yer yetmiyor: ${boyut(f.length() * 3)} gerekir, boş ${boyut(bosYer)}.")
+            }
+        }
+    }
+
+    /** Kopan indirme bu aralıklarla (sn) yeniden denenir; sonra iş duraklar, sıra bozulmaz. */
+    private val BEKLEMELER = intArrayOf(5, 20)
 
     /** Diskte hazır duran iş (duraklatılmış, yarıda kalmış, parola bekleyen); kopya eksikse null. */
     private fun diskten(klasor: File): Is? = runCatching {
         val m = MiniJson.oku(File(klasor, BILGI).readText()) as Map<*, *>
+        val kaynak = (m["samile"] as? Number)?.let { Kaynak.Samile(it.toInt()) } ?: (m["ozgun"] as? String)?.let { Kaynak.Ozgun(it) } ?: (m["uri"] as? String)?.let { Kaynak.Klasordeki(Uri.parse(it)) }
+        if (kaynak != null) return@runCatching Is(klasor, listOfNotNull((kaynak as? Kaynak.Klasordeki)?.uri), m["ad"] as? String, kaynak)
         val i = Is(klasor, emptyList(), m["ad"] as? String)
         i.sha = m["sha"] as String
         i.mime = m["mime"] as? String
@@ -400,6 +518,7 @@ object IceAktarma {
         aktif = ilk
         duraklatilan = ilk
         dosyaAdi = ilk.ad
+        samileNo = (ilk.kaynak as? Kaynak.Samile)?.no
         durum = IceAktarmaDurumu.IptalEdildiDurum
         adimlar = listOf(
             Adim("dosya", "Dosya hazır", AdimDurumu.TAMAM, ilk.ad),
@@ -458,6 +577,9 @@ object IceAktarma {
     /** İş duraklatıldı (ya da uygulama kapanınca yarıda kaldı); "Sürdür" gösterilir. */
     val duraklatildi: Boolean get() = duraklatilan != null
     fun duraklat() = kes(duraklat = true)
+    /** Kendiliğinden durdu (bağlantı yok gibi); Kütüphane satırında "Duraklatıldı" yerine görünür. */
+    var duraklamaSebebi: String? by mutableStateOf(null)
+        private set
 
     /** Duraklatılan eklemeyi sürdürür (OCR önbelleği okunmuş sayfaları atlar). */
     fun surdur(context: Context) {
@@ -586,6 +708,8 @@ object IceAktarma {
                 throw e.cause ?: e
             }
             if (is_.iptal) throw IptalEdildi()
+            if (is_.kaynak != null) hazirla(app, is_)
+            if (is_.iptal) throw IptalEdildi()
             val dosya = is_.dosyalar.first()
             val sha = is_.sha
             val ad = is_.ad
@@ -607,7 +731,7 @@ object IceAktarma {
                 DosyaTuru.SAMILE -> samile(app, is_, a)
                 DosyaTuru.GORSEL -> gorsel(app, is_.dosyalar, sha, ad ?: "Fotoğraf", a)
             }
-            // Şamile dosyası saklanmaz: metnin tamamı kitaba yazılmıştır, dosya tek başına okunmaz.
+            // Şamile dosyası [samile] içinde sıkıştırılıp saklanır.
             if (t != DosyaTuru.MEHAZ && t != DosyaTuru.SAMILE) rapor.kitaplar.firstOrNull()?.let { ozgunuSakla(app, is_, t, it, a) }
             if (rapor.eklenenKitap > 0) Sistem.olay(app, "KITAP_EKLENDI", mapOf("kitap" to rapor.eklenenKitap.toLong(), "sayfa" to rapor.eklenenSayfa.toLong()))
             if (rapor.kitaplar.any { it.durum == KitapSonucu.Durum.HATA }) Sistem.olay(app, "ICE_AKTARMA_HATASI", mapOf("adim" to HataKodlari.adimNo("yaz"), "tur" to HataKodlari.turNo(t.name)))
@@ -625,6 +749,18 @@ object IceAktarma {
                 if (parola == null) "PDF parolalı." else "Parola tutmadı.",
                 kaydet = false,
             )
+        } catch (e: Yardimci.AgSorunu) {
+            // Sıradaki kitaplar da inemez: iş ve sıra durur, "Sürdür" ile kaldığı yerden gider.
+            kalsin = !is_.iptal
+            val m = e.message ?: "Bağlantı koptu."
+            a.iptal(m, duraklatildi = true)
+            ana.post {
+                if (aktif === is_ && !is_.iptal) {
+                    duraklatilan = is_
+                    duraklamaSebebi = m
+                    durum = IceAktarmaDurumu.IptalEdildiDurum
+                }
+            }
         } catch (e: KitapDosyasiHatasi) {
             hata(e, e.message ?: "Dosya okunamadı.")
         } catch (e: Throwable) {
@@ -826,6 +962,9 @@ object IceAktarma {
             }
             biten += c.sayfaSayisi
         }
+        a.yaz("ozgun", "Orijinal dosya saklanıyor", AdimDurumu.SURUYOR)
+        if (OzgunDosya.samileSakla(app, i.sha, i.dosyalar.first(), d.kitapNo, baslik) == OzgunDosya.Sonuc.OLMADI) a.yaz("ozgun", "Orijinal dosya saklanamadı", AdimDurumu.UYARI)
+        else a.yaz("ozgun", "Orijinal dosya saklandı", AdimDurumu.TAMAM)
         if (sonuclar.all { it.durum == KitapSonucu.Durum.ZATEN_VAR }) {
             a.yaz("yaz", "Bu kitap zaten kütüphanede", AdimDurumu.UYARI)
             a.yaz("dizin", "Arama dizini değişmedi", AdimDurumu.ATLANDI)
