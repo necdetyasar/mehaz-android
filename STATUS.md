@@ -1,7 +1,7 @@
 # Durum
 
 - Tarih: 26 Aralık 2026
-- Sürüm: **4.1.0 (121)** (K101: kaynaklı cevap, satır altı kırık mana, telefonda dil modeli yok). APK: CI bitince yazılacak. Telefonda denenmedi. Bağımsız denetçi çalıştırılmadı.
+- Sürüm: **4.1.0 (121)** (K101: kaynaklı cevap, satır altı kırık mana, telefonda dil modeli yok). APK: `adb76a0`, CI 51960584448 başarılı, SHA-256 ``. Telefonda denenmedi. Bağımsız denetçi çalıştırılmadı.
 - Önceki sürüm: 4.0.1 (120) (K100). APK: `fa1ddcf`, CI 51928979608 başarılı, SHA-256 `d512ef320f63aac629a7571ab678e6a61da97cef834d22182868efc35da4a144`. Telefonda kuruldu. Daha eskileri git geçmişindedir (`git show fa1ddcf:STATUS.md`).
 - Dal: yalnız `main` (K77).
 - **Sıradaki:** 4.1.0 telefon denemesi.
