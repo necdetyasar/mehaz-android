@@ -1,7 +1,7 @@
 # Durum
 
 - Tarih: 26 Aralık 2026
-- Sürüm: **4.2.0 (124)** (K104: eski sorular, aynı eserin iki dili, cevabı paylaşma, güvenlik taraması, temizlik). APK: CI bekleniyor. Telefonda denenmedi. Bağımsız denetçi çalıştırılmadı.
+- Sürüm: **4.2.0 (124)** (K104: eski sorular, aynı eserin iki dili, cevabı paylaşma, güvenlik taraması, temizlik). APK: `0be70cf`, CI 52020056625 başarılı, SHA-256 `bcb46238a8bd06518c25c5e1ac9bbee8b6038124372da36afb40b229d9bd4785`. Telefonda denenmedi. Bağımsız denetçi çalıştırılmadı.
 - Önceki: **4.1.2 (123)** (K103). APK: `9516649`, CI 52009471831 başarılı, SHA-256 `9a9beedcb0a3a2aec5c4a697cabc5867054ff407c4fe59117596aad98bbaade6`.
 - Daha eskileri git geçmişindedir (`git show 9516649:STATUS.md`).
 - Dal: yalnız `main` (K77).
