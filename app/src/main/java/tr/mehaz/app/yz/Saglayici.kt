@@ -6,8 +6,8 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 
 /** Yapay zekâ sağlayıcısının tarifi (`assets/model/saglayicilar.json`); hepsi aynı istek biçimini konuşur. [isler]: işe özel modeller ([YzIsi]).
- * [gun]: günlük hakkın yenilendiği gece yarısının saat dilimi. */
-class SaglayiciTarifi(val kimlik: String, val ad: String, val adres: String, val anahtarYeri: String?, val modeller: List<String>, val ek: Map<String, Any?>, val isler: Map<String, List<String>>, val gun: ZoneId) {
+ * [ek]: istek ayarları; [modelEk]: ayarı farklı olan modeller. [gun]: günlük hakkın yenilendiği gece yarısının saat dilimi. */
+class SaglayiciTarifi(val kimlik: String, val ad: String, val adres: String, val anahtarYeri: String?, val modeller: List<String>, val ek: Map<String, Any?>, val isler: Map<String, List<String>>, val gun: ZoneId, val modelEk: Map<String, Map<String, Any?>>) {
     companion object {
         const val OZEL = "ozel"
         fun oku(json: String): List<SaglayiciTarifi> = (MiniJson.oku(json) as List<*>).map { o ->
@@ -17,13 +17,16 @@ class SaglayiciTarifi(val kimlik: String, val ad: String, val adres: String, val
                 m["kimlik"] as String, m["ad"] as String, m["adres"] as String, m["anahtarYeri"] as? String,
                 (m["modeller"] as List<*>).map { it as String }, m["ek"] as Map<String, Any?>,
                 (m["isler"] as? Map<String, List<String>>).orEmpty(), ZoneId.of(m["gun"] as? String ?: "UTC"),
+                (m["modelEk"] as? Map<String, Map<String, Any?>>).orEmpty(),
             )
         }
     }
 }
 
 /** Anahtarı girilmiş sağlayıcı: adres, sırayla denenecek modeller ve anahtar. */
-class Baglanti(val adres: String, val anahtar: String, val modeller: List<String>, val ek: Map<String, Any?>, private val gun: ZoneId) {
+class Baglanti(val adres: String, val anahtar: String, val modeller: List<String>, private val ek: Map<String, Any?>, private val gun: ZoneId, private val modelEk: Map<String, Map<String, Any?>> = emptyMap()) {
+    fun ek(model: String): Map<String, Any?> = modelEk[model] ?: ek
+
     /** Günlük hakkın yenileneceği an (epoch ms). */
     fun yarin(): Long = ZonedDateTime.now(gun).toLocalDate().plusDays(1).atStartOfDay(gun).toInstant().toEpochMilli()
 }

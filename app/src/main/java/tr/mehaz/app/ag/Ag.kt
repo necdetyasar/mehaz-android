@@ -62,6 +62,7 @@ object Ag {
         if (!izinli(i, adres)) return Cevap(IZINSIZ, "")
         val g = govde?.toByteArray(Charsets.UTF_8)
         require((g?.size ?: 0) <= EN_BUYUK_GOVDE) { "istek çok uzun" }
+        val son = System.nanoTime() + sure * 1_000_000L
         var b: HttpURLConnection? = null
         return try {
             b = ac(i, adres, sure)
@@ -75,8 +76,7 @@ object Ag {
             }
             val durum = b.responseCode
             val girdi = if (durum in 200..299) b.inputStream else b.errorStream
-            val metin = girdi?.use { it.readNBytes(EN_BUYUK_CEVAP + 1) } ?: ByteArray(0)
-            if (metin.size > EN_BUYUK_CEVAP) throw IOException("cevap çok büyük")
+            val metin = girdi?.use { oku(it, son) } ?: ByteArray(0)
             Cevap(durum, String(metin, Charsets.UTF_8))
         } catch (e: SocketTimeoutException) {
             Cevap(ZAMAN_ASIMI, "")
@@ -84,6 +84,19 @@ object Ag {
             Cevap(AG_YOK, "")
         } finally {
             b?.disconnect()
+        }
+    }
+
+    /** Sunucu beklerken boşluk gönderip bağlantıyı açık tutabilir; okuma süresi bu yüzden [son] (nanoTime) anında kesilir. */
+    internal fun oku(girdi: InputStream, son: Long): ByteArray {
+        val o = java.io.ByteArrayOutputStream()
+        val tampon = ByteArray(1 shl 14)
+        while (true) {
+            val n = girdi.read(tampon)
+            if (n < 0) return o.toByteArray()
+            o.write(tampon, 0, n)
+            if (o.size() > EN_BUYUK_CEVAP) throw IOException("cevap çok büyük")
+            if (System.nanoTime() > son) throw SocketTimeoutException()
         }
     }
 

@@ -1,15 +1,15 @@
 # Durum
 
 - Tarih: 26 Aralık 2026
-- Hazırlanan sürüm: **4.1.1 (122)** (K102: sağlayıcılar arası kendiliğinden geçiş). Kod ve testler bitti; APK verilmedi. OpenRouter gerçek anahtarla denenmedi, model sırası denemeden sonra kesinleşecek. Bağımsız denetçi çalıştırılmadı.
+- Hazırlanan sürüm: **4.1.1 (122)** (K102: sağlayıcılar arası kendiliğinden geçiş). Telefonda denenmedi. Bağımsız denetçi çalıştırılmadı.
 - Son APK: **4.1.0 (121)** (K101: kaynaklı cevap, satır altı kırık mana, telefonda dil modeli yok). APK: `adb76a0`, CI 51960584448 başarılı, SHA-256 `b92ed178d50ed8d30e498d324620a785818e37826c56ac6a480c6292856f960a`. Telefonda denenmedi. Bağımsız denetçi çalıştırılmadı.
 - Önceki sürüm: 4.0.1 (120) (K100). APK: `fa1ddcf`, CI 51928979608 başarılı, SHA-256 `d512ef320f63aac629a7571ab678e6a61da97cef834d22182868efc35da4a144`. Telefonda kuruldu. Daha eskileri git geçmişindedir (`git show fa1ddcf:STATUS.md`).
 - Dal: yalnız `main` (K77).
-- **Sıradaki:** OpenRouter modellerini aynı sayfalarla karşılaştırmak, sırayı kesinleştirmek, 4.1.1 APK.
+- **Sıradaki:** 4.1.1 telefon denemesi.
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM
 
 ## Açık kalanlar
-- **4.1.0 telefonda denenmedi:** Sor'un süresi, hazırlığın hızı, satır altı mananın görünüşü, şema v21 geçişi.
+- **4.1.1 telefonda denenmedi:** kendiliğinden geçiş, Sor'un süresi, hazırlığın hızı, satır altı mananın görünüşü, şema v21 geçişi.
 - **Sor kusursuz değildir** (`docs/07_KALITE/SOR_SINAVI.md`): alıntı gerçektir ama yapay zekâ onu yanlış anlayabilir; sınavda böyle cümleler görüldü.
 - **Ücretsiz hak:** Sor'da bir soru yaklaşık 40 sayfa gönderir; dakikada birkaç sorudan fazlasında sağlayıcı bekletir. Hazırlık günde en çok 4.000 sayfadır; milyonlarca sayfalık kütüphanede tamamlanmaz, Sor hazırlanmamış kitapta daha az isabetlidir.
 - **Tercüme** uzman denetiminden geçmedi. Ücretsiz haklar sağlayıcının elindedir, azalabilir; yoğunlukta sıradaki modele geçilir.
@@ -18,16 +18,17 @@
 - Fotoğraf kitabında OCR önbelleği yok: Sürdür fotoğrafları baştan okur.
 - İki sütunlu Arapça sayfada harekeli hata %5,9 (harfler %0,1). Metinli PDF'te kaydırılmış harekelerin bir kısmı komşu harfte, noktalı dolgu satırı metne ekleniyor.
 - OCR hızı ve bellek telefonda ölçülmedi.
+- **OpenRouter ücretsiz modelleri** çoğu zaman yoğundur; yedektir, Gemini'nin yerini tutmaz. Hazırlık yalnız Gemini'yle yapılır.
 
 ## Kullanıcıdan beklenenler
-- OpenRouter anahtarı; sonra 4.1.1'i kurup denemek (4.1.0 kurulmayacak).
+- 4.1.1'i kurup denemek (4.1.0 kurulmayacak).
 
 ## Görev günlüğü
 (Her görev sonunda: tarih · görev · yapılan · test sonucu · açık kalan · telefonda onay durumu. 3.8.0'dan önceki günlük git geçmişindedir: `git show f9d5568:STATUS.md`.)
 
-### 26.12.2026 · 4.1.1 (K102) · Kendiliğinden geçiş (sürüyor)
-- Yapılan: seçili sağlayıcı bitince anahtarı girilmiş ötekine geçiş; OpenRouter hazır ücretsiz modelleri; Dene gerçek cevap ister.
-- Test: sunucuda 485 test, 0 hata, 4 atlandı; lint ve assembleDebug geçti. Telefonda ve gerçek OpenRouter anahtarıyla denenmedi.
+### 26.12.2026 · 4.1.1 (K102) · Kendiliğinden geçiş
+- Yapılan: seçili sağlayıcı bitince anahtarı girilmiş ötekine geçiş; OpenRouter hazır ücretsiz modelleri; Dene gerçek cevap ister; cevap yazmadan bağlantıyı açık tutan sunucu 90 saniyede kesilir. Model sırası gerçek anahtarla denenerek seçildi (`docs/05_ARAMA_SOR/TERCUME.md`).
+- Test: sunucuda 486 test, 0 hata, 4 atlandı; lint ve assembleDebug geçti. OpenRouter istekleri sunucudan betikle denendi; uygulamanın kendisi telefonda denenmedi.
 
 ### 26.12.2026 · 4.1.0 (K101) · Kaynaklı cevap
 - Kullanıcı: "Bu planı onaylıyorum"; soru gidebilir, notlar gitmez, cevap yalnız kitaplıktan.

@@ -47,6 +47,15 @@ class AgTest {
         }
     }
 
+    @Test fun bosluklaAcikTutulanCevapSuresindeKesilir() {
+        assertEquals("abc", String(Ag.oku(ByteArrayInputStream("abc".toByteArray()), System.nanoTime() + 60_000_000_000)))
+        val bitmeyen = object : InputStream() {
+            override fun read(): Int = ' '.code
+            override fun read(b: ByteArray, o: Int, n: Int): Int { Thread.sleep(5); b[o] = ' '.code.toByte(); return 1 }
+        }
+        assertThrows(java.net.SocketTimeoutException::class.java) { Ag.oku(bitmeyen, System.nanoTime() + 50_000_000) }
+    }
+
     /** İnternete çıkan tek dosya Ag.kt'dir (K100); okuyucuda ağ kapalı kalır. */
     @Test fun baskaYerdeAgKoduYok() {
         val kok = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "settings.gradle.kts").exists() }

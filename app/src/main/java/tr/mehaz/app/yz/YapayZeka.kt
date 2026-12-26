@@ -32,7 +32,7 @@ object YapayZeka {
      */
     fun sor(app: Context, i: YzIsi, sistem: String, soru: String, yedekSn: Long?, json: Boolean = false): Pair<String, String> =
         sirayla(YzAyari.baglantilar(app, i), yedekSn) { b, m ->
-            gonder(b, m, sistem, soru, if (json) b.ek + ("response_format" to mapOf("type" to "json_object")) else b.ek)
+            gonder(b, m, sistem, soru, if (json) b.ek(m) + ("response_format" to mapOf("type" to "json_object")) else b.ek(m))
         }
 
     internal fun sirayla(l: List<Baglanti>, yedekSn: Long?, gonder: (Baglanti, String) -> SohbetBicimi.Sonuc): Pair<String, String> {
@@ -95,7 +95,7 @@ object YapayZeka {
     }
 
     /** Ayar sayfası: seçili sağlayıcı gerçekten cevap yazıyor mu. Model listesi anahtarsız da açılabildiği için tek başına yetmez. */
-    fun dene(b: Baglanti): Result<Unit> = runCatching { sirayla(listOf(b), null) { x, m -> gonder(x, m, "Kısa cevap ver.", "Yalnız \"tamam\" yaz.", x.ek) } }
+    fun dene(b: Baglanti): Result<Unit> = runCatching { sirayla(listOf(b), null) { x, m -> gonder(x, m, "Kısa cevap ver.", "Yalnız \"tamam\" yaz.", x.ek(m)) } }
 
     /** Ayar sayfası: anahtar ve adres çalışıyor mu; çalışıyorsa modeller. */
     fun modelleriSor(adres: String, anahtar: String): Result<List<String>> = runCatching {

@@ -55,5 +55,10 @@ class YapayZekaTest {
         val l = SaglayiciTarifi.oku(File("src/main/assets/model/saglayicilar.json").readText())
         val o = l.first { it.kimlik == "openrouter" }
         assertTrue(o.modeller.isNotEmpty() && o.modeller.all { it.endsWith(":free") })
+        assertTrue((o.isler.values.flatten() + o.modelEk.keys).all { it in o.modeller })
+        val b = Baglanti(o.adres, "k", o.modeller, o.ek, o.gun, o.modelEk)
+        assertEquals(mapOf("reasoning" to mapOf("enabled" to false)), b.ek("particle-ai/particle-1:free"))
+        assertTrue("\"reasoning\":{\"enabled\":false}" in SohbetBicimi.govde("m", "s", "t", b.ek("particle-ai/particle-1:free")).replace(" ", ""))
+        assertEquals(o.ek, b.ek("prime-intellect/intellect-4:free"))
     }
 }

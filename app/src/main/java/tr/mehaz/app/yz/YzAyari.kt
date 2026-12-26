@@ -88,7 +88,7 @@ object YzAyari {
     fun baglanti(c: Context, s: SaglayiciTarifi, i: YzIsi): Baglanti? {
         val a = adres(c, s).ifEmpty { return null }
         val m = modeller(c, s, i).ifEmpty { return null }
-        return Baglanti(a, anahtar(c, s) ?: return null, m, s.ek, s.gun)
+        return Baglanti(a, anahtar(c, s) ?: return null, m, s.ek, s.gun, s.modelEk)
     }
 
     /** "Dene" ve model listesi için adres ve anahtar; model seçilmiş olması gerekmez. */
