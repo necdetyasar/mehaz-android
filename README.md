@@ -7,7 +7,7 @@ Kişisel İslami ilimler kaynak ve araştırma kütüphanesi — Android (`tr.me
 - **Defterim:** Notlar, vurgular, yer imleri, pasajlar.
 - **Ayarlar:** Görünüm, modeller, tercüme, yedek ve geri yükleme.
 
-Me'haz'ın internet izni yoktur; kitaplar ve notlar telefonda kalır. Kitap indirme ve tercümeyi ayrı **Me'haz Yardımcı** uygulaması (`:yardimci`) yapar. Kitaplar, modeller ve anahtarlar bu depoya **konmaz**.
+Kitaplar ve notlar telefonda kalır; internete yalnız kitap indirme ve tercüme için bağlanır. Kitaplar, modeller ve anahtarlar bu depoya **konmaz**.
 
 ## Çalışma
 - Tek dal: `main`. Her gönderimde GitHub Actions derler, test eder ve imzalı APK'ları üretir (`mehaz-release-apk`: Me'haz ve Yardımcı).

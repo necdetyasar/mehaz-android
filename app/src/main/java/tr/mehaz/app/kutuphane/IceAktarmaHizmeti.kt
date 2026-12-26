@@ -22,7 +22,7 @@ import tr.mehaz.app.R
 /**
  * Uzun kitap ekleme (OCR) sürerken uygulamayı ve işlemciyi ayakta tutan ön plan hizmeti (Paket B, K75). İşi kendisi
  * yapmaz; [IceAktarma] işçisi çalışırken bildirimde ilerlemeyi gösterir, iş bitince kapanır. Uygulama kapatılırsa
- * iş yarıda kalır; açılışta "Sürdür" ile kaldığı yerden sürer. Ağ kullanmaz.
+ * iş yarıda kalır; açılışta "Sürdür" ile kaldığı yerden sürer. Şamile kitabını [IceAktarma] indirir (K100).
  */
 class IceAktarmaHizmeti : Service() {
     private val ana = Handler(Looper.getMainLooper())

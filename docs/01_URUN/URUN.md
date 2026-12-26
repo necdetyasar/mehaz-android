@@ -2,7 +2,7 @@
 
 ## Kimlik
 - **Me'haz** (مأخذ, "kaynak"). `tr.mehaz.app`, mehaz.tr. Yalnız kişisel kullanım; mağaza yayını yok.
-- Kaynak ve araştırma kütüphanesi. Reklamsız, hesapsız. Kitap, not ve model telefonda kalır; Me'haz'ın internet izni yoktur.
+- Kaynak ve araştırma kütüphanesi. Reklamsız, hesapsız. Kitap, not ve model telefonda kalır; internete yalnız kitap indirme ve tercüme için bağlanır.
 - 4.0.0 (K96): yalnız üç kip. Mim (sohbet, hafıza, ezber, ders, ses) kalktı.
 - Donanım: asgari 12 GB RAM. Kod tek bir telefona göre yazılmaz; daha güçlü cihazda daha büyük model kod değişmeden çalışır.
 
@@ -12,7 +12,7 @@
 | İş | Yazılan kelimeyi arar | Soruya anlamca yakın yerleri bulur | Arapça kitabı sayfa sayfa Türkçesiyle gösterir |
 | Model | Yok | Telefonda: Anlam, Eleyici; isteğe bağlı Dil | İnternette, kullanıcının kendi anahtarıyla |
 | Yazdığı | Yok | Cevap yazmaz, yer gösterir | Tercüme; kaynak değildir |
-| İnternet | Yok | Yok | Var (yardımcı uygulama üzerinden) |
+| İnternet | Yok | Yok | Var |
 
 ## Gezinme
 Alt çubuk, sırasıyla: **Araştır · Kütüphane · Defterim · Ayarlar**. Uygulama Araştır ile açılır; ilk açılış ekranı yoktur (K71). Okuyucu tam ekrandır.
@@ -31,8 +31,8 @@ Arayüzde bu adlar kullanılır. Kısa, anlaşılır; uygun yerde dinî/ilmî te
 | Alt çubuk (K60, K70) | **Araştır · Kütüphane · Defterim · Ayarlar** | Yalnız simge |
 | Araştır kipleri (K96) | **Bul · Sor · Tercüme** | Bul: kelime araması, yapay zekâ yok. Sor: anlam araması. Tercüme: Arapça kitap seçilir, okuyucuda Türkçesiyle açılır |
 | Okuyucu, Türkçe düğmesi (K99) | **Akıcı · Kırık mana**; altta **Yapay zekâ tercümesi** | Tercüme telefonda saklanır |
-| Ayarlar › Tercüme (K99) | **Sağlayıcı · Adres · Anahtar · Modeller · Dene**; **Me'haz Yardımcı** | Anahtar telefonda şifreli durur |
-| Kütüphane › + (K97) | **Dosya · Klasör · Fotoğraf · Kamera · Şamile**; Şamile'de **İndir · Geri yükle · Hepsini indir** | Kitabı yardımcı uygulama indirir, tarayıcı açılmaz |
+| Ayarlar › Tercüme (K99) | **Sağlayıcı · Adres · Anahtar · Modeller · Dene** | Anahtar telefonda şifreli durur |
+| Kütüphane › + (K97) | **Dosya · Klasör · Fotoğraf · Kamera · Şamile**; Şamile'de **İndir · Geri yükle · Hepsini indir** | Kitap uygulamanın içinde iner, tarayıcı açılmaz |
 | Kitap (K97) | **Kaldır** → **Geri yükle** | Kitabın metni kalkar, notlar ve özgün dosya kalır |
 | Ayarlar › Modeller (K96) | **Anlam · Eleyici · Dil · Okuma**; model satırında **Aktif / Pasif**, **Ekle · Ayar dosyası · Kaldır**, Dil'de **Hız testi** | Pasif model çalışmaz, dosyası kalır |
 | Araştır › Bul (K69) | **Tam ifade · Tüm kelimeler** | Eşleşme |

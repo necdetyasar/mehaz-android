@@ -30,7 +30,6 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import tr.mehaz.app.ag.Yardimci
 import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
 import tr.mehaz.app.tercume.SaglayiciTarifi
@@ -38,7 +37,7 @@ import tr.mehaz.app.tercume.SohbetBicimi
 import tr.mehaz.app.tercume.TercumeAyari
 import tr.mehaz.app.tercume.TercumeServisi
 
-/** Ayarlar › Tercüme (K99): yardımcı uygulama, sağlayıcı, anahtar ve modeller. */
+/** Ayarlar › Tercüme (K99): sağlayıcı, anahtar ve modeller. */
 @Composable
 internal fun TercumeSayfasi() {
     val context = LocalContext.current
@@ -48,7 +47,6 @@ internal fun TercumeSayfasi() {
     val adres = remember(surum) { TercumeAyari.adres(context, saglayici) }
     val anahtarVar = remember(surum) { TercumeAyari.anahtarVar(context, saglayici) }
     val modeller = remember(surum) { TercumeAyari.modeller(context, saglayici) }
-    val yardimci = remember(surum) { Yardimci.durum(context) }
     var adresAcik by remember { mutableStateOf(false) }
     var anahtarAcik by remember { mutableStateOf(false) }
     var modelAcik by remember { mutableStateOf(false) }
@@ -63,7 +61,7 @@ internal fun TercumeSayfasi() {
         deneniyor = true
         kapsam.launch {
             val r = withContext(Dispatchers.IO) {
-                TercumeAyari.baglantiDenemesi(context)?.let { (a, k) -> TercumeServisi.modelleriSor(context, a, k) } ?: Result.failure(java.io.IOException("Anahtar gir."))
+                TercumeAyari.baglantiDenemesi(context)?.let { (a, k) -> TercumeServisi.modelleriSor(a, k) } ?: Result.failure(java.io.IOException("Anahtar gir."))
             }
             deneniyor = false
             hata = r.isFailure
@@ -72,15 +70,6 @@ internal fun TercumeSayfasi() {
         }
     }
 
-    AyarGrubu({
-        AyarSatiri(
-            MehazIcons.dosya, "Me'haz Yardımcı",
-            alt = when (yardimci) { Yardimci.Durum.HAZIR -> null; Yardimci.Durum.YOK -> "Kurulu değil"; Yardimci.Durum.YABANCI -> "Başka imzalı" },
-            altRenk = MaterialTheme.colorScheme.error,
-            onClick = { surum++ },
-            sag = if (yardimci == Yardimci.Durum.HAZIR) ({ Icon(painterResource(MehazIcons.check), contentDescription = "Kurulu", tint = MaterialTheme.colorScheme.primary) }) else null,
-        )
-    })
     AyarGrubu(
         *listOfNotNull<@Composable () -> Unit>(
             {

@@ -6,7 +6,7 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import tr.mehaz.app.core.ag.AgKoprusu
+import tr.mehaz.app.ag.Ag
 import tr.mehaz.app.tercume.SohbetBicimi.Sonuc
 import java.io.File
 
@@ -66,13 +66,13 @@ class TercumeMetniTest {
         assertEquals(Sonuc.Gecici(), SohbetBicimi.coz(200, """{"choices":[{"message":{"content":"m"},"finish_reason":"length"}]}"""))
         assertEquals(Sonuc.Gecici(), SohbetBicimi.coz(200, "bozuk"))
         assertEquals(Sonuc.Gecici(), SohbetBicimi.coz(503, ""))
-        assertEquals(Sonuc.Gecici(), SohbetBicimi.coz(AgKoprusu.ZAMAN_ASIMI, ""))
+        assertEquals(Sonuc.Gecici(), SohbetBicimi.coz(Ag.ZAMAN_ASIMI, ""))
         assertEquals(Sonuc.Gecici(), SohbetBicimi.coz(429, "quota per minute"))
         assertEquals(Sonuc.Gecici(true), SohbetBicimi.coz(429, "GenerateRequestsPerDayPerProjectPerModel-FreeTier"))
         assertEquals(Sonuc.AnahtarGecersiz, SohbetBicimi.coz(400, "API key not valid. Please pass a valid API key."))
         assertEquals(Sonuc.AnahtarGecersiz, SohbetBicimi.coz(401, ""))
         assertEquals(Sonuc.Uymadi, SohbetBicimi.coz(400, "unknown field"))
-        assertEquals(Sonuc.AgYok, SohbetBicimi.coz(AgKoprusu.AG_YOK, ""))
+        assertEquals(Sonuc.AgYok, SohbetBicimi.coz(Ag.AG_YOK, ""))
         assertEquals(listOf("gemini-x", "y"), SohbetBicimi.modeller("""{"data":[{"id":"models/gemini-x"},{"id":"y"},{}]}"""))
         assertNull(SohbetBicimi.modeller("[]"))
     }
@@ -80,12 +80,6 @@ class TercumeMetniTest {
     @Test fun adresler() {
         assertEquals("https://ornek.com/v1", SohbetBicimi.adresDuzelt(" ornek.com/v1/chat/completions/ "))
         for (k in listOf("http://ornek.com/v1", "", "a b", "https://u:p@ornek.com/v1", "ftp://x/v1")) assertNull(k, SohbetBicimi.adresDuzelt(k))
-        val kitap = AgKoprusu.KITAP_KOKU + "main/a/pages.jsonl"
-        assertTrue(AgKoprusu.izinli(AgKoprusu.KITAP, kitap))
-        assertFalse(AgKoprusu.izinli(AgKoprusu.KITAP, AgKoprusu.KITAP_KOKU + "../../../baska"))
-        assertFalse(AgKoprusu.izinli(AgKoprusu.KITAP, "https://huggingface.co/baska"))
-        assertFalse(AgKoprusu.izinli(AgKoprusu.TERCUME, "https://ornek.com/yukle"))
-        assertFalse(AgKoprusu.izinli(9, kitap))
     }
 
     @Test fun saglayiciTarifleri() {

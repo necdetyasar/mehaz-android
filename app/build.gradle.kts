@@ -17,8 +17,8 @@ android {
         applicationId = "tr.mehaz.app"
         minSdk = 35
         targetSdk = 36
-        versionCode = 119
-        versionName = "4.0.0"
+        versionCode = 120
+        versionName = "4.0.1"
 
         ndk {
             // Telefon: yalnız arm64-v8a (K70: release APK küçük kalsın). Emülatör için debug'a x86_64 eklenir.
@@ -201,7 +201,6 @@ dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":core:database"))
     implementation(project(":core:pdf"))
-    implementation(project(":core:ag"))
     implementation(project(":native:nuqta"))
 
     implementation(platform(libs.androidx.compose.bom))

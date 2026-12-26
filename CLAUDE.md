@@ -1,7 +1,7 @@
 # Me'haz — çalışma kuralları (Claude Code)
 
 Bu depo **Me'haz** Android uygulamasıdır: İslami ilimler kaynak ve araştırma kütüphanesi. Dört sekme: **Araştır** (kipleri **Bul · Sor · Tercüme**) · **Kütüphane** · **Defterim** · **Ayarlar**.
-4.0.0 ile Mim (sohbet, hafıza, ezber, ders, ses) bütünüyle kalktı (K96); geri eklenmez. İnternet yalnız ayrı **yardımcı uygulamadadır** (`:yardimci`, K99): kitap indirme ve tercüme.
+4.0.0 ile Mim (sohbet, hafıza, ezber, ders, ses) bütünüyle kalktı (K96); geri eklenmez. İnternet yalnız kitap indirme ve tercüme içindir (K100).
 **Tek dal `main`:** yeni dal açma, işi `main`'e gönder (K77). Göndermeden önce `git pull --ff-only`.
 Kullanıcı yazılımcı değildir, telefondan çalışır, Türkçe yazışır.
 
@@ -18,7 +18,7 @@ Kullanıcı yazılımcı değildir, telefondan çalışır, Türkçe yazışır.
 ## Değişmez kurallar
 - Yalnız Android. Kotlin + Jetpack Compose. **Tek istisna:** okuyucu WebView'dedir (`docs/03_OKUYUCU`).
 - `applicationId` ve namespace `tr.mehaz.app`; minSdk 35; yalnız arm64-v8a (test için x86_64).
-- **INTERNET izni yok.** Birleştirilmiş manifestte görünürse CI başarısız olur. Uygulama hiçbir ağ çağrısı yapmaz. **Tek istisna ayrı APK'dır:** `:yardimci` (K99) yalnız Şamile arşivinden kitap indirir ve kullanıcının girdiği yapay zekâ adresine tercüme isteği iletir; başka iş eklenmez, hiçbir şey saklamaz, yalnız aynı imzalı Me'haz'a cevap verir. API anahtarı koda, kayda ve depoya yazılmaz.
+- **İnternet yalnız iki iş içindir (K100, kullanıcı kararı):** Şamile arşivinden kitap indirme ve kullanıcının girdiği yapay zekâ adresine tercüme isteği. Ağ kodu yalnız `app/.../ag/Ag.kt`'dedir; başka yerde görünürse test, listede olmayan izin görünürse CI başarısız olur. Reklam, telemetri, hesap, bulut yok; okuyucuda ağ kapalıdır. API anahtarı koda, kayda ve depoya yazılmaz.
 - Kitap dosyaları (`Kütüphane.html` dahil), model ağırlıkları, imza ve API anahtarları, şifreler **depoya girmez**. Testte yalnız uydurma veri.
 - Kullanıcı verisini kaybetme. Şema değişikliği = geçiş (migration) + test + öncesinde yedek.
 - **Modelin ürettiği metin hiçbir zaman kaynak sayılmaz.** Alıntı, ayet, hadis ve sayfa numarasını kod veritabanından getirir; model uyduramaz. Tercüme her yerde "Yapay zekâ tercümesi" etiketini taşır (K99).

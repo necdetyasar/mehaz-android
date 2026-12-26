@@ -1,8 +1,7 @@
 package tr.mehaz.app.tercume
 
-import tr.mehaz.app.core.ag.AgKoprusu
 import tr.mehaz.app.core.database.MiniJson
-import tr.mehaz.app.ag.Yardimci
+import tr.mehaz.app.ag.Ag
 
 /** Yapay zekâ sağlayıcısının tarifi (`assets/model/saglayicilar.json`); hepsi aynı istek biçimini konuşur. */
 class SaglayiciTarifi(val kimlik: String, val ad: String, val adres: String, val anahtarYeri: String?, val modeller: List<String>, val ek: Map<String, Any?>) {
@@ -33,7 +32,7 @@ object SohbetBicimi {
         if (a.isEmpty() || a.any { it.isWhitespace() }) return null
         if ("://" !in a) a = "https://$a"
         a = a.removeSuffix("/chat/completions").removeSuffix("/models")
-        return a.takeIf { AgKoprusu.izinli(AgKoprusu.TERCUME, tercumeAdresi(it)) }
+        return a.takeIf { Ag.izinli(Ag.Is.TERCUME, tercumeAdresi(it)) }
     }
 
     fun govde(model: String, sistem: String, soru: String, ek: Map<String, Any?>): String = MiniJson.yaz(
@@ -54,11 +53,11 @@ object SohbetBicimi {
         data object AgYok : Sonuc
     }
 
-    fun coz(c: Yardimci.Cevap): Sonuc = coz(c.durum, c.metin)
+    fun coz(c: Ag.Cevap): Sonuc = coz(c.durum, c.metin)
 
     fun coz(durum: Int, metin: String): Sonuc = when {
-        durum == AgKoprusu.AG_YOK -> Sonuc.AgYok
-        durum == AgKoprusu.IZINSIZ -> Sonuc.Uymadi
+        durum == Ag.AG_YOK -> Sonuc.AgYok
+        durum == Ag.IZINSIZ -> Sonuc.Uymadi
         durum in 200..299 -> {
             val secim = runCatching { ((MiniJson.oku(metin) as Map<*, *>)["choices"] as List<*>)[0] as Map<*, *> }.getOrNull()
             val yazi = (secim?.get("message") as? Map<*, *>)?.get("content") as? String

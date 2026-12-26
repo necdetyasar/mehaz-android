@@ -3,7 +3,7 @@ package tr.mehaz.app.tercume
 import android.content.Context
 import android.util.Log
 import tr.mehaz.app.IlimDallari
-import tr.mehaz.app.ag.Yardimci
+import tr.mehaz.app.ag.Ag
 import tr.mehaz.app.kutuphane.KutuphaneDeposu
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -50,8 +50,6 @@ object TercumeServisi {
                 (if (i.yenile) null else sakli(app, i, ozet))?.let { Yanit.Hazir(it) } ?: cevir(app, i, ozet)
             } catch (e: Durdu) {
                 Yanit.Olmadi(e.message!!, e.ayar)
-            } catch (e: Yardimci.YardimciYok) {
-                Yanit.Olmadi(e.message!!, ayar = true)
             } catch (e: Throwable) {
                 Log.e(ETIKET, "Tercüme yapılamadı", e)
                 Yanit.Olmadi("Tercüme alınamadı.")
@@ -131,7 +129,7 @@ object TercumeServisi {
         fun baslat() {
             val m = bosta[sira++]
             bekleyen++
-            bitenler.submit { m to gonder(app, b, m, sistem, soru) }
+            bitenler.submit { m to gonder(b, m, sistem, soru) }
         }
         baslat()
         while (bekleyen > 0) {
@@ -154,9 +152,9 @@ object TercumeServisi {
         throw Durdu("Tercüme sunucusu yoğun; biraz sonra dene.")
     }
 
-    private fun gonder(app: Context, b: Baglanti, model: String, sistem: String, soru: String): SohbetBicimi.Sonuc {
+    private fun gonder(b: Baglanti, model: String, sistem: String, soru: String): SohbetBicimi.Sonuc {
         fun bir(ek: Map<String, Any?>) = SohbetBicimi.coz(
-            Yardimci.gonder(app, SohbetBicimi.tercumeAdresi(b.adres), b.anahtar, SohbetBicimi.govde(model, sistem, soru, ek), SURE_SN * 1000),
+            Ag.gonder(SohbetBicimi.tercumeAdresi(b.adres), b.anahtar, SohbetBicimi.govde(model, sistem, soru, ek), SURE_SN * 1000),
         )
         val r = bir(b.ek)
         // Her model her ek ayarı kabul etmez.
@@ -164,9 +162,9 @@ object TercumeServisi {
     }
 
     /** Ayar sayfası: anahtar ve adres çalışıyor mu; çalışıyorsa modeller. */
-    fun modelleriSor(c: Context, adres: String, anahtar: String): Result<List<String>> = runCatching {
-        val y = Yardimci.gonder(c.applicationContext, SohbetBicimi.modellerAdresi(adres), anahtar, null, 30_000)
-        val l = if (y.tamam) SohbetBicimi.modeller(y.metin) else null
+    fun modelleriSor(adres: String, anahtar: String): Result<List<String>> = runCatching {
+        val y = Ag.gonder(SohbetBicimi.modellerAdresi(adres), anahtar, null, 30_000)
+        val l = if (y.durum in 200..299) SohbetBicimi.modeller(y.metin) else null
         l ?: throw java.io.IOException(
             when (SohbetBicimi.coz(y)) {
                 SohbetBicimi.Sonuc.AnahtarGecersiz -> "Anahtar geçersiz."

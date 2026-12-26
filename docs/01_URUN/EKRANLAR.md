@@ -35,7 +35,7 @@ Alt çubukta kendi sekmesi.
 Kök (K86) dört grup: **Görünüm** · **Modeller, Arama, Tercüme** · **Yedekleme, Depolama, Bakım** · **Hakkında**. Satırda ad ve sağda o anki değer. Alt sayfalarda sol üstte yuvarlak geri oku; ok ve kenardan kaydırma bir önceki sayfaya döner. Seçimler satırın hizasında açılan menüyle.
 - **Görünüm:** Renk modu (Açık · Koyu · Sepya · Sistem), Yazı tipi, Yazı boyutu, Cam efekti, Hareketi azalt. Okuma ayarları okuyucunun içindedir.
 - **Modeller:** Anlam, Eleyici, Dil, Okuma; her modelde Aktif/Pasif anahtarı, satıra dokununca menü. "Ekle" indirilecek dosyanın adresini gösterir.
-- **Tercüme:** yardımcı uygulamanın durumu, sağlayıcı, anahtar kutusu, model sırası, Dene.
+- **Tercüme:** sağlayıcı, anahtar kutusu, model sırası, Dene.
 - **Arama:** kelime dizini, kitap taraması, taranacak kitaplar, ilgili/ilgisiz işaretleri.
 - **Yedekleme:** Kişisel / Tam, **Haftalık yedek** (K92); geri yüklemede önce deneme gösterimi.
 - **Depolama:** toplam ve dağılım; Orijinaller, Temizlik. **Bakım** (K93): sorun yoksa yalnız durum; veritabanı, kayıtlar ve cihaz **Ayrıntı**'da. Yıkıcı işlemden önce etki özeti ve ayrı onay.

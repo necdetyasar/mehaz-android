@@ -3,7 +3,6 @@ package tr.mehaz.app
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.AlertDialog
 import tr.mehaz.app.kutuphane.IceAktarma
-import tr.mehaz.app.ag.Yardimci
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -94,12 +93,7 @@ internal fun SamileSayfasi(padding: PaddingValues, state: SamileState, ekleme: K
         in saklanan -> SamileHali.KALDIRILMIS
         else -> SamileHali.YOK
     }
-    fun al(l: List<SamileKitabi>) {
-        val yardimci = Yardimci.durum(context)
-        if (yardimci != Yardimci.Durum.HAZIR && l.any { it.no !in saklanan }) {
-            android.widget.Toast.makeText(context, if (yardimci == Yardimci.Durum.YOK) "Önce Me'haz Yardımcı'yı kur" else "Me'haz Yardımcı başka imzalı", android.widget.Toast.LENGTH_LONG).show()
-        } else IceAktarma.samileEkle(context, l)
-    }
+    fun al(l: List<SamileKitabi>) = IceAktarma.samileEkle(context, l)
     var toplu by remember { mutableStateOf<List<SamileKitabi>?>(null) }
     val l = liste
     val secili = l?.let { state.kitap?.let(it::bul) }

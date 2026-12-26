@@ -1,7 +1,7 @@
 # Mimari
 
 ## Hedef
-Yalnız Android: telefon, tablet, katlanabilir. ARM64 gerçek cihaz, x86_64 emülatör. Masaüstü, iOS, web kodu yok. Derleme ve test için Linux, Python ve NDK araçları serbesttir; Me'haz çalışırken internet kullanmaz; ağ işi ayrı yardımcı uygulamadadır (K99).
+Yalnız Android: telefon, tablet, katlanabilir. ARM64 gerçek cihaz, x86_64 emülatör. Masaüstü, iOS, web kodu yok. Derleme ve test için Linux, Python ve NDK araçları serbesttir; uygulama internete yalnız `Ag.kt`'den, kitap indirme ve tercüme için çıkar (K100).
 
 ## Teknoloji
 | Alan | Seçim |
@@ -27,9 +27,7 @@ minSdk 35, hedef/derleme SDK ve NDK kararlı sürümde sabit; yerel kütüphanel
 | core:database | Paketli SQLite (FTS5), şema ve geçişler, arama, kitap biçimleri, yedek, sistem kaydı |
 | core:designsystem | Tokenlar, tema, simgeler, cam, kapak |
 | core:pdf | pdfium ile PDF metni, yazı tipi öğrenme, Waraqa OCR |
-| core:ag | Me'haz ile yardımcı arasındaki dil: işler ve izinli adresler |
 | native:nuqta | llama.cpp: Sor'un modelleri ve isteğe bağlı Nuqta OCR |
-| yardimci | Ayrı APK (`tr.mehaz.yardimci`); INTERNET izni yalnız burada |
 
 ## Dayanıklılık
 - Her şema değişikliği: işlem içinde geçiş + öncesinde yedek + bütünlük kontrolü; ileri sürüm şemayı sessizce düşürmez.

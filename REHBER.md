@@ -2,7 +2,7 @@
 Uygulamanın özellikleri, ekran ekran, sade dille (4.0.0). Bu belge senin okuman içindir; kodlama için kaynak `PLAN.md` ve `docs/`'tur.
 
 ## Kısaca Me'haz
-Telefonunda çalışan bir İslami ilimler kütüphanesi. Me'haz internete bağlanmaz; yalnız kitap indirirken ve tercümede yanındaki **Me'haz Yardımcı** bağlanır. Alt çubukta dört sekme vardır: **Araştır · Kütüphane · Defterim · Ayarlar**. Uygulama Araştır'la açılır; Araştır'da iki kez geri kaydırınca çıkılır.
+Telefonunda çalışan bir İslami ilimler kütüphanesi. İnternete yalnız Şamile'den kitap indirirken ve tercümede bağlanır. Alt çubukta dört sekme vardır: **Araştır · Kütüphane · Defterim · Ayarlar**. Uygulama Araştır'la açılır; Araştır'da iki kez geri kaydırınca çıkılır.
 
 Araştır'ın üç kipi vardır: **Bul · Sor · Tercüme**. Sor ve Tercüme en altta anlatılır.
 
@@ -51,7 +51,7 @@ Eski `Kütüphane.html` okuyucunun birebir aynısı; aynı kod kullanılıyor.
 - **Ayarlar:** Görünüm · Modeller, Arama, Tercüme · Yedekleme, Depolama, Bakım · Hakkında. Her satırın sağında o anki durum yazar. Uygulama her zaman Araştır'la açılır.
 
 ## Gizlilik
-Me'haz'ın internet izni yoktur. Kitapların, notların ve soruların yalnız telefonunda durur. İki şeyde internete **Me'haz Yardımcı** çıkar: Şamile'den kitap indirirken ve tercüme isterken. Tercümede o sayfanın metni seçtiğin yapay zekâ şirketine gider; notların gitmez.
+Kitapların, notların ve soruların yalnız telefonunda durur. İnternete iki şeyde bağlanır: Şamile'den kitap indirirken ve tercüme isterken. Tercümede o sayfanın metni seçtiğin yapay zekâ şirketine gider; notların gitmez.
 
 ---
 ## Sor
@@ -67,8 +67,7 @@ Sonra **Ayarlar › Arama › Taranacaklar**'dan önce birkaç kitap seç; taram
 **Pil ısısı:** ağır iş sürerken termometre ve derece görünür. Tarama 38 derecede yavaşlar, 40'ta durup "Soğuyor" yazar, 37'ye inince kendisi sürer.
 
 ## Tercüme
-1. **Me'haz Yardımcı** uygulamasını kur.
-2. `aistudio.google.com/apikey` sayfasından anahtar al.
-3. **Ayarlar › Tercüme › Anahtar** kutusuna yapıştır, **Dene** de.
+1. `aistudio.google.com/apikey` sayfasından anahtar al.
+2. **Ayarlar › Tercüme › Anahtar** kutusuna yapıştır, **Dene** de.
 
 Arapça kitapta **Türkçe** düğmesine bas ya da Araştır'da **Tercüme** kipinden kitabı seç. **Akıcı** düzgün Türkçe verir, **Kırık mana** ibare ibare. Çevrilen sayfa telefonda kalır, internetsiz de açılır. Başka şirketin anahtarını da deneyebilirsin: **Sağlayıcı**'dan seç. Tercümeyi yapay zekâ yazar, yanılabilir; asıl olan üstteki Arapçadır.

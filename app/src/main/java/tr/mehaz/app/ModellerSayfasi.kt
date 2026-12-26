@@ -53,7 +53,7 @@ import tr.mehaz.app.model.Modeller
 import tr.mehaz.app.model.PilTasarrufu
 import tr.mehaz.app.model.TaramaDurumu
 
-/** Eklenecek dosya nereden iner; "Ekle"ye dokununca gösterilir. Uygulama internete çıkmaz, dosyayı kullanıcı indirir. */
+/** Eklenecek dosya nereden iner; "Ekle"ye dokununca gösterilir. Model dosyasını uygulama indirmez, kullanıcı indirir. */
 private class Tarif(val ad: String, val boy: String, val adres: String, val dosyalar: List<String>)
 
 private val TARIFLER = mapOf(

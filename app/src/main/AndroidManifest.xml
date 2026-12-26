@@ -2,11 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Me'haz ağa çıkmaz. Bir kütüphane bu izni eklemeye çalışırsa birleştirmede silinir;
-         CI ayrıca APK'yı kontrol eder ve izin görürse başarısız olur. -->
-    <uses-permission
-        android:name="android.permission.INTERNET"
-        tools:node="remove" />
+    <!-- Yalnız iki iş için (K100): Şamile'den kitap indirme ve tercüme. Tek ağ kodu ag/Ag.kt'dir; CI izin listesini denetler. -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Dizinleri uygulama kapalıyken de tamamlamak için (Görev 6.3 düzeltmesi, K49): bildirimli ön plan hizmeti,
          iş sürerken işlemciyi uyanık tutma, telefon açılınca/uygulama güncellenince yarım işi sürdürme.
@@ -17,11 +14,6 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
-    <!-- İnternetli iki işi (kitap indirme, tercüme) yapan ayrı uygulama (K99). -->
-    <queries>
-        <package android:name="tr.mehaz.yardimci" />
-    </queries>
-
     <application
         android:name=".MehazUygulamasi"
         android:allowBackup="false"
@@ -31,7 +23,10 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:largeHeap="true"
+        android:usesCleartextTraffic="false"
         android:theme="@style/Theme.Mehaz">
+        <!-- Okuyucunun tarayıcı parçası Google'a kullanım bilgisi göndermesin. -->
+        <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />
         <!-- Dil modelinin grafik çipinde çalışması (3.7.0, K94); yoksa işlemci kullanılır. -->
         <uses-native-library android:name="libvndksupport.so" android:required="false" />
         <uses-native-library android:name="libOpenCL.so" android:required="false" />
@@ -86,14 +81,14 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Telefondaki kitaplardan yerel arama dizini hazırlama (ağ kullanılmaz)" />
         </service>
-        <!-- Paket B (K75): uzun kitap ekleme (OCR) sürerken bildirim ve uyanık kalma; ağ yok. -->
+        <!-- Paket B (K75): uzun kitap ekleme (OCR) ya da Şamile indirmesi sürerken bildirim ve uyanık kalma. -->
         <service
             android:name=".kutuphane.IceAktarmaHizmeti"
             android:exported="false"
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Telefona eklenen kitabın taranmış sayfalarını yerel OCR ile okuma (ağ kullanılmaz)" />
+                android:value="Kullanıcının seçtiği kitabı indirip ekleme ve taranmış sayfalarını yerel OCR ile okuma" />
         </service>
         <receiver
             android:name=".dizin.DizinAlicisi"

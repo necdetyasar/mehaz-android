@@ -9,10 +9,10 @@ Arapça kitabın açık sayfası Türkçeye çevrilir. Araştır › Tercüme'de
 
 ## Bağlantı
 ```
-okuyucu → TercumeServisi → Yardimci (Binder) → tr.mehaz.yardimci › AgHizmeti → https sağlayıcı
+okuyucu → TercumeServisi → Ag.kt → https sağlayıcı
 ```
-- Me'haz'da ağ izni yoktur. Sağlayıcı tarifleri `assets/model/saglayicilar.json`'da; hepsi OpenAI uyumlu `/chat/completions` ucudur. Listede olmayan sağlayıcı **Başka** ile, adresi yazılarak eklenir. Kodda model adı geçmez.
-- Anahtar Ayarlar › Tercüme'de girilir, telefonda şifreli durur, her istekte yardımcıya verilir; yardımcı saklamaz.
+- Sağlayıcı tarifleri `assets/model/saglayicilar.json`'da; hepsi OpenAI uyumlu `/chat/completions` ucudur. Listede olmayan sağlayıcı **Başka** ile, adresi yazılarak eklenir. Kodda model adı geçmez.
+- Anahtar Ayarlar › Tercüme'de girilir, telefonda şifreli durur, yalnız o sağlayıcının adresine gönderilir.
 - Modeller sırayla denenir: yoğunluk, zaman aşımı ya da günlük hak bitmesinde sıradakine geçilir.
 
 ## Bilinenler

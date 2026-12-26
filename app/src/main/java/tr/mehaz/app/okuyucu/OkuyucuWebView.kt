@@ -122,7 +122,7 @@ internal fun OkuyucuWebView.guvenliKur(onCokme: () -> Unit) {
         javaScriptCanOpenWindowsAutomatically = false
         setSupportMultipleWindows(false)
         setGeolocationEnabled(false)
-        safeBrowsingEnabled = false // ağ yok; çevrimdışı uygulama
+        safeBrowsingEnabled = false // okuyucuda ağ kapalı; adres Google'a sorulmaz
         cacheMode = WebSettings.LOAD_NO_CACHE
         mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
         mediaPlaybackRequiresUserGesture = true

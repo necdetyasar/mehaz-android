@@ -5,7 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import tr.mehaz.app.KutuphaneListesi
-import tr.mehaz.app.core.ag.AgKoprusu
+import tr.mehaz.app.ag.Ag
 import tr.mehaz.app.core.database.kitap.KitapKaydi
 import tr.mehaz.app.core.database.kitap.SamileListesi
 import java.io.File
@@ -24,10 +24,10 @@ class BuyukKutuphaneTest {
         assertEquals(listOf(listOf("c", "b", "a"), listOf("x"), listOf("d"), listOf("e", "f")), e.map { x -> x.ciltler.map { it.id } })
     }
 
-    @Test fun herKitabinAdresiYardimcininIzinVerdigiYerde() {
+    @Test fun herKitabinAdresiIzinliYerde() {
         val l = File("src/main/assets/samile/liste.tsv").inputStream().use(SamileListesi::oku)
         assertTrue(l.kitaplar.size > 5000)
-        for (k in l.kitaplar) assertTrue(k.yol, AgKoprusu.izinli(AgKoprusu.KITAP, SamileListesi.adres(k)))
+        for (k in l.kitaplar) assertTrue(k.yol, Ag.izinli(Ag.Is.KITAP, SamileListesi.adres(k)))
     }
 
     @Test fun klasordenYalnizKitaplar() {

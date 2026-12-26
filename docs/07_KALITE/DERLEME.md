@@ -3,7 +3,7 @@
 ## Derleme
 - Depo `mehaz-android`, tek dal `main`; uygulama kimliği `tr.mehaz.app`. Gradle (Kotlin DSL, version catalog), AGP, Kotlin, SDK, NDK, CMake sürümleri sabit. minSdk 35.
 - ABI: arm64-v8a (test için x86_64). Yerel kütüphaneler 16 KiB hizalı.
-- **GitHub Actions** her gönderimde: derleme, birim test, lint, birleştirilmiş manifestte INTERNET izni kontrolü (varsa başarısız), indirilebilir APK. Release APK'ları (Me'haz ve Yardımcı) aynı anahtarla imzalı ve SHA-256 özetli; INTERNET izni Yardımcı'da olmalı, Me'haz'da olmamalıdır.
+- **GitHub Actions** her gönderimde: derleme, birim test, lint, izin listesi kontrolü (`araclar/izin_denetle.sh`), indirilebilir APK. Release APK sabit anahtarla imzalı ve SHA-256 özetlidir.
 - Claude Code bulut oturumunda derleme denenir (Görev 0.1). Android SDK/NDK o ortamda yoksa derlemenin tek kaynağı Actions'tır; sonuçlar Actions günlüğünden okunur.
 - **llama.cpp (K76):** Sor'un modelleri ve Nuqta OCR için, alt modül `native/nuqta/llama.cpp` (`git submodule update --init`).
 - `referans/` APK'ya olduğu gibi girmez; okuyucu dosyaları Görev 2.1'de `app` varlıklarına uyarlanır.
@@ -31,5 +31,4 @@ Kurulabilir APK, SHA-256, CI sonucu, bilinen sınırlar, üçüncü taraf lisans
 ## Bilinen riskler
 - Xiaomi arka plan işlerini kısabilir; indirme ve tarama uygulama açıkken güvenilirdir.
 - Sor'un ve tercümenin telefondaki süresi ölçülmedi.
-- Xiaomi yardımcı uygulamayı arka planda başlatmayabilir; Me'haz bunun için onun görünmez uyanma ekranını açar.
 - Arapça PDF'lerde metin katmanı ters/kopuk olabilir; tarihî Arapça ve Osmanlıca OCR kalitesi belirsiz.

@@ -52,33 +52,13 @@ jobs:
         run: |
           for f in $(find . -path '*lint_intermediate_text_report*' -name '*.txt'); do echo "== $f"; grep -A3 ': Error:' "$f" || true; done
 
-      - name: INTERNET izni kontrolü
+      # K100: izinler yalnız bu listeden olabilir; bir kitaplık sessizce yenisini ekleyemez.
+      - name: İzin kontrolü
         run: |
           set -euo pipefail
           BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
-          AAPT2="$ANDROID_HOME/build-tools/$BT/aapt2"
-          APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
-          echo "APK: $APK"
-          "$AAPT2" dump permissions "$APK" | tee permissions.txt
-          if grep -q "android.permission.INTERNET" permissions.txt; then
-            echo "::error::APK INTERNET izni içeriyor. Me'haz ağa çıkmamalı."
-            exit 1
-          fi
-          # Birleştirilmiş manifest(ler) de kontrol edilir
-          MERGED=$(find app/build/intermediates -path '*merged_manifest*' -name AndroidManifest.xml)
-          test -n "$MERGED"
-          if grep -l "android.permission.INTERNET" $MERGED; then
-            echo "::error::Birleştirilmiş manifestte INTERNET izni var."
-            exit 1
-          fi
-          echo "INTERNET izni yok."
-          # K99: ağ izni yalnız yardımcı uygulamada ve yalnız ağ izinleri.
-          "$AAPT2" dump permissions "$(ls yardimci/build/outputs/apk/debug/*.apk | head -1)" | tee yardimci-izin.txt
-          FAZLA=$(grep -o "name='android.permission[^']*'" yardimci-izin.txt | grep -vE "INTERNET|ACCESS_NETWORK_STATE" || true)
-          if [ -n "$FAZLA" ]; then
-            echo "::error::Yardımcı uygulamada beklenmeyen izin: $FAZLA"
-            exit 1
-          fi
+          "$ANDROID_HOME/build-tools/$BT/aapt2" dump permissions "$(ls app/build/outputs/apk/debug/*.apk | head -1)" | tee permissions.txt
+          araclar/izin_denetle.sh permissions.txt
 
       - name: APK özeti (SHA-256) ve boyut
         run: |
@@ -99,7 +79,6 @@ jobs:
           path: |
             app/build/outputs/apk/debug/*.apk
             app/build/outputs/apk/debug/SHA256SUMS.txt
-            yardimci/build/outputs/apk/debug/*.apk
           retention-days: 30
 
       # ---- Release: sabit anahtarla imzalı (Görev 0.2) ----
@@ -146,19 +125,9 @@ jobs:
             fi
           fi
           "$ANDROID_HOME/build-tools/$BT/aapt2" dump permissions "$APK" | tee rel-perms.txt
-          if grep -q "android.permission.INTERNET" rel-perms.txt; then
-            echo "::error::Release APK INTERNET izni içeriyor."
-            exit 1
-          fi
-          # K99: iki uygulama birbirini imzasından tanır; yardımcı aynı anahtarla imzalı olmalı.
-          FPY=$("$ANDROID_HOME/build-tools/$BT/apksigner" verify --print-certs yardimci/build/outputs/apk/release/yardimci-release.apk | grep -m1 'certificate SHA-256 digest' | awk '{print $NF}')
-          if [ "$FPY" != "$FP" ]; then
-            echo "::error::Yardımcı uygulama farklı anahtarla imzalı ($FPY)."
-            exit 1
-          fi
+          araclar/izin_denetle.sh rel-perms.txt
           mkdir -p teslim
           cp "$APK" teslim/mehaz.apk
-          cp yardimci/build/outputs/apk/release/yardimci-release.apk teslim/mehaz-yardimci.apk
           cd teslim
           sha256sum *.apk | tee SHA256SUMS.txt
           BOYUT=$(stat -c %s mehaz.apk)
@@ -193,7 +162,5 @@ jobs:
             app/build/test-results/
             core/*/build/reports/
             core/*/build/test-results/
-            yardimci/build/reports/
-            yardimci/build/test-results/
           retention-days: 14
           if-no-files-found: ignore

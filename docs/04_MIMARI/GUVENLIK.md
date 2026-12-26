@@ -1,9 +1,9 @@
 # Güvenlik, mahremiyet ve ilmî doğruluk
 
 ## Ağ ve depolama
-- Me'haz'da INTERNET izni yok; reklam, telemetri, uzak analiz yok. Derleme sırasındaki indirmeler uygulamanın ağ kullanımı sayılmaz.
+- İnternet yalnız iki iş içindir (K100); reklam, telemetri, uzak analiz yok. Derleme sırasındaki indirmeler uygulamanın ağ kullanımı sayılmaz.
 - Uygulamaya özel depolama; dosya erişimi yalnız dosya seçici (SAF) ile, dar izinle. "Tüm dosyalar" izni istenmez.
-- **Yardımcı uygulama (`tr.mehaz.yardimci`, K99)** internet izni olan tek parçadır. Üç iş yapar: Şamile arşivinden sabit adresli dosya indirir, kullanıcının girdiği yapay zekâ adresinden model listesi ve tercüme ister. Yalnız https; adres kalıbı `AgKoprusu.izinli`'de denetlenir. Çağıranın Me'haz olduğu paket adı ve imzayla doğrulanır. Dosya, anahtar ve metin saklamaz.
+- **`Ag.kt`** ağa çıkan tek dosyadır: Şamile arşivinden sabit adresli dosya indirir, kullanıcının girdiği yapay zekâ adresinden model listesi ve tercüme ister. Yalnız https; adres `Ag.izinli`'de denetlenir, anahtarlı istek yönlendirme izlemez. Bu sınırı telefon değil kod sağlar: `AgTest` başka yerde ağ kodu, CI listede olmayan izin bulursa durur. Kitaplıkların kendi ağ kodu (llama.cpp'nin indiricisi) çağrılmaz.
 - **Tercüme:** çevrilen sayfanın metni kullanıcının seçtiği sağlayıcıya gider; ücretsiz katmanda sağlayıcı metni kullanabilir. Not, soru ve arama gitmez. Ekranda ve Gizlilik'te yazar.
 - **API anahtarı** Android Keystore anahtarıyla şifreli saklanır; yedeğe, kayda ve panoya yazılmaz.
 - Haftalık yedek (K92) yalnız kullanıcının seçtiği klasöre yazar; o klasör buluta bağlıysa gönderen kullanıcının bulut uygulamasıdır. Yalnız kendi haftalık dosyalarını siler.

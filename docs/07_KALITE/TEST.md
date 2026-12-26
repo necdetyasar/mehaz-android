@@ -3,7 +3,7 @@ Her aşamada yalnız o aşamada var olan özelliklerin testleri uygulanır. Her 
 
 ## Teknik (her aşama)
 - Modül bağımlılık grafiğinde döngü ve yasak bağımlılık yok.
-- Me'haz'ın birleştirilmiş manifestinde INTERNET izni yok; uçak modunda tam yaşam döngüsü.
+- İzinler yalnız `araclar/izin_denetle.sh` listesinden; uçak modunda tam yaşam döngüsü.
 - Şema: her geçiş eski örnek veriyle; yabancı anahtar, işlem geri alma, çökme; ileri sürüm reddi.
 - JNI: bozuk UTF-8, iptal, tekrar açıp kapatma (10 tur), bellek hatası, eşzamanlı ömür.
 - Sözleşme şemaları: geçersiz JSON, desteklenmeyen sürüm, sınır değerleri.
@@ -25,11 +25,11 @@ Tam geri yükleme; yanlış özet; eski sürüm; yarıda kesilme; izin yok; az d
 | T20 | Sor sınavı (`SOR_SINAVI.md`): doğru yer ilk 10'da; konu dışı soruda "bulunamadı" |
 | T22 | Arapça hareke, I/İ, ofsetler, kaynak sürümü değişimi/silme: dizin güncel, özgün metin değişmez |
 
-## Tercüme ve yardımcı uygulama
+## Tercüme ve indirme
 | Kimlik | Beklenen |
 |---|---|
-| T30 | Yardımcı yokken, başka imzalıyken, internetsizken: sebep yazılır, çökme yok |
-| T31 | İzinli olmayan adres reddedilir; Me'haz'dan başka uygulama hizmeti kullanamaz |
+| T30 | İnternetsizken, sunucu yoğunken: sebep yazılır, çökme yok |
+| T31 | İzinli olmayan adres reddedilir; `Ag.kt` dışında ağ kodu yok |
 | T32 | Yarım indirme kaldığı yerden değil baştan güvenle yinelenir; bozuk dosya kütüphaneye girmez |
 | T33 | Kırık manada Arapça kitabınkiyle harf harf aynı; uydurma ibare gösterilmez; sayfa değişince eski tercüme düşer |
 

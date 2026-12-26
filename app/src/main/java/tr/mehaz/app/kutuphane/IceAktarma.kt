@@ -1,7 +1,7 @@
 package tr.mehaz.app.kutuphane
 
 import tr.mehaz.app.core.database.kitap.SamileKitabi
-import tr.mehaz.app.ag.Yardimci
+import tr.mehaz.app.ag.Ag
 import android.content.Context
 import android.net.Uri
 import android.os.Handler
@@ -463,16 +463,14 @@ object IceAktarma {
                     a.ekle("dosya", "İndiriliyor", AdimDurumu.SURUYOR)
                     for (deneme in 0..BEKLEMELER.size) {
                         try {
-                            Yardimci.indir(app, SamileListesi.adres(kitap), f, { i.iptal }) { n, t ->
+                            Ag.indir(SamileListesi.adres(kitap), f, { i.iptal }) { n, t ->
                                 val yazi = "İndiriliyor · " + boyut(n) + (t?.let { " / ${boyut(it)}" } ?: "")
                                 ocrOzeti = Triple("${i.ad} · $yazi", if (t != null) (n * 100 / t).toInt() else 0, if (t != null) 100 else 0)
                                 ekrana(i = i) { if (durum is IceAktarmaDurumu.Kopyalaniyor) durum = IceAktarmaDurumu.Kopyalaniyor(n, t) }
                                 a.yaz("dosya", yazi, AdimDurumu.SURUYOR, null, t?.let { n.toFloat() / it })
                             }
                             break
-                        } catch (e: Yardimci.YardimciYok) {
-                            throw e
-                        } catch (e: Yardimci.AgSorunu) {
+                        } catch (e: Ag.AgSorunu) {
                             if (deneme == BEKLEMELER.size) throw e
                             a.yaz("dosya", "Yeniden deneniyor", AdimDurumu.SURUYOR, e.message)
                             val son = android.os.SystemClock.elapsedRealtime() + BEKLEMELER[deneme] * 1000L
@@ -749,7 +747,7 @@ object IceAktarma {
                 if (parola == null) "PDF parolalı." else "Parola tutmadı.",
                 kaydet = false,
             )
-        } catch (e: Yardimci.AgSorunu) {
+        } catch (e: Ag.AgSorunu) {
             // Sıradaki kitaplar da inemez: iş ve sıra durur, "Sürdür" ile kaldığı yerden gider.
             kalsin = !is_.iptal
             val m = e.message ?: "Bağlantı koptu."

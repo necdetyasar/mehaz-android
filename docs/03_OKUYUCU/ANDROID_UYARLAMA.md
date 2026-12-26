@@ -3,7 +3,7 @@
 Okuyucu, uygulama içine gömülü HTML/CSS/JS’in **WebView** içinde çalışmasıdır. Diğer ekranlar Jetpack Compose’dur. Sebep: birebir aynılık; metin seçimi, vurgu, RTL, heceleme ve zengin içerik Compose ile yeniden yazılırsa aynı olmaz.
 
 ## Güvenlik (zorunlu)
-- Dosyalar APK içinden `WebViewAssetLoader` (`https://appassets.androidplatform.net/`) ile sunulur. INTERNET izni yok; `blockNetworkLoads` açık; dosya ve içerik erişimi kapalı.
+- Dosyalar APK içinden `WebViewAssetLoader` (`https://appassets.androidplatform.net/`) ile sunulur. Okuyucu ağa çıkmaz: `blockNetworkLoads` açık; dosya ve içerik erişimi kapalı.
 - Köprü `WebViewCompat.addWebMessageListener`, yalnız bu köken. `addJavascriptInterface` kullanılmaz. Her mesaj doğrulanır.
 - CSP: `default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src data:; connect-src 'none'`.
 - Klavye: WebView `onCreateInputConnection`'da `IME_FLAG_NO_PERSONALIZED_LEARNING` ekler (kitap içi aramada yazılan klavyenin sözlüğüne girmez; K53).

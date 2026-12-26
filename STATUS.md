@@ -1,14 +1,15 @@
 # Durum
 
 - Tarih: 26 Aralık 2026
-- Sürüm: **4.0.0 (119)** (K96–K99: üç kip, Mim'in kalkması, büyük kütüphane, yeni Sor, Tercüme, yardımcı uygulama; şema v20). APK: `adb46e9`, CI 51924767753 başarılı; SHA-256 `mehaz.apk` `0a93f4d16228b0142ce49abac663e673d60a524efe2463c423f9b91b687d5dc0`, `mehaz-yardimci.apk` `81e9314e35b46c3a3bdddcc34b2e0a7eb2570c717df67ade0544b14923ade043`. Telefonda denenmedi. Bağımsız denetçi çalıştırılmadı.
+- Sürüm: **4.0.1 (120)** (K100: tek APK; yardımcı uygulama kalktı, internet yalnız kitap indirme ve tercüme için). APK bilgisi CI bitince yazılır. Telefonda denenmedi. Bağımsız denetçi çalıştırılmadı.
+- Ara sürüm: 4.0.0 (119) (K96–K99), iki APK: `adb46e9`, CI 51924767753. Yerine 4.0.1 geçti.
 - Önceki sürüm: 3.8.0 (118) (K95). APK: `f9d5568`, CI 51846430752 başarılı, SHA-256 `75f0edd18522f22e57419a0dc216ad49e8dbaef377e9c6cabcad380fb040888c`. Telefonda kuruldu. Daha eskileri git geçmişindedir (`git show f9d5568:STATUS.md`).
 - Dal: yalnız `main` (K77).
-- **Sıradaki:** 4.0.0 telefon denemesi. Kullanıcı eski uygulamayı silip sıfırdan kuracak, eski veri taşınmayacak.
+- **Sıradaki:** 4.0.1 telefon denemesi. Kullanıcı eski uygulamayı silip sıfırdan kuracak, eski veri taşınmayacak.
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM
 
 ## Açık kalanlar
-- **4.0.0 telefonda denenmedi:** yardımcı uygulamayla gerçek indirme ve tercüme, Xiaomi'nin yardımcıyı başlatıp başlatmadığı, Sor'un süresi (çeviri, bölüm seçimi ve Eleyici art arda çalışır), ısınma ve grafik çipi bilinmiyor.
+- **4.0.1 telefonda denenmedi:** kitap indirme, tercüme, Sor'un süresi (çeviri, bölüm seçimi ve Eleyici art arda çalışır), ısınma ve grafik çipi bilinmiyor.
 - **Sor kusursuz değildir** (`docs/07_KALITE/SOR_SINAVI.md`): günlük dille sorulan her dört beş sorudan birinde doğru yer ilk sıralarda çıkmaz; konu dışı bir soru sınırı geçebilir.
 - **Tercüme** uzman denetiminden geçmedi. Ücretsiz haklar sağlayıcının elindedir, azalabilir; yoğunlukta sıradaki modele geçilir.
 - **Büyük kütüphane** sunucuda 8 milyon uydurma sayfayla ölçüldü; telefonda ölçülmedi. Anlam taraması büyük kütüphanede günler sürebilir; Bul taramasız çalışır.
@@ -20,10 +21,16 @@
 - OCR hızı ve bellek telefonda ölçülmedi.
 
 ## Kullanıcıdan beklenenler
-- 4.0.0'ı kurup denemek (iki APK), üç modeli eklemek, tercüme anahtarını uygulamaya girmek.
+- 4.0.1'i kurup denemek (tek APK), üç modeli eklemek, tercüme anahtarını uygulamaya girmek.
 
 ## Görev günlüğü
 (Her görev sonunda: tarih · görev · yapılan · test sonucu · açık kalan · telefonda onay durumu. 3.8.0'dan önceki günlük git geçmişindedir: `git show f9d5568:STATUS.md`.)
+
+### 26.12.2026 · 4.0.1 (K100) · Tek APK
+- Kullanıcı: "Evet, tek APK yap".
+- Yapılan: `:yardimci` ve `:core:ag` silindi; ağ işi `app/.../ag/Ag.kt`'de; INTERNET izni Me'haz'da; `AgTest` ve `araclar/izin_denetle.sh`; WebView kullanım bilgisi kapalı.
+- Test: sunucuda birim testleri (506 test, 0 hata, 3 atlandı) ve lint geçti. `Ag.kt` ile sunucudan iki gerçek Şamile kitabı indi, Gemini'den cevap alındı.
+- Açık: telefonda denenmedi. Bağımsız denetçi çalıştırılmadı.
 
 ### 26.12.2026 · 4.0.0 (K96–K99) · Üç kip, yeni Sor, Tercüme, yardımcı uygulama
 - Kullanıcı: "Planı onaylıyorum başla"; hepsi bir arada, tek APK teslimi.
