@@ -1,7 +1,7 @@
 # Durum
 
 - Tarih: 26 Aralık 2026
-- Sürüm: **4.0.0 (119)** (K96–K99: üç kip, Mim'in kalkması, büyük kütüphane, yeni Sor, Tercüme, yardımcı uygulama; şema v20). APK bilgisi CI bitince yazılır. Telefonda denenmedi. Bağımsız denetçi çalıştırılmadı.
+- Sürüm: **4.0.0 (119)** (K96–K99: üç kip, Mim'in kalkması, büyük kütüphane, yeni Sor, Tercüme, yardımcı uygulama; şema v20). APK: `adb46e9`, CI 51924767753 başarılı; SHA-256 `mehaz.apk` `0a93f4d16228b0142ce49abac663e673d60a524efe2463c423f9b91b687d5dc0`, `mehaz-yardimci.apk` `81e9314e35b46c3a3bdddcc34b2e0a7eb2570c717df67ade0544b14923ade043`. Telefonda denenmedi. Bağımsız denetçi çalıştırılmadı.
 - Önceki sürüm: 3.8.0 (118) (K95). APK: `f9d5568`, CI 51846430752 başarılı, SHA-256 `75f0edd18522f22e57419a0dc216ad49e8dbaef377e9c6cabcad380fb040888c`. Telefonda kuruldu. Daha eskileri git geçmişindedir (`git show f9d5568:STATUS.md`).
 - Dal: yalnız `main` (K77).
 - **Sıradaki:** 4.0.0 telefon denemesi. Kullanıcı eski uygulamayı silip sıfırdan kuracak, eski veri taşınmayacak.
