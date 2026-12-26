@@ -32,21 +32,21 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
-import tr.mehaz.app.tercume.SaglayiciTarifi
-import tr.mehaz.app.tercume.SohbetBicimi
-import tr.mehaz.app.tercume.TercumeAyari
-import tr.mehaz.app.tercume.TercumeServisi
+import tr.mehaz.app.yz.SaglayiciTarifi
+import tr.mehaz.app.yz.SohbetBicimi
+import tr.mehaz.app.yz.YzAyari
+import tr.mehaz.app.yz.YapayZeka
 
-/** Ayarlar › Tercüme (K99): sağlayıcı, anahtar ve modeller. */
+/** Ayarlar › Yapay zekâ (K99, K101): sağlayıcı, anahtar ve modeller. */
 @Composable
-internal fun TercumeSayfasi() {
+internal fun YzSayfasi() {
     val context = LocalContext.current
     val kapsam = rememberCoroutineScope()
     var surum by remember { mutableIntStateOf(0) }
-    val saglayici = remember(surum) { TercumeAyari.secili(context) }
-    val adres = remember(surum) { TercumeAyari.adres(context, saglayici) }
-    val anahtarVar = remember(surum) { TercumeAyari.anahtarVar(context, saglayici) }
-    val modeller = remember(surum) { TercumeAyari.modeller(context, saglayici) }
+    val saglayici = remember(surum) { YzAyari.secili(context) }
+    val adres = remember(surum) { YzAyari.adres(context, saglayici) }
+    val anahtarVar = remember(surum) { YzAyari.anahtarVar(context, saglayici) }
+    val modeller = remember(surum) { YzAyari.modeller(context, saglayici) }
     var adresAcik by remember { mutableStateOf(false) }
     var anahtarAcik by remember { mutableStateOf(false) }
     var modelAcik by remember { mutableStateOf(false) }
@@ -55,13 +55,13 @@ internal fun TercumeSayfasi() {
     var hata by remember(saglayici.kimlik) { mutableStateOf(false) }
     var deneniyor by remember { mutableStateOf(false) }
 
-    fun degisti() { TercumeServisi.ayarDegisti(); surum++ }
+    fun degisti() { YapayZeka.ayarDegisti(); tr.mehaz.app.sor.Hazirlayici.baslat(context); surum++ }
     fun dene(sonra: () -> Unit = {}) {
         if (deneniyor) return
         deneniyor = true
         kapsam.launch {
             val r = withContext(Dispatchers.IO) {
-                TercumeAyari.baglantiDenemesi(context)?.let { (a, k) -> TercumeServisi.modelleriSor(a, k) } ?: Result.failure(java.io.IOException("Anahtar gir."))
+                YzAyari.baglantiDenemesi(context)?.let { (a, k) -> YapayZeka.modelleriSor(a, k) } ?: Result.failure(java.io.IOException("Anahtar gir."))
             }
             deneniyor = false
             hata = r.isFailure
@@ -73,8 +73,8 @@ internal fun TercumeSayfasi() {
     AyarGrubu(
         *listOfNotNull<@Composable () -> Unit>(
             {
-                AcilirSecim("Sağlayıcı", saglayici.kimlik, TercumeAyari.saglayicilar(context).map { Secenek(it.kimlik, it.ad) }, onSec = { k ->
-                    TercumeAyari.sec(context, TercumeAyari.saglayicilar(context).first { it.kimlik == k }); degisti()
+                AcilirSecim("Sağlayıcı", saglayici.kimlik, YzAyari.saglayicilar(context).map { Secenek(it.kimlik, it.ad) }, onSec = { k ->
+                    YzAyari.sec(context, YzAyari.saglayicilar(context).first { it.kimlik == k }); degisti()
                 })
             },
             if (saglayici.kimlik == SaglayiciTarifi.OZEL) ({ AyarSatiri(null, "Adres", alt = adres.ifEmpty { "Yok" }, onClick = { adresAcik = true }) }) else null,
@@ -83,23 +83,23 @@ internal fun TercumeSayfasi() {
             if (anahtarVar) ({ AyarSatiri(MehazIcons.pulse, "Dene", alt = if (deneniyor) "Deneniyor…" else durum, altRenk = if (hata && !deneniyor) MaterialTheme.colorScheme.error else null, onClick = { dene() }) }) else null,
         ).toTypedArray(),
     )
-    Not("Okunan sayfanın metni bu sağlayıcıya gider", modifier = Modifier)
+    Not("Kitap sayfaları ve soruların bu sağlayıcıya gider; notların gitmez", modifier = Modifier)
 
     if (adresAcik) YaziPenceresi("Adres", adres, "https://…/v1", gizli = false, not = null, onKapat = { adresAcik = false }) { y ->
         val d = SohbetBicimi.adresDuzelt(y) ?: return@YaziPenceresi "Adres geçersiz"
-        TercumeAyari.adresYaz(context, d); adresAcik = false; degisti(); null
+        YzAyari.adresYaz(context, d); adresAcik = false; degisti(); null
     }
     if (anahtarAcik) YaziPenceresi(
         "${saglayici.ad} anahtarı", "", "Yapıştır", gizli = true, not = saglayici.anahtarYeri,
-        sil = if (anahtarVar) ({ TercumeAyari.anahtarYaz(context, saglayici, null); anahtarAcik = false; durum = null; degisti() }) else null,
+        sil = if (anahtarVar) ({ YzAyari.anahtarYaz(context, saglayici, null); anahtarAcik = false; durum = null; degisti() }) else null,
         onKapat = { anahtarAcik = false },
     ) { y ->
         // Yapıştırılan anahtarda satır sonu ya da boşluk kalmasın.
         val a = y.filterNot { it.isWhitespace() }
         if (a.length < 8 || a.any { it.code !in 33..126 }) return@YaziPenceresi "Anahtar eksik"
-        TercumeAyari.anahtarYaz(context, saglayici, a); anahtarAcik = false; degisti(); dene(); null
+        YzAyari.anahtarYaz(context, saglayici, a); anahtarAcik = false; degisti(); dene(); null
     }
-    if (modelAcik) ModelSirasi(sunulan.orEmpty(), modeller, onKapat = { modelAcik = false }) { TercumeAyari.modellerYaz(context, saglayici, it); modelAcik = false; degisti() }
+    if (modelAcik) ModelSirasi(sunulan.orEmpty(), modeller, onKapat = { modelAcik = false }) { YzAyari.modellerYaz(context, saglayici, it); modelAcik = false; degisti() }
 }
 
 /** Tek yazı kutulu pencere; [onKaydet] hata iletisi döndürürse kutu açık kalır. */

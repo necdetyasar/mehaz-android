@@ -14,7 +14,7 @@
 #define SQLITE_DQS 0                       /* çift tırnaklı metin dizgesi kabul edilmez */
 #define SQLITE_DEFAULT_FOREIGN_KEYS 1
 #define SQLITE_ENABLE_API_ARMOR 1          /* yanlış API kullanımında çökme yerine hata */
-#define SQLITE_OMIT_LOAD_EXTENSION 1       /* dışarıdan eklenti yüklenmez; sqlite-vec statik derlenir (mehaz_sqlite_vec.c) */
+#define SQLITE_OMIT_LOAD_EXTENSION 1       /* dışarıdan eklenti yüklenmez */
 #define SQLITE_OMIT_DEPRECATED 1
 #define SQLITE_OMIT_SHARED_CACHE 1
 #define SQLITE_LIKE_DOESNT_MATCH_BLOBS 1

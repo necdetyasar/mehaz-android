@@ -1,15 +1,15 @@
 # Me'haz Rehberi
-Uygulamanın özellikleri, ekran ekran, sade dille (4.0.0). Bu belge senin okuman içindir; kodlama için kaynak `PLAN.md` ve `docs/`'tur.
+Uygulamanın özellikleri, ekran ekran, sade dille (4.1.0). Bu belge senin okuman içindir; kodlama için kaynak `PLAN.md` ve `docs/`'tur.
 
 ## Kısaca Me'haz
-Telefonunda çalışan bir İslami ilimler kütüphanesi. İnternete yalnız Şamile'den kitap indirirken ve tercümede bağlanır. Alt çubukta dört sekme vardır: **Araştır · Kütüphane · Defterim · Ayarlar**. Uygulama Araştır'la açılır; Araştır'da iki kez geri kaydırınca çıkılır.
+Telefonunda çalışan bir İslami ilimler kütüphanesi. İnternete yalnız Şamile'den kitap indirirken ve yapay zekâ için bağlanır. Alt çubukta dört sekme vardır: **Araştır · Kütüphane · Defterim · Ayarlar**. Uygulama Araştır'la açılır; Araştır'da iki kez geri kaydırınca çıkılır.
 
-Araştır'ın üç kipi vardır: **Bul · Sor · Tercüme**. Sor ve Tercüme en altta anlatılır.
+Araştır'ın iki kipi vardır: **Bul · Sor**. Sor ve okuyucudaki Tercüme en altta anlatılır.
 
 ## 1. Araştır
 Kitaplarında kelime araması; Türkçe ve Arapça. Hareke ve ş/s gibi farklardan etkilenmez.
 - **+** ile arama seçenekleri: *Tam ifade* ya da *Tüm kelimeler*; Dil (Hepsi · Türkçe · Arapça); kapsam (ilim dalı), müellif, eser.
-- Sonuçlar ilim dalına göre dizilir. Pasaja dokununca kitap o sayfada, kelime boyalı açılır; geri dönünce sonuçlar yerindedir.
+- Sonuçlar ilim dalına göre dizilir, her kitap ayrı karttır; üç yer görünür, gerisi **Devamı**'ndadır. Pasaja dokununca kitap o sayfada, kelime boyalı açılır; geri dönünce sonuçlar yerindedir.
 - Pasajın yanındaki simge onu Defterim › Pasajlar'a kaydeder. **N yeri kaydet** ekrandaki yerlerin hepsini kaydeder; **Geri al** onları siler.
 
 ## 2. Kütüphane
@@ -51,23 +51,19 @@ Eski `Kütüphane.html` okuyucunun birebir aynısı; aynı kod kullanılıyor.
 - **Ayarlar:** Görünüm · Modeller, Arama, Tercüme · Yedekleme, Depolama, Bakım · Hakkında. Her satırın sağında o anki durum yazar. Uygulama her zaman Araştır'la açılır.
 
 ## Gizlilik
-Kitapların, notların ve soruların yalnız telefonunda durur. İnternete iki şeyde bağlanır: Şamile'den kitap indirirken ve tercüme isterken. Tercümede o sayfanın metni seçtiğin yapay zekâ şirketine gider; notların gitmez.
+Kitapların ve notların telefonunda durur. İnternete iki şeyde bağlanır: Şamile'den kitap indirirken ve yapay zekâ için. Tercüme ettiğin sayfa, Sor'a yazdığın soru ve kitaplarının sayfaları seçtiğin yapay zekâ şirketine gider. Notların, vurguların ve Defterim hiç gitmez.
 
 ---
+## Yapay zekâ anahtarı
+1. `aistudio.google.com/apikey` sayfasından ücretsiz anahtar al.
+2. **Ayarlar › Yapay zekâ › Anahtar** kutusuna yapıştır, **Dene** de.
+
+Başka şirketin anahtarını da deneyebilirsin: **Sağlayıcı**'dan seç.
+
 ## Sor
-Sorunu günlük dille yaz: "Burnum kanadı, abdestim gitti mi?" Kitaplarındaki ilgili yerleri gösterir; cevap yazmaz. Önce Türkçe soruyla arar, sonra soruyu Arapçaya çevirip kitapların başlıklarından doğru bölümü seçer ve sıralamayı yeniler. Kitaplarında yoksa "bulunamadı" der. Yanılabilir; yere dokun, kitaptan oku.
+Sorunu günlük dille yaz: "Burnum kanadı, abdestim gitti mi?" Kitaplarının hepsinde arar; Türkçe ve Arapça sayfalardan kısa cevap yazar. Her cümlenin altında kitabı ve sayfası vardır; dokununca o yer açılır. Cevabın altında ilgili yerler kitap kitap durur. Kitaplarında yoksa "bulunamadı" der. Yapay zekâ yanılabilir; kaynağa dokun, kitaptan oku.
 
-Üç model ister (Ayarlar › Modeller, internetsiz çalışır):
-1. **Anlam:** `huggingface.co/ggml-org/embeddinggemma-300M-GGUF` → `embeddinggemma-300M-Q8_0.gguf` (334 MB)
-2. **Eleyici:** `huggingface.co/Q-P1NG/multilingual-reranker-small-GGUF` → `multilingual-reranker-small-v1.2-Q8_0.gguf` (157 MB)
-3. **Dil:** `huggingface.co/litert-community/gemma-4-E4B-it-litert-lm` → `gemma-4-E4B-it.litertlm` (3,2 GB)
-
-Sonra **Ayarlar › Arama › Taranacaklar**'dan önce birkaç kitap seç; tarama bitince Sor'u dene. Sonra "Hepsi" yap, gece şarjda sürsün. Modelin yanındaki anahtar onu kapatır; dosyası kalır. Bul modelsiz de çalışır.
-
-**Pil ısısı:** ağır iş sürerken termometre ve derece görünür. Tarama 38 derecede yavaşlar, 40'ta durup "Soğuyor" yazar, 37'ye inince kendisi sürer.
+Kitap eklediğin anda aranır. Uygulama arka planda kitapları Sor'a daha iyi hazırlar; ilerlemesi **Ayarlar › Arama**'dadır, istersen durdurursun. Günde en çok 4.000 sayfa hazırlanır; ücretsiz hak azalırsa daha az.
 
 ## Tercüme
-1. `aistudio.google.com/apikey` sayfasından anahtar al.
-2. **Ayarlar › Tercüme › Anahtar** kutusuna yapıştır, **Dene** de.
-
-Arapça kitapta **Türkçe** düğmesine bas ya da Araştır'da **Tercüme** kipinden kitabı seç. **Akıcı** düzgün Türkçe verir, **Kırık mana** ibare ibare. Çevrilen sayfa telefonda kalır, internetsiz de açılır. Başka şirketin anahtarını da deneyebilirsin: **Sağlayıcı**'dan seç. Tercümeyi yapay zekâ yazar, yanılabilir; asıl olan üstteki Arapçadır.
+Arapça kitabı okurken alttaki **Tercüme** düğmesine bas: her ibarenin altına Türkçe kırık manası gelir. Çevrilen sayfa telefonda kalır, internetsiz de açılır. Manayı yapay zekâ yazar, yanılabilir; asıl olan Arapçasıdır.

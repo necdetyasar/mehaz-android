@@ -5,21 +5,21 @@ import android.content.Context
 import android.content.Intent
 import tr.mehaz.app.kutuphane.AramaDizinleyici
 import tr.mehaz.app.kutuphane.DizinDurumu
-import tr.mehaz.app.model.AnlamDizinleyici
-import tr.mehaz.app.model.TaramaDurumu
+import tr.mehaz.app.sor.Hazirlayici
+import tr.mehaz.app.sor.HazirlikDurumu
 
 /**
  * Dizin işlerinin tek kapısı: kelime (arama) dizinleyicisini başlatır; yapılacak iş varsa dizinleyici onu arka planda
  * sürdüren [DizinHizmeti]'ni açar. Kitap eklenince, silinince, geri yüklenince ve uygulama açılınca çağrılır.
- * Kelime dizini kendiliğinden kurulur; anlam dizini yalnız kullanıcı bir Anlam modeli eklediyse (3.1.0, K81).
+ * Kelime dizini kendiliğinden kurulur; Sor hazırlığı yapay zekâ anahtarı varsa çalışır (K101).
  */
 object Dizinler {
     private fun ayar(context: Context) = context.applicationContext.getSharedPreferences("dizin", Context.MODE_PRIVATE)
 
     fun baslat(context: Context) {
         AramaDizinleyici.baslat(context.applicationContext)
-        // 3.1.0 (K81): Anlam modeli seçiliyse kitaplar anlam araması için de taranır; model yoksa hemen biter.
-        AnlamDizinleyici.baslat(context.applicationContext)
+        // 4.1.0 (K101): Sor hazırlığı; yapay zekâ anahtarı yoksa hemen biter.
+        Hazirlayici.baslat(context.applicationContext)
     }
 
     /** Kitap eklendi, silindi ya da yedek geri yüklendi: eksik sayfalar dizinlenir. */
@@ -44,18 +44,18 @@ object Dizinler {
     }
 
     /** Bildirim başlığı: iki ayrı iş karışmasın (3.2.1, K83). */
-    fun baslik(arama: DizinDurumu, tarama: TaramaDurumu): String = when {
-        arama !is DizinDurumu.Hazirlaniyor && (tarama is TaramaDurumu.Suruyor || tarama is TaramaDurumu.Bekliyor) -> "Sor için kitaplar taranıyor"
+    fun baslik(arama: DizinDurumu, tarama: HazirlikDurumu): String = when {
+        arama !is DizinDurumu.Hazirlaniyor && (tarama is HazirlikDurumu.Suruyor || tarama is HazirlikDurumu.Bekliyor) -> "Kitaplar Sor'a hazırlanıyor"
         else -> "Arama dizini hazırlanıyor"
     }
 
-    /** İki işin birlikte bildirimi: önce kelime dizini, o bitince kitap taraması gösterilir. */
-    fun ozet(arama: DizinDurumu, tarama: TaramaDurumu): Triple<String, Int, Int> = when {
+    /** İki işin birlikte bildirimi: önce kelime dizini, o bitince Sor hazırlığı gösterilir. */
+    fun ozet(arama: DizinDurumu, tarama: HazirlikDurumu): Triple<String, Int, Int> = when {
         arama is DizinDurumu.Hazirlaniyor -> ozet(arama)
-        tarama is TaramaDurumu.Suruyor -> Triple(
+        tarama is HazirlikDurumu.Suruyor -> Triple(
             "${sayi(tarama.hazir)} / ${sayi(tarama.toplam)} sayfa · %${tarama.hazir * 100L / tarama.toplam.coerceAtLeast(1)}", tarama.hazir, tarama.toplam,
         )
-        tarama is TaramaDurumu.Bekliyor -> Triple("Tarama bekliyor: ${tarama.sebep}", tarama.hazir, tarama.toplam)
+        tarama is HazirlikDurumu.Bekliyor -> Triple(tarama.sebep, tarama.hazir, tarama.toplam)
         else -> ozet(arama)
     }
 }

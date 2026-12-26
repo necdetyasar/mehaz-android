@@ -120,7 +120,7 @@ fun YedekKarti() {
         modifier = Modifier.padding(horizontal = MehazTokens.Space.L.dp),
     )
     Text(
-        YedekHatirlatma.ozet(context) + ". Orijinal dosyalar ve modeller yedeğe girmez.",
+        YedekHatirlatma.ozet(context) + ". Orijinal dosyalar yedeğe girmez.",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(horizontal = MehazTokens.Space.L.dp),

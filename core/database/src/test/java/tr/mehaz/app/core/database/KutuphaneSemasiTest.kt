@@ -45,6 +45,31 @@ class KutuphaneSemasiTest {
         assertEquals(File(System.getProperty("mehaz.semalar"), "v18-etiket.sql").readText(), KutuphaneSemasi.V18)
         assertEquals(File(System.getProperty("mehaz.semalar"), "v19-buyuk-kutuphane.sql").readText(), KutuphaneSemasi.V19)
         assertEquals(File(System.getProperty("mehaz.semalar"), "v20-uc-kip.sql").readText(), KutuphaneSemasi.V20)
+        assertEquals(File(System.getProperty("mehaz.semalar"), "v21-hazirlik.sql").readText(), KutuphaneSemasi.V21)
+    }
+
+    /** 4.0.1 veritabanı (v20): önce yedek; kitap, not ve kırık mana kalır, anlam dizini ve akıcı tercüme gider. */
+    @Test fun v20denV21eAnlamGiderHazirlikGelir() {
+        val dosya = File(klasor.root, "library.db")
+        Veritabani.ac(dosya).use { vt ->
+            GecisYoneticisi.uygula(vt, KutuphaneSemasi.GECISLER.take(20))
+            vt.calistir("INSERT INTO book(id,title,lang,source_sha256,added_at) VALUES('k','K','tr','00',1)")
+            vt.calistir("INSERT INTO page(id,book_id,idx,no,blocks,searchable) VALUES(7,'k',0,1,'[[\"p\",\"su\"]]',1)")
+            vt.calistir("INSERT INTO highlight(id,book_id,page_no,block,start,\"end\",color,quote,note,text_revision,created_at) VALUES('v','k',1,0,0,2,1,'su','not',1,1)")
+            vt.calistir("INSERT INTO sem_gen(id,model_sha256,dim,norm_version,chunk_version,state,created_at) VALUES(1,?,2,1,5,'active',1)", "a".repeat(64))
+            vt.calistir("INSERT INTO sem_chunk(gen,page_id,ord,start,\"end\",text_sha256,embedding,lang) VALUES(1,7,0,0,2,'x',?,'tr')", ByteArray(2))
+            for (g in listOf("akici", "kirik")) vt.calistir("INSERT INTO page_tr VALUES('k',1,?,?,'m','[]',1)", g, "b".repeat(64))
+        }
+        KutuphaneSemasi.ac(dosya, File(klasor.root, "yedek")).use { vt ->
+            assertEquals(1, vt.tek("SELECT count(*) FROM page") { it.int(0) })
+            assertEquals("not", vt.tek("SELECT note FROM highlight") { it.metin(0) })
+            assertEquals(listOf("kirik"), vt.sorgu("SELECT view FROM page_tr") { it.metin(0) })
+            assertEquals(0, vt.tek("SELECT count(*) FROM sqlite_master WHERE name LIKE 'sem%'") { it.int(0) })
+            assertEquals(listOf("ok"), vt.sorgu("PRAGMA integrity_check") { it.metin(0) })
+            vt.calistir("DELETE FROM book")
+            assertEquals(0, vt.tek("SELECT count(*) FROM word_todo") { it.int(0) })
+        }
+        assertEquals(1, File(klasor.root, "yedek").listFiles().orEmpty().size)
     }
 
     /** 3.6.0 veritabanı (v18): önce yedek; kitap ve notlar kalır, eski anlam dizini gider, bütün sayfaların kökü sıraya girer. */
@@ -63,7 +88,6 @@ class KutuphaneSemasiTest {
             assertEquals(3, vt.tek("SELECT count(*) FROM page") { it.int(0) })
             assertEquals(1, vt.tek("SELECT count(*) FROM bookmark") { it.int(0) })
             assertEquals(3, vt.tek("SELECT count(*) FROM word_todo") { it.int(0) })
-            for (t in listOf("sem_gen", "sem_chunk", "sem_sketch")) assertEquals(0, vt.tek("SELECT count(*) FROM $t") { it.int(0) })
         }
         assertEquals(1, File(klasor.root, "yedek").listFiles().orEmpty().size)
     }
@@ -122,16 +146,8 @@ class KutuphaneSemasiTest {
         }
         KutuphaneSemasi.ac(dosya, File(klasor.root, "yedek")).use { vt ->
             assertEquals(KutuphaneSemasi.GECISLER.size, vt.semaSurumu)
-            assertEquals(0, vt.tek("SELECT count(*) FROM sem_chunk") { it.int(0) })
             assertEquals(1, vt.tek("SELECT count(*) FROM page") { it.int(0) })
             assertEquals(1, vt.tek("SELECT count(*) FROM bookmark") { it.int(0) })
-            try {
-                vt.calistir("INSERT INTO sem_gen(id,model_sha256,dim,norm_version,chunk_version,state,created_at) VALUES(1,?,2,1,4,'active',1)", "a".repeat(64))
-                vt.calistir("INSERT INTO sem_chunk(gen,page_id,ord,start,\"end\",text_sha256,embedding,lang) VALUES(1,7,0,0,5,'',?,'fr')", ByteArray(2))
-                fail("dil kısıtı çalışmadı")
-            } catch (e: SqliteHatasi) {
-                assertEquals(19, e.birincilKod)
-            }
         }
         assertEquals(1, File(klasor.root, "yedek").listFiles().orEmpty().size)
     }
@@ -331,20 +347,6 @@ class KutuphaneSemasiTest {
             assertEquals(KutuphaneSemasi.GECISLER.size, vt.semaSurumu)
             assertEquals(7L, vt.tek("SELECT archived_at FROM book") { it.long(0) })
             assertEquals(1, vt.tek("SELECT count(*) FROM saved_passage") { it.int(0) })
-            assertEquals(0, vt.tek("SELECT count(*) FROM sem_gen") { it.int(0) })
-            // Kısıtlar: geçersiz boyut ve aralık reddedilir.
-            for (sql in listOf(
-                "INSERT INTO sem_gen(model_sha256,dim,norm_version,chunk_version,state,created_at) VALUES('${"a".repeat(64)}',0,1,1,'active',1)",
-                "INSERT INTO sem_gen(model_sha256,dim,norm_version,chunk_version,state,created_at) VALUES('kisa',8,1,1,'active',1)",
-                "INSERT INTO sem_gen(model_sha256,dim,norm_version,chunk_version,state,created_at) VALUES('${"a".repeat(64)}',8,1,1,'hazir',1)",
-            )) {
-                try {
-                    vt.calistir(sql)
-                    fail("kabul edilmemeliydi: $sql")
-                } catch (e: SqliteHatasi) {
-                    assertEquals(19, e.birincilKod)
-                }
-            }
         }
         val yedekler = File(klasor.root, "yedek").listFiles().orEmpty()
         assertEquals(1, yedekler.size)
@@ -494,8 +496,8 @@ class KutuphaneSemasiTest {
     @Test fun kurulumTablolariOlusturur() {
         KutuphaneSemasi.ac(File(klasor.root, "library.db"), File(klasor.root, "yedek")).use { vt ->
             assertEquals(KutuphaneSemasi.GECISLER.size, vt.semaSurumu)
-            val tablolar = vt.sorgu("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'page_fts%' AND name NOT LIKE 'page_word%' ORDER BY name") { it.metin(0) }
-            assertEquals(listOf("book", "book_stat", "bookmark", "highlight", "page", "page_edit", "page_tr", "position", "pref", "saved_passage", "search_index", "sem_chunk", "sem_gen", "sem_head", "sem_index", "sem_sketch", "tag", "toc", "toc_user", "word_todo"), tablolar)
+            val tablolar = vt.sorgu("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'page_fts%' AND name NOT LIKE 'page_word%' AND name NOT LIKE 'ask_%' ORDER BY name") { it.metin(0) }
+            assertEquals(listOf("book", "book_stat", "bookmark", "highlight", "page", "page_ask", "page_edit", "page_tr", "position", "pref", "saved_passage", "search_index", "tag", "toc", "toc_user", "word_todo"), tablolar)
             assertEquals(1, vt.tek("SELECT count(*) FROM sqlite_master WHERE name='page_fts'") { it.int(0) })
         }
         // İkinci açılış: şema güncel, yedek gerekmez.

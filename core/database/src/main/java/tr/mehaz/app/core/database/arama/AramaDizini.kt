@@ -114,7 +114,7 @@ class AramaDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
      */
     fun yenidenKur() {
         vt.islem {
-            vt.betik("DROP TABLE IF EXISTS page_fts; $FTS_TANIMI DROP TABLE IF EXISTS page_word; $KOK_TANIMI")
+            vt.betik("DROP TABLE IF EXISTS page_fts; $FTS_TANIMI DROP TABLE IF EXISTS page_word; $KOK_TANIMI DROP TABLE IF EXISTS ask_page; DROP TABLE IF EXISTS ask_one; $SORU_TANIMI")
             vt.calistir("INSERT OR IGNORE INTO word_todo SELECT id FROM page")
             vt.calistir("DELETE FROM search_index")
         }
@@ -144,7 +144,13 @@ class AramaDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
     /** Kökleri yazılmayı bekleyen sayfa var mı (3.7.0, K94). */
     fun kokBekleyen(): Boolean = vt.tek("SELECT 1 FROM word_todo LIMIT 1") { 1 } != null
 
-    private class Kok(val id: Long, val baslik: String, val metin: String, val ham: Triple<String?, String, Boolean>)
+    private class Kok(val id: Long, val baslik: String, val metin: String, val ham: Triple<String?, String, Boolean>, val soru: Soru?)
+
+    /** Sayfanın hazırlık soruları (`page_ask`). [gecerli] değilse sayfa sonradan değişmiştir. */
+    private class Soru(val ozet: String, val sorular: List<String>, val gecerli: Boolean = true)
+
+    /** Yalnız kökleri yazar (hazırlık bitirdikçe). */
+    fun kokleriTamamla(iptalMi: () -> Boolean = { false }) { kokleriYaz(PARTI, iptalMi) { true } }
 
     /** `word_todo`'daki sayfaların köklerini yazar. Yarıda kalırsa nedeni, biterse null. */
     private fun kokleriYaz(parti: Int, iptalMi: () -> Boolean, yerVar: () -> Boolean): Sonuc? {
@@ -154,16 +160,18 @@ class AramaDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
             val l = vt.sorgu(
                 """SELECT p.id, p.title, p.blocks, p.searchable,
                           (SELECT group_concat(x.title, ' ') FROM (SELECT title FROM toc WHERE book_id=p.book_id AND page_no=p.no
-                             UNION ALL SELECT title FROM toc_user WHERE book_id=p.book_id AND page_no=p.no AND hidden=0) x)
-                   FROM word_todo t JOIN page p ON p.id=t.page_id ORDER BY t.page_id LIMIT ?""", parti,
-            ) { r -> Kok(r.long(0), r.metin(4).orEmpty(), "", Triple(r.metin(1), r.metin(2) ?: "[]", r.int(3) == 1)) }
+                             UNION ALL SELECT title FROM toc_user WHERE book_id=p.book_id AND page_no=p.no AND hidden=0) x),
+                          a.source, a.body
+                   FROM word_todo t JOIN page p ON p.id=t.page_id LEFT JOIN page_ask a ON a.book_id=p.book_id AND a.page_no=p.no ORDER BY t.page_id LIMIT ?""", parti,
+            ) { r -> Kok(r.long(0), r.metin(4).orEmpty(), "", Triple(r.metin(1), r.metin(2) ?: "[]", r.int(3) == 1), r.metin(5)?.let { Soru(it, r.metin(6).orEmpty().split('\n').filter { s -> s.isNotBlank() }) }) }
                 .map { k ->
                     val (ad, bloklar, aranir) = k.ham
                     if (!aranir) return@map k
                     val b = SayfaMetni.bolumler(bloklar)
                     val baslik = (listOf(ad.orEmpty(), k.baslik) + b.filter { it.baslik }.map { it.metin }).joinToString(" ")
                     // Aynı başlık birkaç yerden gelir; tekrar, sıralamayı bozmasın.
-                    Kok(k.id, KabaKok.metin(baslik).split(' ').distinct().joinToString(" "), KabaKok.metin(b.joinToString(" ") { it.metin }), k.ham)
+                    Kok(k.id, KabaKok.metin(baslik).split(' ').distinct().joinToString(" "), KabaKok.metin(b.joinToString(" ") { it.metin }), k.ham,
+                        k.soru?.let { s -> Soru(s.ozet, s.sorular.map(KabaKok::metin), Hazirlik.ozet(b.joinToString(" ") { it.metin }) == s.ozet) })
                 }
             vt.islem {
                 if (l.isEmpty()) vt.calistir("DELETE FROM word_todo")
@@ -172,6 +180,15 @@ class AramaDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
                     if (vt.tek("SELECT blocks=? FROM page WHERE id=?", k.ham.second, k.id) { it.int(0) } != 1) continue
                     vt.calistir("DELETE FROM page_word WHERE rowid=?", k.id)
                     if (k.ham.third) vt.calistir("INSERT INTO page_word(rowid,title,text) VALUES(?,?,?)", k.id, k.baslik, k.metin)
+                    vt.calistir("DELETE FROM ask_page WHERE rowid=?", k.id)
+                    vt.calistir("DELETE FROM ask_one WHERE rowid BETWEEN ? AND ?", k.id * 32, k.id * 32 + 31)
+                    val s = k.soru?.takeIf { k.ham.third }
+                    if (s != null && !s.gecerli) {
+                        vt.calistir("DELETE FROM page_ask WHERE source=? AND (book_id,page_no)=(SELECT book_id,no FROM page WHERE id=?)", s.ozet, k.id)
+                    } else if (s != null && s.sorular.isNotEmpty()) {
+                        vt.calistir("INSERT INTO ask_page(rowid,text) VALUES(?,?)", k.id, s.sorular.joinToString(" "))
+                        s.sorular.take(32).forEachIndexed { i, m -> vt.calistir("INSERT INTO ask_one(rowid,text) VALUES(?,?)", k.id * 32 + i, m) }
+                    }
                     vt.calistir("DELETE FROM word_todo WHERE page_id=?", k.id)
                 }
             }
@@ -218,6 +235,9 @@ class AramaDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
 
         /** `semalar/v20-uc-kip.sql` ile aynı (AramaDiziniTest denetler). */
         const val KOK_TANIMI = "CREATE VIRTUAL TABLE page_word USING fts5(title,text,content='',contentless_delete=1,tokenize='unicode61');"
+
+        /** `semalar/v21-hazirlik.sql` ile aynı. */
+        const val SORU_TANIMI = "CREATE VIRTUAL TABLE ask_page USING fts5(text,content='',contentless_delete=1,tokenize='unicode61');\nCREATE VIRTUAL TABLE ask_one USING fts5(text,content='',contentless_delete=1,tokenize='unicode61');"
 
         const val FTS_TANIMI = "CREATE VIRTUAL TABLE page_fts USING fts5(text,content='',contentless_delete=1,tokenize='trigram');"
     }

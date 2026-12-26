@@ -7,9 +7,10 @@ Uygulama bu ekranla açılır. Kutunun altında üç kip: **Bul · Sor · Tercü
 - Bul çok eserde bulduysa pasajlar eser ekrana gelince yüklenir; uzun aramada o ana kadar bulunan sayfa sayısı yazar (K97).
 - Ana ekran: logo, "Me'haz" ve ortada arama kutusu. Kutuya dokununca klavye açılır, alt çubuk gizlenir. Kutuda **+** (Arama seçenekleri) ve **↑** (ara); yazı varken ✕ siler. Klavyedeki Ara tuşu da arar.
 - **Arama seçenekleri:** Eşleşme (*Tam ifade* · *Tüm kelimeler*), Dil (*Hepsi · Türkçe · Arapça*), Kapsam (tüm kütüphane, bir ana dal veya bir alt dal), Müellif, Eser. Okuyucudan "Kitapta ara" ile gelinirse yalnız o kitap. Panel kapanınca klavye önceden açıksa yeniden açılır.
-- **Sonuçlar:** kutu daralıp en üste geçer, solunda yuvarlak geri oku; alt çubuk gizlenir, geri ile ana ekrana dönülür. Sonuçlar ana dal → alt dal düzenindedir (K25); alt dal başına en çok 3 pasaj, altta "Devamı (N)". Tek grup varken dal başlıkları gizlidir. Arapça pasaj sağdan soladır. Dizin eksikse "kısmî sonuç"; süzgeç yüzünden sonuç yoksa sebep ve "Süzgeci kaldır".
+- **Sonuçlar:** kutu daralıp en üste geçer, solunda yuvarlak geri oku; alt çubuk gizlenir, geri ile ana ekrana dönülür. Sonuçlar ana ilim dalı → kitap kartı düzenindedir (K101); kitap başına 3 yer, altta "Devamı (N)". Kur'an-ı Kerim ve meal en üsttedir. Arapça pasaj sağdan soladır. Dizin eksikse "kısmî sonuç"; süzgeç yüzünden sonuç yoksa sebep ve "Süzgeci kaldır".
 - Pasaja dokununca okuyucu tam yerde, boyalı açılır; geri dönünce sonuçlar ve kaydırma yerindedir. Kaydet simgesi pasajı Defterim › Pasajlar'a ekler ya da kaldırır (K34).
 
+- **Sor** (K101): üstte cevap kartı, her cümlenin altında kitap ve sayfa; dokununca o yer boyalı açılır. Altında kitap kartları.
 - Kutu boşken üç örnek (K92); dokununca aranır.
 - **N yeri kaydet** (K93): ekrana gelmiş ve henüz kayıtlı olmayan yerleri Pasajlar'a alır; yerine "N yer kaydedildi · Geri al" gelir.
 
@@ -22,7 +23,7 @@ Uygulama bu ekranla açılır. Kutunun altında üç kip: **Bul · Sor · Tercü
 - Boş kütüphanede ortada "Henüz kitap yok" ve tek düğme: "Kitap ekle" (aynı menü).
 
 ## Okuyucu
-- **Türkçe** düğmesi (K99): sayfanın altında Akıcı ya da Kırık mana; "Yapay zekâ tercümesi" etiketi hep görünür.
+- **Tercüme** düğmesi (K101): kırık mana sayfadaki ibarelerin altında; Arapça olduğu gibi kalır.
 - Kapakta İçindekiler kapalı gelir; ana başlığa dokununca altı açılır (K97).
 `docs/03_OKUYUCU/OKUYUCU.md`, `docs/03_OKUYUCU/ANDROID_UYARLAMA.md` ve `referans/okuyucu/`. Tam ekran.
 
@@ -32,11 +33,11 @@ Alt çubukta kendi sekmesi.
 - **Defterim:** tek sırada eşit bölüm seçici Notlar · Vurgular · Yer İmleri · Pasajlar (Araştırmalar v2.0). Arama bütün bölümlerde birden, sonuç bölüm başlıkları altında (K92); sıra *Esere göre* (küçük kapak, eser adı, kayıt sayısı başlığı altında) veya *En yeni*. Süzgeç (Görev 4.4, satır düzeni K39): Eser (aramalı, çoklu) · Tarih (Tüm zamanlar · Bugün · Son 7 gün · Son 30 gün · Son 1 yıl · Aralık seç…) · Renk (yalnız Vurgular ve Notlar) satırları; dokunulan satırın altında liste açılır; arama ve sıralamayla birlikte; "N / M kayıt"; süzgeç veya arama varken "Tümünü sil" gizli; "Bu bölüm" dışa aktarması süzülmüş kayıtları alır. Kartlar: **Not** — üstte soluk, tırnaklı ilgili cümle, altında not; **Vurgu** — solda vurgu renginde şerit, metin; **Yer imi** — bölüm adı; **Pasaj** — Araştır'dan kaydedilen alıntı, eşleşen kısım boyalı (K34). Altta cilt/sayfa ve tarih. Dokununca tam yere döner (vurgu/nota kaydırılır, pasaj boyalı açılır; geri Defterim'e döner). Kaynak metin veya sayfa değiştiyse kayıt korunur, "konum belirsiz" uyarısı. Dışa aktarma: *Bu bölüm* veya *Tüm Defterim*; metin / Markdown (K34).
 
 ## Ayarlar
-Kök (K86) dört grup: **Görünüm** · **Modeller, Arama, Tercüme** · **Yedekleme, Depolama, Bakım** · **Hakkında**. Satırda ad ve sağda o anki değer. Alt sayfalarda sol üstte yuvarlak geri oku; ok ve kenardan kaydırma bir önceki sayfaya döner. Seçimler satırın hizasında açılan menüyle.
+Kök (K86) dört grup: **Görünüm** · **Yapay zekâ, Arama, Okuma** · **Yedekleme, Depolama, Bakım** · **Hakkında**. Satırda ad ve sağda o anki değer. Alt sayfalarda sol üstte yuvarlak geri oku; ok ve kenardan kaydırma bir önceki sayfaya döner. Seçimler satırın hizasında açılan menüyle.
 - **Görünüm:** Renk modu (Açık · Koyu · Sepya · Sistem), Yazı tipi, Yazı boyutu, Cam efekti, Hareketi azalt. Okuma ayarları okuyucunun içindedir.
-- **Modeller:** Anlam, Eleyici, Dil, Okuma; her modelde Aktif/Pasif anahtarı, satıra dokununca menü. "Ekle" indirilecek dosyanın adresini gösterir.
-- **Tercüme:** sağlayıcı, anahtar kutusu, model sırası, Dene.
-- **Arama:** kelime dizini, kitap taraması, taranacak kitaplar, ilgili/ilgisiz işaretleri.
+- **Yapay zekâ:** sağlayıcı, anahtar kutusu, model sırası, Dene.
+- **Okuma:** yerleşik OCR ve isteğe bağlı Nuqta.
+- **Arama:** kelime dizini, Sor hazırlığı. İlerleme bildirimine dokununca bu sayfa açılır.
 - **Yedekleme:** Kişisel / Tam, **Haftalık yedek** (K92); geri yüklemede önce deneme gösterimi.
 - **Depolama:** toplam ve dağılım; Orijinaller, Temizlik. **Bakım** (K93): sorun yoksa yalnız durum; veritabanı, kayıtlar ve cihaz **Ayrıntı**'da. Yıkıcı işlemden önce etki özeti ve ayrı onay.
 - **Hakkında:** sürüm, Gizlilik, Lisanslar.

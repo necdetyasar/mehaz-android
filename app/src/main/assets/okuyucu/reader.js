@@ -100,41 +100,48 @@ async function renderPage(){const b=cur.b,pi=cur.pi;selbar.classList.remove('on'
  if(CTX.rx&&sm.length){CTX.k=0;sm[0].classList.add('cur');rS.scrollTop=Math.max(0,sm[0].offsetTop-180)}else rS.scrollTop=0;
  if(CTX.hl){const id=CTX.hl;CTX.hl=null;goHl(id)}
  trCiz();if(pi+1<b.nums.length)fetchPage(b,pi+1).catch(()=>{});if(pi>0)fetchPage(b,pi-1).catch(()=>{})}
-/* Tercüme (K99): yalnız kitabın paragrafları gider; tercüme her paragrafın altında, özgün metin hep görünür. */
-let TR={on:false,no:0};const TRC=new Map(),trv=()=>S.prefs.trv==='kirik'?'kirik':'akici';
+/* Tercüme (K99, K101): yalnız kitabın paragrafları gider. Kitabın yazısı yerinde kalır; her ibarenin manası altına CSS ile (data-m) yazılır,
+   metne girmez: vurgu, seçim ve kopya yalnız kitabın yazısını görür. */
+let TR={on:false,no:0};const TRC=new Map(),TRX=/[\u0621-\u064A\u066E-\u06D3][^]*[\u0621-\u064A\u066E-\u06D3]/;
 function trText(bl){const[ty,raw]=bl;let t='';if(ty==='H'){const e=document.createElement('template');e.innerHTML=raw;$$('sup',e.content).forEach(x=>x.remove());t=e.content.textContent}else if(ty==='p'||ty==='q'||/^h\d?$/.test(ty))t=plainOf(raw).t;return t.replace(/\s+/g,' ').trim()}
-const trParas=bls=>expand(bls).map((bl,i)=>[i,trText(bl)]).filter(x=>ARX.test(x[1]));
-async function trIste(b,pi,pre,fresh){const v=trv(),k=b.id+':'+pi+':'+v;if(!fresh&&TRC.has(k))return TRC.get(k);
+const trParas=bls=>expand(bls).map((bl,i)=>[i,trText(bl)]).filter(x=>TRX.test(x[1]));
+async function trIste(b,pi,pre,fresh){const k=b.id+':'+pi;if(!fresh&&TRC.has(k))return TRC.get(k);
  const pg=await getPage(b,pi);if(!pg)throw 0;const ps=trParas(pg[1]);if(!ps.length)return{tr:[]};
  let prev='';if(pi>0){const o=await getPage(b,pi-1),q=o?trParas(o[1]):[];if(q.length)prev=q[q.length-1][1].slice(-500)}
- const m=await ask({t:'tr',bk:b.id,n:pg[0],view:v,ps,prev,sec:secOf(b,pg[0])||'',pre:!!pre,fresh:!!fresh});
+ const m=await ask({t:'tr',bk:b.id,n:pg[0],ps,prev,sec:secOf(b,pg[0])||'',pre:!!pre,fresh:!!fresh});
  if(Array.isArray(m.tr)){TRC.set(k,m);if(TRC.size>12)TRC.delete(TRC.keys().next().value)}return m}
-function trSatir(o){if(!Array.isArray(o)||!Number.isInteger(o[0]))return;const e=pageEl.querySelector(`[data-b="${o[0]}"]`);if(!e)return;const v=o[1];let h;
- if(typeof v==='string')h=`<div class="trb" dir="ltr" lang="tr">${esc(v)}</div>`;
- else if(Array.isArray(v))h=`<div class="trb kr" dir="rtl">${v.map(r=>`<span class="kr1${r[2]?' uy':''}"${r[2]?` data-uy="${esc(String(r[2]))}"`:''}><b>${esc(String(r[0]))}</b><i dir="ltr" lang="tr">${typeof r[1]==='string'?esc(r[1]):'—'}</i></span>`).join('')}</div>`;
- else h='<div class="trb tw" dir="ltr">Bu paragraf tercüme edilemedi</div>';
- e.insertAdjacentHTML('afterend',h)}
+/* İbareler kitabın kelimeleridir, sırası aynıdır: harfler sayılarak yazıdaki yerleri bulunur. */
+function trYerler(e,rows){const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('sup')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}),C=[];
+ for(let n;n=w.nextNode();){const p=n.parentElement.closest('p,div,li,td,th,h1,h2,h3,h4,h5,h6,blockquote')||e;for(let i=0;i<n.data.length;i++)if(!/\s/.test(n.data[i]))C.push([n,i,p])}
+ const R=[];let c=0;for(const r of rows){const h=String(r[0]).replace(/\s+/g,'');if(c+h.length>C.length)return null;for(let i=0;i<h.length;i++)if(C[c+i][0].data[C[c+i][1]]!==h[i])return null;
+  let a=c;for(let i=c;i<c+h.length;i++)if(i+1===c+h.length||C[i+1][2]!==C[i][2]){R.push([C[a],C[i],a===c?r:null]);a=i+1}c+=h.length}return R}
+function trSatir(o){if(!Array.isArray(o)||!Number.isInteger(o[0]))return;const e=pageEl.querySelector(`[data-b="${o[0]}"]`);if(!e)return;
+ const Y=Array.isArray(o[1])?trYerler(e,o[1]):null;if(!Y){e.insertAdjacentHTML('afterend','<div class="trm" dir="ltr">Bu paragraf tercüme edilemedi <button data-ty>Yeniden dene</button></div>');return}
+ e.classList.add('trp');$$('.sm',e).forEach((x,i)=>x.dataset.s=i);
+ for(let i=Y.length-1;i>=0;i--){const[a,z,r]=Y[i];if(!r)continue;const g=document.createRange();g.setStart(a[0],a[1]);g.setEnd(z[0],z[1]+1);const s=document.createElement('span');s.className='kr'+(r[2]?' uy':'');s.dataset.m=typeof r[1]==='string'?r[1]:'—';if(r[2])s.dataset.uy=String(r[2]);s.append(g.extractContents());g.insertNode(s)}
+ /* Boyalı yer iki ibareye bölündüyse tek eşleşme sayılır; bölünmeden kalan boş kabuklar atılır. */
+ const g=new Set;$$('.sm',e).forEach(x=>{if(!x.textContent)x.remove();else if(g.has(x.dataset.s))x.classList.add('dv');else g.add(x.dataset.s)});$$('.hl,.b',e).forEach(x=>{if(!x.textContent)x.remove()})}
+/* Mana ibareden uzunsa satır az genişler, kalanı alt satıra iner. */
+function trEn(){const l=$$('.kr',pageEl).map(e=>[e,e.offsetWidth,e.dataset.m.length]);if(!l.length)return;const f=parseFloat(getComputedStyle(l[0][0],'::after').fontSize)||13;l.forEach(([e,w,n])=>{const t=n*f*.54;if(t>w)e.style.minWidth=Math.round(Math.min(t,Math.max(w*1.35,f*5.5)))+'px'})}
+function trSil(){$$('.trm',pageEl).forEach(e=>e.remove());$$('.kr',pageEl).forEach(e=>e.replaceWith(...e.childNodes));$$('.trp',pageEl).forEach(e=>{e.classList.remove('trp');e.normalize()})}
+/* Yazı uzayıp kısalırken okunan yer ekranda kalır. */
+function trYerinde(is){const y=rS.scrollTop,a=y>4||$('.sm.cur',pageEl)?$('.sm.cur',pageEl)||$$('[data-b]',pageEl).find(e=>e.getBoundingClientRect().bottom>120):null,o=a&&a.getBoundingClientRect().top;is();if(a&&a.isConnected)rS.scrollTop+=a.getBoundingClientRect().top-o}
 async function trCiz(fresh){const no=++TR.no,b=cur.b,pi=cur.pi,bt=$('#trk');bt.style.display=b.rtl?'':'none';bt.classList.toggle('on',TR.on);bt.setAttribute('aria-pressed',TR.on);
- $$('.trb,.trh',pageEl).forEach(e=>e.remove());if(!TR.on||!b.rtl||cur.home)return;const v=trv();
- pageEl.insertAdjacentHTML('afterbegin',`<div class="trh" dir="ltr"><span class="trl">Yapay zekâ tercümesi</span><div class="seg"><button data-tv="akici" class="${v==='akici'?'on':''}">Akıcı</button><button data-tv="kirik" class="${v==='kirik'?'on':''}">Kırık mana</button></div><button class="ib" data-ty aria-label="Yeniden tercüme et">${ic('yenile')}</button><div class="trm"></div></div>`);
- $$('[data-tv]',pageEl).forEach(e=>e.onclick=()=>{if(trv()===e.dataset.tv)return;S.prefs.trv=e.dataset.tv;save();trCiz()});$('[data-ty]',pageEl).onclick=()=>trCiz(true);
- const say=(t,ayar)=>{const e=$('.trm',pageEl);if(!e)return;e.innerHTML=t?esc(t)+(ayar?' <button data-ta>Ayarla</button>':''):'';const a=$('[data-ta]',e);if(a)a.onclick=()=>{flush();send({t:'trset'})}};
- const eski=()=>no!==TR.no||cur.b!==b||cur.pi!==pi||cur.home;
+ if($('.kr,.trm',pageEl))trYerinde(trSil);if(!TR.on||!b.rtl||cur.home)return;
+ const say=(t,ayar)=>{$$('.trm.ust',pageEl).forEach(e=>e.remove());if(!t)return;pageEl.insertAdjacentHTML('afterbegin',`<div class="trm ust" dir="ltr">${esc(t)}${ayar?' <button data-ta>Ayarla</button>':''}</div>`);const a=$('[data-ta]',pageEl);if(a)a.onclick=()=>{flush();send({t:'trset'})}};
+ const eski=()=>no!==TR.no||cur.b!==b||cur.pi!==pi||cur.home;let m=fresh?null:TRC.get(b.id+':'+pi);
  /* Sayfalar hızlı geçilirken her sayfa istenmez. */
- if(!TRC.has(b.id+':'+pi+':'+v)||fresh){say('Tercüme ediliyor…');await new Promise(r=>setTimeout(r,350));if(eski())return}
- let m;try{m=await trIste(b,pi,false,fresh)}catch(e){m={warn:'Tercüme alınamadı.'}}
+ if(!m){say('Tercüme ediliyor…');await new Promise(r=>setTimeout(r,350));if(eski())return;try{m=await trIste(b,pi,false,fresh)}catch(e){m={warn:'Tercüme alınamadı.'}}}
  if(eski())return;if(!Array.isArray(m.tr)){say(typeof m.warn==='string'?m.warn:'Tercüme alınamadı.',m.set===true);return}
- say('');m.tr.forEach(trSatir);$$('.uy',pageEl).forEach(e=>e.onclick=x=>{x.stopPropagation();toast(e.dataset.uy,3000)});
+ trYerinde(()=>{say('');m.tr.forEach(trSatir);trEn()});$$('.kr.uy',pageEl).forEach(e=>e.onclick=x=>{x.stopPropagation();toast(e.dataset.uy,3000)});$$('[data-ty]',pageEl).forEach(e=>e.onclick=()=>trCiz(true));
  if(pi+1<b.nums.length)trIste(b,pi+1,true).catch(()=>{})}
-/* Tercümeden alınan metin kitabın sözü sayılmaz; kopyaya ve paylaşıma etiketi eklenir. */
-const TRK='Yapay zekâ tercümesi';function trSec(){const s=getSelection();if(!s||!s.rangeCount||s.isCollapsed)return false;const r=s.getRangeAt(0);return $$('.trb',pageEl).some(e=>r.intersectsNode(e))}
 /* Görev 4.1: Defterim'den açılınca vurguya kaydırılır, kısa süre çerçevelenir (hareket azaltmada çerçevesiz). */
 function goHl(id){const es=$$('.hl',pageEl).filter(e=>e.dataset.h===id);if(!es.length){toast('Vurgu bu sayfada bulunamadı (konum belirsiz).',3000);return}
  rS.scrollTop=Math.max(0,es[0].offsetTop-180);if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  es.forEach(e=>e.animate([{boxShadow:'0 0 0 3px var(--a1)'},{boxShadow:'0 0 0 3px var(--a1)',offset:.6},{boxShadow:'0 0 0 3px transparent'}],{duration:2200,easing:'ease-out'}))}
 function smBirlestir(){let on=null;for(const e of $$('.sm',pageEl)){const t=on&&on.nextSibling;if(t&&t.nodeType===3&&!/[\p{L}\p{N}]/u.test(t.data)&&t.nextSibling===e){on.append(t);on.append(...e.childNodes);on.classList.add('uzun');e.replaceWith()}else on=e}}
 function setPill(sm){const p=$('#pill');if(!sm||!sm.length){p.classList.remove('on');return}p.classList.add('on');p.dataset.n=sm.length;$('#pc').textContent=`${(CTX.k||0)+1} / ${sm.length}`}
-function stepMatch(d){const sm=$$('.sm',pageEl);if(!sm.length)return;sm[CTX.k||0].classList.remove('cur');CTX.k=((CTX.k||0)+d+sm.length)%sm.length;const e=sm[CTX.k];e.classList.add('cur');rS.scrollTo({top:Math.max(0,e.offsetTop-180),behavior:'smooth'});$('#pc').textContent=`${CTX.k+1} / ${sm.length}`}
+function stepMatch(d){const sm=$$('.sm:not(.dv)',pageEl);if(!sm.length)return;sm[CTX.k||0].classList.remove('cur');CTX.k=((CTX.k||0)+d+sm.length)%sm.length;const e=sm[CTX.k];e.classList.add('cur');rS.scrollTo({top:Math.max(0,e.offsetTop-180),behavior:'smooth'});$('#pc').textContent=`${CTX.k+1} / ${sm.length}`}
 function updBars(){const b=cur.b,n=cur.n;$('#rTitle').innerHTML=`<b>${esc(b.title)}</b><small class="${b.rtl?'ar':''}">${esc(secOf(b,n)||('s. '+n))}</small>`;
  const sl=$('#slider');sl.max=b.nums.length-1;sl.value=cur.pi;$('#pn').innerHTML=`${n}<small>/ ${b.nums[b.nums.length-1]}</small>`;
  $('#bmb').classList.toggle('on',S.marks.some(m=>m.bk===b.id&&m.n===n));$('#bmb').innerHTML=ic('bm')}
@@ -262,15 +269,15 @@ selbar.addEventListener('touchend',e=>{e.preventDefault();e.target.closest('butt
 selbar.addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;if(bt.dataset.v){hlSec(bt.dataset.v);return}const a=bt.dataset.a,i=selInfo();if(!i)return;
  if(a==='copy'){copyText(i.text);return}
  if(a==='share'){if(!i.text.trim())return;send({t:'share',text:i.text.trim()+'\n'+cite()});selbar.classList.remove('on');return}
- if(a==='toc'){if(trSec()){toast('Başlık kitabın kendi metninden seçilir');return}tocAdd(i.text);return}
+ if(a==='toc'){tocAdd(i.text);return}
  if(i.a!==i.z||!i.a){toast('Vurgu için tek paragraf içinde seçim yapın');return}
  const el=i.a,s=offs(el,i.r.startContainer,i.r.startOffset),en=offs(el,i.r.endContainer,i.r.endOffset);if(en<=s)return;
  const h={id:'h'+Date.now(),bk:cur.b.id,n:cur.n,b:+el.dataset.b,s,e:en,c:a==='note'?1:+a[1],t:el.textContent.slice(s,en).slice(0,400),note:'',ts:Date.now()};S.hls.push(h);save();getSelection().removeAllRanges();selbar.classList.remove('on');const st=rS.scrollTop;renderPage().then(()=>{rS.scrollTop=st;if(a==='note')hlSheet(h.id)})});
 const OCRK='OCR – kontrol edilmedi',ocrK=()=>isObj(cur.ex)&&cur.ex.o===1;
-function cite(){return(cur.b.at?`— ${cur.b.title}, ${cur.b.at[cur.n-1]}`:`— ${cur.b.title}, s. ${cur.n}`)+(ocrK()?' · '+OCRK:'')+(trSec()?' · '+TRK:'')}
-function kuyruk(){return S.prefs.cite?'\n'+cite():(ocrK()||trSec()?`\n(${[ocrK()?OCRK:'',trSec()?TRK:''].filter(Boolean).join(' · ')})`:'')}
+function cite(){return(cur.b.at?`— ${cur.b.title}, ${cur.b.at[cur.n-1]}`:`— ${cur.b.title}, s. ${cur.n}`)+(ocrK()?' · '+OCRK:'')}
+function kuyruk(){return S.prefs.cite?'\n'+cite():(ocrK()?`\n(${OCRK})`:'')}
 async function copyText(t){t=t.trim()+kuyruk();send({t:'copy',text:t});toast('Kopyalandı'+(S.prefs.cite?' (kaynakla)':''));selbar.classList.remove('on')}
-document.addEventListener('copy',e=>{if(view!=='reader'||!(S.prefs.cite||ocrK()||trSec()))return;const i=selInfo();if(!i)return;e.clipboardData.setData('text/plain',i.text.trim()+kuyruk());e.preventDefault()});
+document.addEventListener('copy',e=>{if(view!=='reader'||!(S.prefs.cite||ocrK()))return;const i=selInfo();if(!i)return;e.clipboardData.setData('text/plain',i.text.trim()+kuyruk());e.preventDefault()});
 rS.addEventListener('scroll',()=>{if(selbar.classList.contains('hb'))selbar.classList.remove('on','hb')},{passive:true});
 /* 3.7.0 (K94): vurguya dokununca küçük çubuk: çöp kutusu tek dokunuşla kaldırır, renk değiştirir, kalem nota gider. */
 function barYeri(rc){selbar.classList.add('on');const w=selbar.offsetWidth;let top=rc.top-62;if(top<80)top=rc.bottom+14;top=Math.max(80,Math.min(innerHeight-150,top));selbar.style.top=top+'px';selbar.style.left=Math.max(8,Math.min(innerWidth-w-8,rc.left+rc.width/2-w/2))+'px'}
@@ -348,7 +355,7 @@ function ocrBanner(ex){if(!isObj(ex)||(ex.o!==1&&ex.o!==2))return'';const ok=ex.
 function reloadPage(){CACHE.clear();TRC.clear();if(cur&&cur.b&&!cur.home)renderPage()}
 function fail(){document.body.insertAdjacentHTML('afterbegin','<p style="padding:20px;position:relative;z-index:99">Okuyucu açılamadı.</p>')}
 ask({t:'init'}).then(m=>{if(!Array.isArray(m.meta)){fail();return}META=m.meta;BOOKS=META.map((x,i)=>({...x,i,rtl:x.lang==='ar'}));BY=Object.fromEntries(BOOKS.map(b=>[b.id,b]));
- FEAT=isObj(m.features)?m.features:{};KAPAK=isObj(m.cover)?m.cover:{};$('#rsearch').style.display=FEAT.search===true?'':'none';$('#v-reader').classList.toggle('ikinci',FEAT.second===true);TR.on=FEAT.tr===true;if(FEAT.second===true){$('#back').innerHTML=ic('x');$('#back').setAttribute('aria-label','İkinci kitabı kapat')}
+ FEAT=isObj(m.features)?m.features:{};KAPAK=isObj(m.cover)?m.cover:{};$('#rsearch').style.display=FEAT.search===true?'':'none';$('#v-reader').classList.toggle('ikinci',FEAT.second===true);if(FEAT.second===true){$('#back').innerHTML=ic('x');$('#back').setAttribute('aria-label','İkinci kitabı kapat')}
  const st=m.state;if(isObj(st))S={prefs:{...DEF,...(isObj(st.prefs)?st.prefs:{})},pos:isObj(st.pos)?st.pos:{},last:typeof st.last==='string'?st.last:null,marks:Array.isArray(st.marks)?st.marks:[],hls:Array.isArray(st.hls)?st.hls:[]};
  if(isObj(m.sa))setSa(m.sa);READY=true;applyPrefs();
  const o=isObj(m.open)?m.open:{},b=BY[o.bk];

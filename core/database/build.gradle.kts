@@ -18,7 +18,6 @@ val yerelSqliteDerle by tasks.registering(Exec::class) {
         "-o", yerelSqliteKutuphanesi.get().asFile.absolutePath,
         cpp.resolve("mehaz_sqlite_jni.c").absolutePath,
         cpp.resolve("mehaz_sqlite_motor.c").absolutePath,
-        cpp.resolve("mehaz_sqlite_vec.c").absolutePath,
         "-lpthread", "-lm",
     )
 }

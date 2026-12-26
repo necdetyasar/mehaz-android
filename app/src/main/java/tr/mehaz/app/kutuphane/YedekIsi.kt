@@ -12,8 +12,6 @@ import androidx.compose.runtime.setValue
 import tr.mehaz.app.BuildConfig
 import tr.mehaz.app.core.database.KutuphaneSemasi
 import tr.mehaz.app.core.database.MiniJson
-import tr.mehaz.app.model.AnlamDizinleyici
-import tr.mehaz.app.model.PilTasarrufu
 import tr.mehaz.app.core.database.kitap.IptalEdildi
 import tr.mehaz.app.core.database.yedek.Yedek
 import tr.mehaz.app.core.database.yedek.YedekHatasi
@@ -158,7 +156,7 @@ object YedekIsi {
 }
 
 /**
- * Veritabanı dışındaki uygulama ayarları (görünüm; 3.5.0, K92: pil ve tarama seçimleri), yedekte `veri/ayarlar.json`. Okuyucu
+ * Veritabanı dışındaki uygulama ayarları (görünüm), yedekte `veri/ayarlar.json`. Okuyucu
  * ayarları veritabanındadır (`pref`), ayrıca yazılmaz.
  */
 object AyarYedegi {
@@ -178,8 +176,7 @@ object AyarYedegi {
     internal fun normalize(yedekJson: String): String {
         val m = MiniJson.oku(yedekJson) as? Map<*, *> ?: return "{}"
         val g = m["gorunum"] as? Map<*, *>
-        val calisma = m["calisma"] as? Map<*, *>
-        // K60 (1.19.0): arama geçmişi kalktı; eski yedekteki "arama_gecmisi" alanı yok sayılır.
+        // Eski yedeklerdeki "arama_gecmisi" (K60) ve "calisma" (K101) alanları yok sayılır.
         return MiniJson.yaz(
             linkedMapOf<String, Any?>(
                 "gorunum" to linkedMapOf<String, Any?>(
@@ -191,11 +188,7 @@ object AyarYedegi {
                     // K72; eski yedeklerde yok, Varsayılan alınır.
                     "yazi_tipi" to tr.mehaz.app.YaziTipi.anahtardan(g?.get("yazi_tipi") as? String).anahtar,
                 ),
-            ).also { s ->
-                if (calisma != null) s["calisma"] = linkedMapOf<String, Any?>(
-                    "pil_tasarrufu" to (calisma["pil_tasarrufu"] == true), "tarama_sarjda" to (calisma["tarama_sarjda"] == true),
-                )
-            },
+            ),
         )
     }
 
@@ -211,10 +204,6 @@ object AyarYedegi {
             // K72: normalize eski yedekte yoksa "varsayilan" yazar.
             .putString(tr.mehaz.app.ArayuzAyari.YAZI_TIPI, g["yazi_tipi"] as String)
             .commit()
-        (m["calisma"] as? Map<*, *>)?.let {
-            PilTasarrufu.sec(context, it["pil_tasarrufu"] as Boolean)
-            AnlamDizinleyici.yalnizSarjSec(context, it["tarama_sarjda"] as Boolean)
-        }
         Handler(Looper.getMainLooper()).post {
             surum++
         }
@@ -231,7 +220,6 @@ object AyarYedegi {
                     "hareket" to tr.mehaz.app.HareketAyari.anahtardan(g.getString(tr.mehaz.app.ArayuzAyari.HAREKET, null)).anahtar,
                     "yazi_tipi" to tr.mehaz.app.YaziTipi.anahtardan(g.getString(tr.mehaz.app.ArayuzAyari.YAZI_TIPI, null)).anahtar,
                 ),
-                "calisma" to linkedMapOf("pil_tasarrufu" to PilTasarrufu.acik(context), "tarama_sarjda" to AnlamDizinleyici.yalnizSarj(context)),
             ),
         )
     }

@@ -1,7 +1,6 @@
 # Sürümler sabittir; değiştirmeden önce docs/09_KAYNAKLAR.md güncellenir.
 [versions]
 agp = "8.13.0"
-# 3.7.0 (K94): LiteRT-LM 0.21.0 en az 2.3 derleyici ister.
 kotlin = "2.3.21"
 composeBom = "2025.09.00"
 activityCompose = "1.11.0"
@@ -21,7 +20,6 @@ tesseract4android = "4.9.0"
 # ekledi (K49); 1.28.0'da yok. Waraqa v1 modelleri 1.28.0 ile denendi (bilgisayarda, gerçek modelle).
 onnxruntime = "1.28.0"
 # Dil modelini telefonun grafik çipinde çalıştırır (3.7.0, K94). Ağ izni istemez.
-litertlm = "0.21.0"
 
 [libraries]
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
@@ -34,7 +32,6 @@ haze = { group = "dev.chrisbanes.haze", name = "haze", version.ref = "haze" }
 androidx-webkit = { group = "androidx.webkit", name = "webkit", version.ref = "webkit" }
 tesseract4android = { group = "cz.adaptech.tesseract4android", name = "tesseract4android-openmp", version.ref = "tesseract4android" }
 onnxruntime-android = { group = "com.microsoft.onnxruntime", name = "onnxruntime-android", version.ref = "onnxruntime" }
-litertlm-android = { group = "com.google.ai.edge.litertlm", name = "litertlm-android", version.ref = "litertlm" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 
 [plugins]

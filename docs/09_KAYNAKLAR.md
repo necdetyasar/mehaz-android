@@ -13,10 +13,6 @@ Aralık 2026 araştırmasıdır; sürüm ve commit'ler kullanıldıkları görev
 | EmbeddingGemma 308M | Anlam araması. **Görev 6.3:** kullanıcı ONNX dosyasını + `tokenizer.model`'i Model Merkezi'ne ekler (APK'da yok). **1.13.0 (K52):** ya da GGUF dosyasını (ör. ggml-org/embeddinggemma-300M-GGUF, Q8_0); llama.cpp ile çalışır | Gemma kullanım şartları |
 | Qwen3-Embedding 0.6B (Alibaba Qwen) | **1.25.0 (K68):** ikinci anlam modeli seçeneği; kullanıcı GGUF dosyasını (ör. Qwen/Qwen3-Embedding-0.6B-GGUF, Q8_0) Model ekle ile ekler (APK'da yok, indirme yok). llama.cpp ile son belirteç havuzlaması; istem model kartındaki "Instruct: … Query:" biçimi. Seçilince dizin baştan kurulur; Arama ölçümüyle EmbeddingGemma'yla karşılaştırılır | Apache-2.0 |
 | ONNX Runtime Android | Arapça OCR. **Görev 6.3'te sabitlendi: 1.28.0** (1.29.0+ Android paketi ağ telemetrisi ve INTERNET izni ekliyor; K49) | MIT (+ ThirdPartyNotices) |
-| LiteRT-LM (github.com/google-ai-edge/LiteRT-LM) `litertlm-android` 0.21.0; içinde LiteRT 2.5.0 (ynnpack, gpu), Gson 2.14.0 | **3.7.0 (K94):** Dil modelini grafik çipinde çalıştırır | Apache-2.0 |
-| Gemma 4 E4B, LiteRT-LM biçimi (huggingface.co/litert-community/gemma-4-E4B-it-litert-lm) | **3.7.0 (K94):** önerilen Dil modeli; kullanıcı ekler | Apache-2.0 |
-| Multilingual Reranker small v1.2, GGUF Q8_0 (huggingface.co/Q-P1NG/multilingual-reranker-small-GGUF) | **3.7.0 (K94):** önerilen Eleyici; kullanıcı ekler | Apache-2.0 |
-| sqlite-vec | Vektör araması (SQLite içinde). **Görev 6.3'te sabitlendi:** v0.1.9 amalgamation, `core/database/src/main/cpp/sqlite-vec` (kaynak ve özet `KAYNAK.md`) | MIT/Apache-2.0 |
 | SQLite | Veritabanı | Kamu malı |
 | Şamile künyeleri (huggingface.co/datasets/AuthenticIlm/Shamela4_Full_DB; sürüm `SamileListesi.SURUM`) | **3.8.0 (K95):** 8.589 kitabın adı, müellifi, baskısı ve dosya adresi. Kitap metni depoda ve APK'da yoktur; kullanıcı indirir | Sayfada MIT işaretli; aynı sayfa araştırma ve kişisel kullanım der, muhakkik ve yayınevi haklarını hatırlatır. Uygulama ticarî dağıtılacaksa yeniden bakılır |
 | Tesseract OCR — Tesseract4Android (github.com/adaptech-cz/Tesseract4Android) `4.9.0`, `tesseract4android-openmp` (JitPack) | **2.6.0 (K75, Paket B):** taranmış PDF sayfası ve okunamayan satırlar telefonda OCR ile okunur. İçinde Tesseract 5.5.1, Leptonica 1.85.0, libjpeg 9f, libpng 1.6.48 (16 KB sayfa destekli) | Apache-2.0 (Tesseract, Tesseract4Android); Leptonica (BSD-2 benzeri), libjpeg (IJG), libpng (libpng lisansı). Tam metin: uygulamada `lisanslar/tesseract-lisanslari.txt` |
@@ -45,7 +41,6 @@ Sürümler `gradle/libs.versions.toml` ve `gradle/wrapper/gradle-wrapper.propert
 | AndroidX Activity Compose | 1.11.0 (Görev 1.2'de 1.10.1'den yükseltildi: Haze, Activity 1.11.0 istiyor) | 0.1 | Apache-2.0 |
 | AndroidX WebKit (androidx.webkit:webkit) | 1.14.0 | 2.1 | Apache-2.0 |
 | SQLite (resmî amalgamation, `core/database/src/main/cpp/sqlite`, değiştirilmemiş; kaynağı ve özetleri `KAYNAK.md`) | 3.54.1 | 2.2 | Kamu malı (public domain) |
-| sqlite-vec (amalgamation, değiştirilmemiş; `core/database/src/main/cpp/sqlite-vec/KAYNAK.md`) | v0.1.9 | 6.3; 3.1.0'dan beri Sor'un anlam araması | MIT veya Apache-2.0 (MIT metni APK'da) |
 | Android NDK / CMake (yalnız derleme) | 27.3.13750724 / 3.22.1 | 2.2 | Apache-2.0 ve diğerleri (derleme aracı; APK'ya NDK'dan yalnız sistem kütüphanelerine bağlantı girer) |
 | JUnit (yalnız test) | 4.13.2 | 0.1 | EPL-1.0 |
 | Haze (dev.chrisbanes.haze:haze) | 1.7.1 (Compose ui/foundation'ı 1.9.3'e çeker; Gradle bunu sabit çözer) | 1.2 | Apache-2.0 |
@@ -56,6 +51,8 @@ Sürümler `gradle/libs.versions.toml` ve `gradle/wrapper/gradle-wrapper.propert
 | Amiri Quran | google/fonts @ 021c06b (aliftype/amiri 480bb74) | 1.1 | OFL-1.1 |
 
 Lisans metinleri APK'ya girer (`app/src/main/assets/lisanslar/apache-2.0.txt`, `core/designsystem/src/main/assets/lisanslar/`, `core/database/src/main/assets/lisanslar/`) ve Menü > Hakkında > Lisanslar'da gösterilir (`Licenses.kt`; listesi bu tabloyla aynı tutulur).
+
+> **4.1.0 (K101):** LiteRT-LM, sqlite-vec ve telefonda çalışan Dil, Anlam, Eleyici modelleri kalktı; llama.cpp yalnız Nuqta içindir.
 
 ## İncelenecek örnek projeler (kod kopyalanmaz, fikir ve yapı)
 | Proje | Neden |

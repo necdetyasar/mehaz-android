@@ -58,7 +58,7 @@ Normal metinde 4.5:1 kontrast; renk tek gösterge değil (simge + yazı). TalkBa
 - Yol tarif edilmez ("Ayarlar › X'ten aç"); oraya götüren düğme konur.
 - Kısa ama duran yazılar: silme ve geri yükleme uyarıları, "OCR – kontrol edilmedi", "yanılabilir" notları, gizlilik.
 - Hata yazısı tek kısa cümledir: ne oldu, gerekiyorsa ne yapılacak.
-- **Pil ısısı** (termometre ve derece) yalnız ağır iş sürerken o işin yanındadır: kitap taraması, kitap ekleme, Sor, Nuqta, ilerleme bildirimi. 38°'ye kadar yeşil, 38–42° sarı, üstü kırmızı; renkle birlikte derece de yazar.
+- **Pil ısısı** (termometre ve derece) yalnız ağır iş sürerken o işin yanındadır: kelime dizini, kitap ekleme, Nuqta, ilerleme bildirimi. 38°'ye kadar yeşil, 38–42° sarı, üstü kırmızı; renkle birlikte derece de yazar.
 
 ## 10. Onay süreci
 Ekranlar önce uygulamanın içinde "Örnek" etiketli veriyle yapılır (Görev 1.3), kullanıcı telefonda onaylar. Onaylanan ekran görüntüleri görsel karşılaştırma (golden) testi olur. Ayrı bir "UI Lab" uygulaması yoktur.

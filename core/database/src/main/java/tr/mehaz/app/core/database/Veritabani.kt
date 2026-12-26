@@ -123,7 +123,6 @@ class Veritabani private constructor(@Volatile private var db: Long, val dosya: 
 
     internal fun degisenSatir(): Int = synchronized(kilit) { YerelSqlite.degisen(tut()) }
 
-    val sonEklenenId: Long get() = synchronized(kilit) { YerelSqlite.sonEklenen(tut()) }
 
     /** `PRAGMA user_version`: şema sürümü. */
     var semaSurumu: Int

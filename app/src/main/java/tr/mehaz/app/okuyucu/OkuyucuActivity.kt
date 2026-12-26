@@ -237,7 +237,6 @@ class OkuyucuActivity : ComponentActivity() {
                             vurguId = vurguId,
                             kapakRengi = kapakRengi,
                             cilt = cilt,
-                            tercume = intent.getBooleanExtra(EK_TERCUME, false),
                         ),
                     )
                 }
@@ -299,13 +298,13 @@ class OkuyucuActivity : ComponentActivity() {
             is KopruIstegi.Baslik -> baslikIslemi(istek, yanit)
             is KopruIstegi.Tercume -> tercume(istek, yanit)
             KopruIstegi.TercumeAyari -> {
-                startActivity(tr.mehaz.app.MainActivity.tercumeNiyeti(this))
+                startActivity(tr.mehaz.app.MainActivity.ayarNiyeti(this, tr.mehaz.app.MenuSayfa.YAPAY_ZEKA))
                 finish()
             }
         }
     }
 
-    /** Sayfanın tercümesi (K99); sayfa önce saklanandan, yoksa yardımcı uygulamadan gelir. */
+    /** Sayfanın tercümesi (K99); sayfa önce saklanandan, yoksa yapay zekâdan gelir. */
     internal fun tercume(istek: KopruIstegi.Tercume, yanit: JavaScriptReplyProxy) {
         if (istek.istek.kitap != kitapId && istek.istek.kitap != ikinci?.kitapId) {
             yanit.postMessage(Kopru.hataYaniti(istek.id))
@@ -535,7 +534,6 @@ class OkuyucuActivity : ComponentActivity() {
         private const val EK_ARAMA = "arama"
         private const val EK_DEFTER = "defter"
         private const val EK_VURGU = "vurgu"
-        private const val EK_TERCUME = "tercume"
         private var sonAcilis = -10_000L
 
         /** Okuyucudaki "Kitapta ara" isteği; ana ekran Araştır'ı bu kitapla açar ve sıfırlar. */
@@ -553,13 +551,12 @@ class OkuyucuActivity : ComponentActivity() {
             aramaTerimleri: List<String>? = null,
             defterden: Boolean = false,
             vurguId: String? = null,
-            tercume: Boolean = false,
         ) {
             // Hızlı çift dokunuşta iki okuyucu açılmasın (eski kopya sonra eski durumu yazıp silineni geri getirirdi).
             val simdi = android.os.SystemClock.elapsedRealtime()
             if (simdi - sonAcilis < 1000) return
             sonAcilis = simdi
-            val i = Intent(context, OkuyucuActivity::class.java).putExtra(EK_KITAP, kitapId).putExtra(EK_TERCUME, tercume)
+            val i = Intent(context, OkuyucuActivity::class.java).putExtra(EK_KITAP, kitapId)
             if (sayfaNo != null) {
                 i.putExtra(EK_SAYFA, sayfaNo)
                 if (!aramaTerimleri.isNullOrEmpty()) i.putStringArrayListExtra(EK_ARAMA, ArrayList(aramaTerimleri))

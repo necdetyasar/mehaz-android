@@ -33,7 +33,7 @@ class KopruTest {
     @Test
     fun ikinciOkuyucu() {
         val m = MiniJson.oku(Kopru.baslatYaniti(1, "[]", null, "a", 5, 0, 16, true, ikinci = true)) as Map<*, *>
-        assertEquals(mapOf("search" to true, "orig" to false, "origNone" to false, "tr" to false, "second" to true), m["features"])
+        assertEquals(mapOf("search" to true, "orig" to false, "origNone" to false, "second" to true), m["features"])
         assertEquals(mapOf("t" to "goto", "n" to 7.0), MiniJson.oku(Kopru.sayfayaGit(7)))
         assertEquals(mapOf("t" to "prefs", "prefs" to mapOf("theme" to "night")), MiniJson.oku(Kopru.ayarlar("""{"prefs":{"theme":"night"},"marks":[]}""")!!))
         assertNull(Kopru.ayarlar("""{"marks":[]}"""))
@@ -93,11 +93,11 @@ class KopruTest {
         assertEquals(true, m["ok"])
         assertEquals(mapOf("bk" to "a", "n" to null), m["open"])
         assertEquals(mapOf("top" to 24.0, "bottom" to 16.0), m["sa"])
-        assertEquals(mapOf("search" to false, "orig" to false, "origNone" to false, "tr" to false, "second" to false), m["features"])
+        assertEquals(mapOf("search" to false, "orig" to false, "origNone" to false, "second" to false), m["features"])
         assertNull(m["state"])
         // Paket B (K75): özgün PDF cihazdaysa okuyucu "Özgün sayfa" düğmesini gösterir.
         val o = MiniJson.oku(Kopru.baslatYaniti(1, "[]", null, "a", null, 0, 0, false, ozgunSayfa = true)) as Map<*, *>
-        assertEquals(mapOf("search" to false, "orig" to true, "origNone" to false, "tr" to false, "second" to false), o["features"])
+        assertEquals(mapOf("search" to false, "orig" to true, "origNone" to false, "second" to false), o["features"])
     }
 
     /** Görev 3.2: Araştır sonucundan açılış; terimler okuyucuya gider, uygun olmayan terim atılır. */
@@ -105,7 +105,7 @@ class KopruTest {
     fun initReplyCarriesSearchTermsOnlyWithPage() {
         val m = MiniJson.oku(Kopru.baslatYaniti(1, "[]", null, "a", 12, 0, 0, true, listOf("kuran i kerim", "الصلاه"))) as Map<*, *>
         assertEquals(mapOf("bk" to "a", "n" to 12.0, "q" to listOf("kuran i kerim", "الصلاه")), m["open"])
-        assertEquals(mapOf("search" to true, "orig" to false, "origNone" to false, "tr" to false, "second" to false), m["features"])
+        assertEquals(mapOf("search" to true, "orig" to false, "origNone" to false, "second" to false), m["features"])
         // Sayfa yoksa terim gönderilmez.
         val m2 = MiniJson.oku(Kopru.baslatYaniti(1, "[]", null, "a", null, 0, 0, true, listOf("kuran"))) as Map<*, *>
         assertEquals(mapOf("bk" to "a", "n" to null), m2["open"])
@@ -206,12 +206,12 @@ class KopruTest {
 
     @Test
     fun tercumeIstegiDenetlenir() {
-        val i = (Kopru.cozumle("""{"t":"tr","id":4,"bk":"k1","n":12,"view":"kirik","ps":[[0,"نص"],[3,"آخر"]],"prev":"","sec":"باب","pre":true}""") as KopruIstegi.Tercume).istek
+        val i = (Kopru.cozumle("""{"t":"tr","id":4,"bk":"k1","n":12,"ps":[[0,"نص"],[3,"آخر"]],"prev":"","sec":"باب","pre":true}""") as KopruIstegi.Tercume).istek
         assertEquals(listOf(0, 3), i.paragraflar.map { it.blok })
         assertEquals(true, i.onden)
         assertEquals(false, i.yenile)
         assertEquals("باب", i.bab)
-        for (b in listOf("""{"t":"tr","id":4,"bk":"k1","n":12,"view":"x","ps":[]}""", """{"t":"tr","id":4,"bk":"k 1","n":12,"view":"akici","ps":[]}""", """{"t":"tr","id":4,"bk":"k1","n":12,"view":"akici","ps":[["a","b"]]}"""))
+        for (b in listOf("""{"t":"tr","id":4,"bk":"k1","ps":[]}""", """{"t":"tr","id":4,"bk":"k 1","n":12,"ps":[]}""", """{"t":"tr","id":4,"bk":"k1","n":12,"ps":[["a","b"]]}"""))
             assertEquals(null, Kopru.cozumle(b))
         assertEquals("{\"id\":4,\"ok\":true,\"warn\":\"a\\\"b\",\"set\":true}", Kopru.tercumeYaniti(4, tr.mehaz.app.tercume.TercumeServisi.Yanit.Olmadi("a\"b", true)))
     }

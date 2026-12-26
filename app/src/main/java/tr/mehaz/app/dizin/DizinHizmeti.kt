@@ -15,18 +15,19 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
 import tr.mehaz.app.MainActivity
+import tr.mehaz.app.MenuSayfa
 import tr.mehaz.app.PilIsisi
 import tr.mehaz.app.R
 import tr.mehaz.app.kutuphane.AramaDizinleyici
 import tr.mehaz.app.kutuphane.DizinDurumu
-import tr.mehaz.app.model.AnlamDizinleyici
-import tr.mehaz.app.model.TaramaDurumu
+import tr.mehaz.app.sor.Hazirlayici
+import tr.mehaz.app.sor.HazirlikDurumu
 
 /**
  * Kelime dizinini uygulama kapalıyken ve ekran kilitliyken de tamamlayan ön plan hizmeti (Görev 6.3
  * düzeltmesi, K49). Bildirimde ilerleme ve Durdur düğmesi görünür. İş sürerken işlemci uyanık tutulur (kısmi uyanık
  * kalma kilidi); beklerken (ısı, pil) bırakılır. İki dizin de bitince ya da beklenecek bir şey kalmayınca kendini kapatır.
- * Ağ kullanmaz; yalnız telefondaki kitaplardan dizin üretir.
+ * Kelime dizini ağ kullanmaz; Sor hazırlığı kitap sayfalarını yapay zekâya sorar (K101).
  *
  * Tür "özel kullanım" (specialUse): "veri eşitleme" türü Android 15'te günde 6 saatle sınırlı; büyük kütüphanede ilk dizin bundan
  * uzun sürebilir (kullanıcı onayı, K49). Uygulama Play Store'dan dağıtılmıyor.
@@ -69,15 +70,15 @@ class DizinHizmeti : Service() {
         if (!calisiyor) return
         val arama = AramaDizinleyici.durum
         val aramaBitti = arama is DizinDurumu.Hazir || arama is DizinDurumu.Hata || arama is DizinDurumu.YerYok
-        if (aramaBitti && !AnlamDizinleyici.isVar) {
+        if (aramaBitti && !Hazirlayici.isVar) {
             Dizinler.bekliyorKaydet(this, false)
             bitir()
             return
         }
         // Tarama ısı ya da pil yüzünden beklerken işlemci uyanık tutulmaz.
-        val isliyor = arama is DizinDurumu.Hazirlaniyor || arama is DizinDurumu.Bilinmiyor || (AnlamDizinleyici.isVar && AnlamDizinleyici.durum !is TaramaDurumu.Bekliyor)
+        val isliyor = arama is DizinDurumu.Hazirlaniyor || arama is DizinDurumu.Bilinmiyor || (Hazirlayici.isVar && Hazirlayici.durum !is HazirlikDurumu.Bekliyor)
         // İlerleme uzun süre değişmiyorsa (takılmış iş) işlemci boşuna uyanık tutulmaz.
-        val ozet = Dizinler.ozet(arama, AnlamDizinleyici.durum)
+        val ozet = Dizinler.ozet(arama, Hazirlayici.durum)
         val simdi = SystemClock.elapsedRealtime()
         if (ozet != sonOzet) {
             sonOzet = ozet
@@ -128,14 +129,15 @@ class DizinHizmeti : Service() {
             )
         }
         val ac = PendingIntent.getActivity(
-            this, 0, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            // Numara ayrı: aynı numaralı öteki bildirimlerin niyetini değiştirmesin.
+            this, BILDIRIM_NO, MainActivity.ayarNiyeti(this, MenuSayfa.ARAMA),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val (metin, hazir, toplam) = Dizinler.ozet(AramaDizinleyici.durum, AnlamDizinleyici.durum)
+        val (metin, hazir, toplam) = Dizinler.ozet(AramaDizinleyici.durum, Hazirlayici.durum)
         val yazi = metin + PilIsisi.ek(this)
         return Notification.Builder(this, KANAL)
             .setSmallIcon(R.drawable.ic_launcher_monochrome)
-            .setContentTitle(Dizinler.baslik(AramaDizinleyici.durum, AnlamDizinleyici.durum))
+            .setContentTitle(Dizinler.baslik(AramaDizinleyici.durum, Hazirlayici.durum))
             .setContentText(yazi)
             .setStyle(Notification.BigTextStyle().bigText(yazi))
             .setOngoing(true)

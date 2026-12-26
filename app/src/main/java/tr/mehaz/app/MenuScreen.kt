@@ -56,14 +56,14 @@ import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
 
 /**
- * Ayarlar sekmesinin sayfaları (3.3.1, K86): kökte Görünüm · Modeller, Arama · Yedekleme, Depolama, Bakım ·
+ * Ayarlar sekmesinin sayfaları (3.3.1, K86): kökte Görünüm · Yapay zekâ, Arama, Okuma · Yedekleme, Depolama, Bakım ·
  * Hakkında; diğerleri bunların alt sayfasıdır. Yeni ayar bu gruplardan birine girer; aynı iş iki sayfada bulunmaz.
  */
 enum class MenuSayfa(val title: String) {
     GORUNUM("Görünüm"),
-    MODELLER("Modeller"),
+    YAPAY_ZEKA("Yapay zekâ"),
     ARAMA("Arama"),
-    TERCUME("Tercüme"),
+    OKUMA("Okuma"),
     YEDEKLEME("Yedekleme"),
     DEPOLAMA("Depolama"),
     ORIJINALLER("Orijinaller"),
@@ -118,9 +118,9 @@ fun MenuScreen(
         SubpageHeader(sayfa.title, onBack = { state.geri() })
         when (sayfa) {
             MenuSayfa.GORUNUM -> GorunumSayfasi(theme, onThemeChange, glassUserEnabled, onGlassUserEnabledChange, glassExplanation)
-            MenuSayfa.MODELLER -> ModellerSayfasi()
-            MenuSayfa.ARAMA -> AramaAyarSayfasi(onModeller = { ac(MenuSayfa.MODELLER) })
-            MenuSayfa.TERCUME -> TercumeSayfasi()
+            MenuSayfa.YAPAY_ZEKA -> YzSayfasi()
+            MenuSayfa.ARAMA -> AramaAyarSayfasi(onYapayZeka = { ac(MenuSayfa.YAPAY_ZEKA) })
+            MenuSayfa.OKUMA -> OkumaSayfasi()
             MenuSayfa.YEDEKLEME -> YedekKarti()
             MenuSayfa.DEPOLAMA -> DepolamaSayfasi(ac)
             MenuSayfa.ORIJINALLER -> OrijinalDosyalarSayfasi()

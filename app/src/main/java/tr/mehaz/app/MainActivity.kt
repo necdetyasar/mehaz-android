@@ -125,8 +125,8 @@ class MainActivity : ComponentActivity() {
     /** "Paylaş" ya da "Birlikte aç" ile gelen dosyalar (3.0.3): yalnız content: adresleri; uygulamanın kendi dosyaları alınmaz. */
     private fun paylasilaniAl(i: Intent?) {
         if (i == null) return
-        if (i.getBooleanExtra(EK_TERCUME, false)) {
-            if (i.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) tercumeAc = true
+        i.getStringExtra(EK_AYAR)?.let { ad ->
+            if (i.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) ayarAc = MenuSayfa.entries.firstOrNull { it.name == ad }
             return
         }
         if (i.getBooleanExtra(EK_KITAP_EKLE, false)) {
@@ -152,12 +152,12 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         private const val EK_KITAP_EKLE = "kitap-ekle"
-        private const val EK_TERCUME = "tercume"
+        private const val EK_AYAR = "ayar"
 
-        /** Okuyucuda tercüme ayarı eksikse Ayarlar'ın o sayfası açılır (K99). */
-        var tercumeAc by mutableStateOf(false)
+        /** Bildirim ya da okuyucu Ayarlar'ın bir sayfasını istedi; ana ekran açar ve sıfırlar (K99, K101). */
+        var ayarAc by mutableStateOf<MenuSayfa?>(null)
 
-        fun tercumeNiyeti(context: Context): Intent = niyet(context).putExtra(EK_TERCUME, true)
+        fun ayarNiyeti(context: Context, sayfa: MenuSayfa): Intent = niyet(context).putExtra(EK_AYAR, sayfa.name)
 
         private fun niyet(context: Context) = Intent(context, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)

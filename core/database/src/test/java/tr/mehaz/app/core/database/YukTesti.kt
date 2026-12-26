@@ -3,11 +3,9 @@ package tr.mehaz.app.core.database
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
-import tr.mehaz.app.core.database.anlam.AnlamDizini
-import tr.mehaz.app.core.database.anlam.Gomucu
 import tr.mehaz.app.core.database.arama.AramaDizini
 import tr.mehaz.app.core.database.arama.AramaNormu
-import tr.mehaz.app.core.database.arama.KelimeArama
+import tr.mehaz.app.core.database.arama.SorArama
 import tr.mehaz.app.core.database.arama.LafizArama
 import tr.mehaz.app.core.database.arama.LafizSorgusu
 import tr.mehaz.app.core.database.kitap.KitapSayilari
@@ -15,8 +13,6 @@ import tr.mehaz.app.core.database.kitap.Kitaplik
 import tr.mehaz.app.core.database.sistem.Depolama
 import tr.mehaz.app.core.database.yedek.Yedek
 import java.io.File
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
 
 /**
  * Yük ölçümü (K97): MEHAZ_YUK=<klasör> verilince çalışır, normalde atlanır. Uydurma, kısa sayfalar; sayfa sayısı Şamile'nin
@@ -53,8 +49,7 @@ class YukTesti {
             }
             val o = a.ozet(s("kelbir"), null)
             sure("Bul pasajları (40 kitap)") { o.kitaplar.take(40).sumOf { a.bulgular(s("kelbir"), it.kitap, -1, 3).size } }
-            sure("kök araması") { KelimeArama(vt).ara(listOf("kelbir kelyedi kelaltmis kelsekiz kelyetmisbin"), setOf("tr", "ar"), null, 40).size }
-            sure("anlam izi taraması") { AnlamDizini(vt).ara("a".repeat(64), FloatArray(768) { if (it % 3 == 0) 1f else -0.5f }, "ar", null, 20).size }
+            sure("kök araması") { SorArama(vt).ara("kelbir kelyedi kelaltmis", List(11) { "kelbir ${ad(it * 97)} ${ad(it * 1013)}" }, null, 50).size }
             sure("yer dağılımı") { Depolama.dagilim(vt) }
             val y = File(k, "kisisel.db").also { it.delete() }
             sure("kişisel kopya") { Yedek.kopyala(dosya, y, false); y.length() shr 10 }
@@ -95,20 +90,6 @@ class YukTesti {
             if (b % 1000 == 0) println("YUK kuruluyor $b ${(System.nanoTime() - t) / 1_000_000_000} sn")
         }
         vt.calistir("DELETE FROM word_todo")
-        // Parça izleri: sayfa başına bir (asıl oran 2–3; süre doğru orantılıdır).
-        AnlamDizini(vt).calis(object : Gomucu {
-            override val ozet = "a".repeat(64)
-            override val boyut = 768
-            override fun belgeler(parcalar: List<Pair<String?, String>>) = parcalar.map { FloatArray(768) { 1f } }
-        }, listOf("k0"))
-        val gen = vt.tek("SELECT id FROM sem_gen") { it.long(0) }!!
-        val bit = ByteArray(96 * 1000)
-        for (b in 0 until sayfa / kitapBoyu) {
-            val ids = ByteBuffer.allocate(8000).order(ByteOrder.LITTLE_ENDIAN)
-            repeat(1000) { ids.putLong(100_000L + b * 1000L + it) }
-            for (i in bit.indices step 8) ByteBuffer.wrap(bit).putLong(i, r.nextLong())
-            vt.calistir("INSERT INTO sem_sketch(gen,book_id,lang,ids,bits) VALUES(?,?,'ar',?,?)", gen, "k$b", ids.array(), bit)
-        }
         println("YUK kuruldu ${(System.nanoTime() - t) / 1_000_000_000} sn, ${vt.dosya!!.length() shr 20} MB")
     }
 }

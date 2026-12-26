@@ -9,9 +9,6 @@
 #include "mehaz_sqlite_ayar.h"
 #include "sqlite/sqlite3.h"
 
-/* sqlite-vec (Görev 6.3a), mehaz_sqlite_vec.c içinde statik derlenir (ayrı derleme birimi). */
-int sqlite3_vec_init(sqlite3 *db, char **pzErrMsg, const sqlite3_api_routines *pApi);
-
 #define DISA __attribute__((visibility("default")))
 #define FN(ad) Java_tr_mehaz_app_core_database_YerelSqlite_##ad
 
@@ -69,13 +66,6 @@ DISA JNIEXPORT jlong JNICALL FN(ac)(JNIEnv *env, jclass c, jbyteArray yol, jint 
         return 0;
     }
     sqlite3_extended_result_codes(db, 1);
-    /* Vektör işlevleri (vec_distance_cosine vb.) her bağlantıda kayıtlı olur. */
-    r = sqlite3_vec_init(db, NULL, NULL);
-    if (r != SQLITE_OK) {
-        dbHatasi(env, db, r);
-        sqlite3_close_v2(db);
-        return 0;
-    }
     return (jlong)(intptr_t)db;
 }
 

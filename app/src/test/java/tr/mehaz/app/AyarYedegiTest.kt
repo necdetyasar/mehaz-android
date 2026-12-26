@@ -32,9 +32,10 @@ class AyarYedegiTest {
 
     /** 3.5.0 (K92): pil ve tarama seçimleri yedekte; eski yedekte yoksa şimdiki ayar kalır, tanınmayan bölüm atılır. */
     @Test
-    fun calismaAyarlari() {
+    fun eskiBolumlerAlinmaz() {
         fun oku(j: String) = MiniJson.oku(AyarYedegi.normalize(j)) as Map<*, *>
         assertEquals(setOf("gorunum"), oku("""{"ezber":{"hoca":[1]},"bildirim":{"ses":"x"}}""").keys)
-        assertEquals(mapOf("pil_tasarrufu" to true, "tarama_sarjda" to false), oku("""{"calisma":{"pil_tasarrufu":true}}""")["calisma"])
+        // K101: telefondaki modellerin ayarları kalktı.
+        assertEquals(setOf("gorunum"), oku("""{"calisma":{"pil_tasarrufu":true}}""").keys)
     }
 }

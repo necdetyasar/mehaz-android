@@ -7,12 +7,6 @@ import java.security.MessageDigest
 /** Sayfanın bir paragrafı; [blok] okuyucudaki yeri, [metin] kitabın kendi metni. */
 data class Paragraf(val blok: Int, val metin: String)
 
-/** Tercümenin iki görünüşü; [kod] veritabanında ve okuyucuda aynıdır. */
-enum class Gorunus(val kod: String) {
-    AKICI("akici"), KIRIK("kirik");
-    companion object { fun bul(kod: String?) = entries.firstOrNull { it.kod == kod } }
-}
-
 /** Terimlerin doğru seçilmesi için gönderilen kitap bilgisi. */
 data class KitapBaglami(val kitap: String, val muellif: String?, val dal: String?, val bab: String?)
 
@@ -22,28 +16,29 @@ data class KitapBaglami(val kitap: String, val muellif: String?, val dal: String
  */
 object TercumeMetni {
     /** Bir istekte en çok Arapça harf; uzun sayfa bölünür. */
-    private const val AKICI_HARF = 6_000
-    private const val KIRIK_HARF = 2_600
+    private const val ISTEK_HARF = 2_600
     private const val ONCEKI_HARF = 350
 
-    private const val AKICI = """Sen klasik Arapça İslamî eserleri Türkçeye çeviren, medrese usulünü bilen bir mütercimsin.
-- Metni eksiksiz çevir; hiçbir cümleyi atlama, özetleme, yorum ekleme.
-- Olumsuzluk, istisna ve şartları dikkatle aktar; hükmü tersine çevirme.
-- Terimleri kitabın ilim dalına göre, Türkçe dinî literatürdeki yerleşik karşılığıyla yaz.
-- Metin kapalıysa anlaşılması için zorunlu kelimeyi köşeli ayraç içinde ekle.
-- Harf bozuksa tahmin etme; o kelimeyi (?) ile bırak.
-- Her paragrafı kendi numarasıyla, aynı sırada yaz: [1] ... [2] ... Başka hiçbir şey yazma."""
-
-    private const val KIRIK = """Sen medrese usulüyle kırık mana veren bir hocasın. Metni sırasını bozmadan anlamlı ibarelere ayır (çoğunlukla 2-4 kelime; harf-i cer ile ismini, muzaf ile muzafun ileyhi, sıfat ile mevsufu ayırma) ve her ibarenin Türkçe manasını yaz.
-- Her paragrafın numarasını tek başına bir satıra yaz: [1]. Altına satır satır: ibare | mana
+    /** Kırık mana (3.2.0, K82; 4.1.0, K101). "Mana:" satırı ekrana gelmez: ibareler ona bakarak yazılınca zayıflamıyor. */
+    const val SISTEM = """Sen medrese usulüyle kırık mana veren bir hocasın. Her numaralı paragraf için:
+- Numarayı tek başına bir satıra yaz: [1]
+- Altına "Mana:" ile başlayan bir satırda paragrafın tamamını doğru Türkçeyle çevir.
+- Sonra metni sarf, nahiv, cümle yapısı ve anlam bütünlüğüne göre, sırasını bozmadan anlamlı ibarelere ayır; her satıra: ibare | mana
+Kurallar:
 - İbareyi metinden aynen kopyala; hiçbir kelimeyi atlama, ekleme, tekrarlama.
-- Mana ibarenin cümledeki görevini ve kitabın ilim dalındaki terim anlamını yansıtsın; olumsuzluk ve istisna manada görünsün.
-- Başka hiçbir şey yazma."""
+- Kelimeleri mekanik şekilde parçalama: harf-i cer ile ismini, muzaf ile muzafun ileyhi, sıfat ile mevsufu, fiil ile failini ayırma. İbare çoğunlukla 2-4 kelimedir.
+- Mana kısa olsun; ibarenin cümledeki görevine ve "Mana:" satırındaki çeviriye uysun. Terimleri kitabın ilim dalına göre yaz. Olumsuzluğu, şartı ve istisnayı aynen koru.
+- Metne dayanmayan yorum veya bilgi ekleme; başka hiçbir şey yazma.
+Örnek:
+[1]
+Mana: Güneş doğarken namaz kılmak caiz değildir; güneş batarken de yalnız o günün ikindisi kılınabilir.
+ولا تجوز الصلاة | Namaz kılmak caiz olmaz
+عند طلوع الشمس | Güneş doğarken
+إلا عصر يومه | Ancak o günün ikindisi müstesna
+عند غروبها | Güneş batarken"""
 
-    fun sistem(g: Gorunus): String = if (g == Gorunus.AKICI) AKICI else KIRIK
-
-    /** Tercüme edilecek paragraflar: içinde Arapça harf olanlar. */
-    fun cevrilecek(l: List<Paragraf>): List<Paragraf> = l.filter { p -> p.metin.count(BelgeMetni::arapcaHarf) >= 2 }
+    /** Tercüme edilecek paragraflar: içinde Arapça kelime olanlar (yalnız çizgi, sayı ya da işaret değil). */
+    fun cevrilecek(l: List<Paragraf>): List<Paragraf> = l.filter { p -> p.metin.count { it.isLetter() && BelgeMetni.arapcaHarf(it) } >= 2 }
 
     /** Sayfanın metni değişince (OCR düzeltmesi, yenilenen kitap) eski tercüme gösterilmez. */
     fun ozet(l: List<Paragraf>): String {
@@ -52,17 +47,16 @@ object TercumeMetni {
         return md.digest().joinToString("") { "%02x".format(it) }
     }
 
-    /** Bir istekte numaralanan parça; uzun paragraf kırık manada birden çok parçadır. */
+    /** Bir istekte numaralanan parça; uzun paragraf birden çok parçadır. */
     data class Parca(val blok: Int, val metin: String)
 
-    fun istekler(l: List<Paragraf>, g: Gorunus): List<List<Parca>> {
-        val parcalar = if (g == Gorunus.AKICI) l.map { Parca(it.blok, it.metin) } else l.flatMap { p -> KirikMana.parcala(p.metin).map { Parca(p.blok, it) } }
-        val sinir = if (g == Gorunus.AKICI) AKICI_HARF else KIRIK_HARF
+    fun istekler(l: List<Paragraf>): List<List<Parca>> {
+        val parcalar = l.flatMap { p -> KirikMana.parcala(p.metin).map { Parca(p.blok, it) } }
         val r = ArrayList<List<Parca>>()
         var suren = ArrayList<Parca>()
         var boy = 0
         for (p in parcalar) {
-            if (suren.isNotEmpty() && boy + p.metin.length > sinir) { r += suren; suren = ArrayList(); boy = 0 }
+            if (suren.isNotEmpty() && boy + p.metin.length > ISTEK_HARF) { r += suren; suren = ArrayList(); boy = 0 }
             suren += p
             boy += p.metin.length
         }
@@ -95,29 +89,18 @@ object TercumeMetni {
         return r.toList()
     }
 
-    /** Akıcı tercüme kabul edilebilir mi: Türkçe yazılmış ve özetlenmemiş (aşırı kısa değil). */
-    fun akiciUygun(asil: String, tercume: String): Boolean {
-        val a = asil.count(BelgeMetni::arapcaHarf)
-        val arap = tercume.count(BelgeMetni::arapcaHarf)
-        val latin = tercume.count { it.isLetter() } - arap
-        return latin > arap && (a < 60 || latin >= a * EN_AZ_BOY)
-    }
-    private const val EN_AZ_BOY = 0.45
-
     // ------------------------------------------------------------ saklama
 
-    /** Paragraf başına sonuç; ikisinden biri doludur, ikisi de boşsa tercüme alınamadı. */
-    data class Sonuc(val blok: Int, val metin: String?, val ibareler: List<KirikMana.Satir>?)
+    /** Paragraf başına ibareler; null: tercüme alınamadı. */
+    data class Sonuc(val blok: Int, val ibareler: List<KirikMana.Satir>?)
 
-    fun yaz(l: List<Sonuc>): String = MiniJson.yaz(
-        l.map { s -> listOf(s.blok, s.metin ?: s.ibareler?.map { listOf(it.arapca, it.mana, it.uyari) }) },
-    )
+    fun yaz(l: List<Sonuc>): String = MiniJson.yaz(l.map { s -> listOf(s.blok, s.ibareler?.map { listOf(it.arapca, it.mana, it.uyari) }) })
 
     /** Saklanan metin okuyucuya olduğu gibi gider; bozuksa null. */
     fun gecerliMi(json: String): Boolean = runCatching {
         (MiniJson.oku(json) as List<*>).all { o ->
             val a = o as List<*>
-            a.size == 2 && a[0] is Double && (a[1] == null || a[1] is String || (a[1] as List<*>).all { s -> (s as List<*>).size == 3 && s[0] is String })
+            a.size == 2 && a[0] is Double && (a[1] == null || (a[1] as List<*>).all { s -> (s as List<*>).size == 3 && s[0] is String })
         }
     }.getOrDefault(false)
 }

@@ -19,9 +19,9 @@ class AgTest {
         assertTrue(Ag.izinli(Ag.Is.KITAP, kitap))
         assertFalse(Ag.izinli(Ag.Is.KITAP, Ag.KITAP_KOKU + "../../../baska"))
         assertFalse(Ag.izinli(Ag.Is.KITAP, "https://huggingface.co/baska"))
-        assertTrue(Ag.izinli(Ag.Is.TERCUME, "https://ornek.com/v1/chat/completions"))
-        assertFalse(Ag.izinli(Ag.Is.TERCUME, "http://ornek.com/v1/chat/completions"))
-        assertFalse(Ag.izinli(Ag.Is.TERCUME, "https://ornek.com/yukle"))
+        assertTrue(Ag.izinli(Ag.Is.SOHBET, "https://ornek.com/v1/chat/completions"))
+        assertFalse(Ag.izinli(Ag.Is.SOHBET, "http://ornek.com/v1/chat/completions"))
+        assertFalse(Ag.izinli(Ag.Is.SOHBET, "https://ornek.com/yukle"))
         assertFalse(Ag.izinli(Ag.Is.MODELLER, kitap))
         assertEquals(Ag.IZINSIZ, Ag.gonder("https://ornek.com/yukle", "x", "{}", 1000).durum)
     }

@@ -50,13 +50,13 @@ object Sistem {
         val gecici: Long,
         val bosYer: Long,
         /** Model dosyaları (Anlam, Dil, Nuqta) ve saklanan orijinal kitap dosyaları (3.3.1, K86). */
-        val modeller: Long,
+        val nuqta: Long,
         val orijinaller: Long,
         val orijinalSayisi: Int,
     ) {
         val kitaplar: Long get() = dagilim?.let { it.kitaplar + it.aramaDizini } ?: 0L
         val diger: Long get() = (dagilim?.let { it.kisisel + it.bos + it.diger } ?: 0L) + bekleyen + guvenlikKopyalari + gecici
-        val toplam: Long get() = modeller + kitaplar + orijinaller + diger
+        val toplam: Long get() = nuqta + kitaplar + orijinaller + diger
     }
 
     data class Ozet(
@@ -216,7 +216,7 @@ object Sistem {
             kayitlar = kayitlar,
             kategoriler = kategoriler,
             isSuruyor = isSuruyor,
-            depolama = DepolamaOzeti(dagilim, File(dosya.path + "-wal").length(), kopyalar, gecici, bos, boy(File(app.filesDir, "modeller")) + boy(File(app.filesDir, "nuqta")), ozgun.sumOf { it.boyut }, ozgun.size),
+            depolama = DepolamaOzeti(dagilim, File(dosya.path + "-wal").length(), kopyalar, gecici, bos, boy(NuqtaMotoru.klasor(app)), ozgun.sumOf { it.boyut }, ozgun.size),
             semaSurumu = sema,
             motor = runCatching { "SQLite ${Veritabani.motorSurumu}" }.getOrDefault("SQLite"),
         )

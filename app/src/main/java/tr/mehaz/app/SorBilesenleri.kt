@@ -4,141 +4,66 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import tr.mehaz.app.core.database.arama.LafizArama
+import tr.mehaz.app.core.designsystem.LocalMehazColors
 import tr.mehaz.app.core.designsystem.MehazTokens
-import tr.mehaz.app.model.AnlamDizinleyici
-import tr.mehaz.app.model.Ceviri
-import tr.mehaz.app.model.ModelRolu
-import tr.mehaz.app.model.Modeller
-import tr.mehaz.app.model.TaramaDurumu
+import tr.mehaz.app.sor.SorYeri
+import tr.mehaz.app.yz.YapayZeka
+import tr.mehaz.app.yz.YzAyari
+import tr.mehaz.app.yz.YzIsi
 
-/** Sor'un başlangıç ekranında, kutunun altında: model yoksa ya da tarama sürüyorsa tek satır bilgi. */
+/** Sor'un başlangıç ekranında, kutunun altında: anahtar yoksa ekleme düğmesi. */
 @Composable
-internal fun SorHazirligi(onAramaAyari: () -> Unit, onModeller: () -> Unit) {
+internal fun SorHazirligi(onYapayZeka: () -> Unit) {
     val context = LocalContext.current
-    LaunchedEffect(Unit) { Modeller.yukle(context) }
-    val pasif = Modeller.liste != null && ModelRolu.ANLAM !in Modeller.secili
-    val eleyicisiz = Modeller.liste != null && ModelRolu.ELEYICI !in Modeller.secili
-    val metin = when {
-        Modeller.liste == null -> null
-        pasif -> "Anlam modeli pasif"
-        ModelRolu.ELEYICI !in Modeller.secili -> "Eleyici modeli pasif"
-        else -> when (val d = AnlamDizinleyici.durum) {
-            is TaramaDurumu.Suruyor -> "Taranıyor · %${yuzde(d.hazir, d.toplam)}"
-            is TaramaDurumu.Bekliyor -> "Tarama bekliyor · ${d.sebep}"
-            is TaramaDurumu.Durduruldu -> "Tarama durdu · %${yuzde(d.hazir, d.toplam)}"
-            is TaramaDurumu.Hata -> "Tarama durdu"
-            else -> null
-        }
-    } ?: return
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        TextButton(onClick = if (pasif || eleyicisiz) onModeller else onAramaAyari) { Text(metin, textAlign = TextAlign.Center) }
-        if (AnlamDizinleyici.durum is TaramaDurumu.Suruyor && !pasif && !eleyicisiz) PilIsisi()
-    }
+    if (!remember { YzAyari.isVar(context, YzIsi.SOR) }) TextButton(onClick = onYapayZeka) { Text("Yapay zekâ anahtarı ekle") }
 }
 
 internal fun yuzde(hazir: Int, toplam: Int): Int = if (toplam <= 0) 0 else (hazir * 100L / toplam).toInt()
 
-/** Sor sonuçlarının üstü: kaç yer, Arapça sorunun durumu, taranmamış kitap uyarısı. */
+/** Sor sonucunun üstü (K101): cevap, her cümlesinin altında dokununca o sayfayı açan kaynağı; cevap yoksa sebebi. */
 @Composable
-internal fun SorBasligi(s: AramaSonucu.Anlam, yeniVar: Boolean, onYeni: () -> Unit) {
+internal fun SorCevabi(s: AramaSonucu.Cevap, yakinAcik: Boolean, onYakin: () -> Unit, onYapayZeka: () -> Unit, onAc: (SorYeri) -> Unit) {
     val gri = MaterialTheme.colorScheme.onSurfaceVariant
-    val kucuk = MaterialTheme.typography.bodySmall
     val r = s.sor
-    Column(verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.XS.dp)) {
-        Text(
-            when {
-                r.bulunamadi -> "“${r.soru}” bulunamadı."
-                r.yerler.isEmpty() && r.ceviri == Ceviri.Suruyor -> "Türkçesi bulunamadı, Arapçasına bakılıyor."
-                r.yerler.isEmpty() -> "İlgili yer bulunamadı."
-                else -> "${r.yerler.size} yer · yapay zekâ buldu, yanılabilir"
-            },
-            style = if (r.bulunamadi) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium,
-            color = if (r.bulunamadi) MaterialTheme.colorScheme.onSurface else gri,
-        )
-        if (!r.bulunamadi && r.yerler.isNotEmpty() && r.eksik.isNotEmpty() && r.ceviri !is Ceviri.Hazir) {
-            Text("Geçmeyen: ${r.eksik.joinToString(", ")}", style = kucuk, color = gri)
-        }
-        if (r.tarananKitap < r.toplamKitap) {
-            Text("${r.tarananKitap} / ${r.toplamKitap} kitap tarandı", style = kucuk, color = gri)
-        }
-        when (val c = r.ceviri) {
-            Ceviri.Gereksiz -> Unit
-            Ceviri.Suruyor -> Row(verticalAlignment = Alignment.CenterVertically) {
-                CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
-                Spacer(Modifier.width(MehazTokens.Space.S.dp))
-                Text("Arapça kitaplara bakılıyor", style = kucuk, color = gri)
-                PilIsisi(Modifier.padding(start = MehazTokens.Space.S.dp))
+    val kitaplar = remember(s) { s.kitaplar.associateBy { it.id } }
+    if (r.cevap.isNotEmpty()) CardColumn {
+        Column(Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.S.dp), verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.XS.dp)) {
+            r.cevap.forEach { c ->
+                val k = kitaplar[c.yer.bulgu.kitap] ?: return@forEach
+                Column(Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = "Kitapta bu sayfayı aç") { onAc(c.yer) }) {
+                    Text(c.metin, style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        listOfNotNull(k.baslik, k.cilt, "${k.birim ?: "s."} ${c.yer.bulgu.sayfaNo}", if (c.yer.bulgu.ocr == 1) "OCR – kontrol edilmedi" else null).joinToString(" · "),
+                        style = MaterialTheme.typography.labelLarge, color = LocalMehazColors.current.accent, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.heightIn(min = 36.dp).wrapContentHeight(Alignment.CenterVertically),
+                    )
+                }
             }
-            Ceviri.ModelYok -> Text("Yalnız Türkçe arandı · Dil modeli pasif", style = kucuk, color = gri)
-            Ceviri.Olmadi -> Text("Yalnız Türkçe arandı", style = kucuk, color = gri)
-            is Ceviri.Hazir -> {
-                Text("Modelin çevirisi:", style = kucuk, color = gri)
-                Text(c.metin, style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Rtl), color = gri, modifier = Modifier.fillMaxWidth())
-            }
+            Text("Yapay zekâ yazdı, yanılabilir", style = MaterialTheme.typography.bodySmall, color = gri)
         }
-        if (yeniVar) OutlinedButton(onClick = onYeni) { Text("Yeni sonuçlar") }
     }
-}
-
-@Composable
-internal fun SorSonu(s: AramaSonucu.Anlam, yukleniyor: Boolean, onDaha: () -> Unit) {
-    if (!s.sor.dahaVar) return
-    OutlinedButton(onClick = onDaha, enabled = !yukleniyor, modifier = Modifier.fillMaxWidth()) {
-        Text(if (yukleniyor) "Getiriliyor…" else "Daha fazla")
+    r.not?.let { n ->
+        Text(n.message.orEmpty(), style = MaterialTheme.typography.bodyMedium, color = gri)
+        if (n.sebep == YapayZeka.Sebep.ANAHTAR) TextButton(onClick = onYapayZeka, contentPadding = PaddingValues(0.dp)) { Text("Anahtar ekle") }
+        if (r.yerler.isEmpty() && r.yakin.isEmpty()) Text("Bulunamadı", style = MaterialTheme.typography.bodyLarge)
     }
-}
-
-/** İlgisiz görülen yerler gizlidir; süzgeç yanılmış olabilir diye istenince açılır (3.2.0, K82). */
-@Composable
-internal fun ElenenYerler(s: AramaSonucu.Anlam, yukleniyor: Boolean, onGoster: () -> Unit) {
-    if (s.sor.dahaVar || (s.sor.elenen == 0 && !s.sor.bulunamadi) || s.sor.ceviri == Ceviri.Suruyor) return
-    TextButton(onClick = onGoster, enabled = !yukleniyor, modifier = Modifier.fillMaxWidth()) {
-        Text(if (s.sor.yerler.isEmpty()) "Yine de göster" else "Az ilgililer", textAlign = TextAlign.Center)
-    }
-}
-
-/** Aynı metin başka kitaplarda da varsa tek satırda söylenir; dokununca o kitaplar açılır (3.2.1, K83). */
-@Composable
-internal fun KopyaYerler(s: AramaSonucu.Anlam, b: LafizArama.Bulgu, onAc: (LafizArama.Bulgu, String) -> Unit) {
-    val k = s.sor.kopyalar[b.kitap to b.sira] ?: return
-    var acik by remember(s, b.kitap, b.sira) { mutableStateOf(false) }
-    TextButton(onClick = { acik = !acik }, contentPadding = PaddingValues(horizontal = MehazTokens.Space.XS.dp)) {
-        Text(if (acik) "Kitapları gizle" else "${k.size} kitapta daha var")
-    }
-    if (acik) k.forEach { y ->
-        val kitap = s.kitaplar.firstOrNull { it.id == y.bulgu.kitap } ?: return@forEach
-        Text(
-            listOfNotNull(kitap.baslik, kitap.cilt, "${kitap.birim ?: "s."} ${y.bulgu.sayfaNo}").joinToString(" · "),
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.fillMaxWidth().heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)
-                .clickable(role = Role.Button, onClickLabel = "Kitapta bu sayfayı aç") { onAc(y.bulgu, y.metin) }
-                .padding(MehazTokens.Space.XS.dp),
-        )
+    if (r.not == null && r.yerler.isEmpty()) {
+        Text("“${r.soru}” bulunamadı.", style = MaterialTheme.typography.titleMedium)
+        if (r.yakin.isNotEmpty() && !yakinAcik) TextButton(onClick = onYakin, contentPadding = PaddingValues(0.dp)) { Text("Yakın yerleri göster") }
     }
 }

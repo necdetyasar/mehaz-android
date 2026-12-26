@@ -28,60 +28,30 @@ Büyük kütüphanede (K97) eşleşenler dizinden akarak sayılır, bellekte yal
 ```
 sorgu → normalize → kapsam + filtre → dizin anlık görüntüsü
 eşleşmeler → aynı eser/sayfa/aralık tekrarları ayıklanır
-ana dal → alt dal grupla (eserin birincil alt dalı; taksonomi sırası; K25)
-her alt dal: en iyi 3 farklı pasaj; "Devamı (N)" 20'şer
-alt dallar ve devamı sayfalı (imleç); tüm sonuç belleğe alınmaz
+ana dal → her eser ayrı kart (taksonomi sırası; Kur'an-ı Kerim'de mushaf ve meal önce; K101)
+her eser: ilk 3 pasaj; "Devamı (N)" 20'şer
+devamı sayfalı (imleç); tüm sonuç belleğe alınmaz
 ```
 - Sayılar kesin hesaplandıysa kesin; değilse "en az" veya "kısmî".
 - Pasaj: eser adı, müellif, gerekirse cilt, gerçek sayfa etiketi, 2–4 satır kesit, eşleşme boyalı.
 - Dokununca okuyucu tam sayfada, eşleşmeler boyalı açılır; altta "k / n" ve yukarı/aşağı (okuyucu davranışı).
-- Test: aynı kelime çok sayfada, alt dal başına üç, aynı bulgu iki kez görünmez, sayfa bağlantıları doğru, tekrar yok, işlenmemiş kitap yüzünden "sonuç yok" denmez.
+- Test: aynı kelime çok sayfada, kitap başına üç, aynı bulgu iki kez görünmez, sayfa bağlantıları doğru, tekrar yok, işlenmemiş kitap yüzünden "sonuç yok" denmez.
 
-## 6. Anlam dizini (3.1.0, K81)
-- Kod: `core/database/anlam` (`Parcalayici`, `AnlamDizini`). Şema v6 + v14. Türetilmiş veridir, yedeğe girmez.
-- Parça: 80 kelimelik pencere, 70 kelime adım (3.7.0, K94; önce 40/30); başlık parçaya eklenir; hareke modele verilmez. Her parçanın dili (`tr` / `ar`) harflerinden belirlenir.
-- Vektörler int8 olarak `library.db` içinde. Her vektörün bit izi `sem_sketch` tablosundadır (şema v19): önce bütün izler puanlanır, en iyi adaylar (en az 1.000, en çok 5.000) tam vektörle ölçülür. İz, vektörle aynı işlemde yazılır.
-- **Kuşak = model dosyasının SHA-256'sı + boyut + kural sürümleri.** Modellerin dizinleri yan yana durur; yeni model taranırken eskisi aramada kalır, geri dönünce yeniden tarama gerekmez. Model kaldırılınca dizini silinir.
-- Tarama kitap kitap, kaldığı yerden sürer; bildirimde görünür. Isı yüksekse, pil %15 ve altındaysa ya da pil tasarrufu açıksa (şarjda değilken) ve yer azsa bekler. Kullanıcı taranacak kitapları seçebilir, durdurup sürdürebilir.
+## 6. Sor (4.1.0, K101)
+```
+soru → yapay zekâ: arama ifadeleri (2 açık soru, 4 Türkçe, 5 Arapça ifade); boşsa "bulunamadı"
+telefon: her ifade için bm25, üç dizinde → sıralar birleştirilir → en iyi 40 sayfa
+yapay zekâ: 40 sayfa (en çok 3.000 harf) → cevap veren sayfalar + 1–5 cümle, her cümlede 4–12 kelimelik aynen alıntı
+kod: alıntı sayfada aranır (hareke, noktalama, büyük harf sayılmaz; baştaki "و/ف" ve tek harflik OCR farkı hoş görülür); bulunmayan cümle atılır; hiçbiri bulunmazsa bir kez yeniden sorulur
+```
+- Dizinler: `page_word` (sayfanın kökleri), `ask_page` ve `ask_one` (hazırlık soruları). Hazırlanmamış kitap geride kalmaz: listenin bir bölümü yalnız sayfa metninden dolar. Aynı metin başka kitapta da varsa bir kez alınır.
+- Metin, kitap adı, sayfa ve alıntı veritabanından gösterilir; model yalnız numara, cümle ve alıntı yazar. Yanlış numara verdiyse alıntının geçtiği sayfa kullanılır.
+- Alıntının bulunması cümlenin doğru anlaşıldığını ispatlamaz; ekranda "Yapay zekâ yazdı, yanılabilir" yazar.
+- Cevap yoksa "bulunamadı" ve **Yakın yerleri göster**. Anahtar, internet ya da hak yoksa sorunun kendi kelimeleri aranır ve sebep yazılır.
+- Kapsam ve süzgeç Bul ile ortaktır. Sözlük yoktur.
+- Kod: `app/sor/SorServisi`, `SorIstemi`; `core/database/arama/SorArama`, `Kelimeler`. Ölçüm: `docs/07_KALITE/SOR_SINAVI.md`.
 
-## 7. Sor (3.1.0, K81)
-```
-v = vektör(soru);  sonuç hemen gösterilir
-Dil modeli varsa: ar = çevir(soru) → denetle (Arapça harf, tek satır, kısa) → v = v + vektör(ar) → yeniden sırala
-tr = en yakın 10 sayfa (Türkçe parçalar);  ar = en yakın 10 sayfa (Arapça parçalar)
-gösterim: tr1, ar1, tr2, ar2 … → üst dal → alt dal → eser; en ilgili olan önce; "Daha fazla göster" her dilde 10 daha (en çok 100)
-```
-- İki dilin puanları birbiriyle kıyaslanmaz, yalnız sıraları birleştirilir.
-- Kapsam ve süzgeç Bul ile ortaktır; Dil süzgeci parçanın diline de uygulanır.
-- Metin, sayfa, bölüm veritabanından gelir; model cevap yazmaz. Arapça soru "modelin çevirisi" diye gösterilir.
-- Dokununca okuyucu o sayfada açılır, bulunan parça boyanır.
-- Taranmamış kitap varsa sayısı yazılır. Anlam araması bütün yerleri bulmayı garanti etmez; "yapay zekâ buldu, yanılabilir" yazılır.
-- Sözlük yoktur.
-### Eleyici ve bölüm seçimi (3.7.0, K94; 4.0.0, K98)
-Eleyici modeli varken yukarıdaki sıra ve aşağıdaki "İlgisizleri ayırma" kullanılmaz:
-```
-v        = vektör(soru) + vektör(çeviri)
-konu     = Dil modeli sorunun konusunun kitaplardaki adını yazar (Türkçe, Arapça); ekranda gösterilmez
-başlıklar = kitapların İçindekiler başlıklarından soru, çeviri ve konunun her birine en yakın 20'si
-bölümler = Dil modeli bu numaralı listeden en çok 4 numara seçer (listede olmayan numara atılır)
-v2       = v + vektör(bölümler) + vektör(konu)
-adaylar  = anlam(v) ∪ anlam(v2) ∪ kelime kökü (page_word, bm25) ∪ başlığında kelime geçenler
-puan     = en büyük Eleyici(soru | çeviri | ilk iki bölüm başlığı, parça)
-sıra     = 1/(10+anlam sırası) + 1/(10+Eleyici sırası)
-göster   = hiçbir puan ≥ esik değilse "bulunamadı"; yoksa puan ≥ altEsik olanlar, onar onar
-```
-- Türkçe sonuç hemen gelir; çeviri ve bölüm seçimi bitince sıra yenilenir. İlk aramada yer yoksa "bulunamadı" denmez, son söz beklenir.
-- Dil modeli yoksa bölüm seçilmez, çeviri olmaz; arama sürer. Anlam taraması bitmemiş kitap kelimeyle aranır.
-- Bir iki kelimelik yazıda kelime kapısı sürer. Yalın kelimede ("kelbir") geçmesi yeter; soruysa ("Ofsayt nedir?") esik de aranır.
-- Başlık vektörleri `sem_head` tablosundadır; tarama her kitabın başlıklarını sayfalarından önce yazar.
-- Kod: `SorServisi`, `SorAramasi`, `EleyiciKurali`, `KelimeArama`, `AnlamDizini.basliklar`, `Istemler.KONU`, `Istemler.BOLUM`. Sınırlar `tarifler.json`'da. Ölçüm: `docs/07_KALITE/SOR_SINAVI.md`.
-
-### İlgisizleri ayırma, Eleyici yokken (3.2.0, K82)
-Anlam araması her zaman en yakın yerleri verir; kitaplarda konu yoksa onlar da ilgisizdir.
-```
-sondalar.json: konu dışı 36 soru (Türkçe + Arapça) → her modelin dizininde en yakın yerlerinin uzaklığı → sınırlar
-yer gösterilir: uzaklık ≤ sıkı sınır  ya da  (sorunun kelimesi yerde geçiyor ve uzaklık ≤ gevşek sınır)
-```
-- Sınır her model, soru dili ve kitap dili için ayrı; bir iki kelimelik yazının sıkı sınırı ayrıdır. `files/model/sinir/<model>.json`; tarama bitince ölçülür, taranan sayfa %20 değişince yenilenir. Yedeğe girmez.
-- Elenen yer varsa listenin altında **Az ilgililer**; hiç yer kalmadıysa **Yine de göster**.
-- Kusursuz değildir: ilgisiz bir kelime birkaç yer verebilir, zayıf Türkçe-Arapça modelde ve Dil modeli yokken doğru bir Arapça yer elenebilir.
+## 7. Hazırlık (4.1.0, K101)
+- Kitap eklendiği anda aranır. Arka planda yapay zekâ her sayfanın cevapladığı sekiz soruyu günlük dille yazar (`page_ask`); arama onlara da bakar. Sorular hiçbir yerde gösterilmez, kaynak sayılmaz.
+- Yalnız tarifinde `hazirlik` modeli olan sağlayıcıda çalışır. İstekte en çok 8 sayfa, günde en çok 4.000 sayfa. Hak bitince ertesi gün, bağlantı yoksa uygulama açılınca sürer; pil tasarrufunda bekler. **Durdur · Devam** Ayarlar › Arama'dadır.
+- Sayfa değişirse soruları silinir, yeniden hazırlanır. Yedeğe girer; dizinleri girmez.

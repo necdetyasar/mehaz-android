@@ -31,6 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -47,6 +48,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import tr.mehaz.app.sor.Hazirlayici
+import tr.mehaz.app.sor.HazirlikDurumu
 import tr.mehaz.app.core.database.kitap.KitapSonucu
 import tr.mehaz.app.core.designsystem.AppTheme
 import tr.mehaz.app.core.designsystem.LocalMehazColors
@@ -291,7 +294,6 @@ internal fun AyarlarKok(tema: AppTheme, onAc: (MenuSayfa) -> Unit) {
     val context = LocalContext.current
     LaunchedEffect(Unit) {
         Sistem.yenile(context)
-        tr.mehaz.app.model.Modeller.yukle(context)
     }
     ScreenTitle("Ayarlar")
     val o = Sistem.ozet
@@ -304,25 +306,23 @@ internal fun AyarlarKok(tema: AppTheme, onAc: (MenuSayfa) -> Unit) {
     )
     AyarGrubu(
         {
-            val nuqta = remember { tr.mehaz.app.kutuphane.NuqtaMotoru.kurulu(context) != null && tr.mehaz.app.kutuphane.OcrAyarlari.aktif(context) }
-            satir(MehazIcons.sliders, MenuSayfa.MODELLER, "${tr.mehaz.app.model.Modeller.secili.size + if (nuqta) 1 else 0} aktif")
+            val s = remember { tr.mehaz.app.yz.YzAyari.secili(context) }
+            satir(MehazIcons.research, MenuSayfa.YAPAY_ZEKA, if (remember { tr.mehaz.app.yz.YzAyari.anahtarVar(context, s) }) s.ad else "Anahtar yok")
         },
         {
-            val t = tr.mehaz.app.model.AnlamDizinleyici.durum
             satir(
                 MehazIcons.search, MenuSayfa.ARAMA,
-                when (t) {
-                    is tr.mehaz.app.model.TaramaDurumu.Suruyor -> "%${yuzde(t.hazir, t.toplam)}"
-                    is tr.mehaz.app.model.TaramaDurumu.Bekliyor -> "%${yuzde(t.hazir, t.toplam)}"
-                    is tr.mehaz.app.model.TaramaDurumu.Durduruldu -> "%${yuzde(t.hazir, t.toplam)}"
-                    is tr.mehaz.app.model.TaramaDurumu.Hata -> "Durdu"
+                when (val h = Hazirlayici.durum) {
+                    is HazirlikDurumu.Suruyor -> "%${yuzde(h.hazir, h.toplam)}"
+                    is HazirlikDurumu.Bekliyor -> "%${yuzde(h.hazir, h.toplam)}"
+                    is HazirlikDurumu.Durduruldu -> "%${yuzde(h.hazir, h.toplam)}"
                     else -> null
                 },
             )
         },
         {
-            val s = remember { tr.mehaz.app.tercume.TercumeAyari.secili(context) }
-            satir(MehazIcons.tercume, MenuSayfa.TERCUME, if (remember { tr.mehaz.app.tercume.TercumeAyari.anahtarVar(context, s) }) s.ad else "Anahtar yok")
+            val nuqta = remember { tr.mehaz.app.kutuphane.NuqtaMotoru.kurulu(context) != null && tr.mehaz.app.kutuphane.OcrAyarlari.aktif(context) }
+            satir(MehazIcons.sliders, MenuSayfa.OKUMA, if (nuqta) "Nuqta" else null)
         },
     )
     AyarGrubu(
@@ -456,22 +456,12 @@ internal fun GorunumSayfasi(
 
 // ───────────────────────────── Arama ─────────────────────────────
 
-/** Ayarlar › Arama (3.3.1, K86): Bul'un kelime dizini, Sor'un kitap taraması, taranacak kitaplar. */
+/** Ayarlar › Arama (3.3.1, K86): Bul'un kelime dizini, Sor'un hazırlığı. */
 @Composable
-internal fun AramaAyarSayfasi(onModeller: () -> Unit) {
+internal fun AramaAyarSayfasi(onYapayZeka: () -> Unit) {
     val context = LocalContext.current
     LaunchedEffect(Unit) {
         tr.mehaz.app.dizin.Dizinler.baslat(context)
-    }
-    var kitapSecimi by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
-    if (kitapSecimi) {
-        androidx.activity.compose.BackHandler { kitapSecimi = false }
-        var secili by remember { mutableStateOf(tr.mehaz.app.model.AnlamDizinleyici.kapsam(context).orEmpty().toSet()) }
-        KitapSecimi("Taranacaklar", secili, { secili = it }, tumu = true) {
-            tr.mehaz.app.model.AnlamDizinleyici.kapsamSec(context, secili)
-            kitapSecimi = false
-        }
-        return
     }
     val d = tr.mehaz.app.kutuphane.AramaDizinleyici.durum
     AyarBasligi("Bul")
@@ -502,30 +492,24 @@ internal fun AramaAyarSayfasi(onModeller: () -> Unit) {
         }
     })
     AyarBasligi("Sor")
-    val t = tr.mehaz.app.model.AnlamDizinleyici.durum
-    val hepsi = (tr.mehaz.app.kutuphane.Kitaplar.liste as? tr.mehaz.app.kutuphane.KitapListesi.Hazir)?.kitaplar.orEmpty()
-    // Seçim yapılınca tarama yeniden başlar, durum değişir; seçim o zaman yeniden okunur.
-    val kapsam = remember(t) { tr.mehaz.app.model.AnlamDizinleyici.kapsam(context) }
-    AyarGrubu(
-        {
-            if (tr.mehaz.app.model.ModelRolu.ANLAM in tr.mehaz.app.model.Modeller.secili) TaramaSatiri(t)
-            else AyarSatiri(MehazIcons.pulse, "Kitap taraması", deger = "Model pasif", onClick = onModeller, ileri = true)
-        },
-        {
-            AyarSatiri(
-                MehazIcons.library, "Taranacaklar",
-                deger = if (kapsam == null) "Hepsi" else "${kapsam.count { id -> hepsi.any { it.id == id } }} kitap",
-                onClick = { kitapSecimi = true }, ileri = true,
-            )
-        },
-        {
-            var sarjda by remember { mutableStateOf(tr.mehaz.app.model.AnlamDizinleyici.yalnizSarj(context)) }
-            AyarSatiri(
-                MehazIcons.pulse, "Yalnız şarjda",
-                onClick = { sarjda = !sarjda; tr.mehaz.app.model.AnlamDizinleyici.yalnizSarjSec(context, sarjda) }, sag = { Switch(checked = sarjda, onCheckedChange = null) },
-            )
-        },
-    )
+    AyarGrubu({ HazirlikSatiri(Hazirlayici.durum, onYapayZeka) })
+}
+
+/** Sor hazırlığının satırı: yüzde, bekleme sebebi, Durdur / Devam. */
+@Composable
+private fun HazirlikSatiri(d: HazirlikDurumu, onYapayZeka: () -> Unit) {
+    val context = LocalContext.current
+    val durdur: @Composable () -> Unit = { TextButton(onClick = { Hazirlayici.durdur(context) }) { Text("Durdur") } }
+    @Composable fun satir(alt: String, sag: (@Composable () -> Unit)? = null) = AyarSatiri(MehazIcons.pulse, "Hazırlık", alt = alt, sag = sag)
+    when (d) {
+        HazirlikDurumu.Yok -> AyarSatiri(MehazIcons.pulse, "Hazırlık", deger = "Yapay zekâ yok", onClick = onYapayZeka, ileri = true)
+        is HazirlikDurumu.Suruyor -> satir("%${yuzde(d.hazir, d.toplam)} · ${sayiYaz(d.hazir)} / ${sayiYaz(d.toplam)} sayfa", durdur)
+        is HazirlikDurumu.Bekliyor -> satir("%${yuzde(d.hazir, d.toplam)} · ${d.sebep}", durdur)
+        is HazirlikDurumu.Durduruldu -> satir("%${yuzde(d.hazir, d.toplam)} · Durdu") { TextButton(onClick = { Hazirlayici.surdur(context) }) { Text("Devam") } }
+        is HazirlikDurumu.Hazir -> satir("${sayiYaz(d.sayfa)} sayfa") {
+            Icon(painterResource(MehazIcons.check), contentDescription = "Hazır", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+        }
+    }
 }
 
 // ───────────────────────────── Depolama ─────────────────────────────
@@ -550,9 +534,9 @@ internal fun DepolamaSayfasi(onAc: (MenuSayfa) -> Unit) {
                 } else {
                     // Renkler temanın kendi tonlarından: ana renk, altın, yeşil, kenarlık.
                     val dilimler = listOf(
-                        Dilim("Modeller", o.modeller, renkler.primary),
                         Dilim("Kitaplar", o.kitaplar, ekstra.accent),
                         Dilim("Orijinaller", o.orijinaller, ekstra.success.copy(alpha = 0.6f)),
+                        Dilim("Nuqta", o.nuqta, renkler.primary),
                         Dilim("Diğer", o.diger, ekstra.border),
                     )
                     val toplam = o.toplam.coerceAtLeast(1)
@@ -564,7 +548,7 @@ internal fun DepolamaSayfasi(onAc: (MenuSayfa) -> Unit) {
                         }
                     }
                     Spacer(Modifier.height(MehazTokens.Space.S.dp))
-                    dilimler.forEach { s ->
+                    dilimler.filter { it.bayt > 0 }.forEach { s ->
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
                             Box(Modifier.size(10.dp).clip(CircleShape).background(s.renk))
                             Spacer(Modifier.width(MehazTokens.Space.S.dp))

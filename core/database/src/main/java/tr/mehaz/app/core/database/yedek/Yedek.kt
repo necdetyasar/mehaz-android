@@ -91,7 +91,7 @@ object Yedek {
     private val SHA = Regex("[0-9a-f]{64}")
 
     /** Türetilmiş veri: hiçbir kopyaya girmez, kitap metninden yeniden kurulur. */
-    private val TURETILMIS = Regex("sem_.*|page_fts|page_word|search_index|word_todo|book_stat")
+    private val TURETILMIS = Regex("sem_.*|page_fts|page_word|ask_page|ask_one|search_index|word_todo|book_stat")
     private val KITAP_ICERIGI = setOf("toc", "page")
 
     /**

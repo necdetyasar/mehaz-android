@@ -98,12 +98,12 @@ fun MehazApp(
         }
     }
 
-    // Okuyucuda tercüme ayarı eksik (K99).
-    val tercumeAc = MainActivity.tercumeAc
-    LaunchedEffect(tercumeAc) {
-        if (tercumeAc) {
-            MainActivity.tercumeAc = false
-            ayarAc(MenuSayfa.TERCUME)
+    // Bildirimden ya da okuyucudan istenen ayar sayfası (K99, K101).
+    val istenenAyar = MainActivity.ayarAc
+    LaunchedEffect(istenenAyar) {
+        if (istenenAyar != null) {
+            MainActivity.ayarAc = null
+            ayarAc(istenenAyar)
         }
     }
     val blocker = GlassPolicy.blocker(
@@ -197,8 +197,7 @@ fun MehazApp(
                                 onSecenekler = { openPanel(Panel.AraSecenekleri) },
                                 // Sonuç okuyucuda o sayfada, eşleşmeler boyalı açılır; geri ile sonuçlara dönülür.
                                 onOpenBulgu = { kitap, sayfa, terimler -> OkuyucuActivity.ac(context, kitap, sayfa, terimler) },
-                                onAramaAyari = { ayarAc(MenuSayfa.ARAMA) },
-                                onModeller = { ayarAc(MenuSayfa.MODELLER) },
+                                onYapayZeka = { ayarAc(MenuSayfa.YAPAY_ZEKA) },
                             )
                             MainDestination.KUTUPHANE -> KutuphaneScreen(
                                 padding = contentPadding,

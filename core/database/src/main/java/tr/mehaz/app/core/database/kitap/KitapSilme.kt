@@ -39,6 +39,7 @@ class KitapSilme(private val vt: Veritabani) {
             vt.calistir("DELETE FROM saved_passage WHERE book_id=?", id)
             vt.calistir("DELETE FROM page_edit WHERE book_id=?", id)
             vt.calistir("DELETE FROM page_tr WHERE book_id=?", id)
+            vt.calistir("DELETE FROM page_ask WHERE book_id=?", id)
         }
         val kalan = vt.tek(
             """SELECT (SELECT count(*) FROM page WHERE book_id=?1) + (SELECT count(*) FROM toc WHERE book_id=?1)

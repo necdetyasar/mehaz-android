@@ -17,8 +17,8 @@ android {
         applicationId = "tr.mehaz.app"
         minSdk = 35
         targetSdk = 36
-        versionCode = 120
-        versionName = "4.0.1"
+        versionCode = 121
+        versionName = "4.1.0"
 
         ndk {
             // Telefon: yalnız arm64-v8a (K70: release APK küçük kalsın). Emülatör için debug'a x86_64 eklenir.
@@ -92,8 +92,6 @@ android {
     packaging {
         jniLibs {
             useLegacyPackaging = true
-            // LiteRT'nin aynı kütüphanesi iki pakette de var.
-            pickFirsts += "**/libLiteRt.so"
         }
     }
 

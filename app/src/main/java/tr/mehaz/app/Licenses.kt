@@ -13,8 +13,6 @@ object Licenses {
         LicenseEntry("Haze (chrisbanes/haze)", "1.7.1", "Apache-2.0", APACHE),
         LicenseEntry("AndroidX WebKit", "1.14.0", "Apache-2.0", APACHE),
         LicenseEntry("SQLite", "3.54.1 (FTS5; uygulamayla derlenir)", "Kamu malı", "lisanslar/sqlite-kamu-mali.txt"),
-        // Sor'un anlam araması (3.1.0, K81); SQLite ile birlikte derlenir.
-        LicenseEntry("sqlite-vec", "v0.1.9 (SQLite ile birlikte derlenir)", "MIT veya Apache-2.0", "lisanslar/sqlite-vec-MIT.txt"),
         LicenseEntry(
             "Diğer AndroidX ve Kotlin bileşenleri",
             "core, lifecycle, savedstate, collection, kotlinx-coroutines…; bağımlılıklarla gelir",
@@ -45,15 +43,11 @@ object Licenses {
             APACHE,
         ),
         LicenseEntry(
-            "llama.cpp (ggml-org) — Sor ve Nuqta motoru",
-            "5aeac37 (ggml, llama-common, mtmd; içinde nlohmann/json, cpp-httplib, subprocess.h, stb_image, miniaudio, KleidiAI v1.31.0)",
+            "llama.cpp (ggml-org) — Nuqta motoru",
+            "5aeac37 (ggml, mtmd; içinde nlohmann/json, stb_image, miniaudio, KleidiAI v1.31.0)",
             "MIT · bileşenlerin kendi lisansları",
             "lisanslar/llama-cpp-MIT.txt",
         ),
-        // 3.7.0 (K94): Dil modeli grafik çipinde.
-        LicenseEntry("LiteRT-LM (Google AI Edge)", "0.21.0 (içinde LiteRT 2.5.0, Gson 2.14.0)", "Apache-2.0", APACHE),
-        LicenseEntry("LiteRT-LM bileşenleri", "Abseil, XNNPACK, SentencePiece…; LiteRT-LM ile gelir", "Bileşenlerin kendi lisansları", "lisanslar/litertlm-bilesenler.txt"),
-        LicenseEntry("Multilingual Reranker small v1.2", "Model APK'da değildir; kullanıcı ekler", "Apache-2.0", APACHE),
         LicenseEntry(
             "Nuqta Arabic OCR (köprü kodu nuqta-ocr'den uyarlandı)",
             "Model APK'da değildir; kullanıcı ekler (0.8B GGUF Q4_K_M / Q8_0 + mmproj)",

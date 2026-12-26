@@ -281,9 +281,9 @@ fun GizlilikMetni() {
     CardColumn {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(
-                "Kitapların, notların, vurguların ve soruların yalnız bu telefonda durur.",
-                "İnternete yalnız iki iş için bağlanır: Şamile'den kitap indirirken ve tercüme isterken.",
-                "Tercümede yalnız o sayfanın metni, seçtiğin yapay zekâ şirketine gider. Ücretsiz kullanımda şirket bu metni kendi ürünleri için kullanabilir.",
+                "Notların, vurguların ve Defterim yalnız bu telefonda durur; hiçbir yere gönderilmez.",
+                "İnternete yalnız iki iş için bağlanır: Şamile'den kitap indirirken ve yapay zekâ için.",
+                "Kitaplarının sayfaları ve Sor'a yazdığın soru, seçtiğin yapay zekâ şirketine gider. Ücretsiz kullanımda şirket bunları kendi ürünleri için kullanabilir.",
                 "Yapay zekâ anahtarın bu telefonda şifreli durur; yedeğe ve kayıtlara yazılmaz.",
                 "Yazı kutularında klavye öğrenmez (Gboard'da gizli kip simgesi görünür).",
                 "Kopyaladığın metin “hassas” işaretlenir; son uygulamalar ekranında içerik gizlenir.",

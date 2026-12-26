@@ -1,10 +1,10 @@
-package tr.mehaz.app.tercume
+package tr.mehaz.app.yz
 
 import tr.mehaz.app.core.database.MiniJson
 import tr.mehaz.app.ag.Ag
 
-/** Yapay zekâ sağlayıcısının tarifi (`assets/model/saglayicilar.json`); hepsi aynı istek biçimini konuşur. */
-class SaglayiciTarifi(val kimlik: String, val ad: String, val adres: String, val anahtarYeri: String?, val modeller: List<String>, val ek: Map<String, Any?>) {
+/** Yapay zekâ sağlayıcısının tarifi (`assets/model/saglayicilar.json`); hepsi aynı istek biçimini konuşur. [isler]: işe özel modeller ([YzIsi]). */
+class SaglayiciTarifi(val kimlik: String, val ad: String, val adres: String, val anahtarYeri: String?, val modeller: List<String>, val ek: Map<String, Any?>, val isler: Map<String, List<String>>) {
     companion object {
         const val OZEL = "ozel"
         fun oku(json: String): List<SaglayiciTarifi> = (MiniJson.oku(json) as List<*>).map { o ->
@@ -13,6 +13,7 @@ class SaglayiciTarifi(val kimlik: String, val ad: String, val adres: String, val
             SaglayiciTarifi(
                 m["kimlik"] as String, m["ad"] as String, m["adres"] as String, m["anahtarYeri"] as? String,
                 (m["modeller"] as List<*>).map { it as String }, m["ek"] as Map<String, Any?>,
+                (m["isler"] as? Map<String, List<String>>).orEmpty(),
             )
         }
     }
@@ -23,7 +24,7 @@ class Baglanti(val adres: String, val anahtar: String, val modeller: List<String
 
 /** İstek ve cevabın biçimi (OpenAI uyumlu sohbet uç noktası). */
 object SohbetBicimi {
-    fun tercumeAdresi(kok: String) = kok.trimEnd('/') + "/chat/completions"
+    fun sohbetAdresi(kok: String) = kok.trimEnd('/') + "/chat/completions"
     fun modellerAdresi(kok: String) = kok.trimEnd('/') + "/models"
 
     /** Elle yazılan adres: https ister; sonundaki uç nokta yazıldıysa atılır. */
@@ -32,7 +33,7 @@ object SohbetBicimi {
         if (a.isEmpty() || a.any { it.isWhitespace() }) return null
         if ("://" !in a) a = "https://$a"
         a = a.removeSuffix("/chat/completions").removeSuffix("/models")
-        return a.takeIf { Ag.izinli(Ag.Is.TERCUME, tercumeAdresi(it)) }
+        return a.takeIf { Ag.izinli(Ag.Is.SOHBET, sohbetAdresi(it)) }
     }
 
     fun govde(model: String, sistem: String, soru: String, ek: Map<String, Any?>): String = MiniJson.yaz(

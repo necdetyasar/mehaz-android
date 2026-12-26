@@ -1,21 +1,24 @@
-# Tercüme (4.0.0, K99)
+# Tercüme (4.1.0, K99, K101)
 
 ## İş
-Arapça kitabın açık sayfası Türkçeye çevrilir. Araştır › Tercüme'den kitap seçilir ya da okurken **Türkçe** düğmesine basılır.
-- **Akıcı:** paragrafın altında düzgün Türkçesi.
-- **Kırık mana:** ibare ibare; Arapça kitabınkidir, harf harf eşlenir (`KirikMana`). Eşlenmeyen ibare gösterilmez, atlanan yer görünür kalır.
+Arapça kitabı okurken **Tercüme** düğmesine basılır; sayfanın bütün ibarelerinin altına kırık manası yazılır.
+- Arapça sayfa olduğu gibi kalır, bir daha yazılmaz; yalnız satır arası açılır. Mana metne girmez (CSS ile gösterilir): vurgu, seçim, kopya ve paylaşım yalnız kitabın yazısını görür.
+- Modelin yazdığı Arapça gösterilmez; ibareler kitabın kelimeleriyle harf harf eşlenir (`KirikMana`). Atlanan ibarenin altında çizgi görünür.
+- Arapça kelime olmayan paragraf (çizgi, sayı) gönderilmez.
 - Açık sayfa bitince sonraki sayfa hazırlanır. Sonuç `page_tr` tablosunda saklanır; internetsiz açılır, yedeğe girer. Sayfanın metni değişirse eski tercüme gösterilmez.
-- Her yerde **Yapay zekâ tercümesi** etiketi; kopyalanan metin de taşır. Tercüme aranmaz, Sor'da kullanılmaz, kaynak sayılmaz.
+- Tercüme aranmaz, Sor'da kullanılmaz, kaynak sayılmaz.
 
-## Bağlantı
+## Bağlantı (Tercüme, Sor ve hazırlık ortak)
 ```
-okuyucu → TercumeServisi → Ag.kt → https sağlayıcı
+okuyucu → TercumeServisi ┐
+Araştır → SorServisi     ├→ YapayZeka → Ag.kt → https sağlayıcı
+arka plan → Hazirlayici  ┘
 ```
-- Sağlayıcı tarifleri `assets/model/saglayicilar.json`'da; hepsi OpenAI uyumlu `/chat/completions` ucudur. Listede olmayan sağlayıcı **Başka** ile, adresi yazılarak eklenir. Kodda model adı geçmez.
-- Anahtar Ayarlar › Tercüme'de girilir, telefonda şifreli durur, yalnız o sağlayıcının adresine gönderilir.
+- Sağlayıcı tarifleri `assets/model/saglayicilar.json`'da; hepsi OpenAI uyumlu `/chat/completions` ucudur. `isler` işe özel modelleri verir. Listede olmayan sağlayıcı **Başka** ile, adresi yazılarak eklenir. Kodda model adı geçmez.
+- Anahtar Ayarlar › Yapay zekâ'da girilir, telefonda şifreli durur, yalnız o sağlayıcının adresine gönderilir.
 - Modeller sırayla denenir: yoğunluk, zaman aşımı ya da günlük hak bitmesinde sıradakine geçilir.
 
 ## Bilinenler
-- Sunucudaki denemede en iyi sonuç Gemini 3.7 Flash'taydı (sayfa yaklaşık 10 sn); 3.5 Flash bazen metinde olmayanı ekledi, sona konuldu. Uzman denetimi yapılmadı.
+- Uzman denetimi yapılmadı. 3.5 Flash bazen metinde olmayanı ekledi, sona konuldu.
 - Ücretsiz hak sağlayıcıya göre değişir ve haber vermeden azalabilir; ücretsiz katmanda gönderilen metin sağlayıcının ürünlerini geliştirmesinde kullanılabilir.
 - Telefonda çalışan küçük modellerin Arapça tercümesi güvenilir çıkmadı, sunulmaz.

@@ -170,10 +170,10 @@ class GeriYukleme(private val vt: Veritabani) {
 
     private fun tamDegistir() {
         // Çocuk tablolardan başlayarak boşalt, sonra ana tablolardan başlayarak yedektekini yaz.
-        for (t in listOf("search_index", "position", "toc", "toc_user", "page", "book", "bookmark", "highlight", "saved_passage", "pref", "page_edit", "tag", "page_tr")) {
+        for (t in listOf("search_index", "position", "toc", "toc_user", "page", "book", "bookmark", "highlight", "saved_passage", "pref", "page_edit", "tag", "page_tr", "page_ask")) {
             vt.calistir("DELETE FROM main.$t")
         }
-        for (t in listOf("book", "page", "toc", "toc_user", "position", "bookmark", "highlight", "saved_passage", "pref", "page_edit", "tag", "page_tr")) {
+        for (t in listOf("book", "page", "toc", "toc_user", "position", "bookmark", "highlight", "saved_passage", "pref", "page_edit", "tag", "page_tr", "page_ask")) {
             vt.calistir("INSERT INTO main.$t SELECT * FROM y.$t")
         }
         // Arama dizini yedekte yoktur; kitaplar geri gelince yeniden kurulur.
@@ -223,6 +223,8 @@ class GeriYukleme(private val vt: Veritabani) {
                ON CONFLICT(book_id,page_no,view) DO UPDATE SET source=excluded.source, model=excluded.model, body=excluded.body, created_at=excluded.created_at
                WHERE excluded.created_at>page_tr.created_at""",
         )
+        // 4.1.0 (v21): hazırlık; cihazda olan kalır.
+        vt.calistir("INSERT OR IGNORE INTO main.page_ask SELECT * FROM y.page_ask")
         vt.calistir("INSERT INTO main.pref(key,value) SELECT key,value FROM y.pref WHERE true ON CONFLICT(key) DO UPDATE SET value=excluded.value")
     }
 

@@ -32,7 +32,6 @@ import tr.mehaz.app.core.database.kitap.SamileListesi
 import tr.mehaz.app.core.database.kitap.KunyeTahmini
 import tr.mehaz.app.core.database.kitap.KutuphaneOzeti
 import tr.mehaz.app.core.database.kitap.kutuphaneOzeti
-import tr.mehaz.app.model.PilOlcumu
 import java.io.File
 import java.text.NumberFormat
 import java.util.Locale
@@ -769,7 +768,7 @@ object IceAktarma {
                 else -> hata(e, "Beklenmeyen sorun; kitap eklenmedi.")
             }
         } finally {
-            pil?.yaz(PilOlcumu.Is.OCR)
+            pil?.yaz()
             sogutuluyor = false
             ocrOzeti = null
             ekrana(son = true) { ocrAdimda = false }
@@ -1113,7 +1112,7 @@ object IceAktarma {
                 val bekci = IsiBekcisi({ PilIsisi.oku(app) })
                 var sonOzet = ocrOzeti
                 val sonuc = PdfOcr.calistir(app, dosya, sha, okunan, isler, { iptalIstendi }, parola, isiBekle = { is_ ->
-                    tr.mehaz.app.model.Motorlar.yolVer { iptalIstendi } + bekci.nefes(is_, { iptalIstendi }) { y -> soguyor("OCR · $ne", y, a, sonOzet) }
+                    bekci.nefes(is_, { iptalIstendi }) { y -> soguyor("OCR · $ne", y, a, sonOzet) }
                 }) { yapilan, toplamIs, kalan ->
                     val sure = kalan?.let { " · yaklaşık ${sureYaz(it)} kaldı" }.orEmpty()
                     ocrOzeti = Triple("OCR · ${sayi(yapilan)}/${sayi(toplamIs)}$sure", yapilan, toplamIs)

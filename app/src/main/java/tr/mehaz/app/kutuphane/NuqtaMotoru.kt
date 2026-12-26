@@ -9,7 +9,7 @@ import java.io.File
 import java.security.MessageDigest
 
 /**
- * OCR ayarları: Ayarlar › Modeller › Okuma. 3.0.2 (K79): "Ne zaman" ayarı kalktı, Nuqta kitap eklerken çalışmaz;
+ * OCR ayarları: Ayarlar › Okuma. 3.0.2 (K79): "Ne zaman" ayarı kalktı, Nuqta kitap eklerken çalışmaz;
  * 3.0.3 (K80): "Kontrol et" ekranında "Nuqta ile yeniden oku" ile yalnız açık sayfayı okur.
  */
 object OcrAyarlari {
@@ -129,8 +129,6 @@ object NuqtaMotoru {
     private fun ac(c: Context): Nuqta? {
         val (model, mmproj) = kurulu(c) ?: return null
         return try {
-            // Nuqta için bellek açılsın: kullanılmayan modeller kapanır.
-            tr.mehaz.app.model.Motorlar.bostakileriKapat()
             val isSayisi = Runtime.getRuntime().availableProcessors().coerceIn(2, 6)
             Nuqta.ac(model, mmproj, isSayisi, c.applicationInfo.nativeLibraryDir)
         } catch (e: Throwable) {

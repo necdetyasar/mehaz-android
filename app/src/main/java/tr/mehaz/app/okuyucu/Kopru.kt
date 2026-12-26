@@ -151,7 +151,6 @@ object Kopru {
     }
 
     private fun tercume(m: Map<*, *>): KopruIstegi? {
-        val gorunus = tr.mehaz.app.tercume.Gorunus.bul(m["view"] as? String) ?: return null
         val ham = m["ps"] as? List<*> ?: return null
         if (ham.size > 3000) return null
         val p = ham.map { o ->
@@ -161,7 +160,7 @@ object Kopru {
         return KopruIstegi.Tercume(
             tamsayi(m["id"]) ?: return null,
             tr.mehaz.app.tercume.TercumeServisi.Istek(
-                kitap = kimlik(m["bk"]) ?: return null, sayfa = tamsayi(m["n"]) ?: return null, gorunus = gorunus, paragraflar = p,
+                kitap = kimlik(m["bk"]) ?: return null, sayfa = tamsayi(m["n"]) ?: return null, paragraflar = p,
                 onceki = (m["prev"] as? String)?.take(2000), bab = (m["sec"] as? String)?.take(300)?.ifBlank { null },
                 onden = m["pre"] == true, yenile = m["fresh"] == true,
             ),
@@ -247,8 +246,6 @@ object Kopru {
         ozgunYok: Boolean = false,
         /** İki kitap birlikte (3.8.0, K95): bu, alttaki okuyucudur; ayar, vurgu ve dinleme düğmeleri görünmez. */
         ikinci: Boolean = false,
-        /** Araştır › Tercüme'den açıldı: tercüme açık başlar (K99). */
-        tercume: Boolean = false,
     ): String = buildString {
         append("{\"id\":").append(id).append(",\"ok\":true")
         append(",\"meta\":").append(metaJson)
@@ -265,7 +262,7 @@ object Kopru {
         append('}')
         append(",\"sa\":{\"top\":").append(ustBosluk).append(",\"bottom\":").append(altBosluk).append('}')
         append(",\"features\":{\"search\":").append(kitaptaAra).append(",\"orig\":").append(ozgunSayfa)
-            .append(",\"origNone\":").append(ozgunYok).append(",\"tr\":").append(tercume).append(",\"second\":").append(ikinci).append('}')
+            .append(",\"origNone\":").append(ozgunYok).append(",\"second\":").append(ikinci).append('}')
         // 1.7.0: kapak Kütüphane'deki gibi ilim dalının renginde; cilt bilgisi kapağın içinde.
         append(",\"cover\":{\"bg\":").append(kapakRengi?.let { MiniJson.tirnakla("#%06X".format(it and 0xFFFFFF)) } ?: "null")
         append(",\"vol\":").append(cilt?.take(80)?.let { MiniJson.tirnakla(it) } ?: "null").append("}}")

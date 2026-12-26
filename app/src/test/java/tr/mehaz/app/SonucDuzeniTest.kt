@@ -8,7 +8,7 @@ import tr.mehaz.app.core.database.arama.LafizArama
 import tr.mehaz.app.core.database.arama.Pasaj
 import tr.mehaz.app.core.database.kitap.KitapKaydi
 
-/** Görev 3.2: ana dal → alt dal → eser düzeni, ilk üç / devamı, kapsam, geçmiş. Kitaplar uydurmadır. */
+/** Görev 3.2: ana dal → eser kartı düzeni, ilk üç / devamı, kapsam, geçmiş. Kitaplar uydurmadır. */
 class SonucDuzeniTest {
     private fun k(id: String, baslik: String, dal: String?) = KitapKaydi(
         id = id, baslik = baslik, arapcaBaslik = null, muellif = null, dil = "tr", birim = null, dal = dal, cilt = null,
@@ -34,22 +34,27 @@ class SonucDuzeniTest {
         val g = SonucDuzeni.grupla(kitaplar, sayilar)
         assertEquals(listOf("cat-01", "cat-04", KutuphaneListesi.DALSIZ_ID), g.map { it.id })
         assertEquals(KutuphaneListesi.DALSIZ, g.last().baslik)
-        assertNull(g.last().altGruplar.single().baslik)
     }
 
     @Test
-    fun altDalTaksonomiSirasindaGenelSondaEserlerCoktanAza() {
+    fun eserlerCoktanAzaSorDaIlgiSirasiyla() {
         val fikih = SonucDuzeni.grupla(kitaplar, sayilar).first { it.id == "cat-04" }
-        assertEquals(listOf("Hanefî", "Şâfiî", SonucDuzeni.GENEL), fikih.altGruplar.map { it.baslik })
-        assertEquals(listOf("safii2", "safii1"), fikih.altGruplar[1].eserler.map { it.kitap.id })
-        assertEquals(45, fikih.altGruplar[1].toplam)
+        assertEquals(listOf("safii2", "safii1", "hanefi", "fikih"), fikih.eserler.map { it.kitap.id })
         assertEquals(48, fikih.toplam)
+        assertEquals(listOf("safii1", "safii2", "hanefi", "fikih"), SonucDuzeni.grupla(kitaplar, sayilar, sirali = true).first { it.id == "cat-04" }.eserler.map { it.kitap.id })
+    }
+
+    @Test
+    fun kuranVeMealHerZamanUstte() {
+        val l = listOf(k("tecvid", "Tecvid", "cat-01-04"), k("genel", "Genel", "cat-01"), k("meal", "Meal", "cat-01-02"), k("mushaf", "Mushaf", "cat-01-01"), k("tefsir", "Tefsir", "cat-02-01"))
+        val g = SonucDuzeni.grupla(l, listOf(s("tefsir", 90), s("tecvid", 50), s("genel", 40), s("meal", 3), s("mushaf", 1)), sirali = true)
+        assertEquals(listOf("mushaf", "meal", "tecvid", "genel", "tefsir"), g.flatMap { it.eserler }.map { it.kitap.id })
     }
 
     @Test
     fun herEserBirKezSonucuOlmayanGorunmez() {
         val g = SonucDuzeni.grupla(kitaplar, sayilar + s("yok", 3) + s("sonucsuz", 0))
-        val eserler = g.flatMap { a -> a.altGruplar.flatMap { it.eserler } }.map { it.kitap.id }
+        val eserler = g.flatMap { it.eserler }.map { it.kitap.id }
         assertEquals(sayilar.map { it.kitap }.toSet(), eserler.toSet())
         assertEquals(eserler.size, eserler.toSet().size)
     }
@@ -65,11 +70,12 @@ class SonucDuzeniTest {
             yukleniyor = setOf("safii1"),
         )
         assertEquals(
-            // Tek kart: dal başlığı yok, kart başı başlıksız (K71).
-            listOf("k:cat-04-02", "e:safii1", "p:safii1:0", "p:safii1:1", "p:safii1:2", "d:safii1", "e:safii2", "p:safii2:0", "p:safii2:1", "s:cat-04-02"),
+            // Her eser kendi kartında.
+            listOf("a:cat-04", "e:safii1", "p:safii1:0", "p:safii1:1", "p:safii1:2", "d:safii1", "s:safii1", "e:safii2", "p:safii2:0", "p:safii2:1", "s:safii2"),
             satirlar.map { it.anahtar },
         )
-        assertEquals(false, satirlar.filterIsInstance<SonucDuzeni.Satir.KartBasi>().single().baslikli)
+        // Tek kitapta dal başlığı yok.
+        assertEquals("e:safii1", SonucDuzeni.satirlar(SonucDuzeni.grupla(kitaplar, listOf(s("safii1", 5))), emptyMap(), emptySet()).first().anahtar)
         val d = satirlar.filterIsInstance<SonucDuzeni.Satir.Devami>().single()
         assertEquals(2, d.kalan)
         assertTrue(d.yukleniyor)

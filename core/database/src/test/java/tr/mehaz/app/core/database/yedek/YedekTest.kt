@@ -106,22 +106,22 @@ class YedekTest {
         }
     }
 
-    /** Anlam dizini (Görev 6.3) türetilmiş veridir: tam yedekte de yer almaz; kaynak veritabanındaki dizin kalır. */
-    @Test fun anlamDiziniYedegeGirmez() {
+    /** Hazırlık (v21) yedeğe girer, yeniden istenmesin; ondan kurulan dizin girmez. */
+    @Test fun hazirlikYedegeGirerDiziniGirmez() {
         val (dosya, v) = kutuphane()
         v.use {
-            v.calistir("INSERT INTO sem_gen(model_sha256,dim,norm_version,chunk_version,state,created_at) VALUES(?,2,1,1,'active',1)", "a".repeat(64))
-            val g = v.sonEklenenId
-            val sayfa = v.tek("SELECT id FROM page LIMIT 1") { it.long(0) }!!
-            v.calistir("INSERT INTO sem_chunk(gen,page_id,ord,start,\"end\",text_sha256,embedding) VALUES(?,?,0,0,5,'x',?)", g, sayfa, ByteArray(8))
-            val (m, zip) = al(YedekKapsami.TAM, dosya)
-            Veritabani.ac(vtCikar(zip), salt = true).use { y ->
-                assertEquals(0, y.tek("SELECT count(*) FROM sem_gen") { it.int(0) })
-                assertEquals(0, y.tek("SELECT count(*) FROM sem_chunk") { it.int(0) })
-                assertEquals(300, y.tek("SELECT count(*) FROM page") { it.int(0) })
+            val h = tr.mehaz.app.core.database.arama.Hazirlik(v)
+            h.yaz(h.bekleyen(h.kitaplar().first(), 0, 1).single(), listOf("Mest nedir?"))
+            tr.mehaz.app.core.database.arama.AramaDizini(v).kokleriTamamla()
+            assertEquals(1, v.tek("SELECT count(*) FROM ask_one") { it.int(0) })
+            for (k in YedekKapsami.entries) {
+                val (_, zip) = al(k, dosya)
+                Veritabani.ac(vtCikar(zip), salt = true).use { y ->
+                    assertEquals("Mest nedir?", y.tek("SELECT body FROM page_ask") { it.metin(0) })
+                    assertEquals(0, y.tek("SELECT count(*) FROM ask_one") { it.int(0) })
+                }
+                zip.delete()
             }
-            assertEquals(m, Yedek.dogrula(zip, File(klasor.root, "d2")))
-            assertEquals(1, v.tek("SELECT count(*) FROM sem_chunk") { it.int(0) })
         }
     }
 

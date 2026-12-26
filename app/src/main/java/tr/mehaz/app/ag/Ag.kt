@@ -10,11 +10,11 @@ import java.net.URI
 
 /**
  * Uygulamanın internete çıkan tek yeri (K100). Üç iş yapar: [Is.KITAP] Şamile arşivinden bir dosya indirir, [Is.MODELLER] ve
- * [Is.TERCUME] kullanıcının girdiği yapay zekâ adresine gider. Başka adres [izinli]'den geçmez; başka dosyada ağ kodu
+ * [Is.SOHBET] kullanıcının girdiği yapay zekâ adresine gider. Başka adres [izinli]'den geçmez; başka dosyada ağ kodu
  * yazılmaz (`AgTest` denetler). İşlevler bekletir: ana iş parçacığında çağrılmaz.
  */
 object Ag {
-    enum class Is { KITAP, MODELLER, TERCUME }
+    enum class Is { KITAP, MODELLER, SOHBET }
 
     /** HTTP durumu yerine dönen sonuçlar. */
     const val AG_YOK = -1
@@ -24,7 +24,7 @@ object Ag {
     /** İndirilebilen tek yer: Şamile veri kümesi. */
     const val KITAP_KOKU = "https://huggingface.co/datasets/AuthenticIlm/Shamela4_Full_DB/resolve/"
 
-    private const val EN_BUYUK_GOVDE = 400_000
+    private const val EN_BUYUK_GOVDE = 800_000
     private const val EN_BUYUK_CEVAP = 4 * 1024 * 1024
     private const val BAGLANMA_MS = 15_000
     private const val INDIRME_MS = 60_000
@@ -42,7 +42,7 @@ object Ag {
         return when (i) {
             Is.KITAP -> adres.startsWith(KITAP_KOKU) && u.normalize() == u
             Is.MODELLER -> u.path.orEmpty().endsWith("/models")
-            Is.TERCUME -> u.path.orEmpty().endsWith("/chat/completions")
+            Is.SOHBET -> u.path.orEmpty().endsWith("/chat/completions")
         }
     }
 
@@ -58,10 +58,10 @@ object Ag {
 
     /** Yapay zekâ adresine istek; [govde] null ise model listesi istenir. */
     fun gonder(adres: String, anahtar: String, govde: String?, sure: Int): Cevap {
-        val i = if (govde == null) Is.MODELLER else Is.TERCUME
+        val i = if (govde == null) Is.MODELLER else Is.SOHBET
         if (!izinli(i, adres)) return Cevap(IZINSIZ, "")
         val g = govde?.toByteArray(Charsets.UTF_8)
-        require((g?.size ?: 0) <= EN_BUYUK_GOVDE) { "sayfa çok uzun" }
+        require((g?.size ?: 0) <= EN_BUYUK_GOVDE) { "istek çok uzun" }
         var b: HttpURLConnection? = null
         return try {
             b = ac(i, adres, sure)

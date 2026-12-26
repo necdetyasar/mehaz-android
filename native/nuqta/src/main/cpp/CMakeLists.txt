@@ -27,8 +27,3 @@ add_subdirectory(${LLAMA_SRC} build-llama)
 add_library(mehaz_nuqta SHARED mehaz_nuqta.cpp)
 target_include_directories(mehaz_nuqta PRIVATE ${LLAMA_SRC}/include ${LLAMA_SRC}/ggml/include ${LLAMA_SRC}/tools/mtmd)
 target_link_libraries(mehaz_nuqta mtmd llama android log)
-
-# Modelden bağımsız motor (3.1.0, K81): Anlam (vektör) ve Dil (sohbet şablonu için llama-common).
-add_library(mehaz_model SHARED mehaz_model.cpp)
-target_include_directories(mehaz_model PRIVATE ${LLAMA_SRC}/common ${LLAMA_SRC}/include ${LLAMA_SRC}/ggml/include)
-target_link_libraries(mehaz_model llama-common llama android log)

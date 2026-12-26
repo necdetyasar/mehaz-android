@@ -1,4 +1,4 @@
-package tr.mehaz.app.tercume
+package tr.mehaz.app.yz
 
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
@@ -12,12 +12,12 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 /**
- * Ayarlar › Tercüme (K99): sağlayıcı, adres, modeller ve anahtar. Anahtar koda ve yedeğe girmez; telefonun güvenli
+ * Ayarlar › Yapay zekâ (K99, K101): sağlayıcı, adres, modeller ve anahtar. Anahtar koda ve yedeğe girmez; telefonun güvenli
  * donanımındaki şifreyle kapatılıp saklanır, yalnız istek anında açılır.
  */
-object TercumeAyari {
+object YzAyari {
     private const val SIFRE = "mehaz-tercume"
-    private const val ETIKET = "TercumeAyari"
+    private const val ETIKET = "YzAyari"
     private fun kayit(c: Context) = c.getSharedPreferences("tercume", Context.MODE_PRIVATE)
 
     @Volatile private var tarifler: List<SaglayiciTarifi>? = null
@@ -64,11 +64,26 @@ object TercumeAyari {
         }
     }
 
-    /** Tercümeye hazır bağlantı; eksik varsa null. */
-    fun baglanti(c: Context): Baglanti? {
+    /**
+     * İşin modelleri: önce tarifteki işe özel liste, sonra kullanıcının sırası. Hazırlık binlerce istektir; yalnız tarifte onun için
+     * model olan sağlayıcıda çalışır, kullanıcının seçtiği pahalı modele gitmez.
+     */
+    private fun modeller(c: Context, s: SaglayiciTarifi, i: YzIsi): List<String> = s.isler[i.kod].orEmpty().let { ozel ->
+        when (i) {
+            YzIsi.HAZIRLIK -> ozel
+            YzIsi.SOR -> (ozel + modeller(c, s)).distinct()
+            YzIsi.TERCUME -> modeller(c, s)
+        }
+    }
+
+    /** Bu iş yapılabilir mi: anahtar ve model var. */
+    fun isVar(c: Context, i: YzIsi): Boolean = secili(c).let { s -> anahtarVar(c, s) && adres(c, s).isNotEmpty() && modeller(c, s, i).isNotEmpty() }
+
+    /** İşe hazır bağlantı; eksik varsa null. */
+    fun baglanti(c: Context, i: YzIsi): Baglanti? {
         val s = secili(c)
         val a = adres(c, s).ifEmpty { return null }
-        val m = modeller(c, s).ifEmpty { return null }
+        val m = modeller(c, s, i).ifEmpty { return null }
         return Baglanti(a, anahtar(c, s) ?: return null, m, s.ek)
     }
 

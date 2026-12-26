@@ -3,7 +3,7 @@
 ## Veritabanı
 | Dosya | İçerik | Şema |
 |---|---|---|
-| `library.db` | Kitaplar, sayfalar, içindekiler, arama dizini, konum, işaretler, ayarlar, anlam dizini, tercümeler | `semalar/v1-reader.sql` (v1), `semalar/v2-kitap-bilgisi.sql` (ilim dalı, cilt; Görev 2.3), … `semalar/v20-uc-kip.sql` (v20, 4.0.0) |
+| `library.db` | Kitaplar, sayfalar, içindekiler, arama dizini, konum, işaretler, ayarlar, tercümeler, Sor hazırlığı | `semalar/v1-reader.sql` (v1), `semalar/v2-kitap-bilgisi.sql` (ilim dalı, cilt; Görev 2.3), … `semalar/v21-hazirlik.sql` (v21, 4.1.0) |
 
 
 ## Genel kurallar
@@ -32,7 +32,7 @@ Kitap uygulamanın özel alanına kopyalanır; dış dosyaya bağlı kalınmaz. 
 - Hedef kullanıcının seçtiği klasör. Önce geçici dosyaya yaz, doğrula, sonra tamamla; yarım yedek "başarılı" görünmez. Boş alan önceden kontrol edilir.
 - Geri yükleme: manifest ve özetleri doğrula → deneme gösterimi (kapsam, çakışma, gereken alan) → mevcut veriyi önce yedekle → işlem içinde değiştir. Sessiz üzerine yazma yok.
 - Uygulama (Görev 4.2, K35): kapsamlar "Kişisel veri ve katalog" ve "Tam kütüphane"; biçim sürümü 1, `manifest.json` içinde dosya adları, boyut ve SHA-256, şema sürümü ve sayılar. Eski şemalı yedek geri yüklemeden önce geçici kopyada yükseltilir; daha yeni şemalı yedek reddedilir. Tam = değiştir, Kişisel = birleştir (yedek kazanır, silme yok).
-- Yedeğe girmeyenler: anlam ve kelime dizinleri, API anahtarı, model dosyaları. Tercümeler (`page_tr`) iki kapsamda da girer.
+- Yedeğe girmeyenler: arama dizinleri, API anahtarı, model dosyaları. Tercümeler (`page_tr`) ve hazırlık soruları (`page_ask`) iki kapsamda da girer.
 - Düzeltilen ve kontrol edilen sayfalar (3.0.3, şema v13 `page_edit`) kişisel veridir: iki kapsamda da yedeğe girer; kitap yeniden eklenince sayfaya geri uygulanır.
 - Orijinal dosyalar (3.0.3, K80; `files/ozgun/`) ve ekleme sırası (`files/sirada/`) yedeğe girmez; veritabanında tutulmaz.
 - Şifreli yedek yalnız gerçekten uygulanıp test edildiğinde sunulur.

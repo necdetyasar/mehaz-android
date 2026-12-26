@@ -3,7 +3,7 @@ package tr.mehaz.app.dizin
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import tr.mehaz.app.kutuphane.DizinDurumu
-import tr.mehaz.app.model.TaramaDurumu
+import tr.mehaz.app.sor.HazirlikDurumu
 
 class DizinlerTest {
     @Test
@@ -23,13 +23,13 @@ class DizinlerTest {
     }
 
     @Test
-    fun taramaKelimeDizinindenSonraGorunur() {
-        val t = TaramaDurumu.Suruyor("model", 100, 2000, null)
+    fun hazirlikKelimeDizinindenSonraGorunur() {
+        val t = HazirlikDurumu.Suruyor(100, 2000)
         assertEquals("Arama dizini: 1 / 2 sayfa", Dizinler.ozet(DizinDurumu.Hazirlaniyor(1, 2), t).first)
         assertEquals(Triple("100 / 2.000 sayfa · %5", 100, 2000), Dizinler.ozet(DizinDurumu.Hazir(5), t))
         // Kelime dizini bitmişken süren iş "dizin" diye görünmez (3.2.1).
-        assertEquals("Sor için kitaplar taranıyor", Dizinler.baslik(DizinDurumu.Hazir(5), t))
+        assertEquals("Kitaplar Sor'a hazırlanıyor", Dizinler.baslik(DizinDurumu.Hazir(5), t))
         assertEquals("Arama dizini hazırlanıyor", Dizinler.baslik(DizinDurumu.Hazirlaniyor(1, 2), t))
-        assertEquals("Tarama bekliyor: Pil az", Dizinler.ozet(DizinDurumu.Hazir(5), TaramaDurumu.Bekliyor("Pil az", 1, 2)).first)
+        assertEquals("Pil az", Dizinler.ozet(DizinDurumu.Hazir(5), HazirlikDurumu.Bekliyor("Pil az", 1, 2)).first)
     }
 }

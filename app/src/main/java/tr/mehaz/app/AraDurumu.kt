@@ -14,34 +14,32 @@ import tr.mehaz.app.core.database.kitap.KitapKaydi
 import tr.mehaz.app.kutuphane.AramaServisi
 import tr.mehaz.app.kutuphane.KitapListesi
 import tr.mehaz.app.kutuphane.Kitaplar
-import tr.mehaz.app.model.SorServisi
-import tr.mehaz.app.model.SorSonucu
+import tr.mehaz.app.sor.SorServisi
+import tr.mehaz.app.sor.SorSonucu
+import tr.mehaz.app.sor.SorYeri
 
 enum class LafizKipi(val label: String, val kip: AramaNormu.Kip) {
     TAM("Tam ifade", AramaNormu.Kip.TAM_IFADE),
     TUM("Tüm kelimeler", AramaNormu.Kip.TUM_KELIMELER),
 }
 
-/** Me'haz'ın üç kipi (K96): Bul kelimeyi, Sor anlamı arar; Tercüme Arapça kitabı Türkçesiyle açar. */
-enum class AraModu(val ad: String) { BUL("Bul"), SOR("Sor"), TERCUME("Tercüme") }
-
-/** Uyarının altındaki düğmenin açtığı ayar sayfası (3.3.1, K86). */
-enum class UyariAyari { MODELLER, ARAMA }
+/** Araştır'ın iki kipi: Bul kelimeyi arar, Sor soruyu kitaplardan cevaplar. */
+enum class AraModu(val ad: String) { BUL("Bul"), SOR("Sor") }
 
 /** Araştır'daki son aramanın durumu. */
 sealed interface AramaSonucu {
     data object Yok : AramaSonucu
-    /** Uzun süren aramada o ana kadar bulunan [sayfa]. */
-    data class Calisiyor(val sayfa: Int = 0) : AramaSonucu
+    /** Uzun süren aramada o ana kadar bulunan [sayfa]; Sor'da süren [adim]. */
+    data class Calisiyor(val sayfa: Int = 0, val adim: String? = null) : AramaSonucu
 
     /** Arama yapılamadı veya yapılmadı; [mesaj] sebep ve yapılacak iş. [suzgeciKaldir]: sebep süzgeç (Görev 4.4). */
-    data class Uyari(val mesaj: String, val suzgeciKaldir: Boolean = false, val ayar: UyariAyari? = null) : AramaSonucu
+    data class Uyari(val mesaj: String, val suzgeciKaldir: Boolean = false) : AramaSonucu
 
-    /** Sor'un sonucu (3.1.0): [bulgular] eser başına yerler; metin ve sayfa veritabanından. */
-    data class Anlam(val sor: tr.mehaz.app.model.SorSonucu, val kitaplar: List<KitapKaydi>, val gruplar: List<SonucDuzeni.AnaGrup>, val kapsamBoyutu: Int) : AramaSonucu
+    /** Sor'un sonucu (K101); [gosterilen]: kartlardaki yerler, metin ve sayfa veritabanından. */
+    data class Cevap(val sor: SorSonucu, val kitaplar: List<KitapKaydi>, val gosterilen: List<SorYeri>, val gruplar: List<SonucDuzeni.AnaGrup>) : AramaSonucu
 
     /**
-     * [kitaplar]: sonuç anındaki kitap listesi (eser adı, müellif, dal). [gruplar]: ana dal → alt dal → eser.
+     * [kitaplar]: sonuç anındaki kitap listesi (eser adı, müellif, dal). [gruplar]: ana dal → eser.
      * [kapsamBoyutu]: aranan kitap sayısı. [suzgecsizSayfa]: süzgeçle sonuç yoksa, süzgeçsiz kapsamdaki eşleşen
      * sayfa sayısı (Görev 4.4: "süzgeç yüzünden sonuç yok"); süzgeç yoksa veya sonuç varsa null.
      */
@@ -64,14 +62,6 @@ class AraState {
     var kip by mutableStateOf(LafizKipi.TAM)
     var mod by mutableStateOf(AraModu.BUL)
 
-
-    /** Sor: Arapça soruyla yenilenmiş, gösterilmeyi bekleyen sonuç (kullanıcı listede aşağıdaysa kendiliğinden değişmez). */
-    var bekleyen by mutableStateOf<AramaSonucu.Anlam?>(null)
-        private set
-
-    /** Sor: "Daha fazla göster" sürüyor. */
-    var dahaYukleniyor by mutableStateOf(false)
-        private set
 
     /** Seçili alt dal kimlikleri; boşsa tüm kütüphane. */
     var dallar by mutableStateOf(setOf<String>())
@@ -100,7 +90,6 @@ class AraState {
             when (mod) {
                 AraModu.SOR -> append("Sor")
                 AraModu.BUL -> append("Bul · ").append(kip.label)
-                AraModu.TERCUME -> { append("Tercüme"); return@buildString }
             }
             kapsamOzeti()?.let { append(" · ").append(it) }
             if (dallar.isNotEmpty()) append(" · ").append(KapsamSecimi.ozet(dallar))
@@ -120,12 +109,10 @@ class AraState {
 
     /** Sorguyu çalıştırır. Kısa sorgu, boş kütüphane veya boş kapsamda sebebini yazar. */
     fun ara(context: Context) {
-        if (sorgu.isBlank() || mod == AraModu.TERCUME) return
+        if (sorgu.isBlank()) return
         gonderildi = true
         bulgular.clear()
         yukleniyor.clear()
-        bekleyen = null
-        dahaYukleniyor = false
         liste.requestScrollToItem(0)
         SorServisi.birak()
         if (mod == AraModu.SOR) {
@@ -218,7 +205,7 @@ class AraState {
         return Kapsam(hepsi, dalKapsami, if (suzgec.bos) dalKapsami else suzulmus.takeIf { it.size < hepsi.size })
     }
 
-    /** Sor (3.1.0, K81): anlamca yakın yerler. Türkçe soruyla hemen, Arapça çevirisi hazır olunca ikisiyle birlikte. */
+    /** Sor (4.1.0, K101): cevap ve dayandığı yerler. */
     private fun sor(context: Context) {
         if (sorgu.count { it.isLetterOrDigit() } < 3) {
             AramaServisi.birak()
@@ -228,58 +215,33 @@ class AraState {
         val (hepsi, _, kapsam) = kapsamiBul() ?: return
         AramaServisi.birak()
         sonuc = AramaSonucu.Calisiyor()
-        val diller = suzgec.diller.ifEmpty { setOf("tr", "ar") }
-        SorServisi.sor(context, sorgu.trim(), kapsam?.map { it.id }, diller) { r ->
-            when (r) {
-                is SorServisi.Yanit.Olmadi -> sonuc = AramaSonucu.Uyari(r.mesaj, ayar = r.ayar)
-                is SorServisi.Yanit.Sonuc -> {
-                    val yeni = AramaSonucu.Anlam(r.sonuc, hepsi, SorDuzeni.grupla(hepsi, r.sonuc.yerler), kapsam?.size ?: hepsi.size)
-                    val eski = sonuc as? AramaSonucu.Anlam
-                    dahaYukleniyor = false
-                    // Kullanıcı sonuçlarda aşağı indiyse liste elinin altında değişmez; yeni sıra düğmeyle açılır.
-                    if (eski != null && r.yenidenSiralandi && (liste.firstVisibleItemIndex > 1 || liste.isScrollInProgress)) {
-                        sonuc = eski.copy(sor = eski.sor.copy(ceviri = r.sonuc.ceviri))
-                        bekleyen = yeni
-                    } else {
-                        bekleyen = null
-                        yerlestir(yeni)
-                    }
-                }
-            }
+        SorServisi.sor(context, sorgu.trim(), kapsam?.map { it.id }, adim = { sonuc = AramaSonucu.Calisiyor(adim = it.yazi) }) { r ->
+            r.fold(
+                // Yapay zekâya ulaşılamadıysa bulunan yakın yerler doğrudan görünür.
+                onSuccess = { s -> yerlestir(s, hepsi, if (s.not != null) s.yakin else s.yerler) },
+                onFailure = { sonuc = AramaSonucu.Uyari("Soru aranamadı.") },
+            )
         }
     }
 
-    private fun yerlestir(a: AramaSonucu.Anlam) {
+    private fun yerlestir(s: SorSonucu, kitaplar: List<KitapKaydi>, yerler: List<SorYeri>) {
+        val eser = yerler.map { it.bulgu }.groupBy { it.kitap }
         bulgular.clear()
-        bulgular.putAll(a.sor.yerler.groupBy({ it.bulgu.kitap }, { it.bulgu }))
-        sonuc = a
+        eser.forEach { (k, l) -> bulgular[k] = l.take(SonucDuzeni.ILK) }
+        sonuc = AramaSonucu.Cevap(s, kitaplar, yerler, SonucDuzeni.grupla(kitaplar, eser.map { (k, l) -> LafizArama.KitapSayisi(k, l.size) }, sirali = true))
     }
 
-    /** Sor: Arapça soruyla yenilenen sıralamayı göster. */
-    fun bekleyeniGoster() {
-        val b = bekleyen ?: return
-        bekleyen = null
-        yerlestir(b)
-        liste.requestScrollToItem(0)
-    }
-
-    /** Sor: her dilde on yer daha. */
-    fun dahaFazla(context: Context) {
-        if (dahaYukleniyor || sonuc !is AramaSonucu.Anlam) return
-        dahaYukleniyor = SorServisi.daha(context)
-    }
-
-    /** Sor: ilgisiz görülüp gösterilmeyen yerler de gelsin (3.2.0, K82). */
-    fun elenenleriGoster(context: Context) {
-        if (dahaYukleniyor || sonuc !is AramaSonucu.Anlam) return
-        dahaYukleniyor = SorServisi.hepsiniGoster(context)
+    /** Sor: cevap bulunamayınca aranan en yakın yerler. */
+    fun yakinlariGoster() {
+        val c = sonuc as? AramaSonucu.Cevap ?: return
+        yerlestir(c.sor, c.kitaplar, c.sor.yakin)
     }
 
     /** Bul ↔ Sor; sonuç ekranı açıksa aynı yazı yeni kiple yeniden aranır. */
     fun modSec(context: Context, yeni: AraModu) {
         if (mod == yeni) return
         mod = yeni
-        if (gonderildi && sorgu.isNotBlank() && yeni != AraModu.TERCUME) ara(context) else kapat()
+        if (gonderildi && sorgu.isNotBlank()) ara(context) else kapat()
     }
 
     /** Eser ekrana gelince ilk pasajları (K97). */
@@ -289,6 +251,8 @@ class AraState {
 
     /** Eserin sonraki [adet] pasajı. */
     fun devam(context: Context, kitap: String, adet: Int = SonucDuzeni.DEVAM) {
+        // Sor'un yerleri zaten elde; Devamı hepsini açar.
+        (sonuc as? AramaSonucu.Cevap)?.let { c -> bulgular[kitap] = c.gosterilen.map { it.bulgu }.filter { it.kitap == kitap }; return }
         val h = sonuc as? AramaSonucu.Hazir ?: return
         if (yukleniyor[kitap] == true) return
         val son = bulgular[kitap]?.lastOrNull()?.sira ?: -1
@@ -307,8 +271,6 @@ class AraState {
     /** Başlangıca dönüş (geri veya ✕): sonuçlar bırakılır, sorgu kutuda kalır. */
     fun kapat() {
         gonderildi = false
-        bekleyen = null
-        dahaYukleniyor = false
         SorServisi.birak()
         AramaServisi.birak()
         sonuc = AramaSonucu.Yok

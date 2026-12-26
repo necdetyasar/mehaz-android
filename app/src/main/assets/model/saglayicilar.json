@@ -1,7 +1,8 @@
 [
   {"kimlik": "gemini", "ad": "Gemini", "adres": "https://generativelanguage.googleapis.com/v1beta/openai",
    "anahtarYeri": "aistudio.google.com/apikey",
-   "modeller": ["gemini-3.7-flash", "gemini-3.6-flash", "gemini-4-helium", "gemini-3.5-flash", "gemini-3.5-flash-lite"],
+   "modeller": ["gemini-3.7-flash", "gemini-3.1-flash-lite", "gemini-3.6-flash", "gemini-4-helium", "gemini-3.5-flash", "gemini-3.5-flash-lite"],
+   "isler": {"sor": ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-3.5-flash"], "hazirlik": ["gemini-3.5-flash-lite"]},
    "ek": {"reasoning_effort": "low"}},
   {"kimlik": "openrouter", "ad": "OpenRouter", "adres": "https://openrouter.ai/api/v1", "anahtarYeri": "openrouter.ai/keys", "modeller": [], "ek": {}},
   {"kimlik": "openai", "ad": "OpenAI", "adres": "https://api.openai.com/v1", "anahtarYeri": "platform.openai.com/api-keys", "modeller": [], "ek": {}},
