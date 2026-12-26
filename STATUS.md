@@ -1,7 +1,7 @@
 # Durum
 
 - Tarih: 26 Aralık 2026
-- Sürüm: **4.0.1 (120)** (K100: tek APK; yardımcı uygulama kalktı, internet yalnız kitap indirme ve tercüme için). APK bilgisi CI bitince yazılır. Telefonda denenmedi. Bağımsız denetçi çalıştırılmadı.
+- Sürüm: **4.0.1 (120)** (K100: tek APK; yardımcı uygulama kalktı, internet yalnız kitap indirme ve tercüme için). APK: `fa1ddcf`, CI 51928979608 başarılı, SHA-256 `d512ef320f63aac629a7571ab678e6a61da97cef834d22182868efc35da4a144`. Telefonda denenmedi. Bağımsız denetçi çalıştırılmadı.
 - Ara sürüm: 4.0.0 (119) (K96–K99), iki APK: `adb46e9`, CI 51924767753. Yerine 4.0.1 geçti.
 - Önceki sürüm: 3.8.0 (118) (K95). APK: `f9d5568`, CI 51846430752 başarılı, SHA-256 `75f0edd18522f22e57419a0dc216ad49e8dbaef377e9c6cabcad380fb040888c`. Telefonda kuruldu. Daha eskileri git geçmişindedir (`git show f9d5568:STATUS.md`).
 - Dal: yalnız `main` (K77).
