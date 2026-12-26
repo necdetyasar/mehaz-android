@@ -1,10 +1,11 @@
 # Durum
 
 - Tarih: 26 Aralık 2026
-- Sürüm: **4.1.0 (121)** (K101: kaynaklı cevap, satır altı kırık mana, telefonda dil modeli yok). APK: `adb76a0`, CI 51960584448 başarılı, SHA-256 `b92ed178d50ed8d30e498d324620a785818e37826c56ac6a480c6292856f960a`. Telefonda denenmedi. Bağımsız denetçi çalıştırılmadı.
+- Hazırlanan sürüm: **4.1.1 (122)** (K102: sağlayıcılar arası kendiliğinden geçiş). Kod ve testler bitti; APK verilmedi. OpenRouter gerçek anahtarla denenmedi, model sırası denemeden sonra kesinleşecek. Bağımsız denetçi çalıştırılmadı.
+- Son APK: **4.1.0 (121)** (K101: kaynaklı cevap, satır altı kırık mana, telefonda dil modeli yok). APK: `adb76a0`, CI 51960584448 başarılı, SHA-256 `b92ed178d50ed8d30e498d324620a785818e37826c56ac6a480c6292856f960a`. Telefonda denenmedi. Bağımsız denetçi çalıştırılmadı.
 - Önceki sürüm: 4.0.1 (120) (K100). APK: `fa1ddcf`, CI 51928979608 başarılı, SHA-256 `d512ef320f63aac629a7571ab678e6a61da97cef834d22182868efc35da4a144`. Telefonda kuruldu. Daha eskileri git geçmişindedir (`git show fa1ddcf:STATUS.md`).
 - Dal: yalnız `main` (K77).
-- **Sıradaki:** 4.1.0 telefon denemesi.
+- **Sıradaki:** OpenRouter modellerini aynı sayfalarla karşılaştırmak, sırayı kesinleştirmek, 4.1.1 APK.
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM
 
 ## Açık kalanlar
@@ -19,10 +20,14 @@
 - OCR hızı ve bellek telefonda ölçülmedi.
 
 ## Kullanıcıdan beklenenler
-- 4.1.0'ı 4.0.1'in üstüne kurup denemek.
+- OpenRouter anahtarı; sonra 4.1.1'i kurup denemek (4.1.0 kurulmayacak).
 
 ## Görev günlüğü
 (Her görev sonunda: tarih · görev · yapılan · test sonucu · açık kalan · telefonda onay durumu. 3.8.0'dan önceki günlük git geçmişindedir: `git show f9d5568:STATUS.md`.)
+
+### 26.12.2026 · 4.1.1 (K102) · Kendiliğinden geçiş (sürüyor)
+- Yapılan: seçili sağlayıcı bitince anahtarı girilmiş ötekine geçiş; OpenRouter hazır ücretsiz modelleri; Dene gerçek cevap ister.
+- Test: sunucuda 485 test, 0 hata, 4 atlandı; lint ve assembleDebug geçti. Telefonda ve gerçek OpenRouter anahtarıyla denenmedi.
 
 ### 26.12.2026 · 4.1.0 (K101) · Kaynaklı cevap
 - Kullanıcı: "Bu planı onaylıyorum"; soru gidebilir, notlar gitmez, cevap yalnız kitaplıktan.

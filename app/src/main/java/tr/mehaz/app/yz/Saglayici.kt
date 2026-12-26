@@ -2,9 +2,12 @@ package tr.mehaz.app.yz
 
 import tr.mehaz.app.core.database.MiniJson
 import tr.mehaz.app.ag.Ag
+import java.time.ZoneId
+import java.time.ZonedDateTime
 
-/** Yapay zekâ sağlayıcısının tarifi (`assets/model/saglayicilar.json`); hepsi aynı istek biçimini konuşur. [isler]: işe özel modeller ([YzIsi]). */
-class SaglayiciTarifi(val kimlik: String, val ad: String, val adres: String, val anahtarYeri: String?, val modeller: List<String>, val ek: Map<String, Any?>, val isler: Map<String, List<String>>) {
+/** Yapay zekâ sağlayıcısının tarifi (`assets/model/saglayicilar.json`); hepsi aynı istek biçimini konuşur. [isler]: işe özel modeller ([YzIsi]).
+ * [gun]: günlük hakkın yenilendiği gece yarısının saat dilimi. */
+class SaglayiciTarifi(val kimlik: String, val ad: String, val adres: String, val anahtarYeri: String?, val modeller: List<String>, val ek: Map<String, Any?>, val isler: Map<String, List<String>>, val gun: ZoneId) {
     companion object {
         const val OZEL = "ozel"
         fun oku(json: String): List<SaglayiciTarifi> = (MiniJson.oku(json) as List<*>).map { o ->
@@ -13,14 +16,17 @@ class SaglayiciTarifi(val kimlik: String, val ad: String, val adres: String, val
             SaglayiciTarifi(
                 m["kimlik"] as String, m["ad"] as String, m["adres"] as String, m["anahtarYeri"] as? String,
                 (m["modeller"] as List<*>).map { it as String }, m["ek"] as Map<String, Any?>,
-                (m["isler"] as? Map<String, List<String>>).orEmpty(),
+                (m["isler"] as? Map<String, List<String>>).orEmpty(), ZoneId.of(m["gun"] as? String ?: "UTC"),
             )
         }
     }
 }
 
-/** Kullanıcının seçtiği sağlayıcı: adres, sırayla denenecek modeller ve anahtar. */
-class Baglanti(val adres: String, val anahtar: String, val modeller: List<String>, val ek: Map<String, Any?>)
+/** Anahtarı girilmiş sağlayıcı: adres, sırayla denenecek modeller ve anahtar. */
+class Baglanti(val adres: String, val anahtar: String, val modeller: List<String>, val ek: Map<String, Any?>, private val gun: ZoneId) {
+    /** Günlük hakkın yenileneceği an (epoch ms). */
+    fun yarin(): Long = ZonedDateTime.now(gun).toLocalDate().plusDays(1).atStartOfDay(gun).toInstant().toEpochMilli()
+}
 
 /** İstek ve cevabın biçimi (OpenAI uyumlu sohbet uç noktası). */
 object SohbetBicimi {
@@ -72,7 +78,7 @@ object SohbetBicimi {
     }
 
     private val ANAHTAR = Regex("api[ _-]?key", RegexOption.IGNORE_CASE)
-    private val GUNLUK = Regex("per ?day|daily", RegexOption.IGNORE_CASE)
+    private val GUNLUK = Regex("per[ -]?day|daily", RegexOption.IGNORE_CASE)
 
     /** Sağlayıcının sunduğu modeller; okunamazsa null. */
     fun modeller(metin: String): List<String>? = runCatching {

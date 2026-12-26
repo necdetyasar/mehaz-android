@@ -36,6 +36,7 @@ import tr.mehaz.app.yz.SaglayiciTarifi
 import tr.mehaz.app.yz.SohbetBicimi
 import tr.mehaz.app.yz.YzAyari
 import tr.mehaz.app.yz.YapayZeka
+import tr.mehaz.app.yz.YzIsi
 
 /** Ayarlar › Yapay zekâ (K99, K101): sağlayıcı, anahtar ve modeller. */
 @Composable
@@ -47,6 +48,7 @@ internal fun YzSayfasi() {
     val adres = remember(surum) { YzAyari.adres(context, saglayici) }
     val anahtarVar = remember(surum) { YzAyari.anahtarVar(context, saglayici) }
     val modeller = remember(surum) { YzAyari.modeller(context, saglayici) }
+    val yedekler = remember(surum) { YzAyari.anahtarlilar(context) }
     var adresAcik by remember { mutableStateOf(false) }
     var anahtarAcik by remember { mutableStateOf(false) }
     var modelAcik by remember { mutableStateOf(false) }
@@ -63,9 +65,11 @@ internal fun YzSayfasi() {
             val r = withContext(Dispatchers.IO) {
                 YzAyari.baglantiDenemesi(context)?.let { (a, k) -> YapayZeka.modelleriSor(a, k) } ?: Result.failure(java.io.IOException("Anahtar gir."))
             }
+            val b = if (r.isSuccess) withContext(Dispatchers.IO) { YzAyari.baglanti(context, saglayici, YzIsi.TERCUME)?.let(YapayZeka::dene) } else null
             deneniyor = false
-            hata = r.isFailure
-            durum = r.fold({ "Çalışıyor" }, { it.message ?: "Olmadı" })
+            val e = r.exceptionOrNull() ?: b?.exceptionOrNull()
+            hata = e != null
+            durum = if (e != null) e.message ?: "Olmadı" else if (b == null) "Model seç" else "Çalışıyor"
             r.onSuccess { sunulan = it; sonra() }
         }
     }
@@ -73,7 +77,7 @@ internal fun YzSayfasi() {
     AyarGrubu(
         *listOfNotNull<@Composable () -> Unit>(
             {
-                AcilirSecim("Sağlayıcı", saglayici.kimlik, YzAyari.saglayicilar(context).map { Secenek(it.kimlik, it.ad) }, onSec = { k ->
+                AcilirSecim("Sağlayıcı", saglayici.kimlik, YzAyari.saglayicilar(context).map { Secenek(it.kimlik, if (it.kimlik != saglayici.kimlik && it in yedekler) "${it.ad} · yedek" else it.ad) }, onSec = { k ->
                     YzAyari.sec(context, YzAyari.saglayicilar(context).first { it.kimlik == k }); degisti()
                 })
             },
@@ -83,7 +87,7 @@ internal fun YzSayfasi() {
             if (anahtarVar) ({ AyarSatiri(MehazIcons.pulse, "Dene", alt = if (deneniyor) "Deneniyor…" else durum, altRenk = if (hata && !deneniyor) MaterialTheme.colorScheme.error else null, onClick = { dene() }) }) else null,
         ).toTypedArray(),
     )
-    Not("Kitap sayfaları ve soruların bu sağlayıcıya gider; notların gitmez", modifier = Modifier)
+    Not("Kitap sayfaları ve soruların anahtarını girdiğin sağlayıcılara gider; notların gitmez", modifier = Modifier)
 
     if (adresAcik) YaziPenceresi("Adres", adres, "https://…/v1", gizli = false, not = null, onKapat = { adresAcik = false }) { y ->
         val d = SohbetBicimi.adresDuzelt(y) ?: return@YaziPenceresi "Adres geçersiz"

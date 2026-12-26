@@ -15,8 +15,9 @@ Araştır → SorServisi     ├→ YapayZeka → Ag.kt → https sağlayıcı
 arka plan → Hazirlayici  ┘
 ```
 - Sağlayıcı tarifleri `assets/model/saglayicilar.json`'da; hepsi OpenAI uyumlu `/chat/completions` ucudur. `isler` işe özel modelleri verir. Listede olmayan sağlayıcı **Başka** ile, adresi yazılarak eklenir. Kodda model adı geçmez.
-- Anahtar Ayarlar › Yapay zekâ'da girilir, telefonda şifreli durur, yalnız o sağlayıcının adresine gönderilir.
-- Modeller sırayla denenir: yoğunluk, zaman aşımı ya da günlük hak bitmesinde sıradakine geçilir.
+- Anahtar Ayarlar › Yapay zekâ'da girilir, telefonda şifreli durur, yalnız o sağlayıcının adresine gönderilir; birden çok sağlayıcının anahtarı girilebilir.
+- Modeller sırayla denenir: yoğunluk, zaman aşımı ya da günlük hak bitmesinde sıradakine geçilir. Seçili sağlayıcının modelleri bitince anahtarı girilmiş öteki sağlayıcı denenir (K102); hazırlık yalnız `isler`'inde `hazirlik` olan sağlayıcıda çalışır.
+- OpenRouter: hazır liste yalnız `:free` modellerdir. Günlük hak bütün ücretsiz modellerin ortağıdır, biri bitince hepsi dinlenir.
 
 ## Bilinenler
 - Uzman denetimi yapılmadı. 3.5 Flash bazen metinde olmayanı ekledi, sona konuldu.

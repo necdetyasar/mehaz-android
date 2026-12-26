@@ -76,15 +76,19 @@ object YzAyari {
         }
     }
 
-    /** Bu iş yapılabilir mi: anahtar ve model var. */
-    fun isVar(c: Context, i: YzIsi): Boolean = secili(c).let { s -> anahtarVar(c, s) && adres(c, s).isNotEmpty() && modeller(c, s, i).isNotEmpty() }
+    /** Seçili sağlayıcı, sonra anahtarı girilmiş ötekiler; seçilinin hakkı bitince sıradaki kullanılır (K102). */
+    fun anahtarlilar(c: Context): List<SaglayiciTarifi> = saglayicilar(c).sortedByDescending { it.kimlik == secili(c).kimlik }.filter { anahtarVar(c, it) }
 
-    /** İşe hazır bağlantı; eksik varsa null. */
-    fun baglanti(c: Context, i: YzIsi): Baglanti? {
-        val s = secili(c)
+    /** Bu iş yapılabilir mi: anahtar ve model var. */
+    fun isVar(c: Context, i: YzIsi): Boolean = anahtarlilar(c).any { s -> adres(c, s).isNotEmpty() && modeller(c, s, i).isNotEmpty() }
+
+    /** İşe hazır bağlantılar, denenecekleri sırayla. */
+    fun baglantilar(c: Context, i: YzIsi): List<Baglanti> = anahtarlilar(c).mapNotNull { baglanti(c, it, i) }
+
+    fun baglanti(c: Context, s: SaglayiciTarifi, i: YzIsi): Baglanti? {
         val a = adres(c, s).ifEmpty { return null }
         val m = modeller(c, s, i).ifEmpty { return null }
-        return Baglanti(a, anahtar(c, s) ?: return null, m, s.ek)
+        return Baglanti(a, anahtar(c, s) ?: return null, m, s.ek, s.gun)
     }
 
     /** "Dene" ve model listesi için adres ve anahtar; model seçilmiş olması gerekmez. */

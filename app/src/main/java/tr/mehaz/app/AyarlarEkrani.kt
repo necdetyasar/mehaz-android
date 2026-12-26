@@ -306,8 +306,8 @@ internal fun AyarlarKok(tema: AppTheme, onAc: (MenuSayfa) -> Unit) {
     )
     AyarGrubu(
         {
-            val s = remember { tr.mehaz.app.yz.YzAyari.secili(context) }
-            satir(MehazIcons.research, MenuSayfa.YAPAY_ZEKA, if (remember { tr.mehaz.app.yz.YzAyari.anahtarVar(context, s) }) s.ad else "Anahtar yok")
+            val s = remember { tr.mehaz.app.yz.YzAyari.anahtarlilar(context) }
+            satir(MehazIcons.research, MenuSayfa.YAPAY_ZEKA, s.joinToString(" · ") { it.ad }.ifEmpty { "Anahtar yok" })
         },
         {
             satir(

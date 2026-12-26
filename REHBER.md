@@ -58,7 +58,7 @@ Kitapların ve notların telefonunda durur. İnternete iki şeyde bağlanır: Ş
 1. `aistudio.google.com/apikey` sayfasından ücretsiz anahtar al.
 2. **Ayarlar › Yapay zekâ › Anahtar** kutusuna yapıştır, **Dene** de.
 
-Başka şirketin anahtarını da deneyebilirsin: **Sağlayıcı**'dan seç.
+**Yedek:** Sağlayıcı'dan OpenRouter'ı seç, `openrouter.ai/keys` anahtarını da gir, sonra Sağlayıcı'yı yeniden Gemini yap. Gemini'nin hakkı bitince uygulama kendiliğinden OpenRouter'a geçer.
 
 ## Sor
 Sorunu günlük dille yaz: "Burnum kanadı, abdestim gitti mi?" Kitaplarının hepsinde arar; Türkçe ve Arapça sayfalardan kısa cevap yazar. Her cümlenin altında kitabı ve sayfası vardır; dokununca o yer açılır. Cevabın altında ilgili yerler kitap kitap durur. Kitaplarında yoksa "bulunamadı" der. Yapay zekâ yanılabilir; kaynağa dokun, kitaptan oku.

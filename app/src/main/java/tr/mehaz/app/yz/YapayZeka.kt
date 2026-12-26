@@ -14,58 +14,76 @@ enum class YzIsi(val kod: String) { TERCUME("tercume"), SOR("sor"), HAZIRLIK("ha
 
 /**
  * Yapay zekâya giden tek yol (K99, K101): Tercüme, Sor ve hazırlık. Kitap sayfası ve Sor'a yazılan soru gider; not, vurgu ve
- * Defterim'in hiçbir kaydı gitmez (`YzGizlilikTest` denetler). Bir model yoğunsa ya da hakkı bittiyse sıradaki denenir.
+ * Defterim'in hiçbir kaydı gitmez (`YzGizlilikTest` denetler). Bir model yoğunsa ya da hakkı bittiyse sıradaki, seçili sağlayıcının
+ * hepsi bittiyse anahtarı girilmiş öteki sağlayıcı denenir (K102).
  */
 object YapayZeka {
     enum class Sebep { ANAHTAR, AG, HAK, YOGUN }
     class Durdu(val sebep: Sebep, mesaj: String) : Exception(mesaj)
 
     private val havuz = Executors.newCachedThreadPool()
-    /** Dinlenen model → yeniden denenebileceği an (epoch ms) ve günlük hak mı bitti. */
-    private val dinlenen = ConcurrentHashMap<String, Pair<Long, Boolean>>()
+    /** Dinlenen model (adres ve ad) → yeniden denenebileceği an (epoch ms) ve günlük hak mı bitti. */
+    private val dinlenen = ConcurrentHashMap<Pair<String, String>, Pair<Long, Boolean>>()
 
     /**
-     * Modelleri sırayla dener. [yedekSn] verilirse o sürede cevap gelmeyince beklemeden sıradakini de başlatır, ilk gelen alınır.
-     * [json]: cevap JSON istenir. Dönen: cevabı veren model ve metin. Bekletir; ana iş parçacığında çağrılmaz.
+     * Seçili sağlayıcının, sonra anahtarı girilmiş ötekilerin modellerini sırayla dener. [yedekSn] verilirse o sürede cevap
+     * gelmeyince beklemeden sıradakini de başlatır, ilk gelen alınır. [json]: cevap JSON istenir. Dönen: cevabı veren model ve
+     * metin. Bekletir; ana iş parçacığında çağrılmaz.
      */
-    fun sor(app: Context, i: YzIsi, sistem: String, soru: String, yedekSn: Long?, json: Boolean = false): Pair<String, String> {
-        val b = YzAyari.baglanti(app, i) ?: throw Durdu(Sebep.ANAHTAR, "Yapay zekâ anahtarı yok.")
-        val simdi = System.currentTimeMillis()
-        val bosta = b.modeller.filter { (dinlenen[it]?.first ?: 0) <= simdi }
-        if (bosta.isEmpty()) throw olmadi(b)
-        val ek = if (json) b.ek + ("response_format" to mapOf("type" to "json_object")) else b.ek
-        val bitenler = ExecutorCompletionService<Pair<String, SohbetBicimi.Sonuc>>(havuz)
-        var sira = 0
+    fun sor(app: Context, i: YzIsi, sistem: String, soru: String, yedekSn: Long?, json: Boolean = false): Pair<String, String> =
+        sirayla(YzAyari.baglantilar(app, i), yedekSn) { b, m ->
+            gonder(b, m, sistem, soru, if (json) b.ek + ("response_format" to mapOf("type" to "json_object")) else b.ek)
+        }
+
+    internal fun sirayla(l: List<Baglanti>, yedekSn: Long?, gonder: (Baglanti, String) -> SohbetBicimi.Sonuc): Pair<String, String> {
+        if (l.isEmpty()) throw Durdu(Sebep.ANAHTAR, "Yapay zekâ anahtarı yok.")
+        val gecersiz = HashSet<Baglanti>()
+        val kalan = ArrayDeque(l.flatMap { b -> b.modeller.map { b to it } })
+        fun siradaki(): Pair<Baglanti, String>? {
+            while (true) {
+                val (b, m) = kalan.removeFirstOrNull() ?: return null
+                if (b !in gecersiz && (dinlenen[b.adres to m]?.first ?: 0) <= System.currentTimeMillis()) return b to m
+            }
+        }
+        val bitenler = ExecutorCompletionService<Triple<Baglanti, String, SohbetBicimi.Sonuc>>(havuz)
         var bekleyen = 0
-        fun baslat() {
-            val m = bosta[sira++]
+        fun baslat(): Boolean {
+            val (b, m) = siradaki() ?: return false
             bekleyen++
-            bitenler.submit { m to gonder(b, m, sistem, soru, ek) }
+            bitenler.submit(java.util.concurrent.Callable { Triple(b, m, gonder(b, m)) })
+            return true
         }
         baslat()
         while (bekleyen > 0) {
-            val f = bitenler.poll(if (yedekSn != null && sira < bosta.size) yedekSn else SURE_SN + 20L, TimeUnit.SECONDS)
+            val yedekli = yedekSn != null && kalan.isNotEmpty()
+            val f = bitenler.poll(if (yedekli) yedekSn!! else SURE_SN + 20L, TimeUnit.SECONDS)
             if (f == null) {
-                if (yedekSn != null && sira < bosta.size) { baslat(); continue }
+                if (yedekli) { baslat(); continue }
                 break
             }
             bekleyen--
-            val (m, s) = try { f.get() } catch (e: java.util.concurrent.ExecutionException) { throw e.cause ?: e }
+            val (b, m, s) = try { f.get() } catch (e: java.util.concurrent.ExecutionException) { throw e.cause ?: e }
             when (s) {
                 is SohbetBicimi.Sonuc.Metin -> return m to s.metin
-                SohbetBicimi.Sonuc.AnahtarGecersiz -> throw Durdu(Sebep.ANAHTAR, "Anahtar geçersiz.")
+                SohbetBicimi.Sonuc.AnahtarGecersiz -> gecersiz += b
                 SohbetBicimi.Sonuc.AgYok -> throw Durdu(Sebep.AG, "İnternet yok.")
-                is SohbetBicimi.Sonuc.Gecici -> dinlenen[m] = (if (s.bugunluk) yarin() else System.currentTimeMillis() + 60_000) to s.bugunluk
-                SohbetBicimi.Sonuc.Uymadi -> dinlenen[m] = (System.currentTimeMillis() + 600_000) to false
+                is SohbetBicimi.Sonuc.Gecici -> {
+                    val dinlen = (if (s.bugunluk) b.yarin() else System.currentTimeMillis() + 60_000) to s.bugunluk
+                    // OpenRouter'ın günlük hakkı bütün ücretsiz modellerin ortağıdır; başarısız istek de haktan düşer.
+                    val ortak = if (s.bugunluk && m.endsWith(UCRETSIZ)) b.modeller.filter { it.endsWith(UCRETSIZ) } else listOf(m)
+                    for (x in ortak) dinlenen[b.adres to x] = dinlen
+                }
+                SohbetBicimi.Sonuc.Uymadi -> dinlenen[b.adres to m] = (System.currentTimeMillis() + 600_000) to false
             }
-            if (bekleyen == 0 && sira < bosta.size) baslat()
+            if (bekleyen == 0) baslat()
         }
-        throw olmadi(b)
+        val calisan = l.filter { it !in gecersiz }
+        throw when {
+            calisan.isEmpty() -> Durdu(Sebep.ANAHTAR, "Anahtar geçersiz.")
+            calisan.all { b -> b.modeller.all { dinlenen[b.adres to it]?.second == true } } -> Durdu(Sebep.HAK, "Bugünkü yapay zekâ hakkı bitti; yarın yenilenir.")
+            else -> Durdu(Sebep.YOGUN, "Yapay zekâ sunucusu yoğun; biraz sonra dene.")
+        }
     }
-
-    private fun olmadi(b: Baglanti) =
-        if (b.modeller.all { dinlenen[it]?.second == true }) Durdu(Sebep.HAK, "Bugünkü yapay zekâ hakkı bitti; yarın yenilenir.")
-        else Durdu(Sebep.YOGUN, "Yapay zekâ sunucusu yoğun; biraz sonra dene.")
 
     private fun gonder(b: Baglanti, model: String, sistem: String, soru: String, ek: Map<String, Any?>): SohbetBicimi.Sonuc {
         fun bir(ek: Map<String, Any?>) = SohbetBicimi.coz(
@@ -75,6 +93,9 @@ object YapayZeka {
         // Her model her ek ayarı kabul etmez.
         return if (r == SohbetBicimi.Sonuc.Uymadi && ek.isNotEmpty()) bir(emptyMap()) else r
     }
+
+    /** Ayar sayfası: seçili sağlayıcı gerçekten cevap yazıyor mu. Model listesi anahtarsız da açılabildiği için tek başına yetmez. */
+    fun dene(b: Baglanti): Result<Unit> = runCatching { sirayla(listOf(b), null) { x, m -> gonder(x, m, "Kısa cevap ver.", "Yalnız \"tamam\" yaz.", x.ek) } }
 
     /** Ayar sayfası: anahtar ve adres çalışıyor mu; çalışıyorsa modeller. */
     fun modelleriSor(adres: String, anahtar: String): Result<List<String>> = runCatching {
@@ -92,10 +113,10 @@ object YapayZeka {
     /** Ayar değişti: dinlenen modeller yeniden denenebilir. */
     fun ayarDegisti() = dinlenen.clear()
 
-    /** Ücretsiz haklar Pasifik saatiyle gece yarısı yenilenir. */
+    /** Gemini'nin ücretsiz hakları Pasifik saatiyle gece yarısı yenilenir. */
     fun bugun(): String = ZonedDateTime.now(PASIFIK).toLocalDate().toString()
-    private fun yarin(): Long = ZonedDateTime.now(PASIFIK).toLocalDate().plusDays(1).atStartOfDay(PASIFIK).toInstant().toEpochMilli()
 
     private val PASIFIK = ZoneId.of("America/Los_Angeles")
+    private const val UCRETSIZ = ":free"
     private const val SURE_SN = 90
 }
