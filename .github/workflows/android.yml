@@ -72,6 +72,13 @@ jobs:
             exit 1
           fi
           echo "INTERNET izni yok."
+          # K99: ağ izni yalnız yardımcı uygulamada ve yalnız ağ izinleri.
+          "$AAPT2" dump permissions "$(ls yardimci/build/outputs/apk/debug/*.apk | head -1)" | tee yardimci-izin.txt
+          FAZLA=$(grep -o "name='android.permission[^']*'" yardimci-izin.txt | grep -vE "INTERNET|ACCESS_NETWORK_STATE" || true)
+          if [ -n "$FAZLA" ]; then
+            echo "::error::Yardımcı uygulamada beklenmeyen izin: $FAZLA"
+            exit 1
+          fi
 
       - name: APK özeti (SHA-256) ve boyut
         run: |
@@ -92,6 +99,7 @@ jobs:
           path: |
             app/build/outputs/apk/debug/*.apk
             app/build/outputs/apk/debug/SHA256SUMS.txt
+            yardimci/build/outputs/apk/debug/*.apk
           retention-days: 30
 
       # ---- Release: sabit anahtarla imzalı (Görev 0.2) ----
@@ -142,9 +150,18 @@ jobs:
             echo "::error::Release APK INTERNET izni içeriyor."
             exit 1
           fi
-          cd app/build/outputs/apk/release
-          sha256sum app-release.apk | tee SHA256SUMS.txt
-          BOYUT=$(stat -c %s app-release.apk)
+          # K99: iki uygulama birbirini imzasından tanır; yardımcı aynı anahtarla imzalı olmalı.
+          FPY=$("$ANDROID_HOME/build-tools/$BT/apksigner" verify --print-certs yardimci/build/outputs/apk/release/yardimci-release.apk | grep -m1 'certificate SHA-256 digest' | awk '{print $NF}')
+          if [ "$FPY" != "$FP" ]; then
+            echo "::error::Yardımcı uygulama farklı anahtarla imzalı ($FPY)."
+            exit 1
+          fi
+          mkdir -p teslim
+          cp "$APK" teslim/mehaz.apk
+          cp yardimci/build/outputs/apk/release/yardimci-release.apk teslim/mehaz-yardimci.apk
+          cd teslim
+          sha256sum *.apk | tee SHA256SUMS.txt
+          BOYUT=$(stat -c %s mehaz.apk)
           # Boyut sınırı yok (kullanıcı kararı, K94); yalnız bilgi.
           echo "Release APK $((BOYUT / 1048576)) MB"
           {
@@ -162,8 +179,8 @@ jobs:
         with:
           name: mehaz-release-apk
           path: |
-            app/build/outputs/apk/release/app-release.apk
-            app/build/outputs/apk/release/SHA256SUMS.txt
+            teslim/*.apk
+            teslim/SHA256SUMS.txt
           retention-days: 30
 
       - name: Raporları yükle (test ve lint)
@@ -176,9 +193,7 @@ jobs:
             app/build/test-results/
             core/*/build/reports/
             core/*/build/test-results/
-            domain/*/build/reports/
-            domain/*/build/test-results/
-            feature/*/build/reports/
-            feature/*/build/test-results/
+            yardimci/build/reports/
+            yardimci/build/test-results/
           retention-days: 14
           if-no-files-found: ignore

@@ -1,16 +1,14 @@
 # Me'haz
 
-Kişisel, çevrimdışı İslami ilimler kütüphanesi — Android (`tr.mehaz.app`), sürüm 3.0.3.
+Kişisel İslami ilimler kaynak ve araştırma kütüphanesi — Android (`tr.mehaz.app`), sürüm 4.0.0.
 
-- **Araştır:** Kitaplarda Türkçe ve Arapça kelime araması.
-- **Kütüphane:** İlim dallarına göre raflar, tek tip kapaklar, okuyucu. PDF (taranmış dahil, telefonda OCR), fotoğraf, EPUB, DOCX, TXT, MD ve OpenITI ekleme.
+- **Araştır:** üç kip. **Bul** kelimeyi, **Sor** anlamı arar; **Tercüme** Arapça kitabı sayfa sayfa Türkçesiyle açar.
+- **Kütüphane:** İlim dallarına göre raflar, okuyucu. Şamile'den indirme; PDF (taranmış dahil, telefonda OCR), fotoğraf, EPUB, DOCX, TXT, MD ve OpenITI ekleme.
 - **Defterim:** Notlar, vurgular, yer imleri, pasajlar.
-- **Ayarlar:** Görünüm, kütüphane, yedek ve geri yükleme.
+- **Ayarlar:** Görünüm, modeller, tercüme, yedek ve geri yükleme.
 
-3.1.0 ile **Mim › Sor** (kitaplarda anlamca arama) geldi; sıradaki işler `PLAN.md`'de.
-
-İnternet izni yoktur; kitaplar ve notlar telefonda kalır. `Kütüphane.html`, kitaplar, model ve ses dosyaları bu depoya **konmaz**.
+Me'haz'ın internet izni yoktur; kitaplar ve notlar telefonda kalır. Kitap indirme ve tercümeyi ayrı **Me'haz Yardımcı** uygulaması (`:yardimci`) yapar. Kitaplar, modeller ve anahtarlar bu depoya **konmaz**.
 
 ## Çalışma
-- Tek dal: `main`. Her gönderimde GitHub Actions derler, test eder ve imzalı APK üretir (`mehaz-release-apk`).
+- Tek dal: `main`. Her gönderimde GitHub Actions derler, test eder ve imzalı APK'ları üretir (`mehaz-release-apk`: Me'haz ve Yardımcı).
 - Kurallar: `CLAUDE.md` · Plan: `PLAN.md` · Nerede kaldık: `STATUS.md` · Özellikler sade dille: `REHBER.md`

@@ -1,5 +1,7 @@
 package tr.mehaz.app
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.clickable
@@ -63,10 +65,14 @@ fun BulSonuclari(
 ) {
     val context = LocalContext.current
     val sonuc = state.sonuc
-    val satirlar = when (sonuc) {
-        is AramaSonucu.Hazir -> SonucDuzeni.satirlar(sonuc.gruplar, state.bulgular, state.yukleniyor.keys, sonuc.ozet.eksikKitaplar)
-        is AramaSonucu.Anlam -> SonucDuzeni.satirlar(sonuc.gruplar, state.bulgular, emptySet())
-        else -> emptyList()
+    val satirlar by remember(sonuc) {
+        derivedStateOf {
+            when (sonuc) {
+                is AramaSonucu.Hazir -> SonucDuzeni.satirlar(sonuc.gruplar, state.bulgular, state.yukleniyor.keys, sonuc.ozet.eksikKitaplar)
+                is AramaSonucu.Anlam -> SonucDuzeni.satirlar(sonuc.gruplar, state.bulgular, emptySet())
+                else -> emptyList()
+            }
+        }
     }
     // Sor: okuyucuda boyanacak yer, bulunan parçanın kendisidir.
     val parcalar = remember(sonuc) {
@@ -82,7 +88,7 @@ fun BulSonuclari(
     ) {
         item(key = "kutu") {
             Column(verticalArrangement = Arrangement.spacedBy(MehazTokens.Layout.CARD_GAP.dp)) {
-                SonucDurumu(sonuc, sor = state.mod == AraModu.SOR, onYenidenAra = { state.ara(context) }, onSuzgeciKaldir = { state.suzgeciKaldir(context) }, onAramaAyari = onAramaAyari, onModeller = onModeller)
+                SonucDurumu(sonuc, sor = state.mod == AraModu.SOR, onYenidenAra = { state.ara(context) }, onTumKelimeler = { state.kip = LafizKipi.TUM; state.ara(context) }, onSuzgeciKaldir = { state.suzgeciKaldir(context) }, onAramaAyari = onAramaAyari, onModeller = onModeller)
                 if (sonuc is AramaSonucu.Anlam) SorBasligi(sonuc, state.bekleyen != null, state::bekleyeniGoster)
                 TopluKaydet(satirlar, terimler, topluca) { topluca = it }
                 Spacer(Modifier.height(MehazTokens.Space.XS.dp))
@@ -90,6 +96,7 @@ fun BulSonuclari(
         }
         items(satirlar, key = { it.anahtar }, contentType = { it::class }) { satir ->
             val h = sonuc as? AramaSonucu.Hazir
+            if (h != null && satir is SonucDuzeni.Satir.Eser) LaunchedEffect(h.nesil, satir.eser.kitap.id) { state.ilkler(context, satir.eser.kitap.id) }
             SonucSatiri(
                 satir,
                 terimler = terimler,
@@ -135,14 +142,14 @@ private fun TopluKaydet(satirlar: List<SonucDuzeni.Satir>, terimler: (LafizArama
 
 /** Sonuç başlığı: sayı, kısmî uyarı, boş sonuç sebebi, arama sürüyor. */
 @Composable
-private fun SonucDurumu(sonuc: AramaSonucu, sor: Boolean, onYenidenAra: () -> Unit, onSuzgeciKaldir: () -> Unit, onAramaAyari: () -> Unit, onModeller: () -> Unit) {
+private fun SonucDurumu(sonuc: AramaSonucu, sor: Boolean, onYenidenAra: () -> Unit, onTumKelimeler: () -> Unit, onSuzgeciKaldir: () -> Unit, onAramaAyari: () -> Unit, onModeller: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     when (sonuc) {
         AramaSonucu.Yok, is AramaSonucu.Anlam -> Unit
-        AramaSonucu.Calisiyor -> Row(verticalAlignment = Alignment.CenterVertically) {
+        is AramaSonucu.Calisiyor -> Row(verticalAlignment = Alignment.CenterVertically) {
             CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
             Spacer(Modifier.width(MehazTokens.Space.M.dp))
-            Text("Aranıyor…", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+            Text(if (sonuc.sayfa > 0) "Aranıyor… ${sayi(sonuc.sayfa)} sayfa" else "Aranıyor…", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
             // Sor modelle çalışır, telefonu ısıtır; Bul ısıtmaz.
             if (sor) PilIsisi(Modifier.padding(start = MehazTokens.Space.M.dp))
         }
@@ -211,14 +218,12 @@ private fun SonucDurumu(sonuc: AramaSonucu, sor: Boolean, onYenidenAra: () -> Un
                         append("$q ")
                         append(if (sonuc.kapsamBoyutu == 1) "bu kitapta" else "aranan ${sonuc.kapsamBoyutu} kitapta")
                         append(" bulunamadı.")
-                        if (sonuc.sorgu.kip == AramaNormu.Kip.TAM_IFADE && ' ' in sonuc.sorgu.ifade) {
-                            append(" + › Eşleşme › Tüm kelimeler’i dene.")
-                        }
                         if (sonuc.kapsamBoyutu < sonuc.kitaplar.size) append(" Kapsam dar.")
                     },
                     style = MaterialTheme.typography.bodyLarge,
                     color = colors.onSurfaceVariant,
                 )
+                if (sonuc.sorgu.kip == AramaNormu.Kip.TAM_IFADE && ' ' in sonuc.sorgu.ifade) TextButton(onClick = onTumKelimeler) { Text("Tüm kelimelerle ara") }
             }
         }
     }

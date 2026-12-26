@@ -73,7 +73,6 @@ internal fun SorBasligi(s: AramaSonucu.Anlam, yeniVar: Boolean, onYeni: () -> Un
     Column(verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.XS.dp)) {
         Text(
             when {
-                r.bulunamadi && r.ceviri == Ceviri.Suruyor -> "“${r.soru}” Türkçesi bulunamadı, Arapçasına bakılıyor."
                 r.bulunamadi -> "“${r.soru}” bulunamadı."
                 r.yerler.isEmpty() && r.ceviri == Ceviri.Suruyor -> "Türkçesi bulunamadı, Arapçasına bakılıyor."
                 r.yerler.isEmpty() -> "İlgili yer bulunamadı."
@@ -93,7 +92,7 @@ internal fun SorBasligi(s: AramaSonucu.Anlam, yeniVar: Boolean, onYeni: () -> Un
             Ceviri.Suruyor -> Row(verticalAlignment = Alignment.CenterVertically) {
                 CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
                 Spacer(Modifier.width(MehazTokens.Space.S.dp))
-                Text("Arapçaya çevriliyor", style = kucuk, color = gri)
+                Text("Arapça kitaplara bakılıyor", style = kucuk, color = gri)
                 PilIsisi(Modifier.padding(start = MehazTokens.Space.S.dp))
             }
             Ceviri.ModelYok -> Text("Yalnız Türkçe arandı · Dil modeli pasif", style = kucuk, color = gri)

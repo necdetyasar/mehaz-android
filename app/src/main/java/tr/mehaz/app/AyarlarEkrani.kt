@@ -642,11 +642,6 @@ internal fun TemizlikSayfasi() {
 }
 
 
-internal fun veritabaniMotoru(): String = runCatching {
-    val fts5 = if (tr.mehaz.app.core.database.Veritabani.derlemeAyariVar("ENABLE_FTS5")) "FTS5 açık" else "FTS5 yok"
-    "Veritabanı: SQLite ${tr.mehaz.app.core.database.Veritabani.motorSurumu} · $fts5"
-}.getOrElse { "Veritabanı motoru yüklenemedi" }
-
 /** Her kitap bir satır: eklendiyse yeşil tik, eklenemediyse kırmızı çarpı ve sebep. */
 @Composable
 internal fun KitapRaporu(rapor: tr.mehaz.app.core.database.kitap.IceAktarmaRaporu) {

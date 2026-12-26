@@ -63,6 +63,15 @@ class SorSinavi {
             val bit = System.currentTimeMillis() + 540_000
             val s = AnlamDizini(vt).calis(gomucu, kitaplar.filter { it["vektor"] == true }.map { it["id"] as String }, { System.currentTimeMillis() < bit }) { if (++n % 100 == 0) println("anlam ${n * 8} sayfa") }
             println("anlam dizini $s")
+            // `basliklar.json`: büyük kütüphanedeki gibi çok sayıda gerçek başlık; sayfasız tek kitap olarak.
+            if (File(klasor, "basliklar.json").exists()) {
+                if (vt.tek("SELECT 1 FROM book WHERE id='kat'") { 1 } == null) vt.islem {
+                    vt.calistir("INSERT INTO book(id,title,lang,source_sha256,added_at) VALUES('kat','kat','ar','00',2)")
+                    vt.calistir("INSERT INTO page(book_id,idx,no,title,blocks,searchable) VALUES('kat',0,1,NULL,'[]',0)")
+                    (oku("basliklar.json") as List<*>).forEachIndexed { i, b -> vt.calistir("INSERT INTO toc(book_id,ord,level,title,page_no) VALUES('kat',?,1,?,1)", i, b) }
+                }
+                println("başlıklar ${AnlamDizini(vt).calis(gomucu, listOf("kat"), { System.currentTimeMillis() < bit })}")
+            }
         }
     }
 
@@ -94,52 +103,67 @@ class SorSinavi {
         override fun close() { ek.close(); yaz.close(); s.waitFor() }
     }
 
-    /** `sorular.json`: s, ar, ekler, dogru ("kitap:sayfa"; boşsa konu dışı). Sonuç `sonuc.json`'a yazılır. */
+    /** Dil modelinin seçtiği başlık sıraları; llama-server'ın adresi `dil.txt`'dedir, cevaplar `secim.json`'da saklanır. */
+    private fun sec(basliklar: List<AnlamDizini.Baslik>, soru: String): List<Int> {
+        val b = URI(File(klasor, "dil.txt").readText().trim()).toURL().openConnection() as java.net.HttpURLConnection
+        b.doOutput = true
+        b.setRequestProperty("Content-Type", "application/json")
+        val m = listOf(mapOf("role" to "system", "content" to Istemler.BOLUM), mapOf("role" to "user", "content" to Istemler.bolumSorusu(basliklar.map { it.baslik }, soru)))
+        b.outputStream.use { it.write(MiniJson.yaz(mapOf("messages" to m, "max_tokens" to 20, "temperature" to 0, "chat_template_kwargs" to mapOf("enable_thinking" to false))).toByteArray()) }
+        val y = MiniJson.oku(b.inputStream.use { it.readBytes().decodeToString() }) as Map<*, *>
+        val c = ((y["choices"] as List<*>)[0] as Map<*, *>)["message"] as Map<*, *>
+        return Istemler.bolumSecimi(c["content"] as String, basliklar.size)
+    }
+
+    /** `sorular.json`: s, ar, konu, dogru ("kitap:sayfa"; boşsa konu dışı). İlk koşu yalnız bölümleri seçer (`dil.txt` varken), ikincisi okur. */
     @Test fun olc() {
         assumeTrue(klasor != null && File(klasor, "sorular.json").exists() && !File(klasor, "kur").exists())
         val sorular = (oku("sorular.json") as List<*>).map { it as Map<*, *> }
-        val (pay, bolen) = (System.getenv("MEHAZ_SINAV_PAY") ?: "0/1").split('/').map { it.toInt() }
+        val secimDosyasi = File(klasor, "secim.json")
+        val secim = LinkedHashMap<String, Any?>()
+        if (secimDosyasi.exists()) (oku("secim.json") as Map<*, *>).forEach { (k, v) -> secim[k as String] = v }
         val cikti = ArrayList<Any?>()
         ac().use { vt: Veritabani ->
-            Okuyucu(klasor!!, pay).use { o ->
-                val arama = SorAramasi(vt)
-                fun v(m: String) = vektorler(listOf(anlam.soruMetni(m)))[0]
+            val arama = SorAramasi(vt)
+            fun v(m: String) = vektorler(listOf(anlam.soruMetni(m)))[0]
+            fun hazirla(q: Map<*, *>): Triple<FloatArray, FloatArray?, List<AnlamDizini.Baslik>> {
+                val t = v(q["s"] as String)
+                val a = (q["ar"] as String?)?.let(::v)
+                return Triple(t, a, arama.basliklar(ozet, listOfNotNull(t, a) + (q["konu"] as? List<*>).orEmpty().map { v(it as String) }, null))
+            }
+            if (File(klasor, "dil.txt").exists()) {
+                for (q in sorular) if (q["s"] !in secim) {
+                    val b = hazirla(q).third
+                    secim[q["s"] as String] = sec(b, q["s"] as String).map { b[it].baslik }
+                    secimDosyasi.writeText(MiniJson.yaz(secim))
+                }
+                println("bölüm seçimi bitti ${secim.size}")
+                return
+            }
+            Okuyucu(klasor!!, 0).use { o ->
                 sorular.forEachIndexed { n, q ->
-                    if (n % bolen != pay) return@forEachIndexed
                     val s = q["s"] as String
-                    val ar = q["ar"] as String?
-                    val dogru = q["dogru"] as List<*>
-                    val temel = v(s).let { t -> if (ar == null) t else Vektor.topla(listOf(t, v(ar))) }
-                    val yontemler = linkedMapOf<String, List<String>>("simdi" to emptyList())
-                    (q["ekler"] as? Map<*, *>)?.forEach { (ad, l) -> yontemler[ad as String] = (l as List<*>).map { it as String } }
+                    val konular = (q["konu"] as? List<*>).orEmpty().map { it as String }
+                    val (t0, a0, b) = hazirla(q)
+                    val secilen = (secim[s] as? List<*>).orEmpty().mapNotNull { x -> b.firstOrNull { it.baslik == x } }
                     val r = LinkedHashMap<String, Any?>()
-                    for ((ad, ekler) in yontemler) {
+                    for ((ad, bolumler) in listOf("bolumsuz" to emptyList(), "bolumlu" to secilen, "konulu" to secilen)) {
                         val bas = System.nanoTime()
-                        val t = arama.topla(SorAramasi.Istek(s, ar, ozet, temel, null, setOf("tr", "ar"), ekler = ekler.map { it to v(it) }))
+                        val t = arama.topla(SorAramasi.Istek(s, q["ar"] as String?, ozet, if (a0 == null) t0 else Vektor.topla(listOf(t0, a0)), null, setOf("tr", "ar"), bolumler = bolumler, konular = if (ad == "konulu") konular.map(::v) else emptyList()))
                         val sure = (System.nanoTime() - bas) / 1_000_000
                         val once = o.okunan
                         val e = SorAramasi.ele(t, HashMap(), eleyici, { true }, o::puanla)!!
                         fun ad(y: AnlamDizini.Yer) = "${y.bulgu.kitap}:${y.bulgu.sayfaNo}"
-                        // Aday başına: kendi sorusunun puanı ve her söylenişin puanı (yalnız aynı dilde; yoksa null).
-                        fun metin(y: AnlamDizini.Yer) = eleyici.belgeMetni(y.bulgu.bolum, tr.mehaz.app.core.database.anlam.Parcalayici.modelMetni(y.metin))
-                        val puanlar = if (t.kisa) emptyList() else t.adaylar.distinctBy { listOf(ad(it.yer), it.yer.bas, it.baslik) }.let { l ->
-                            val sutun = listOf(s to null, ar to "ar").plus(ekler.map { it to tr.mehaz.app.core.database.anlam.Parcalayici.dil(it) }).map { (m, d) ->
-                                val g = l.filter { m != null && (d == null || it.yer.dil == d) }
-                                g.chunked(4).flatMap { k -> k.zip(o.puanla(tr.mehaz.app.core.database.anlam.Parcalayici.modelMetni(m!!), k.map { metin(it.yer) })) }.toMap()
-                            }
-                            l.map { a -> listOf(ad(a.yer), a.baslik, a.yer.bas) + sutun.map { it[a] } }
-                        }
                         r[ad] = mapOf(
-                            "puanlar" to puanlar,
-                            "aday" to t.adaylar.any { ad(it.yer) in dogru }, "okunan" to o.okunan - once, "ms" to sure,
-                            "yer" to e.yerler.map { listOf(ad(it), it.puan, it.metin) },
+                            "aday" to t.adaylar.map { ad(it.yer) }.distinct(), "okunan" to o.okunan - once, "ms" to sure, "kisa" to t.kisa,
+                            "elenen" to e.elenen, "yer" to e.yerler.map { listOf(ad(it), it.puan, it.metin) },
                         )
                     }
-                    cikti += mapOf("n" to n, "s" to s, "r" to r)
+                    cikti += mapOf("n" to n, "s" to s, "secim" to secilen.map { it.baslik }, "r" to r)
+                    File(klasor, "sonuc0.json").writeText(MiniJson.yaz(cikti))
                 }
             }
         }
-        File(klasor, "sonuc$pay.json").writeText(MiniJson.yaz(cikti))
         println("bitti ${cikti.size}")
     }
 }

@@ -32,9 +32,9 @@ data class ModelTarifi(
     val baglam: Int = 4096,
     /** Arapçaya çeviri için sistem metni; null ise [Istemler.CEVIRI]. */
     val ceviri: String? = null,
-    /** Eleyici: bu puandan (0–1) düşük yer gösterilmez; [baslikEsik] başlığı tutan sayfa içindir (3.7.0, K94). */
+    /** Eleyici (K98): hiçbir yer [esik]'i (0–1) geçmiyorsa "bulunamadı" denir; geçen varsa [altEsik]'ten düşükler gösterilmez. */
     val esik: Double = 0.5,
-    val baslikEsik: Double = 0.1,
+    val altEsik: Double = 0.1,
 ) {
     enum class Havuz(val anahtar: String, val kod: Int) { OTO("oto", -1), ORTALAMA("ortalama", 1), CLS("cls", 2), SON("son", 3) }
 
@@ -47,7 +47,7 @@ data class ModelTarifi(
 
     fun harita(): Map<String, Any?> = linkedMapOf(
         "soru" to soru, "belge" to belge, "basliksiz" to basliksiz, "havuz" to havuz.anahtar, "enCok" to enCok, "baglam" to baglam, "ceviri" to ceviri,
-        "esik" to esik, "baslikEsik" to baslikEsik,
+        "esik" to esik, "altEsik" to altEsik,
     )
 
     companion object {
@@ -68,7 +68,7 @@ data class ModelTarifi(
                 baglam = sayi("baglam", 512..32768, v.baglam),
                 ceviri = metin("ceviri"),
                 esik = puan("esik", v.esik),
-                baslikEsik = puan("baslikEsik", v.baslikEsik),
+                altEsik = puan("altEsik", v.altEsik),
             )
             require("{metin}" in t.soru && "{metin}" in t.belge) { "“soru” ve “belge” içinde {metin} geçmeli." }
             return t
@@ -127,9 +127,37 @@ object Istemler {
     const val CEVIRI = "Sen İslamî ilimlerin klasik Arapça terimlerini bilen bir mütercimsin. Türkçe soruyu, klasik Arapça kitaplarda geçecek " +
         "terimlerle kısa ve doğru bir Arapça soruya çevir. Soruyu cevaplama, açıklama yapma, ayet ya da hadis yazma. Yalnız Arapça soruyu yaz."
 
+    /** Sorunun konusunun kitaplardaki adı (K98): günlük dille sorulan "bilezik" kitapta zekât bahsindedir. */
+    val KONU = """
+        Kullanıcının günlük dille sorduğu soruyu, klasik dinî kitaplarda aranacak biçime çevir. Önce sorunun asıl konusunu bul: kitaplar bu durumu hangi başlık ve terimle anlatır? Kişisel ayrıntıları at. İki satır yaz:
+        1. satır: konunun kitaplardaki adıyla kısa Türkçe ifade
+        2. satır: aynı konunun klasik Arapça kitaplarda geçtiği ifade
+        Cevap verme, açıklama yapma, ayet ya da hadis yazma. Soru dinî kitapların konusu değilse yalnız YOK yaz.
+    """.trimIndent()
+
+    val KONU_ORNEKLERI = listOf(
+        "Dişim kanadı, orucum gitti mi?" to "Orucu bozan şeyler; ağızdan çıkan kan\nما يفسد الصوم وخروج الدم من الفم",
+        "İşçimin parasını geç versem olur mu?" to "İşçinin ücretini geciktirmek, icare akdinde ücret\nتأخير أجرة الأجير في الإجارة",
+        "Arabamın lastiği patladı" to "YOK",
+        "Kız kardeşimle küsüz, konuşmuyoruz" to "Akrabalık bağını kesmek, sıla-i rahim\nقطيعة الرحم والهجر فوق ثلاث",
+    )
+
     const val DENEME_SORUSU = "Abdestin farzları nelerdir?"
 
+    const val BOLUM = "Kullanıcı günlük dille bir soru sordu. Aşağıda klasik Arapça kitaplardan alınmış numaralı bölüm başlıkları var. " +
+        "Sorunun cevabı hangi bölümlerde aranmalı? Önce sorunun asıl konusunu düşün. En uygun en çok 4 başlığın yalnız numaralarını, " +
+        "en uygundan başlayarak virgülle yaz. Hiçbiri sorunun konusuyla ilgili değilse yalnız 0 yaz."
+
     private const val EN_COK_HARF = 300
+    private const val EN_COK_BOLUM = 4
+
+    fun bolumSorusu(basliklar: List<String>, soru: String): String =
+        basliklar.withIndex().joinToString("\n", "Başlıklar:\n", "\n\nSoru: $soru") { (i, b) -> "${i + 1}. $b" }
+
+    /** Modelin yazdığı numaralar → başlık sırası. Listede olmayan numara atılır; model başlık uyduramaz. */
+    fun bolumSecimi(ham: String, adet: Int): List<Int> =
+        Regex("\\d+").findAll(ham.substringAfterLast("</think>").lineSequence().firstOrNull { l -> l.any { it.isDigit() } }.orEmpty())
+            .mapNotNull { it.value.toIntOrNull() }.filter { it in 1..adet }.map { it - 1 }.distinct().take(EN_COK_BOLUM).toList()
 
     /**
      * Model çevirisinin denetimi: ilk dolu satır, baştaki sayı ve tırnak atılır; çoğu Arapça harf değilse ya da
@@ -142,4 +170,9 @@ object Istemler {
         val arapca = t.count { it.isLetter() && Character.UnicodeScript.of(it.code) == Character.UnicodeScript.ARABIC }
         return t.takeIf { harf >= 3 && t.length <= EN_COK_HARF && arapca * 10 >= harf * 8 }
     }
+
+    /** Konunun Türkçe ve Arapça adı. Yalnız başlık adayı bulur, ekranda gösterilmez. */
+    fun konular(ham: String): List<String> =
+        ham.substringAfterLast("</think>").lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.take(2)
+            .map { it.trimStart { c -> c.isDigit() || c in " .-–*" } }.filter { it.length in 3..EN_COK_HARF && it.trim('.') != "YOK" }.toList()
 }

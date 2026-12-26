@@ -31,7 +31,8 @@ enum class UyariAyari { MODELLER, ARAMA }
 /** Araştır'daki son aramanın durumu. */
 sealed interface AramaSonucu {
     data object Yok : AramaSonucu
-    data object Calisiyor : AramaSonucu
+    /** Uzun süren aramada o ana kadar bulunan [sayfa]. */
+    data class Calisiyor(val sayfa: Int = 0) : AramaSonucu
 
     /** Arama yapılamadı veya yapılmadı; [mesaj] sebep ve yapılacak iş. [suzgeciKaldir]: sebep süzgeç (Görev 4.4). */
     data class Uyari(val mesaj: String, val suzgeciKaldir: Boolean = false, val ayar: UyariAyari? = null) : AramaSonucu
@@ -138,11 +139,12 @@ class AraState {
             return
         }
         val (hepsi, dalKapsami, kapsam) = kapsamiBul() ?: return
-        sonuc = AramaSonucu.Calisiyor
+        sonuc = AramaSonucu.Calisiyor()
         var no = 0
         no = AramaServisi.ara(
             context, s, kapsam?.map { it.id }, SonucDuzeni.ILK,
             suzgecsizKapsam = if (suzgec.bos) null else (dalKapsami?.map { it.id } ?: emptyList()),
+            sayac = { sonuc = AramaSonucu.Calisiyor(it) },
         ) { r ->
             r.fold(
                 onSuccess = { ilk ->
@@ -225,7 +227,7 @@ class AraState {
         }
         val (hepsi, _, kapsam) = kapsamiBul() ?: return
         AramaServisi.birak()
-        sonuc = AramaSonucu.Calisiyor
+        sonuc = AramaSonucu.Calisiyor()
         val diller = suzgec.diller.ifEmpty { setOf("tr", "ar") }
         SorServisi.sor(context, sorgu.trim(), kapsam?.map { it.id }, diller) { r ->
             when (r) {
@@ -280,13 +282,18 @@ class AraState {
         if (gonderildi && sorgu.isNotBlank() && yeni != AraModu.TERCUME) ara(context) else kapat()
     }
 
-    /** Eserin sonraki [SonucDuzeni.DEVAM] pasajı. */
-    fun devam(context: Context, kitap: String) {
+    /** Eser ekrana gelince ilk pasajları (K97). */
+    fun ilkler(context: Context, kitap: String) {
+        if (kitap !in bulgular) devam(context, kitap, SonucDuzeni.ILK)
+    }
+
+    /** Eserin sonraki [adet] pasajı. */
+    fun devam(context: Context, kitap: String, adet: Int = SonucDuzeni.DEVAM) {
         val h = sonuc as? AramaSonucu.Hazir ?: return
         if (yukleniyor[kitap] == true) return
         val son = bulgular[kitap]?.lastOrNull()?.sira ?: -1
         yukleniyor[kitap] = true
-        AramaServisi.devam(context, h.nesil, h.sorgu, kitap, son, SonucDuzeni.DEVAM) { r ->
+        AramaServisi.devam(context, h.nesil, h.sorgu, kitap, son, adet) { r ->
             yukleniyor.remove(kitap)
             r.onSuccess { yeni ->
                 // Aynı sayfa iki kez görünmez (çift dokunuş): sıra numarası artan olmalı.

@@ -340,8 +340,6 @@ object Kopru {
 
     const val SIFIRLA = "{\"t\":\"reset\"}"
 
-    /** Okuyucu bekleyen kaydı gönderir, sonra "back" yollar. */
-    const val KAPAT = "{\"t\":\"close\"}"
 
     /**
      * Android geri tuşu (K28). Okuyucu "ack" ile alındığını bildirir, sonra kendisi karar verir:

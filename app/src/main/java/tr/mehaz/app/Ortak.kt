@@ -281,8 +281,10 @@ fun GizlilikMetni() {
     CardColumn {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(
-                "Uygulamanın internet izni yok; hiçbir bilgi telefondan dışarı gönderilmez.",
-                "Kitapların, notların ve vurguların yalnız bu telefonda durur.",
+                "Me'haz'ın internet izni yok. Kitapların, notların, vurguların ve soruların yalnız bu telefonda durur.",
+                "İnternete yalnız Me'haz Yardımcı bağlanır: Şamile'den kitap indirirken ve tercüme isterken.",
+                "Tercümede yalnız o sayfanın metni, seçtiğin yapay zekâ şirketine gider. Ücretsiz kullanımda şirket bu metni kendi ürünleri için kullanabilir.",
+                "Yapay zekâ anahtarın bu telefonda şifreli durur; yedeğe ve kayıtlara yazılmaz.",
                 "Yazı kutularında klavye öğrenmez (Gboard'da gizli kip simgesi görünür).",
                 "Kopyaladığın metin “hassas” işaretlenir; son uygulamalar ekranında içerik gizlenir.",
                 "Dikkat: klavyenin kendi mikrofonuyla (sesle yazma) söylediğin, klavyenin şirketine gidebilir.",

@@ -50,6 +50,8 @@ object Vektor {
         require(l.isNotEmpty())
         return FloatArray(l[0].size) { i -> l.sumOf { it[i].toDouble() }.toFloat() }
     }
+
+    fun ac(v: ByteArray): FloatArray = FloatArray(v.size) { v[it].toFloat() }.let { normalize(it) ?: it }
 }
 
 /**
@@ -234,7 +236,7 @@ class AnlamDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
     }
 
     /** Bir İçindekiler başlığı: [sayfa] sayfa numarası. */
-    data class Baslik(val kitap: String, val sayfa: Int, val baslik: String, val uzaklik: Double)
+    class Baslik(val kitap: String, val sayfa: Int, val baslik: String, val uzaklik: Double, val vektor: FloatArray)
 
     /** [soru]'ya anlamca en yakın başlıklar (K98); aynı yazılı başlık bir kez. */
     fun basliklar(ozet: String, soru: FloatArray, kitaplar: Collection<String>?, adet: Int): List<Baslik> {
@@ -242,8 +244,8 @@ class AnlamDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
         if (boyut != soru.size) return emptyList()
         val v = Vektor.blob(soru)
         return adaylar(gen, v, null, kitaplar, maxOf(300, adet * 10), 1).toList().chunked(400).flatMap { l ->
-            vt.sorgu("SELECT book_id,page_no,title,vec_distance_cosine(vec_int8(embedding), vec_int8(?)) FROM sem_head WHERE id IN (${l.joinToString(",")})", v) {
-                Baslik(it.metin(0)!!, it.int(1), it.metin(2)!!, it.double(3))
+            vt.sorgu("SELECT book_id,page_no,title,vec_distance_cosine(vec_int8(embedding), vec_int8(?)),embedding FROM sem_head WHERE id IN (${l.joinToString(",")})", v) {
+                Baslik(it.metin(0)!!, it.int(1), it.metin(2)!!, it.double(3), Vektor.ac(it.blob(4)!!))
             }
         }.sortedBy { it.uzaklik }.distinctBy { AramaNormu.normallestir(it.baslik) }.take(adet)
     }
@@ -271,6 +273,17 @@ class AnlamDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
                 yer(LafizArama.Bulgu(r.metin(0)!!, r.int(1), r.int(2), r.metin(3), bos, r.int(5)), metin, r.int(6), minOf(r.int(7), metin.length), dil, h.uzaklik)
             }?.let { y -> if (y.bulgu.bolum != null) y else y.copy(bulgu = y.bulgu.copy(bolum = lafiz.bolum(y.bulgu.kitap, y.bulgu.sayfaNo))) }
         }
+    }
+
+    /** Kelimeyle bulunmuş [y]'nin [soru]'ya uzaklığı; parça taranmamışsa null. */
+    fun uzaklik(ozet: String, soru: FloatArray, y: Yer): Double? {
+        val (gen, boyut) = kusak(ozet) ?: return null
+        if (boyut != soru.size) return null
+        return vt.tek(
+            """SELECT vec_distance_cosine(vec_int8(c.embedding), vec_int8(?)) FROM sem_chunk c JOIN page p ON p.id=c.page_id
+               WHERE p.book_id=? AND p.idx=? AND c.gen=? AND c.start=?""",
+            Vektor.blob(soru), y.bulgu.kitap, y.bulgu.sira, gen, y.bas,
+        ) { it.double(0) }
     }
 
     private class Ham(val parca: Long, val sayfa: Long, val uzaklik: Double)

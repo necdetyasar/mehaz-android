@@ -52,9 +52,10 @@ data class SorSonucu(
 
 /**
  * Sor (3.1.0, K81): soru Anlam modeliyle vektöre çevrilir, kitapların taranmış parçalarında en yakın yerler bulunur.
- * Eleyici varsa (3.7.0, K94) bu yerler ile kelimeleri ve başlıkları tutan sayfalar adaydır; hepsini soruyla birlikte okur ve
- * yalnız sınırı geçen gösterilir. Eleyici yoksa eski uzaklık sınırıyla elenir.
- * Türkçe sonuç hemen gösterilir; Dil modeli varsa soru Arapçaya da çevrilir ve iki dille yeniden sıralanır.
+ * Eleyici varsa (3.7.0, K94) bu yerler ile kelimeleri ve başlıkları tutan sayfalar adaydır; hepsini soruyla birlikte okur,
+ * hiçbiri sınırı geçmiyorsa "bulunamadı" denir. Eleyici yoksa eski uzaklık sınırıyla elenir.
+ * Türkçe sonuç hemen gösterilir; Dil modeli varsa soruyu Arapçaya çevirir, kitapların kendi başlıklarından cevabın aranacağı
+ * bölümleri seçer (K98) ve sonuç ikisiyle yeniden sıralanır.
  * Cevap yazılmaz. Veritabanı işi [AramaServisi]'nin iş parçacığında, çeviri kendi iş parçacığındadır.
  */
 object SorServisi {
@@ -63,6 +64,9 @@ object SorServisi {
     /** Kısa yazıda, içinde kelimenin geçtiği yerler bu kadar en yakın yerin arasından seçilir. */
     const val KISA_HAVUZ = 200
     private const val CEVIRI_BELIRTEC = 80
+    private const val KONU_BELIRTEC = 90
+    private const val BOLUM_BELIRTEC = 20
+    private const val BOLUM_HARF = 90
 
     sealed interface Yanit {
         data class Sonuc(val sonuc: SorSonucu, val yenidenSiralandi: Boolean) : Yanit
@@ -72,10 +76,15 @@ object SorServisi {
     private class Is(val no: Int, val soru: String, val kapsam: List<String>?, val diller: Set<String>, val model: ModelKaydi?, val eleyici: ModelKaydi?, val yayinla: (Yanit) -> Unit) {
         @Volatile var vektor: FloatArray? = null
         @Volatile var ceviri: Ceviri = Ceviri.Gereksiz
+        /** Dil modelinin seçtiği başlıklar (K98). */
+        @Volatile var bolumler: List<AnlamDizini.Baslik> = emptyList()
+        /** Sorunun konusunun kitaplardaki adının vektörleri (K98). */
+        @Volatile var konular: List<FloatArray> = emptyList()
+        @Volatile var gosterildi = false
         @Volatile var adet = ADIM
         /** Kullanıcı "yine de göster" dedi: ilgisizler elenmez. */
         @Volatile var hepsi = false
-        /** Eleyici'nin verdiği puanlar: (Arapça soru mu, kitap, sayfa, parça) → puan. Yalnız eleyici iş parçacığında. */
+        /** Eleyici'nin verdiği puanlar: (soru metni, kitap, sayfa, parça) → puan. Yalnız eleyici iş parçacığında. */
         val puanlar = HashMap<List<Any>, Double>()
     }
 
@@ -87,7 +96,7 @@ object SorServisi {
     @Volatile private var yazan: DilModeli? = null
     private val kesilsin = Any()
 
-    /** Son çeviriler: aynı soru yeniden sorulunca model beklenmez. Anahtar: model + soru. */
+    /** Son çeviriler ve konular: aynı soru yeniden sorulunca model beklenmez. Anahtar: model + soru. */
     private val hafiza = object : LinkedHashMap<String, String>(16, 0.75f, true) {
         override fun removeEldestEntry(e: MutableMap.MutableEntry<String, String>) = size > 100
     }
@@ -123,15 +132,17 @@ object SorServisi {
                 val i = Is(no, soru, kapsam, diller, model, eleyici, yayinla)
                 if (model != null && taranan > 0) i.vektor = Motorlar.soruVektoru(app, model, soru)
                 val dil = Modeller.model(app, ModelRolu.DIL)
+                val arapca = Parcalayici.dil(soru) == "ar"
                 i.ceviri = when {
-                    Parcalayici.dil(soru) == "ar" -> Ceviri.Gereksiz
-                    dil == null -> Ceviri.ModelYok
+                    dil == null -> if (arapca) Ceviri.Gereksiz else Ceviri.ModelYok
+                    // Arapça soruda çeviri yok, bölüm seçimi Eleyici'li aramada işe yarar.
+                    arapca && (eleyici == null || i.vektor == null) -> Ceviri.Gereksiz
                     else -> Ceviri.Suruyor
                 }
                 if (no != nesil.get()) return@sirada
                 simdiki = i
                 araVeGonder(app, i, false)
-                if (i.ceviri == Ceviri.Suruyor) ceviriIsci.execute { cevirVeSirala(app, i, dil!!) }
+                if (i.ceviri == Ceviri.Suruyor) ceviriIsci.execute { cevirVeSirala(app, i, dil!!, arapca) }
             } catch (t: Throwable) {
                 Log.e(ETIKET, "Sorulamadı", t)
                 gonder(no, yayinla, Yanit.Olmadi((t as? ModelHatasi)?.message ?: "Arama yapılamadı.", if (t is ModelHatasi) UyariAyari.MODELLER else null))
@@ -162,12 +173,17 @@ object SorServisi {
     /** Arama iş parçacığında çağrılır. Eleyici'li aramada adaylar burada toplanır, okuma ayrı iş parçacığında sürer. */
     private fun araVeGonder(app: Context, i: Is, siralandi: Boolean) {
         val el = i.eleyici
-        if (el == null) { gonder(i.no, i.yayinla, Yanit.Sonuc(ara(app, i), siralandi)); return }
+        if (el == null) { i.gosterildi = true; gonder(i.no, i.yayinla, Yanit.Sonuc(ara(app, i), siralandi)); return }
         val t = topla(app, i)
+        val suruyor = i.ceviri == Ceviri.Suruyor
         eleyiciIsci.execute {
             if (i.no != nesil.get()) return@execute
             try {
-                ele(app, i, el, t)?.let { gonder(i.no, i.yayinla, Yanit.Sonuc(it, siralandi)) }
+                // Dil modeli daha çalışırken boş sonuç gösterilmez; "bulunamadı" son sözdür.
+                ele(app, i, el, t)?.takeIf { it.yerler.isNotEmpty() || !suruyor }?.let {
+                    i.gosterildi = true
+                    gonder(i.no, i.yayinla, Yanit.Sonuc(it, siralandi))
+                }
             } catch (h: Throwable) {
                 Log.e(ETIKET, "Elenemedi", h)
                 gonder(i.no, i.yayinla, Yanit.Olmadi((h as? ModelHatasi)?.message ?: "Arama yapılamadı.", if (h is ModelHatasi) UyariAyari.MODELLER else null))
@@ -177,7 +193,7 @@ object SorServisi {
 
     private fun topla(app: Context, i: Is): SorAramasi.Toplanan =
         SorAramasi(KutuphaneDeposu.arama(app)).topla(
-            SorAramasi.Istek(i.soru, (i.ceviri as? Ceviri.Hazir)?.metin, i.model?.id, i.vektor, i.kapsam, i.diller, i.adet, i.hepsi),
+            SorAramasi.Istek(i.soru, (i.ceviri as? Ceviri.Hazir)?.metin, i.model?.id, i.vektor, i.kapsam, i.diller, i.adet, i.hepsi, i.bolumler, i.konular),
         )
 
     /** Yeni soru gelirse null. Puanlar saklanır: çeviri gelince ya da "Daha fazla"da yalnız okunmamış yer okunur. */
@@ -185,7 +201,7 @@ object SorServisi {
         val e = SorAramasi.ele(t, i.puanlar, el.tarif, { i.no == nesil.get() }) { soru, metinler -> Motorlar.eleme(app, el, soru, metinler) } ?: return null
         return SorSonucu(
             i.soru, i.model?.id ?: el.id, e.yerler, i.ceviri, t.durum?.hazirKitap ?: 0, t.durum?.toplamKitap ?: 0,
-            dahaVar = t.dahaVar && e.yerler.isNotEmpty(), elenen = e.elenen, bulunamadi = e.yerler.isEmpty(), eksik = t.eksik, kopyalar = t.kopyalar,
+            dahaVar = e.dahaVar, elenen = e.elenen, bulunamadi = e.yerler.isEmpty(), eksik = t.eksik, kopyalar = t.kopyalar,
         )
     }
 
@@ -229,49 +245,90 @@ object SorServisi {
         )
     }
 
-    private fun cevirVeSirala(app: Context, i: Is, dil: ModelKaydi) {
+    /** Çeviri iş parçacığında: önce Arapça soru, sonra (Eleyici varsa) bölüm seçimi, en son tek yeni sonuç. */
+    private fun cevirVeSirala(app: Context, i: Is, dil: ModelKaydi, arapca: Boolean) {
         if (i.no != nesil.get()) return
-        val metin = if (!Modeller.aktifMi(dil)) null else try {
-            cevir(app, dil, i.soru) { i.no == nesil.get() }
-        } catch (t: Throwable) {
-            if ((t as? ModelHatasi)?.durduruldu == true || i.no != nesil.get()) return
-            Log.e(ETIKET, "Soru çevrilemedi", t)
-            null
-        }
+        val gecerli = { i.no == nesil.get() }
+        val metin = if (arapca) null else dene(i, "Soru çevrilemedi") { cevir(app, dil, i.soru, gecerli) }
+        val konular = if (i.eleyici == null || i.vektor == null) emptyList() else dene(i, "Konu bulunamadı") { konular(app, dil, i.soru, gecerli) }.orEmpty()
         AramaServisi.sirada {
             if (i.no != nesil.get()) return@sirada
-            var siralandi = false
+            var basliklar = emptyList<AnlamDizini.Baslik>()
             try {
-                if (metin != null) {
+                val turkce = i.vektor
+                if (i.model != null && turkce != null) {
+                    val ar = metin?.let { Motorlar.soruVektoru(app, i.model, it) }
                     // İki vektörün toplamı: Türkçe ve Arapça sorunun puanları toplanmış olur.
-                    if (i.model != null) i.vektor = i.vektor?.let { Vektor.topla(listOf(it, Motorlar.soruVektoru(app, i.model, metin))) }
-                    siralandi = true
+                    if (ar != null) i.vektor = Vektor.topla(listOf(turkce, ar))
+                    if (i.eleyici != null) {
+                        i.konular = konular.map { Motorlar.soruVektoru(app, i.model, it) }
+                        basliklar = SorAramasi(KutuphaneDeposu.arama(app)).basliklar(i.model.id, listOfNotNull(turkce, ar) + i.konular, i.kapsam)
+                    }
                 }
-                i.ceviri = metin?.let { Ceviri.Hazir(it) } ?: Ceviri.Olmadi
-                araVeGonder(app, i, siralandi)
             } catch (t: Throwable) {
-                Log.e(ETIKET, "Arapça soruyla sıralanamadı", t)
+                Log.e(ETIKET, "Arapça soruyla aranamadı", t)
+            }
+            ceviriIsci.execute {
+                if (basliklar.isNotEmpty()) i.bolumler = dene(i, "Bölüm seçilemedi") { bolumSec(app, dil, i.soru, basliklar) { i.no == nesil.get() } }.orEmpty()
+                AramaServisi.sirada {
+                    if (i.no != nesil.get()) return@sirada
+                    i.ceviri = metin?.let { Ceviri.Hazir(it) } ?: if (arapca) Ceviri.Gereksiz else Ceviri.Olmadi
+                    runCatching { araVeGonder(app, i, metin != null || i.bolumler.isNotEmpty()) }.onFailure {
+                        Log.e(ETIKET, "Yeniden sıralanamadı", it)
+                        if (!i.gosterildi) gonder(i.no, i.yayinla, Yanit.Olmadi("Arama yapılamadı."))
+                    }
+                }
             }
         }
     }
 
+    /** Dil modeli kapalıysa, hata verirse ya da bu arada yeni soru geldiyse null; arama onsuz sürer. */
+    private fun <T> dene(i: Is, hata: String, blok: () -> T?): T? = try {
+        if (i.no == nesil.get()) blok() else null
+    } catch (t: Throwable) {
+        if ((t as? ModelHatasi)?.durduruldu != true) Log.e(ETIKET, hata, t)
+        null
+    }
+
     /** Sorunun Arapçası; model işe yarar bir çeviri yazmadıysa null. Uzun sürer, arka planda çağrılır. */
-    fun cevir(app: Context, dil: ModelKaydi, soru: String, gecerli: () -> Boolean = { true }): String? {
-        val anahtar = "${dil.id}|${dil.tarif.ceviri.hashCode()}|${soru.trim()}"
-        synchronized(hafiza) { hafiza[anahtar] }?.let { return it }
-        val ham = Motorlar.dil(app, dil) { m ->
+    private fun cevir(app: Context, dil: ModelKaydi, soru: String, gecerli: () -> Boolean): String? =
+        hatirla("c|${dil.id}|${dil.tarif.ceviri.hashCode()}|$soru") {
+            Istemler.ceviriyiDenetle(yazdir(app, dil, Modeller.ceviriMesajlari(dil.tarif, soru), CEVIRI_BELIRTEC, gecerli))
+        }
+
+    /** Sorunun konusunun kitaplardaki adı (Türkçe, Arapça); yalnız başlık adayı bulur. */
+    private fun konular(app: Context, dil: ModelKaydi, soru: String, gecerli: () -> Boolean): List<String> = Istemler.konular(
+        hatirla("k|${dil.id}|$soru") {
+            val ornekler = Istemler.KONU_ORNEKLERI.flatMap { (s, c) -> listOf(DilModeli.Mesaj(DilModeli.Rol.KULLANICI, s), DilModeli.Mesaj(DilModeli.Rol.MODEL, c)) }
+            yazdir(app, dil, listOf(DilModeli.Mesaj(DilModeli.Rol.SISTEM, Istemler.KONU)) + ornekler + DilModeli.Mesaj(DilModeli.Rol.KULLANICI, soru), KONU_BELIRTEC, gecerli)
+        }.orEmpty(),
+    )
+
+    private fun hatirla(anahtar: String, blok: () -> String?): String? =
+        synchronized(hafiza) { hafiza[anahtar] } ?: blok()?.also { synchronized(hafiza) { hafiza[anahtar] = it } }
+
+    private fun bolumSec(app: Context, dil: ModelKaydi, soru: String, l: List<AnlamDizini.Baslik>, gecerli: () -> Boolean): List<AnlamDizini.Baslik> {
+        val mesajlar = listOf(
+            DilModeli.Mesaj(DilModeli.Rol.SISTEM, Istemler.BOLUM),
+            DilModeli.Mesaj(DilModeli.Rol.KULLANICI, Istemler.bolumSorusu(l.map { Parcalayici.modelMetni(it.baslik).trim().take(BOLUM_HARF) }, soru)),
+        )
+        return Istemler.bolumSecimi(yazdir(app, dil, mesajlar, BOLUM_BELIRTEC, gecerli), l.size).map { l[it] }
+    }
+
+    private fun yazdir(app: Context, dil: ModelKaydi, mesajlar: List<DilModeli.Mesaj>, belirtec: Int, gecerli: () -> Boolean): String {
+        if (!Modeller.aktifMi(dil)) throw ModelHatasi("Dil modeli pasif.", durduruldu = true)
+        return Motorlar.dil(app, dil) { m ->
             synchronized(kesilsin) {
                 if (!gecerli()) throw ModelHatasi("Durduruldu.", durduruldu = true)
                 m.surdur()
                 yazan = m
             }
             try {
-                m.yaz(Modeller.ceviriMesajlari(dil.tarif, soru), CEVIRI_BELIRTEC)
+                m.yaz(mesajlar, belirtec)
             } finally {
                 synchronized(kesilsin) { yazan = null }
             }
         }
-        return Istemler.ceviriyiDenetle(ham)?.also { synchronized(hafiza) { hafiza[anahtar] = it } }
     }
 
     private const val ETIKET = "MehazSor"

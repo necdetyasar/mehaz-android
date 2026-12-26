@@ -11,6 +11,8 @@ Kesin kural `veri/normalize_reference.py`, örnekler `veri/normalization-tests.j
 - Eşleşme alt dizidir: üç harf ve üzeri FTS5 trigram, iki harf `LIKE`. Sorgu en az iki harf.
 - Aramaya girmeyen bloklar ve sayfalar `docs/03_OKUYUCU/KITAP_BICIMI.md` tablosundadır.
 
+Büyük kütüphanede (K97) eşleşenler dizinden akarak sayılır, bellekte yalnız kitap başına sayı durur; 40'tan çok eserde bulununca pasajlar eser ekrana gelince yüklenir.
+
 ## 3. Dizinleme
 - Dizin türetilmiş veridir; kitabın etkin metin sürümünden yeniden üretilebilir.
 - Artımlı: ekleme, güncelleme, silme aynı iş anahtarıyla (idempotent). Kesilirse kaldığı yerden sürer.
@@ -53,25 +55,33 @@ gösterim: tr1, ar1, tr2, ar2 … → üst dal → alt dal → eser; en ilgili o
 - Kapsam ve süzgeç Bul ile ortaktır; Dil süzgeci parçanın diline de uygulanır.
 - Metin, sayfa, bölüm veritabanından gelir; model cevap yazmaz. Arapça soru "modelin çevirisi" diye gösterilir.
 - Dokununca okuyucu o sayfada açılır, bulunan parça boyanır.
-- Taranmamış kitap varsa sayısı yazılır. Anlam araması bütün yerleri bulmayı garanti etmez; "Mim yanılabilir" yazılır.
+- Taranmamış kitap varsa sayısı yazılır. Anlam araması bütün yerleri bulmayı garanti etmez; "yapay zekâ buldu, yanılabilir" yazılır.
 - Sözlük yoktur.
-### Eleyici (3.7.0, K94)
+### Eleyici ve bölüm seçimi (3.7.0, K94; 4.0.0, K98)
 Eleyici modeli varken yukarıdaki sıra ve aşağıdaki "İlgisizleri ayırma" kullanılmaz:
 ```
-adaylar = anlam (tr, ar) + kelime kökü (page_word, bm25) + başlık araması
-puan    = Eleyici(soru, parça): Türkçe parça Türkçe soruyla, Arapça parça iki soruyla (büyük olan)
-göster  = puan ≥ esik, puana göre;  hiç yoksa "bulunamadı"
-          + başlığı tutan sayfalardan puan ≥ baslikEsik olan en çok 3'ü (yalnız esik'i geçen varsa)
+v        = vektör(soru) + vektör(çeviri)
+konu     = Dil modeli sorunun konusunun kitaplardaki adını yazar (Türkçe, Arapça); ekranda gösterilmez
+başlıklar = kitapların İçindekiler başlıklarından soru, çeviri ve konunun her birine en yakın 20'si
+bölümler = Dil modeli bu numaralı listeden en çok 4 numara seçer (listede olmayan numara atılır)
+v2       = v + vektör(bölümler) + vektör(konu)
+adaylar  = anlam(v) ∪ anlam(v2) ∪ kelime kökü (page_word, bm25) ∪ başlığında kelime geçenler
+puan     = en büyük Eleyici(soru | çeviri | ilk iki bölüm başlığı, parça)
+sıra     = 1/(10+anlam sırası) + 1/(10+Eleyici sırası)
+göster   = hiçbir puan ≥ esik değilse "bulunamadı"; yoksa puan ≥ altEsik olanlar, onar onar
 ```
-- Kod: `SorServisi`, `EleyiciKurali`, `KelimeArama`. Sınırlar `tarifler.json`'da. Bir iki kelimelik yazıda kelime kapısı sürer, Eleyici yalnız sıralar.
-- Anlam taraması bitmemiş kitap kelimeyle aranır.
+- Türkçe sonuç hemen gelir; çeviri ve bölüm seçimi bitince sıra yenilenir. İlk aramada yer yoksa "bulunamadı" denmez, son söz beklenir.
+- Dil modeli yoksa bölüm seçilmez, çeviri olmaz; arama sürer. Anlam taraması bitmemiş kitap kelimeyle aranır.
+- Bir iki kelimelik yazıda kelime kapısı sürer. Yalın kelimede ("kelbir") geçmesi yeter; soruysa ("Ofsayt nedir?") esik de aranır.
+- Başlık vektörleri `sem_head` tablosundadır; tarama her kitabın başlıklarını sayfalarından önce yazar.
+- Kod: `SorServisi`, `SorAramasi`, `EleyiciKurali`, `KelimeArama`, `AnlamDizini.basliklar`, `Istemler.KONU`, `Istemler.BOLUM`. Sınırlar `tarifler.json`'da. Ölçüm: `docs/07_KALITE/SOR_SINAVI.md`.
 
-### İlgisizleri ayırma (3.2.0, K82)
+### İlgisizleri ayırma, Eleyici yokken (3.2.0, K82)
 Anlam araması her zaman en yakın yerleri verir; kitaplarda konu yoksa onlar da ilgisizdir.
 ```
 sondalar.json: konu dışı 36 soru (Türkçe + Arapça) → her modelin dizininde en yakın yerlerinin uzaklığı → sınırlar
 yer gösterilir: uzaklık ≤ sıkı sınır  ya da  (sorunun kelimesi yerde geçiyor ve uzaklık ≤ gevşek sınır)
 ```
-- Sınır her model, soru dili ve kitap dili için ayrı; bir iki kelimelik yazının sıkı sınırı ayrıdır. `files/mim/sinir/<model>.json`; tarama bitince ölçülür, taranan sayfa %20 değişince yenilenir. Yedeğe girmez.
-- Elenen yer varsa listenin altında **Daha az ilgili yerleri de göster**; hiç yer kalmadıysa **Yine de en yakın yerleri göster**.
+- Sınır her model, soru dili ve kitap dili için ayrı; bir iki kelimelik yazının sıkı sınırı ayrıdır. `files/model/sinir/<model>.json`; tarama bitince ölçülür, taranan sayfa %20 değişince yenilenir. Yedeğe girmez.
+- Elenen yer varsa listenin altında **Az ilgililer**; hiç yer kalmadıysa **Yine de göster**.
 - Kusursuz değildir: ilgisiz bir kelime birkaç yer verebilir, zayıf Türkçe-Arapça modelde ve Dil modeli yokken doğru bir Arapça yer elenebilir.

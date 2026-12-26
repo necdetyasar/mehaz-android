@@ -1,7 +1,7 @@
 # Me'haz — çalışma kuralları (Claude Code)
 
-Bu depo **Me'haz** Android uygulamasıdır: çevrimdışı İslami ilimler kütüphanesi. Dört sekme: **Araştır** (Türkçe kitaplarda kelime araması) · **Kütüphane** · **Defterim** · **Ayarlar**.
-3.0.3 ile kitap ekleme, OCR ve arama bitti. 3.1.0 ile **Mim** başladı (K81): esnek model altyapısı ve **Sor**. Mana (3.2.0), Mim'in sohbeti ve hafızası (3.3.0), ezber defteri ve hatırlatma (3.3.2) eklendi. 3.4.0 ile **Dinleme, Ses** ve **Arapça dersi** eklendi (K90). Sonraki işler kullandıkça çıkan sorunlardan gelir.
+Bu depo **Me'haz** Android uygulamasıdır: İslami ilimler kaynak ve araştırma kütüphanesi. Dört sekme: **Araştır** (kipleri **Bul · Sor · Tercüme**) · **Kütüphane** · **Defterim** · **Ayarlar**.
+4.0.0 ile Mim (sohbet, hafıza, ezber, ders, ses) bütünüyle kalktı (K96); geri eklenmez. İnternet yalnız ayrı **yardımcı uygulamadadır** (`:yardimci`, K99): kitap indirme ve tercüme.
 **Tek dal `main`:** yeni dal açma, işi `main`'e gönder (K77). Göndermeden önce `git pull --ff-only`.
 Kullanıcı yazılımcı değildir, telefondan çalışır, Türkçe yazışır.
 
@@ -18,15 +18,14 @@ Kullanıcı yazılımcı değildir, telefondan çalışır, Türkçe yazışır.
 ## Değişmez kurallar
 - Yalnız Android. Kotlin + Jetpack Compose. **Tek istisna:** okuyucu WebView'dedir (`docs/03_OKUYUCU`).
 - `applicationId` ve namespace `tr.mehaz.app`; minSdk 35; yalnız arm64-v8a (test için x86_64).
-- **INTERNET izni yok.** Birleştirilmiş manifestte görünürse CI başarısız olur. Uygulama hiçbir ağ çağrısı yapmaz.
-- Kitap dosyaları (`Kütüphane.html` dahil), model ağırlıkları, ses/tilavet dosyaları, imza anahtarı ve şifreler **depoya girmez** (tek istisna: `res/raw/bildirim_*.ogg`, K89). Testte yalnız uydurma veri.
+- **INTERNET izni yok.** Birleştirilmiş manifestte görünürse CI başarısız olur. Uygulama hiçbir ağ çağrısı yapmaz. **Tek istisna ayrı APK'dır:** `:yardimci` (K99) yalnız Şamile arşivinden kitap indirir ve kullanıcının girdiği yapay zekâ adresine tercüme isteği iletir; başka iş eklenmez, hiçbir şey saklamaz, yalnız aynı imzalı Me'haz'a cevap verir. API anahtarı koda, kayda ve depoya yazılmaz.
+- Kitap dosyaları (`Kütüphane.html` dahil), model ağırlıkları, imza ve API anahtarları, şifreler **depoya girmez**. Testte yalnız uydurma veri.
 - Kullanıcı verisini kaybetme. Şema değişikliği = geçiş (migration) + test + öncesinde yedek.
-- **Modelin ürettiği metin hiçbir zaman kaynak sayılmaz.** Alıntı, ayet, hadis ve sayfa numarasını kod veritabanından getirir; model uyduramaz.
+- **Modelin ürettiği metin hiçbir zaman kaynak sayılmaz.** Alıntı, ayet, hadis ve sayfa numarasını kod veritabanından getirir; model uyduramaz. Tercüme her yerde "Yapay zekâ tercümesi" etiketini taşır (K99).
 - Kontrol edilmemiş OCR metni "OCR – kontrol edilmedi" etiketini taşır, doğrulanmış sayılmaz.
-- Kur'an ayeti sentetik sesle (TTS) okunmaz.
 - Henüz çalışmayan ekran ve düğme yalnız "Önizleme · vX" etiketiyle, örnek veri yalnız "Örnek" etiketiyle görünür; örnek veri kaydedilmez, uydurma kaynak hiç gösterilmez (K42, `docs/01_URUN/URUN.md` "Görünürlük").
 - Bağımlılık sürümleri sabittir; her bağımlılığın lisansı `docs/09_KAYNAKLAR.md` ve uygulama içi lisans ekranına yazılır.
-- Model, kod/SQL/dosya/izin/ağ yetkisi taşımaz; yalnız izin listesindeki öneri türlerini üretir.
+- Model, kod/SQL/dosya/izin/ağ yetkisi taşımaz; Dil modeli yalnız soruyu çevirir ve verilen başlıklardan numara seçer (K98).
 - Çalıştırmadığın testi geçmiş gösterme. Telefonda denenmemiş şeyi "çalışıyor" deme.
 - Arayüz metinleri `docs/01_URUN/URUN.md` "Adlandırma" tablosundaki adları kullanır.
 
@@ -43,11 +42,10 @@ Dur ve kullanıcıya sor. Öncelik sırası: `PLAN.md` > `docs/03_OKUYUCU` (okuy
 | `docs/02_TASARIM` | Tasarım sistemi, tokenlar, logo |
 | `docs/03_OKUYUCU` | Okuyucu şartnamesi, kitap biçimi, Android uyarlaması |
 | `docs/04_MIMARI` | Modüller, veri, güvenlik, şemalar |
-| `docs/05_ARAMA_SOR` | Arama, belge işleme; Mim (kurallar, modeller, `EKRANLAR_MIM_VIRD.md`) |
-| `docs/06_HIFZ_VIRD` | Vird: ezber takibi, hatırlatma, hafıza |
-| `docs/arastirma` | OCR araştırması; Mim için anlam araması notları ve Türkçe–Arapça sözlük |
+| `docs/05_ARAMA_SOR` | Bul, Sor, Tercüme, modeller, belge işleme |
+| `docs/arastirma` | Eski araştırma notları (OCR, anlam araması); uygulama sözlük kullanmaz |
 | `docs/07_KALITE` | Derleme, test, performans, riskler |
 | `docs/08_KARARLAR.md` | Karar kaydı |
 | `docs/09_KAYNAKLAR.md` | Dış projeler, modeller, lisanslar |
-| `docs/VIZYON.md` | Mim ve Vird için uzak hedefler — bir görev açıkça istemedikçe okuma |
+| `docs/VIZYON.md` | Uzak hedefler — bir görev açıkça istemedikçe okuma |
 | `referans/okuyucu` | Çalışan okuyucu kodu (birebir kaynak) |

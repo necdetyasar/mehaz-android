@@ -5,7 +5,6 @@
 | `v2-kitap-bilgisi.sql`, `v3-arama-dizini.sql`, `v4-pasaj.sql`, `v5-arsiv.sql` | library.db geçiş 2–5: ilim dalı ve cilt; arama dizini durumu; Defterim pasajları; kitap arşivi | Görev 2.3, 3.1, 4.1, 4.5 |
 | `v6-anlam-dizini.sql`, `v7-sohbet.sql` | library.db geçiş 6–7: anlam dizini (yedeğe girmez); Mim sohbet geçmişi (yedeğe girer) | Görev 6.3, 6.5 |
 | `v8-sohbet-ayn.sql` | library.db geçiş 8: sohbet kiplerine `ayn` (tablolar yeniden kurulur, veri korunur) | T.2 (K54) |
-| `hifz.sql` | Vird taslağı, uygulamada yok. hifz.db v1: Kur'an metni, ezber, tekrar, plan, hatırlatma, olay, Vird hafızası | Görev 5.1 (hafıza tabloları 7.2'de kullanılır) |
 | `v9-kunye-serh.sql` … `v12-kullanici-basligi.sql` | library.db geçiş 9–12: baskı ve şerh; belge kaynağı; OCR; kullanıcı başlıkları (yedeğe girer) | 1.24.0, 2.4.0, 2.6.0, 3.0.0 |
 | `v13-sayfa-duzeltmesi.sql` | library.db geçiş 13: düzeltilen ve kontrol edilen sayfalar (`page_edit`; iki kapsamda da yedeğe girer) | 3.0.3 |
 | `v14-anlam-dili.sql` | library.db geçiş 14: anlam parçasının dili (`sem_chunk.lang`); eski modellerin anlam dizini silinir, yeniden taranır (yedeğe girmez) | 3.1.0 |
@@ -13,8 +12,10 @@
 | `v16-ezber.sql` | library.db geçiş 16: ezber defteri (`hifz`, `hifz_log`; iki yedeğe de girer) ve Mim'in denediği yollar (`approach`; yalnız Hafızam seçilirse) | 3.3.2 |
 | `v17-hatirlama-ders.sql` | library.db geçiş 17: eski sözlerin anlam dizini ve Arapça dersinin yeri, yanlışları | 3.4.0 |
 | `v18-etiket.sql` | library.db geçiş 18: Defterim etiketleri (`tag`; iki yedeğe de girer, kayıt silinince silinir) | 3.6.0 |
-| `*.schema.json` | Mim ve Vird için JSON Schema 2020-12 sözleşme taslakları | İlk kullanıldıkları görevde örnek veri ve doğrulayıcı testle sabitlenir |
+| `v19-buyuk-kutuphane.sql` | library.db geçiş 19: vektör izleri (`sem_sketch`), kelime kökü dizini (`page_word`, `word_todo`) | 3.7.0 |
+| `v20-uc-kip.sql` | library.db geçiş 20: Mim'in tabloları kalkar (v7, v8, v15–v17); metin kopyasız `page_fts`, `book_stat`, başlık vektörleri (`sem_head`), tercümeler (`page_tr`; iki yedeğe de girer) | 4.0.0 |
+| `source-ref.schema.json`, `model-manifest.schema.json` | Eski sözleşme taslakları; uygulamada kullanılmaz | — |
 
 SQL dosyaları bu pakette SQLite 3.53 (FTS5 trigram açık) ile çalıştırılıp denendi. Çapraz alan kuralları (ör. aralık başı ≤ sonu, özet doğrulaması, işlenen ≤ toplam) uygulama katmanında da kontrol edilir.
 
-`v1`–`v18` dosyaları testlerle koddaki şemaya bağlıdır; silinmez ve değiştirilmez.
+`v1`–`v20` dosyaları testlerle koddaki şemaya bağlıdır; silinmez ve değiştirilmez.

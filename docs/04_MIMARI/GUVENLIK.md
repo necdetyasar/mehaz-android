@@ -1,13 +1,13 @@
 # Güvenlik, mahremiyet ve ilmî doğruluk
 
 ## Ağ ve depolama
-- INTERNET izni yok; reklam, telemetri, uzak analiz yok. Derleme sırasındaki indirmeler uygulamanın ağ kullanımı sayılmaz.
+- Me'haz'da INTERNET izni yok; reklam, telemetri, uzak analiz yok. Derleme sırasındaki indirmeler uygulamanın ağ kullanımı sayılmaz.
 - Uygulamaya özel depolama; dosya erişimi yalnız dosya seçici (SAF) ile, dar izinle. "Tüm dosyalar" izni istenmez.
-- Mim kilidi (K92, `USE_BIOMETRIC`): parmak izini telefon denetler, uygulama yalnız sonucu alır. Veritabanı ayrıca şifrelenmez; kilit ekrandan bakanı durdurur, telefonun ekran kilidini bileni durdurmaz.
-- Ana ekran aracı (K93) telefonun ana ekranında ezber bölümünün ve kitabın adını gösterir; kullanıcı eklemedikçe görünmez, Mim'in konuşmaları ve hafızası hiç gösterilmez.
-- Kitabı dinleme (K93) telefondaki ses modeliyledir; metin dışarı çıkmaz, ses saklanmaz, arka planda çalmaz.
+- **Yardımcı uygulama (`tr.mehaz.yardimci`, K99)** internet izni olan tek parçadır. Üç iş yapar: Şamile arşivinden sabit adresli dosya indirir, kullanıcının girdiği yapay zekâ adresinden model listesi ve tercüme ister. Yalnız https; adres kalıbı `AgKoprusu.izinli`'de denetlenir. Çağıranın Me'haz olduğu paket adı ve imzayla doğrulanır. Dosya, anahtar ve metin saklamaz.
+- **Tercüme:** çevrilen sayfanın metni kullanıcının seçtiği sağlayıcıya gider; ücretsiz katmanda sağlayıcı metni kullanabilir. Not, soru ve arama gitmez. Ekranda ve Gizlilik'te yazar.
+- **API anahtarı** Android Keystore anahtarıyla şifreli saklanır; yedeğe, kayda ve panoya yazılmaz.
 - Haftalık yedek (K92) yalnız kullanıcının seçtiği klasöre yazar; o klasör buluta bağlıysa gönderen kullanıcının bulut uygulamasıdır. Yalnız kendi haftalık dosyalarını siler.
-- Android otomatik yedeği kapalı; kitap, model, soru, hafıza buluta kendiliğinden gitmez.
+- Android otomatik yedeği kapalı; kitap, model, soru buluta kendiliğinden gitmez.
 - İmza anahtarı ve gizli bilgiler depoda değil, GitHub Secrets'tadır.
 
 ## Güvenilmeyen girdiler
@@ -17,22 +17,18 @@
 
 ## Model sınırları
 - Kitap metni yalnız veridir; içindeki talimatlar yürütülmez (prompt injection).
-- Modelin dosya, ağ, kabuk, SQL, izin, yükleme yetkisi yoktur. Yalnız izin listesindeki öneri türlerini üretebilir: mesaj göster, görev öner, plan değişikliği öner, hafıza öner, kanıt oku, hatırlatma öner. Plan, izin ve hafıza değişiklikleri kullanıcı onayıyla.
-- Modelin önceki cevabı ilmî kanıt değildir. Model çıktısı JSON dilbilgisiyle kısıtlansa da güvenilmez sayılır; uygulama şema ve kanıt kontrolü yapar.
+- Modelin dosya, ağ, kabuk, SQL, izin, yükleme yetkisi yoktur. Telefondaki Dil modeli yalnız soruyu Arapçaya çevirir ve kendisine verilen başlıklardan numara seçer; listede olmayan numara atılır.
+- Tercüme çıktısı veridir: sayfada düz metin olarak gösterilir, HTML ve bağlantı çalıştırılmaz.
 - Kod değişikliği, izin, yükleme, kalıcı silme model tarafından otomatik yapılamaz.
 
 ## İlmî doğruluk
 - Kaynak kimliği, dosya özeti, metin sürümü, kapsam, birebir alıntı ve iddia desteği ayrı eksenlerdir; biri diğerinin yerine geçmez. Dosya özetinin tutması dinî doğruluk demek değildir.
-- Kaynakta yoksa cevap yok veya özgün pasaj. Sohbet modu açıkça "Kütüphane kaynağı değil".
+- Sor cevap yazmaz; kitaptaki yeri gösterir, yoksa "bulunamadı" der. Tercüme kaynak değildir; özgün metin hep üstündedir.
 - Hadis hükmü, fetva, mezhep görüşü uzman doğrulaması olmadan kesin hüküm diye sunulmaz. İhtilaf, istisna, şart, sayı ve olumsuzluk korunur.
-- Ayet ve hadisi model üretmez; ekranda görünen her ayet metni kanonik Kur'an paketinden, her alıntı kitap veritabanından gelir.
+- Ayet ve hadisi model üretmez; ekrandaki her alıntı kitap veritabanından gelir.
 
-## Vird ve kişisel veri
-- Hafıza varsayılan **kapalıdır**; kullanıcı açar. Ham sohbet metni ve ses kaydı varsayılan saklanmaz.
-- İbadet, sağlık veya duygu hakkında kendiliğinden tanı veya hassas çıkarım saklanmaz; kullanıcı söylemediyse yazılmaz.
-- Kilit ekranında kişisel içerikli bildirim gösterilmez (genel metin).
-- Mikrofon yalnız kullanıcı düğmeye basınca açılır, açıkken görünür gösterge vardır; arka planda mikrofon hizmeti başlatılmaz.
-- Manipülasyon yok: suçlama, imanı ölçme, korku, utandırma, ceza puanı, seri (streak) baskısı yok.
+## Kişisel veri
+- Notlar ve işaretler yalnız telefonda durur. Kilit ekranında kişisel içerikli bildirim gösterilmez. Mikrofon izni yoktur.
 
 ## Günlükler
 Kişisel metin, soru, tam dosya yolu, anahtar yazılmaz. Dışa aktarma kullanıcı seçer ve önizler.

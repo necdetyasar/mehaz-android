@@ -3,7 +3,7 @@ package tr.mehaz.app.core.database
 import java.io.File
 
 /**
- * `library.db` şeması (docs/04_MIMARI/semalar/v1-reader.sql + v2-kitap-bilgisi.sql + v3-arama-dizini.sql + v4-pasaj.sql + v5-arsiv.sql + v6-anlam-dizini.sql + v7-sohbet.sql + v8-sohbet-ayn.sql + v9-kunye-serh.sql + v10-belge-kaynagi.sql + v11-ocr.sql + v12-kullanici-basligi.sql + v13-sayfa-duzeltmesi.sql). Metinler belgelerle
+ * `library.db` şeması; her sürüm docs/04_MIMARI/semalar/vN-*.sql dosyasıyla
  * birebir aynıdır; birim testi karşılaştırır. Yayımlanmış bir geçiş değiştirilmez; yenisi eklenir.
  */
 object KutuphaneSemasi {

@@ -1,12 +1,10 @@
 # Veri
 
-## Veritabanları
+## Veritabanı
 | Dosya | İçerik | Şema |
 |---|---|---|
-| `library.db` | Kitaplar, sayfalar, içindekiler, arama dizini, konum, işaretler, ayarlar; v2.0'da anlam dizini ve MİM sohbetleri | `semalar/v1-reader.sql` (v1), `semalar/v2-kitap-bilgisi.sql` (ilim dalı, cilt; Görev 2.3), … `semalar/v12-kullanici-basligi.sql` (v12, 3.0.0) |
-| `hifz.db` (3.0.0'da yok; Vird taslağı) | Kur'an metni, ezber birimleri, tekrar kartları ve kayıtları, plan, oturum, hatırlatma, olaylar, Vird hafızası | `semalar/hifz.sql` |
+| `library.db` | Kitaplar, sayfalar, içindekiler, arama dizini, konum, işaretler, ayarlar, anlam dizini, tercümeler | `semalar/v1-reader.sql` (v1), `semalar/v2-kitap-bilgisi.sql` (ilim dalı, cilt; Görev 2.3), … `semalar/v20-uc-kip.sql` (v20, 4.0.0) |
 
-İkisi de aynı paketli SQLite ile açılır. Veritabanları arası yabancı anahtar yoktur; bağlar uygulama katmanında doğrulanır. Dini kaynak metni ile kişisel hafıza aynı tabloda tutulmaz.
 
 ## Genel kurallar
 - Zaman UTC epoch milisaniye; plan günleri ayrıca yerel tarih + saat dilimi.
@@ -22,15 +20,19 @@ Kitap uygulamanın özel alanına kopyalanır; dış dosyaya bağlı kalınmaz. 
 ## Kişisel veri ve silme
 - Notlar, vurgular, yer imleri kitap silinse de korunur (yabancı anahtar yok, "kaynak silindi" işareti).
 - Silme sırası: arşiv → çöp → kalıcı silme. Kalıcı silmeden önce etki listesi (bağlı notlar, kaynak bağlantıları) ve ayrı onay.
-- Vird hafızasında silme: kayıt + kanıt bağı + türetilmiş özet/vektör birlikte silinir; aynı olaydan yeniden üretilmesini engelleyen içeriksiz iz (tombstone) kalır.
 - Dış dosyayı silmek ayrı, açık izin ister. Temizlik kişisel veri silmez.
 
+## Büyük kütüphane (v20, K97)
+- `page_fts` metnin kopyasını tutmaz; `book_stat` kitap sayılarını saklar, sayfa değişince silinip yeniden yazılır.
+- Kural: hiçbir sorgu eşleşen bütün satırları belleğe almaz; izler ve dizin baştan sona akarak okunur, bellekte yalnız en iyi adaylar durur.
+- Sunucuda 8 milyon uydurma sayfayla ölçüldü: raf 37 ms, Bul'da sık kelime 1,9 sn. Telefonda ölçülmedi.
+
 ## Yedek
-- Kapsam: yalnız katalog ve kişisel veri / tam kütüphane. Sürümlü ZIP: manifest (şema, uygulama sürümü, dosya özetleri, güvenli göreli yollar), veritabanı anlık görüntüleri, kitaplar, kişisel veri, ayarlar, Hıfz verisi. Model ağırlıkları varsayılan olarak dahil değil (yalnız kayıtları).
+- Kapsam: yalnız katalog ve kişisel veri / tam kütüphane. Sürümlü ZIP: manifest (şema, uygulama sürümü, dosya özetleri, güvenli göreli yollar), veritabanı anlık görüntüleri, kitaplar, kişisel veri, ayarlar. Model ağırlıkları varsayılan olarak dahil değil (yalnız kayıtları).
 - Hedef kullanıcının seçtiği klasör. Önce geçici dosyaya yaz, doğrula, sonra tamamla; yarım yedek "başarılı" görünmez. Boş alan önceden kontrol edilir.
 - Geri yükleme: manifest ve özetleri doğrula → deneme gösterimi (kapsam, çakışma, gereken alan) → mevcut veriyi önce yedekle → işlem içinde değiştir. Sessiz üzerine yazma yok.
 - Uygulama (Görev 4.2, K35): kapsamlar "Kişisel veri ve katalog" ve "Tam kütüphane"; biçim sürümü 1, `manifest.json` içinde dosya adları, boyut ve SHA-256, şema sürümü ve sayılar. Eski şemalı yedek geri yüklemeden önce geçici kopyada yükseltilir; daha yeni şemalı yedek reddedilir. Tam = değiştir, Kişisel = birleştir (yedek kazanır, silme yok).
-- Mim sohbet geçmişi (Görev 6.5, şema v7 `chat_thread` + `chat_message`) kişisel veridir: iki kapsamda da yedeğe girer. Tam = cihazdaki sohbetler yedektekiyle değişir; Kişisel = cihazdaki mesajlar hiç silinmez; ad, kip ve sabitleme yedektekinden gelir, yedekte olup cihazda olmayan mesajlar sohbetin sonuna eklenir, yeni sohbetler eklenir (Tam'da sonradan yazılan mesajların gideceği deneme gösteriminde kırmızı uyarıyla söylenir). Anlam dizini (v6) hiçbir yedeğe girmez.
+- Yedeğe girmeyenler: anlam ve kelime dizinleri, API anahtarı, model dosyaları. Tercümeler (`page_tr`) iki kapsamda da girer.
 - Düzeltilen ve kontrol edilen sayfalar (3.0.3, şema v13 `page_edit`) kişisel veridir: iki kapsamda da yedeğe girer; kitap yeniden eklenince sayfaya geri uygulanır.
 - Orijinal dosyalar (3.0.3, K80; `files/ozgun/`) ve ekleme sırası (`files/sirada/`) yedeğe girmez; veritabanında tutulmaz.
 - Şifreli yedek yalnız gerçekten uygulanıp test edildiğinde sunulur.
@@ -47,5 +49,5 @@ Kitap uygulamanın özel alanına kopyalanır; dış dosyaya bağlı kalınmaz. 
 - Güvenli işlemler (izin listesi): başarısız birimi yeniden dene, dizini yeniden kur (yeni kuşak, doğrula, geçiş), güvenli model profili, önbellek temizliği, kaynak yeniden doğrulama, eski işi kurtarma, alarmları yeniden kur.
 - Akış: sınıflandır → olgular + öneri → önizleme → kullanıcı onayı → işlem → son koşul doğrulama → başarı veya geri alma. Veritabanı bütünlük hatasında yazma durur, okunabilir veri yedeklenir; tablo silerek "onarma" yok.
 - Uygulama (Görev 4.3, K37): `core/database/sistem` — `HataKodlari` (kod defteri), `SistemKaydi` (izinli kod/sayı/iz dışında yazmaz), `Tanilama` (kurallar), `Temizlik`, `Depolama` (dbstat). Çökme, uygulama nesnesinde yakalanır; mesaj değil yalnız sınıf ve kod yeri yazılır.
-- MİM (model hazırsa) yalnız açıklama ve öneri üretir; çalıştırma yetkisi yoktur. Kural tabanlı tanılama modelsiz de çalışır.
+- Tanılama kural tabanlıdır, model kullanmaz.
 - Kayıtlar 14 gün veya 10 MiB (hangisi önce); kişisel metin, soru, tam dosya yolu, anahtar yazılmaz.

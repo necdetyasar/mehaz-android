@@ -8,6 +8,6 @@
     {"rol": "anlam", "ara": ["bge-m3"], "soru": "{metin}", "belge": "{baslik}: {metin}", "havuz": "cls"},
     {"rol": "anlam", "ara": ["multilingual-e5"], "soru": "query: {metin}", "belge": "passage: {baslik}: {metin}", "havuz": "ortalama"},
     {"rol": "anlam", "ara": ["nomic-embed"], "soru": "search_query: {metin}", "belge": "search_document: {baslik}: {metin}", "havuz": "ortalama"},
-    {"rol": "eleyici", "ara": ["multilingual-reranker"], "enCok": 384, "esik": 0.45, "baslikEsik": 0.08}
+    {"rol": "eleyici", "ara": ["multilingual-reranker"], "enCok": 384, "esik": 0.45, "altEsik": 0.05}
   ]
 }

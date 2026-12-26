@@ -19,13 +19,17 @@ object AramaServisi {
     private val ana = Handler(Looper.getMainLooper())
     private val nesil = AtomicInteger()
 
-    /** Özet ve her eserin ilk [ilk] pasajı. */
+    /** Bu kadar eserde bulununca pasajlar da birlikte gelir; daha çoksa eser ekrana gelince yüklenir (K97). */
+    private const val ONCEDEN = 40
+
+    /** Özet ve ilk eserlerin ilk pasajları. */
     /** [suzgecsizSayfa]: süzgeçle sonuç çıkmadıysa süzgeçsiz kapsamdaki eşleşen sayfa sayısı (Görev 4.4). */
     data class Ilk(val ozet: LafizArama.Ozet, val bulgular: Map<String, List<LafizArama.Bulgu>>, val suzgecsizSayfa: Int? = null)
 
     /**
      * Yeni arama başlatır; dönen numara [devam] için kullanılır. [sonuc] yalnız bu arama hâlâ günceldeyse çağrılır.
      * [suzgecsizKapsam]: süzgeç varsa süzgeçsiz kapsam (boş liste = bütün kitaplar); sonuç yoksa orada da sayılır.
+     * [sayac]: arama uzun sürerse o ana kadar bulunan.
      */
     fun ara(
         context: Context,
@@ -33,6 +37,7 @@ object AramaServisi {
         kapsam: List<String>?,
         ilk: Int,
         suzgecsizKapsam: List<String>? = null,
+        sayac: (sayfa: Int) -> Unit = {},
         sonuc: (Result<Ilk>) -> Unit,
     ): Int {
         val app = context.applicationContext
@@ -41,14 +46,15 @@ object AramaServisi {
             if (no != nesil.get()) return@execute
             val r = runCatching {
                 val a = LafizArama(KutuphaneDeposu.arama(app))
-                val ozet = a.ozet(s, kapsam)
+                val gecerli = { no == nesil.get() }
+                val ozet = a.ozet(s, kapsam, gecerli) { o -> ana.post { if (gecerli()) sayac(o.toplamSayfa) } }
                 val bulgular = LinkedHashMap<String, List<LafizArama.Bulgu>>()
-                for (k in ozet.kitaplar) {
-                    if (no != nesil.get()) break
+                if (ozet.kitaplar.size <= ONCEDEN) for (k in ozet.kitaplar) {
+                    if (!gecerli()) break
                     bulgular[k.kitap] = a.bulgular(s, k.kitap, -1, ilk)
                 }
                 val suzgecsiz = if (suzgecsizKapsam != null && ozet.toplamSayfa == 0) {
-                    a.ozet(s, suzgecsizKapsam.ifEmpty { null }).toplamSayfa
+                    a.ozet(s, suzgecsizKapsam.ifEmpty { null }, gecerli).toplamSayfa
                 } else {
                     null
                 }
