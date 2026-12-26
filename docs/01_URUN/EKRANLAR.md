@@ -1,9 +1,9 @@
-# Ekranlar (4.0.0)
+# Ekranlar (4.1.2)
 Referans genişlik 360dp; 320dp ve büyük yazı tipiyle denenir; 600/840dp uyarlanır. Kenar 16dp, öğe arası 12dp, dokunma hedefi en az 48dp. Adlar: `URUN.md`.
 
 ## Araştır
-Uygulama bu ekranla açılır. Kutunun altında üç kip: **Bul · Sor · Tercüme** (K96).
-- Bul ve Sor aynı ekrandır, yalnız kutudaki yazı değişir ("Kelime veya ifade" / "Sorunu yaz"). Tercüme'de kutunun yerinde Arapça kitapların listesi vardır; dokununca kitap Türkçesiyle açılır.
+Uygulama bu ekranla açılır. Kutunun altında iki kip: **Bul · Sor** (K96, K101).
+- Bul ve Sor aynı ekrandır, yalnız kutudaki yazı değişir ("Kelime veya ifade" / "Sorunu yaz").
 - Bul çok eserde bulduysa pasajlar eser ekrana gelince yüklenir; uzun aramada o ana kadar bulunan sayfa sayısı yazar (K97).
 - Ana ekran: logo, "Me'haz" ve ortada arama kutusu. Kutuya dokununca klavye açılır, alt çubuk gizlenir. Kutuda **+** (Arama seçenekleri) ve **↑** (ara); yazı varken ✕ siler. Klavyedeki Ara tuşu da arar.
 - **Arama seçenekleri:** Eşleşme (*Tam ifade* · *Tüm kelimeler*), Dil (*Hepsi · Türkçe · Arapça*), Kapsam (tüm kütüphane, bir ana dal veya bir alt dal), Müellif, Eser. Okuyucudan "Kitapta ara" ile gelinirse yalnız o kitap. Panel kapanınca klavye önceden açıksa yeniden açılır.
