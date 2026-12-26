@@ -397,7 +397,8 @@ class KutuphaneSemasiTest {
         KutuphaneSemasi.ac(dosya, File(klasor.root, "yedek")).use { vt ->
             assertEquals(KutuphaneSemasi.GECISLER.size, vt.semaSurumu)
             assertEquals("not", vt.tek("SELECT note FROM highlight") { it.metin(0) })
-            assertEquals(5, vt.tek("SELECT total_pages FROM search_index") { it.int(0) })
+            // v20 dizini yeniden kurdurur.
+            assertEquals(0, vt.tek("SELECT count(*) FROM search_index") { it.int(0) })
             assertEquals(0, vt.tek("SELECT count(*) FROM saved_passage") { it.int(0) })
         }
         val yedekler = File(klasor.root, "yedek").listFiles().orEmpty()
@@ -494,7 +495,7 @@ class KutuphaneSemasiTest {
         KutuphaneSemasi.ac(File(klasor.root, "library.db"), File(klasor.root, "yedek")).use { vt ->
             assertEquals(KutuphaneSemasi.GECISLER.size, vt.semaSurumu)
             val tablolar = vt.sorgu("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'page_fts%' AND name NOT LIKE 'page_word%' ORDER BY name") { it.metin(0) }
-            assertEquals(listOf("book", "bookmark", "highlight", "page", "page_edit", "position", "pref", "saved_passage", "search_index", "sem_chunk", "sem_gen", "sem_index", "sem_sketch", "tag", "toc", "toc_user", "word_todo"), tablolar)
+            assertEquals(listOf("book", "book_stat", "bookmark", "highlight", "page", "page_edit", "page_tr", "position", "pref", "saved_passage", "search_index", "sem_chunk", "sem_gen", "sem_head", "sem_index", "sem_sketch", "tag", "toc", "toc_user", "word_todo"), tablolar)
             assertEquals(1, vt.tek("SELECT count(*) FROM sqlite_master WHERE name='page_fts'") { it.int(0) })
         }
         // İkinci açılış: şema güncel, yedek gerekmez.

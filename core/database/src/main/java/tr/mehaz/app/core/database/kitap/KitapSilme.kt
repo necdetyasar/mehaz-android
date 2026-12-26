@@ -31,15 +31,14 @@ class KitapSilme(private val vt: Veritabani) {
     /** Siler; kitap yoksa false. Hata olursa hiçbir şey değişmez. */
     fun sil(id: String, kisiselDeSil: Boolean): Boolean = vt.islem {
         if (vt.tek("SELECT 1 FROM book WHERE id=?", id) { true } == null) return@islem false
-        // Dizindeki metin sayfa kimliğiyle bağlıdır; sayfalar gitmeden önce silinir.
-        vt.calistir("DELETE FROM page_fts WHERE rowid IN (SELECT id FROM page WHERE book_id=?)", id)
-        // page, toc, position, search_index: ON DELETE CASCADE.
+        // page, toc, position, search_index: ON DELETE CASCADE; dizin satırlarını page tetikleyicileri siler.
         vt.calistir("DELETE FROM book WHERE id=?", id)
         if (kisiselDeSil) {
             vt.calistir("DELETE FROM bookmark WHERE book_id=?", id)
             vt.calistir("DELETE FROM highlight WHERE book_id=?", id)
             vt.calistir("DELETE FROM saved_passage WHERE book_id=?", id)
             vt.calistir("DELETE FROM page_edit WHERE book_id=?", id)
+            vt.calistir("DELETE FROM page_tr WHERE book_id=?", id)
         }
         val kalan = vt.tek(
             """SELECT (SELECT count(*) FROM page WHERE book_id=?1) + (SELECT count(*) FROM toc WHERE book_id=?1)
@@ -51,14 +50,20 @@ class KitapSilme(private val vt: Veritabani) {
     }
 
     /**
-     * Boşalan yeri dosyadan geri verir (VACUUM). Veritabanı boyutu kadar geçici yer ister; [bosYer] yetmezse
-     * yapılmaz (veri yine silinmiştir, yer sonraki küçültmede açılır). Küçültüldüyse true.
+     * Boşalan yeri telefona geri verir: silinen sayfaların yeri küçük adımlarla dosyanın sonundan kesilir; ek yer istemez, araya
+     * başka yazma girebilir. 4.0.0'dan önce kurulmuş dosyada yer içeride kalır ve sonraki kitaplarda kullanılır. Küçüldüyse true.
      */
-    fun kucult(bosYer: Long): Boolean {
-        val dosya = vt.dosya ?: return false
-        val boyut = dosya.length() + java.io.File(dosya.path + "-wal").length()
-        if (bosYer < boyut + boyut / 10) return false
-        vt.calistir("VACUUM")
-        return true
+    fun kucult(): Boolean {
+        if (vt.dosya == null || vt.tek("PRAGMA auto_vacuum") { it.int(0) } != 2) return false
+        fun bos() = vt.tek("PRAGMA freelist_count") { it.long(0) } ?: 0L
+        var once = bos()
+        val ilk = once
+        while (once > 0) {
+            vt.gez("PRAGMA incremental_vacuum(4096)") { true }
+            val simdi = bos()
+            if (simdi >= once) break
+            once = simdi
+        }
+        return once < ilk
     }
 }

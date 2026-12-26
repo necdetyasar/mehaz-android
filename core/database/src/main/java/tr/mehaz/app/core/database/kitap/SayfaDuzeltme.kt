@@ -2,6 +2,7 @@ package tr.mehaz.app.core.database.kitap
 
 import tr.mehaz.app.core.database.MiniJson
 import tr.mehaz.app.core.database.Veritabani
+import tr.mehaz.app.core.database.arama.AramaDizini
 import tr.mehaz.app.core.database.arama.AramaNormu
 import tr.mehaz.app.core.database.arama.SayfaMetni
 
@@ -48,6 +49,7 @@ class SayfaDuzeltme(private val vt: Veritabani, private val saat: () -> Long = S
         if (!metinDegisti) {
             if (yeniOcr == eskiOcr) return@islem Sonuc.DEGISMEDI
             vt.calistir("UPDATE page SET ocr=? WHERE id=?", yeniOcr, sayfaId)
+            KitapSayilari.tamamla(vt, kitap)
             kisiselKaydet(kitap, no)
             return@islem Sonuc.KAYDEDILDI
         }
@@ -59,6 +61,7 @@ class SayfaDuzeltme(private val vt: Veritabani, private val saat: () -> Long = S
         vt.calistir("UPDATE highlight SET text_revision=? WHERE book_id=? AND page_no=? AND text_revision=?", surum - 1, kitap, no, surum)
         vt.calistir("UPDATE saved_passage SET text_revision=? WHERE book_id=? AND page_no=? AND text_revision=?", surum - 1, kitap, no, surum)
         dizinSatiri(vt, kitap, sayfaId, sira, yeniJson!!)
+        KitapSayilari.tamamla(vt, kitap)
         Sonuc.KAYDEDILDI
     }
 
@@ -124,7 +127,7 @@ class SayfaDuzeltme(private val vt: Veritabani, private val saat: () -> Long = S
                 kitap, AramaNormu.SURUM,
             ) { it.int(0) } ?: return
             vt.calistir("DELETE FROM page_fts WHERE rowid=?", sayfaId)
-            if (sira < sonraki) vt.calistir("INSERT INTO page_fts(rowid,text) VALUES(?,?)", sayfaId, AramaNormu.normallestir(SayfaMetni.cikar(bloklar)))
+            if (sira < sonraki) vt.calistir("INSERT INTO page_fts(rowid,text) VALUES(?,?)", sayfaId, AramaDizini.dizinMetni(AramaNormu.normallestir(SayfaMetni.cikar(bloklar))))
             vt.calistir("UPDATE search_index SET total_pages=(SELECT count(*) FROM page WHERE book_id=?1 AND searchable=1) WHERE book_id=?1", kitap)
         }
 

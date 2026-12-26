@@ -29,6 +29,8 @@ class Veritabani private constructor(@Volatile private var db: Long, val dosya: 
             val v = Veritabani(YerelSqlite.ac(yolBaytlari(dosya.absolutePath), bayrak), dosya)
             try {
                 v.betik("PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;")
+                // Yeni dosyada: silinen kitabın yeri, bütün dosya yeniden yazılmadan geri verilebilsin (K97).
+                if (!salt && v.tek("PRAGMA page_count") { it.int(0) } == 0) v.betik("PRAGMA auto_vacuum=INCREMENTAL")
                 if (!salt) {
                     val kip = v.tek("PRAGMA journal_mode=WAL") { it.metin(0) }
                     check(kip.equals("wal", ignoreCase = true)) { "WAL kipi açılamadı: $kip" }
@@ -73,6 +75,11 @@ class Veritabani private constructor(@Volatile private var db: Long, val dosya: 
     /** Sorgunun her satırını [oku] ile dönüştürür. */
     fun <T> sorgu(sql: String, vararg degerler: Any?, oku: (Satir) -> T): List<T> = synchronized(kilit) {
         hazirla(sql).use { it.sorgu(*degerler, oku = oku) }
+    }
+
+    /** Satırları biriktirmeden gezer (milyonlarca satır olabilir); [oku] false dönünce durur. */
+    fun gez(sql: String, vararg degerler: Any?, oku: (Satir) -> Boolean) = synchronized(kilit) {
+        hazirla(sql).use { it.gez(*degerler, oku = oku) }
     }
 
     /** İlk satır (yoksa null). */
@@ -221,6 +228,18 @@ class Ifade internal constructor(
             YerelSqlite.sifirla(s)
         }
         sonuc
+    }
+
+    fun gez(vararg degerler: Any?, oku: (Satir) -> Boolean) = synchronized(kilit) {
+        bagla(degerler)
+        val s = tut()
+        val satir = Satir(s)
+        try {
+            while (YerelSqlite.adim(s) == 1 && oku(satir)) Unit
+        } finally {
+            satir.gecerli = false
+            YerelSqlite.sifirla(s)
+        }
     }
 
     fun <T> tek(vararg degerler: Any?, oku: (Satir) -> T): T? = synchronized(kilit) {

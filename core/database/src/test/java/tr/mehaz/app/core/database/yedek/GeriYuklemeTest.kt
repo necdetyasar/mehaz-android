@@ -85,7 +85,8 @@ class GeriYuklemeTest {
             assertEquals(once, anlik(v))
             assertEquals(sayfaOnce, v.tek("SELECT count(*) FROM page") { it.int(0) })
             assertEquals(2, sonra.kitap)
-            // Arama dizini de geldi: tam ifade araması çalışır, dizin bütün.
+            // Arama dizini yedekte yoktur, yeniden kurulur: tam ifade araması çalışır, dizin bütün.
+            assertEquals(AramaDizini.Sonuc.HAZIR, AramaDizini(v).calis())
             assertEquals(40, v.tek("SELECT count(*) FROM page_fts WHERE page_fts MATCH ?", "\"abdest\"") { it.int(0) })
             assertTrue(AramaDizini(v).butunlukDenetle())
             assertTrue(AramaDizini(v).durum().hazir)
@@ -355,7 +356,7 @@ class GeriYuklemeTest {
             try {
                 g.uygula(acik.vt, YedekKapsami.TAM, onceki)
                 fail()
-            } catch (e: IllegalArgumentException) {
+            } catch (e: YedekHatasi) {
                 // kopya dosyası zaten var
             }
             assertEquals(0, v.tek("SELECT count(*) FROM highlight") { it.int(0) })

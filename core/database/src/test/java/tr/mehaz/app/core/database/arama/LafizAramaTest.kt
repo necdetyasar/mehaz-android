@@ -290,4 +290,33 @@ class LafizAramaTest {
         assertTrue("sayfa başı $ms ms", ms < 20)
         assertEquals(AramaNormu.normallestir(sayfa), AramaNormu.esle(sayfa).metin)
     }
+
+    /** Kelime sınırı ve iki harfli kelime dizinde aranır (K97); metnin kopyası tutulmaz. */
+    @Test fun ikiHarfliKelimeVeSinir() {
+        hazir().use { vt ->
+            val a = LafizArama(vt)
+            assertEquals(1, a.ozet(sorgu("ve"), listOf("zengin")).toplamSayfa)
+            assertEquals(0, a.ozet(sorgu("ek", tam), null).toplamSayfa)
+            assertEquals(1, a.ozet(sorgu("at", tum), listOf("zengin")).toplamSayfa) // "zekat" sonunda
+            assertEquals(0, a.ozet(sorgu("ruc", tam), null).toplamSayfa)
+            assertEquals(1, a.ozet(sorgu("ruc", tum), null).toplamSayfa)
+        }
+    }
+
+    /** Sayımlar `book_stat`'tan gelir; satır eksikse sayfalardan, sonuç aynıdır. */
+    @Test fun kitapSayilariEksikkenDeAyni() {
+        hazir().use { vt ->
+            val l = Kitaplik(vt).liste()
+            assertEquals(3, vt.tek("SELECT count(*) FROM book_stat") { it.int(0) })
+            val o = LafizArama(vt).ozet(sorgu("namaz"), null)
+            vt.calistir("DELETE FROM book_stat")
+            assertEquals(l, Kitaplik(vt).liste())
+            assertEquals(o, LafizArama(vt).ozet(sorgu("namaz"), null))
+            vt.calistir("UPDATE page SET ocr=1 WHERE book_id='zengin' AND no=1")
+            assertEquals(1, Kitaplik(vt).kitap("zengin")!!.ocrSayfa)
+            tr.mehaz.app.core.database.kitap.KitapSayilari.tamamla(vt)
+            assertEquals(1, Kitaplik(vt).kitap("zengin")!!.ocrSayfa)
+            assertEquals(3, vt.tek("SELECT count(*) FROM book_stat") { it.int(0) })
+        }
+    }
 }

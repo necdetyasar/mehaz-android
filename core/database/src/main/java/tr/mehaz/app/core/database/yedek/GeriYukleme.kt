@@ -11,7 +11,7 @@ import java.io.File
  * mevcut verinin kopyası → tek işlem içinde değiştirme ([uygula]). Sessiz üzerine yazma yoktur: her değişiklik
  * deneme gösteriminde sayıyla görünür.
  *
- * - **Tam** yedek: kütüphanenin tamamı (kitaplar, sayfalar, dizin, kişisel veri, okuyucu ayarları) yedektekiyle
+ * - **Tam** yedek: kütüphanenin tamamı (kitaplar, sayfalar, kişisel veri, okuyucu ayarları) yedektekiyle
  *   değiştirilir. Cihazda olup yedekte olmayan kitap ve kayıtlar gider (deneme gösteriminde ayrıca yazılır).
  * - **Kişisel** yedek: birleştirilir. Yedekteki kayıt cihazda yoksa eklenir; aynı kayıt farklıysa yedekteki gelir;
  *   cihazda olup yedekte olmayan kayıt kalır. Kitap bilgisi (ad, müellif, ilim dalı, cilt) yalnız kütüphanede
@@ -51,9 +51,11 @@ class GeriYukleme(private val vt: Veritabani) {
         val duzeltme: Degisim = Degisim(0, 0, 0),
         /** Defterim etiketleri (v18, 3.6.0): kişiselde eklenir; tamda yedektekiyle değişir. */
         val etiket: Degisim = Degisim(0, 0, 0),
+        /** Saklanan sayfa tercümeleri (v20, K99). */
+        val tercume: Degisim = Degisim(0, 0, 0),
     ) {
         val degisiklikYok: Boolean
-            get() = listOf(kitap, konum, yerImi, vurgu, pasaj, ayar, baslik, duzeltme, etiket).all { it.bos }
+            get() = listOf(kitap, konum, yerImi, vurgu, pasaj, ayar, baslik, duzeltme, etiket, tercume).all { it.bos }
     }
 
     /** Yedek kopyasını güncel şemaya yükseltir (kopyada; özgün yedek dosyasına dokunulmaz). */
@@ -88,7 +90,7 @@ class GeriYukleme(private val vt: Veritabani) {
         val mevcut = Yedek.say(vt)
         val yedek = say("y")
         fun n(sql: String) = vt.tek(sql) { it.int(0) } ?: 0
-        val gereken = (vt.dosya?.let { it.length() + File(it.path + "-wal").length() } ?: 0L) + yedekVt.length() * 2
+        val gereken = (if (kapsam == YedekKapsami.TAM) vt.dosya?.let { it.length() + File(it.path + "-wal").length() } ?: 0L else KISISEL_KOPYA) + yedekVt.length() * 2
 
         if (kapsam == YedekKapsami.TAM) {
             fun tablo(t: String, ayni: String) = Degisim(
@@ -107,6 +109,7 @@ class GeriYukleme(private val vt: Veritabani) {
                 baslik = tablo("toc_user", "m.id=s.id").copy(degisecek = n(BASLIK_FARKLI)),
                 duzeltme = tablo("page_edit", "m.book_id=s.book_id AND m.page_no=s.page_no").copy(degisecek = n(DUZELTME_FARKLI)),
                 etiket = tablo("tag", "m.kind=s.kind AND m.ref=s.ref AND m.key=s.key"),
+                tercume = tablo("page_tr", TERCUME_AYNI).copy(degisecek = n(TERCUME_FARKLI)),
                 gidecekKitaplar = vt.sorgu("SELECT title FROM main.book m WHERE NOT EXISTS (SELECT 1 FROM y.book s WHERE s.id=m.id) ORDER BY title") { it.metin(0) ?: "" },
                 eksikKitaplar = emptyList(),
                 gerekenYer = gereken,
@@ -135,6 +138,7 @@ class GeriYukleme(private val vt: Veritabani) {
                 n("$DUZELTME_FARKLI AND s.updated_at>m.updated_at"), 0,
             ),
             etiket = Degisim(n(ETIKET_YENI), 0, 0),
+            tercume = Degisim(n("SELECT count(*) FROM y.page_tr s WHERE NOT EXISTS (SELECT 1 FROM main.page_tr m WHERE $TERCUME_AYNI)"), n("$TERCUME_FARKLI AND s.created_at>m.created_at"), 0),
             gidecekKitaplar = emptyList(),
             eksikKitaplar = vt.sorgu("SELECT title FROM y.book s WHERE NOT EXISTS (SELECT 1 FROM main.book m WHERE m.id=s.id) ORDER BY title") { it.metin(0) ?: "" },
             gerekenYer = gereken,
@@ -142,8 +146,8 @@ class GeriYukleme(private val vt: Veritabani) {
     }
 
     /**
-     * Yedeği uygular. Önce mevcut veritabanının tam kopyası [oncekiKopya] dosyasına yazılır (alınamazsa hiçbir şey
-     * değişmez). Değişiklik tek işlemdedir: yabancı anahtar denetimi geçmezse veya herhangi bir adım hata verirse
+     * Yedeği uygular. Önce mevcut verinin kopyası [oncekiKopya] dosyasına yazılır (alınamazsa hiçbir şey
+     * değişmez): tam yedekte kitap metni de, kişiselde (kitap metni değişmez) yalnız kişisel kayıtlar ve kitap bilgisi. Değişiklik tek işlemdedir: yabancı anahtar denetimi geçmezse veya herhangi bir adım hata verirse
      * hepsi geri alınır. Dönen değer uygulamadan sonraki sayılardır.
      */
     fun uygula(yedekVt: File, kapsam: YedekKapsami, oncekiKopya: File, onaylanan: Plan? = null): YedekSayilari {
@@ -152,7 +156,8 @@ class GeriYukleme(private val vt: Veritabani) {
             val yeni = plan(yedekVt, kapsam)
             if (yeni.copy(gerekenYer = 0) != onaylanan.copy(gerekenYer = 0)) throw PlanDegisti(yeni)
         }
-        vt.yedekle(oncekiKopya)
+        val dosya = vt.dosya
+        if (dosya == null) vt.yedekle(oncekiKopya) else Yedek.kopyala(dosya, oncekiKopya, sayfalar = kapsam == YedekKapsami.TAM)
         ekli(yedekVt) {
             vt.islem {
                 if (kapsam == YedekKapsami.TAM) tamDegistir() else { birlestir(); SayfaDuzeltme.saklananlariUygula(vt) }
@@ -165,13 +170,13 @@ class GeriYukleme(private val vt: Veritabani) {
 
     private fun tamDegistir() {
         // Çocuk tablolardan başlayarak boşalt, sonra ana tablolardan başlayarak yedektekini yaz.
-        for (t in listOf("page_fts", "search_index", "position", "toc", "toc_user", "page", "book", "bookmark", "highlight", "saved_passage", "pref", "page_edit", "tag")) {
+        for (t in listOf("search_index", "position", "toc", "toc_user", "page", "book", "bookmark", "highlight", "saved_passage", "pref", "page_edit", "tag", "page_tr")) {
             vt.calistir("DELETE FROM main.$t")
         }
-        for (t in listOf("book", "page", "toc", "toc_user", "position", "search_index", "bookmark", "highlight", "saved_passage", "pref", "page_edit", "tag")) {
+        for (t in listOf("book", "page", "toc", "toc_user", "position", "bookmark", "highlight", "saved_passage", "pref", "page_edit", "tag", "page_tr")) {
             vt.calistir("INSERT INTO main.$t SELECT * FROM y.$t")
         }
-        vt.calistir("INSERT INTO main.page_fts(rowid, text) SELECT rowid, text FROM y.page_fts")
+        // Arama dizini yedekte yoktur; kitaplar geri gelince yeniden kurulur.
     }
 
     private fun birlestir() {
@@ -212,6 +217,12 @@ class GeriYukleme(private val vt: Veritabani) {
         vt.calistir("INSERT OR IGNORE INTO main.saved_passage SELECT * FROM y.saved_passage")
         // 3.6.0 (v18): yedekteki etiketler eklenir, cihazdakiler kalır; kaydı gelmeyen etiket yazılmaz.
         vt.calistir("INSERT OR IGNORE INTO main.tag SELECT s.* FROM y.tag s WHERE $ETIKET_KAYDI_VAR")
+        // 4.0.0 (v20): saklanan tercümeler; aynı sayfada yenisi kalır.
+        vt.calistir(
+            """INSERT INTO main.page_tr(book_id,page_no,view,source,model,body,created_at) SELECT book_id,page_no,view,source,model,body,created_at FROM y.page_tr WHERE true
+               ON CONFLICT(book_id,page_no,view) DO UPDATE SET source=excluded.source, model=excluded.model, body=excluded.body, created_at=excluded.created_at
+               WHERE excluded.created_at>page_tr.created_at""",
+        )
         vt.calistir("INSERT INTO main.pref(key,value) SELECT key,value FROM y.pref WHERE true ON CONFLICT(key) DO UPDATE SET value=excluded.value")
     }
 
@@ -251,6 +262,10 @@ class GeriYukleme(private val vt: Veritabani) {
     }
 
     private companion object {
+        /** Kişisel kayıtların kopyası için ayrılan yer. */
+        const val KISISEL_KOPYA = 100L * 1024 * 1024
+        const val TERCUME_AYNI = "m.book_id=s.book_id AND m.page_no=s.page_no AND m.view=s.view"
+        const val TERCUME_FARKLI = "SELECT count(*) FROM main.page_tr m JOIN y.page_tr s ON $TERCUME_AYNI WHERE (m.body<>s.body OR m.source<>s.source)"
         /** Baskı ve şerh bağının geldiği şema (v9). */
         const val BASKI_SURUMU = 9
         fun kayitVar(sema: String) =

@@ -35,17 +35,11 @@ class AramaDiziniTest {
         return vt
     }
 
-    /** Sorgu, FTS5 trigram ile (3+ harf) veya LIKE ile (2 harf) normalize metinde aranır. */
-    private fun bul(vt: Veritabani, sorgu: String): List<String> {
-        val q = AramaNormu.normallestir(sorgu)
-        val sql = if (q.length >= 3) {
-            "SELECT p.book_id||':'||p.no FROM page_fts f JOIN page p ON p.id=f.rowid WHERE page_fts MATCH ? ORDER BY p.book_id, p.idx"
-        } else {
-            "SELECT p.book_id||':'||p.no FROM page_fts f JOIN page p ON p.id=f.rowid WHERE f.text LIKE ? ORDER BY p.book_id, p.idx"
-        }
-        val arg = if (q.length >= 3) "\"" + q.replace("\"", "\"\"") + "\"" else "%$q%"
-        return vt.sorgu(sql, arg) { it.metin(0)!! }
-    }
+    /** Uygulamanın Tüm kelimeler araması (alt dizi). */
+    private fun bul(vt: Veritabani, sorgu: String, kip: AramaNormu.Kip = AramaNormu.Kip.TUM_KELIMELER): List<String> = vt.sorgu(
+        "SELECT p.book_id||':'||p.no FROM page_fts f JOIN page p ON p.id=f.rowid WHERE page_fts MATCH ? ORDER BY p.book_id, p.idx",
+        LafizArama.kosul(LafizSorgusu.olustur(sorgu, kip)!!),
+    ) { it.metin(0)!! }
 
     private fun fts(vt: Veritabani) = vt.tek("SELECT count(*) FROM page_fts") { it.int(0) }
 
@@ -58,11 +52,11 @@ class AramaDiziniTest {
             assertEquals(29, fts(vt)) // 25 + 5 sayfa, aranmayan 1 sayfa (ns) yok
             assertEquals(listOf("bir:12"), bul(vt, "SAYFA12 namaz"))
             assertEquals(24, bul(vt, "kuran").size)
-            assertEquals(listOf("bir:4"), bul(vt, "bölüm 4"))
-            assertTrue(bul(vt, "bölüm 3").isEmpty()) // aramaya girmeyen sayfa (ns)
+            assertEquals(listOf("bir:4"), bul(vt, "bölüm 4", AramaNormu.Kip.TAM_IFADE))
+            assertTrue(bul(vt, "bölüm 3", AramaNormu.Kip.TAM_IFADE).isEmpty()) // aramaya girmeyen sayfa (ns)
             assertTrue(bul(vt, "künyegizli").isEmpty()) // M bloğu aranmaz
             assertEquals(listOf("iki:560", "iki:561", "iki:562", "iki:563", "iki:564"), bul(vt, "صلاه"))
-            assertEquals(5, bul(vt, "56").size) // iki harf: LIKE
+            assertEquals(5, bul(vt, "56").size) // iki harf: kelimenin başında
         }
     }
 
@@ -70,7 +64,7 @@ class AramaDiziniTest {
     @Test fun kesilirseKaldigiYerdenSurer() {
         val tam = hazir("tam.db").use { vt ->
             AramaDizini(vt).calis(parti = 4)
-            vt.sorgu("SELECT rowid, text FROM page_fts ORDER BY rowid") { it.long(0) to it.metin(1) }
+            listOf("namaz", "kuran", "صلاه").flatMap { bul(vt, it) }
         }
         hazir().use { vt ->
             var parti = 0
@@ -85,7 +79,7 @@ class AramaDiziniTest {
         KutuphaneSemasi.ac(File(klasor.root, "library.db"), File(klasor.root, "yedek")).use { vt ->
             val d = AramaDizini(vt)
             assertEquals(AramaDizini.Sonuc.HAZIR, d.calis(parti = 4))
-            assertEquals(tam, vt.sorgu("SELECT rowid, text FROM page_fts ORDER BY rowid") { it.long(0) to it.metin(1) })
+            assertEquals(tam, listOf("namaz", "kuran", "صلاه").flatMap { bul(vt, it) })
             // Tekrar çalışmak bir şey değiştirmez (aynı iş anahtarı).
             assertEquals(AramaDizini.Sonuc.HAZIR, d.calis(parti = 4))
             assertEquals(29, fts(vt))
@@ -164,7 +158,7 @@ class AramaDiziniTest {
     }
 
     @Test fun ftsTanimiSemaylaAyni() {
-        assertTrue(KutuphaneSemasi.V1.lines().contains(AramaDizini.FTS_TANIMI))
+        assertTrue(KutuphaneSemasi.V20.lines().contains(AramaDizini.FTS_TANIMI))
     }
 
     @Test fun bosKutuphaneHazir() {

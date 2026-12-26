@@ -71,9 +71,8 @@ object KitapSilmeIsi {
                 } else {
                     // 3.0.3 (K80): orijinal dosya yalnız istenirse silinir; kalırsa Orijinal dosyalar'da "Kitabı silinmiş" altındadır.
                     if (sha != null) { if (ozgunDeSil) OzgunDosya.sil(app, sha) else OzgunDosya.kitapSilindi(app, sha, onay.ozet.baslik, dal) }
-                    // Boşalan yer dosyadan geri verilir; yer yetmezse atlanır (veri yine silinmiştir).
-                    val klasor = KutuphaneDeposu.vt(app).dosya?.parentFile ?: app.filesDir
-                    runCatching { s.kucult(klasor.usableSpace) }.onFailure { Log.w(ETIKET, "Küçültme yapılamadı", it) }
+                    // Boşalan yer telefona geri verilir.
+                    runCatching { s.kucult() }.onFailure { Log.w(ETIKET, "Küçültme yapılamadı", it) }
                     null
                 }
             } catch (t: Throwable) {

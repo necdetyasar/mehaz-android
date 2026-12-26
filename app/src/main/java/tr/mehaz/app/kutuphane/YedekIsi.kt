@@ -87,9 +87,8 @@ object YedekIsi {
             val zip = File(cikti, "yedek.zip")
             var basarili = false
             try {
-                // Yer: anlık görüntü (+ kişiselde küçültülmüş kopya) ve ZIP; doğrulamada veritabanı bir kez daha açılır.
-                val vtBoyutu = veritabaniBoyutu(app)
-                val gereken = if (kapsam == YedekKapsami.TAM) vtBoyutu * 3 else vtBoyutu + vtBoyutu / 4 + 20L * 1024 * 1024
+                // Yer: dizinsiz kopya ve ZIP; doğrulamada kopya bir kez daha açılır. Kişiselde kitap metni yoktur.
+                val gereken = if (kapsam == YedekKapsami.TAM) veritabaniBoyutu(app) + EN_AZ_YER else EN_AZ_YER
                 if (app.cacheDir.usableSpace < gereken) {
                     throw YedekHatasi("Yer yetmiyor: ${mb(gereken)} MB gerekir, ${mb(app.cacheDir.usableSpace)} MB var.")
                 }
@@ -155,6 +154,7 @@ object YedekIsi {
     private fun mb(b: Long) = (b + 1024 * 1024 - 1) / (1024 * 1024)
 
     private const val ETIKET = "MehazYedek"
+    private const val EN_AZ_YER = 100L * 1024 * 1024
 }
 
 /**

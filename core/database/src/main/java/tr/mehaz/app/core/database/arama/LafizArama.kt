@@ -1,6 +1,7 @@
 package tr.mehaz.app.core.database.arama
 
 import tr.mehaz.app.core.database.Veritabani
+import tr.mehaz.app.core.database.kitap.KitapSayilari
 
 /**
  * Lafız sorgusu (ARAMA.md 4): kullanıcının yazdığı metin normalize edilir.
@@ -85,9 +86,9 @@ class LafizArama(private val vt: Veritabani) {
 
     /**
      * [kitaplar]: eşleşmesi olan kitaplar, çoktan aza. [eksikKitaplar]: kapsamda olup arama dizini henüz bitmemiş
-     * kitaplar; boş değilse sonuç kısmîdir ve "sonuç yok" denmemelidir.
+     * kitaplar; boş değilse sonuç kısmîdir ve "sonuç yok" denmemelidir. [suruyor]: sayım bitmedi.
      */
-    data class Ozet(val kitaplar: List<KitapSayisi>, val eksikKitaplar: List<String>) {
+    data class Ozet(val kitaplar: List<KitapSayisi>, val eksikKitaplar: List<String>, val suruyor: Boolean = false) {
         val toplamSayfa: Int get() = kitaplar.sumOf { it.sayfa }
         val kismi: Boolean get() = eksikKitaplar.isNotEmpty()
     }
@@ -105,26 +106,48 @@ class LafizArama(private val vt: Veritabani) {
         val ocr: Int = 0,
     )
 
-    /** [kitaplar] null ise bütün kitaplar (arşivdekiler hariç). */
-    fun ozet(s: LafizSorgusu, kitaplar: Collection<String>?): Ozet {
+    /**
+     * [kitaplar] null ise bütün kitaplar (arşivdekiler hariç). Eşleşen sayfalar dizinden sırayla geçer, bellekte yalnız kitap
+     * başına sayı durur (K97). Uzun sürerse [ara] o ana kadarki sayılarla çağrılır ([Ozet.suruyor]); [devamMi] false olunca bırakılır.
+     */
+    fun ozet(s: LafizSorgusu, kitaplar: Collection<String>?, devamMi: () -> Boolean = { true }, ara: ((Ozet) -> Unit)? = null): Ozet {
         if (kitaplar != null && kitaplar.isEmpty()) return Ozet(emptyList(), emptyList())
-        val (kosul, degerler) = kosul(s)
-        val (kapsam, kapsamDeger) = kapsam(kitaplar)
-        val sayilar = vt.sorgu(
-            "SELECT p.book_id, count(*) FROM page_fts f JOIN page p ON p.id=f.rowid WHERE $kosul$kapsam GROUP BY p.book_id",
-            *(degerler + kapsamDeger).toTypedArray(),
-        ) { KitapSayisi(it.metin(0) ?: "", it.int(1)) }
-            .sortedWith(compareByDescending<KitapSayisi> { it.sayfa }.thenBy { it.kitap })
-        val eksik = vt.sorgu(
-            """SELECT b.id FROM book b LEFT JOIN search_index s ON s.book_id=b.id
-               WHERE NOT coalesce(s.done=1 AND s.text_revision=b.text_revision AND s.norm_version=?, 0)
-                 AND EXISTS(SELECT 1 FROM page p WHERE p.book_id=b.id AND p.searchable=1)
-                 AND b.archived_at IS NULL
-                 ${if (kitaplar == null) "" else "AND b.id IN (${kitaplar.joinToString(",") { "?" }})"}
-               ORDER BY b.added_at, b.rowid""",
-            AramaNormu.SURUM, *(kitaplar?.toTypedArray() ?: emptyArray()),
-        ) { it.metin(0) ?: "" }
-        return Ozet(sayilar, eksik)
+        val eksik = eksikKitaplar(vt, kitaplar)
+        val sayilar = LinkedHashMap<String, IntArray>()
+        fun ozetle(suruyor: Boolean) = Ozet(
+            sayilar.map { (k, n) -> KitapSayisi(k, n[0]) }.sortedWith(compareByDescending<KitapSayisi> { it.sayfa }.thenBy { it.kitap }), eksik, suruyor,
+        )
+        val araliklar = KitapSayilari.araliklar(vt, kitaplar)
+        if (araliklar == null) {
+            val (kapsam, degerler) = kapsam(kitaplar)
+            vt.gez("SELECT p.book_id FROM page_fts f JOIN page p ON p.id=f.rowid WHERE page_fts MATCH ?$kapsam", kosul(s), *degerler.toTypedArray()) {
+                sayilar.getOrPut(it.metin(0)!!) { IntArray(1) }[0]++
+                true
+            }
+            return ozetle(false)
+        }
+        if (araliklar.isEmpty()) return ozetle(false)
+        var n = 0
+        var bekle = ILK_ARA
+        var son = System.nanoTime()
+        fun tara(l: List<KitapSayilari.Aralik>) {
+            var i = 0
+            var sayac: IntArray? = null
+            vt.gez("SELECT rowid FROM page_fts WHERE page_fts MATCH ? AND rowid BETWEEN ? AND ?", kosul(s), l.first().ilk, l.last().son) { r ->
+                val id = r.long(0)
+                while (i < l.size && l[i].son < id) { i++; sayac = null }
+                if (i < l.size && l[i].ilk <= id) (sayac ?: sayilar.getOrPut(l[i].kitap) { IntArray(1) }.also { sayac = it })[0]++
+                if (++n and 4095 == 0) {
+                    if (!devamMi()) return@gez false
+                    val simdi = System.nanoTime()
+                    if (ara != null && simdi - son > bekle) { ara(ozetle(true)); son = simdi; bekle *= 2 }
+                }
+                i < l.size
+            }
+        }
+        // Az kitapta yalnız onların aralığına bakılır; çoksa dizin bir kez baştan sona geçilir.
+        if (kitaplar != null && araliklar.size <= TEK_TEK) araliklar.forEach { tara(listOf(it)) } else tara(araliklar)
+        return ozetle(false)
     }
 
     /**
@@ -133,21 +156,24 @@ class LafizArama(private val vt: Veritabani) {
      */
     fun bulgular(s: LafizSorgusu, kitap: String, sonraki: Int, adet: Int): List<Bulgu> {
         require(adet > 0)
-        val (kosul, degerler) = kosul(s)
         data class Ham(val sira: Int, val no: Int, val baslik: String?, val bloklar: String, val ocr: Int)
-        val hamlar = vt.sorgu(
-            """SELECT p.idx, p.no, p.title, p.blocks, p.ocr FROM page_fts f JOIN page p ON p.id=f.rowid
-               WHERE $kosul AND p.book_id=? AND p.idx>? ORDER BY p.idx LIMIT ?""",
-            *(degerler + listOf(kitap, sonraki, adet)).toTypedArray(),
-        ) { Ham(it.int(0), it.int(1), it.metin(2), it.metin(3) ?: "[]", it.int(4)) }
-        val arapca = vt.tek("SELECT lang FROM book WHERE id=?", kitap) { it.metin(0) } == "ar"
+        val (ilk, son, dil) = vt.tek(
+            "SELECT ${KitapSayilari.sutun("first_id")},${KitapSayilari.sutun("last_id")},b.lang FROM book b LEFT JOIN book_stat bs ON bs.book_id=b.id WHERE b.id=?", kitap,
+        ) { if (it.bosMu(0)) null else Triple(it.long(0), it.long(1), it.metin(2)) } ?: return emptyList()
+        val sayfalar = vt.sorgu(
+            "SELECT p.id FROM page_fts f JOIN page p ON p.id=f.rowid WHERE page_fts MATCH ? AND f.rowid BETWEEN ? AND ? AND p.book_id=? AND p.idx>? ORDER BY p.idx LIMIT ?",
+            kosul(s), ilk, son, kitap, sonraki, adet,
+        ) { it.long(0) }
+        val hamlar = sayfalar.mapNotNull { id ->
+            vt.tek("SELECT idx, no, title, blocks, ocr FROM page WHERE id=?", id) { Ham(it.int(0), it.int(1), it.metin(2), it.metin(3) ?: "[]", it.int(4)) }
+        }
         return hamlar.map { h ->
             Bulgu(
                 kitap = kitap,
                 sira = h.sira,
                 sayfaNo = h.no,
                 bolum = h.baslik ?: bolum(kitap, h.no),
-                pasaj = Pasaj.olustur(SayfaMetni.cikar(h.bloklar), s, arapca),
+                pasaj = Pasaj.olustur(SayfaMetni.cikar(h.bloklar), s, dil == "ar"),
                 ocr = h.ocr,
             )
         }
@@ -160,29 +186,35 @@ class LafizArama(private val vt: Veritabani) {
     ) { it.metin(0) }
 
     companion object {
+        /** İlk ara sonuç bu kadar sürede (ns); sonrakiler iki kat aralıkla. */
+        private const val ILK_ARA = 1_200_000_000L
+        private const val TEK_TEK = 40
+
         /**
-         * Dizin koşulu: 3+ harfli terimler FTS5 trigram MATCH ile (alt dizi, tırnak içinde), daha kısa terimler
-         * LIKE ile. Normalize metinde yalnız harf, rakam ve tek boşluk vardır; tırnak ve LIKE işaretleri olamaz.
+         * `page_fts MATCH` ifadesi (FTS5 trigram, alt dizi). Dizindeki metnin başında ve sonunda boşluk vardır; bu yüzden kelime
+         * sınırı da dizinde aranır (K97): Tam ifade (K51) boşlukla çevrilir, iki harfli kelime bir kelimenin başında ya da sonunda
+         * geçmelidir. Normalize metinde yalnız harf, rakam ve tek boşluk vardır; tırnak olamaz.
          */
-        internal fun kosul(s: LafizSorgusu): Pair<String, List<Any>> {
-            val parcalar = ArrayList<String>()
-            val degerler = ArrayList<Any>()
-            val uzun = s.terimler.filter { it.length >= 3 }
-            if (uzun.isNotEmpty()) {
-                parcalar += "page_fts MATCH ?"
-                degerler += uzun.joinToString(" AND ") { "\"" + it.replace("\"", "\"\"") + "\"" }
+        internal fun kosul(s: LafizSorgusu): String {
+            if (s.kip == AramaNormu.Kip.TAM_IFADE) return "\" ${s.ifade} \""
+            return s.terimler.joinToString(" AND ") { t ->
+                when (t.length) {
+                    1 -> "\" $t \""
+                    2 -> "(\" $t\" OR \"$t \")"
+                    else -> "\"$t\""
+                }
             }
-            for (k in s.terimler.filter { it.length < 3 }) {
-                parcalar += "f.text LIKE ?"
-                degerler += "%$k%"
-            }
-            // Katı Tam ifade (K51): ifade kelime sınırında başlayıp bitmeli ("abdestin farzi", "abdestin farzidir"
-            // değil). Trigram dizini alt dizi bulur; sınır, bulunan sayfalarda boşlukla çevrili metinde denetlenir.
-            if (s.kip == AramaNormu.Kip.TAM_IFADE) {
-                parcalar += "(' ' || f.text || ' ') LIKE ?"
-                degerler += "% ${s.ifade} %"
-            }
-            return parcalar.joinToString(" AND ") to degerler
+        }
+
+        /** Dizini henüz bitmemiş, aranır sayfası olan kitaplar (arşivdekiler hariç). */
+        internal fun eksikKitaplar(vt: Veritabani, kitaplar: Collection<String>?): List<String> {
+            val secili = kitaplar?.toHashSet()
+            return vt.sorgu(
+                """SELECT b.id FROM book b LEFT JOIN search_index s ON s.book_id=b.id
+                   WHERE NOT coalesce(s.done=1 AND s.text_revision=b.text_revision AND s.norm_version=?, 0) AND b.archived_at IS NULL
+                     AND EXISTS(SELECT 1 FROM page p WHERE p.book_id=b.id AND p.searchable=1) ORDER BY b.added_at, b.rowid""",
+                AramaNormu.SURUM,
+            ) { it.metin(0) ?: "" }.filter { secili == null || it in secili }
         }
 
         /** Arşivdeki kitaplar (Görev 4.5) hiçbir kapsamda aranmaz. */

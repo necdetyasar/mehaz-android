@@ -3,6 +3,7 @@ package tr.mehaz.app.core.database.anlam
 import tr.mehaz.app.core.database.Veritabani
 import tr.mehaz.app.core.database.arama.AramaNormu
 import tr.mehaz.app.core.database.arama.LafizArama
+import tr.mehaz.app.core.database.arama.SayfaMetni
 
 /**
  * Sor'un kapısı (3.2.1, K83): sorunun kelimeleri kitaplarda geçiyor mu? Kararı model değil kod, kitapların kelime
@@ -33,32 +34,26 @@ class KelimeKapisi(private val vt: Veritabani) {
     fun gecer(kelime: String, kitaplar: Collection<String>?): Boolean {
         val (kapsam, degerler) = LafizArama.kapsam(kitaplar)
         return KelimeEsi.adaylar(kelime).any { a ->
-            // Dizin alt dizi bulur; kelimenin kendisi bulunan sayfaların metninde denetlenir.
-            val kosul = when (a.yer) {
-                KelimeEsi.Yer.BASTA -> " AND (' ' || f.text) LIKE '% ${a.metin}%'"
-                KelimeEsi.Yer.TAM -> " AND (' ' || f.text || ' ') LIKE '% ${a.metin} %'"
-                KelimeEsi.Yer.ICTE -> ""
+            // Dizin alt dizi bulur (kelime sınırı boşluktur); kelimenin kendisi bulunan sayfaların metninde denetlenir.
+            val aranan = when (a.yer) {
+                KelimeEsi.Yer.BASTA -> " ${a.metin}"
+                KelimeEsi.Yer.TAM -> " ${a.metin} "
+                KelimeEsi.Yer.ICTE -> a.metin
             }
             val sayfalar = vt.sorgu(
-                "SELECT f.rowid FROM page_fts f JOIN page p ON p.id=f.rowid WHERE page_fts MATCH ?$kosul$kapsam LIMIT $EN_COK_SAYFA",
-                "\"${a.metin}\"", *degerler.toTypedArray(),
+                "SELECT f.rowid FROM page_fts f JOIN page p ON p.id=f.rowid WHERE page_fts MATCH ?$kapsam LIMIT $EN_COK_SAYFA",
+                "\"$aranan\"", *degerler.toTypedArray(),
             ) { it.long(0) }
             if (a.yer == KelimeEsi.Yer.TAM) return@any sayfalar.isNotEmpty()
             // Sınıra dayanan sık parça "var" sayılır: yanlışlıkla "bulunamadı" demektense aranır.
             sayfalar.size == EN_COK_SAYFA || sayfalar.any { id ->
-                vt.tek("SELECT text FROM page_fts WHERE rowid=?", id) { it.metin(0) }.orEmpty()
+                AramaNormu.normallestir(SayfaMetni.cikar(vt.tek("SELECT blocks FROM page WHERE id=?", id) { it.metin(0) } ?: "[]"))
                     .split(' ').any { a.metin in it && KelimeEsi.ayni(kelime, it) }
             }
         }
     }
 
-    private fun dizinHazir(kitaplar: Collection<String>?): Boolean = vt.tek(
-        """SELECT 1 FROM book b LEFT JOIN search_index s ON s.book_id=b.id
-           WHERE NOT coalesce(s.done=1 AND s.text_revision=b.text_revision AND s.norm_version=?, 0)
-             AND EXISTS(SELECT 1 FROM page p WHERE p.book_id=b.id AND p.searchable=1) AND b.archived_at IS NULL
-             ${if (kitaplar == null) "" else "AND b.id IN (${kitaplar.joinToString(",") { "?" }})"} LIMIT 1""",
-        AramaNormu.SURUM, *(kitaplar?.toTypedArray() ?: emptyArray()),
-    ) { 1 } == null
+    private fun dizinHazir(kitaplar: Collection<String>?): Boolean = LafizArama.eksikKitaplar(vt, kitaplar).isEmpty()
 
     private companion object {
         const val EN_COK_SAYFA = 500

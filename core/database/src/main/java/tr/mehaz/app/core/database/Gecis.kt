@@ -17,8 +17,8 @@ class SemaYeniHatasi(val dosyadaki: Int, val bilinen: Int) :
  * Şema geçişleri (Görev 2.2a, CLAUDE.md: "Şema değişikliği = geçiş + test + öncesinde yedek").
  *
  * - Sürüm `PRAGMA user_version` içindedir; geçişler 1'den başlayarak boşluksuz sıralanır.
- * - İçinde veri olan bir veritabanı yükseltilmeden önce `yedekKlasoru`na tam kopyası yazılır;
- *   yedek alınamazsa geçiş yapılmaz.
+ * - İçinde veri olan bir veritabanı yükseltilmeden önce `yedekKlasoru`na kopyası yazılır (tam; çok büyük
+ *   kütüphanede kişisel kayıtlar ve katalog); yedek alınamazsa geçiş yapılmaz.
  * - Her geçiş kendi işleminde çalışır; hata olursa o geçiş tamamen geri alınır, sürüm değişmez.
  * - Dosyadaki sürüm bilinenden büyükse hiçbir şey yapılmaz, [SemaYeniHatasi] fırlatılır.
  */
@@ -31,6 +31,7 @@ object GecisYoneticisi {
         gecisler: List<Gecis>,
         yedekKlasoru: File? = null,
         saat: () -> Long = System::currentTimeMillis,
+        kopyala: (Veritabani, File) -> Unit = { v, hedef -> v.yedekle(hedef) },
     ): Sonuc {
         gecisler.forEachIndexed { i, g ->
             require(g.surum == i + 1) { "Geçişler 1'den boşluksuz sıralı olmalı (${i + 1}. sırada ${g.surum})" }
@@ -47,7 +48,7 @@ object GecisYoneticisi {
                 .apply { timeZone = TimeZone.getTimeZone("UTC") }
                 .format(Date(saat()))
             yedek = File(klasor, "${vt.dosya.nameWithoutExtension}-v$mevcut-$damga.db")
-            vt.yedekle(yedek)
+            kopyala(vt, yedek)
         }
 
         for (g in gecisler.drop(mevcut)) {

@@ -87,8 +87,7 @@ class SayfaDuzeltmeTest {
             // Dizin yeniden kurulmaz: aynı sürümle geçerli, yalnız bu sayfa güncel.
             assertEquals(surum, v.tek("SELECT text_revision FROM search_index") { it.int(0) })
             assertEquals(1, v.tek("SELECT done FROM search_index") { it.int(0) })
-            val fts = v.tek("SELECT text FROM page_fts WHERE rowid=(SELECT id FROM page WHERE book_id=? AND no=2)", r.id) { it.metin(0) }!!
-            assertTrue(fts, fts.contains("dogru") || fts.contains("doğru"))
+            assertEquals(1, v.tek("SELECT count(*) FROM page_fts WHERE page_fts MATCH 'dogru' AND rowid=(SELECT id FROM page WHERE book_id=? AND no=2)", r.id) { it.int(0) })
             assertEquals(3, v.tek("SELECT count(*) FROM page_fts") { it.int(0) })
             assertTrue(AramaDizini(v).durum().hazir)
             // Arama sonucu OCR durumunu taşır (ekranda "OCR – kontrol edilmedi"); dijital sayfada 0.

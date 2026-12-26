@@ -5,6 +5,8 @@ import tr.mehaz.app.core.database.arama.AramaNormu
 import tr.mehaz.app.core.database.arama.LafizArama
 import tr.mehaz.app.core.database.arama.Pasaj
 import tr.mehaz.app.core.database.arama.SayfaMetni
+import tr.mehaz.app.core.database.kitap.KitapSayilari
+import tr.mehaz.app.core.database.kitap.KullaniciBasliklari
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
@@ -90,8 +92,8 @@ class AnlamDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
         var hs = 0; var ts = 0; var hk = 0; var tk = 0
         val (kosul, degerler) = kapsam("b.id", kitaplar)
         vt.sorgu(
-            """SELECT b.text_revision, (SELECT count(*) FROM page p WHERE p.book_id=b.id AND p.searchable=1), s.text_revision, s.indexed_pages, s.done
-               FROM book b LEFT JOIN sem_index s ON s.book_id=b.id AND s.gen=? WHERE b.archived_at IS NULL$kosul""",
+            """SELECT b.text_revision, ${KitapSayilari.sutun("searchable")}, s.text_revision, s.indexed_pages, s.done
+               FROM book b LEFT JOIN book_stat bs ON bs.book_id=b.id LEFT JOIN sem_index s ON s.book_id=b.id AND s.gen=? WHERE b.archived_at IS NULL$kosul""",
             gen, *degerler,
         ) { r ->
             tk++
@@ -147,6 +149,7 @@ class AnlamDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
             vt.islem {
                 vt.calistir("DELETE FROM sem_chunk WHERE gen=? AND page_id IN (SELECT id FROM page WHERE book_id=?)", gen, kitap)
                 vt.calistir("DELETE FROM sem_sketch WHERE gen=? AND book_id=?", gen, kitap)
+                vt.calistir("DELETE FROM sem_head WHERE gen=? AND book_id=?", gen, kitap)
                 vt.calistir(
                     """INSERT OR REPLACE INTO sem_index(gen,book_id,text_revision,next_idx,indexed_pages,total_pages,done,updated_at)
                        VALUES(?,?,?,0,0,(SELECT count(*) FROM page WHERE book_id=? AND searchable=1),0,?)""",
@@ -155,6 +158,7 @@ class AnlamDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
             }
         } else if (kayit.third == 1) return false
         val bas = if (kayit != null && kayit.first == surum) kayit.second else 0
+        if (bas == 0 && basliklariYaz(gen, kitap, surum, g)) return true
         class Ham(val id: Long, val sira: Int, val baslik: String?, val bloklar: String)
         val sayfalar = vt.sorgu("SELECT id, idx, title, blocks FROM page WHERE book_id=? AND idx>=? AND searchable=1 ORDER BY idx LIMIT ?", kitap, bas, SAYFA) {
             Ham(it.long(0), it.int(1), it.metin(2), it.metin(3) ?: "[]")
@@ -182,14 +186,10 @@ class AnlamDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
             if (simdi != bas) return@islem
             vt.hazirla("INSERT INTO sem_chunk(gen,page_id,ord,start,\"end\",text_sha256,embedding,lang) VALUES(?,?,?,?,?,'',?,?)").use { e ->
                 for ((dil, l) in yaz.groupBy { it.p.dil }) {
-                    val kimlik = ByteBuffer.allocate(l.size * 8).order(ByteOrder.LITTLE_ENDIAN)
-                    val izler = ByteBuffer.allocate(l.size * ((g.boyut + 63) / 64) * 8).order(ByteOrder.LITTLE_ENDIAN)
-                    for (y in l) {
+                    izYaz(gen, kitap, dil, 0, l.map { y ->
                         e.calistir(gen, y.sayfa, y.p.sira, y.p.bas, y.p.son, y.v, dil)
-                        kimlik.putLong(vt.sonEklenenId)
-                        Vektor.iz(y.v).forEach(izler::putLong)
-                    }
-                    vt.calistir("INSERT INTO sem_sketch(gen,book_id,lang,ids,bits) VALUES(?,?,?,?,?)", gen, kitap, dil, kimlik.array(), izler.array())
+                        vt.sonEklenenId to y.v
+                    })
                 }
             }
             vt.calistir(
@@ -198,6 +198,54 @@ class AnlamDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
             )
         }
         return true
+    }
+
+    /**
+     * Kitabın İçindekiler başlıklarından sıradaki birkaçı (sayfalardan önce, K98); hepsi yazılmışsa false. Aynı başlık kitapta bir
+     * kez yazılır, ilk sayfasıyla.
+     */
+    private fun basliklariYaz(gen: Long, kitap: String, surum: Int, g: Gomucu): Boolean {
+        val hepsi = KullaniciBasliklari(vt).birlesik(kitap).map { it.sayfa to KullaniciBasliklari.temiz(it.baslik) }
+            .filter { Parcalayici.dil(it.second) != null }.distinctBy { AramaNormu.normallestir(it.second) }
+        val yazilan = vt.tek("SELECT count(*) FROM sem_head WHERE gen=? AND book_id=?", gen, kitap) { it.int(0) } ?: 0
+        val l = hepsi.drop(yazilan).take(BASLIK_GRUBU)
+        if (l.isEmpty()) return false
+        val v = g.belgeler(l.map { null to Parcalayici.modelMetni(it.second).take(BASLIK) }).map(Vektor::blob)
+        check(v.size == l.size && v.all { it.size == g.boyut }) { "vektör boyutu tutmadı" }
+        vt.islem {
+            if (vt.tek("SELECT text_revision FROM sem_index WHERE gen=? AND book_id=?", gen, kitap) { it.int(0) } != surum) return@islem
+            if (vt.tek("SELECT count(*) FROM sem_head WHERE gen=? AND book_id=?", gen, kitap) { it.int(0) } != yazilan) return@islem
+            for ((dil, x) in l.indices.groupBy { Parcalayici.dil(l[it].second)!! }) izYaz(gen, kitap, dil, 1, x.map { i ->
+                vt.calistir("INSERT INTO sem_head(gen,book_id,page_no,title,embedding) VALUES(?,?,?,?,?)", gen, kitap, l[i].first, l[i].second, v[i])
+                vt.sonEklenenId to v[i]
+            })
+        }
+        return true
+    }
+
+    private fun izYaz(gen: Long, kitap: String, dil: String, tur: Int, l: List<Pair<Long, ByteArray>>) {
+        val kimlik = ByteBuffer.allocate(l.size * 8).order(ByteOrder.LITTLE_ENDIAN)
+        val izler = ByteBuffer.allocate(l.size * ((l[0].second.size + 63) / 64) * 8).order(ByteOrder.LITTLE_ENDIAN)
+        for ((id, v) in l) {
+            kimlik.putLong(id)
+            Vektor.iz(v).forEach(izler::putLong)
+        }
+        vt.calistir("INSERT INTO sem_sketch(gen,book_id,lang,ids,bits,kind) VALUES(?,?,?,?,?,?)", gen, kitap, dil, kimlik.array(), izler.array(), tur)
+    }
+
+    /** Bir İçindekiler başlığı: [sayfa] sayfa numarası. */
+    data class Baslik(val kitap: String, val sayfa: Int, val baslik: String, val uzaklik: Double)
+
+    /** [soru]'ya anlamca en yakın başlıklar (K98); aynı yazılı başlık bir kez. */
+    fun basliklar(ozet: String, soru: FloatArray, kitaplar: Collection<String>?, adet: Int): List<Baslik> {
+        val (gen, boyut) = kusak(ozet) ?: return emptyList()
+        if (boyut != soru.size) return emptyList()
+        val v = Vektor.blob(soru)
+        return adaylar(gen, v, null, kitaplar, maxOf(300, adet * 10), 1).toList().chunked(400).flatMap { l ->
+            vt.sorgu("SELECT book_id,page_no,title,vec_distance_cosine(vec_int8(embedding), vec_int8(?)) FROM sem_head WHERE id IN (${l.joinToString(",")})", v) {
+                Baslik(it.metin(0)!!, it.int(1), it.metin(2)!!, it.double(3))
+            }
+        }.sortedBy { it.uzaklik }.distinctBy { AramaNormu.normallestir(it.baslik) }.take(adet)
     }
 
     /**
@@ -228,11 +276,12 @@ class AnlamDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
     private class Ham(val parca: Long, val sayfa: Long, val uzaklik: Double)
 
     /**
-     * İzlere göre [v]'ye en yakın parçalar: en az [enAz], büyük dizinde her bin parçada bir. Bütün izler okunur (1 milyon parça
-     * ≈ 100 MB). Puan, sorunun sayılarının izdeki işaretlerle toplamıdır; bayt bayt hazır tablodan okunur. Gerçek
+     * İzlere göre [v]'ye en yakın parçalar ([tur] 1: başlıklar): en az [enAz], büyük dizinde her bin parçada bir. Bütün izler diskten
+     * sırayla okunur (1 milyon parça ≈ 100 MB) ama bellekte yalnız en yakın [KAP] tanesi durur: kütüphane ne kadar büyürse büyüsün
+     * bellek sabittir (K97). Puan, sorunun sayılarının izdeki işaretlerle toplamıdır; bayt bayt hazır tablodan okunur. Gerçek
      * vektörlerde yalnız farklı bit saymaktan belirgin iyi çıktı (3.7.0, K94).
      */
-    private fun adaylar(gen: Long, v: ByteArray, dil: String, kitaplar: Collection<String>?, enAz: Int): LongArray {
+    private fun adaylar(gen: Long, v: ByteArray, dil: String?, kitaplar: Collection<String>?, enAz: Int, tur: Int = 0): LongArray {
         val (kosul, degerler) = kapsam("s.book_id", kitaplar)
         val en = (v.size + 63) / 64 * 8
         val tablo = IntArray(en * 256)
@@ -242,38 +291,52 @@ class AnlamDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
             tablo[b * 256 + x] = t
         }
         val tavan = v.sumOf { kotlin.math.abs(it.toInt()) }
-        val sayim = IntArray(tavan * 2 / DILIM + 1) // 0. dilim en yakın
-        var kimlik = LongArray(4096)
-        var dilimler = ShortArray(4096)
+        val sayim = IntArray(tavan * 2 / DILIM + 1) // 0. dilim en yakın; yalnız tamponda duranlar
+        val kimlik = LongArray(KAP)
+        val dilimler = ShortArray(KAP)
         var n = 0
-        vt.sorgu(
-            "SELECT s.ids, s.bits FROM sem_sketch s WHERE s.gen=? AND s.lang=? AND s.book_id IN (SELECT id FROM book WHERE archived_at IS NULL)$kosul",
-            gen, dil, *degerler,
+        var toplam = 0L
+        var esik = sayim.size - 1 // bundan uzak dilimler artık alınmaz
+
+        /** Tamponda yalnız en yakın [adet] kalır; sınırda eşit çoksa ilk gelenler. */
+        fun sikistir(adet: Int) {
+            var t = 0
+            var sinir = 0
+            while (sinir < sayim.size) { t += sayim[sinir]; if (t >= adet) break; sinir++ }
+            if (sinir == sayim.size) return
+            var yer = adet - (t - sayim[sinir])
+            var m = 0
+            for (i in 0 until n) {
+                val d = dilimler[i].toInt()
+                if (d < sinir || (d == sinir && yer-- > 0)) { kimlik[m] = kimlik[i]; dilimler[m++] = dilimler[i] } else sayim[d]--
+            }
+            n = m
+            esik = sinir
+        }
+        vt.gez(
+            "SELECT s.ids, s.bits FROM sem_sketch s WHERE s.gen=? AND s.kind=?${if (dil == null) "" else " AND s.lang=?"} AND s.book_id IN (SELECT id FROM book WHERE archived_at IS NULL)$kosul",
+            gen, tur, *listOfNotNull(dil).toTypedArray(), *degerler,
         ) { r ->
-            val ids = ByteBuffer.wrap(r.blob(0) ?: return@sorgu).order(ByteOrder.LITTLE_ENDIAN).asLongBuffer()
-            val iz = r.blob(1) ?: return@sorgu
+            val ids = ByteBuffer.wrap(r.blob(0) ?: return@gez true).order(ByteOrder.LITTLE_ENDIAN).asLongBuffer()
+            val iz = r.blob(1) ?: return@gez true
             var k = 0
             repeat(ids.limit()) { i ->
                 var puan = 0
                 var t = 0
                 while (t < tablo.size) { puan += tablo[t + (iz[k++].toInt() and 255)]; t += 256 }
-                if (n == kimlik.size) { kimlik = kimlik.copyOf(n * 2); dilimler = dilimler.copyOf(n * 2) }
+                toplam++
                 val d = (tavan - puan) / DILIM
-                kimlik[n] = ids.get(i)
-                dilimler[n++] = d.toShort()
-                sayim[d]++
+                if (d <= esik) {
+                    if (n == KAP) sikistir(KAP / 2)
+                    kimlik[n] = ids.get(i)
+                    dilimler[n++] = d.toShort()
+                    sayim[d]++
+                }
             }
+            true
         }
-        val adet = maxOf(enAz, minOf(n / 1000, EN_COK_ADAY))
-        var sinir = 0
-        var t = 0
-        while (sinir < sayim.size) { t += sayim[sinir]; if (t >= adet) break; sinir++ }
-        val s = LongArray(minOf(t, adet * 2))
-        var m = 0
-        // Önce kesin yakın olanlar, sonra sınırdakiler: sınırda çok eşit varsa yakınlar dışarıda kalmaz.
-        for (i in 0 until n) if (dilimler[i] < sinir && m < s.size) s[m++] = kimlik[i]
-        for (i in 0 until n) if (dilimler[i].toInt() == sinir && m < s.size) s[m++] = kimlik[i]
-        return s.copyOf(m)
+        sikistir(maxOf(enAz, minOf(toplam / 1000, EN_COK_ADAY.toLong()).toInt()))
+        return kimlik.copyOf(n)
     }
 
     private fun tamUzaklik(v: ByteArray, parcalar: LongArray): List<Ham> = parcalar.toList().chunked(400).flatMap { l ->
@@ -298,6 +361,7 @@ class AnlamDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
         private const val SAYFA = 8
         private const val GRUP = 4
         private const val BASLIK = 80
+        private const val BASLIK_GRUBU = 16
 
         /** [sayfa] metninin [bas]–[son] aralığı, [bulgu]'nun pasajı olarak; aralık boşsa null. */
         internal fun yer(bulgu: LafizArama.Bulgu, sayfa: String, bas: Int, son: Int, dil: String, uzaklik: Double): Yer? {
@@ -310,5 +374,6 @@ class AnlamDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
         private const val EN_AZ_ADAY = 1000
         private const val EN_COK_ADAY = 5000
         private const val DILIM = 16
+        private const val KAP = 32_768
     }
 }

@@ -2,6 +2,7 @@ package tr.mehaz.app.core.database.arama
 
 import tr.mehaz.app.core.database.SqliteHatasi
 import tr.mehaz.app.core.database.Veritabani
+import tr.mehaz.app.core.database.kitap.KitapSayilari
 
 /**
  * Lafız dizini (ARAMA.md 2–3): her aranır sayfanın normalize metni `page_fts`'te (FTS5 trigram, rowid = page.id).
@@ -11,9 +12,9 @@ import tr.mehaz.app.core.database.Veritabani
  *   `search_index.next_idx`'i tek işlemde ilerletir. Uygulama kapanırsa sonraki çalışmada aynı yerden devam eder.
  * - Aynı iş anahtarı (kitap, metin sürümü, normalizasyon sürümü): iş tekrar çalışırsa aynı sonucu verir.
  *   Sürümlerden biri değişirse o kitabın dizini silinip baştan kurulur.
- * - Kütüphanede artık olmayan sayfaların dizin satırları silinir.
+ * - Silinen sayfanın dizin satırını tetikleyici siler; dizinde metnin kopyası durmaz (v20, K97).
  * - Dizin bozuksa (SQLITE_CORRUPT) bütün dizin silinip yeniden kurulur; başka hatada dizine dokunulmaz.
- * - Yer azsa (çağıranın [calis] `yerVar` denetimi) durur; dizin kaynak metnin yaklaşık 2–3 katı yer kaplar.
+ * - Yer azsa (çağıranın [calis] `yerVar` denetimi) durur; dizin kaynak metnin yaklaşık bir buçuk katı yer kaplar.
  */
 class AramaDizini(private val vt: Veritabani, private val saat: () -> Long = System::currentTimeMillis) {
 
@@ -30,9 +31,9 @@ class AramaDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
         var toplamKitap = 0
         vt.sorgu(
             """SELECT b.text_revision,
-                      (SELECT count(*) FROM page p WHERE p.book_id=b.id AND p.searchable=1),
+                      ${KitapSayilari.sutun("searchable")},
                       s.text_revision, s.norm_version, s.indexed_pages, s.done
-               FROM book b LEFT JOIN search_index s ON s.book_id=b.id""",
+               FROM book b LEFT JOIN book_stat bs ON bs.book_id=b.id LEFT JOIN search_index s ON s.book_id=b.id""",
         ) { r ->
             val toplam = r.int(1)
             val gecerli = r.intVeyaBos(2) == r.int(0) && r.intVeyaBos(3) == AramaNormu.SURUM
@@ -71,15 +72,13 @@ class AramaDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
     }
 
     private fun tur(parti: Int, iptalMi: () -> Boolean, yerVar: () -> Boolean, ilerleme: (Durum) -> Unit): Sonuc {
-        // Artık olmayan sayfa ve kitapların kalıntıları.
-        vt.islem {
-            vt.calistir("DELETE FROM page_fts WHERE rowid NOT IN (SELECT id FROM page)")
-            vt.calistir("DELETE FROM search_index WHERE book_id NOT IN (SELECT id FROM book)")
-        }
+        // Silinen sayfa ve kitabın dizin satırlarını tetikleyiciler siler. Kitap sayıları eksikse tamamlanır.
+        KitapSayilari.tamamla(vt)
         // Önce kökler: yeni kitap Sor'da hemen bulunur, yazması kısa sürer.
         kokleriYaz(parti, iptalMi, yerVar)?.let { return it }
         val kitaplar = vt.sorgu("SELECT id, text_revision FROM book ORDER BY added_at, rowid") { it.metin(0)!! to it.int(1) }
-        for ((kitap, surum) in kitaplar) kitabiHazirla(kitap, surum)
+        val gecerli = vt.sorgu("SELECT book_id, text_revision FROM search_index WHERE norm_version=?", AramaNormu.SURUM) { it.metin(0)!! to it.int(1) }.toMap()
+        for ((kitap, surum) in kitaplar) if (gecerli[kitap] != surum) kitabiHazirla(kitap, surum)
         var d = durum()
         for ((kitap, surum) in kitaplar) {
             if (!bitmemis(kitap, surum)) continue
@@ -111,7 +110,7 @@ class AramaDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
 
     /**
      * Bütün dizini siler; sonraki [calis] baştan kurar. Kaynak metne dokunmaz. Tablo bozuk olsa da çalışsın diye
-     * silinip v1 şemasındaki tanımıyla yeniden oluşturulur.
+     * silinip şemadaki tanımıyla yeniden oluşturulur.
      */
     fun yenidenKur() {
         vt.islem {
@@ -198,7 +197,7 @@ class AramaDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
             if (simdi != bas) return@islem false
             for (s in satirlar) {
                 vt.calistir("DELETE FROM page_fts WHERE rowid=?", s.id)
-                vt.calistir("INSERT INTO page_fts(rowid,text) VALUES(?,?)", s.id, s.metin)
+                vt.calistir("INSERT INTO page_fts(rowid,text) VALUES(?,?)", s.id, dizinMetni(s.metin))
             }
             val sonraki = satirlar.lastOrNull()?.let { it.sira + 1 } ?: bas
             vt.calistir(
@@ -214,9 +213,12 @@ class AramaDizini(private val vt: Veritabani, private val saat: () -> Long = Sys
         const val PARTI = 200
         private const val SQLITE_CORRUPT = 11
 
-        /** `semalar/v1-reader.sql` ile aynı (AramaDiziniTest denetler). */
+        /** `page_fts`'e yazılan metin: kelime sınırı da aranabilsin diye iki yanında boşluk ([LafizArama.kosul]). */
+        internal fun dizinMetni(normal: String) = " $normal "
+
+        /** `semalar/v20-uc-kip.sql` ile aynı (AramaDiziniTest denetler). */
         const val KOK_TANIMI = "CREATE VIRTUAL TABLE page_word USING fts5(title,text,content='',contentless_delete=1,tokenize='unicode61');"
 
-        const val FTS_TANIMI = "CREATE VIRTUAL TABLE page_fts USING fts5(text,tokenize='trigram');"
+        const val FTS_TANIMI = "CREATE VIRTUAL TABLE page_fts USING fts5(text,content='',contentless_delete=1,tokenize='trigram');"
     }
 }

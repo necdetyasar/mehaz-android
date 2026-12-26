@@ -79,6 +79,7 @@ class BelgeYazici(private val vt: Veritabani, private val saat: () -> Long = Sys
             sayfalariYaz(id, kitap.icerik, iptalMi, ilerleme)
             // Kitap daha önce silindiyse ya da Kişisel yedekten yalnız düzeltmeleri döndüyse sayfalara geri yazılır (v13).
             SayfaDuzeltme.saklananlariUygula(vt, id)
+            KitapSayilari.tamamla(vt, id)
             if (iptalMi()) throw IptalEdildi()
         }
         ilerleme(sayfalar.size)
@@ -110,8 +111,6 @@ class BelgeYazici(private val vt: Veritabani, private val saat: () -> Long = Sys
             val korunan = vt.sorgu("SELECT idx, blocks, ocr, ocr_conf, edited_at FROM page WHERE book_id=? AND (edited_at IS NOT NULL OR ocr=2)", id) {
                 Korunan(it.int(0), it.metin(1) ?: "[]", it.int(2), it.intVeyaBos(3), it.longVeyaBos(4))
             }
-            // Dizindeki metin sayfa kimliğiyle bağlıdır; sayfalar gitmeden önce silinir (KitapSilme ile aynı sıra).
-            vt.calistir("DELETE FROM page_fts WHERE rowid IN (SELECT id FROM page WHERE book_id=?)", id)
             vt.calistir("DELETE FROM search_index WHERE book_id=?", id)
             vt.calistir("DELETE FROM toc WHERE book_id=?", id)
             vt.calistir("DELETE FROM page WHERE book_id=?", id)
@@ -123,6 +122,7 @@ class BelgeYazici(private val vt: Veritabani, private val saat: () -> Long = Sys
                 )
             }
             vt.calistir("UPDATE book SET text_revision=? WHERE id=?", kitap.metinSurumu, id)
+            KitapSayilari.tamamla(vt, id)
             if (iptalMi()) throw IptalEdildi()
         }
         ilerleme(kitap.icerik.sayfalar.size)

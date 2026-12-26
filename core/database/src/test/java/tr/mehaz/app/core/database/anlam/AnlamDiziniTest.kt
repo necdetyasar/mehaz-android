@@ -223,4 +223,48 @@ class AnlamDiziniTest {
         assertEquals(listOf<Byte>(127, -32, 0), Vektor.blob(floatArrayOf(0.4f, -0.1f, 0f)).toList())
         assertEquals(listOf(3f, 5f), Vektor.topla(listOf(floatArrayOf(1f, 2f), floatArrayOf(2f, 3f))).toList())
     }
+
+    /** İçindekiler başlıkları ayrı aranır (K98): aynı başlık kitapta bir kez; sayfa aramasına karışmaz. */
+    @Test fun basliklarTaranirVeAranir() {
+        kitap("k", "ar", "نص الأول", "نص الثاني", "نص الثالث")
+        listOf(Triple(0, "باب الماء", 10), Triple(1, "باب الصوم", 11), Triple(2, "باب الصَّوم", 12)).forEach { (o, t, n) ->
+            vt.calistir("INSERT INTO toc(book_id,ord,level,title,page_no) VALUES('k',?,1,?,?)", o, t, n)
+        }
+        val g = Uydurma(a)
+        var izin = 2
+        assertEquals(AnlamDizini.Sonuc.KESILDI, dizin.calis(g, devamMi = { izin-- > 0 }))
+        assertEquals(AnlamDizini.Sonuc.HAZIR, dizin.calis(g))
+        val b = dizin.basliklar(a, soru(g, "oruç"), null, 5)
+        assertEquals(listOf("باب الصوم" to 11, "باب الماء" to 10), b.map { it.baslik to it.sayfa })
+        assertEquals(3, dizin.ara(a, soru(g, "su"), "ar", null, 9).size)
+        assertEquals(0, dizin.basliklar(a, soru(g, "su"), listOf("yok"), 5).size)
+        // Kitap metni yenilenince başlıklar da yeniden taranır.
+        vt.calistir("UPDATE toc SET title='باب الزكاة' WHERE ord=0")
+        vt.calistir("UPDATE book SET text_revision=2")
+        dizin.calis(g)
+        assertEquals("باب زكاة".take(3), dizin.basliklar(a, soru(g, "zekât"), null, 1).single().baslik.take(3))
+        assertEquals(2, vt.tek("SELECT count(*) FROM sem_head") { it.int(0) })
+    }
+
+    /** Milyonlarca parçada bellekte yalnız en yakınlar durur; en yakın yine bulunur (K97). */
+    @Test fun cokParcadaTamponSabitEnYakinKaybolmaz() {
+        kitap("k", "tr", "su")
+        val g = Uydurma(a, 64)
+        dizin.calis(g)
+        val gen = vt.tek("SELECT id FROM sem_gen") { it.long(0) }!!
+        val r = java.util.Random(3)
+        // 120 bin uydurma iz: parçası olmayan kimlikler; asıl parça en sonda.
+        vt.islem {
+            val once = vt.tek("SELECT ids FROM sem_sketch") { it.blob(0) }!!
+            val bit = vt.tek("SELECT bits FROM sem_sketch") { it.blob(0) }!!
+            vt.calistir("DELETE FROM sem_sketch")
+            repeat(120) { k ->
+                val ids = java.nio.ByteBuffer.allocate(8000).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+                repeat(1000) { ids.putLong(1_000_000L + k * 1000 + it) }
+                vt.calistir("INSERT INTO sem_sketch(gen,book_id,lang,ids,bits) VALUES(?,'k','tr',?,?)", gen, ids.array(), ByteArray(8000).also(r::nextBytes))
+            }
+            vt.calistir("INSERT INTO sem_sketch(gen,book_id,lang,ids,bits) VALUES(?,'k','tr',?,?)", gen, once, bit)
+        }
+        assertEquals(10, dizin.ara(a, soru(g, "su"), "tr", null, 5).single().bulgu.sayfaNo)
+    }
 }

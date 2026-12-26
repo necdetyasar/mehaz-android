@@ -33,9 +33,12 @@ class KelimeArama(private val vt: Veritabani) {
      * her sayfa bir kez. [AnlamDizini.Yer.uzaklik] burada anlam taşımaz (1).
      */
     fun ara(metinler: List<String>, diller: Set<String>, kitaplar: Collection<String>?, adet: Int, baslikta: Boolean = false): List<AnlamDizini.Yer> {
-        val kokler = metinler.flatMap(KelimeEsi::kelimeler).map(KabaKok::kok).distinct().take(EN_COK_KOK)
-        if (kokler.isEmpty() || kitaplar?.isEmpty() == true) return emptyList()
-        val sorgu = kokler.joinToString(" OR ", if (baslikta) "title : (" else "text : (", ")") { "\"$it\"" }
+        val sutun = if (baslikta) "title" else "text"
+        val hepsi = metinler.flatMap(KelimeEsi::kelimeler).map(KabaKok::kok).distinct().take(EN_COK_KOK)
+        if (hepsi.isEmpty() || kitaplar?.isEmpty() == true) return emptyList()
+        val kokler = seyrekler(hepsi, sutun)
+        if (kokler.isEmpty()) return emptyList()
+        val sorgu = kokler.joinToString(" OR ", "$sutun : (", ")") { "\"$it\"" }
         // Kapsam yokken eşleşen her sayfa için kitaba bakılmaz (milyonlarca olabilir); arşiv ve dil sonradan süzülür.
         val sayfalar = if (kitaplar == null) {
             vt.sorgu("SELECT rowid FROM page_word WHERE page_word MATCH ? ORDER BY rank LIMIT ?", sorgu, adet * 4) { it.long(0) }
@@ -63,7 +66,29 @@ class KelimeArama(private val vt: Veritabani) {
         return l
     }
 
+    /**
+     * Milyonlarca sayfada sık kelimenin puanı neredeyse sıfırdır ama bütün geçişleri okunur; bu yüzden en seyrek kökler alınır,
+     * toplam geçiş [EN_COK_GECIS]'i aşınca durulur (K97). Sıklık, ilk [ORNEK] geçişin yayıldığı yerden kestirilir.
+     */
+    private fun seyrekler(kokler: List<String>, sutun: String): List<String> {
+        val son = vt.tek("SELECT max(id) FROM page") { it.long(0) } ?: return emptyList()
+        val sayi = kokler.associateWith { k ->
+            var n = 0L
+            var yer = 0L
+            vt.gez("SELECT rowid FROM page_word WHERE page_word MATCH ? LIMIT $ORNEK", "$sutun : \"$k\"") { yer = it.long(0); n++; true }
+            if (n < ORNEK) n else maxOf(n, n * son / maxOf(1, yer))
+        }
+        var toplam = 0L
+        return kokler.filter { sayi.getValue(it) > 0 }.sortedBy { sayi.getValue(it) }.filterIndexed { i, k ->
+            toplam += sayi.getValue(k)
+            i < EN_AZ_KOK || toplam <= EN_COK_GECIS
+        }
+    }
+
     private companion object {
+        const val ORNEK = 5000L
+        const val EN_AZ_KOK = 2
+        const val EN_COK_GECIS = 600_000L
         const val EN_COK_KOK = 24
         val BOS = Pasaj("", emptyList(), false, false, 0)
     }

@@ -125,6 +125,7 @@ class IceAktarici(private val vt: Veritabani, private val saat: () -> Long = Sys
         vt.hazirla("INSERT INTO toc(book_id,ord,level,title,page_no) VALUES(?,?,?,?,?)").use { ekle ->
             k.icindekiler.forEachIndexed { ord, t -> ekle.calistir(k.id, ord, t.duzey, t.baslik, t.sayfaNo) }
         }
+        KitapSayilari.tamamla(vt, k.id)
         if (iptalMi()) throw IptalEdildi()
         sayfaIslendi(k.sayfaSayisi)
     }

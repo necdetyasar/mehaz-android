@@ -33,7 +33,7 @@ class KelimeKapisiTest {
         vt.calistir("INSERT INTO book(id,title,lang,source_sha256,added_at) VALUES(?,?,'tr','00',1)", id, id)
         vt.calistir("INSERT INTO page(book_id,idx,no,blocks,searchable) VALUES(?,0,1,?,1)", id, MiniJson.yaz(listOf(listOf("p", metin))))
         val sayfa = vt.sonEklenenId
-        vt.calistir("INSERT INTO page_fts(rowid,text) VALUES(?,?)", sayfa, AramaNormu.normallestir(metin))
+        vt.calistir("INSERT INTO page_fts(rowid,text) VALUES(?,?)", sayfa, " ${AramaNormu.normallestir(metin)} ")
         if (dizinli) {
             vt.calistir(
                 "INSERT INTO search_index(book_id,text_revision,norm_version,next_idx,indexed_pages,total_pages,done,updated_at) SELECT id,text_revision,?,1,1,1,1,1 FROM book WHERE id=?",

@@ -3,6 +3,7 @@ package tr.mehaz.app.core.database.yedek
 import tr.mehaz.app.core.database.KutuphaneSemasi
 import tr.mehaz.app.core.database.MiniJson
 import tr.mehaz.app.core.database.Veritabani
+import tr.mehaz.app.core.database.kitap.KitapSayilari
 import tr.mehaz.app.core.database.kitap.IptalEdildi
 import java.io.File
 import java.io.InputStream
@@ -19,7 +20,7 @@ class YedekHatasi(mesaj: String) : Exception(mesaj)
 /**
  * Yedek kapsamı (VERI.md "Yedek"). [KISISEL]: kitap kataloğu (ad, müellif, ilim dalı, cilt) ve kişisel veri
  * (son konum, yer imi, vurgu, not, pasaj, düzeltilen ve kontrol edilen sayfalar, okuyucu ayarları); kitap sayfaları ve arama dizini yok, küçüktür.
- * [TAM]: bütün kütüphane veritabanı (kitap sayfaları ve arama dizini dahil).
+ * [TAM]: kitap sayfaları da; arama dizini geri yüklemeden sonra yeniden kurulur.
  */
 enum class YedekKapsami(val ad: String) { KISISEL("kisisel"), TAM("tam") }
 
@@ -73,8 +74,8 @@ data class YedekManifesti(
 data class YedekIlerlemesi(val asama: String, val islenen: Long = 0, val toplam: Long = 0)
 
 /**
- * Me'haz yedeği (Görev 4.2): sürümlü ZIP. İçinde `manifest.json`, `veri/library.db` (tutarlı anlık görüntü,
- * `VACUUM INTO`) ve `veri/ayarlar.json` (uygulamanın veritabanı dışındaki ayarları). Yedek önce geçici dosyaya
+ * Me'haz yedeği (Görev 4.2): sürümlü ZIP. İçinde `manifest.json`, `veri/library.db` (tutarlı kopya,
+ * [kopyala]) ve `veri/ayarlar.json` (uygulamanın veritabanı dışındaki ayarları). Yedek önce geçici dosyaya
  * yazılır, baştan sona doğrulanır, sonra yerine konur; yarım yedek "başarılı" görünmez.
  */
 object Yedek {
@@ -89,8 +90,49 @@ object Yedek {
     private const val EN_BUYUK_VT = 16L * 1024 * 1024 * 1024
     private val SHA = Regex("[0-9a-f]{64}")
 
-    /** Yalnız kitap içeriği ve türetilmiş veri: kişisel yedekte boşaltılır. Sıra yabancı anahtara uygun. */
-    private val KITAP_ICERIGI = listOf("page_fts", "search_index", "toc", "page")
+    /** Türetilmiş veri: hiçbir kopyaya girmez, kitap metninden yeniden kurulur. */
+    private val TURETILMIS = Regex("sem_.*|page_fts|page_word|search_index|word_todo|book_stat")
+    private val KITAP_ICERIGI = setOf("toc", "page")
+
+    /**
+     * Küçük ve tutarlı kopya (K97): şema aynen, içinde kişisel kayıtlar ve kitap bilgisi; [sayfalar] ise kitap metni de. Arama ve anlam
+     * dizini kopyalanmaz. Bütün dosyayı kopyalamadığı için onlarca GB'lık kütüphanede de çalışır. Şemanın hangi sürüm olduğuna bakmaz.
+     */
+    fun kopyala(kaynak: File, hedef: File, sayfalar: Boolean, iptal: () -> Boolean = { false }) {
+        if (hedef.exists()) throw YedekHatasi("Hedef dosya zaten var.")
+        hedef.absoluteFile.parentFile?.mkdirs()
+        val yarim = File(hedef.path + ".yaziliyor")
+        fun temizle() = listOf("", "-wal", "-shm").forEach { File(yarim.path + it).delete() }
+        temizle()
+        try {
+            Veritabani.ac(yarim).use { h ->
+                h.betik("PRAGMA foreign_keys=OFF")
+                h.calistir("ATTACH DATABASE ? AS k", kaynak.absolutePath)
+                // Düz BEGIN: kaynakta yazma kilidi alınmaz; ilk okumadan sonra görülen veri işlem boyunca aynıdır.
+                h.betik("BEGIN")
+                val golge = h.sorgu("PRAGMA k.table_list") { Triple(it.metin(0), it.metin(1)!!, it.metin(2)) }.filter { it.first == "k" && it.third == "shadow" }.map { it.second }.toSet()
+                class Oge(val tur: String, val ad: String, val sql: String)
+                val ogeler = h.sorgu("SELECT type,name,sql FROM k.sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY rowid") { Oge(it.metin(0)!!, it.metin(1)!!, it.metin(2)!!) }
+                    .filter { it.ad !in golge }
+                val tablolar = ogeler.filter { it.tur == "table" }
+                for (t in tablolar) h.calistir(t.sql)
+                for (t in tablolar) {
+                    if (iptal()) throw IptalEdildi()
+                    if (TURETILMIS.matches(t.ad) || (!sayfalar && t.ad in KITAP_ICERIGI)) continue
+                    h.calistir("INSERT INTO main.\"${t.ad}\" SELECT * FROM k.\"${t.ad}\"")
+                }
+                if (sayfalar && tablolar.any { it.ad == "word_todo" }) h.calistir("INSERT INTO word_todo SELECT id FROM page")
+                for (o in ogeler) if (o.tur != "table") h.calistir(o.sql)
+                val surum = h.tek("PRAGMA k.user_version") { it.int(0) } ?: 0
+                h.semaSurumu = surum
+                h.betik("COMMIT")
+                h.betik("DETACH DATABASE k; PRAGMA wal_checkpoint(TRUNCATE)")
+            }
+            if (!yarim.renameTo(hedef)) throw YedekHatasi("Kopya yerine konamadı.")
+        } finally {
+            temizle()
+        }
+    }
 
     /**
      * [kaynak] veritabanının yedeğini [hedef] ZIP dosyasına yazar. [calisma] geçici dosyalar içindir; iş bitince
@@ -116,43 +158,15 @@ object Yedek {
         yarim.delete()
         try {
             ilerleme(YedekIlerlemesi("Veritabanının anlık görüntüsü alınıyor"))
-            val anlik = File(calisma, "anlik.db")
-            // Salt okunur ayrı bağlantı: uygulamanın açık bağlantılarını bekletmez; WAL'daki son yazılanlar dahildir.
-            Veritabani.ac(kaynak, salt = true).use { it.yedekle(anlik) }
-            if (iptal()) throw IptalEdildi()
-            val sema: Int
-            val sayilar: YedekSayilari
-            var anlamSilindi = false
-            var sikistir = false
-            val vt: File
-            Veritabani.ac(anlik).use { s ->
-                sema = s.semaSurumu
-                if (sema < 1 || sema > KutuphaneSemasi.GECISLER.size) throw YedekHatasi("Veritabanı sürümü tanınmadı ($sema).")
-                sayilar = say(s)
-                // Anlam dizini (Görev 6.3) hiçbir yedeğe girmez: modele bağlı türetilmiş veridir, yer kaplar, yeniden kurulur.
-                anlamSilindi = s.tek("SELECT 1 FROM sqlite_master WHERE name='sem_gen'") { 1 } != null &&
-                    (s.tek("SELECT count(*) FROM sem_gen") { it.int(0) } ?: 0) > 0
-                if (anlamSilindi) s.calistir("DELETE FROM sem_gen")
-                // Kelime kökleri de öyle (3.7.0, K94): sayfalar geri yazılınca sıraya girer.
-                val kokSilindi = s.tek("SELECT 1 FROM sqlite_master WHERE name='page_word'") { 1 } != null
-                if (kokSilindi) {
-                    s.calistir("INSERT INTO page_word(page_word) VALUES('delete-all')")
-                    s.calistir("INSERT OR IGNORE INTO word_todo SELECT id FROM page")
-                }
-                sikistir = anlamSilindi || kokSilindi
-                if (kapsam == YedekKapsami.KISISEL) s.islem { KITAP_ICERIGI.forEach { t -> s.calistir("DELETE FROM $t") } }
+            val vt = File(calisma, "kopya.db")
+            kopyala(kaynak, vt, sayfalar = kapsam == YedekKapsami.TAM, iptal = iptal)
+            // Sayılar kütüphanenindir (kişiselde sayfa yazılmaz ama deneme gösteriminde görünür).
+            val sayilar = Veritabani.ac(kaynak, salt = true).use(::say)
+            val sema = Veritabani.ac(vt).use { s ->
                 butunluk(s)
+                s.semaSurumu
             }
-            if (kapsam == YedekKapsami.KISISEL || sikistir) {
-                // Silinen sayfaların yerini geri vermek için sıkıştırılmış ikinci kopya.
-                vt = File(calisma, "sikisik.db")
-                Veritabani.ac(anlik).use { it.yedekle(vt) }
-                anlik.delete()
-            } else {
-                vt = anlik
-            }
-            File(calisma, "anlik.db-wal").delete()
-            File(calisma, "anlik.db-shm").delete()
+            if (sema < 1 || sema > KutuphaneSemasi.GECISLER.size) throw YedekHatasi("Veritabanı sürümü tanınmadı ($sema).")
             if (iptal()) throw IptalEdildi()
             val ayarBaytlari = ayarlarJson.toByteArray(Charsets.UTF_8)
             ilerleme(YedekIlerlemesi("Özet hesaplanıyor", 0, vt.length()))
@@ -354,7 +368,7 @@ object Yedek {
         val pasaj = if (varMi("saved_passage")) n("SELECT count(*) FROM saved_passage") else 0
         return YedekSayilari(
             kitap = n("SELECT count(*) FROM book"),
-            sayfa = n("SELECT count(*) FROM page"),
+            sayfa = if (varMi("book_stat")) n("SELECT coalesce(sum(${KitapSayilari.sutun("pages")}),0) FROM book b LEFT JOIN book_stat bs ON bs.book_id=b.id") else n("SELECT count(*) FROM page"),
             konum = n("SELECT count(*) FROM position"),
             yerImi = n("SELECT count(*) FROM bookmark"),
             vurgu = n("SELECT count(*) FROM highlight"),
