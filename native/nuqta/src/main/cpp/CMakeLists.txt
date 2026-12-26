@@ -27,3 +27,8 @@ add_subdirectory(${LLAMA_SRC} build-llama)
 add_library(mehaz_nuqta SHARED mehaz_nuqta.cpp)
 target_include_directories(mehaz_nuqta PRIVATE ${LLAMA_SRC}/include ${LLAMA_SRC}/ggml/include ${LLAMA_SRC}/tools/mtmd)
 target_link_libraries(mehaz_nuqta mtmd llama android log)
+
+# Telefondaki çeviri modeli (4.1.2, K103); aynı llama.cpp.
+add_library(mehaz_ceviri SHARED mehaz_ceviri.cpp)
+target_include_directories(mehaz_ceviri PRIVATE ${LLAMA_SRC}/include ${LLAMA_SRC}/ggml/include)
+target_link_libraries(mehaz_ceviri llama android log)

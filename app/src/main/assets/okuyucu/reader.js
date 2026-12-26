@@ -111,12 +111,13 @@ async function trIste(b,pi,pre,fresh){const k=b.id+':'+pi;if(!fresh&&TRC.has(k))
  const m=await ask({t:'tr',bk:b.id,n:pg[0],ps,prev,sec:secOf(b,pg[0])||'',pre:!!pre,fresh:!!fresh});
  if(Array.isArray(m.tr)){TRC.set(k,m);if(TRC.size>12)TRC.delete(TRC.keys().next().value)}return m}
 /* İbareler kitabın kelimeleridir, sırası aynıdır: harfler sayılarak yazıdaki yerleri bulunur. */
-function trYerler(e,rows){const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('sup')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}),C=[];
- for(let n;n=w.nextNode();){const p=n.parentElement.closest('p,div,li,td,th,h1,h2,h3,h4,h5,h6,blockquote')||e;for(let i=0;i<n.data.length;i++)if(!/\s/.test(n.data[i]))C.push([n,i,p])}
- const R=[];let c=0;for(const r of rows){const h=String(r[0]).replace(/\s+/g,'');if(c+h.length>C.length)return null;for(let i=0;i<h.length;i++)if(C[c+i][0].data[C[c+i][1]]!==h[i])return null;
+function trHarf(e){const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('sup')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}),C=[];let bos=true,son=null;
+ for(let n;n=w.nextNode();){const p=n.parentElement.closest('p,div,li,td,th,h1,h2,h3,h4,h5,h6,blockquote')||e;for(let i=0;i<n.data.length;i++)if(/\s/.test(n.data[i]))bos=true;else{C.push([n,i,p,bos||p!==son]);bos=false;son=p}}return C}
+function trYerler(e,rows,c=0){const C=trHarf(e),R=[];for(const r of rows){const h=String(r[0]).replace(/\s+/g,'');if(c+h.length>C.length)return null;for(let i=0;i<h.length;i++)if(C[c+i][0].data[C[c+i][1]]!==h[i])return null;
   let a=c;for(let i=c;i<c+h.length;i++)if(i+1===c+h.length||C[i+1][2]!==C[i][2]){R.push([C[a],C[i],a===c?r:null]);a=i+1}c+=h.length}return R}
 function trSatir(o){if(!Array.isArray(o)||!Number.isInteger(o[0]))return;const e=pageEl.querySelector(`[data-b="${o[0]}"]`);if(!e)return;
- const Y=Array.isArray(o[1])?trYerler(e,o[1]):null;if(!Y){e.insertAdjacentHTML('afterend','<div class="trm" dir="ltr">Bu paragraf tercüme edilemedi <button data-ty>Yeniden dene</button></div>');return}
+ if(typeof o[1]==='string'){e.insertAdjacentHTML('afterend',`<div class="trm tam" dir="ltr">${esc(o[1])}</div>`);return}
+ const Y=Array.isArray(o[1])?trYerler(e,o[1],o[2]||0):null;if(!Y){e.insertAdjacentHTML('afterend','<div class="trm" dir="ltr">Bu paragraf tercüme edilemedi <button data-ty>Yeniden dene</button></div>');return}
  e.classList.add('trp');$$('.sm',e).forEach((x,i)=>x.dataset.s=i);
  for(let i=Y.length-1;i>=0;i--){const[a,z,r]=Y[i];if(!r)continue;const g=document.createRange();g.setStart(a[0],a[1]);g.setEnd(z[0],z[1]+1);const s=document.createElement('span');s.className='kr'+(r[2]?' uy':'');s.dataset.m=typeof r[1]==='string'?r[1]:'—';if(r[2])s.dataset.uy=String(r[2]);s.append(g.extractContents());g.insertNode(s)}
  /* Boyalı yer iki ibareye bölündüyse tek eşleşme sayılır; bölünmeden kalan boş kabuklar atılır. */
@@ -127,14 +128,35 @@ function trSil(){$$('.trm',pageEl).forEach(e=>e.remove());$$('.kr',pageEl).forEa
 /* Yazı uzayıp kısalırken okunan yer ekranda kalır. */
 function trYerinde(is){const y=rS.scrollTop,a=y>4||$('.sm.cur',pageEl)?$('.sm.cur',pageEl)||$$('[data-b]',pageEl).find(e=>e.getBoundingClientRect().bottom>120):null,o=a&&a.getBoundingClientRect().top;is();if(a&&a.isConnected)rS.scrollTop+=a.getBoundingClientRect().top-o}
 async function trCiz(fresh){const no=++TR.no,b=cur.b,pi=cur.pi,bt=$('#trk');bt.style.display=b.rtl?'':'none';bt.classList.toggle('on',TR.on);bt.setAttribute('aria-pressed',TR.on);
- if($('.kr,.trm',pageEl))trYerinde(trSil);if(!TR.on||!b.rtl||cur.home)return;
+ if($('.kr,.trm',pageEl))trYerinde(trSil);if(!b.rtl||cur.home)return;if(!TR.on){trSecCiz();return}
  const say=(t,ayar)=>{$$('.trm.ust',pageEl).forEach(e=>e.remove());if(!t)return;pageEl.insertAdjacentHTML('afterbegin',`<div class="trm ust" dir="ltr">${esc(t)}${ayar?' <button data-ta>Ayarla</button>':''}</div>`);const a=$('[data-ta]',pageEl);if(a)a.onclick=()=>{flush();send({t:'trset'})}};
  const eski=()=>no!==TR.no||cur.b!==b||cur.pi!==pi||cur.home;let m=fresh?null:TRC.get(b.id+':'+pi);
  /* Sayfalar hızlı geçilirken her sayfa istenmez. */
  if(!m){say('Tercüme ediliyor…');await new Promise(r=>setTimeout(r,350));if(eski())return;try{m=await trIste(b,pi,false,fresh)}catch(e){m={warn:'Tercüme alınamadı.'}}}
- if(eski())return;if(!Array.isArray(m.tr)){say(typeof m.warn==='string'?m.warn:'Tercüme alınamadı.',m.set===true);return}
- trYerinde(()=>{say('');m.tr.forEach(trSatir);trEn()});$$('.kr.uy',pageEl).forEach(e=>e.onclick=x=>{x.stopPropagation();toast(e.dataset.uy,3000)});$$('[data-ty]',pageEl).forEach(e=>e.onclick=()=>trCiz(true));
+ if(eski())return;if(Array.isArray(m.yerel)){trTelefon(b,pi,m.yerel,eski,say);return}
+ if(!Array.isArray(m.tr)){say(typeof m.warn==='string'?m.warn:'Tercüme alınamadı.',m.set===true);return}
+ trYerinde(()=>{say('');m.tr.forEach(trSatir);trEn()});trUyari();$$('[data-ty]',pageEl).forEach(e=>e.onclick=()=>trCiz(true));
  if(pi+1<b.nums.length)trIste(b,pi+1,true).catch(()=>{})}
+function trUyari(){$$('.kr.uy',pageEl).forEach(e=>e.onclick=x=>{x.stopPropagation();toast(e.dataset.uy,3000)})}
+/* Yapay zekâya ulaşılamadı (K103): telefondaki model paragrafları sırayla çevirir; biten hemen altına yazılır, sayfa değişince durur. */
+async function trTelefon(b,pi,var_,eski,say){trYerinde(()=>var_.forEach(trSatir));const pg=await getPage(b,pi),ps=trParas(pg[1]),v=new Set(var_.map(x=>x[0])),kalan=ps.filter(x=>!v.has(x[0]));
+ for(let i=0;i<kalan.length;i++){if(eski())return;say(`Telefon çeviriyor… ${ps.length-kalan.length+i+1} / ${ps.length}`);let m;try{m=await ask({t:'tr',bk:b.id,n:pg[0],ps,yb:kalan[i][0]})}catch(e){m={}}
+  if(eski())return;if(!Array.isArray(m.tr)){say(m.warn||'Tercüme alınamadı.');return}trYerinde(()=>m.tr.forEach(trSatir))}
+ if(!eski())say('Telefondaki model çevirdi')}
+/* Mana (K103): yalnız seçilen yerin kırık manası altına yazılır. Kitap açık kaldıkça durur; aynı yer yeniden seçilip Mana'ya basılınca kalkar. */
+const TRS=new Map();
+function trSecim(r){const l=[];for(const e of $$('[data-b]',pageEl)){if(!r.intersectsNode(e))continue;const C=trHarf(e);let a=-1,z=-1;C.forEach((x,i)=>{if(r.comparePoint(x[0],x[1])<=0&&r.comparePoint(x[0],x[1]+1)>=0&&!(r.comparePoint(x[0],x[1]+1)===0&&r.startContainer===x[0]&&r.startOffset===x[1]+1)&&!(r.endContainer===x[0]&&r.endOffset===x[1])){if(a<0)a=i;z=i}});
+  if(a<0)continue;while(a>0&&!C[a][3])a--;while(z+1<C.length&&!C[z+1][3])z++;const yaz=(s,f)=>C.slice(s,f+1).map((x,i)=>(x[3]&&i?' ':'')+x[0].data[x[1]]).join(''),t=yaz(a,z);if(TRX.test(t))l.push({b:+e.dataset.b,a,z,t,p:yaz(0,C.length-1)})}return l}
+function trSecCiz(){const l=TRS.get(cur.b.id+':'+cur.pi);if(!l||!l.length)return;trYerinde(()=>{
+  /* Aynı paragrafta sondan başa: öndeki yerin harf sırası değişmez. */
+  [...l].sort((x,y)=>y.b-x.b||y.a-x.a).forEach(x=>trSatir([x.b,x.r,x.a]));trEn()});trUyari()}
+async function trSec(r){const b=cur.b,pi=cur.pi,k=b.id+':'+pi,l=trSecim(r);getSelection().removeAllRanges();selbar.classList.remove('on');if(!l.length)return;
+ const eskiler=TRS.get(k)||[],kalan=eskiler.filter(x=>!l.some(y=>y.b===x.b&&y.a<=x.z&&y.z>=x.a));
+ if(l.every(y=>eskiler.some(x=>x.b===y.b&&x.a<=y.a&&x.z>=y.z))){TRS.set(k,kalan);trYerinde(trSil);trSecCiz();return}
+ toast('Mana yazılıyor…',60000);let m;const pg=await getPage(b,pi);
+ try{m=await ask({t:'tr',bk:b.id,n:pg[0],ps:l.map(x=>[x.b,x.t]),ctx:l.map(x=>x.p).join(' ').slice(0,3000),sec:secOf(b,pg[0])||'',pick:true})}catch(e){m={}}
+ const g=Array.isArray(m.tr)?m.tr.filter(o=>o[1]):[];if(!g.length){toast(m.warn||'Tercüme alınamadı.',3000);return}$('#toast').classList.remove('on');
+ TRS.set(k,kalan.concat(g.map(o=>({...l.find(x=>x.b===o[0]),r:o[1]}))));if(cur.b===b&&cur.pi===pi&&!cur.home&&!TR.on){trYerinde(trSil);trSecCiz()}}
 /* Görev 4.1: Defterim'den açılınca vurguya kaydırılır, kısa süre çerçevelenir (hareket azaltmada çerçevesiz). */
 function goHl(id){const es=$$('.hl',pageEl).filter(e=>e.dataset.h===id);if(!es.length){toast('Vurgu bu sayfada bulunamadı (konum belirsiz).',3000);return}
  rS.scrollTop=Math.max(0,es[0].offsetTop-180);if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -262,13 +284,14 @@ function doReset(){S={prefs:{...DEF},pos:{},last:null,marks:[],hls:[]};save();ap
 const selbar=$('#selbar');let selT;
 function selInfo(){const s=getSelection();if(!s||s.isCollapsed||!s.rangeCount)return null;const r=s.getRangeAt(0);if(!pageEl.contains(r.commonAncestorContainer))return null;const blk=n=>{n=n.nodeType===3?n.parentElement:n;return n.closest('[data-b]')};const a=blk(r.startContainer),z=blk(r.endContainer);return{r,a,z,text:s.toString()}}
 function offs(el,node,off){const rg=document.createRange();rg.selectNodeContents(el);rg.setEnd(node,off);return rg.toString().length}
-document.addEventListener('selectionchange',()=>{clearTimeout(selT);selT=setTimeout(()=>{if(view!=='reader'){selbar.classList.remove('on');return}const i=selInfo();if(!i||!i.text.trim()){if(!selbar.classList.contains('hb'))selbar.classList.remove('on');return}selbar.classList.remove('hb');const rc=i.r.getBoundingClientRect();selbar.innerHTML=`${FEAT.second===true?'':`<button data-a="h1" aria-label="Sarı vurgu"><span class="dot d1"></span></button><button data-a="h2" aria-label="Yeşil vurgu"><span class="dot d2"></span></button><button data-a="h3" aria-label="Pembe vurgu"><span class="dot d3"></span></button><button data-a="note" aria-label="Not ekle">${ic('pen')}</button><button data-a="toc" aria-label="Başlık olarak ekle">${ic('list')}</button>`}<button data-a="copy" aria-label="Kopyala">${ic('copy')}</button><button data-a="share" aria-label="Kaynağıyla paylaş">${ic('share')}</button>`;barYeri(rc)},200)});
+document.addEventListener('selectionchange',()=>{clearTimeout(selT);selT=setTimeout(()=>{if(view!=='reader'){selbar.classList.remove('on');return}const i=selInfo();if(!i||!i.text.trim()){if(!selbar.classList.contains('hb'))selbar.classList.remove('on');return}selbar.classList.remove('hb');const rc=i.r.getBoundingClientRect();selbar.innerHTML=`${FEAT.second===true?'':`<button data-a="h1" aria-label="Sarı vurgu"><span class="dot d1"></span></button><button data-a="h2" aria-label="Yeşil vurgu"><span class="dot d2"></span></button><button data-a="h3" aria-label="Pembe vurgu"><span class="dot d3"></span></button><button data-a="note" aria-label="Not ekle">${ic('pen')}</button><button data-a="toc" aria-label="Başlık olarak ekle">${ic('list')}</button>`}<button data-a="copy" aria-label="Kopyala">${ic('copy')}</button><button data-a="share" aria-label="Kaynağıyla paylaş">${ic('share')}</button>`+(cur.b.rtl&&!TR.on&&TRX.test(i.text)?'<button class="tx" data-a="mana">Mana</button>':'');barYeri(rc)},200)});
 selbar.addEventListener('mousedown',e=>e.preventDefault());selbar.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
 /* M7: touchstart engellendiği için dokunmatikte click gelmiyordu. */
 selbar.addEventListener('touchend',e=>{e.preventDefault();e.target.closest('button')?.click()},{passive:false});
 selbar.addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;if(bt.dataset.v){hlSec(bt.dataset.v);return}const a=bt.dataset.a,i=selInfo();if(!i)return;
  if(a==='copy'){copyText(i.text);return}
  if(a==='share'){if(!i.text.trim())return;send({t:'share',text:i.text.trim()+'\n'+cite()});selbar.classList.remove('on');return}
+ if(a==='mana'){trSec(i.r.cloneRange());return}
  if(a==='toc'){tocAdd(i.text);return}
  if(i.a!==i.z||!i.a){toast('Vurgu için tek paragraf içinde seçim yapın');return}
  const el=i.a,s=offs(el,i.r.startContainer,i.r.startOffset),en=offs(el,i.r.endContainer,i.r.endOffset);if(en<=s)return;

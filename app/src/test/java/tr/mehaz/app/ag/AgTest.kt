@@ -56,6 +56,15 @@ class AgTest {
         assertThrows(java.net.SocketTimeoutException::class.java) { Ag.oku(bitmeyen, System.nanoTime() + 50_000_000) }
     }
 
+    @Test fun kopanIstekYenidenGonderilir() {
+        fun dene(vararg durumlar: Int): Pair<Int, Int> { var n = 0; return Ag.tekrarla(longArrayOf(0, 0)) { Ag.Cevap(durumlar[n++], "") }.durum to n }
+        assertEquals(200 to 1, dene(200))
+        assertEquals(200 to 3, dene(Ag.KOPTU, Ag.AG_YOK, 200))
+        assertEquals(Ag.KOPTU to 3, dene(Ag.KOPTU, Ag.KOPTU, Ag.KOPTU))
+        assertEquals(Ag.ZAMAN_ASIMI to 1, dene(Ag.ZAMAN_ASIMI))
+        assertEquals(429 to 2, dene(Ag.KOPTU, 429))
+    }
+
     /** İnternete çıkan tek dosya Ag.kt'dir (K100); okuyucuda ağ kapalı kalır. */
     @Test fun baskaYerdeAgKoduYok() {
         val kok = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "settings.gradle.kts").exists() }

@@ -29,3 +29,13 @@ Soru başına yaklaşık 29 ms (sunucuda).
 - **Cümlelerin doğruluğu sayılmadı, okundu.** Çoğu alıntıya uyuyor; birkaçı uymuyor. Örnek: burun kanamasında "abdesti bozmaz" görüşü yazıldı, "bozar" diyen kitabın cümlesi alıntısı Latin harfiyle yazıldığı için düştü.
 - Bu örnekten sonra yönergeye iki kısa kural eklendi ("Arapça harflerle", "sayfada geçmemesinden hüküm çıkarma"); **bu iki kuralla sınav yapılmadı.**
 - Cevap süresi ortalama 6 saniye (ilk tur, sunucudan); arama ifadelerinin isteği buna eklenir. Telefonda ölçülmedi.
+
+## Yapay zekâya ulaşılamayınca (26.12.2026, 4.1.2): telefondaki modelin çevirisi
+260 sorudan 33'ü Hy-MT3 7B Q4_K_M ile Arapçaya çevrildi; doğru sayfanın sırası:
+| | Hazırlıkla ilk 3 / 10 / 30 | Hazırlıksız ilk 3 / 10 / 30 |
+|---|---|---|
+| Yalnız soru | 13 / 18 / 26 | 7 / 10 / 11 |
+| Soru ve çeviri tek aramada | 11 / 19 / 25 | 5 / 8 / 17 |
+| **İki arama sırayla karışık (kullanılan)** | 15 / 19 / 26 | 8 / 12 / 17 |
+
+Örnek küçüktür; hazırlıklı kitapta fark azdır, asıl fayda hazırlanmamış kitaptadır.

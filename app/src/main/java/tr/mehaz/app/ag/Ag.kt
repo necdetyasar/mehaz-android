@@ -20,17 +20,22 @@ object Ag {
     const val AG_YOK = -1
     const val ZAMAN_ASIMI = -2
     const val IZINSIZ = -3
+    /** İnternet var gibi ama sunucuya ulaşılamadı ya da bağlantı koptu. */
+    const val KOPTU = -4
 
     /** İndirilebilen tek yer: Şamile veri kümesi. */
     const val KITAP_KOKU = "https://huggingface.co/datasets/AuthenticIlm/Shamela4_Full_DB/resolve/"
 
     private const val EN_BUYUK_GOVDE = 800_000
     private const val EN_BUYUK_CEVAP = 4 * 1024 * 1024
-    private const val BAGLANMA_MS = 15_000
+    private const val BAGLANMA_MS = 10_000
     private const val INDIRME_MS = 60_000
     private const val YER_PAYI = 50L * 1024 * 1024
 
-    /** [durum]: HTTP durumu ya da [AG_YOK], [ZAMAN_ASIMI], [IZINSIZ]. */
+    /** Kopan istek bu aralarla yeniden gönderilir (ms). */
+    private val ARALAR = longArrayOf(400, 1500)
+
+    /** [durum]: HTTP durumu ya da [AG_YOK], [KOPTU], [ZAMAN_ASIMI], [IZINSIZ]. */
     class Cevap(val durum: Int, val metin: String)
 
     /** Bağlantı düzelince aynı iş yeniden denenebilir. */
@@ -63,15 +68,36 @@ object Ag {
         val g = govde?.toByteArray(Charsets.UTF_8)
         require((g?.size ?: 0) <= EN_BUYUK_GOVDE) { "istek çok uzun" }
         val son = System.nanoTime() + sure * 1_000_000L
+        return tekrarla(ARALAR) { bir(i, adres, anahtar, g, sure, son) }
+    }
+
+    /** Kopan bağlantıda [is_] yeniden yapılır; öteki sonuçlar (zaman aşımı dahil) olduğu gibi döner. */
+    internal fun tekrarla(aralar: LongArray, is_: () -> Cevap): Cevap {
+        for (ara in aralar) {
+            val c = is_()
+            if (c.durum != AG_YOK && c.durum != KOPTU) return c
+            Thread.sleep(ara)
+        }
+        return is_()
+    }
+
+    private fun bir(i: Is, adres: String, anahtar: String, g: ByteArray?, sure: Int, son: Long): Cevap {
         var b: HttpURLConnection? = null
+        var baglandi = false
         return try {
             b = ac(i, adres, sure)
+            // Her istek yeni bağlantı açar: telefonun sakladığı eski bağlantıyı sunucu kapatmış olabilir, o da "internet yok" sanılıyordu.
+            b.setRequestProperty("Connection", "close")
             if (anahtar.isNotEmpty()) b.setRequestProperty("Authorization", "Bearer $anahtar")
             if (g != null) {
                 b.requestMethod = "POST"
                 b.doOutput = true
                 b.setRequestProperty("Content-Type", "application/json; charset=utf-8")
                 b.setFixedLengthStreamingMode(g.size)
+            }
+            b.connect()
+            baglandi = true
+            if (g != null) {
                 b.outputStream.use { it.write(g) }
             }
             val durum = b.responseCode
@@ -79,9 +105,11 @@ object Ag {
             val metin = girdi?.use { oku(it, son) } ?: ByteArray(0)
             Cevap(durum, String(metin, Charsets.UTF_8))
         } catch (e: SocketTimeoutException) {
-            Cevap(ZAMAN_ASIMI, "")
-        } catch (e: IOException) {
+            Cevap(if (baglandi) ZAMAN_ASIMI else KOPTU, "")
+        } catch (e: java.net.UnknownHostException) {
             Cevap(AG_YOK, "")
+        } catch (e: IOException) {
+            Cevap(KOPTU, "")
         } finally {
             b?.disconnect()
         }
@@ -111,7 +139,7 @@ object Ag {
             } catch (e: SocketTimeoutException) {
                 throw AgSorunu("Sunucu cevap vermedi.", e)
             } catch (e: IOException) {
-                throw AgSorunu("İnternet yok.", e)
+                throw AgSorunu(if (e is java.net.UnknownHostException) "İnternet yok." else "Bağlantı kurulamadı.", e)
             }
             if (durum == 429 || durum >= 500) throw AgSorunu("Sunucu yoğun.")
             if (durum !in 200..299) throw IOException("İndirilemedi ($durum).")

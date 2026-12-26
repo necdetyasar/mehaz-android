@@ -43,7 +43,7 @@ object Licenses {
             APACHE,
         ),
         LicenseEntry(
-            "llama.cpp (ggml-org) — Nuqta motoru",
+            "llama.cpp (ggml-org) — Nuqta ve telefon modeli motoru",
             "5aeac37 (ggml, mtmd; içinde nlohmann/json, stb_image, miniaudio, KleidiAI v1.31.0)",
             "MIT · bileşenlerin kendi lisansları",
             "lisanslar/llama-cpp-MIT.txt",
@@ -54,6 +54,7 @@ object Licenses {
             "Apache-2.0",
             APACHE,
         ),
+        LicenseEntry("Hy-MT3 7B (Tencent)", "Model APK'da değildir; kullanıcı ekler (GGUF Q4_K_M)", "Apache-2.0", APACHE),
         // 3.8.0 (K95): yalnız künye listesi; kitap metni APK'da değildir.
         LicenseEntry("Şamile kitap listesi (AuthenticIlm/Shamela4_Full_DB)", "Yalnız künyeler; kitabı kullanıcı indirir", "MIT (veri sayfasındaki işaret)", "lisanslar/samile-liste.txt"),
         LicenseEntry("Google Sans Flex", "google/fonts 021c06b", "OFL-1.1", "lisanslar/google-sans-flex-OFL.txt"),

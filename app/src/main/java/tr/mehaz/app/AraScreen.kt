@@ -73,10 +73,10 @@ fun BulSonuclari(
         }
     }
     // Sor: okuyucuda boyanacak yer, cevabın alıntısıdır.
-    val parcalar = remember(sonuc) {
-        (sonuc as? AramaSonucu.Cevap)?.gosterilen?.associate { (it.bulgu.kitap to it.bulgu.sira) to it.terimler }.orEmpty()
+    val yerler = remember(sonuc) {
+        (sonuc as? AramaSonucu.Cevap)?.gosterilen?.associateBy { it.bulgu.kitap to it.bulgu.sira }.orEmpty()
     }
-    val terimler: (LafizArama.Bulgu) -> List<String> = { b -> (sonuc as? AramaSonucu.Hazir)?.sorgu?.terimler ?: parcalar[b.kitap to b.sira].orEmpty() }
+    val terimler: (LafizArama.Bulgu) -> List<String> = { b -> (sonuc as? AramaSonucu.Hazir)?.sorgu?.terimler ?: yerler[b.kitap to b.sira]?.terimler.orEmpty() }
     // Topluca kaydedilenler (3.6.0, K93); yeni aramada unutulur.
     var topluca by remember(sonuc) { mutableStateOf(emptyList<String>()) }
     LazyColumn(
@@ -87,7 +87,7 @@ fun BulSonuclari(
         item(key = "kutu") {
             Column(verticalArrangement = Arrangement.spacedBy(MehazTokens.Layout.CARD_GAP.dp)) {
                 SonucDurumu(sonuc, onYenidenAra = { state.ara(context) }, onTumKelimeler = { state.kip = LafizKipi.TUM; state.ara(context) }, onSuzgeciKaldir = { state.suzgeciKaldir(context) })
-                if (sonuc is AramaSonucu.Cevap) SorCevabi(sonuc, sonuc.gosterilen.isNotEmpty(), state::yakinlariGoster, onYapayZeka) { onOpenBulgu(it.bulgu.kitap, it.bulgu.sayfaNo, it.terimler) }
+                if (sonuc is AramaSonucu.Cevap) SorCevabi(sonuc, sonuc.gosterilen.isNotEmpty(), state::yakinlariGoster, onYapayZeka)
                 TopluKaydet(satirlar, terimler, topluca) { topluca = it }
                 Spacer(Modifier.height(MehazTokens.Space.XS.dp))
             }
@@ -98,6 +98,7 @@ fun BulSonuclari(
             SonucSatiri(
                 satir,
                 terimler = terimler,
+                cumleler = (satir as? SonucDuzeni.Satir.Pasaj)?.let { yerler[it.bulgu.kitap to it.bulgu.sira]?.cumleler }.orEmpty(),
                 kip = h?.sorgu?.kip,
                 onAc = { b -> onOpenBulgu(b.kitap, b.sayfaNo, terimler(b)) },
                 onDevam = { state.devam(context, it) },
@@ -213,6 +214,9 @@ private fun SonucDurumu(sonuc: AramaSonucu, onYenidenAra: () -> Unit, onTumKelim
     }
 }
 
+/** Arapça ad, Türkçe satırdaki sayının yerini değiştirmesin (Unicode yön yalıtımı). */
+private fun yalit(s: String): String = "\u2068$s\u2069"
+
 private fun sayi(n: Int): String = java.text.NumberFormat.getIntegerInstance(java.util.Locale.forLanguageTag("tr")).format(n)
 
 /** Kart satırlarının köşeleri: kartın başı üstten, sonu alttan yuvarlak; aradakiler düz. */
@@ -231,6 +235,8 @@ private fun KartParcasi(ust: Boolean, alt: Boolean, content: @Composable () -> U
 private fun SonucSatiri(
     satir: SonucDuzeni.Satir,
     terimler: (LafizArama.Bulgu) -> List<String>,
+    /** Sor: cevabın bu yere dayanan cümleleri. */
+    cumleler: List<String>,
     /** null: Sor (kelime sayısı gösterilmez, parça bütün görünür). */
     kip: AramaNormu.Kip?,
     onAc: (LafizArama.Bulgu) -> Unit,
@@ -259,7 +265,7 @@ private fun SonucSatiri(
                 )
                 Text(
                     listOfNotNull(
-                        k.muellif,
+                        k.muellif?.let(::yalit),
                         k.cilt,
                         // Dizini bitmemiş kitapta sayı kesin değildir (ARAMA.md 5).
                         (if (satir.kismi) "en az " else "") + "${sayi(satir.eser.sayfa)} ${k.birim ?: "sayfa"}",
@@ -296,7 +302,7 @@ private fun SonucSatiri(
                         "${k.birim ?: "s."} ${b.sayfaNo}",
                         // K75: kontrol edilmemiş OCR metni etiketini taşır (CLAUDE.md).
                         if (b.ocr == 1) "OCR – kontrol edilmedi" else null,
-                        b.bolum?.let { if (it.length > 40) it.take(39) + "…" else it },
+                        b.bolum?.let { yalit(if (it.length > 40) it.take(39) + "…" else it) },
                         if (kip == AramaNormu.Kip.TAM_IFADE && p.gecis > 1) "${p.gecis}${if (p.gecis >= tr.mehaz.app.core.database.arama.Pasaj.EN_COK_GECIS) "+" else ""} geçiş" else null,
                     ).joinToString(" · "),
                     color = colors.onSurfaceVariant,
@@ -328,6 +334,9 @@ private fun SonucSatiri(
                     )
                 }
               }
+                cumleler.forEach {
+                    Text(it, style = MaterialTheme.typography.bodyLarge, color = colors.onSurface, modifier = Modifier.padding(end = yatay - MehazTokens.Space.XS.dp, bottom = MehazTokens.Space.S.dp))
+                }
                 Text(
                     modifier = Modifier.padding(end = yatay - MehazTokens.Space.XS.dp),
                     text = buildAnnotatedString {

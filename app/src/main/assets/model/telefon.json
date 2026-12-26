@@ -1,0 +1,4 @@
+{"ad": "Hy-MT3 7B", "boy": "5,1 GB", "adres": "huggingface.co/tencent/Hy-MT3-7B-GGUF", "dosya": "Hy-MT3-7B-Q4_K_M.gguf",
+ "bayt": 5145531232, "ozet": "e08a5098918c6615e1a84fbe714637237bfdc832e17761bdde4bb65878eb17c9",
+ "istem": "Translate the following text into {dil}. Note that you should only output the translated result without any additional explanation:\n\n{metin}",
+ "diller": {"tr": "Turkish", "ar": "Arabic"}}

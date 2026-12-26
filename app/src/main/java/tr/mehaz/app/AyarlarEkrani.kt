@@ -48,6 +48,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import tr.mehaz.app.dizin.Dizinler
 import tr.mehaz.app.sor.Hazirlayici
 import tr.mehaz.app.sor.HazirlikDurumu
 import tr.mehaz.app.core.database.kitap.KitapSonucu
@@ -311,13 +312,7 @@ internal fun AyarlarKok(tema: AppTheme, onAc: (MenuSayfa) -> Unit) {
         },
         {
             satir(
-                MehazIcons.search, MenuSayfa.ARAMA,
-                when (val h = Hazirlayici.durum) {
-                    is HazirlikDurumu.Suruyor -> "%${yuzde(h.hazir, h.toplam)}"
-                    is HazirlikDurumu.Bekliyor -> "%${yuzde(h.hazir, h.toplam)}"
-                    is HazirlikDurumu.Durduruldu -> "%${yuzde(h.hazir, h.toplam)}"
-                    else -> null
-                },
+                MehazIcons.search, MenuSayfa.ARAMA, null,
             )
         },
         {
@@ -500,12 +495,12 @@ internal fun AramaAyarSayfasi(onYapayZeka: () -> Unit) {
 private fun HazirlikSatiri(d: HazirlikDurumu, onYapayZeka: () -> Unit) {
     val context = LocalContext.current
     val durdur: @Composable () -> Unit = { TextButton(onClick = { Hazirlayici.durdur(context) }) { Text("Durdur") } }
-    @Composable fun satir(alt: String, sag: (@Composable () -> Unit)? = null) = AyarSatiri(MehazIcons.pulse, "Hazırlık", alt = alt, sag = sag)
+    @Composable fun satir(alt: String, sag: (@Composable () -> Unit)? = null) = AyarSatiri(MehazIcons.pulse, "İyileştirme", alt = alt, sag = sag)
     when (d) {
-        HazirlikDurumu.Yok -> AyarSatiri(MehazIcons.pulse, "Hazırlık", deger = "Yapay zekâ yok", onClick = onYapayZeka, ileri = true)
-        is HazirlikDurumu.Suruyor -> satir("%${yuzde(d.hazir, d.toplam)} · ${sayiYaz(d.hazir)} / ${sayiYaz(d.toplam)} sayfa", durdur)
-        is HazirlikDurumu.Bekliyor -> satir("%${yuzde(d.hazir, d.toplam)} · ${d.sebep}", durdur)
-        is HazirlikDurumu.Durduruldu -> satir("%${yuzde(d.hazir, d.toplam)} · Durdu") { TextButton(onClick = { Hazirlayici.surdur(context) }) { Text("Devam") } }
+        HazirlikDurumu.Yok -> AyarSatiri(MehazIcons.pulse, "İyileştirme", deger = "Yapay zekâ yok", onClick = onYapayZeka, ileri = true)
+        is HazirlikDurumu.Suruyor -> satir(Dizinler.iyilestirme(d.hazir, d.toplam, ""), durdur)
+        is HazirlikDurumu.Bekliyor -> satir(Dizinler.iyilestirme(d.hazir, d.toplam, d.sebep), durdur)
+        is HazirlikDurumu.Durduruldu -> satir(Dizinler.iyilestirme(d.hazir, d.toplam, "Durdu")) { TextButton(onClick = { Hazirlayici.surdur(context) }) { Text("Devam") } }
         is HazirlikDurumu.Hazir -> satir("${sayiYaz(d.sayfa)} sayfa") {
             Icon(painterResource(MehazIcons.check), contentDescription = "Hazır", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
         }
@@ -536,7 +531,7 @@ internal fun DepolamaSayfasi(onAc: (MenuSayfa) -> Unit) {
                     val dilimler = listOf(
                         Dilim("Kitaplar", o.kitaplar, ekstra.accent),
                         Dilim("Orijinaller", o.orijinaller, ekstra.success.copy(alpha = 0.6f)),
-                        Dilim("Nuqta", o.nuqta, renkler.primary),
+                        Dilim("Modeller", o.modeller, renkler.primary),
                         Dilim("Diğer", o.diger, ekstra.border),
                     )
                     val toplam = o.toplam.coerceAtLeast(1)

@@ -1,5 +1,5 @@
 # Me'haz Rehberi
-Uygulamanın özellikleri, ekran ekran, sade dille (4.1.0). Bu belge senin okuman içindir; kodlama için kaynak `PLAN.md` ve `docs/`'tur.
+Uygulamanın özellikleri, ekran ekran, sade dille (4.1.2). Bu belge senin okuman içindir; kodlama için kaynak `PLAN.md` ve `docs/`'tur.
 
 ## Kısaca Me'haz
 Telefonunda çalışan bir İslami ilimler kütüphanesi. İnternete yalnız Şamile'den kitap indirirken ve yapay zekâ için bağlanır. Alt çubukta dört sekme vardır: **Araştır · Kütüphane · Defterim · Ayarlar**. Uygulama Araştır'la açılır; Araştır'da iki kez geri kaydırınca çıkılır.
@@ -48,7 +48,7 @@ Eski `Kütüphane.html` okuyucunun birebir aynısı; aynı kod kullanılıyor.
 ## 4. Defterim ve Ayarlar
 - **Etiket:** kaydın altındaki düğmeyle "namaz", "ders" gibi etiket ver; süzgeçten seç ya da aramaya #namaz yaz.
 - **Defterim (alt çubukta kendi sekmesi):** Notlar, Vurgular, Yer İmleri, Pasajlar tek yerde; kitaba göre gruplu. Ara, sırala; dokununca tam yerine gider. Metin veya Markdown olarak dışa aktarabilirsin. Kitap silinse bile notların kalır.
-- **Ayarlar:** Görünüm · Modeller, Arama, Tercüme · Yedekleme, Depolama, Bakım · Hakkında. Her satırın sağında o anki durum yazar. Uygulama her zaman Araştır'la açılır.
+- **Ayarlar:** Görünüm · Yapay zekâ, Arama, Okuma · Yedekleme, Depolama, Bakım · Hakkında. Her satırın sağında o anki durum yazar. Uygulama her zaman Araştır'la açılır.
 
 ## Gizlilik
 Kitapların ve notların telefonunda durur. İnternete iki şeyde bağlanır: Şamile'den kitap indirirken ve yapay zekâ için. Tercüme ettiğin sayfa, Sor'a yazdığın soru ve kitaplarının sayfaları seçtiğin yapay zekâ şirketine gider. Notların, vurguların ve Defterim hiç gitmez.
@@ -60,10 +60,18 @@ Kitapların ve notların telefonunda durur. İnternete iki şeyde bağlanır: Ş
 
 **Yedek:** Sağlayıcı'dan OpenRouter'ı seç, `openrouter.ai/keys` anahtarını da gir, sonra Sağlayıcı'yı yeniden Gemini yap. Gemini'nin hakkı bitince uygulama kendiliğinden OpenRouter'a geçer.
 
-## Sor
-Sorunu günlük dille yaz: "Burnum kanadı, abdestim gitti mi?" Kitaplarının hepsinde arar; Türkçe ve Arapça sayfalardan kısa cevap yazar. Her cümlenin altında kitabı ve sayfası vardır; dokununca o yer açılır. Cevabın altında ilgili yerler kitap kitap durur. Kitaplarında yoksa "bulunamadı" der. Yapay zekâ yanılabilir; kaynağa dokun, kitaptan oku.
+**Telefon modeli (isteğe bağlı):** ikisine de ulaşılamayınca çeviriyi telefon yapar.
+1. **Model ekle**'ye bas, **Adresi kopyala** de; tarayıcıda açıp adı yazan dosyayı indir (5,1 GB; Wi-Fi iyi olur).
+2. Yeniden **Model ekle › Dosya seç** de, inen dosyayı seç. Bir kez yapılır; sonra indirilen dosyayı silebilirsin.
 
-Kitap eklediğin anda aranır. Uygulama arka planda kitapları Sor'a daha iyi hazırlar; ilerlemesi **Ayarlar › Arama**'dadır, istersen durdurursun. Günde en çok 4.000 sayfa hazırlanır; ücretsiz hak azalırsa daha az.
+İnternetteki modeller kadar iyi değildir ve yavaştır: Tercüme'de paragrafın altına toplu mana yazar, Sor'da sorunu Arapçaya çevirip arar, cevap yazmaz.
+
+## Sor
+Sorunu günlük dille yaz: "Burnum kanadı, abdestim gitti mi?" Kitaplarının hepsinde arar; Türkçe ve Arapça sayfalardan kısa cevap yazar. Cevap, dayandığı kitabın kartında yazar; dokununca o yer açılır. Yapay zekâya ulaşılamazsa yine bulunan yerleri gösterir. Kitaplarında yoksa "bulunamadı" der. Yapay zekâ yanılabilir; kaynağa dokun, kitaptan oku.
+
+Kitap eklediğin anda aranır. Uygulama arka planda Sor'u iyileştirir, beklemen gerekmez; ilerlemesi **Ayarlar › Arama**'dadır, istersen durdurursun. Günde en çok 4.000 sayfa hazırlanır; ücretsiz hak azalırsa daha az.
 
 ## Tercüme
 Arapça kitabı okurken alttaki **Tercüme** düğmesine bas: her ibarenin altına Türkçe kırık manası gelir. Çevrilen sayfa telefonda kalır, internetsiz de açılır. Manayı yapay zekâ yazar, yanılabilir; asıl olan Arapçasıdır.
+
+Yalnız bir yerin manası için o yeri parmağınla seç, **Mana** de. Kaldırmak için aynı yeri seçip yeniden **Mana** de.

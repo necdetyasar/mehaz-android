@@ -38,11 +38,13 @@ object YapayZeka {
     internal fun sirayla(l: List<Baglanti>, yedekSn: Long?, gonder: (Baglanti, String) -> SohbetBicimi.Sonuc): Pair<String, String> {
         if (l.isEmpty()) throw Durdu(Sebep.ANAHTAR, "Yapay zekâ anahtarı yok.")
         val gecersiz = HashSet<Baglanti>()
+        // Ulaşılamayan sağlayıcının öteki modelleri denenmez; öteki sağlayıcı denenir.
+        val ulasilmayan = HashMap<Baglanti, Boolean>()
         val kalan = ArrayDeque(l.flatMap { b -> b.modeller.map { b to it } })
         fun siradaki(): Pair<Baglanti, String>? {
             while (true) {
                 val (b, m) = kalan.removeFirstOrNull() ?: return null
-                if (b !in gecersiz && (dinlenen[b.adres to m]?.first ?: 0) <= System.currentTimeMillis()) return b to m
+                if (b !in gecersiz && b !in ulasilmayan && (dinlenen[b.adres to m]?.first ?: 0) <= System.currentTimeMillis()) return b to m
             }
         }
         val bitenler = ExecutorCompletionService<Triple<Baglanti, String, SohbetBicimi.Sonuc>>(havuz)
@@ -66,7 +68,7 @@ object YapayZeka {
             when (s) {
                 is SohbetBicimi.Sonuc.Metin -> return m to s.metin
                 SohbetBicimi.Sonuc.AnahtarGecersiz -> gecersiz += b
-                SohbetBicimi.Sonuc.AgYok -> throw Durdu(Sebep.AG, "İnternet yok.")
+                is SohbetBicimi.Sonuc.AgYok -> ulasilmayan[b] = s.internetYok
                 is SohbetBicimi.Sonuc.Gecici -> {
                     val dinlen = (if (s.bugunluk) b.yarin() else System.currentTimeMillis() + 60_000) to s.bugunluk
                     // OpenRouter'ın günlük hakkı bütün ücretsiz modellerin ortağıdır; başarısız istek de haktan düşer.
@@ -80,6 +82,7 @@ object YapayZeka {
         val calisan = l.filter { it !in gecersiz }
         throw when {
             calisan.isEmpty() -> Durdu(Sebep.ANAHTAR, "Anahtar geçersiz.")
+            ulasilmayan.isNotEmpty() -> Durdu(Sebep.AG, if (ulasilmayan.values.all { it }) "İnternet yok." else "Bağlantı kurulamadı.")
             calisan.all { b -> b.modeller.all { dinlenen[b.adres to it]?.second == true } } -> Durdu(Sebep.HAK, "Bugünkü yapay zekâ hakkı bitti; yarın yenilenir.")
             else -> Durdu(Sebep.YOGUN, "Yapay zekâ sunucusu yoğun; biraz sonra dene.")
         }
@@ -104,7 +107,7 @@ object YapayZeka {
         l ?: throw java.io.IOException(
             when (SohbetBicimi.coz(y)) {
                 SohbetBicimi.Sonuc.AnahtarGecersiz -> "Anahtar geçersiz."
-                SohbetBicimi.Sonuc.AgYok -> "İnternet yok."
+                is SohbetBicimi.Sonuc.AgYok -> if (y.durum == Ag.AG_YOK) "İnternet yok." else "Bağlantı kurulamadı."
                 else -> "Sunucu cevap vermedi (${y.durum})."
             },
         )

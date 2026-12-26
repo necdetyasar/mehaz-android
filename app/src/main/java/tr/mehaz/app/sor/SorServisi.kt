@@ -10,35 +10,36 @@ import tr.mehaz.app.core.database.arama.SorArama
 import tr.mehaz.app.core.database.arama.SorKesiti
 import tr.mehaz.app.kutuphane.AramaServisi
 import tr.mehaz.app.kutuphane.KutuphaneDeposu
+import tr.mehaz.app.yz.TelefonModeli
 import tr.mehaz.app.yz.YapayZeka
 import tr.mehaz.app.yz.YzIsi
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 
-/** Sor'un gösterdiği yer; [terimler]: okuyucuda boyanacak ifadeler. */
-data class SorYeri(val bulgu: LafizArama.Bulgu, val terimler: List<String>)
-
-/** Cevabın bir cümlesi ve onu ispat eden yer. */
-data class SorCumlesi(val metin: String, val yer: SorYeri)
+/** Sor'un gösterdiği yer; [terimler]: okuyucuda boyanacak ifadeler. [cumleler]: cevabın, alıntısı bu sayfada bulunan cümleleri. */
+data class SorYeri(val bulgu: LafizArama.Bulgu, val terimler: List<String>, val cumleler: List<String> = emptyList())
 
 /**
- * [cevap]: her cümlesinin alıntısı kitapta bulunmuş cevap. [yerler]: en ilgilisi önce. [yakin]: cevap vermeyen ama aranan en yakın
- * sayfalar. [not]: yapay zekâya ulaşılamadıysa sebebi; o zaman yalnız sorunun kelimeleri aranmıştır.
+ * [yerler]: cevap ve dayandığı yerler; cümlesi olan önce. [yakin]: cevap vermeyen ama aranan en yakın sayfalar. [not]: yapay
+ * zekâya ulaşılamadıysa sebebi; o zaman yalnız arama yapılmıştır.
  */
-data class SorSonucu(val soru: String, val cevap: List<SorCumlesi>, val yerler: List<SorYeri>, val yakin: List<SorYeri> = emptyList(), val not: YapayZeka.Durdu? = null)
+data class SorSonucu(val soru: String, val yerler: List<SorYeri> = emptyList(), val yakin: List<SorYeri> = emptyList(), val not: YapayZeka.Durdu? = null) {
+    /** Ekrana kendiliğinden gelen yerler: yapay zekâya ulaşılamadıysa bulunan yakın yerler. */
+    val gosterilecek: List<SorYeri> get() = if (not != null) yerler.ifEmpty { yakin } else yerler
+}
 
 /**
  * Sor (4.1.0, K101): soru → yapay zekâ arama ifadeleri yazar → telefon bütün kitapları arar ([SorArama]) → yapay zekâ bulunan
  * sayfalardan cevap verenleri seçer ve yalnız onlara dayanan kısa cevabı yazar → kod her cümlenin alıntısını sayfada arar,
- * bulamadığı cümleyi göstermez. Yapay zekâya ulaşılamazsa sorunun kelimeleri aranır.
+ * bulamadığı cümleyi göstermez. Yapay zekâya ulaşılamazsa sorunun kelimeleri, telefonda model varsa çevirisiyle birlikte aranır (K103).
  */
 object SorServisi {
-    enum class Adim(val yazi: String) { SORU("Soru inceleniyor"), KITAP("Kitaplar aranıyor"), CEVAP("Sayfalar okunuyor") }
+    enum class Adim(val yazi: String) { SORU("Soru inceleniyor"), TELEFON("Soru telefonda çevriliyor"), KITAP("Kitaplar aranıyor"), CEVAP("Sayfalar okunuyor") }
 
     private val nesil = AtomicInteger()
     private val isci = Executors.newCachedThreadPool { Thread(it, "sor").apply { isDaemon = true } }
-    private val ana = Handler(Looper.getMainLooper())
+    private val ana by lazy { Handler(Looper.getMainLooper()) }
 
     fun birak() { nesil.incrementAndGet() }
 
@@ -55,49 +56,70 @@ object SorServisi {
         }
     }
 
-    private fun cevapla(app: Context, soru: String, kapsam: List<String>?, gecerli: () -> Boolean, adim: (Adim) -> Unit): SorSonucu {
+    private fun cevapla(app: Context, soru: String, kapsam: List<String>?, gecerli: () -> Boolean, adim: (Adim) -> Unit): SorSonucu = cevapla(
+        soru, gecerli, adim,
+        yz = { sistem, istek, yedekSn -> YapayZeka.sor(app, YzIsi.SOR, sistem, istek, yedekSn, json = true).second },
+        ara = { ifadeler ->
+            // Arama bağlantısı yalnız arama iş parçacığında kullanılır.
+            val bulunan = CompletableFuture<List<SorArama.Yer>>()
+            AramaServisi.sirada {
+                try {
+                    bulunan.complete(SorArama(KutuphaneDeposu.arama(app)).ara(soru, ifadeler, kapsam, ADAY) { !gecerli() })
+                } catch (t: Throwable) {
+                    bulunan.completeExceptionally(t)
+                }
+            }
+            bulunan.get()
+        },
+        telefon = if (TelefonModeli.hazir(app)) ({
+            runCatching { TelefonModeli.cevir(app, soru, if (Kelimeler.dil(soru) == "ar") "tr" else "ar") }.onFailure { Log.w(ETIKET, "Soru telefonda çevrilemedi", it) }.getOrNull()
+        }) else null,
+    )
+
+    /** [yz]: sistem yazısı, istek, yedek süresi → cevap. [telefon]: sorunun öteki dile çevirisi (telefondaki model), çeviremezse null. */
+    internal fun cevapla(
+        soru: String, gecerli: () -> Boolean, adim: (Adim) -> Unit, yz: (String, String, Long) -> String,
+        ara: (List<String>) -> List<SorArama.Yer>, telefon: (() -> String?)?,
+    ): SorSonucu {
         adim(Adim.SORU)
         var not: YapayZeka.Durdu? = null
         val ifadeler = try {
             // Okunamayan cevapta sorunun kendi kelimeleriyle sürer.
-            SorIstemi.sorguCoz(YapayZeka.sor(app, YzIsi.SOR, SorIstemi.SORGU, soru, YEDEK_SORGU_SN, json = true).second)
+            SorIstemi.sorguCoz(yz(SorIstemi.SORGU, soru, YEDEK_SORGU_SN))
         } catch (e: YapayZeka.Durdu) {
             not = e
             null
         }
-        if (ifadeler != null && ifadeler.isEmpty()) return SorSonucu(soru, emptyList(), emptyList())
+        if (ifadeler != null && ifadeler.isEmpty()) return SorSonucu(soru)
+        val ceviri = if (not != null && telefon != null && gecerli()) { adim(Adim.TELEFON); telefon() } else null
         adim(Adim.KITAP)
         val kokler = (ifadeler.orEmpty() + soru).flatMapTo(HashSet(), Kelimeler::kokler)
-        // Arama bağlantısı yalnız arama iş parçacığında kullanılır.
-        val bulunan = CompletableFuture<List<SorArama.Yer>>()
-        AramaServisi.sirada {
-            try {
-                bulunan.complete(SorArama(KutuphaneDeposu.arama(app)).ara(soru, ifadeler.orEmpty(), kapsam, ADAY) { !gecerli() })
-            } catch (t: Throwable) {
-                bulunan.completeExceptionally(t)
-            }
+        // Telefonun çevirisi ayrı aranır, iki sonuç sırayla karışır: sınavda tek aramadan iyi çıktı (SOR_SINAVI.md).
+        val asil = ara(ifadeler.orEmpty())
+        val adaylar = if (ceviri == null) asil else ara(listOf(ceviri)).let { c ->
+            (0 until maxOf(asil.size, c.size)).flatMap { listOfNotNull(asil.getOrNull(it), c.getOrNull(it)) }.distinctBy { it.kitap to it.sayfaNo }
         }
-        val adaylar = bulunan.get()
-        fun yer(y: SorArama.Yer, aralik: IntRange? = null) = y.bulgu(kokler, aralik).let { b ->
-            SorYeri(b, Kelimeler.boyama(if (aralik == null) b.pasaj.metin else y.metin.substring(aralik)))
+        fun yer(y: SorArama.Yer, araliklar: List<IntRange> = emptyList()) = y.bulgu(kokler, araliklar.firstOrNull()).let { b ->
+            SorYeri(b, if (araliklar.isEmpty()) Kelimeler.boyama(b.pasaj.metin) else araliklar.flatMap { Kelimeler.boyama(y.metin.substring(it)) }.distinct())
         }
         fun yakin() = adaylar.take(YAKIN).map { yer(it) }
-        if (adaylar.isEmpty() || not != null) return SorSonucu(soru, emptyList(), yakin(), not = not)
+        if (adaylar.isEmpty() || not != null) return SorSonucu(soru, yakin = yakin(), not = not)
         adim(Adim.CEVAP)
         val sayfalar = adaylar.map { y -> y.ad to Kelimeler.sade(y.metin.substring(SorKesiti.sec(y.metin, kokler, SAYFA_HARF))) }
         val cevap = try {
             val istek = SorIstemi.cevapSorusu(soru, sayfalar)
-            fun iste(i: String) = SorIstemi.cevapCoz(YapayZeka.sor(app, YzIsi.SOR, SorIstemi.CEVAP, i, YEDEK_CEVAP_SN, json = true).second, adaylar.map { it.esli })
+            fun iste(i: String) = SorIstemi.cevapCoz(yz(SorIstemi.CEVAP, i, YEDEK_CEVAP_SN), adaylar.map { it.esli })
             val ilk = iste(istek)
             if (ilk != null && (ilk.cumleler.isNotEmpty() || ilk.atilan == 0) || !gecerli()) ilk
             else runCatching { iste(istek + SorIstemi.YENIDEN) }.getOrNull() ?: ilk
         } catch (e: YapayZeka.Durdu) {
-            return SorSonucu(soru, emptyList(), yakin(), not = e)
-        } ?: return SorSonucu(soru, emptyList(), yakin(), not = YapayZeka.Durdu(YapayZeka.Sebep.YOGUN, "Cevap okunamadı; yeniden dene."))
-        val alinti = cevap.cumleler.groupBy { it.sayfa }.mapValues { it.value.first().yer }
+            return SorSonucu(soru, yakin = yakin(), not = e)
+        } ?: return SorSonucu(soru, yakin = yakin(), not = YapayZeka.Durdu(YapayZeka.Sebep.YOGUN, "Cevap okunamadı; yeniden dene."))
+        // Cümlesi olan sayfalar önce gelir; bir sayfanın bütün cümleleri kendi yerinde görünür.
+        val cumleler = cevap.cumleler.groupBy { it.sayfa }
         return SorSonucu(
-            soru, cevap.cumleler.map { SorCumlesi(it.metin, yer(adaylar[it.sayfa], it.yer)) },
-            cevap.sayfalar.map { yer(adaylar[it], alinti[it]) },
+            soru,
+            yerler = (cumleler.keys + cevap.sayfalar).map { s -> yer(adaylar[s], cumleler[s].orEmpty().map { it.yer }).copy(cumleler = cumleler[s].orEmpty().map { it.metin }) },
             yakin = if (cevap.sayfalar.isEmpty()) yakin() else emptyList(),
         )
     }

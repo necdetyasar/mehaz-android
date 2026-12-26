@@ -39,11 +39,29 @@ class YapayZekaTest {
     }
 
     @Test fun sebepler() {
-        assertEquals(YapayZeka.Sebep.ANAHTAR, sebep { sor { Sonuc.AgYok } })
-        assertEquals(YapayZeka.Sebep.AG, sebep { sor(bir) { Sonuc.AgYok } })
+        assertEquals(YapayZeka.Sebep.ANAHTAR, sebep { sor { Sonuc.AgYok(true) } })
+        assertEquals(YapayZeka.Sebep.AG, sebep { sor(bir) { Sonuc.AgYok(true) } })
         assertEquals(YapayZeka.Sebep.HAK, sebep { sor(bir, iki) { Sonuc.Gecici(bugunluk = true) } })
         YapayZeka.ayarDegisti()
         assertEquals(YapayZeka.Sebep.YOGUN, sebep { sor(bir, iki) { Sonuc.Gecici(bugunluk = it == "a") } })
+    }
+
+    /** 4.1.1'de kopan tek bağlantı "İnternet yok" deyip öteki sağlayıcıyı denemiyordu. */
+    @Test fun ulasilamayanSaglayicidanOtekineGecer() {
+        assertEquals("x:free", sor(bir, iki) { if (it in "ab") Sonuc.AgYok(false) else Sonuc.Metin("tamam") })
+        assertEquals(listOf("a", "x:free"), denenen)
+        fun yazi(internetYok: (String) -> Boolean) = runCatching { sor(bir, iki) { Sonuc.AgYok(internetYok(it)) } }.exceptionOrNull()!!.message
+        assertEquals("İnternet yok.", yazi { true })
+        assertEquals("Bağlantı kurulamadı.", yazi { it == "a" })
+        // Kopan bağlantı modeli dinlendirmez; hemen yeniden denenir.
+        assertEquals("a", sor(bir) { Sonuc.Metin("tamam") })
+    }
+
+    @Test fun telefonModelininTarifi() {
+        val t = TelefonTarifi.oku(File("src/main/assets/model/telefon.json").readText())
+        assertTrue(t.bayt > 1_000_000_000 && Regex("[0-9a-f]{64}").matches(t.ozet) && t.dosya.endsWith(".gguf"))
+        assertTrue(t.istem("نص", "tr").let { "Turkish" in it && it.endsWith("نص") && "{" !in it })
+        assertTrue("Arabic" in t.istem("soru", "ar"))
     }
 
     @Test fun openRouterinHakCevaplari() {

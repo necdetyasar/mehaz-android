@@ -45,17 +45,19 @@ object Dizinler {
 
     /** Bildirim başlığı: iki ayrı iş karışmasın (3.2.1, K83). */
     fun baslik(arama: DizinDurumu, tarama: HazirlikDurumu): String = when {
-        arama !is DizinDurumu.Hazirlaniyor && (tarama is HazirlikDurumu.Suruyor || tarama is HazirlikDurumu.Bekliyor) -> "Kitaplar Sor'a hazırlanıyor"
+        arama !is DizinDurumu.Hazirlaniyor && (tarama is HazirlikDurumu.Suruyor || tarama is HazirlikDurumu.Bekliyor) -> "Sor iyileştiriliyor"
         else -> "Arama dizini hazırlanıyor"
     }
+
+    /** Sor'un isteğe bağlı iyileştirmesi: kitaplar bu bitmeden de aranır, yazı önce onu söyler (K103). */
+    fun iyilestirme(hazir: Int, toplam: Int, sebep: String): String =
+        listOf("Kitaplar aranabilir", "%${hazir * 100L / toplam.coerceAtLeast(1)}", sebep).filter { it.isNotEmpty() }.joinToString(" · ")
 
     /** İki işin birlikte bildirimi: önce kelime dizini, o bitince Sor hazırlığı gösterilir. */
     fun ozet(arama: DizinDurumu, tarama: HazirlikDurumu): Triple<String, Int, Int> = when {
         arama is DizinDurumu.Hazirlaniyor -> ozet(arama)
-        tarama is HazirlikDurumu.Suruyor -> Triple(
-            "${sayi(tarama.hazir)} / ${sayi(tarama.toplam)} sayfa · %${tarama.hazir * 100L / tarama.toplam.coerceAtLeast(1)}", tarama.hazir, tarama.toplam,
-        )
-        tarama is HazirlikDurumu.Bekliyor -> Triple(tarama.sebep, tarama.hazir, tarama.toplam)
+        tarama is HazirlikDurumu.Suruyor -> Triple(iyilestirme(tarama.hazir, tarama.toplam, ""), tarama.hazir, tarama.toplam)
+        tarama is HazirlikDurumu.Bekliyor -> Triple(iyilestirme(tarama.hazir, tarama.toplam, tarama.sebep), tarama.hazir, tarama.toplam)
         else -> ozet(arama)
     }
 }

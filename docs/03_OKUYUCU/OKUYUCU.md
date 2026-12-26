@@ -37,7 +37,7 @@ Tema renkleri `reader.css` içindeki `[data-theme=…]` değerleridir. Okuyucu k
 - Kaydırıcı sürüklenirken yalnız numara değişir, bırakınca sayfa açılır.
 - Son okunan sayfa her açılışta kaydedilir.
 - Yer imi sayfa başınadır; ekle/kaldır bildirimi çıkar.
-- Seçim çubuğu: sarı, yeşil, pembe, not, kopyala. Vurgu tek paragraf içindedir. Not, sarı vurgu oluşturup not panelini açar.
+- Seçim çubuğu: sarı, yeşil, pembe, not, başlık, kopyala, paylaş; Arapça seçimde Mana (K103). Vurgu tek paragraf içindedir. Not, sarı vurgu oluşturup not panelini açar.
 - Vurguya dokununca: alıntı, renk, not, Sil, Kaydet.
 - Kaynaklı kopya: `— Kitap adı, s. N`; yazı arşivlerinde sayfa yerine yazı başlığı. Sistem kopyalamasında da eklenir.
 - İçindekiler: bulunulan başlık vurgulu ve görünür; üst başlıkları açık (Türkçe kitaplarda 1. düzey hep açık); başlıklarda arama en çok 250 sonuç.

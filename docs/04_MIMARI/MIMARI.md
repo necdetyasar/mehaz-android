@@ -11,6 +11,7 @@ Yalnız Android: telefon, tablet, katlanabilir. ARM64 gerçek cihaz, x86_64 emü
 | Veritabanı | **Paketli SQLite** (NDK ile derlenen amalgamation, FTS5 açık) + ince Kotlin erişim katmanı. Room yok. |
 | Eşzamanlılık | Coroutines, Flow/StateFlow, tek yönlü veri akışı |
 | Arka plan | Ön plan hizmeti (görünür uzun işler) |
+| Yedek çeviri (K103) | Telefondaki GGUF modeli, llama.cpp (`yz/TelefonModeli`, `native/nuqta/.../ceviri.h`); ağ kullanmaz |
 | Sor, hazırlık, tercüme | İnternetteki model, kullanıcının anahtarıyla (`app/yz`). Kod model adı bilmez (`docs/05_ARAMA_SOR/TERCUME.md`) |
 | OCR modelleri | Tesseract, ONNX Runtime (Waraqa), llama.cpp (Nuqta) |
 | Bağımlılık enjeksiyonu | Küçük el yazımı DI; gerekmedikçe kütüphane yok |

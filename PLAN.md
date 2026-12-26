@@ -31,7 +31,7 @@ Oku: `docs/08_KARARLAR.md` K101, `docs/05_ARAMA_SOR/ARAMA.md`, `docs/05_ARAMA_SO
 Telefonda: Sor'a dolaylı sorular ve süresi, kaynağa dokunma, sonuç kartları, bir sayfanın tercümesi, bildirim.
 
 ## Yapılmayacaklar
-Mim ve parçaları · bulut hesabı · sosyal akış · puan ve rozet · sözlük · telefonda dil modeli.
+Mim ve parçaları · bulut hesabı · sosyal akış · puan ve rozet · sözlük · telefonda sohbet modeli (yalnız yedek çeviri modeli vardır, K103).
 
 ---
 ## Görünürlük özeti

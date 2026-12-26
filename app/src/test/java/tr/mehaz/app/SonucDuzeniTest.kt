@@ -74,8 +74,8 @@ class SonucDuzeniTest {
             listOf("a:cat-04", "e:safii1", "p:safii1:0", "p:safii1:1", "p:safii1:2", "d:safii1", "s:safii1", "e:safii2", "p:safii2:0", "p:safii2:1", "s:safii2"),
             satirlar.map { it.anahtar },
         )
-        // Tek kitapta dal başlığı yok.
-        assertEquals("e:safii1", SonucDuzeni.satirlar(SonucDuzeni.grupla(kitaplar, listOf(s("safii1", 5))), emptyMap(), emptySet()).first().anahtar)
+        // Tek kitapta da dal başlığı görünür (K103).
+        assertEquals("a:cat-04", SonucDuzeni.satirlar(SonucDuzeni.grupla(kitaplar, listOf(s("safii1", 5))), emptyMap(), emptySet()).first().anahtar)
         val d = satirlar.filterIsInstance<SonucDuzeni.Satir.Devami>().single()
         assertEquals(2, d.kalan)
         assertTrue(d.yukleniyor)

@@ -81,10 +81,8 @@ object SonucDuzeni {
         eksik: Collection<String> = emptyList(),
     ): List<Satir> {
         val l = ArrayList<Satir>()
-        // Tek kitapta arama: dal başlığı gereksizdir.
-        val tek = gruplar.sumOf { it.eserler.size } == 1
         for (g in gruplar) {
-            if (!tek) l += Satir.AnaBaslik(g)
+            l += Satir.AnaBaslik(g)
             for (e in g.eserler) {
                 l += Satir.Eser(e, e.kitap.id in eksik)
                 val b = bulgular[e.kitap.id].orEmpty()

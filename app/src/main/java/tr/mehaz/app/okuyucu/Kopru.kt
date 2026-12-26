@@ -163,6 +163,7 @@ object Kopru {
                 kitap = kimlik(m["bk"]) ?: return null, sayfa = tamsayi(m["n"]) ?: return null, paragraflar = p,
                 onceki = (m["prev"] as? String)?.take(2000), bab = (m["sec"] as? String)?.take(300)?.ifBlank { null },
                 onden = m["pre"] == true, yenile = m["fresh"] == true,
+                yerel = tamsayi(m["yb"]), secim = m["pick"] == true, cevre = (m["ctx"] as? String)?.take(3000)?.ifBlank { null },
             ),
         )
     }
@@ -170,6 +171,7 @@ object Kopru {
     /** [json] doğrulanmış tercümedir ([tr.mehaz.app.tercume.TercumeMetni.yaz]). */
     fun tercumeYaniti(id: Int, y: tr.mehaz.app.tercume.TercumeServisi.Yanit): String = when (y) {
         is tr.mehaz.app.tercume.TercumeServisi.Yanit.Hazir -> "{\"id\":$id,\"ok\":true,\"tr\":${y.json}}"
+        is tr.mehaz.app.tercume.TercumeServisi.Yanit.Telefon -> "{\"id\":$id,\"ok\":true,\"yerel\":${y.json}}"
         is tr.mehaz.app.tercume.TercumeServisi.Yanit.Olmadi -> "{\"id\":$id,\"ok\":true,\"warn\":${MiniJson.tirnakla(y.mesaj)},\"set\":${y.ayar}}"
     }
 

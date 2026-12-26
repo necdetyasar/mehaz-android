@@ -1,5 +1,7 @@
 package tr.mehaz.app
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,6 +36,7 @@ import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
 import tr.mehaz.app.yz.SaglayiciTarifi
 import tr.mehaz.app.yz.SohbetBicimi
+import tr.mehaz.app.yz.TelefonModeli
 import tr.mehaz.app.yz.YzAyari
 import tr.mehaz.app.yz.YapayZeka
 import tr.mehaz.app.yz.YzIsi
@@ -87,6 +90,7 @@ internal fun YzSayfasi() {
             if (anahtarVar) ({ AyarSatiri(MehazIcons.pulse, "Dene", alt = if (deneniyor) "Deneniyor…" else durum, altRenk = if (hata && !deneniyor) MaterialTheme.colorScheme.error else null, onClick = { dene() }) }) else null,
         ).toTypedArray(),
     )
+    TelefonGrubu()
     Not("Kitap sayfaları ve soruların anahtarını girdiğin sağlayıcılara gider; notların gitmez", modifier = Modifier)
 
     if (adresAcik) YaziPenceresi("Adres", adres, "https://…/v1", gizli = false, not = null, onKapat = { adresAcik = false }) { y ->
@@ -104,6 +108,30 @@ internal fun YzSayfasi() {
         YzAyari.anahtarYaz(context, saglayici, a); anahtarAcik = false; degisti(); dene(); null
     }
     if (modelAcik) ModelSirasi(sunulan.orEmpty(), modeller, onKapat = { modelAcik = false }) { YzAyari.modellerYaz(context, saglayici, it); modelAcik = false; degisti() }
+}
+
+/** Telefondaki yedek model (K103): sağlayıcılara ulaşılamayınca internetsiz çalışır. */
+@Composable
+private fun TelefonGrubu() {
+    val context = LocalContext.current
+    val t = remember { TelefonModeli.tarif(context) }
+    val kurulu = remember(TelefonModeli.surum) { TelefonModeli.kurulu(context) }
+    var tarif by remember { mutableStateOf(false) }
+    var kaldir by remember { mutableStateOf(false) }
+    val secici = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u -> u?.let { TelefonModeli.ekle(context, it) } }
+    val ekleniyor = TelefonModeli.ekleniyor
+    AyarBasligi("Telefon modeli")
+    AyarGrubu({
+        if (kurulu && ekleniyor == null) ModelSatiri(
+            t.ad, t.boy, remember(TelefonModeli.surum) { TelefonModeli.aktif(context) }, onDegis = { TelefonModeli.aktif(context, it) },
+            menu = listOf("Kaldır" to { kaldir = true }),
+        ) else AyarSatiri(
+            MehazIcons.plus, "Model ekle", alt = ekleniyor?.let { "%$it" }, onClick = if (ekleniyor == null) ({ tarif = true }) else null,
+        )
+    })
+    TelefonModeli.hata?.let { Not(it, renk = MaterialTheme.colorScheme.error) }
+    if (tarif) TarifPenceresi(Tarif(t.ad, t.boy, t.adres, listOf(t.dosya)), onKapat = { tarif = false }) { tarif = false; secici.launch(arrayOf("*/*")) }
+    if (kaldir) KaldirPenceresi(t.ad, t.boy, onKapat = { kaldir = false }) { TelefonModeli.kaldir(context); kaldir = false }
 }
 
 /** Tek yazı kutulu pencere; [onKaydet] hata iletisi döndürürse kutu açık kalır. */

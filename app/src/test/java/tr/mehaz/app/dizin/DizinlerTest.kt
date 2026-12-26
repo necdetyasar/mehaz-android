@@ -26,10 +26,12 @@ class DizinlerTest {
     fun hazirlikKelimeDizinindenSonraGorunur() {
         val t = HazirlikDurumu.Suruyor(100, 2000)
         assertEquals("Arama dizini: 1 / 2 sayfa", Dizinler.ozet(DizinDurumu.Hazirlaniyor(1, 2), t).first)
-        assertEquals(Triple("100 / 2.000 sayfa · %5", 100, 2000), Dizinler.ozet(DizinDurumu.Hazir(5), t))
+        assertEquals(Triple("Kitaplar aranabilir · %5", 100, 2000), Dizinler.ozet(DizinDurumu.Hazir(5), t))
         // Kelime dizini bitmişken süren iş "dizin" diye görünmez (3.2.1).
-        assertEquals("Kitaplar Sor'a hazırlanıyor", Dizinler.baslik(DizinDurumu.Hazir(5), t))
+        assertEquals("Sor iyileştiriliyor", Dizinler.baslik(DizinDurumu.Hazir(5), t))
         assertEquals("Arama dizini hazırlanıyor", Dizinler.baslik(DizinDurumu.Hazirlaniyor(1, 2), t))
-        assertEquals("Pil az", Dizinler.ozet(DizinDurumu.Hazir(5), HazirlikDurumu.Bekliyor("Pil az", 1, 2)).first)
+        assertEquals("Kitaplar aranabilir · %50 · Pil az", Dizinler.ozet(DizinDurumu.Hazir(5), HazirlikDurumu.Bekliyor("Pil az", 1, 2)).first)
+        // Günlük pay bitince kullanıcı bir şey beklemez; sebep yazılmaz.
+        assertEquals("Kitaplar aranabilir · %1", Dizinler.ozet(DizinDurumu.Hazir(5), HazirlikDurumu.Bekliyor("", 1, 100)).first)
     }
 }

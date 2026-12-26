@@ -213,6 +213,10 @@ class KopruTest {
         assertEquals("باب", i.bab)
         for (b in listOf("""{"t":"tr","id":4,"bk":"k1","ps":[]}""", """{"t":"tr","id":4,"bk":"k 1","n":12,"ps":[]}""", """{"t":"tr","id":4,"bk":"k1","n":12,"ps":[["a","b"]]}"""))
             assertEquals(null, Kopru.cozumle(b))
+        assertEquals(null, i.yerel)
+        val s = (Kopru.cozumle("""{"t":"tr","id":4,"bk":"k1","n":12,"ps":[[3,"آخر"]],"yb":3,"pick":true,"ctx":"نص آخر"}""") as KopruIstegi.Tercume).istek
+        assertEquals(listOf(3, true, "نص آخر"), listOf(s.yerel, s.secim, s.cevre))
+        assertEquals("{\"id\":4,\"ok\":true,\"yerel\":[[3,\"mana\"]]}", Kopru.tercumeYaniti(4, tr.mehaz.app.tercume.TercumeServisi.Yanit.Telefon("[[3,\"mana\"]]")))
         assertEquals("{\"id\":4,\"ok\":true,\"warn\":\"a\\\"b\",\"set\":true}", Kopru.tercumeYaniti(4, tr.mehaz.app.tercume.TercumeServisi.Yanit.Olmadi("a\"b", true)))
     }
 }

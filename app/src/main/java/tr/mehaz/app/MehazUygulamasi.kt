@@ -17,6 +17,12 @@ class MehazUygulamasi : Application() {
         eskiModelleriSil()
     }
 
+    /** Uygulama arka plana geçti ya da bellek azaldı: telefondaki büyük model boştaysa bırakılır (K103). */
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= TRIM_MEMORY_BACKGROUND) tr.mehaz.app.yz.TelefonModeli.birak()
+    }
+
     /** 4.1.0 (K101): telefondaki Dil, Anlam ve Eleyici modelleri kalktı; dosyaları (birkaç GB) yer tutmasın. Nuqta ayrı klasördedir. */
     private fun eskiModelleriSil() {
         val k = File(filesDir, "modeller")

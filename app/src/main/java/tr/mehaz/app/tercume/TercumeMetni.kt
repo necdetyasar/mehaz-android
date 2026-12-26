@@ -64,12 +64,14 @@ Mana: Güneş doğarken namaz kılmak caiz değildir; güneş batarken de yalnı
         return r
     }
 
-    fun soru(b: KitapBaglami, oncekiSayfa: String?, parcalar: List<Parca>): String = buildString {
+    /** [cevre]: çevrilen yer seçilmiş bir ibareyse geçtiği paragraf. */
+    fun soru(b: KitapBaglami, oncekiSayfa: String?, parcalar: List<Parca>, cevre: String? = null): String = buildString {
         append("Kitap: ").append(b.kitap)
         b.muellif?.let { append(" — ").append(it) }
         b.dal?.let { append("\nİlim dalı: ").append(it) }
         b.bab?.let { append("\nBab: ").append(it) }
         oncekiSayfa?.trim()?.takeIf { it.isNotEmpty() }?.let { append("\nÖnceki sayfanın sonu (yalnız bağlam, çevirme): … ").append(it.takeLast(ONCEKI_HARF).substringAfter(' ')) }
+        cevre?.let { append("\nMetnin geçtiği yer (yalnız bağlam, çevirme): ").append(it) }
         parcalar.forEachIndexed { i, p -> append("\n\n[").append(i + 1).append("]\n").append(p.metin) }
     }
 
@@ -93,6 +95,10 @@ Mana: Güneş doğarken namaz kılmak caiz değildir; güneş batarken de yalnı
 
     /** Paragraf başına ibareler; null: tercüme alınamadı. */
     data class Sonuc(val blok: Int, val ibareler: List<KirikMana.Satir>?)
+
+    /** Telefondaki modelin toplu manası: paragraf → Türkçesi. */
+    fun topluYaz(l: Map<Int, String>): String = MiniJson.yaz(l.map { (b, t) -> listOf(b, t) })
+    fun topluOku(json: String): Map<Int, String> = (MiniJson.oku(json) as List<*>).associate { o -> (o as List<*>).let { (it[0] as Double).toInt() to it[1] as String } }
 
     fun yaz(l: List<Sonuc>): String = MiniJson.yaz(l.map { s -> listOf(s.blok, s.ibareler?.map { listOf(it.arapca, it.mana, it.uyari) }) })
 

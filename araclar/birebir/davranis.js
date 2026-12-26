@@ -8,7 +8,10 @@ async function ac(br,bk,n,state={}){
  await p.addInitScript(([veri,bk,n,state])=>{window.LOG=[];
   window.mehaz={postMessage(s){const m=JSON.parse(s);LOG.push(m);const r=o=>setTimeout(()=>window.mehaz.onmessage({data:JSON.stringify(o)}),1);
    if(m.t==='init')r({id:m.id,ok:true,meta:veri.meta,state:Object.assign({prefs:{},marks:[],hls:[],pos:{},last:null},state),open:{bk,n},sa:{top:24,bottom:16},features:{search:false}});
-   else if(m.t==='page')r({id:m.id,ok:true,page:veri.pages[m.bk][m.pi]});}};
+   else if(m.t==='page')r({id:m.id,ok:true,page:veri.pages[m.bk][m.pi]});
+   /* Tercüme: kırık mana; window.TELEFON açıksa sayfa telefondaki modelden paragraf paragraf gelir. */
+   else if(m.t==='tr'){const kir=t=>{const k=t.split(' '),l=[];for(let i=0;i<k.length;i+=2)l.push([k.slice(i,i+2).join(' '),'mana '+(i/2+1),null]);return l};
+    if(m.yb!=null)setTimeout(()=>r({id:m.id,ok:true,tr:[[m.yb,'Telefonun manası '+m.yb]]}),60);else if(window.TELEFON&&!m.pick)r({id:m.id,ok:true,yerel:[]});else r({id:m.id,ok:true,tr:m.ps.map(x=>[x[0],kir(x[1])])})}}};
  },[veri,bk,n,state]);
  await p.goto(B+'/okuyucu/index.html');await p.waitForTimeout(900);return p;
 }
@@ -45,13 +48,13 @@ const pn=p=>p.$eval('#pn',e=>e.textContent.trim());
  await p.tap('#bmb');await p.waitForTimeout(400);ok('Yer imi kaldırılınca bildirim',(await p.$eval('#toast',e=>e.textContent)).length>0,await p.$eval('#toast',e=>e.textContent));
  // Seçim çubuğu
  const sec=async()=>{await p.evaluate(()=>{const el=document.querySelector('#page p');const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const t=w.nextNode();const r=document.createRange();r.setStart(t,0);r.setEnd(t,10);getSelection().removeAllRanges();getSelection().addRange(r);document.dispatchEvent(new Event('selectionchange'))});await p.waitForTimeout(500)};
- await sec();ok('Seçim çubuğu: sarı, yeşil, pembe, not, kopyala',(await p.$$eval('#selbar button',b=>b.map(x=>x.dataset.a).join(',')))==='h1,h2,h3,note,copy');
+ await sec();ok('Seçim çubuğu: sarı, yeşil, pembe, not, başlık, kopyala, paylaş; Türkçe kitapta Mana yok',(await p.$$eval('#selbar button',b=>b.map(x=>x.dataset.a).join(',')))==='h1,h2,h3,note,toc,copy,share');
  await p.tap('#selbar [data-a="copy"]');await p.waitForTimeout(300);
  const kopya=(await log(p)).filter(m=>m.t==='copy').pop();ok('Kaynaklı kopya (— Kitap adı, s. N)',kopya&&/— Örnek Türkçe Kitap, s\. 1/.test(kopya.text),kopya&&JSON.stringify(kopya.text));
  await sec();await p.tap('#selbar [data-a="note"]');await p.waitForTimeout(500);
  ok('Not: sarı vurgu oluşturup not panelini açar',(await p.$('.hl.h1'))&&(await p.$eval('#sheet',e=>e.classList.contains('on')))&&(await p.$('#hn')));
  await p.tap('#bd');await p.waitForTimeout(400);ok('Panel dışına dokununca kapanır',!(await p.$eval('#sheet',e=>e.classList.contains('on'))));
- await p.tap('.hl');await p.waitForTimeout(400);ok('Vurguya dokununca: alıntı, renk, not, Sil, Kaydet',(await p.$('#sheet .pv'))&&(await p.$$('#sheet [data-c]')).length===3&&(await p.$('#hn'))&&(await p.$('#hd'))&&(await p.$('#hs')));
+ await p.tap('.hl');await p.waitForTimeout(400);await p.tap('#selbar [data-v=not]');await p.waitForTimeout(400);ok('Vurguya dokununca: alıntı, renk, not, Sil, Kaydet',(await p.$('#sheet .pv'))&&(await p.$$('#sheet [data-c]')).length===3&&(await p.$('#hn'))&&(await p.$('#hd'))&&(await p.$('#hs')));
  await p.tap('#sheet [data-close]');await p.waitForTimeout(400);ok('Panel ✕ ile kapanır',!(await p.$eval('#sheet',e=>e.classList.contains('on'))));
  await sec();await p.tap('#nxt');await p.waitForTimeout(500);ok('Sayfa değişince seçim çubuğu kapanır (M8)',!(await p.$eval('#selbar',e=>e.classList.contains('on'))));
  // İçindekiler
@@ -76,6 +79,26 @@ const pn=p=>p.$eval('#pn',e=>e.textContent.trim());
  await p.context().close();
  p=await ac(br,'ornekar',1);
  ok('Arapça kitapta alt çubuk sağdan sola',await p.$eval('#rBot',e=>getComputedStyle(e).direction==='rtl'||getComputedStyle(e).flexDirection.includes('reverse')),await p.$eval('#rBot',e=>getComputedStyle(e).direction+'/'+getComputedStyle(e).flexDirection));
+ // Mana (K103): seçilen yerin kırık manası
+ const govde=()=>p.$eval('#page',e=>e.textContent);const asil=await govde();
+ const secAr=(a,z)=>p.evaluate(async([a,z])=>{const el=[...document.querySelectorAll('#page [data-b]')].find(e=>/[\u0621-\u064A]/.test(e.textContent)&&e.textContent.trim().split(/\s+/).length>7);const C=[],w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);for(let t;t=w.nextNode();)if(!t.parentElement.closest("sup"))for(let i=0;i<t.data.length;i++)if(/\S/.test(t.data[i]))C.push([t,i]);const r=document.createRange();r.setStart(C[a][0],C[a][1]);r.setEnd(C[z][0],C[z][1]+1);getSelection().removeAllRanges();getSelection().addRange(r);document.dispatchEvent(new Event('selectionchange'));await new Promise(x=>setTimeout(x,400))},[a,z]);
+ await secAr(6,16);ok('Arapça seçimde Mana düğmesi',await p.$('#selbar [data-a="mana"]'));
+ await p.tap('#selbar [data-a="mana"]');await p.waitForTimeout(500);
+ const ist=(await log(p)).filter(m=>m.t==='tr').pop();
+ ok('Yalnız seçilen yer, tam kelimelerle istenir',ist&&ist.pick===true&&ist.ps.length===1&&asil.replace(/\s+/g,' ').includes(ist.ps[0][1])&&ist.ctx.includes(ist.ps[0][1])&&ist.ctx.length>ist.ps[0][1].length,JSON.stringify(ist));
+ const kr=()=>p.$$eval('.kr',l=>l.map(e=>e.textContent).join(' '));
+ ok('Mana seçilen yerin altında',(await kr()).replace(/\s/g,'')===ist.ps[0][1].replace(/\s/g,''),await kr());
+ ok('Kitabın yazısı değişmez',(await govde())===asil);
+ await p.screenshot({path:process.argv[2]+'/out/mana.png'});
+ await p.tap('#prv');await p.waitForTimeout(500);await p.tap('#nxt');await p.waitForTimeout(500);ok('Sayfaya dönünce mana durur',(await p.$$('.kr')).length>0);
+ await secAr(6,16);await p.tap('#selbar [data-a="mana"]');await p.waitForTimeout(400);ok('Aynı yerde Mana kaldırır',!(await p.$('.kr')));
+ // Telefondaki model (K103)
+ await p.evaluate(()=>{window.TELEFON=true});await p.tap('#trk');await p.waitForTimeout(1500);
+ const say=(await log(p)).filter(m=>m.t==='tr'&&!m.pick&&m.yb==null)[0].ps.length;
+ ok('Telefondaki model: her paragrafın altında',(await p.$$('.trm.tam')).length===say,(await p.$$('.trm.tam')).length+'/'+say);
+ ok('Telefondaki model bitince yazar',(await p.$eval('.trm.ust',e=>e.textContent))==='Telefondaki model çevirdi');
+ await p.screenshot({path:process.argv[2]+'/out/telefon.png'});
+ await p.tap('#trk');await p.waitForTimeout(300);ok('Tercüme kapanınca temizlenir',!(await p.$('.trm'))&&(await govde())===asil);
  await p.context().close();
  for(const [a,v,e] of sonuc)console.log((v?'✔':'✘')+' '+a+(e&&!v?'  ['+e+']':''));
  await br.close();

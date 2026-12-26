@@ -60,13 +60,14 @@ object SohbetBicimi {
         /** Ek ayar kabul edilmedi ya da model adı yanlış. */
         data object Uymadi : Sonuc
         data object AnahtarGecersiz : Sonuc
-        data object AgYok : Sonuc
+        /** Sunucuya ulaşılamadı; [internetYok]: adres de bulunamadı. */
+        data class AgYok(val internetYok: Boolean) : Sonuc
     }
 
     fun coz(c: Ag.Cevap): Sonuc = coz(c.durum, c.metin)
 
     fun coz(durum: Int, metin: String): Sonuc = when {
-        durum == Ag.AG_YOK -> Sonuc.AgYok
+        durum == Ag.AG_YOK || durum == Ag.KOPTU -> Sonuc.AgYok(durum == Ag.AG_YOK)
         durum == Ag.IZINSIZ -> Sonuc.Uymadi
         durum in 200..299 -> {
             val secim = runCatching { ((MiniJson.oku(metin) as Map<*, *>)["choices"] as List<*>)[0] as Map<*, *> }.getOrNull()

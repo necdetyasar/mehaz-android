@@ -100,12 +100,12 @@ object Hazirlayici {
                     sira = (if (giden.size < dolu.size) l[dolu[giden.size]].sira else l.last().sira + 1)
                     if (giden.isEmpty()) continue
                     if (app.getSystemService(PowerManager::class.java).isPowerSaveMode) { sebep = "Pil tasarrufu açık"; break@kitap }
-                    if (!hakVar(app, giden.size)) { sebep = "Bugünlük tamam, yarın sürecek"; break@kitap }
+                    if (!hakVar(app, giden.size)) { sebep = ""; break@kitap }
                     val cevap = try {
                         iste(app, giden.map { metinler[it] })
                     } catch (e: YapayZeka.Durdu) {
                         sebep = when (e.sebep) {
-                            YapayZeka.Sebep.HAK -> "Bugünlük tamam, yarın sürecek"
+                            YapayZeka.Sebep.HAK -> ""
                             else -> e.message
                         }
                         break@kitap

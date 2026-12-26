@@ -10,7 +10,7 @@ Uygulama bu ekranla açılır. Kutunun altında üç kip: **Bul · Sor · Tercü
 - **Sonuçlar:** kutu daralıp en üste geçer, solunda yuvarlak geri oku; alt çubuk gizlenir, geri ile ana ekrana dönülür. Sonuçlar ana ilim dalı → kitap kartı düzenindedir (K101); kitap başına 3 yer, altta "Devamı (N)". Kur'an-ı Kerim ve meal en üsttedir. Arapça pasaj sağdan soladır. Dizin eksikse "kısmî sonuç"; süzgeç yüzünden sonuç yoksa sebep ve "Süzgeci kaldır".
 - Pasaja dokununca okuyucu tam yerde, boyalı açılır; geri dönünce sonuçlar ve kaydırma yerindedir. Kaydet simgesi pasajı Defterim › Pasajlar'a ekler ya da kaldırır (K34).
 
-- **Sor** (K101): üstte cevap kartı, her cümlenin altında kitap ve sayfa; dokununca o yer boyalı açılır. Altında kitap kartları.
+- **Sor** (K101, K103): kitap kartları; cevabın her cümlesi dayandığı yerin içinde, kitabın parçasının üstünde yazar. Dokununca o yer boyalı açılır. Yapay zekâya ulaşılamazsa sebebi ve bulunan yerler.
 - Kutu boşken üç örnek (K92); dokununca aranır.
 - **N yeri kaydet** (K93): ekrana gelmiş ve henüz kayıtlı olmayan yerleri Pasajlar'a alır; yerine "N yer kaydedildi · Geri al" gelir.
 
@@ -35,9 +35,9 @@ Alt çubukta kendi sekmesi.
 ## Ayarlar
 Kök (K86) dört grup: **Görünüm** · **Yapay zekâ, Arama, Okuma** · **Yedekleme, Depolama, Bakım** · **Hakkında**. Satırda ad ve sağda o anki değer. Alt sayfalarda sol üstte yuvarlak geri oku; ok ve kenardan kaydırma bir önceki sayfaya döner. Seçimler satırın hizasında açılan menüyle.
 - **Görünüm:** Renk modu (Açık · Koyu · Sepya · Sistem), Yazı tipi, Yazı boyutu, Cam efekti, Hareketi azalt. Okuma ayarları okuyucunun içindedir.
-- **Yapay zekâ:** sağlayıcı, anahtar kutusu, model sırası, Dene.
+- **Yapay zekâ:** sağlayıcı, anahtar kutusu, model sırası, Dene; altta **Telefon modeli** (K103).
 - **Okuma:** yerleşik OCR ve isteğe bağlı Nuqta.
-- **Arama:** kelime dizini, Sor hazırlığı. İlerleme bildirimine dokununca bu sayfa açılır.
+- **Arama:** kelime dizini, Sor iyileştirmesi. İlerleme bildirimine dokununca bu sayfa açılır.
 - **Yedekleme:** Kişisel / Tam, **Haftalık yedek** (K92); geri yüklemede önce deneme gösterimi.
 - **Depolama:** toplam ve dağılım; Orijinaller, Temizlik. **Bakım** (K93): sorun yoksa yalnız durum; veritabanı, kayıtlar ve cihaz **Ayrıntı**'da. Yıkıcı işlemden önce etki özeti ve ayrı onay.
 - **Hakkında:** sürüm, Gizlilik, Lisanslar.

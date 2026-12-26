@@ -48,7 +48,7 @@ import tr.mehaz.app.kutuphane.KitapListesi
 import tr.mehaz.app.kutuphane.Kitaplar
 
 /** Eklenecek dosya nereden iner; "Ekle"ye dokununca gösterilir. Model dosyasını uygulama indirmez, kullanıcı indirir. */
-private class Tarif(val ad: String, val boy: String, val adres: String, val dosyalar: List<String>)
+internal class Tarif(val ad: String, val boy: String, val adres: String, val dosyalar: List<String>)
 
 private val NUQTA_TARIFI = Tarif("Nuqta", "765 MB", "huggingface.co/SalahALHaismawi/Nuqta-Arabic-OCR-0.8B-GGUF", listOf(Nuqta.Dosya.Q4.ad, Nuqta.Dosya.MMPROJ.ad))
 
@@ -113,7 +113,7 @@ internal fun OkumaSayfasi() {
 
 /** Dosyanın adresi ve adı; "Dosya seç" indirilen dosyayı seçtirir. */
 @Composable
-private fun TarifPenceresi(t: Tarif, onKapat: () -> Unit, onSec: () -> Unit) {
+internal fun TarifPenceresi(t: Tarif, onKapat: () -> Unit, onSec: () -> Unit) {
     val context = LocalContext.current
     AlertDialog(
         onDismissRequest = onKapat,
@@ -136,7 +136,7 @@ private fun TarifPenceresi(t: Tarif, onKapat: () -> Unit, onSec: () -> Unit) {
 }
 
 @Composable
-private fun KaldirPenceresi(ad: String, boy: String, onKapat: () -> Unit, onKaldir: () -> Unit) {
+internal fun KaldirPenceresi(ad: String, boy: String, onKapat: () -> Unit, onKaldir: () -> Unit) {
     AlertDialog(
         onDismissRequest = onKapat,
         title = { Text("“$ad” kaldırılsın mı?") },
@@ -148,7 +148,7 @@ private fun KaldirPenceresi(ad: String, boy: String, onKapat: () -> Unit, onKald
 
 /** Model satırı: adı, boyu ve Aktif/Pasif anahtarı; satıra dokununca menü. */
 @Composable
-private fun ModelSatiri(ad: String, boy: String, aktif: Boolean, onDegis: (Boolean) -> Unit, menu: List<Pair<String, () -> Unit>>) {
+internal fun ModelSatiri(ad: String, boy: String, aktif: Boolean, onDegis: (Boolean) -> Unit, menu: List<Pair<String, () -> Unit>>) {
     var acik by remember { mutableStateOf(false) }
     Box {
         AyarSatiri(
@@ -166,4 +166,4 @@ private fun ModelSatiri(ad: String, boy: String, aktif: Boolean, onDegis: (Boole
     }
 }
 
-private fun boyutYaz(b: Long): String = if (b >= 1_000_000_000) String.format(java.util.Locale.forLanguageTag("tr"), "%.1f GB", b / 1e9) else "${b / 1_000_000} MB"
+internal fun boyutYaz(b: Long): String = if (b >= 1_000_000_000) String.format(java.util.Locale.forLanguageTag("tr"), "%.1f GB", b / 1e9) else "${b / 1_000_000} MB"

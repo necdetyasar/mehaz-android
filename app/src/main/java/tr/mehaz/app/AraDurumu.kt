@@ -218,16 +218,16 @@ class AraState {
         SorServisi.sor(context, sorgu.trim(), kapsam?.map { it.id }, adim = { sonuc = AramaSonucu.Calisiyor(adim = it.yazi) }) { r ->
             r.fold(
                 // Yapay zekâya ulaşılamadıysa bulunan yakın yerler doğrudan görünür.
-                onSuccess = { s -> yerlestir(s, hepsi, if (s.not != null) s.yakin else s.yerler) },
+                onSuccess = { s -> yerlestir(s, hepsi, s.gosterilecek) },
                 onFailure = { sonuc = AramaSonucu.Uyari("Soru aranamadı.") },
             )
         }
     }
 
     private fun yerlestir(s: SorSonucu, kitaplar: List<KitapKaydi>, yerler: List<SorYeri>) {
-        val eser = yerler.map { it.bulgu }.groupBy { it.kitap }
+        val eser = yerler.groupBy { it.bulgu.kitap }
         bulgular.clear()
-        eser.forEach { (k, l) -> bulgular[k] = l.take(SonucDuzeni.ILK) }
+        eser.forEach { (k, l) -> bulgular[k] = l.take(maxOf(SonucDuzeni.ILK, l.count { it.cumleler.isNotEmpty() })).map { it.bulgu } }
         sonuc = AramaSonucu.Cevap(s, kitaplar, yerler, SonucDuzeni.grupla(kitaplar, eser.map { (k, l) -> LafizArama.KitapSayisi(k, l.size) }, sirali = true))
     }
 
