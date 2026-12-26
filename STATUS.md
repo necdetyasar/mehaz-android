@@ -1,7 +1,7 @@
 # Durum
 
 - Tarih: 26 Aralık 2026
-- Sürüm: **4.1.2 (123)** (K103: kopmayan bağlantı, Sor boş kalmaz, telefondaki yedek çeviri modeli, Mana). Telefonda denenmedi. Bağımsız denetçi çalıştırılmadı.
+- Sürüm: **4.1.2 (123)** (K103: kopmayan bağlantı, Sor boş kalmaz, telefondaki yedek çeviri modeli, Mana). APK: `9516649`, CI 52009471831 başarılı, SHA-256 `9a9beedcb0a3a2aec5c4a697cabc5867054ff407c4fe59117596aad98bbaade6`. Telefonda denenmedi. Bağımsız denetçi çalıştırılmadı.
 - Önceki: **4.1.1 (122)** (K102: sağlayıcılar arası kendiliğinden geçiş). APK: `ccf09ac`, CI 51996427474 başarılı, SHA-256 `c411c34570cca56e621fe2ce6e08fb44bb69c3a51db7ff3ad2b80dc3f904a5e8`. Telefonda kuruldu, iki anahtar çalıştı; Sor'da "İnternet yok" ve boş ekran görüldü. Bağımsız denetçi çalıştırılmadı.
 - Önceki: **4.1.0 (121)** (K101: kaynaklı cevap, satır altı kırık mana, telefonda dil modeli yok). APK: `adb76a0`, CI 51960584448 başarılı, SHA-256 `b92ed178d50ed8d30e498d324620a785818e37826c56ac6a480c6292856f960a`. Telefonda denenmedi. Bağımsız denetçi çalıştırılmadı.
 - Önceki sürüm: 4.0.1 (120) (K100). APK: `fa1ddcf`, CI 51928979608 başarılı, SHA-256 `d512ef320f63aac629a7571ab678e6a61da97cef834d22182868efc35da4a144`. Telefonda kuruldu. Daha eskileri git geçmişindedir (`git show fa1ddcf:STATUS.md`).
