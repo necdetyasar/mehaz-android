@@ -195,15 +195,6 @@ class KopruTest {
     }
 
     @Test
-    fun manaIstegiDenetlenir() {
-        assertEquals(KopruIstegi.Mana("k1", 12, "الماء طاهر"), Kopru.cozumle("""{"t":"mana","bk":"k1","n":12,"text":" الماء طاهر "}"""))
-        assertNull(Kopru.cozumle("""{"t":"mana","bk":"k1","n":12,"text":"yalnız Türkçe"}"""))
-        assertNull(Kopru.cozumle("""{"t":"mana","bk":"../x","n":12,"text":"الماء"}"""))
-        assertNull(Kopru.cozumle("""{"t":"mana","bk":"k1","text":"الماء"}"""))
-        assertNull(Kopru.cozumle("""{"t":"mana","bk":"k1","n":1,"text":"${"ب".repeat(Kopru.EN_BUYUK_MANA + 1)}"}"""))
-    }
-
-    @Test
     fun baslatYanitiKapakBilgisi() {
         val m = MiniJson.oku(Kopru.baslatYaniti(1, "[]", null, "ornektr", null, 0, 0, true, kapakRengi = 0x5E2B33L, cilt = "2. cilt")) as Map<*, *>
         val c = m["cover"] as Map<*, *>
@@ -211,22 +202,5 @@ class KopruTest {
         assertEquals("2. cilt", c["vol"])
         val bos = MiniJson.oku(Kopru.baslatYaniti(1, "[]", null, "ornektr", null, 0, 0, true)) as Map<*, *>
         assertNull((bos["cover"] as Map<*, *>)["bg"])
-    }
-
-
-    @Test
-    fun sesliOkumaIstegi() {
-        val d = Kopru.cozumle("""{"t":"say","bk":"a","s":3,"first":true,"last":false,"parts":[[4,0,"Bir.",2],[4,1,"İki.",0]]}""") as KopruIstegi.Dinle
-        assertEquals(listOf(KopruIstegi.Dinle.Parca(4, 0, "Bir.", 2), KopruIstegi.Dinle.Parca(4, 1, "İki.", 0)), d.parcalar)
-        assertTrue(d.ilk && !d.son)
-        assertEquals(KopruIstegi.Sus, Kopru.cozumle("""{"t":"hush"}"""))
-        for (b in listOf(
-            """{"t":"say","bk":"a","s":0,"parts":[]}""", """{"t":"say","bk":"../a","s":1,"parts":[]}""",
-            """{"t":"say","bk":"a","s":1,"parts":[[-1,0,"x",0]]}""", """{"t":"say","bk":"a","s":1,"parts":[[1,0,5,0]]}""", """{"t":"say","bk":"a","s":1}""",
-        )) assertNull(b, Kopru.cozumle(b))
-        val y = MiniJson.oku(Kopru.okunanYer(3, 4, 1, 0, 2)) as Map<*, *>
-        assertEquals(mapOf("t" to "say", "s" to 3.0, "pi" to 4.0, "b" to 1.0, "c" to 0.0, "k" to 2.0), y)
-        assertEquals(false, (MiniJson.oku(Kopru.okumaBitti(3, false)) as Map<*, *>)["end"])
-        assertEquals(true, (MiniJson.oku(Kopru.okunacakYok(3)) as Map<*, *>)["none"])
     }
 }

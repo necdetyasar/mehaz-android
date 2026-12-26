@@ -3,7 +3,7 @@ package tr.mehaz.app.dizin
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import tr.mehaz.app.kutuphane.DizinDurumu
-import tr.mehaz.app.mim.TaramaDurumu
+import tr.mehaz.app.model.TaramaDurumu
 
 class DizinlerTest {
     @Test

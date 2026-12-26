@@ -16,14 +16,6 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- Hatırlatmanın tam vaktinde gelmesi (3.3.1, K85). Android 14+ kendiliğinden vermez; kullanıcı ayarlardan açar, açmazsa izinsiz alarm kullanılır. -->
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
-
-    <!-- Dinleme (3.4.0, K90): mikrofon yalnız düğmeye basınca açılır; ses kaydedilmez, telefondan çıkmaz. -->
-    <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <uses-feature android:name="android.hardware.microphone" android:required="false" />
-    <!-- Mim kilidi (3.5.0, K92): parmak izini telefon sorar ve denetler, uygulama görmez. -->
-    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 
     <application
         android:name=".MehazUygulamasi"
@@ -105,26 +97,6 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
-        </receiver>
-        <!-- Hatırlatma (3.3.1, K85): alarmın varışı, bildirim düğmeleri, telefon açılınca yeniden kurma. -->
-        <receiver
-            android:name=".hatirlatma.HatirlatmaAlicisi"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="android.intent.action.BOOT_COMPLETED" />
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-            </intent-filter>
-        </receiver>
-        <!-- Ana ekran aracı (3.6.0, K93): bugünün ezberi ve kalınan kitap. -->
-        <receiver
-            android:name=".arac.AnaEkranAraci"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/ana_ekran_araci" />
         </receiver>
         <!-- Görev 11.5: kamerayla sayfa çekimi; kamera uygulamasına yalnız çekilen dosya için geçici yazma izni. -->
         <provider

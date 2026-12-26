@@ -1,5 +1,5 @@
 # Ekranlar (3.6.0)
-Referans genişlik 360dp; 320dp ve büyük yazı tipiyle denenir; 600/840dp uyarlanır. Kenar 16dp, öğe arası 12dp, dokunma hedefi en az 48dp. Adlar: `URUN.md`. Gelecek Mim ve Vird ekranları: `docs/05_ARAMA_MIM/EKRANLAR_MIM_VIRD.md`.
+Referans genişlik 360dp; 320dp ve büyük yazı tipiyle denenir; 600/840dp uyarlanır. Kenar 16dp, öğe arası 12dp, dokunma hedefi en az 48dp. Adlar: `URUN.md`. Gelecek Mim ve Vird ekranları: `docs/05_ARAMA_SOR/EKRANLAR_MIM_VIRD.md`.
 
 ## Araştır
 Kitaplarda kelime araması (K69, K70, K76). Uygulama bu ekranla açılır.

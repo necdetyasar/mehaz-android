@@ -18,7 +18,7 @@ class YedekHatasi(mesaj: String) : Exception(mesaj)
 
 /**
  * Yedek kapsamı (VERI.md "Yedek"). [KISISEL]: kitap kataloğu (ad, müellif, ilim dalı, cilt) ve kişisel veri
- * (son konum, yer imi, vurgu, not, pasaj, düzeltilen ve kontrol edilen sayfalar, Mim sohbetleri, ezber defteri, okuyucu ayarları); kitap sayfaları ve arama dizini yok, küçüktür.
+ * (son konum, yer imi, vurgu, not, pasaj, düzeltilen ve kontrol edilen sayfalar, okuyucu ayarları); kitap sayfaları ve arama dizini yok, küçüktür.
  * [TAM]: bütün kütüphane veritabanı (kitap sayfaları ve arama dizini dahil).
  */
 enum class YedekKapsami(val ad: String) { KISISEL("kisisel"), TAM("tam") }
@@ -32,14 +32,8 @@ data class YedekSayilari(
     val vurgu: Int,
     val not: Int,
     val pasaj: Int,
-    /** Mim sohbetleri (v7). Eski yedeklerin manifestinde yoktur; 0 sayılır. */
-    val sohbet: Int = 0,
     /** Kullanıcının düzelttiği ya da kontrol ettiği sayfalar (v13). Eski manifestte yoktur; 0 sayılır. */
     val duzeltme: Int = 0,
-    /** Mim'in hafızası (v15); yalnız kullanıcı seçtiyse yedektedir. */
-    val hafiza: Int = 0,
-    /** Ezber defterindeki bölümler (v16). Eski manifestte yoktur; 0 sayılır. */
-    val ezber: Int = 0,
 )
 
 data class YedekDosyasi(val yol: String, val boyut: Long, val sha256: String)
@@ -68,7 +62,7 @@ data class YedekManifesti(
             "sayilar" to linkedMapOf(
                 "kitap" to sayilar.kitap, "sayfa" to sayilar.sayfa, "konum" to sayilar.konum,
                 "yer_imi" to sayilar.yerImi, "vurgu" to sayilar.vurgu, "not" to sayilar.not, "pasaj" to sayilar.pasaj,
-                "sohbet" to sayilar.sohbet, "duzeltme" to sayilar.duzeltme, "hafiza" to sayilar.hafiza, "ezber" to sayilar.ezber,
+                "duzeltme" to sayilar.duzeltme,
             ),
             "dosyalar" to dosyalar.map { linkedMapOf("yol" to it.yol, "boyut" to it.boyut, "sha256" to it.sha256) },
         ),
@@ -100,8 +94,7 @@ object Yedek {
 
     /**
      * [kaynak] veritabanının yedeğini [hedef] ZIP dosyasına yazar. [calisma] geçici dosyalar içindir; iş bitince
-     * boşaltılır. [ayarlarJson] bir JSON nesnesi olmalıdır. [hafiza]: Mim'in hafızası da girsin mi (kullanıcı seçer,
-     * varsayılan hayır). Hata olursa [hedef] oluşmaz.
+     * boşaltılır. [ayarlarJson] bir JSON nesnesi olmalıdır. Hata olursa [hedef] oluşmaz.
      */
     fun al(
         kaynak: File,
@@ -112,7 +105,6 @@ object Yedek {
         hedef: File,
         iptal: () -> Boolean = { false },
         zaman: Long = System.currentTimeMillis(),
-        hafiza: Boolean = false,
         ilerleme: (YedekIlerlemesi) -> Unit = {},
     ): YedekManifesti {
         require(MiniJson.oku(ayarlarJson) is Map<*, *>) { "ayarlar bir JSON nesnesi olmalı" }
@@ -136,27 +128,18 @@ object Yedek {
             Veritabani.ac(anlik).use { s ->
                 sema = s.semaSurumu
                 if (sema < 1 || sema > KutuphaneSemasi.GECISLER.size) throw YedekHatasi("Veritabanı sürümü tanınmadı ($sema).")
-                val yolVar = s.tek("SELECT 1 FROM sqlite_master WHERE name='approach'") { 1 } != null && (s.tek("SELECT count(*) FROM approach") { it.int(0) } ?: 0) > 0
-                val hafizaSilindi = !hafiza && (say(s).hafiza > 0 || yolVar)
-                if (hafizaSilindi) {
-                    s.calistir("DELETE FROM memory")
-                    // Mim'in kullanıcı hakkında öğrendiği yollar da hafızasıdır.
-                    if (yolVar) s.calistir("DELETE FROM approach")
-                }
                 sayilar = say(s)
                 // Anlam dizini (Görev 6.3) hiçbir yedeğe girmez: modele bağlı türetilmiş veridir, yer kaplar, yeniden kurulur.
                 anlamSilindi = s.tek("SELECT 1 FROM sqlite_master WHERE name='sem_gen'") { 1 } != null &&
                     (s.tek("SELECT count(*) FROM sem_gen") { it.int(0) } ?: 0) > 0
                 if (anlamSilindi) s.calistir("DELETE FROM sem_gen")
-                // Konuşmaların anlam vektörleri de türetilmiştir; geri yüklenince yeniden kurulur (3.4.0, K90).
-                val izSilindi = s.tek("SELECT 1 FROM sqlite_master WHERE name='recall'") { 1 } != null && s.calistir("DELETE FROM recall") > 0
                 // Kelime kökleri de öyle (3.7.0, K94): sayfalar geri yazılınca sıraya girer.
                 val kokSilindi = s.tek("SELECT 1 FROM sqlite_master WHERE name='page_word'") { 1 } != null
                 if (kokSilindi) {
                     s.calistir("INSERT INTO page_word(page_word) VALUES('delete-all')")
                     s.calistir("INSERT OR IGNORE INTO word_todo SELECT id FROM page")
                 }
-                sikistir = anlamSilindi || hafizaSilindi || izSilindi || kokSilindi
+                sikistir = anlamSilindi || kokSilindi
                 if (kapsam == YedekKapsami.KISISEL) s.islem { KITAP_ICERIGI.forEach { t -> s.calistir("DELETE FROM $t") } }
                 butunluk(s)
             }
@@ -344,8 +327,7 @@ object Yedek {
         if (sema < 1) throw YedekHatasi("Yedek bozuk: veritabanı sürümü geçersiz.")
         val s = m["sayilar"] as? Map<*, *> ?: throw YedekHatasi("Yedek bozuk: sayılar yok.")
         fun say(k: String) = tamsayi(s[k])?.takeIf { it >= 0 } ?: throw YedekHatasi("Yedek bozuk: sayılar okunamadı.")
-        val sohbet = if (s.containsKey("sohbet")) say("sohbet") else 0
-        val sayilar = YedekSayilari(say("kitap"), say("sayfa"), say("konum"), say("yer_imi"), say("vurgu"), say("not"), say("pasaj"), sohbet, if (s.containsKey("duzeltme")) say("duzeltme") else 0, if (s.containsKey("hafiza")) say("hafiza") else 0, if (s.containsKey("ezber")) say("ezber") else 0)
+        val sayilar = YedekSayilari(say("kitap"), say("sayfa"), say("konum"), say("yer_imi"), say("vurgu"), say("not"), say("pasaj"), if (s.containsKey("duzeltme")) say("duzeltme") else 0)
         val dosyalar = (m["dosyalar"] as? List<*>)?.map { o ->
             val d = o as? Map<*, *> ?: throw YedekHatasi("Yedek bozuk: dosya listesi okunamadı.")
             val yol = d["yol"] as? String ?: throw YedekHatasi("Yedek bozuk: dosya yolu yok.")
@@ -370,7 +352,6 @@ object Yedek {
         fun n(sql: String) = v.tek(sql) { it.int(0) } ?: 0
         fun varMi(t: String) = v.tek("SELECT 1 FROM sqlite_master WHERE name=?", t) { 1 } != null
         val pasaj = if (varMi("saved_passage")) n("SELECT count(*) FROM saved_passage") else 0
-        val sohbet = if (varMi("chat_thread")) n("SELECT count(*) FROM chat_thread") else 0
         return YedekSayilari(
             kitap = n("SELECT count(*) FROM book"),
             sayfa = n("SELECT count(*) FROM page"),
@@ -379,10 +360,7 @@ object Yedek {
             vurgu = n("SELECT count(*) FROM highlight"),
             not = n("SELECT count(*) FROM highlight WHERE note<>''"),
             pasaj = pasaj,
-            sohbet = sohbet,
             duzeltme = if (varMi("page_edit")) n("SELECT count(*) FROM page_edit") else 0,
-            hafiza = if (varMi("memory")) n("SELECT count(*) FROM memory") else 0,
-            ezber = if (varMi("hifz")) n("SELECT count(*) FROM hifz") else 0,
         )
     }
 

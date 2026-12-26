@@ -2,7 +2,7 @@ package tr.mehaz.app
 
 /**
  * Isınma kuralı (3.3.2, K87): uzun süren arka plan işleri (kitap taraması, OCR) pil 38 dereceye gelince kısa aralar
- * verir, 40'ta durur, 37'ye inince sürer. Sor, Mim ve Mana kısa sürdüğü için durdurulmaz.
+ * verir, 40'ta durur, 37'ye inince sürer. Sor kısa sürdüğü için durdurulmaz.
  */
 enum class IsiHizi {
     TAM, YAVAS, BEKLE;

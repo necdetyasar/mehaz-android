@@ -17,14 +17,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -218,21 +216,12 @@ private fun AraSecenekleri(ara: AraState, onKapat: () -> Unit) {
 
     val s = ara.suzgec
     val baglam = LocalContext.current
-    // 3.1.0 (K81), 3.3.1 (K86): kipler. Mim ayrı ekrandır; açıkken arama seçenekleri görünmez.
+    // 3.1.0 (K81), 3.3.1 (K86): kipler.
     Column(Modifier.selectableGroup()) {
         for (m in AraModu.entries) KipSatiri(
             if (m == AraModu.BUL) tr.mehaz.app.core.designsystem.MehazIcons.search else tr.mehaz.app.core.designsystem.MehazIcons.research,
-            m.ad, ara.konus == null && ara.mod == m,
-        ) { ara.konus = null; ara.modSec(baglam, m); onKapat() }
-        KipSatiri(tr.mehaz.app.core.designsystem.MehazIcons.mimHarf, "Mim", ara.konus != null) {
-            ara.konus = KonusSayfasi.SOHBET
-            onKapat()
-        }
-    }
-    if (ara.konus != null) {
-        SecenekAyraci()
-        SecenekSatiri("Dersler", "", onClick = { ara.konus = KonusSayfasi.DERS; onKapat() })
-        return
+            m.ad, ara.mod == m,
+        ) { ara.modSec(baglam, m); onKapat() }
     }
     SecenekAyraci()
     // K72: Eşleşme Claude tipi açılır menüyle (ayrı sayfa değil). Sor anlamca aradığı için onda yok.

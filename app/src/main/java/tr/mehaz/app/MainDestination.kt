@@ -21,9 +21,8 @@ enum class MainDestination(val route: String, val label: String, val icon: Int, 
 
         val visible: List<MainDestination> get() = entries
 
-        /** Eski yollar: "mim" (Müzakere) Araştır'a, "menu" Ayarlar'a; bilinmeyen yol Araştır'a düşer. */
+        /** Eski "menu" yolu Ayarlar'a, bilinmeyen yol Araştır'a düşer. */
         fun fromRoute(route: String?): MainDestination = when (route) {
-            "mim" -> ARASTIR
             "menu" -> AYARLAR
             else -> entries.firstOrNull { it.route == route } ?: START
         }

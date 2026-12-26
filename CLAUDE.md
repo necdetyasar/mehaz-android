@@ -43,7 +43,7 @@ Dur ve kullanıcıya sor. Öncelik sırası: `PLAN.md` > `docs/03_OKUYUCU` (okuy
 | `docs/02_TASARIM` | Tasarım sistemi, tokenlar, logo |
 | `docs/03_OKUYUCU` | Okuyucu şartnamesi, kitap biçimi, Android uyarlaması |
 | `docs/04_MIMARI` | Modüller, veri, güvenlik, şemalar |
-| `docs/05_ARAMA_MIM` | Arama, belge işleme; Mim (kurallar, modeller, `EKRANLAR_MIM_VIRD.md`) |
+| `docs/05_ARAMA_SOR` | Arama, belge işleme; Mim (kurallar, modeller, `EKRANLAR_MIM_VIRD.md`) |
 | `docs/06_HIFZ_VIRD` | Vird: ezber takibi, hatırlatma, hafıza |
 | `docs/arastirma` | OCR araştırması; Mim için anlam araması notları ve Türkçe–Arapça sözlük |
 | `docs/07_KALITE` | Derleme, test, performans, riskler |

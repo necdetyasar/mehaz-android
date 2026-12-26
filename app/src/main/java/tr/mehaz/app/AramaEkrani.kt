@@ -3,7 +3,6 @@ package tr.mehaz.app
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -70,12 +69,11 @@ import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
 import tr.mehaz.app.kutuphane.KitapListesi
 import tr.mehaz.app.kutuphane.Kitaplar
-import tr.mehaz.app.ses.MikrofonDugmesi
 
 /**
  * Araştır (2.0.0, K69; 3.0.0 K76): Bul: kelime araması (Lafız: tam ifade / tüm kelimeler), Türkçe ve Arapça kitaplarda; yapay zekâ kullanmaz.
  *
- * 3.1.0 (K81): + panelinde Bul · Sor · Mim (3.3.1, K86: Konuş'un adı Mim oldu, sağ üstte kendi düğmesi var). Sor aynı kutuyu ve aynı sonuç düzenini kullanır, anlamca arar (Mim).
+ * + panelinde Bul · Sor. Sor aynı kutuyu ve aynı sonuç düzenini kullanır, anlamca arar.
  *
  * - Arama yokken: Me'haz logosu, altında adı, hemen altında arama kutusu; üçü birlikte ekranın ortasında (biraz
  *   yukarıda). Klavye açılınca grup klavyenin üstünde kalan alanın ortasına kayar; alt çubuk gizlenir ([MehazApp]).
@@ -148,7 +146,6 @@ fun AramaEkrani(
                     onOdak = { odakli = it },
                     onGonder = gonder,
                     onSecenekler = seceneklereGit,
-                    onModeller = onModeller,
                 )
             }
         }
@@ -181,7 +178,6 @@ fun AramaEkrani(
             }
             BulSonuclari(ara, Modifier.weight(1f).fillMaxWidth(), onOpenBulgu, onAramaAyari, onModeller)
         } else {
-            MimDugmesi(Modifier.align(Alignment.End)) { ara.konus = KonusSayfasi.SOHBET }
             Spacer(Modifier.weight(1f))
             // 3.3.1 (K86): Bul ve Sor aynı ekrandır; yalnız kutudaki yazı değişir.
             Image(
@@ -214,19 +210,6 @@ private fun Ornekler(mod: AraModu, onSec: (String) -> Unit) {
     else Row(horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) { l.forEach { satir(it) } }
 }
 
-/** Mim'e geçiş (3.3.1, K86; kullanıcının seçtiği A düğmesi): yeşil daire, dışında ince altın halka, ortada mim harfi. */
-@Composable
-private fun MimDugmesi(modifier: Modifier, onClick: () -> Unit) {
-    Box(
-        modifier.padding(top = MehazTokens.Space.S.dp).size(52.dp).border(1.5.dp, LocalMehazColors.current.accent, CircleShape).padding(3.dp)
-            .clip(CircleShape).background(MaterialTheme.colorScheme.primary)
-            .clickable(role = Role.Button, onClickLabel = "Mim'i aç", onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(painterResource(MehazIcons.mimHarf), contentDescription = "Mim", tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(28.dp))
-    }
-}
-
 private val DUGME = 44.dp
 private val INCE_DUGME = 40.dp
 private val HAP = 36.dp
@@ -242,7 +225,6 @@ private fun AramaKutusu(
     onOdak: (Boolean) -> Unit,
     onGonder: () -> Unit,
     onSecenekler: () -> Unit,
-    onModeller: () -> Unit,
 ) {
     val renkler = MaterialTheme.colorScheme
     val ekstra = LocalMehazColors.current
@@ -297,10 +279,6 @@ private fun AramaKutusu(
             }
         }
     }
-    // Söylenen kutuya yazılır; Bul'da sondaki nokta aranan ifadeyi bozmasın (3.4.0, K90).
-    val mikrofon: @Composable () -> Unit = {
-        MikrofonDugmesi("ara", dugme, ara.sorgu, { ara.sorgu = if (ara.mod == AraModu.BUL) it.trimEnd('.', ',', '?', '!') else it }, onModeller)
-    }
     val sekil = RoundedCornerShape(if (genis) 28.dp else 50.dp)
     Surface(
         shape = sekil,
@@ -341,8 +319,6 @@ private fun AramaKutusu(
                     }
                 }
                 if (!genis) {
-                    mikrofon()
-                    Spacer(Modifier.width(MehazTokens.Space.XS.dp))
                     araDugmesi()
                 }
             }
@@ -366,8 +342,6 @@ private fun AramaKutusu(
                             }
                         }
                     }
-                    mikrofon()
-                    Spacer(Modifier.width(MehazTokens.Space.XS.dp))
                     araDugmesi()
                 }
             }

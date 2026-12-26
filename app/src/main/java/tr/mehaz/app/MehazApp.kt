@@ -98,17 +98,7 @@ fun MehazApp(
         }
     }
 
-    // Ezber hatırlatmasına dokununca Defterim › Ezber defteri (3.3.2, K87).
-    val ezberAc = MainActivity.ezberAc
-    LaunchedEffect(ezberAc) {
-        if (ezberAc) {
-            MainActivity.ezberAc = false
-            menu.ezber.ac()
-            current = MainDestination.DEFTERIM.route
-        }
-    }
-
-    // Okuyucudaki "Modeller" düğmesi ve ana ekran aracındaki kitap (3.6.0, K93).
+    // Okuyucudaki "Modeller" düğmesi (3.6.0, K93).
     val modellerAc = MainActivity.modellerAc
     LaunchedEffect(modellerAc) {
         if (modellerAc) {
@@ -116,30 +106,11 @@ fun MehazApp(
             ayarAc(MenuSayfa.MODELLER)
         }
     }
-    val kitapAc = MainActivity.kitapAc
-    LaunchedEffect(kitapAc) {
-        if (kitapAc != null) {
-            MainActivity.kitapAc = null
-            okuyucuyuAc(kitapAc)
-        }
-    }
-
-    val mimAc = MainActivity.mimAc
-    LaunchedEffect(mimAc) {
-        if (mimAc) {
-            MainActivity.mimAc = false
-            tr.mehaz.app.mim.KonusServisi.yeni()
-            ara.konus = KonusSayfasi.SOHBET
-            current = MainDestination.ARASTIR.route
-        }
-    }
-
     val blocker = GlassPolicy.blocker(
         userEnabled = glassUserEnabled,
         powerSave = rememberPowerSaveMode(),
         thermalStatus = rememberThermalStatus(),
     )
-    tr.mehaz.app.ses.SesBekcisi()
     val glass = rememberMehazGlassState(enabled = blocker == GlassBlocker.NONE)
 
     // Panel kapanırken (kayma animasyonu boyunca) son içerik görünmeye devam eder.
@@ -154,11 +125,8 @@ fun MehazApp(
     // K60: her ayar sayfasında geri hareketi sol üstteki yuvarlak okla aynıdır (bir önceki sayfa).
     val subpageBack: (() -> Unit)? = when {
         destination == MainDestination.AYARLAR && menu.sayfa != null -> { { menu.geri() } }
-        // 3.3.0 (K84): Mim'de geri önce konuşmaya, sonra Araştır'a döner.
-        destination == MainDestination.ARASTIR && ara.konus != null -> { { ara.konus = if (ara.konus == KonusSayfasi.SOHBET) null else KonusSayfasi.SOHBET } }
         // 2.0.0 (K69): Araştır'da geri, açık sonuçları kapatır (kutudaki yazı kalır).
         destination == MainDestination.ARASTIR && ara.gonderildi -> { { ara.kapat() } }
-        destination == MainDestination.DEFTERIM && menu.ezber.sayfa != null -> { { menu.ezber.geri() } }
         destination == MainDestination.KUTUPHANE && kutuphane.ekleAcik -> { { kutuphane.ekleAcik = false } }
         destination == MainDestination.KUTUPHANE && kutuphane.samileAcik -> { { if (kutuphane.samile.kitap != null) kutuphane.samile.kitap = null else kutuphane.samileAcik = false } }
         destination == MainDestination.KUTUPHANE && kutuphane.duzenle != null && Kitaplar.kitap(kutuphane.duzenle!!) != null -> { { kutuphane.duzenle = null } }
@@ -189,7 +157,7 @@ fun MehazApp(
     val keyboardOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     // K60: alt çubuk her sekmede; klavye açıkken ve Araştır'ın çekmecesi açıkken gizlenir. Okuyucu ayrı ekrandır (tam ekran).
     // K70: Araştır'da sonuçlar açıkken de alt çubuk gizlenir (kutu üstte, geri oku solunda).
-    val dockVisible = !keyboardOpen && !(destination == MainDestination.ARASTIR && (ara.gonderildi || ara.konus != null))
+    val dockVisible = !keyboardOpen && !(destination == MainDestination.ARASTIR && ara.gonderildi)
 
     CompositionLocalProvider(
         LocalMehazGlass provides glass,
@@ -219,25 +187,7 @@ fun MehazApp(
                 ) { target ->
                     stateHolder.SaveableStateProvider(target.route) {
                         when (target) {
-                            MainDestination.ARASTIR -> if (ara.konus != null) KonusEkrani(
-                                padding = contentPadding,
-                                ara = ara,
-                                onSecenekler = { openPanel(Panel.AraSecenekleri) },
-                                onModeller = {
-                                    ara.konus = null
-                                    ayarAc(MenuSayfa.MODELLER)
-                                },
-                                onDeftereIsle = {
-                                    ara.konus = null
-                                    menu.ezber.ac(); menu.ezber.git(EzberSayfasi.Degerlendir(it))
-                                    current = MainDestination.DEFTERIM.route
-                                },
-                                onEzber = {
-                                    ara.konus = null
-                                    menu.ezber.ac()
-                                    current = MainDestination.DEFTERIM.route
-                                },
-                            ) else AramaEkrani(
+                            MainDestination.ARASTIR -> AramaEkrani(
                                 padding = contentPadding,
                                 ara = ara,
                                 altBosluk = if (dockVisible) ALT_CUBUK else 0.dp,
@@ -260,8 +210,6 @@ fun MehazApp(
                                 padding = contentPadding,
                                 state = menu,
                                 onYedek = { ayarAc(MenuSayfa.YEDEKLEME) },
-                                onBildirimler = { ayarAc(MenuSayfa.BILDIRIMLER) },
-                                onModeller = { ayarAc(MenuSayfa.MODELLER) },
                                 onOpenDefterKaydi = { k ->
                                     // Kitap kütüphaneden kalktıysa okuyucu açılamaz; kayıt yine Defterim'de durur.
                                     if (k.kitapAdi == null) {

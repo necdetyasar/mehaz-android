@@ -1,7 +1,5 @@
 package tr.mehaz.app
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -11,10 +9,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -30,17 +26,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,7 +40,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -62,10 +52,7 @@ import tr.mehaz.app.core.designsystem.AppTheme
 import tr.mehaz.app.core.designsystem.LocalMehazColors
 import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
-import tr.mehaz.app.core.designsystem.ThemeTokens
 import tr.mehaz.app.kutuphane.DizinDurumu
-import tr.mehaz.app.kutuphane.IceAktarma
-import tr.mehaz.app.kutuphane.IceAktarmaDurumu
 import tr.mehaz.app.kutuphane.Sistem
 import tr.mehaz.app.kutuphane.YedekHatirlatma
 import tr.mehaz.app.kutuphane.Sistem.mb
@@ -304,7 +291,7 @@ internal fun AyarlarKok(tema: AppTheme, onAc: (MenuSayfa) -> Unit) {
     val context = LocalContext.current
     LaunchedEffect(Unit) {
         Sistem.yenile(context)
-        tr.mehaz.app.mim.Modeller.yukle(context)
+        tr.mehaz.app.model.Modeller.yukle(context)
     }
     ScreenTitle("Ayarlar")
     val o = Sistem.ozet
@@ -314,26 +301,21 @@ internal fun AyarlarKok(tema: AppTheme, onAc: (MenuSayfa) -> Unit) {
         AyarSatiri(icon, s.title, deger = deger, altRenk = renk, onClick = { onAc(s) }, ileri = true)
     AyarGrubu(
         { satir(MehazIcons.palette, MenuSayfa.GORUNUM, THEME_OPTIONS.first { it.first == tema }.second) },
-        { satir(MehazIcons.history, MenuSayfa.BILDIRIMLER, if (tr.mehaz.app.hatirlatma.BildirimIzni.acik(context)) "Açık" else "Kapalı") },
-        {
-            val etkinlik = androidx.activity.compose.LocalActivity.current
-            AyarSatiri(MehazIcons.mimHarf, "Mim kilidi", onClick = { etkinlik?.let(Kilit::degistir) }, sag = { Switch(checked = Kilit.acik, onCheckedChange = null) })
-        },
     )
     AyarGrubu(
         {
             val nuqta = remember { tr.mehaz.app.kutuphane.NuqtaMotoru.kurulu(context) != null && tr.mehaz.app.kutuphane.OcrAyarlari.aktif(context) }
-            satir(MehazIcons.sliders, MenuSayfa.MODELLER, "${tr.mehaz.app.mim.Modeller.secili.size + if (nuqta) 1 else 0} aktif")
+            satir(MehazIcons.sliders, MenuSayfa.MODELLER, "${tr.mehaz.app.model.Modeller.secili.size + if (nuqta) 1 else 0} aktif")
         },
         {
-            val t = tr.mehaz.app.mim.AnlamDizinleyici.durum
+            val t = tr.mehaz.app.model.AnlamDizinleyici.durum
             satir(
                 MehazIcons.search, MenuSayfa.ARAMA,
                 when (t) {
-                    is tr.mehaz.app.mim.TaramaDurumu.Suruyor -> "%${yuzde(t.hazir, t.toplam)}"
-                    is tr.mehaz.app.mim.TaramaDurumu.Bekliyor -> "%${yuzde(t.hazir, t.toplam)}"
-                    is tr.mehaz.app.mim.TaramaDurumu.Durduruldu -> "%${yuzde(t.hazir, t.toplam)}"
-                    is tr.mehaz.app.mim.TaramaDurumu.Hata -> "Durdu"
+                    is tr.mehaz.app.model.TaramaDurumu.Suruyor -> "%${yuzde(t.hazir, t.toplam)}"
+                    is tr.mehaz.app.model.TaramaDurumu.Bekliyor -> "%${yuzde(t.hazir, t.toplam)}"
+                    is tr.mehaz.app.model.TaramaDurumu.Durduruldu -> "%${yuzde(t.hazir, t.toplam)}"
+                    is tr.mehaz.app.model.TaramaDurumu.Hata -> "Durdu"
                     else -> null
                 },
             )
@@ -466,31 +448,23 @@ internal fun GorunumSayfasi(
         },
     )
 
-    // Bugünün ezberi ve kalınan kitap telefonun ana ekranında (3.6.0, K93).
-    if (tr.mehaz.app.arac.AnaEkranAraci.eklenebilir(context)) AyarGrubu({
-        AyarSatiri(null, "Ana ekran aracı", deger = "Ekle", onClick = {
-            if (!tr.mehaz.app.arac.AnaEkranAraci.ekle(context)) android.widget.Toast.makeText(context, "Telefon izin vermedi", android.widget.Toast.LENGTH_SHORT).show()
-        })
-    })
 }
 
 // ───────────────────────────── Arama ─────────────────────────────
 
-/** Ayarlar › Arama (3.3.1, K86): Bul'un kelime dizini, Sor'un kitap taraması, taranacak kitaplar ve işaretler. */
+/** Ayarlar › Arama (3.3.1, K86): Bul'un kelime dizini, Sor'un kitap taraması, taranacak kitaplar. */
 @Composable
 internal fun AramaAyarSayfasi(onModeller: () -> Unit) {
     val context = LocalContext.current
     LaunchedEffect(Unit) {
-        tr.mehaz.app.mim.SonucIsaretleri.yukle(context)
         tr.mehaz.app.dizin.Dizinler.baslat(context)
     }
     var kitapSecimi by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
-    var isaretler by remember { mutableStateOf(false) }
     if (kitapSecimi) {
         androidx.activity.compose.BackHandler { kitapSecimi = false }
-        var secili by remember { mutableStateOf(tr.mehaz.app.mim.AnlamDizinleyici.kapsam(context).orEmpty().toSet()) }
+        var secili by remember { mutableStateOf(tr.mehaz.app.model.AnlamDizinleyici.kapsam(context).orEmpty().toSet()) }
         KitapSecimi("Taranacaklar", secili, { secili = it }, tumu = true) {
-            tr.mehaz.app.mim.AnlamDizinleyici.kapsamSec(context, secili)
+            tr.mehaz.app.model.AnlamDizinleyici.kapsamSec(context, secili)
             kitapSecimi = false
         }
         return
@@ -524,14 +498,13 @@ internal fun AramaAyarSayfasi(onModeller: () -> Unit) {
         }
     })
     AyarBasligi("Sor")
-    val t = tr.mehaz.app.mim.AnlamDizinleyici.durum
+    val t = tr.mehaz.app.model.AnlamDizinleyici.durum
     val hepsi = (tr.mehaz.app.kutuphane.Kitaplar.liste as? tr.mehaz.app.kutuphane.KitapListesi.Hazir)?.kitaplar.orEmpty()
     // Seçim yapılınca tarama yeniden başlar, durum değişir; seçim o zaman yeniden okunur.
-    val kapsam = remember(t) { tr.mehaz.app.mim.AnlamDizinleyici.kapsam(context) }
-    val sayi = tr.mehaz.app.mim.SonucIsaretleri.isaretler.size
+    val kapsam = remember(t) { tr.mehaz.app.model.AnlamDizinleyici.kapsam(context) }
     AyarGrubu(
         {
-            if (tr.mehaz.app.mim.ModelRolu.ANLAM in tr.mehaz.app.mim.Modeller.secili) TaramaSatiri(t)
+            if (tr.mehaz.app.model.ModelRolu.ANLAM in tr.mehaz.app.model.Modeller.secili) TaramaSatiri(t)
             else AyarSatiri(MehazIcons.pulse, "Kitap taraması", deger = "Model pasif", onClick = onModeller, ileri = true)
         },
         {
@@ -542,24 +515,13 @@ internal fun AramaAyarSayfasi(onModeller: () -> Unit) {
             )
         },
         {
-            var sarjda by remember { mutableStateOf(tr.mehaz.app.mim.AnlamDizinleyici.yalnizSarj(context)) }
+            var sarjda by remember { mutableStateOf(tr.mehaz.app.model.AnlamDizinleyici.yalnizSarj(context)) }
             AyarSatiri(
                 MehazIcons.pulse, "Yalnız şarjda",
-                onClick = { sarjda = !sarjda; tr.mehaz.app.mim.AnlamDizinleyici.yalnizSarjSec(context, sarjda) }, sag = { Switch(checked = sarjda, onCheckedChange = null) },
+                onClick = { sarjda = !sarjda; tr.mehaz.app.model.AnlamDizinleyici.yalnizSarjSec(context, sarjda) }, sag = { Switch(checked = sarjda, onCheckedChange = null) },
             )
         },
-        { AyarSatiri(MehazIcons.check, "İşaretler", deger = sayiYaz(sayi), onClick = if (sayi > 0) ({ isaretler = true }) else null, ileri = sayi > 0) },
     )
-    if (isaretler) {
-        val (iyi, kotu) = tr.mehaz.app.mim.SonucIsaretleri.isaretler.values.let { l -> l.count { it } to l.count { !it } }
-        AlertDialog(
-            onDismissRequest = { isaretler = false },
-            title = { Text("İşaretler") },
-            text = { Text("$iyi ilgili · $kotu ilgisiz") },
-            confirmButton = { TextButton(onClick = { tr.mehaz.app.mim.SonucIsaretleri.hepsiniSil(context); isaretler = false }) { Text("Hepsini sil", color = MaterialTheme.colorScheme.error) } },
-            dismissButton = { TextButton(onClick = { isaretler = false }) { Text("Kapat") } },
-        )
-    }
 }
 
 // ───────────────────────────── Depolama ─────────────────────────────

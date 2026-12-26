@@ -5,7 +5,7 @@ plugins {
 
 // Yerel modeller: Nuqta Arapça OCR (3.0.0, K76; llama.cpp + mtmd) ve modelden bağımsız Anlam/Dil motoru (3.1.0, K81). llama.cpp kaynağı alt modüldür
 // (native/nuqta/llama.cpp), commit sabit: Nuqta GGUF dosyalarının denendiği 5aeac37a (Ekim 2026).
-// Model dosyaları APK'ya girmez; kullanıcı ekler (Ayarlar › Kütüphane › OCR ve Ayarlar › Mim).
+// Model dosyaları APK'ya girmez; kullanıcı ekler (Ayarlar › Modeller).
 android {
     namespace = "tr.mehaz.app.nuqta"
     compileSdk = 36

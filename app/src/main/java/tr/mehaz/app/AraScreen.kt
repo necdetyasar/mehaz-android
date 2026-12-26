@@ -99,7 +99,6 @@ fun BulSonuclari(
                 altEk = { b ->
                     (sonuc as? AramaSonucu.Anlam)?.let {
                         KopyaYerler(it, b) { y, metin -> onOpenBulgu(y.kitap, y.sayfaNo, Parcalayici.boyamaTerimleri(metin)) }
-                        IlgiliIsareti(it.sor.modelId, it.sor.soru, b)
                     }
                 },
             )

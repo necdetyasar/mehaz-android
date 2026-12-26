@@ -3,7 +3,7 @@ package tr.mehaz.app
 /** Alt ilim dalı; kimliği ana dalın kimliğiyle başlar (cat-04-01 → cat-04). */
 data class AltDal(val id: String, val title: String)
 
-/** Ana ilim dalı ve alt dalları (docs/05_ARAMA_MIM/veri/taxonomy.json, K24). Eşliği birim test denetler. */
+/** Ana ilim dalı ve alt dalları (docs/05_ARAMA_SOR/veri/taxonomy.json, K24). Eşliği birim test denetler. */
 data class IlimDali(val id: String, val title: String, val children: List<AltDal>)
 
 object IlimDallari {

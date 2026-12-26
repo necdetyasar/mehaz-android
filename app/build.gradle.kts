@@ -193,62 +193,15 @@ val waraqaIndir by tasks.registering {
     }
 }
 
-// Mushaf metni (3.5.0, K92): quran-json 3.1.2 (npm), Hafs, Medine yazısı; kaynağı QuranEnc. Depoya girmez; derlemede indirilir.
-// Yalnız açık tenvinin üç eski kodu Unicode'un kendi harfine çevrilir (harf ve hareke değişmez); çıkan dosyanın özeti de sabittir.
-val mushafPaketi = "https://registry.npmjs.org/quran-json/-/quran-json-3.1.2.tgz" to "d1454352cae9c7506d28d160486b2eb62472d45e36e01cee192d8ade889a6d49"
-val mushafOzeti = "e6dc75e0b4d324b67fa48d42760f010eed9917f3dd3e94f4a0ae764eef274a40"
-val mushafKlasoru = layout.buildDirectory.dir("mushaf")
-
-val mushafIndir by tasks.registering {
-    val hedef = mushafKlasoru
-    val gecici = temporaryDir
-    inputs.property("ozetler", listOf(mushafPaketi.second, mushafOzeti))
-    outputs.dir(hedef)
-    doLast {
-        val f = File(File(hedef.get().asFile, "assets/ezber").apply { mkdirs() }, "mushaf.txt")
-        if (f.isFile && ozetAl(f) == mushafOzeti) return@doLast
-        val paket = File(gecici, "paket.tgz")
-        var deneme = 0
-        while (true) {
-            try {
-                URI(mushafPaketi.first).toURL().openStream().use { g -> paket.outputStream().use { g.copyTo(it) } }
-                break
-            } catch (e: Exception) {
-                if (++deneme >= 4) throw e
-                Thread.sleep(3000L * deneme)
-            }
-        }
-        if (ozetAl(paket) != mushafPaketi.second) throw GradleException("Mushaf paketinin özeti tutmadı: ${ozetAl(paket)}")
-        val json = project.tarTree(project.resources.gzip(paket)).matching { include("package/dist/quran.json") }.singleFile
-        val metin = StringBuilder()
-        for (s in groovy.json.JsonSlurper().parse(json, "UTF-8") as List<*>) {
-            s as Map<*, *>
-            for (a in s["verses"] as List<*>) {
-                a as Map<*, *>
-                val m = (a["text"] as String).replace('\u0657', '\u08F0').replace('\u065E', '\u08F1').replace('\u0656', '\u08F2').replace('\u2009', ' ')
-                metin.append(s["id"]).append('|').append(a["id"]).append('|').append(m).append('\n')
-            }
-        }
-        f.writeBytes(metin.toString().toByteArray(Charsets.UTF_8))
-        val bulunan = ozetAl(f)
-        if (bulunan != mushafOzeti) {
-            f.delete()
-            throw GradleException("Mushaf özeti tutmadı: $bulunan (beklenen $mushafOzeti)")
-        }
-    }
-}
-
 android.sourceSets.getByName("main").assets.srcDir(tessdataKlasoru.map { it.dir("assets") })
 android.sourceSets.getByName("main").assets.srcDir(waraqaKlasoru.map { it.dir("assets") })
-android.sourceSets.getByName("main").assets.srcDir(mushafKlasoru.map { it.dir("assets") })
-tasks.named("preBuild") { dependsOn(tessdataIndir, waraqaIndir, mushafIndir) }
+tasks.named("preBuild") { dependsOn(tessdataIndir, waraqaIndir) }
 
 dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":core:database"))
     implementation(project(":core:pdf"))
     implementation(project(":native:nuqta"))
-    implementation(project(":native:ses"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

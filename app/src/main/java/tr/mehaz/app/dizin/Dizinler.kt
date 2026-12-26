@@ -5,8 +5,8 @@ import android.content.Context
 import android.content.Intent
 import tr.mehaz.app.kutuphane.AramaDizinleyici
 import tr.mehaz.app.kutuphane.DizinDurumu
-import tr.mehaz.app.mim.AnlamDizinleyici
-import tr.mehaz.app.mim.TaramaDurumu
+import tr.mehaz.app.model.AnlamDizinleyici
+import tr.mehaz.app.model.TaramaDurumu
 
 /**
  * Dizin işlerinin tek kapısı: kelime (arama) dizinleyicisini başlatır; yapılacak iş varsa dizinleyici onu arka planda

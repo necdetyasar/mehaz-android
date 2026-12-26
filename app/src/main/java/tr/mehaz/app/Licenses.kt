@@ -45,7 +45,7 @@ object Licenses {
             APACHE,
         ),
         LicenseEntry(
-            "llama.cpp (ggml-org) — Mim ve Nuqta motoru için",
+            "llama.cpp (ggml-org) — Sor ve Nuqta motoru",
             "5aeac37 (ggml, llama-common, mtmd; içinde nlohmann/json, cpp-httplib, subprocess.h, stb_image, miniaudio, KleidiAI v1.31.0)",
             "MIT · bileşenlerin kendi lisansları",
             "lisanslar/llama-cpp-MIT.txt",
@@ -60,20 +60,6 @@ object Licenses {
             "Apache-2.0",
             APACHE,
         ),
-        // 3.3.2 (K87): ezber defterinin tekrar günleri; formül ve varsayılan değerler Kotlin'e uyarlandı.
-        LicenseEntry("FSRS-6 (open-spaced-repetition/py-fsrs)", "6.3.0; formülden uyarlandı", "MIT", "lisanslar/fsrs-MIT.txt"),
-        // 3.4.0 (K90): Dinleme ve Ses. Motor derlemede indirilir (SHA-256 sabit); modelleri kullanıcı ekler, APK'da yoktur.
-        LicenseEntry(
-            "sherpa-onnx (k2-fsa) — Dinleme ve Ses motoru",
-            "2.0.4, static-link-onnxruntime (içinde ONNX Runtime, kaldi-native-fbank, kissfft, OpenFst, kaldifst, kaldi-decoder, kaldi-hmm-gmm, simple-sentencepiece, utf8proc, nlohmann/json)",
-            "Apache-2.0 · ONNX Runtime, nlohmann/json, utf8proc MIT · kissfft BSD-3-Clause",
-            APACHE,
-        ),
-        LicenseEntry("mihu turkish-stt-66m-v2 — Powered by mihu", "Model APK'da değildir; kullanıcı ekler", "mihu Community License 1.0", "lisanslar/mihu-turkish-stt.txt"),
-        LicenseEntry("Supertonic 3 (Supertone)", "Model APK'da değildir; kullanıcı ekler", "OpenRAIL-M", "lisanslar/supertonic-openrail-m.txt"),
-        // 3.5.0 (K92): ezber dinleme. Metin derlemede indirilir (SHA-256 sabit); modeli kullanıcı ekler.
-        LicenseEntry("Kur'an metni (QuranEnc, quran-json)", "quran-json 3.1.2; metin değiştirilmedi, yalnız üç tenvin işaretinin kodu yenilendi", "CC BY-SA 4.0", "lisanslar/mushaf-CC-BY-SA-4.0.txt"),
-        LicenseEntry("quran-asr-small (Abdou)", "Model APK'da değildir; kullanıcı ekler", "MIT", "lisanslar/quran-asr-MIT.txt"),
         // 3.8.0 (K95): yalnız künye listesi; kitap metni APK'da değildir.
         LicenseEntry("Şamile kitap listesi (AuthenticIlm/Shamela4_Full_DB)", "Yalnız künyeler; kitabı kullanıcı indirir", "MIT (veri sayfasındaki işaret)", "lisanslar/samile-liste.txt"),
         LicenseEntry("Google Sans Flex", "google/fonts 021c06b", "OFL-1.1", "lisanslar/google-sans-flex-OFL.txt"),

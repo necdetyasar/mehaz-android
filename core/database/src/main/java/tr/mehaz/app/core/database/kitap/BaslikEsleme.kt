@@ -1,6 +1,5 @@
 package tr.mehaz.app.core.database.kitap
 
-import tr.mehaz.app.core.database.arama.AramaNormu
 
 /**
  * İki kitap birlikte okunurken (3.8.0, K95) bir kitaptaki bahsin öbüründeki yeri: başlık kelimeleri karşılaştırılır.

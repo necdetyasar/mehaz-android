@@ -176,8 +176,6 @@ class YedekTest {
         val (m, _) = v.use { al(YedekKapsami.KISISEL, dosya) }
         val json = m.json()
         assertEquals(m, Yedek.manifestOku(json))
-        // v7'den önceki yedeklerin manifestinde sohbet sayısı yoktur: 0 sayılır.
-        assertEquals(0, Yedek.manifestOku(json.replace(Regex(",\"sohbet\":[0-9]+"), "")).sayilar.sohbet)
         hataBekle("daha yeni bir Me'haz") { Yedek.manifestOku(json.replace("\"surum\":1", "\"surum\":2")) }
         hataBekle("daha yeni bir Me'haz") { Yedek.manifestOku(json.replace("\"sema\":${KutuphaneSemasi.GECISLER.size}", "\"sema\":99")) }
         hataBekle("Me'haz yedeği değil") { Yedek.manifestOku(json.replace("mehaz-yedek", "baska")) }

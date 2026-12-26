@@ -1,6 +1,5 @@
 package tr.mehaz.app
 
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -27,20 +25,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import tr.mehaz.app.core.database.arama.LafizArama
-import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
-import tr.mehaz.app.mim.AnlamDizinleyici
-import tr.mehaz.app.mim.Ceviri
-import tr.mehaz.app.mim.ModelRolu
-import tr.mehaz.app.mim.Modeller
-import tr.mehaz.app.mim.SonucIsaretleri
-import tr.mehaz.app.mim.TaramaDurumu
+import tr.mehaz.app.model.AnlamDizinleyici
+import tr.mehaz.app.model.Ceviri
+import tr.mehaz.app.model.ModelRolu
+import tr.mehaz.app.model.Modeller
+import tr.mehaz.app.model.TaramaDurumu
 
 /** Sor'un başlangıç ekranında, kutunun altında: model yoksa ya da tarama sürüyorsa tek satır bilgi. */
 @Composable
@@ -146,34 +141,5 @@ internal fun KopyaYerler(s: AramaSonucu.Anlam, b: LafizArama.Bulgu, onAc: (Lafiz
                 .clickable(role = Role.Button, onClickLabel = "Kitapta bu sayfayı aç") { onAc(y.bulgu, y.metin) }
                 .padding(MehazTokens.Space.XS.dp),
         )
-    }
-}
-
-/** Sonucun altındaki "ilgili / ilgisiz": modeller kullanıcının kendi sorularıyla ölçülür. */
-@Composable
-internal fun IlgiliIsareti(model: String, soru: String, b: LafizArama.Bulgu) {
-    val context = LocalContext.current
-    LaunchedEffect(Unit) { SonucIsaretleri.yukle(context) }
-    val a = SonucIsaretleri.anahtar(model, soru, b)
-    val isaret = SonucIsaretleri.isaretler[a]
-    Row(horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
-        IsaretDugmesi(MehazIcons.check, "İlgili", isaret == true) { SonucIsaretleri.koy(context, a, true) }
-        IsaretDugmesi(MehazIcons.close, "İlgisiz", isaret == false) { SonucIsaretleri.koy(context, a, false) }
-    }
-}
-
-@Composable
-private fun IsaretDugmesi(@DrawableRes simge: Int, ad: String, secili: Boolean, onClick: () -> Unit) {
-    val renk = if (secili) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .heightIn(min = MehazTokens.Layout.TOUCH_MIN.dp)
-            .clickable(role = Role.Checkbox, onClickLabel = if (secili) "İşareti kaldır" else "$ad olarak işaretle", onClick = onClick)
-            .padding(horizontal = MehazTokens.Space.XS.dp),
-    ) {
-        Icon(painterResource(simge), contentDescription = if (secili) "Seçili" else null, tint = renk, modifier = Modifier.size(16.dp))
-        Spacer(Modifier.width(4.dp))
-        Text(ad, style = MaterialTheme.typography.labelMedium, color = renk)
     }
 }

@@ -27,7 +27,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -98,17 +97,6 @@ fun SecenekSatiri(baslik: String, deger: String, onClick: () -> Unit, etiket: St
 @Composable
 fun SecenekAyraci() {
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
-}
-
-/** Satır grubu başlığı ("Arama", "Süzgeç", "Daha sonra"). */
-@Composable
-fun SecenekGrubu(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(top = MehazTokens.Space.L.dp, bottom = MehazTokens.Space.XS.dp),
-    )
 }
 
 /** Alt listenin üstü: ‹ geri, başlık, sağda isteğe bağlı eylem ("Temizle"). */

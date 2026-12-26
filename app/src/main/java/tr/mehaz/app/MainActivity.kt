@@ -39,7 +39,6 @@ class MainActivity : ComponentActivity() {
         setRecentsScreenshotEnabled(false)
         val preferences = AppearancePreferences(applicationContext)
         ArayuzAyari.yukle(applicationContext)
-        Kilit.yukle(applicationContext)
         // 3.0.3 (K80): yarıda kalan ekleme "Sürdür" ile döner; sonra (varsa) paylaşılan dosya sıraya girer.
         IceAktarma.acilista(applicationContext)
         if (savedInstanceState == null) paylasilaniAl(intent)
@@ -118,20 +117,6 @@ class MainActivity : ComponentActivity() {
         paylasilaniAl(intent)
     }
 
-    override fun onStart() {
-        super.onStart()
-        Kilit.donuldu()
-    }
-
-    /** Uygulamadan çıkılınca mikrofon da ses de kapanır (3.4.0, K90). */
-    override fun onStop() {
-        super.onStop()
-        Kilit.cikildi()
-        tr.mehaz.app.ses.sesiKapat()
-        // Ana ekran aracı çıkarken güncellenir: ezber, son kitap, silinen kitap (3.6.0, K93).
-        tr.mehaz.app.arac.AnaEkranAraci.guncelle(this)
-    }
-
     override fun onPause() {
         super.onPause()
         onde = false
@@ -140,19 +125,8 @@ class MainActivity : ComponentActivity() {
     /** "Paylaş" ya da "Birlikte aç" ile gelen dosyalar (3.0.3): yalnız content: adresleri; uygulamanın kendi dosyaları alınmaz. */
     private fun paylasilaniAl(i: Intent?) {
         if (i == null) return
-        if (i.getBooleanExtra(EK_EZBER, false)) {
-            if (i.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
-            if (i.getBooleanExtra(EK_TAMAM, false)) tr.mehaz.app.hatirlatma.Hatirlatma.tamam(this)
-            ezberAc = true
-            return
-        }
-        if (i.getBooleanExtra(EK_MIM, false)) {
-            if (i.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) mimAc = true
-            return
-        }
-        if (i.getBooleanExtra(EK_MODELLER, false) || i.hasExtra(EK_KITAP)) {
-            if (i.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
-            if (i.hasExtra(EK_KITAP)) kitapAc = i.getStringExtra(EK_KITAP) else modellerAc = true
+        if (i.getBooleanExtra(EK_MODELLER, false)) {
+            if (i.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) modellerAc = true
             return
         }
         if (i.getBooleanExtra(EK_KITAP_EKLE, false)) {
@@ -178,37 +152,12 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         private const val EK_KITAP_EKLE = "kitap-ekle"
-        private const val EK_EZBER = "ezber"
-        private const val EK_TAMAM = "ezber-tamam"
-        private const val EK_MIM = "mim"
-
-        /** Söz bildirimine dokunuldu: Mim açılır, sözü orada sorar (3.4.0, K90). */
-        var mimAc by mutableStateOf(false)
-
-        fun mimNiyeti(context: Context): Intent =
-            Intent(context, MainActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
-                .putExtra(EK_MIM, true)
-
-        /** Ezber hatırlatmasına dokunuldu: Defterim › Ezber defteri açılır (3.3.2, K87). */
-        var ezberAc by mutableStateOf(false)
-
-        fun ezberNiyeti(context: Context, tamam: Boolean): Intent =
-            Intent(context, MainActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
-                .putExtra(EK_EZBER, true).putExtra(EK_TAMAM, tamam)
-
         private const val EK_MODELLER = "modeller"
-        private const val EK_KITAP = "kitap"
 
         /** Okuyucudaki "Modeller" düğmesi: Ayarlar'ın o sayfası açılır (3.6.0, K93). */
         var modellerAc by mutableStateOf(false)
 
-        /** Ana ekran aracındaki kitap: okuyucu kaldığı yerde açılır (3.6.0, K93). */
-        var kitapAc by mutableStateOf<String?>(null)
-
         fun modellerNiyeti(context: Context): Intent = niyet(context).putExtra(EK_MODELLER, true)
-        fun kitapNiyeti(context: Context, id: String): Intent = niyet(context).putExtra(EK_KITAP, id)
 
         fun acNiyeti(context: Context): Intent = niyet(context)
 
@@ -235,11 +184,6 @@ class MainActivity : ComponentActivity() {
         IceAktarmaHizmeti.sonucuKaldir(this)
         Kitaplar.yenile(this)
         tr.mehaz.app.kutuphane.Defterim.yenile(this)
-        tr.mehaz.app.ezber.EzberDefteri.yenile(this)
-        tr.mehaz.app.hatirlatma.Hatirlatma.yukle(this)
-        tr.mehaz.app.hatirlatma.SozHatirlatma.yenile(this)
-        tr.mehaz.app.hatirlatma.MimHatirlatma.yukle(this)
-        tr.mehaz.app.kutuphane.YedekHatirlatma.yenile(this)
         // Arama dizini eksikse arka planda tamamlanır; kesildiyse kaldığı yerden sürer (Görev 3.1).
         tr.mehaz.app.dizin.Dizinler.baslat(this)
         tr.mehaz.app.kutuphane.OtomatikYedek.bak(this)

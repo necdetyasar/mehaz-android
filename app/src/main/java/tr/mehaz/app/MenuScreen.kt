@@ -1,7 +1,6 @@
 package tr.mehaz.app
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,7 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
@@ -27,7 +25,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -49,7 +46,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.platform.LocalContext
-import tr.mehaz.app.core.database.Veritabani
 import tr.mehaz.app.core.database.kitap.Defter
 import tr.mehaz.app.kutuphane.DefterDurumu
 import tr.mehaz.app.kutuphane.Defterim
@@ -60,14 +56,12 @@ import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
 
 /**
- * Ayarlar sekmesinin sayfaları (3.3.1, K86): kökte Görünüm, Bildirimler · Modeller, Arama · Yedekleme, Depolama, Bakım ·
+ * Ayarlar sekmesinin sayfaları (3.3.1, K86): kökte Görünüm · Modeller, Arama · Yedekleme, Depolama, Bakım ·
  * Hakkında; diğerleri bunların alt sayfasıdır. Yeni ayar bu gruplardan birine girer; aynı iş iki sayfada bulunmaz.
  */
 enum class MenuSayfa(val title: String) {
     GORUNUM("Görünüm"),
-    BILDIRIMLER("Bildirimler"),
     MODELLER("Modeller"),
-    KARSILASTIR("Karşılaştır"),
     ARAMA("Arama"),
     YEDEKLEME("Yedekleme"),
     DEPOLAMA("Depolama"),
@@ -88,9 +82,6 @@ class MenuState {
     fun git(s: MenuSayfa) { if (sayfa != s) yigin.add(s) }
     fun geri() { if (yigin.isNotEmpty()) yigin.removeAt(yigin.lastIndex) }
     fun sifirla() = yigin.clear()
-
-    /** Defterim › Ezber defteri (3.3.2, K87). */
-    val ezber = EzberState()
 
     var defterBolumu by mutableStateOf(DefterBolumu.NOTLAR)
     var defterSorgu by mutableStateOf("")
@@ -126,9 +117,7 @@ fun MenuScreen(
         SubpageHeader(sayfa.title, onBack = { state.geri() })
         when (sayfa) {
             MenuSayfa.GORUNUM -> GorunumSayfasi(theme, onThemeChange, glassUserEnabled, onGlassUserEnabledChange, glassExplanation)
-            MenuSayfa.BILDIRIMLER -> BildirimlerSayfasi()
-            MenuSayfa.MODELLER -> ModellerSayfasi(onKarsilastir = { ac(MenuSayfa.KARSILASTIR) })
-            MenuSayfa.KARSILASTIR -> MimDenemeSayfasi()
+            MenuSayfa.MODELLER -> ModellerSayfasi()
             MenuSayfa.ARAMA -> AramaAyarSayfasi(onModeller = { ac(MenuSayfa.MODELLER) })
             MenuSayfa.YEDEKLEME -> YedekKarti()
             MenuSayfa.DEPOLAMA -> DepolamaSayfasi(ac)
@@ -145,15 +134,10 @@ fun MenuScreen(
 
 /** Defterim sekmesi (K60): okurken biriktirilen notlar, vurgular, yer imleri ve pasajlar. */
 @Composable
-fun DefterimScreen(padding: PaddingValues, state: MenuState, onYedek: () -> Unit, onBildirimler: () -> Unit, onModeller: () -> Unit, onOpenDefterKaydi: (Defter.Kayit) -> Unit) {
-    if (state.ezber.sayfa != null) {
-        EzberEkrani(padding, state.ezber, onBildirimler, onModeller)
-        return
-    }
+fun DefterimScreen(padding: PaddingValues, state: MenuState, onYedek: () -> Unit, onOpenDefterKaydi: (Defter.Kayit) -> Unit) {
     DefterimListesi(padding, state, onOpenDefterKaydi) {
         ScreenTitle("Defterim")
         YedekHatirlatmaKarti(onYedek)
-        EzberGirisi { state.ezber.ac() }
     }
 }
 

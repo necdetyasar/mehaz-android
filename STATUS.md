@@ -153,7 +153,7 @@
 - **Telefonda denenmedi.** Yazı tipi öğrenme ile birlikte davranış yalnız telefonda görülür.
 
 ### 21.12.2026 · Temizlik (K77)
-- 3.0.0 `main`'e alındı. Uygulamada kullanılmayan kod, simge, şema taslağı ve belgeler silindi; Mim/Vird ekran ve ad kayıtları `docs/05_ARAMA_MIM/EKRANLAR_MIM_VIRD.md`'de toplandı. Uygulamanın davranışı, şeması ve sürüm numarası değişmedi.
+- 3.0.0 `main`'e alındı. Uygulamada kullanılmayan kod, simge, şema taslağı ve belgeler silindi; Mim/Vird ekran ve ad kayıtları `docs/05_ARAMA_SOR/EKRANLAR_MIM_VIRD.md`'de toplandı. Uygulamanın davranışı, şeması ve sürüm numarası değişmedi.
 - Test: GitHub Actions (bu ortamda Android SDK yok).
 
 ### 21.12.2026 · 3.0.0 (K76) · Son sürüm: Arapça OCR, yazı tipi öğrenme, Arapça arama, İçindekiler, yeni biçimler

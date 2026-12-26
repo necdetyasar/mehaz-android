@@ -20,8 +20,6 @@ tesseract4android = "4.9.0"
 # Arapça OCR (3.0.0, K76): Waraqa ONNX modelleri. 1.29.0 ve sonrası Android paketine ağ telemetrisi ve INTERNET izni
 # ekledi (K49); 1.28.0'da yok. Waraqa v1 modelleri 1.28.0 ile denendi (bilgisayarda, gerçek modelle).
 onnxruntime = "1.28.0"
-# Dinleme ve Ses (3.4.0, K90): sherpa-onnx, ONNX Runtime içine derlenmiş tek kütüphane (yukarıdakiyle çakışmaz). SHA-256 native/ses/build.gradle.kts içinde.
-sherpa = "2.0.4"
 # Dil modelini telefonun grafik çipinde çalıştırır (3.7.0, K94). Ağ izni istemez.
 litertlm = "0.21.0"
 

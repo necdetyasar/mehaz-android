@@ -19,8 +19,8 @@ import tr.mehaz.app.PilIsisi
 import tr.mehaz.app.R
 import tr.mehaz.app.kutuphane.AramaDizinleyici
 import tr.mehaz.app.kutuphane.DizinDurumu
-import tr.mehaz.app.mim.AnlamDizinleyici
-import tr.mehaz.app.mim.TaramaDurumu
+import tr.mehaz.app.model.AnlamDizinleyici
+import tr.mehaz.app.model.TaramaDurumu
 
 /**
  * Kelime dizinini uygulama kapalıyken ve ekran kilitliyken de tamamlayan ön plan hizmeti (Görev 6.3

@@ -28,10 +28,6 @@ object OtomatikYedek {
     fun klasor(c: Context): Uri? { surum; return p(c).getString("oto_klasor", null)?.let(Uri::parse) }
     fun hata(c: Context): String? { surum; return p(c).getString("oto_hata", null) }
 
-    /** "Hafızam da": yedeklerin ortak seçimi (elle alınan ve haftalık). */
-    fun hafiza(c: Context): Boolean { surum; return p(c).getBoolean("hafiza", false) }
-    fun hafizaSec(c: Context, y: Boolean) { p(c).edit().putBoolean("hafiza", y).apply(); surum++ }
-
     fun klasorAdi(c: Context): String? = klasor(c)?.let { runCatching { DocumentsContract.getTreeDocumentId(it) }.getOrNull() }?.substringAfterLast('/')?.substringAfterLast(':')?.ifBlank { "Telefon" }
 
     fun sec(c: Context, uri: Uri) {
@@ -72,7 +68,7 @@ object OtomatikYedek {
             }.onFailure { Log.w(ETIKET, "Yedek klasörü açılamadı", it) }.getOrNull()
             ana.post {
                 if (dosya == null) yazSonuc(app, "Klasör açılamadı")
-                else YedekIsi.baslat(app, YedekKapsami.KISISEL, dosya, hafiza(app)) { tamam -> bitti(app, k, dosya, simdi, tamam) }
+                else YedekIsi.baslat(app, YedekKapsami.KISISEL, dosya) { tamam -> bitti(app, k, dosya, simdi, tamam) }
             }
         }, "haftalik-yedek").start()
     }

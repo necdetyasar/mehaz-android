@@ -14,22 +14,19 @@ import tr.mehaz.app.core.database.kitap.KitapKaydi
 import tr.mehaz.app.kutuphane.AramaServisi
 import tr.mehaz.app.kutuphane.KitapListesi
 import tr.mehaz.app.kutuphane.Kitaplar
-import tr.mehaz.app.mim.SorServisi
-import tr.mehaz.app.mim.SorSonucu
+import tr.mehaz.app.model.SorServisi
+import tr.mehaz.app.model.SorSonucu
 
 enum class LafizKipi(val label: String, val kip: AramaNormu.Kip) {
     TAM("Tam ifade", AramaNormu.Kip.TAM_IFADE),
     TUM("Tüm kelimeler", AramaNormu.Kip.TUM_KELIMELER),
 }
 
-/** Araştır'ın kipleri (3.1.0, K81): Bul kelimeyi, Sor anlamı arar. Mim ayrı ekrandır ([KonusSayfasi]). */
+/** Araştır'ın kipleri (3.1.0, K81): Bul kelimeyi, Sor anlamı arar. */
 enum class AraModu(val ad: String) { BUL("Bul"), SOR("Sor") }
 
 /** Uyarının altındaki düğmenin açtığı ayar sayfası (3.3.1, K86). */
 enum class UyariAyari { MODELLER, ARAMA }
-
-/** Mim ekranının sayfaları (3.3.0, K84); SES ve DERS 3.3.2'de yalnız önizlemedir (K87). */
-enum class KonusSayfasi { SOHBET, GECMIS, HAFIZAM, SES, DERS }
 
 /** Araştır'daki son aramanın durumu. */
 sealed interface AramaSonucu {
@@ -40,7 +37,7 @@ sealed interface AramaSonucu {
     data class Uyari(val mesaj: String, val suzgeciKaldir: Boolean = false, val ayar: UyariAyari? = null) : AramaSonucu
 
     /** Sor'un sonucu (3.1.0): [bulgular] eser başına yerler; metin ve sayfa veritabanından. */
-    data class Anlam(val sor: tr.mehaz.app.mim.SorSonucu, val kitaplar: List<KitapKaydi>, val gruplar: List<SonucDuzeni.AnaGrup>, val kapsamBoyutu: Int) : AramaSonucu
+    data class Anlam(val sor: tr.mehaz.app.model.SorSonucu, val kitaplar: List<KitapKaydi>, val gruplar: List<SonucDuzeni.AnaGrup>, val kapsamBoyutu: Int) : AramaSonucu
 
     /**
      * [kitaplar]: sonuç anındaki kitap listesi (eser adı, müellif, dal). [gruplar]: ana dal → alt dal → eser.
@@ -66,8 +63,6 @@ class AraState {
     var kip by mutableStateOf(LafizKipi.TAM)
     var mod by mutableStateOf(AraModu.BUL)
 
-    /** Konuş açıksa sayfası; null: Bul ya da Sor. */
-    var konus by mutableStateOf<KonusSayfasi?>(null)
 
     /** Sor: Arapça soruyla yenilenmiş, gösterilmeyi bekleyen sonuç (kullanıcı listede aşağıdaysa kendiliğinden değişmez). */
     var bekleyen by mutableStateOf<AramaSonucu.Anlam?>(null)
@@ -316,17 +311,7 @@ class AraState {
     }
 
     /** Okuyucudaki "Kitapta ara": kapsam yalnız o kitap, başlangıç ekranı. */
-    /** Mim'deki dinî soru: aynı yazıyla Sor'da aranır. */
-    fun sordaAra(context: Context, soru: String) {
-        konus = null
-        kapat()
-        mod = AraModu.SOR
-        sorgu = soru
-        ara(context)
-    }
-
     fun kitaptaAra(kitap: String) {
-        konus = null
         kapat()
         mod = AraModu.BUL
         kitaplar = setOf(kitap)

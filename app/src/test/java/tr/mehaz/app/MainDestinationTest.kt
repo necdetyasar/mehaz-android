@@ -15,11 +15,9 @@ class MainDestinationTest {
     fun appStartsOnArastirAndUnknownRouteFallsBackToArastir() {
         assertEquals(MainDestination.ARASTIR, MainDestination.START)
         assertEquals(MainDestination.ARASTIR, MainDestination.fromRoute("yok"))
-        // Eski "ara" ve K42 ile kalkan "hifz" yolu Araştır'a düşer.
+        // Bilinmeyen yol Araştır'a düşer.
         assertEquals(MainDestination.ARASTIR, MainDestination.fromRoute("ara"))
-        assertEquals(MainDestination.ARASTIR, MainDestination.fromRoute("hifz"))
-        // K60: Müzakere Araştır oldu, Menü yerini Ayarlar'a bıraktı.
-        assertEquals(MainDestination.ARASTIR, MainDestination.fromRoute("mim"))
+        // K60: Menü yerini Ayarlar'a bıraktı.
         assertEquals(MainDestination.AYARLAR, MainDestination.fromRoute("menu"))
         assertEquals(MainDestination.DEFTERIM, MainDestination.fromRoute("defterim"))
     }

@@ -7,7 +7,7 @@ import tr.mehaz.app.core.designsystem.MehazTokens
 import java.io.File
 
 class IlimDallariTest {
-    private val taxonomy = File("../docs/05_ARAMA_MIM/veri/taxonomy.json").readText()
+    private val taxonomy = File("../docs/05_ARAMA_SOR/veri/taxonomy.json").readText()
 
     /** Ana dallar: "id": "cat-NN", "title": "...", "coverColor": "#RRGGBB" (alt dallarda coverColor yok). */
     private val main = Regex("\"id\":\\s*\"(cat-\\d\\d)\",\\s*\"title\":\\s*\"([^\"]+)\",\\s*\"coverColor\":\\s*\"#([0-9A-Fa-f]{6})\"")

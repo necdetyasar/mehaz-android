@@ -46,31 +46,20 @@ import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
 import tr.mehaz.app.kutuphane.KitapListesi
 import tr.mehaz.app.kutuphane.Kitaplar
-import tr.mehaz.app.mim.AnlamDizinleyici
-import tr.mehaz.app.mim.HizTesti
-import tr.mehaz.app.mim.ModelKaydi
-import tr.mehaz.app.mim.ModelRolu
-import tr.mehaz.app.mim.Modeller
-import tr.mehaz.app.mim.PilTasarrufu
-import tr.mehaz.app.mim.SesKurulumu
-import tr.mehaz.app.mim.TaramaDurumu
-import tr.mehaz.app.ses.OkumaHizi
-import tr.mehaz.app.ses.Seslendirici
+import tr.mehaz.app.model.AnlamDizinleyici
+import tr.mehaz.app.model.ModelKaydi
+import tr.mehaz.app.model.ModelRolu
+import tr.mehaz.app.model.Modeller
+import tr.mehaz.app.model.PilTasarrufu
+import tr.mehaz.app.model.TaramaDurumu
 
 /** Eklenecek dosya nereden iner; "Ekle"ye dokununca gösterilir. Uygulama internete çıkmaz, dosyayı kullanıcı indirir. */
 private class Tarif(val ad: String, val boy: String, val adres: String, val dosyalar: List<String>)
-
-private const val NEMOTRON = "sherpa-onnx-nemotron-3.5-asr-streaming-0.6b-1120ms-int8-2026-06-11.tar.bz2"
-private const val SUPERTONIC = "sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2"
 
 private val TARIFLER = mapOf(
     ModelRolu.ANLAM to Tarif("EmbeddingGemma", "334 MB", "huggingface.co/ggml-org/embeddinggemma-300M-GGUF", listOf("embeddinggemma-300M-Q8_0.gguf")),
     ModelRolu.ELEYICI to Tarif("Multilingual Reranker", "157 MB", "huggingface.co/Q-P1NG/multilingual-reranker-small-GGUF", listOf("multilingual-reranker-small-v1.2-Q8_0.gguf")),
     ModelRolu.DIL to Tarif("Gemma 4 E4B", "3,2 GB", "huggingface.co/litert-community/gemma-4-E4B-it-litert-lm", listOf("gemma-4-E4B-it.litertlm")),
-    ModelRolu.DINLEME to Tarif("mihu Türkçe", "71 MB", "huggingface.co/mihuai/turkish-stt-66m-v2/tree/main", listOf("encoder.int8.onnx", "decoder.int8.onnx", "joiner.int8.onnx", "tokens.txt")),
-    ModelRolu.ARAPCA_DINLEME to Tarif("Nemotron", "475 MB", "github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/$NEMOTRON", listOf(NEMOTRON)),
-    ModelRolu.EZBER to Tarif("Quran ASR", "36 MB", "huggingface.co/Abdou/quran-asr-small/tree/main", listOf("model.int8.onnx", "tokens.txt")),
-    ModelRolu.SES to Tarif("Supertonic", "129 MB", "github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/$SUPERTONIC", listOf(SUPERTONIC)),
 )
 private val NUQTA_TARIFI = Tarif("Nuqta", "765 MB", "huggingface.co/SalahALHaismawi/Nuqta-Arabic-OCR-0.8B-GGUF", listOf(Nuqta.Dosya.Q4.ad, Nuqta.Dosya.MMPROJ.ad))
 
@@ -79,17 +68,16 @@ private val NUQTA_TARIFI = Tarif("Nuqta", "765 MB", "huggingface.co/SalahALHaism
  * ya da durdurur; pasif model bellekten çıkar, dosyası kalır. Silme ayrıdır: satıra dokununca açılan menüde.
  */
 @Composable
-internal fun ModellerSayfasi(onKarsilastir: () -> Unit) {
+internal fun ModellerSayfasi() {
     val context = LocalContext.current
     LaunchedEffect(Unit) { Modeller.yukle(context) }
     DisposableEffect(Unit) { onDispose { Modeller.hatayiKapat() } }
     var kaldirilacak by remember { mutableStateOf<ModelKaydi?>(null) }
     var eklenenRol by rememberSaveable { mutableStateOf(ModelRolu.ANLAM) }
-    var hizi by remember { mutableStateOf<ModelKaydi?>(null) }
     var tarif by rememberSaveable { mutableStateOf<ModelRolu?>(null) }
     var tarifModeli by rememberSaveable { mutableStateOf<String?>(null) }
-    val modelSecici = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uriler ->
-        if (uriler.isNotEmpty()) Modeller.ekle(context, eklenenRol, uriler)
+    val modelSecici = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) Modeller.ekle(context, eklenenRol, uri)
     }
     val tarifSecici = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         val k = Modeller.liste.orEmpty().firstOrNull { it.id == tarifModeli }
@@ -103,10 +91,9 @@ internal fun ModellerSayfasi(onKarsilastir: () -> Unit) {
             {
                 ModelSatiri(
                     modelAdi(k.ad), Modeller.boyutYaz(k.bayt), aktif = Modeller.secili[rol] == k.id,
-                    ek = Modeller.grafikte(context, k)?.let { if (it) "Grafik çipi" else "İşlemci" } ?: k.aciklama.takeIf { rol.sesli && it.isNotBlank() }, onDegis = { if (it) Modeller.sec(context, k) else Modeller.pasif(context, k) },
+                    ek = Modeller.grafikte(context, k)?.let { if (it) "Grafik çipi" else "İşlemci" }, onDegis = { if (it) Modeller.sec(context, k) else Modeller.pasif(context, k) },
                     uyari = k.uyari,
-                    menu = (if (rol == ModelRolu.DIL) listOf("Hız testi" to { hizi = k; HizTesti.baslat(context, k) }) else emptyList()) +
-                        (if (rol.sesli) emptyList() else listOf("Ayar dosyası" to { tarifModeli = k.id; tarifSecici.launch(arrayOf("*/*")) })) + ("Kaldır" to { kaldirilacak = k }),
+                    menu = listOf("Ayar dosyası" to { tarifModeli = k.id; tarifSecici.launch(arrayOf("*/*")) }, "Kaldır" to { kaldirilacak = k }),
                 )
             }
         } + listOf<@Composable () -> Unit> {
@@ -117,8 +104,7 @@ internal fun ModellerSayfasi(onKarsilastir: () -> Unit) {
                 AyarSatiri(MehazIcons.plus, "Ekle", onClick = if (ekleme == null) ({ tarif = rol }) else null)
             }
         }
-        val aktif = Modeller.secili[rol]
-        AyarGrubu(*satirlar.toTypedArray(), *(if (rol == ModelRolu.SES && aktif != null) sesSecimi(aktif) else emptyArray()))
+        AyarGrubu(*satirlar.toTypedArray())
         Modeller.eklemeHatasi?.takeIf { it.first == rol }?.let { Not(it.second, renk = MaterialTheme.colorScheme.error) }
     }
 
@@ -126,10 +112,6 @@ internal fun ModellerSayfasi(onKarsilastir: () -> Unit) {
     bolum(ModelRolu.ELEYICI)
     bolum(ModelRolu.DIL)
     OkumaModelleri()
-    bolum(ModelRolu.DINLEME)
-    bolum(ModelRolu.ARAPCA_DINLEME)
-    bolum(ModelRolu.EZBER)
-    bolum(ModelRolu.SES)
     var tasarruf by remember { mutableStateOf(PilTasarrufu.acik(context)) }
     AyarGrubu({
         AyarSatiri(
@@ -137,15 +119,9 @@ internal fun ModellerSayfasi(onKarsilastir: () -> Unit) {
             onClick = { tasarruf = !tasarruf; PilTasarrufu.sec(context, tasarruf) }, sag = { Switch(checked = tasarruf, onCheckedChange = null) },
         )
     })
-    // Karşılaştıracak iki model yoksa satır da yoktur (3.5.0, K92).
-    if (listOf(ModelRolu.ANLAM, ModelRolu.DIL).any { r -> Modeller.liste.orEmpty().count { it.rol == r } > 1 }) {
-        AyarGrubu({ AyarSatiri(MehazIcons.sliders, MenuSayfa.KARSILASTIR.title, onClick = onKarsilastir, ileri = true) })
-    }
-
     tarif?.let { rol ->
         TarifPenceresi(TARIFLER.getValue(rol), onKapat = { tarif = null }) { eklenenRol = rol; tarif = null; modelSecici.launch(arrayOf("*/*")) }
     }
-    hizi?.let { k -> HizPenceresi(k) { HizTesti.kapat(); hizi = null } }
     kaldirilacak?.let { k ->
         KaldirPenceresi(
             k.ad, Modeller.boyutYaz(k.bayt), if (k.rol == ModelRolu.ANLAM) "Bu modelin kitap taraması da silinir." else null,
@@ -153,52 +129,6 @@ internal fun ModellerSayfasi(onKarsilastir: () -> Unit) {
         ) { Modeller.kaldir(context, k); kaldirilacak = null }
     }
 }
-
-/** Modelin bu telefondaki hızı: ölçüm bitince sayılar; kapatınca ölçüm bırakılır. */
-@Composable
-private fun HizPenceresi(k: ModelKaydi, onKapat: () -> Unit) {
-    val context = LocalContext.current
-    val d = HizTesti.durum?.takeIf { it.model == k.id }
-    AlertDialog(
-        onDismissRequest = onKapat,
-        title = { Text(d?.saniyede?.let { "Saniyede ${HizTesti.sayi(it)} kelime" } ?: "Hız testi") },
-        text = {
-            if (d == null || d.suruyor) LinearProgressIndicator(Modifier.fillMaxWidth())
-            else Text(d.hata ?: listOf("İlk kelime ${HizTesti.sayi(d.ilk!!)} sn", "Açılış ${HizTesti.sayi(d.acilis!!)} sn", if (d.grafik) "Grafik çipi" else "İşlemci", "Hızlı yazma ${if (d.hizli) "açık" else "kapalı"}").joinToString("\n"))
-        },
-        confirmButton = { if (d != null && !d.suruyor) TextButton(onClick = { HizTesti.baslat(context, k) }) { Text("Yeniden ölç") } },
-        dismissButton = { TextButton(onClick = onKapat) { Text(if (d == null || d.suruyor) "Vazgeç" else "Kapat") } },
-    )
-}
-
-/** Mim'in ve derslerin sesi (3.4.1, K91): seçince kısa bir selamla dinletir. Tek sesli modelde satır çıkmaz. */
-@Composable
-private fun sesSecimi(model: String): Array<@Composable () -> Unit> {
-    val context = LocalContext.current
-    val sesler = remember(model) { SesKurulumu.sesler(context, model) }
-    val okumaHizi: @Composable () -> Unit = {
-        var hiz by remember { mutableStateOf(OkumaHizi.secili(context)) }
-        AcilirSecim("Okuma hızı", hiz, OkumaHizi.entries.map { Secenek(it, it.baslik) }, {
-            hiz = it
-            OkumaHizi.sec(context, it)
-            Seslendirici.sus()
-            Seslendirici.oku(context, SES_ORNEGI, "Selâmün aleyküm. Bugün nasılsın?")
-        })
-    }
-    if (sesler.adlar.size < 2) return arrayOf(okumaHizi)
-    return arrayOf(okumaHizi, {
-        var secili by remember(model) { mutableIntStateOf(sesler.gecerli(SesKurulumu.kayitliSes(context))) }
-        DisposableEffect(Unit) { onDispose { if (Seslendirici.okunan == SES_ORNEGI) Seslendirici.sus() } }
-        AcilirSecim("Mim'in sesi", secili, sesler.adlar.mapIndexed { i, ad -> Secenek(i, ad) }, {
-            secili = it
-            SesKurulumu.sesSec(context, it)
-            Seslendirici.sus()
-            Seslendirici.oku(context, SES_ORNEGI, "Selâmün aleyküm. Bugün nasılsın?")
-        })
-    })
-}
-
-private const val SES_ORNEGI = "ses-ornegi"
 
 /** Okuma modelleri: kitap eklerken çalışan yerleşik ikisi ve zor sayfa için isteğe bağlı Nuqta (K76, K80). */
 @Composable
@@ -348,7 +278,7 @@ internal fun TaramaSatiri(d: TaramaDurumu) {
 
 internal fun sureYaz(dakika: Int): String = if (dakika < 60) "$dakika dk" else "${dakika / 60} sa ${dakika % 60} dk"
 
-/** Kitap seçimi (taranacaklar, karşılaştırma): Kütüphane'deki kitaplar, çoklu. */
+/** Kitap seçimi (taranacaklar): Kütüphane'deki kitaplar, çoklu. */
 @Composable
 internal fun KitapSecimi(baslik: String, secili: Set<String>, onChange: (Set<String>) -> Unit, tumu: Boolean, onTamam: () -> Unit) {
     val kitaplar = (Kitaplar.liste as? KitapListesi.Hazir)?.kitaplar.orEmpty()

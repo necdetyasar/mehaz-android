@@ -31,7 +31,7 @@ Derleniyor · testler geçiyor (geçmeyenler açıkça yazılı) · INTERNET izn
 ## Aşama 6 — Mim: Sor ve Mana (K81)
 > Tek modül **Mim**; kipler + panelinde: **Bul** (kelime araması, modelsiz) · **Sor** · **Mim** (sohbet; 3.3.1'e kadar adı Konuş'tu, K86). "Vird" adı kalktı. 1.6.0–1.25.0'daki ilk Mim'in kartları git geçmişindedir (`git show fe54f3f:PLAN.md`), kodu `4606fbb`'dedir; bugünkü uygulamayı anlatmaz.
 
-Bu aşamanın her görevinde oku: `docs/05_ARAMA_MIM/MODELLER.md`, `docs/05_ARAMA_MIM/MIM.md`.
+Bu aşamanın her görevinde oku: `docs/05_ARAMA_SOR/MODELLER.md`, `docs/05_ARAMA_SOR/MIM.md`.
 
 Bütün parçalarda geçerli: motor modelden bağımsızdır (koda model adı girmez) · sözlük kullanılmaz · modelin çalıştığı her adımda sıkı sistem metni vardır · modelin yazdığı kaynak sayılmaz.
 

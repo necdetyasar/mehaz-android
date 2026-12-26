@@ -120,7 +120,7 @@ class SistemTest {
         vt.use {
             val bos = Depolama.dagilim(vt)
             // Yeni kurulumda geçişlerin bıraktığı birkaç boş sayfa olabilir (v8 tablo yeniden kurulumu); SQLite onları yeniden kullanır.
-            assertTrue(bos.bos in 0L..(64L shl 10))
+            assertTrue(bos.bos in 0L..(256L shl 10))
             val kitaplar = listOf(UydurmaKutuphane.Kitap(id = "bir", baslik = "Birinci", nums = (1..300).toList(), ch = 40))
             val f = klasor.newFile().also { it.writeText(UydurmaKutuphane.html(kitaplar)) }
             IceAktarici(vt).aktar(f, "0".repeat(64))

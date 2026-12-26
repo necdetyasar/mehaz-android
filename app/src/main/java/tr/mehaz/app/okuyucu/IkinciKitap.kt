@@ -163,9 +163,8 @@ internal class IkinciKitap(
                 ana { if (n != null) gonder(Kopru.sayfayaGit(n)) else Toast.makeText(ekran, "Bu bahis bulunamadı", Toast.LENGTH_SHORT).show() }
             }
             is KopruIstegi.Kopyala, is KopruIstegi.Paylas -> ortak(istek)
-            is KopruIstegi.Mana -> if (istek.kitap == kitapId) ortak(istek)
             is KopruIstegi.Hata -> Log.e(ETIKET, "Alt okuyucu hatası: ${istek.mesaj}")
-            // Ayar, vurgu, başlık ve dinleme üstteki okuyucunundur.
+            // Ayar, vurgu ve başlık üstteki okuyucunundur.
             else -> Unit
         }
     }

@@ -3,7 +3,7 @@ package tr.mehaz.app.core.database.arama
 import java.text.Normalizer
 
 /**
- * Arama normalizasyonu (ARAMA.md 1). Kesin kural `docs/05_ARAMA_MIM/veri/normalize_reference.py`; bu nesne onun
+ * Arama normalizasyonu (ARAMA.md 1). Kesin kural `docs/05_ARAMA_SOR/veri/normalize_reference.py`; bu nesne onun
  * adım adım aynısıdır ve `normalization-tests.json` örneklerini aynı sonuçla geçer (AramaNormuTest).
  *
  * - Türkçe: ş/s, ı/i, ğ/g, ç/c, ö/o, ü/u ve şapka farkı yok; I/İ doğru küçülür.

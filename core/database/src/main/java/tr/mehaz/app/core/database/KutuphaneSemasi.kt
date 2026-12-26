@@ -217,6 +217,19 @@ CREATE TRIGGER page_word_head_del AFTER DELETE ON toc_user BEGIN INSERT OR IGNOR
 DELETE FROM sem_gen;
 """
 
+    /** v20 üç kip — `semalar/v20-uc-kip.sql` ile aynı (4.0.0, K96). */
+    const val V20 = """-- v20: Me'haz üç kiptir: Bul, Sor, Tercüme (4.0.0, K96). Mim'in sohbet, hafıza, ezber ve ders tabloları kalkar.
+DROP TABLE recall;
+DROP TABLE approach;
+DROP TABLE hifz_log;
+DROP TABLE hifz;
+DROP TABLE memory;
+DROP TABLE chat_message;
+DROP TABLE chat_thread;
+DROP TABLE lesson;
+DROP TABLE lesson_miss;
+"""
+
     val GECISLER: List<Gecis> = listOf(
         Gecis(1, "v1 okuyucu şeması") { it.betik(V1) },
         Gecis(2, "kitap bilgisi: ilim dalı ve cilt") { it.betik(V2) },
@@ -237,6 +250,7 @@ DELETE FROM sem_gen;
         Gecis(17, "hatırlama ve Arapça dersi") { it.betik(V17) },
         Gecis(18, "Defterim etiketleri") { it.betik(V18) },
         Gecis(19, "binlerce kitapta arama") { it.betik(V19) },
+        Gecis(20, "üç kip: Bul, Sor, Tercüme") { it.betik(V20) },
     )
 
     /**

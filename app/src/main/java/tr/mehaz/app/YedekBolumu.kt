@@ -9,9 +9,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -64,12 +61,11 @@ fun YedekKarti() {
     val geri = GeriYuklemeIsi.durum
     var kapsamAdi by rememberSaveable { mutableStateOf(YedekKapsami.KISISEL.name) }
     val kapsam = YedekKapsami.valueOf(kapsamAdi)
-    val hafiza = OtomatikYedek.hafiza(context)
     val klasorSec = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) OtomatikYedek.sec(context, uri)
     }
     val kaydet = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
-        if (uri != null) YedekIsi.baslat(context, kapsam, uri, hafiza)
+        if (uri != null) YedekIsi.baslat(context, kapsam, uri)
     }
     val sec = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) GeriYuklemeIsi.ac(context, uri)
@@ -101,13 +97,6 @@ fun YedekKarti() {
             icon = tr.mehaz.app.core.designsystem.MehazIcons.refresh,
             etkin = yedek !is YedekDurumu.Calisiyor,
         )
-    }, {
-        // 3.3.0 (K84): Mim'in hafızası yedeğe yalnız kullanıcı seçerse girer.
-        AyarSatiri(
-            tr.mehaz.app.core.designsystem.MehazIcons.mimHarf, "Hafızam da",
-            onClick = if (yedek is YedekDurumu.Calisiyor) null else ({ OtomatikYedek.hafizaSec(context, !hafiza) }),
-            sag = { androidx.compose.material3.Switch(checked = hafiza, onCheckedChange = null) },
-        )
     })
     // Haftalık yedek (3.5.0, K92): kişisel tür, seçilen klasöre.
     val klasor = OtomatikYedek.klasorAdi(context)
@@ -124,7 +113,7 @@ fun YedekKarti() {
         if (klasor != null) add { AyarSatiri(null, "Klasör", deger = klasor, onClick = { klasorSec.launch(null) }, ileri = true) }
     }.toTypedArray())
     Text(
-        if (kapsam == YedekKapsami.KISISEL) "Notlar, vurgular, yer imleri, pasajlar, Mim konuşmaları, ezber defteri, düzelttiğin sayfalar ve ayarlar."
+        if (kapsam == YedekKapsami.KISISEL) "Notlar, vurgular, yer imleri, pasajlar, düzelttiğin sayfalar ve ayarlar."
         else "Hepsi, kitaplarla birlikte.",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,

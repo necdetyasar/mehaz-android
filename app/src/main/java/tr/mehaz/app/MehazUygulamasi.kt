@@ -13,13 +13,11 @@ class MehazUygulamasi : Application() {
             onceki?.uncaughtException(is_, hata)
         }
         Sistem.kapanmalariKaydet(this)
-        // K42: kaldırılan Hıfz ve tilavetin telefondaki dosyaları bir kez silinir (arka planda).
-        Thread({ runCatching { K42Temizligi.calistir(this) } }, "k42-temizlik").start()
     }
 
-    /** Bellek azalınca kullanılmayan Mim modelleri kapanır (3.1.0). */
+    /** Bellek azalınca kullanılmayan modeller kapanır (3.1.0). */
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
-        if (level >= TRIM_MEMORY_BACKGROUND) Thread({ tr.mehaz.app.mim.Motorlar.bostakileriKapat() }, "model-kapatma").start()
+        if (level >= TRIM_MEMORY_BACKGROUND) Thread({ tr.mehaz.app.model.Motorlar.bostakileriKapat() }, "model-kapatma").start()
     }
 }

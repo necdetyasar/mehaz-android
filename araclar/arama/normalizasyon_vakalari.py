@@ -4,7 +4,7 @@
 import json, pathlib, random, sys
 
 KOK = pathlib.Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(KOK / "docs/05_ARAMA_MIM/veri"))
+sys.path.insert(0, str(KOK / "docs/05_ARAMA_SOR/veri"))
 from normalize_reference import normalize  # noqa: E402
 
 random.seed(11)

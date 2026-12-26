@@ -30,7 +30,7 @@ Alt çubuk, sırasıyla: **Araştır · Kütüphane · Defterim · Ayarlar**. Uy
 Rotalar: `arastir`, `kutuphane`, `defterim`, `ayarlar`.
 
 ## Adlandırma
-Arayüzde bu adlar kullanılır. Mim'in ekran adları: `docs/05_ARAMA_MIM/EKRANLAR_MIM_VIRD.md`. Kısa, anlaşılır; uygun yerde dinî/ilmî terim.
+Arayüzde bu adlar kullanılır. Mim'in ekran adları: `docs/05_ARAMA_SOR/EKRANLAR_MIM_VIRD.md`. Kısa, anlaşılır; uygun yerde dinî/ilmî terim.
 
 | Yer | Ad | Anlamı |
 |---|---|---|
