@@ -1,4 +1,4 @@
-# Ekranlar (4.2.0)
+# Ekranlar (4.2.1)
 Referans genişlik 360dp; 320dp ve büyük yazı tipiyle denenir; 600/840dp uyarlanır. Kenar 16dp, öğe arası 12dp, dokunma hedefi en az 48dp. Adlar: `URUN.md`.
 
 ## Araştır

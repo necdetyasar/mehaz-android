@@ -1,5 +1,5 @@
 # Me'haz Rehberi
-Uygulamanın özellikleri, ekran ekran, sade dille (4.2.0). Bu belge senin okuman içindir; kodlama için kaynak `PLAN.md` ve `docs/`'tur.
+Uygulamanın özellikleri, ekran ekran, sade dille (4.2.1). Bu belge senin okuman içindir; kodlama için kaynak `PLAN.md` ve `docs/`'tur.
 
 ## Kısaca Me'haz
 Telefonunda çalışan bir İslami ilimler kütüphanesi. İnternete yalnız Şamile'den kitap indirirken ve yapay zekâ için bağlanır. Alt çubukta dört sekme vardır: **Araştır · Kütüphane · Defterim · Ayarlar**. Uygulama Araştır'la açılır; Araştır'da iki kez geri kaydırınca çıkılır.
