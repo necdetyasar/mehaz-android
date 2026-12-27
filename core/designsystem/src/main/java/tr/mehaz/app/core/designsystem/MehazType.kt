@@ -26,6 +26,15 @@ object MehazFonts {
         sansFlex(FontWeight.Bold),
     )
 
+    /**
+     * Sabit kalın dosyalar (4.2.1, K105): HyperOS değişken yazı tipinin kalınlık eksenini uygulamıyor, [sans] orada hep ince çıkıyor.
+     * Kalın görünmesi şart olan yerlerde [kalin] ile kullanılır.
+     */
+    val sansKalin: FontFamily = FontFamily(
+        Font(R.font.google_sans_flex_semibold, FontWeight.SemiBold),
+        Font(R.font.google_sans_flex_bold, FontWeight.Bold),
+    )
+
     /** Arapça metin. */
     val arabic: FontFamily = FontFamily(
         Font(R.font.amiri_regular, FontWeight.Normal),
@@ -35,6 +44,10 @@ object MehazFonts {
     /** Kur'an ve Arapça kitaplar. */
     val quran: FontFamily = FontFamily(Font(R.font.amiri_quran, FontWeight.Normal))
 }
+
+/** Her telefonda gerçekten kalın yazı ([MehazFonts.sansKalin]); kullanıcı sistem yazısını seçtiyse o korunur. */
+fun TextStyle.kalin(agirlik: FontWeight = FontWeight.Bold): TextStyle =
+    copy(fontFamily = if (fontFamily == MehazFonts.sans) MehazFonts.sansKalin else fontFamily, fontWeight = agirlik)
 
 /**
  * 2.0.0 (K69, kullanıcı: "yazılar Claude'daki gibi daha okunaklı"): bütün arayüz yazıları tasarım ölçüsünün

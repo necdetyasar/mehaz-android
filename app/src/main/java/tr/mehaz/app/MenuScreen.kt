@@ -39,7 +39,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.remember
@@ -55,6 +54,7 @@ import tr.mehaz.app.core.designsystem.LocalMehazColors
 import tr.mehaz.app.core.designsystem.MehazCover
 import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
+import tr.mehaz.app.core.designsystem.kalin
 
 /**
  * Ayarlar sekmesinin sayfaları (3.3.1, K86): kökte Görünüm · Yapay zekâ, Arama, Okuma · Yedekleme, Depolama, Bakım ·
@@ -474,7 +474,7 @@ private fun BolumSekmeleri(state: MenuState) {
                 ) {
                     BasicText(
                         bolum.label,
-                        style = MaterialTheme.typography.labelLarge.copy(color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold),
+                        style = MaterialTheme.typography.labelLarge.kalin().copy(color = MaterialTheme.colorScheme.onSurface),
                         maxLines = 1,
                         autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = MaterialTheme.typography.labelLarge.fontSize),
                     )

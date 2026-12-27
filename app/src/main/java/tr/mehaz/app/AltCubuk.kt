@@ -1,28 +1,28 @@
 package tr.mehaz.app
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.paddingFromBaseline
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -30,34 +30,43 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import tr.mehaz.app.core.designsystem.LocalMehazColors
 import tr.mehaz.app.core.designsystem.MehazGlassSurface
 import tr.mehaz.app.core.designsystem.MehazTokens
+import tr.mehaz.app.core.designsystem.kalin
 import tr.mehaz.app.core.designsystem.mehazTween
 
+// Ölçüler kullanıcının verdiği örnek görüntüden piksel piksel alındı (4.2.1, K105; 1220 piksel = 375dp).
+private val KAP_BOY = 56.dp
+private val KENAR = 23.4.dp
+private val ALT_BOSLUK = 8.dp
+
+/** Hap ile kabın arası. */
+private val KAP_IC = 4.dp
+private val SIMGE_UST = 4.dp
+private val SIMGE = 24.dp
+
+/** Yazının taban çizgisi, hapın üstünden. */
+private val YAZI_TABANI = 41.2.dp
+private val YAZI = 12.dp
+
+/** Sekmenin genişliği = sabit pay + yazı genişliğinin beşte ikisi; örnekte uzun adın hapı daha geniştir. */
+private const val SABIT_PAY = 63f
+private const val YAZI_PAYI = 0.4f
+
 /** Alt çubuğun kapladığı yükseklik (gezinme çubuğu hariç; yüzen hap + alt boşluk). */
-val ALT_CUBUK: Dp = 78.dp
+val ALT_CUBUK: Dp = KAP_BOY + ALT_BOSLUK
 
 /**
- * K72 (kullanıcının telefonunda ölçüldü: 32dp kenar boşluğu kısa kaldı): kap kenarlardan 16dp içeride, ekranın
- * neredeyse tamamı; 66dp. Seçili hap hücreyi doldurur, kapla arası 5dp; çerçeve 1dp, tema renginde.
- */
-private val KAP_BOY = 66.dp
-private val KAP_IC = 5.dp
-private val KENAR = 16.dp
-
-/**
- * Yüzen hap alt çubuk (K69, K70; kullanıcının verdiği Claude örneği): dört sekme ekran kenarlarından içeride,
- * yuvarlak uçlu tek bir kabın içinde; kabın çevresinde yumuşak gölge, ince açık çerçeve. Seçili sekmenin arkasında
- * hücreyi dolduran uzun hap (açık gri zemin, ince gri çerçeve) ve dolu simge; diğerleri ince çizgi. Altlarında sekme adı (K104).
+ * Yüzen hap alt çubuk (K69; bugünkü biçimi K105): dört sekme yuvarlak uçlu tek kapta; simge ve altında kalın adı. Seçilinin
+ * arkasında çerçevesiz, açık zeminli hap durur ve yeni sekmeye kayar. Yazı boyu sistem yazı ölçeğiyle büyümez, simgeye binmez.
  * Klavye açıkken [MehazApp] çubuğu gizler.
  */
 @Composable
@@ -69,73 +78,60 @@ fun AltCubuk(
 ) {
     val renkler = MaterialTheme.colorScheme
     val ekstra = LocalMehazColors.current
-    val kapSekli = RoundedCornerShape(50)
+    val sekil = RoundedCornerShape(50)
+    val yogunluk = LocalDensity.current
+    val temel = MaterialTheme.typography.labelSmall.copy(fontSize = with(yogunluk) { YAZI.toSp() })
+    val olcer = rememberTextMeasurer()
+    val paylar = remember(sekmeler, temel, yogunluk) {
+        sekmeler.map { d -> SABIT_PAY + YAZI_PAYI * with(yogunluk) { olcer.measure(d.label, temel.kalin()).size.width.toDp().value } }
+    }
     Box(
         modifier
             .fillMaxWidth()
             .windowInsetsPadding(WindowInsets.navigationBars)
-            .padding(start = KENAR, end = KENAR, bottom = 12.dp),
+            .padding(start = KENAR, end = KENAR, bottom = ALT_BOSLUK),
     ) {
         // 3.0.2 (K79): cam efekti açıkken arkadaki içerik bulanık görünür; kapalıyken opak yüzey (TASARIM.md 5).
         MehazGlassSurface(
-            shape = kapSekli,
+            shape = sekil,
             shadowElevation = 0.dp,
             border = BorderStroke(0.5.dp, ekstra.border.copy(alpha = 0.7f)),
-            modifier = Modifier.fillMaxWidth().yumusakGolge(kapSekli, yukseklik = 8.dp, koyuluk = 0.10f),
+            modifier = Modifier.fillMaxWidth().yumusakGolge(sekil, yukseklik = 8.dp, koyuluk = 0.10f),
         ) {
-            Row(
-                Modifier.fillMaxWidth().height(KAP_BOY).padding(KAP_IC).selectableGroup(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                sekmeler.forEach { d ->
-                    val etkin = d == secili
-                    val zemin by animateColorAsState(
-                        if (etkin) renkler.primary.copy(alpha = 0.08f) else Color.Transparent,
-                        animationSpec = mehazTween(MehazTokens.MotionMs.INDICATOR),
-                        label = "hap",
-                    )
-                    val simgeRengi by animateColorAsState(
-                        if (etkin) renkler.onBackground else renkler.onSurfaceVariant,
-                        animationSpec = mehazTween(MehazTokens.MotionMs.INDICATOR),
-                        label = "simge",
-                    )
-                    val cerceve by animateColorAsState(
-                        if (etkin) renkler.primary.copy(alpha = 0.40f) else Color.Transparent,
-                        animationSpec = mehazTween(MehazTokens.MotionMs.INDICATOR),
-                        label = "cerceve",
-                    )
-                    val dokunma = remember { MutableInteractionSource() }
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                            .selectable(selected = etkin, interactionSource = dokunma, indication = null, role = Role.Tab, onClick = { onSec(d) }),
-                    ) {
-                        // Seçili hap hücrenin tamamını doldurur (uzun hap); ince gri çerçeveli.
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center,
+            BoxWithConstraints(Modifier.fillMaxWidth().height(KAP_BOY).padding(KAP_IC)) {
+                val birim = maxWidth / paylar.sum()
+                val sira = sekmeler.indexOf(secili).coerceAtLeast(0)
+                val hapYeri by animateDpAsState(birim * paylar.take(sira).sum(), mehazTween(MehazTokens.MotionMs.INDICATOR), label = "hapYeri")
+                val hapEni by animateDpAsState(birim * paylar[sira], mehazTween(MehazTokens.MotionMs.INDICATOR), label = "hapEni")
+                Box(Modifier.offset(x = hapYeri).width(hapEni).fillMaxHeight().background(renkler.primary.copy(alpha = 0.10f), sekil))
+                Row(Modifier.fillMaxWidth().selectableGroup()) {
+                    sekmeler.forEachIndexed { i, d ->
+                        val etkin = d == secili
+                        val renk by animateColorAsState(
+                            if (etkin) renkler.onBackground else renkler.onSurfaceVariant,
+                            animationSpec = mehazTween(MehazTokens.MotionMs.INDICATOR),
+                            label = "simge",
+                        )
+                        val dokunma = remember { MutableInteractionSource() }
+                        Box(
+                            contentAlignment = Alignment.TopCenter,
                             modifier = Modifier
-                                .fillMaxSize()
-                                .padding(horizontal = 1.dp)
-                                .clip(RoundedCornerShape(50))
-                                .background(zemin)
-                                .border(BorderStroke(1.dp, cerceve), RoundedCornerShape(50)),
+                                .width(birim * paylar[i])
+                                .fillMaxHeight()
+                                .selectable(selected = etkin, interactionSource = dokunma, indication = null, role = Role.Tab, onClick = { onSec(d) }),
                         ) {
                             Icon(
                                 painterResource(if (etkin) d.doluIcon else d.icon),
                                 contentDescription = null,
-                                tint = simgeRengi,
-                                modifier = Modifier.size(24.dp),
+                                tint = renk,
+                                modifier = Modifier.padding(top = SIMGE_UST).size(SIMGE),
                             )
-                            // Büyük yazıda küçülür, taşmaz.
                             BasicText(
                                 d.label,
-                                style = MaterialTheme.typography.labelSmall.copy(color = simgeRengi, fontWeight = if (etkin) FontWeight.Bold else FontWeight.Medium, lineHeight = 14.sp),
+                                style = temel.kalin(if (etkin) FontWeight.Bold else FontWeight.SemiBold).copy(color = renk),
                                 maxLines = 1,
-                                autoSize = TextAutoSize.StepBased(minFontSize = 7.sp, maxFontSize = 11.sp),
-                                modifier = Modifier.padding(horizontal = 6.dp),
+                                softWrap = false,
+                                modifier = Modifier.paddingFromBaseline(top = YAZI_TABANI),
                             )
                         }
                     }

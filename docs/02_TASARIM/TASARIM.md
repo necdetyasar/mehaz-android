@@ -22,7 +22,8 @@ Google Sans Flex (arayüz), Amiri (Arapça metin), Amiri Quran (Kur'an ve Arapç
 - Tek aile, çizgisel 24dp vektör, çizgi ~1.75–2dp, yuvarlak uç. Emoji yok. Aynı işlev her yerde aynı simge; farklı işlevler farklı.
 - Alt çubuk: Araştır büyüteç, Kütüphane iki dik bir eğik kitap, Defterim not defteri, Ayarlar; seçilince dolu simge.
 - Diğerleri: Defterim not defteri-kalem, Görünüm palet, Yönetim kaydırıcılar, Sistem nabız, Hakkında bilgi, Model işlemci, Kitap ekle dosya-artı, OCR taranmış metin, yedek veritabanı-ok, yer imi, filtre, geçmiş, hata.
-- Alt çubuk: yüzen hap, 66dp, simge ve altında adı (K104), kenarlardan 12dp; 4 eşit hücre; seçili hücrede opak kapsül, yatay kayarak geçer. Klavye, okuyucu ve tam ekran panellerde gizlenir. İçeriğin alt boşluğu çubuk yüksekliği + güvenli alandan büyüktür.
+- Alt çubuk (K105): yüzen hap, 56dp, kenarlardan 23,4dp; simge 24dp, altında 12dp kalın adı. Seçilinin arkasında 48dp boyunda, çerçevesiz, açık zeminli hap; yatay kayarak geçer. Klavye, okuyucu ve tam ekran panellerde gizlenir. İçeriğin alt boşluğu çubuk yüksekliği + güvenli alandan büyüktür.
+- Kalın görünmesi şart olan yazı `TextStyle.kalin()` ile yazılır: HyperOS değişken yazı tipinin kalınlığını uygulamaz.
 - Logo: `brand/` klasöründeki biçim korunur; açık/koyu sürümler oradadır.
 
 ## 5. Cam
