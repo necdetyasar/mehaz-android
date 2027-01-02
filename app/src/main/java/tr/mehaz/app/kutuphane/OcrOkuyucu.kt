@@ -25,8 +25,6 @@ fun interface Durdurulabilir { fun durdur() }
  */
 interface OcrOkuyucu : Closeable, Durdurulabilir {
     val dil: String
-    /** Hangi motor (kayıt ve "Örnek sayfa dene" için): "tesseract", "waraqa", "waraqa+tesseract". */
-    val motorAdi: String
     fun oku(g: GriGoruntu, tekSatir: Boolean = false): List<OcrSatiri>
     /** Süren okumayı keser (başka iş parçacığından); motor sonra yeniden kullanılmaz, kapatılır. */
     override fun durdur()
@@ -60,7 +58,6 @@ class TurkceOkuyucu(private val tess: OcrMotoru) : OcrOkuyucu by tess {
 
 /** Waraqa ile yalnız Arapça okuma. */
 class WaraqaOkuyucu(private val wq: Waraqa, override val dil: String) : OcrOkuyucu {
-    override val motorAdi = "waraqa"
 
     override fun oku(g: GriGoruntu, tekSatir: Boolean): List<OcrSatiri> {
         if (tekSatir) {
@@ -77,7 +74,6 @@ class WaraqaOkuyucu(private val wq: Waraqa, override val dil: String) : OcrOkuyu
 
 /** Dili bilinmeyen ya da karışık sayfa: satır ve satır bölümü başına motor seçimi [KarmaSayfa]'dadır. */
 class KarmaOkuyucu(private val wq: Waraqa, private val tess: OcrMotoru, override val dil: String) : OcrOkuyucu {
-    override val motorAdi = "waraqa+tesseract"
 
     override fun oku(g: GriGoruntu, tekSatir: Boolean): List<OcrSatiri> {
         if (tekSatir) {

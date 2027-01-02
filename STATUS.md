@@ -1,43 +1,42 @@
 # Durum
 
-- Tarih: 26 Aralık 2026
-- Sürüm: **4.2.1 (125)** (K105: alt çubuk örneğin ölçüsünde, gerçek kalın yazı). APK: `721ade6`, CI 52134655239 başarılı, SHA-256 `ca3c6b5fc35509b8e2e87160405b3148eff3deec41899dbbbef8d9b48989b301`. Alt çubuk sunucuda çizilip örnekle karşılaştırıldı; telefonda denenmedi. Bağımsız denetçi çalıştırılmadı.
-- Önceki: **4.2.0 (124)** (K104: eski sorular, aynı eserin iki dili, cevabı paylaşma, güvenlik taraması, temizlik). APK: `0be70cf`, CI 52020056625 başarılı, SHA-256 `bcb46238a8bd06518c25c5e1ac9bbee8b6038124372da36afb40b229d9bd4785`. Telefonda denenmedi. Bağımsız denetçi çalıştırılmadı.
-- Önceki: **4.1.2 (123)** (K103). APK: `9516649`, CI 52009471831 başarılı, SHA-256 `9a9beedcb0a3a2aec5c4a697cabc5867054ff407c4fe59117596aad98bbaade6`.
-- Daha eskileri git geçmişindedir (`git show 9516649:STATUS.md`).
+- Tarih: 2 Ocak 2027
+- Sürüm: **4.3.0 (126)** (K106: veri kaybı düzeltmeleri, hız, kitap deposu, Kürtçe, sağlayıcılar, telefon modeli, cam tasarım, ekler, temizlik). APK kaydı aşağıdaki günlükte. Telefonda denenmedi. Bağımsız denetçi çalıştırılmadı.
+- Önceki: **4.2.1 (125)** (K105). APK: `721ade6`, CI 52134655239 başarılı, SHA-256 `ca3c6b5fc35509b8e2e87160405b3148eff3deec41899dbbbef8d9b48989b301`.
+- Daha eskileri git geçmişindedir (`git show 721ade6:STATUS.md`).
 - Dal: yalnız `main` (K77).
-- **Sıradaki:** 4.2.1 telefon denemesi.
+- **Sıradaki:** 4.3.0 telefon denemesi. Yeni iş açılmadı.
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM
 
 ## Açık kalanlar
-- **4.2.0 telefonda denenmedi.** Aynı eser eşlemesi ad ve müelliften tahmindir; yanlış eş çıkabilir, kitap bilgilerinden düzeltilir.
+- **4.3.0 telefonda denenmedi.** Ekranlar sunucuda çizilip görüldü; bulanık cam orada görünmez.
+- **Sağlayıcılar:** Claude, ChatGPT, DeepSeek ve Grok gerçek anahtarla denenmedi; istek biçimleri belgelerinden yazıldı. Fiyat ve model desenleri `assets/model/saglayicilar.json`'dadır, sağlayıcı değiştirirse güncellenir.
+- **Devam sorusu** gerçek sağlayıcıyla denenmedi; birleştiremezse iki soruyu birlikte arar.
+- **Telefon modeli telefonda denenmedi:** 5,1 GB'lık önerilen modelin 12 GB bellekte hızı bilinmiyor. Uygunluk denetimi tahmindir; asıl sınama inince yapılan deneme cümlesidir.
+- **Kitap deposu** uygulamanın koduyla sunucudan denendi: gerçek depodaki 29 kitap listelendi, indi, boyu tuttu, sayfalarına ayrıldı. Anahtar girme ekranı ve telefondan indirme denenmedi.
+- **Künyesi eksik kitaplar:** depodaki 12 kitabın müellifi belli değil; kullanıcı dosya adından ya da **Düzenle**'den tamamlar.
+- **Aynı eser** eşlemesi ad ve müelliften tahmindir; kitap bilgilerinden düzeltilir.
 - **Artık güvenlik riskleri** `docs/04_MIMARI/GUVENLIK.md` "Bilinen artık riskler" bölümündedir.
-- **Telefon modeli denenmedi:** en belirsizi telefondaki model: 5,1 GB dosyanın 12 GB bellekte açılıp açılmayacağı ve hızı bilinmiyor; açılmazsa kendini Pasif yapar.
-- **"İnternet yok" yazısının sebebi kanıtlanmadı:** en olası sebep kopmuş eski bağlantının yeniden kullanılması; düzeltme buna göre yapıldı, telefonda doğrulanmalı.
-- **Sor kusursuz değildir** (`docs/07_KALITE/SOR_SINAVI.md`): alıntı gerçektir ama yapay zekâ onu yanlış anlayabilir; sınavda böyle cümleler görüldü.
-- **Ücretsiz hak:** Sor'da bir soru yaklaşık 40 sayfa gönderir; dakikada birkaç sorudan fazlasında sağlayıcı bekletir. Hazırlık günde en çok 4.000 sayfadır; milyonlarca sayfalık kütüphanede tamamlanmaz, Sor hazırlanmamış kitapta daha az isabetlidir.
-- **Tercüme** uzman denetiminden geçmedi. Ücretsiz haklar sağlayıcının elindedir, azalabilir; yoğunlukta sıradaki modele geçilir.
+- **Sor kusursuz değildir** (`docs/07_KALITE/SOR_SINAVI.md`): alıntı gerçektir ama yapay zekâ onu yanlış anlayabilir.
+- **Ücretsiz hak:** Sor'da bir soru yaklaşık 40 sayfa gönderir; dakikada birkaç sorudan fazlasında sağlayıcı bekletir. Ücretsiz iyileştirme günde en çok 4.000 sayfadır; milyonlarca sayfalık kütüphanede tamamlanmaz.
+- **Tercüme** uzman denetiminden geçmedi.
 - **Büyük kütüphane** sunucuda 8 milyon uydurma sayfayla ölçüldü; telefonda ölçülmedi.
 - Şamile dosyaları sunucuda 47 gerçek kitapla denendi, biri "eksik ya da bozuk" çıktı (`2839`; örnek dosya yarım inmiş olabilir). Sayfa numarası düzensiz birkaç ciltte sayfa yerine sıra numarası kullanılır.
 - Fotoğraf kitabında OCR önbelleği yok: Sürdür fotoğrafları baştan okur.
 - İki sütunlu Arapça sayfada harekeli hata %5,9 (harfler %0,1). Metinli PDF'te kaydırılmış harekelerin bir kısmı komşu harfte, noktalı dolgu satırı metne ekleniyor.
 - OCR hızı ve bellek telefonda ölçülmedi.
-- **OpenRouter ücretsiz modelleri** çoğu zaman yoğundur; yedektir, Gemini'nin yerini tutmaz. Hazırlık yalnız Gemini'yle yapılır.
 
 ## Kullanıcıdan beklenenler
-- 4.2.0'ı kurup denemek. Depo GitHub'da açıktır; gizliye almak kullanıcıya aittir. İsteğe bağlı: telefon modelini indirip eklemek.
+- 4.3.0'ı kurup denemek; kitap deposu için salt okunur anahtar oluşturup girmek; kitap yüklemesi bitince yükleme anahtarını silmek.
+- İmza anahtarını iki ayrı yerde saklamak; **Yedekleme**'de otomatik yedek klasörünü seçmek.
+- Google geliştirici kaydı (`imza/README.md`): sitenin verdiği kod parçası.
+- Deponun gizliye alınması kullanıcıya aittir.
 
 ## Görev günlüğü
-(Her görev sonunda: tarih · görev · yapılan · test sonucu · açık kalan · telefonda onay durumu. 4.1.2'den önceki günlük git geçmişindedir: `git show 9516649:STATUS.md`.)
+(Her görev sonunda: tarih · görev · yapılan · test sonucu · açık kalan · telefonda onay durumu. Önceki günlük git geçmişindedir: `git show 721ade6:STATUS.md`.)
 
-### 26.12.2026 · 4.2.0 (K104) · Eski sorular, güvenlik, temizlik
-- Kullanıcı: "Planı ve soruları onaylıyorum, cevabı paylaşmayı da ekle, başla".
-- Yapılan: şema v22 (`asked`, `book.same_work`); `SorGecmisi`, `AyniEser`, `SorPaylasimi`, `OrnekSorular`; ana ekranda (مأخذ), alt çubukta yazı. Güvenlik: kapanmayan etiketlerle takılan dosya kapatıldı (`BozukDosyaTest` buldu), yabancı yedeğin arama dizini okunmaz, GitHub eylemleri SHA'ya sabit. Kullanılmayan kod, sözlük dosyaları (1,6 MB), eski araştırma notları, artık işe yaramayan iki betik silindi; belgeler güncellendi.
-- Test: sunucuda 512 test, 0 hata, 4 atlandı; lint ve assembleDebug geçti. Okuyucu denemesi (`araclar/birebir`) tarayıcıda geçti.
-- Açık: ekranlar telefonda görülmedi. Bağımsız denetçi çalıştırılmadı.
-
-### 26.12.2026 · 4.1.2 (K103) · Kopmayan bağlantı, yedek çeviri modeli, Mana
-- Kullanıcı: "Evet, planı onaylıyorum, başla".
-- Yapılan: istekler yeni bağlantıyla gider, koparsa yinelenir, ulaşılamayan sağlayıcıdan ötekine geçilir; Sor yapay zekâsız kalınca bulunan yerleri gösterir (4.1.1'deki boş ekranın sebebi bizim hatamızdı: yerler yanlış alana yazılıyordu); cevap cümleleri kendi kaynağının içinde; Bul'da dal başlığı hep görünür; seçilen yere Mana; telefondaki model (`TelefonModeli`, `ceviri.h`); Hazırlık → İyileştirme.
-- Test: sunucuda 494 test, 0 hata, 4 atlandı; lint ve assembleDebug geçti. Okuyucu denemesi (`araclar/birebir`, 41 madde) tarayıcıda geçti. Model, uygulamanın llama.cpp sürümüyle sunucuda çalıştırıldı; aramaya faydası 33 soruda ölçüldü.
-- Açık: telefonda denenmedi; modelin telefondaki hızı ve belleği ölçülmedi. Bağımsız denetçi çalıştırılmadı.
+### 02.01.2027 · 4.3.0 (K106) · Son sürüm
+- Kullanıcı: "Planı ve tasarımı onaylıyorum, başla".
+- Yapılan: sekiz adım (`PLAN.md` 12.4, `docs/08_KARARLAR.md` K106). Son adımda kullanılmayan kod, `docs/VIZYON.md` ve eski lisans satırları silindi; `DEVIR.md` yazıldı; güvenlik taraması yapıldı (depoda ve geçmişinde anahtar yok, dışa açık iki giriş, okuyucuda ağ kapalı).
+- Test: sunucuda 553 test, 0 hata, 4 atlandı (gerçek anahtar ya da dosya isteyenler); lint ve assembleDebug geçti. Okuyucu denemesi (`araclar/birebir`, 41 madde) tarayıcıda geçti.
+- Açık: telefonda denenmedi. Bağımsız denetçi çalıştırılmadı.

@@ -171,17 +171,6 @@ DISA JNIEXPORT jint JNICALL FN(adim)(JNIEnv *env, jclass c, jlong st) {
     return -1;
 }
 
-DISA JNIEXPORT jint JNICALL FN(sutunSayisi)(JNIEnv *env, jclass c, jlong st) { return sqlite3_column_count(ST(st)); }
-
-DISA JNIEXPORT jstring JNICALL FN(sutunAdi)(JNIEnv *env, jclass c, jlong st, jint i) {
-    const void *s = sqlite3_column_name16(ST(st), i);
-    if (s == NULL) return NULL;
-    const jchar *p = (const jchar *)s;
-    jsize n = 0;
-    while (p[n]) n++;
-    return (*env)->NewString(env, p, n);
-}
-
 DISA JNIEXPORT jint JNICALL FN(sutunTuru)(JNIEnv *env, jclass c, jlong st, jint i) { return sqlite3_column_type(ST(st), i); }
 
 DISA JNIEXPORT jlong JNICALL FN(sutunTam)(JNIEnv *env, jclass c, jlong st, jint i) { return (jlong)sqlite3_column_int64(ST(st), i); }
@@ -198,21 +187,8 @@ DISA JNIEXPORT jstring JNICALL FN(sutunMetin)(JNIEnv *env, jclass c, jlong st, j
     return (*env)->NewString(env, (const jchar *)s, bayt / 2);
 }
 
-DISA JNIEXPORT jbyteArray JNICALL FN(sutunBlob)(JNIEnv *env, jclass c, jlong st, jint i) {
-    const void *b = sqlite3_column_blob(ST(st), i);
-    int n = sqlite3_column_bytes(ST(st), i);
-    if (b == NULL && sqlite3_column_type(ST(st), i) == SQLITE_NULL) return NULL;
-    jbyteArray a = (*env)->NewByteArray(env, n);
-    if (a != NULL && n > 0) (*env)->SetByteArrayRegion(env, a, 0, n, (const jbyte *)b);
-    return a;
-}
-
 DISA JNIEXPORT jint JNICALL FN(degisen)(JNIEnv *env, jclass c, jlong db) { return sqlite3_changes(DB(db)); }
-
-DISA JNIEXPORT jlong JNICALL FN(sonEklenen)(JNIEnv *env, jclass c, jlong db) { return (jlong)sqlite3_last_insert_rowid(DB(db)); }
 
 DISA JNIEXPORT jboolean JNICALL FN(otomatikIslem)(JNIEnv *env, jclass c, jlong db) {
     return sqlite3_get_autocommit(DB(db)) ? JNI_TRUE : JNI_FALSE;
 }
-
-DISA JNIEXPORT void JNICALL FN(kes)(JNIEnv *env, jclass c, jlong db) { sqlite3_interrupt(DB(db)); }

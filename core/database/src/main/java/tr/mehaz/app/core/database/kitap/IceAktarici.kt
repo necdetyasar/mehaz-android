@@ -169,13 +169,3 @@ class IceAktarici(private val vt: Veritabani, private val saat: () -> Long = Sys
         }
     }
 }
-
-/** `library.db`'deki kitapların özeti (Yönetim ekranı ve raporlar için). */
-data class KutuphaneOzeti(val kitapSayisi: Int, val sayfaSayisi: Int, val kitaplar: List<Pair<String, Int>>)
-
-fun Veritabani.kutuphaneOzeti(): KutuphaneOzeti {
-    val kitaplar = sorgu(
-        "SELECT b.title, (SELECT count(*) FROM page p WHERE p.book_id=b.id) FROM book b ORDER BY b.added_at, b.rowid",
-    ) { (it.metin(0) ?: "") to it.int(1) }
-    return KutuphaneOzeti(kitaplar.size, kitaplar.sumOf { it.second }, kitaplar)
-}

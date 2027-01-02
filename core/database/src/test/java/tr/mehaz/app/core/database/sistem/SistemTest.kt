@@ -85,8 +85,7 @@ class SistemTest {
         val yeniGecis = File(files, "yedek/library-v3-2.db").apply { writeBytes(ByteArray(400)); setLastModified(2000) }
         val tekGeri = File(files, "yedek/geri-yukleme-oncesi-20261211-1.db").apply { writeBytes(ByteArray(50)) }
         val baskasi = File(files, "yedek/notlarim.txt").apply { writeText("kişisel") }
-        val tasinmis = File(files, "okuyucu/durum.json.tasindi-5").apply { parentFile.mkdirs(); writeText("{}") }
-        val bozuk = File(files, "okuyucu/durum.json.bozuk-5").apply { writeText("{") }
+        val bozuk = File(files, "okuyucu/durum.json.bozuk-5").apply { parentFile.mkdirs(); writeText("{") }
         // Kök dışını gösteren bağlantı: alınmaz, hedefi silinmez.
         val disari = klasor.newFile("disari.txt").apply { writeBytes(ByteArray(77)) }
         Files.createSymbolicLink(File(cache, "ice-aktarma/baglanti").toPath(), disari.toPath())
@@ -95,22 +94,22 @@ class SistemTest {
         val t = Temizlik(kok)
         val kat = t.tara(
             listOf(File(cache, "ice-aktarma"), File(cache, "yedek-calisma"), File(cache, "yok")),
-            File(files, "yedek"), File(files, "okuyucu"),
+            File(files, "yedek"),
         )
         assertEquals(listOf("gecici", "kopyalar"), kat.map { it.kimlik })
         assertEquals(setOf(ice, yarim), kat[0].dosyalar.toSet())
         assertEquals(1010L, kat[0].bayt)
         assertTrue(kat[0].varsayilan)
-        assertEquals(setOf(eskiGecis, tasinmis), kat[1].dosyalar.toSet())
+        assertEquals(setOf(eskiGecis), kat[1].dosyalar.toSet())
         assertFalse(kat[1].varsayilan)
 
         val s = t.temizle(kat)
-        assertEquals(Temizlik.Sonuc(silinen = 4, kazanilan = 1010L + 300 + 2, atlanan = 0), s)
+        assertEquals(Temizlik.Sonuc(silinen = 3, kazanilan = 1010L + 300, atlanan = 0), s)
         for (f in listOf(vt, yeniGecis, tekGeri, baskasi, bozuk, disari)) assertTrue(f.path, f.exists())
-        assertFalse(ice.exists() || yarim.exists() || eskiGecis.exists() || tasinmis.exists())
+        assertFalse(ice.exists() || yarim.exists() || eskiGecis.exists())
         // Meşgulken hiçbir şey silinmez.
         val ice2 = File(cache, "ice-aktarma/k2.html").apply { parentFile.mkdirs(); writeBytes(ByteArray(9)) }
-        val kat2 = t.tara(listOf(File(cache, "ice-aktarma")), File(files, "yedek"), File(files, "okuyucu"))
+        val kat2 = t.tara(listOf(File(cache, "ice-aktarma")), File(files, "yedek"))
         assertEquals(Temizlik.Sonuc(0, 0, 1), t.temizle(kat2.filter { it.kimlik == "gecici" }) { true })
         assertTrue(ice2.exists())
     }

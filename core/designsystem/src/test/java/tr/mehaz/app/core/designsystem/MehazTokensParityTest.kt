@@ -38,8 +38,6 @@ class MehazTokensParityTest {
     fun layoutValues() {
         fun int(key: String) = Regex("\"$key\":\\s*(\\d+)").find(json)!!.groupValues[1].toInt()
         assertEquals(int("navigationHeightDp"), MehazTokens.Layout.NAV_HEIGHT)
-        assertEquals(int("navOuterHorizontalDp"), MehazTokens.Layout.NAV_OUTER_HORIZONTAL)
-        assertEquals(int("navBottomMarginDp"), MehazTokens.Layout.NAV_BOTTOM_MARGIN)
         assertEquals(int("navInnerPaddingDp"), MehazTokens.Layout.NAV_INNER_PADDING)
         assertEquals(int("touchMinDp"), MehazTokens.Layout.TOUCH_MIN)
         assertEquals(int("screenTitle"), MehazTokens.TypeSp.SCREEN_TITLE)

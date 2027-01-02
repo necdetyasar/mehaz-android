@@ -158,7 +158,7 @@ object Sistem {
         GeriYuklemeIsi.calisiyor || GeriYuklemeIsi.durum is GeriYuklemeDurumu.Onizleme ||
         KitapSilmeIsi.durum is KitapSilmeIsi.Durum.Siliniyor
 
-    private fun geciciKlasorler(app: Context) = listOf("ice-aktarma", "yedek-calisma", "yedek-cikti", "geri-yukleme").map { File(app.cacheDir, it) }
+    private fun geciciKlasorler(app: Context) = listOf("ice-aktarma", "yedek-calisma", "geri-yukleme").map { File(app.cacheDir, it) }
 
     private fun temizlik(app: Context) = Temizlik(app.filesDir.parentFile ?: app.filesDir)
 
@@ -203,7 +203,6 @@ object Sistem {
         val kategoriler = t.tara(
             if (isSuruyor) emptyList() else geciciKlasorler(app),
             File(app.filesDir, "yedek"),
-            File(app.filesDir, "okuyucu"),
         )
         val dosya = vtDosyasi(app)
         // Ayrı, salt okunur bağlantı: okuyucunun yazmalarını bekletmez.
@@ -314,7 +313,7 @@ object Sistem {
             ana.post {
                 islem = sonuc
                 // Kullanıcı istedi: yalnız kelime dizini, yalnız başarıda (anlam dizinine ve kapıya dokunmaz).
-                if ((sonuc as? Islem.Bitti)?.basarili == true) AramaDizinleyici.baslat(app)
+                if (sonuc.basarili) AramaDizinleyici.baslat(app)
                 yenile(app)
             }
         }

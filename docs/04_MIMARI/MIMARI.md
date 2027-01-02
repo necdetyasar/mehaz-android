@@ -1,7 +1,7 @@
 # Mimari
 
 ## Hedef
-Yalnız Android: telefon, tablet, katlanabilir. ARM64 gerçek cihaz, x86_64 emülatör. Masaüstü, iOS, web kodu yok. Derleme ve test için Linux, Python ve NDK araçları serbesttir; uygulama internete yalnız `Ag.kt`'den, kitap indirme ve yapay zekâ için çıkar (K100, K101).
+Yalnız Android: telefon, tablet, katlanabilir. ARM64 gerçek cihaz, x86_64 emülatör. Masaüstü, iOS, web kodu yok. Derleme ve test için Linux, Python ve NDK araçları serbesttir; uygulama internete yalnız `Ag.kt`'den, kitap ve model indirme ile yapay zekâ için çıkar (K100, K101, K106).
 
 ## Teknoloji
 | Alan | Seçim |
@@ -11,7 +11,8 @@ Yalnız Android: telefon, tablet, katlanabilir. ARM64 gerçek cihaz, x86_64 emü
 | Veritabanı | **Paketli SQLite** (NDK ile derlenen amalgamation, FTS5 açık) + ince Kotlin erişim katmanı. Room yok. |
 | Eşzamanlılık | Coroutines, Flow/StateFlow, tek yönlü veri akışı |
 | Arka plan | Ön plan hizmeti (görünür uzun işler) |
-| Yedek çeviri (K103) | Telefondaki GGUF modeli, llama.cpp (`yz/TelefonModeli`, `native/nuqta/.../ceviri.h`); ağ kullanmaz |
+| Yedek çeviri (K103, K106) | Telefondaki GGUF modeli, llama.cpp (`yz/TelefonModeli`, `yz/ModelArama`, `native/nuqta/.../ceviri.h`); yalnız indirirken ağ kullanır |
+| Kitap deposu (K106) | Kullanıcının özel Hugging Face deposu (`kutuphane/KitapDeposu`, `DepoKitabi`) |
 | Sor, hazırlık, tercüme | İnternetteki model, kullanıcının anahtarıyla (`app/yz`). Kod model adı bilmez (`docs/05_ARAMA_SOR/TERCUME.md`) |
 | OCR modelleri | Tesseract, ONNX Runtime (Waraqa), llama.cpp (Nuqta) |
 | Bağımlılık enjeksiyonu | Küçük el yazımı DI; gerekmedikçe kütüphane yok |

@@ -43,8 +43,6 @@ object PdfOcr {
         val birakilanSatir: Int,
         /** OCR'lı sayfaların ortalama güveni (0–100). */
         val ortalamaGuven: Int,
-        /** Önbellekten (önceki yarım işten) gelen iş sayısı. */
-        val onbellekten: Int,
         val dil: String,
     )
 
@@ -100,7 +98,6 @@ object PdfOcr {
         var bosKalan = 0
         var okunanSatir = 0
         var birakilan = 0
-        var onbellekten = 0
         var yapilan = 0
         var olculenIs = 0
         var olculenSure = 0L
@@ -122,7 +119,7 @@ object PdfOcr {
                         if (iptalMi()) throw IptalEdildi()
                         val anahtar = "l${i}_$j"
                         var sonuc = onbellekOku(onbellek, anahtar)
-                        if (sonuc != null) onbellekten++ else {
+                        if (sonuc == null) {
                             val ara = isiBekle(sonIs)
                             if (iptalMi()) throw IptalEdildi()
                             val bas = SystemClock.elapsedRealtime()
@@ -163,7 +160,7 @@ object PdfOcr {
                         if (iptalMi()) throw IptalEdildi()
                         val anahtar = "s$i"
                         var sonuc = onbellekOku(onbellek, anahtar)
-                        if (sonuc != null) onbellekten++ else {
+                        if (sonuc == null) {
                             val istenen = dil ?: OcrDuzeni.TURKCE_ARAPCA
                             if (motor == null || motor.dil != istenen) {
                                 calisan(null)
@@ -221,7 +218,7 @@ object PdfOcr {
             girdi = okunan.girdi.copy(sayfalar = sayfalar, ocrGuveni = guvenler.toList()),
             okunanSayfa = okunanSayfa, bosKalan = bosKalan, okunanSatir = okunanSatir, birakilanSatir = birakilan,
             ortalamaGuven = if (ocrlu.isEmpty()) 0 else ocrlu.sum() / ocrlu.size,
-            onbellekten = onbellekten, dil = dil,
+            dil = dil,
         )
     }
 

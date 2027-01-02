@@ -42,15 +42,10 @@ internal object YerelSqlite {
     @JvmStatic external fun baglaMetin(st: Long, i: Int, v: String)
     @JvmStatic external fun baglaBlob(st: Long, i: Int, v: ByteArray)
     @JvmStatic external fun adim(st: Long): Int
-    @JvmStatic external fun sutunSayisi(st: Long): Int
-    @JvmStatic external fun sutunAdi(st: Long, i: Int): String?
     @JvmStatic external fun sutunTuru(st: Long, i: Int): Int
     @JvmStatic external fun sutunTam(st: Long, i: Int): Long
     @JvmStatic external fun sutunOndalik(st: Long, i: Int): Double
     @JvmStatic external fun sutunMetin(st: Long, i: Int): String?
-    @JvmStatic external fun sutunBlob(st: Long, i: Int): ByteArray?
     @JvmStatic external fun degisen(db: Long): Int
-    @JvmStatic external fun sonEklenen(db: Long): Long
     @JvmStatic external fun otomatikIslem(db: Long): Boolean
-    @JvmStatic external fun kes(db: Long)
 }

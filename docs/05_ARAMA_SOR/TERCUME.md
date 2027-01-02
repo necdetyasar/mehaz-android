@@ -1,4 +1,4 @@
-# Tercüme (4.1.2, K99, K101, K103)
+# Tercüme ve yapay zekâ bağlantısı (4.3.0, K99, K101, K103, K106)
 
 ## İş
 Arapça kitabı okurken **Tercüme** düğmesine basılır; sayfanın bütün ibarelerinin altına kırık manası yazılır.
@@ -15,20 +15,24 @@ okuyucu → TercumeServisi ┐
 Araştır → SorServisi     ├→ YapayZeka → Ag.kt → https sağlayıcı
 arka plan → Hazirlayici  ┘
 ```
-- Sağlayıcı tarifleri `assets/model/saglayicilar.json`'da; hepsi OpenAI uyumlu `/chat/completions` ucudur. `isler` işe özel modelleri verir. Listede olmayan sağlayıcı **Başka** ile, adresi yazılarak eklenir. Kodda model adı geçmez.
+- Sağlayıcı tarifleri `assets/model/saglayicilar.json`'da: Gemini, Claude, ChatGPT, DeepSeek, Grok, OpenRouter, **Başka**. Çoğu OpenAI uyumlu `/chat/completions` ucudur; `bicim: claude` olan kendi `/messages` ucunu kullanır. Kodda model adı geçmez.
+- **Model seçimi (K106):** `isler` her iş için desen verir (`*` sürüm yerine geçer, `+` en yeni, `-` bir önceki). Uygulama sağlayıcının model listesini günde bir okur, desene uyanı kendisi seçer; yeni sürüm çıkınca uygulamayı değiştirmek gerekmez. Kullanıcı **Modeller**'den kendi sırasını seçerse o kullanılır.
+- **Açma-kapama, sıra, sınır (K106):** kapalı sağlayıcı kullanılmaz. Ücretlide günlük sınır vardır (ilk değer 1 dolar); dolunca sıradakine geçilir. Kullanım, sağlayıcının bildirdiği belirteç sayısından ve tarifteki fiyattan hesaplanır; kesin fatura sağlayıcının sitesindedir.
 - Anahtar Ayarlar › Yapay zekâ'da girilir, telefonda şifreli durur, yalnız o sağlayıcının adresine gönderilir; birden çok sağlayıcının anahtarı girilebilir.
-- Modeller sırayla denenir: yoğunluk, zaman aşımı ya da günlük hak bitmesinde sıradakine geçilir. Seçili sağlayıcının modelleri bitince anahtarı girilmiş öteki sağlayıcı denenir (K102); hazırlık yalnız `isler`'inde `hazirlik` olan sağlayıcıda çalışır.
+- Modeller sırayla denenir: yoğunluk, zaman aşımı ya da günlük hak bitmesinde sıradakine geçilir. Öndeki sağlayıcının modelleri bitince sıradaki anahtarlı sağlayıcı denenir (K102); hazırlık yalnız `isler`'inde `hazirlik` olan sağlayıcıda çalışır.
 - Her istek yeni bağlantı açar (`Connection: close`); kopan istek 0,4 ve 1,5 saniye sonra yeniden gönderilir. Ulaşılamayan sağlayıcının öteki modelleri denenmez, öteki sağlayıcı denenir (K103).
 - OpenRouter: hazır liste yalnız `:free` modellerdir. Günlük hak bütün ücretsiz modellerin ortağıdır, biri bitince hepsi dinlenir.
 - OpenRouter sırası 26.12.2026'da üç gerçek paragraf ve üç Sor sorusuyla seçildi (küçük örnek). Tercümede Gemma 4 31B ve Particle 1 en düzgün Türkçeyi yazdı; Intellect 4 doğru ama daha takırtılı, buna karşılık en çok cevap veren odur ve Sor'da üç soruda da geçerli cevap verdi. Ücretsiz modeller çoğu denemede "yoğun" döndü; bu ret günlük haktan düşmez. GLM 5.3 ve Gemma 4 26B hiç cevap vermedi, sona kondu.
 
 ## Bilinenler
 - Uzman denetimi yapılmadı. 3.5 Flash bazen metinde olmayanı ekledi, sona konuldu.
+- Claude, ChatGPT, DeepSeek ve Grok gerçek anahtarla denenmedi; istek biçimleri belgelerinden yazıldı, uydurma cevaplarla test edildi.
 - Ücretsiz hak sağlayıcıya göre değişir ve haber vermeden azalabilir; ücretsiz katmanda gönderilen metin sağlayıcının ürünlerini geliştirmesinde kullanılabilir.
 - Telefondaki model sağlayıcılardan zayıftır; yalnız onlara ulaşılamayınca kullanılır.
 
 ## Telefondaki model (K103)
-- Tarif `assets/model/telefon.json`: dosya adı, boyu, SHA-256 özeti, istem. Dosyayı kullanıcı indirip Ayarlar › Yapay zekâ'da seçer; özeti tutmayan alınmaz. Uygulama indirmez.
+- **Bulma ve indirme (K106):** Ayarlar › Yapay zekâ › **Model bul** Hugging Face'te arar. `ModelArama` inmeden bakar: motor mimariyi ve şablonu tanıyor mu, belleğin %80'ini ve boş yeri aşıyor mu (Uygun · Yavaş olabilir · Sığmaz · Açılmaz; son ikisi indirilmez). İndirme duraklar ve sürer; ilk 8, 32, 128 MB'ta açılıp açılmadığı denenir; bitince SHA-256 denetlenir ve bir cümle çevirtilir. **Dosyadan ekle** elle indirilmiş dosyayı alır.
+- `assets/model/telefon.json` yalnız önerilen modeli (parça parça özetiyle; bozuk dosyanın yalnız bozuk parçası yeniden iner), istemi ve deneme cümlesini taşır. Sohbet şablonunu modelin kendi dosyasından jinja motoru işler. Birden çok model durabilir, biri seçilidir.
 - Sağlayıcılara ulaşılamayınca okuyucu sayfanın paragraflarını sırayla ister (`yb`), biten hemen altına yazılır; sayfa değişince durur. Metin **toplu manadır**, `page_tr`'de `akici` görünüşüyle saklanır; aynı sayfa açılınca önce yine sağlayıcı denenir.
 - Kırık mana verdirilmez: denemede ibareleri birleştirdi.
 - Model üç dakika boş kalınca ya da uygulama arka plana geçince bellekten çıkar. Android açılışta uygulamayı kapatırsa sonraki açılış az bellek isteyen yolla yapılır; o da kapanırsa model Pasif olur.

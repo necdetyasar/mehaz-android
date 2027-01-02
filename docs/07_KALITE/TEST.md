@@ -30,7 +30,10 @@ Tam geri yükleme; yanlış özet; eski sürüm; yarıda kesilme; izin yok; az d
 |---|---|
 | T30 | İnternetsizken, sunucu yoğunken: sebep yazılır, çökme yok |
 | T31 | İzinli olmayan adres reddedilir; `Ag.kt` dışında ağ kodu yok |
-| T32 | Yarım indirme kaldığı yerden değil baştan güvenle yinelenir; bozuk dosya kütüphaneye girmez |
+| T32 | Yarım indirme kaldığı yerden sürer, dosya değiştiyse baştan; özeti tutmayan kütüphaneye girmez |
+| T34 | Anahtar başka sunucuya yönlenen isteğe eklenmez; depo adı ve anahtar günlüğe, yedeğe yazılmaz |
+| T35 | Telefon modeli: sığmayan ya da açılmayan inmez; bozuk parça yeniden iner; açılırken çökerse sonraki açılış dikkatli |
+| T36 | Yalnız Wi-Fi açıkken mobil ağda kitap ve model inmez, süren durur |
 | T33 | Kırık manada Arapça kitabınkiyle harf harf aynı; uydurma ibare gösterilmez; sayfa değişince eski tercüme düşer |
 
 ## Görsel ve erişilebilirlik

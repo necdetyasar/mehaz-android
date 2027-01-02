@@ -28,9 +28,6 @@ object MehazFonts {
         Font(R.font.amiri_regular, FontWeight.Normal),
         Font(R.font.amiri_bold, FontWeight.Bold),
     )
-
-    /** Kur'an ve Arapça kitaplar. */
-    val quran: FontFamily = FontFamily(Font(R.font.amiri_quran, FontWeight.Normal))
 }
 
 fun TextStyle.kalin(agirlik: FontWeight = FontWeight.SemiBold): TextStyle = copy(fontWeight = agirlik)

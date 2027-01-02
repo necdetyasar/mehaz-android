@@ -24,7 +24,8 @@ class ModelAramaTest {
             m("a/Model-GGUF", """"gated":false,"pipeline_tag":"translation",$gguf"""),
             m("a/Kapali-GGUF", """"gated":"manual",$gguf"""),
             m("a/Ses-GGUF", """"gated":false,"pipeline_tag":"automatic-speech-recognition",$gguf"""),
-            m("b/Sablonsuz.i1-GGUF", """"gated":false,"gguf":{"total":1000,"architecture":"abc"}"""),
+            m("b/Sablonsuz.i1-GGUF", """"gated":false,"gguf":{"total":4000000000,"architecture":"abc"}"""),
+            m("b/Ek-LoRA-GGUF", """"gated":false,"gguf":{"total":27000000,"architecture":"abc","chat_template":"{{ m }}"}"""),
             m("b/Dosyasiz", """"gated":false"""),
         ).joinToString(",", "[", "]")
         val l = ModelArama.bulunanlar(json, telefon) { _, sablon -> sablon.isNotEmpty() }
@@ -41,7 +42,7 @@ class ModelAramaTest {
         // Q4 sığmıyorsa sığanların en büyüğü; hiçbiri sığmıyorsa en küçüğü gösterilir.
         assertEquals("M-Q3_K_S.gguf" to Uygunluk.YAVAS, ilk("M-Q4_K_M.gguf" to 11_000_000_000, "M-Q3_K_S.gguf" to 9_000_000_000, "M-Q2_K.gguf" to 7_000_000_000))
         assertEquals("M-Q2_K.gguf" to Uygunluk.SIGMAZ, ilk("M-Q4_K_M.gguf" to 20_000_000_000, "M-Q2_K.gguf" to 15_000_000_000))
-        assertEquals(emptyList<Any>(), ModelArama.secenekler("x/M", depo("mmproj-M.gguf" to 9), telefon))
+        assertEquals(emptyList<Any>(), ModelArama.secenekler("x/M", depo("mmproj-M.gguf" to 9, "M-Repair-LoRA.gguf" to 9, "adapter.gguf" to 9), telefon))
     }
 
     @Test fun telefonModelininTarifi() {

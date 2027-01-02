@@ -31,14 +31,12 @@ class Temizlik(private val kok: File) {
 
     /**
      * [geciciKlasorler]: iş klasörleri (yalnız hiçbir iş sürmüyorken temizlenir). [guvenlikKlasoru]: `files/yedek`.
-     * [okuyucuKlasoru]: `files/okuyucu` (taşınmış eski dosyalar).
      */
-    fun tara(geciciKlasorler: List<File>, guvenlikKlasoru: File, okuyucuKlasoru: File): List<Kategori> {
+    fun tara(geciciKlasorler: List<File>, guvenlikKlasoru: File): List<Kategori> {
         val gecici = geciciKlasorler.flatMap { dosyalar(it) } +
             dosyalar(guvenlikKlasoru, derin = false).filter { it.name.endsWith(".yaziliyor") }
         // Güvenlik kopyaları: her türün en yenisi korunur.
         val kopyalar = eskiKopyalar(guvenlikKlasoru, 1)
-        val tasinmis = dosyalar(okuyucuKlasoru, derin = false).filter { it.name.startsWith("durum.json.tasindi-") }
         return listOf(
             Kategori(
                 "gecici", "Geçici dosyalar",
@@ -48,7 +46,7 @@ class Temizlik(private val kok: File) {
             Kategori(
                 "kopyalar", "Eski güvenlik kopyaları",
                 "Güncelleme ve geri yükleme öncesi alınan eski kopyalar; her türün en yenisi korunur. Şimdiki notların etkilenmez.",
-                kopyalar + tasinmis, varsayilan = false,
+                kopyalar, varsayilan = false,
             ),
         ).filter { it.dosyalar.isNotEmpty() }
     }

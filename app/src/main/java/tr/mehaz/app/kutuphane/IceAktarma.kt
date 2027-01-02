@@ -31,8 +31,6 @@ import tr.mehaz.app.core.database.kitap.KitapSonucu
 import tr.mehaz.app.core.database.kitap.SamileDosyasi
 import tr.mehaz.app.core.database.kitap.SamileListesi
 import tr.mehaz.app.core.database.kitap.KunyeTahmini
-import tr.mehaz.app.core.database.kitap.KutuphaneOzeti
-import tr.mehaz.app.core.database.kitap.kutuphaneOzeti
 import java.io.File
 import java.text.NumberFormat
 import java.util.Locale
@@ -46,7 +44,7 @@ sealed interface IceAktarmaDurumu {
     data object Bos : IceAktarmaDurumu
     data class Kopyalaniyor(val okunanBayt: Long, val toplamBayt: Long?) : IceAktarmaDurumu
     data object Taraniyor : IceAktarmaDurumu
-    data class Aktariliyor(val kitapSirasi: Int, val kitapSayisi: Int, val kitapAdi: String, val sayfa: Int, val toplamSayfa: Int) : IceAktarmaDurumu
+    data class Aktariliyor(val sayfa: Int, val toplamSayfa: Int) : IceAktarmaDurumu
     data class Bitti(val rapor: IceAktarmaRaporu) : IceAktarmaDurumu
     data class Hata(val mesaj: String) : IceAktarmaDurumu
     data object IptalEdildiDurum : IceAktarmaDurumu
@@ -97,8 +95,6 @@ enum class DosyaTuru(val ad: String) {
  */
 object IceAktarma {
     var durum: IceAktarmaDurumu by mutableStateOf(IceAktarmaDurumu.Bos)
-        private set
-    var ozet: KutuphaneOzeti? by mutableStateOf(null)
         private set
     /** Adım listesi (✓ / ⟳ / ○ / – / ! / ✗). */
     var adimlar: List<Adim> by mutableStateOf(emptyList())
@@ -229,17 +225,6 @@ object IceAktarma {
             if (i >= 0) liste[i] = liste[i].copy(durum = if (duraklatildi) AdimDurumu.UYARI else AdimDurumu.HATA, ayrinti = mesaj ?: "İptal edildi; yarım kalan kitap eklenmedi.", oran = null)
             liste.removeAll { it.durum == AdimDurumu.BEKLIYOR }
             gonder()
-        }
-    }
-
-    /** Kütüphanedeki kitap/sayfa sayılarını veritabanından yeniler. */
-    fun ozetiYenile(context: Context) {
-        val app = context.applicationContext
-        isci.execute {
-            val o = runCatching { KutuphaneDeposu.vt(app).kutuphaneOzeti() }
-                .onFailure { Log.e(ETIKET, "Kütüphane özeti okunamadı", it) }
-                .getOrNull()
-            ana.post { ozet = o }
         }
     }
 
@@ -860,12 +845,8 @@ object IceAktarma {
             ekrana(son = true) { ocrAdimda = false }
             if (!kalsin) is_.klasor.deleteRecursively()
             yurutulen = null
-            val o = runCatching { KutuphaneDeposu.vt(app).kutuphaneOzeti() }.getOrNull()
             val s = sonuc
-            ana.post {
-                ozet = o
-                bitti(app, is_, s)
-            }
+            ana.post { bitti(app, is_, s) }
             // Yeni kitaplar raflarda görünsün (Görev 2.3).
             Kitaplar.yenile(app)
             // Yeni kitaplar arama dizinine eklenir (Görev 3.1).
@@ -924,7 +905,7 @@ object IceAktarma {
         a.ekle("dizin", "Arama dizinine eklenecek")
         val rapor = try {
             IceAktarici(KutuphaneDeposu.vt(app)).aktar(dosya, sha, { iptalIstendi }) { i ->
-                yaz(IceAktarmaDurumu.Aktariliyor(i.kitapSirasi, i.kitapSayisi, i.kitapAdi, i.islenenSayfa, i.toplamSayfa))
+                yaz(IceAktarmaDurumu.Aktariliyor(i.islenenSayfa, i.toplamSayfa))
                 a.yaz(
                     "yaz", "Kitaplar ekleniyor", AdimDurumu.SURUYOR,
                     "Kitap ${i.kitapSirasi}/${i.kitapSayisi} · ${i.kitapAdi} · ${sayi(i.islenenSayfa)}/${sayi(i.toplamSayfa)} sayfa",
@@ -1048,7 +1029,7 @@ object IceAktarma {
             )
             val once = biten
             sonuclar += BelgeYazici(KutuphaneDeposu.vt(app)).yaz(kitap, sha, { i.iptal }) { s ->
-                yaz(IceAktarmaDurumu.Aktariliyor(n + 1, d.ciltler.size, baslik, once + s, toplam))
+                yaz(IceAktarmaDurumu.Aktariliyor(once + s, toplam))
                 a.yaz("yaz", "Kütüphaneye yazılıyor", AdimDurumu.SURUYOR, "${sayi(once + s)}/${sayi(toplam)} sayfa", (once + s).toFloat() / toplam.coerceAtLeast(1))
             }
             biten += c.sayfaSayisi
@@ -1108,7 +1089,7 @@ object IceAktarma {
                 if (iptalIstendi) throw IptalEdildi()
                 ocrOzeti = Triple("OCR · ${sayi(i)}/${sayi(dosyalar.size)}", i, dosyalar.size)
                 a.yaz("ocr", "OCR ile okunuyor", AdimDurumu.SURUYOR, "${sayi(i)}/${sayi(dosyalar.size)} fotoğraf", i.toFloat() / dosyalar.size)
-                yaz(IceAktarmaDurumu.Aktariliyor(1, 1, ad, i, dosyalar.size * 2))
+                yaz(IceAktarmaDurumu.Aktariliyor(i, dosyalar.size * 2))
                 val ozet = ocrOzeti
                 bekci.nefes(sonIs, { iptalIstendi }) { y -> soguyor("OCR ile okunuyor", y, a, ozet) }
                 if (iptalIstendi) throw IptalEdildi()
@@ -1166,7 +1147,7 @@ object IceAktarma {
             parola = parola,
             ilerleme = 
 { n, t ->
-                yaz(IceAktarmaDurumu.Aktariliyor(1, 1, ad, n, t * 2))
+                yaz(IceAktarmaDurumu.Aktariliyor(n, t * 2))
                 a.yaz("metin", "Sayfalar okunuyor", AdimDurumu.SURUYOR, "${sayi(n)}/${sayi(t)}", n.toFloat() / t)
             },
             ogretmen = { b ->
@@ -1211,7 +1192,7 @@ object IceAktarma {
                     val sure = kalan?.let { " · yaklaşık ${sureYaz(it)} kaldı" }.orEmpty()
                     ocrOzeti = Triple("OCR · ${sayi(yapilan)}/${sayi(toplamIs)}$sure", yapilan, toplamIs)
                     sonOzet = ocrOzeti
-                    yaz(IceAktarmaDurumu.Aktariliyor(1, 1, ad, yapilan, toplamIs))
+                    yaz(IceAktarmaDurumu.Aktariliyor(yapilan, toplamIs))
                     a.yaz("ocr", "OCR · $ne", AdimDurumu.SURUYOR, "${sayi(yapilan)}/${sayi(toplamIs)}$sure", yapilan.toFloat() / toplamIs.coerceAtLeast(1))
                 }
                 if (sonuc == null) {
@@ -1357,9 +1338,9 @@ object IceAktarma {
         )
         val sonuc = BelgeYazici(KutuphaneDeposu.vt(app)).yaz(kitap, sha, { iptalIstendi }) { n ->
             if (sayfaYariIlerleme != null) {
-                yaz(IceAktarmaDurumu.Aktariliyor(1, 1, ad, sayfaYariIlerleme + n * sayfaYariIlerleme / toplam.coerceAtLeast(1), sayfaYariIlerleme * 2))
+                yaz(IceAktarmaDurumu.Aktariliyor(sayfaYariIlerleme + n * sayfaYariIlerleme / toplam.coerceAtLeast(1), sayfaYariIlerleme * 2))
             } else {
-                yaz(IceAktarmaDurumu.Aktariliyor(1, 1, ad, n, toplam))
+                yaz(IceAktarmaDurumu.Aktariliyor(n, toplam))
             }
             a.yaz("yaz", "Kütüphaneye yazılıyor", AdimDurumu.SURUYOR, "${sayi(n)}/${sayi(toplam)} sayfa", n.toFloat() / toplam.coerceAtLeast(1))
         }

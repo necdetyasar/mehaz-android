@@ -50,10 +50,12 @@ kod: alıntı sayfada aranır (hareke, noktalama, büyük harf sayılmaz; başta
 - Cevap yoksa "bulunamadı" ve **Yakın yerleri göster**. Anahtar, internet ya da hak yoksa sorunun kendi kelimeleri aranır ve sebep yazılır.
 - **Eski sorular (K104):** cevap, cümleleri ve yerleriyle `asked` tablosuna yazılır (`SorGecmisi`). Anahtar normalize soru + kapsamdır; yalnız birebir aynı soru kayıttan açılır, benzeyen soru aynı sayılmaz, yalnız kutunun altında gösterilir. Açılırken yerler kitaptan yeniden okunur; silinen kitabın yeri düşer. **Yenile** başarısız olursa eski cevap kalır.
 - **Aynı eser (K104):** `AyniEser` Arapça ve Türkçe kitabı ad ve müelliften eşler; kullanıcının seçtiği her zaman önce gelir. 8.749 kitaplık listede denendi: bilinen 160 eşten 115'ini buldu, 73 yanlış eş önerdi; yanlış kitap bilgilerinden düzeltilir.
+- **Devam sorusu (K106):** yeni soru önceki soruyla birlikte yapay zekâya gider, tek başına anlaşılır bir soruya çevrilir ve baştan aranır; önceki cevap gönderilmez. Çevrilemezse iki soru birlikte aranır. Kaynak kuralı değişmez.
+- Seçili kitaplarda Sor, sayfa aralığıyla arar (K106); büyük kütüphanede az kitap seçilince bütün dizin taranmaz.
 - Kapsam ve süzgeç Bul ile ortaktır. Sözlük yoktur.
 - Kod: `app/sor/SorServisi`, `SorIstemi`; `core/database/arama/SorArama`, `Kelimeler`. Ölçüm: `docs/07_KALITE/SOR_SINAVI.md`.
 
 ## 7. Hazırlık (4.1.0, K101)
 - Kitap eklendiği anda aranır. Arka planda yapay zekâ her sayfanın cevapladığı sekiz soruyu günlük dille yazar (`page_ask`); arama onlara da bakar. Sorular hiçbir yerde gösterilmez, kaynak sayılmaz.
-- Yalnız tarifinde `hazirlik` modeli olan sağlayıcıda çalışır. İstekte en çok 8 sayfa, günde en çok 4.000 sayfa. Hak bitince ertesi gün, bağlantı yoksa uygulama açılınca sürer; pil tasarrufunda bekler. **Durdur · Devam** Ayarlar › Arama'dadır.
+- Yalnız tarifinde `hazirlik` modeli olan sağlayıcıda çalışır; ücretli sağlayıcıda **İyileştirme** ayrıca açılmalıdır (K106). İstekte en çok 8 sayfa, günde en çok 4.000 sayfa. Hak bitince ertesi gün, bağlantı yoksa uygulama açılınca sürer; pil tasarrufunda bekler. **Durdur · Devam** Ayarlar › Arama'dadır.
 - Sayfa değişirse soruları silinir, yeniden hazırlanır. Yedeğe girer; dizinleri girmez.

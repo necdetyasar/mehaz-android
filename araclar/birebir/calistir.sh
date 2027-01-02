@@ -12,9 +12,10 @@ cp $R/app/src/main/assets/okuyucu/* $S/okuyucu/
 F=$R/core/designsystem/src/main/res/font
 cp $F/google_sans_flex.ttf $S/yazi/GSF.ttf; cp $F/amiri_quran.ttf $S/yazi/AmiriQ.ttf; cp $F/amiri_regular.ttf $S/yazi/AmiriR.ttf
 cp -r $R/referans/okuyucu/* $S/ref/
-(cd $S && python3 -m http.server 8765 >/dev/null 2>&1) & SUNUCU=$!
-trap "kill $SUNUCU" EXIT
+(cd $S && exec python3 -m http.server 8765 >/dev/null 2>&1) & SUNUCU=$!
+trap "kill $SUNUCU 2>/dev/null || true" EXIT
 sleep 1
+kill -0 $SUNUCU || { echo "8765 numaralı kapı dolu"; exit 1; }
 node $R/araclar/birebir/karsilastir.js $CIKTI
 node $R/araclar/birebir/davranis.js $CIKTI
 echo "Görüntüler: $CIKTI/out"

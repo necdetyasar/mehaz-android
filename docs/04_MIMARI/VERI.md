@@ -3,7 +3,7 @@
 ## Veritabanı
 | Dosya | İçerik | Şema |
 |---|---|---|
-| `library.db` | Kitaplar, sayfalar, içindekiler, arama dizini, konum, işaretler, ayarlar, tercümeler, Sor hazırlığı | `semalar/v1-reader.sql` (v1), `semalar/v2-kitap-bilgisi.sql` (ilim dalı, cilt; Görev 2.3), … `semalar/v22-eski-sorular.sql` (v22, 4.2.0) |
+| `library.db` | Kitaplar, sayfalar, içindekiler, arama dizini, konum, işaretler, ayarlar, tercümeler, Sor hazırlığı | `semalar/v1-reader.sql` (v1), `semalar/v2-kitap-bilgisi.sql` (ilim dalı, cilt; Görev 2.3), … `semalar/v23-kurtce-bekleyenler.sql` (v23, 4.3.0) |
 
 
 ## Genel kurallar
@@ -30,11 +30,13 @@ Kitap uygulamanın özel alanına kopyalanır; dış dosyaya bağlı kalınmaz. 
 - Kapsam: yalnız katalog ve kişisel veri / tam kütüphane. Sürümlü ZIP: manifest (şema, uygulama sürümü, dosya özetleri, güvenli göreli yollar), veritabanı anlık görüntüleri, kitaplar, kişisel veri, ayarlar. Model ağırlıkları varsayılan olarak dahil değil (yalnız kayıtları).
 - Hedef kullanıcının seçtiği klasör. Önce geçici dosyaya yaz, doğrula, sonra tamamla; yarım yedek "başarılı" görünmez. Boş alan önceden kontrol edilir.
 - Geri yükleme: manifest ve özetleri doğrula → deneme gösterimi (kapsam, çakışma, gereken alan) → mevcut veriyi önce yedekle → işlem içinde değiştir. Sessiz üzerine yazma yok.
-- Uygulama (Görev 4.2, K35): kapsamlar "Kişisel veri ve katalog" ve "Tam kütüphane"; biçim sürümü 1, `manifest.json` içinde dosya adları, boyut ve SHA-256, şema sürümü ve sayılar. Eski şemalı yedek geri yüklemeden önce geçici kopyada yükseltilir; daha yeni şemalı yedek reddedilir. Tam = değiştir, Kişisel = birleştir (yedek kazanır, silme yok).
+- Uygulama (Görev 4.2, K35): kapsamlar "Kişisel veri ve katalog" ve "Tam kütüphane"; biçim sürümü 1, `manifest.json` içinde dosya adları, boyut ve SHA-256, şema sürümü ve sayılar. Eski şemalı yedek geri yüklemeden önce geçici kopyada yükseltilir; daha yeni şemalı yedek reddedilir. Tam = değiştir, Kişisel = birleştir (silme yok; aynı kaydın yenisi kalır, K106).
+- Telefonda olmayan kitabın bilgisi, içindekileri ve kaldığı yer `book_wait`, `toc_wait` tablolarında bekler; kitap eklenince üstüne yazılır. Kütüphane'de **Eksik kitaplar** bunları gösterir (K106).
 - Eski sorular (`asked`, K104) iki kapsamda da girer; birleştirmede cevaplı olan cevapsızı, yenisi eskisini geçer.
 - Yedeğe girmeyenler: arama dizinleri, API anahtarı, model dosyaları. Tercümeler (`page_tr`) ve hazırlık soruları (`page_ask`) iki kapsamda da girer.
 - Düzeltilen ve kontrol edilen sayfalar (3.0.3, şema v13 `page_edit`) kişisel veridir: iki kapsamda da yedeğe girer; kitap yeniden eklenince sayfaya geri uygulanır.
-- Orijinal dosyalar (3.0.3, K80; `files/ozgun/`) ve ekleme sırası (`files/sirada/`) yedeğe girmez; veritabanında tutulmaz.
+- Orijinal dosyalar (K80, K106; `files/ozgun/`) tam yedeğe girer, kişisel yedeğe girmez. Yedek akarak yazılır ve okunur: boyut sınırı ve telefonda ikinci kopya yoktur. Ekleme sırası (`files/sirada/`) hiç girmez.
+- Yapay zekâ ayarları (sıra, sınır, seçilen modeller) ve **Yalnız Wi-Fi** girer; anahtarlar girmez.
 - Yedek dosyası şifresizdir; onu ele geçiren okuyabilir.
 - Testler: tam geri yükleme, yanlış özet, eski sürüm, yarıda kesilen yedek, izin yok, az depolama.
 

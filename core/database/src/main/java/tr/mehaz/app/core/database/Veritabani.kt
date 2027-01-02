@@ -18,9 +18,6 @@ class Veritabani private constructor(@Volatile private var db: Long, val dosya: 
         /** Paketli SQLite sürümü (ör. "3.55.0"). */
         val motorSurumu: String get() = YerelSqlite.surum()
 
-        /** Derlemede bir ayar açık mı (ör. "ENABLE_FTS5"). */
-        fun derlemeAyariVar(ad: String): Boolean = YerelSqlite.derlemeAyari(ad)
-
         /** Dosyayı açar, yoksa oluşturur. */
         fun ac(dosya: File, salt: Boolean = false): Veritabani {
             dosya.parentFile?.mkdirs()
@@ -118,7 +115,7 @@ class Veritabani private constructor(@Volatile private var db: Long, val dosya: 
         }
     }
 
-    val islemde: Boolean get() = synchronized(kilit) { !YerelSqlite.otomatikIslem(tut()) }
+    internal val islemde: Boolean get() = synchronized(kilit) { !YerelSqlite.otomatikIslem(tut()) }
 
     internal val acik: Boolean get() = db != 0L
 
@@ -132,15 +129,6 @@ class Veritabani private constructor(@Volatile private var db: Long, val dosya: 
             require(v >= 0)
             betik("PRAGMA user_version=$v")
         }
-
-    /**
-     * Uzun süren sorguyu durdurur; sorgu SqliteHatasi ile biter. Başka iş parçacığından çağrılabilir,
-     * ancak yalnız bağlantı açıkken: kapatmayla aynı anda çağrılmamalıdır.
-     */
-    fun kes() {
-        val h = db
-        if (h != 0L) YerelSqlite.kes(h)
-    }
 
     /**
      * Tutarlı bir kopya yazar (`VACUUM INTO`). Hedef varsa hata verir; önce geçici ada yazılıp
@@ -274,14 +262,11 @@ class Satir internal constructor(private val ifade: Long) {
             return ifade
         }
 
-    val sutunSayisi: Int get() = YerelSqlite.sutunSayisi(st)
-    fun ad(i: Int): String = YerelSqlite.sutunAdi(st, i) ?: ""
     fun bosMu(i: Int): Boolean = YerelSqlite.sutunTuru(st, i) == YerelSqlite.TUR_BOS
     fun long(i: Int): Long = YerelSqlite.sutunTam(st, i)
     fun int(i: Int): Int = YerelSqlite.sutunTam(st, i).toInt()
     fun double(i: Int): Double = YerelSqlite.sutunOndalik(st, i)
     fun metin(i: Int): String? = YerelSqlite.sutunMetin(st, i)
-    fun blob(i: Int): ByteArray? = YerelSqlite.sutunBlob(st, i)
     fun longVeyaBos(i: Int): Long? = if (bosMu(i)) null else long(i)
     fun intVeyaBos(i: Int): Int? = if (bosMu(i)) null else int(i)
 }

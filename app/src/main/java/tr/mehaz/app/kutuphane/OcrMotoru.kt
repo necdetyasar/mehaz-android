@@ -15,7 +15,6 @@ import java.io.File
  */
 class OcrMotoru private constructor(private val api: TessBaseAPI, override val dil: String) : OcrOkuyucu {
 
-    override val motorAdi = "tesseract"
 
     /**
      * Görüntüdeki satırlar. [tekSatir]: görüntü tek bir satırdır (okunamayan satırın kırpılmış bölgesi).

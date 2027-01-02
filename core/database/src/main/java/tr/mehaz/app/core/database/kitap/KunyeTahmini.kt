@@ -22,8 +22,6 @@ object KunyeTahmini {
         val dal: String?,
         /** Dal seçilmediyse en güçlü aday (yalnız gösterim için) ya da null. */
         val dalOnerisi: String?,
-        /** Kısa gerekçe (ör. "başlıkta “tefsir”"). */
-        val gerekce: String?,
     )
 
     const val ESIK = 3
@@ -259,25 +257,23 @@ object KunyeTahmini {
         // "tarih" ve "tarihi" Tarih'e iki kez puan vermez.
         val puan = HashMap<String, Int>()
         val altPuan = HashMap<String, Int>()
-        val neden = HashMap<String, String>()
-        fun kaynak(eslesen: List<Anahtar>, agirlik: (Anahtar) -> Int, gerekce: (Anahtar) -> String) {
+        fun kaynak(eslesen: List<Anahtar>, agirlik: (Anahtar) -> Int) {
             for ((ana, grup) in eslesen.groupBy { it.dal.take(6) }) {
                 val enAgir = grup.maxBy { agirlik(it) }
                 puan[ana] = (puan[ana] ?: 0) + agirlik(enAgir)
-                neden.putIfAbsent(ana, gerekce(enAgir))
                 for (ak in grup) if (ak.dal.length == 9) altPuan[ak.dal] = (altPuan[ak.dal] ?: 0) + agirlik(ak)
             }
         }
         val baslikMetni = listOfNotNull(baslik, adBasligi.takeIf { it != baslik }).joinToString(" ")
-        kaynak(eslesenler(baslikMetni, ANAHTARLAR), { it.agirlik }) { "başlıkta “${it.kelimeler.joinToString(" ")}”" }
-        kaynak(eslesenler("$baslikMetni ${muellif.orEmpty()}", MUELLIFLER), { MUELLIF_PUANI }) { "müellif" }
+        kaynak(eslesenler(baslikMetni, ANAHTARLAR)) { it.agirlik }
+        kaynak(eslesenler("$baslikMetni ${muellif.orEmpty()}", MUELLIFLER)) { MUELLIF_PUANI }
         val icPuan = HashMap<String, Int>()
         for (b in basliklar.take(40)) {
             val uygun = eslesenler(b, ANAHTARLAR).filter { (icPuan[it.dal.take(6)] ?: 0) < ICINDEKILER_EN_COK }
             uygun.map { it.dal.take(6) }.toSet().forEach { icPuan[it] = (icPuan[it] ?: 0) + ICINDEKILER_PUANI }
-            kaynak(uygun, { ICINDEKILER_PUANI }) { "içindekilerde “${it.kelimeler.joinToString(" ")}”" }
+            kaynak(uygun) { ICINDEKILER_PUANI }
         }
-        if (puan.isEmpty()) return Kunye(baslik, muellif, null, null, null)
+        if (puan.isEmpty()) return Kunye(baslik, muellif, null, null)
 
         val sirali = puan.entries.sortedByDescending { it.value }
         val ilk = sirali[0]
@@ -287,9 +283,9 @@ object KunyeTahmini {
         val secilen = if (altDal != null && altDal.value >= ESIK) altDal.key else ilk.key
         val guclu = ilk.value >= ESIK && ilk.value > ikinci
         return if (guclu) {
-            Kunye(baslik, muellif, secilen, null, neden[ilk.key])
+            Kunye(baslik, muellif, secilen, null)
         } else {
-            Kunye(baslik, muellif, null, secilen, neden[ilk.key])
+            Kunye(baslik, muellif, null, secilen)
         }
     }
 }

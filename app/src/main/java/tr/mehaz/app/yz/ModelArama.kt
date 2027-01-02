@@ -50,7 +50,9 @@ object ModelArama {
         // Girişle verilen depo inmez; ses ve görüntü modeli bu işin değildir.
         if (m["gated"] != false || m["pipeline_tag"].let { it != null && it !in ISLER }) return@mapNotNull null
         val g = m["gguf"] as? Map<*, *> ?: return@mapNotNull null
-        val bayt = ((g["total"] as? Number ?: return@mapNotNull null).toLong() * Q4_BAYT).toLong()
+        // En küçük çeviri modelinden de küçükse tek başına çalışmayan ek dosyadır (LoRA).
+        val agirlik = (g["total"] as? Number)?.toLong()?.takeIf { it >= EN_AZ_AGIRLIK } ?: return@mapNotNull null
+        val bayt = (agirlik * Q4_BAYT).toLong()
         val acilir = tanir(g["architecture"] as? String ?: "", g["chat_template"] as? String ?: "")
         Bulunan(depo, bayt, if (acilir) t.uygunluk(bayt) else Uygunluk.ACILMAZ)
     }
@@ -72,10 +74,11 @@ object ModelArama {
     private fun adi(depo: String) = depo.substringAfter('/').replace(SON, "")
 
     private const val Q4_BAYT = 0.65
+    private const val EN_AZ_AGIRLIK = 200_000_000L
     private val ALANLAR = listOf("gguf", "gated", "pipeline_tag")
     private val ISLER = setOf("translation", "text-generation", "image-text-to-text", "any-to-any", "text2text-generation")
     private val SON = Regex("[-_.]?(i1-)?gguf$", RegexOption.IGNORE_CASE)
     private val TUR = Regex("(IQ|Q)\\d(_[A-Z0-9]+)*|BF16|F16|F32", RegexOption.IGNORE_CASE)
-    /** Parçalı dosyalar, görüntü eki, ölçüm dosyası. */
-    private val ATLA = Regex("-\\d{5}-of-\\d{5}|mmproj|imatrix|(^|[/_.-])mtp[_.-]", RegexOption.IGNORE_CASE)
+    /** Parçalı dosyalar, görüntü eki, ölçüm dosyası, başka modele eklenen dosya. */
+    private val ATLA = Regex("-\\d{5}-of-\\d{5}|mmproj|imatrix|(^|[/_.-])(mtp|lora|adapter)[_.-]", RegexOption.IGNORE_CASE)
 }

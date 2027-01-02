@@ -44,14 +44,14 @@ import tr.mehaz.app.core.designsystem.kalin
 import tr.mehaz.app.core.designsystem.mehazTween
 
 // Ölçüler kullanıcının verdiği örnek görüntüden piksel piksel alındı (4.2.1, K105; 1220 piksel = 375dp).
-private val KAP_BOY = 56.dp
+private val KAP_BOY = MehazTokens.Layout.NAV_HEIGHT.dp
 private val KENAR = 23.4.dp
 private val ALT_BOSLUK = 8.dp
 
 /** Hap ile kabın arası. */
-private val KAP_IC = 4.dp
+private val KAP_IC = MehazTokens.Layout.NAV_INNER_PADDING.dp
 private val SIMGE_UST = 4.dp
-private val SIMGE = 24.dp
+private val SIMGE = MehazTokens.Layout.NAV_ICON.dp
 
 /** Yazının taban çizgisi, hapın üstünden. */
 private val YAZI_TABANI = 41.2.dp

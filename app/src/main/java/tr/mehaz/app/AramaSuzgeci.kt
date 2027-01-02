@@ -68,11 +68,11 @@ data class AramaSuzgeci(
 }
 
 /** Araştır › Dil (3.0.0, K76): kitabın diline göre; boş küme = hepsi. */
-enum class DilSecimi(val ad: String, val aciklama: String, val diller: Set<String>) {
-    HEPSI("Hepsi", "Bütün dillerde", emptySet()),
-    TURKCE("Türkçe", "Yalnız Türkçe kitaplarda", setOf("tr")),
-    ARAPCA("Arapça", "Yalnız Arapça kitaplarda", setOf("ar")),
-    KURTCE("Kürtçe", "Yalnız Kürtçe kitaplarda", setOf("ku")),
+enum class DilSecimi(val ad: String, val diller: Set<String>) {
+    HEPSI("Hepsi", emptySet()),
+    TURKCE("Türkçe", setOf("tr")),
+    ARAPCA("Arapça", setOf("ar")),
+    KURTCE("Kürtçe", setOf("ku")),
     ;
 
     companion object {

@@ -38,10 +38,8 @@ class IceAktariciTest {
             assertEquals(138, r.eklenenSayfa)
             assertEquals(listOf(120, 15, 3), r.kitaplar.map { it.sayfaSayisi })
             assertFalse(r.iptalEdildi)
-            val oz = v.kutuphaneOzeti()
-            assertEquals(3, oz.kitapSayisi)
-            assertEquals(138, oz.sayfaSayisi)
-            assertEquals(listOf("Birinci" to 120, "İkinci" to 15, "Üçüncü" to 3), oz.kitaplar)
+            val kitaplar = v.sorgu("SELECT b.title, (SELECT count(*) FROM page p WHERE p.book_id=b.id) FROM book b ORDER BY b.added_at, b.rowid") { it.metin(0) to it.int(1) }
+            assertEquals(listOf("Birinci" to 120, "İkinci" to 15, "Üçüncü" to 3), kitaplar)
             assertEquals(0, v.tek("SELECT searchable FROM page WHERE book_id='bir' AND no=120") { it.int(0) })
             assertEquals(560, v.tek("SELECT no FROM page WHERE book_id='iki' AND idx=0") { it.int(0) })
             assertEquals("ar", v.tek("SELECT lang FROM book WHERE id='iki'") { it.metin(0) })

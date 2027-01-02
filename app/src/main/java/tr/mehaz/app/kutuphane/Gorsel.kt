@@ -1,9 +1,7 @@
 package tr.mehaz.app.kutuphane
 
-import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
-import android.net.Uri
 import tr.mehaz.app.core.pdf.GriGoruntu
 import java.io.File
 
@@ -13,8 +11,6 @@ import java.io.File
  */
 object Gorsel {
     const val EN_UZUN = 4200
-
-    fun gri(context: Context, uri: Uri): GriGoruntu = gri(ImageDecoder.createSource(context.contentResolver, uri))
 
     fun gri(dosya: File): GriGoruntu = gri(ImageDecoder.createSource(dosya))
 

@@ -4,7 +4,6 @@ import tr.mehaz.app.core.pdf.GriGoruntu
 import tr.mehaz.app.core.pdf.nuqta.NuqtaBoyut
 import java.io.Closeable
 import java.io.File
-import java.security.MessageDigest
 
 /** llama.cpp + mtmd köprüsü (mehaz_nuqta.cpp). Aynı anda tek model; çağrılar yerel tarafta kilitlidir. */
 internal object NuqtaYerel {
@@ -52,15 +51,6 @@ class Nuqta private constructor() : Closeable {
         const val ISTEM = "Transcribe the Arabic text in this image exactly as written. Include only the diacritics (tashkeel) that are visible in the image."
         private const val EN_COK_BELIRTEC = 4096
         private const val GORSEL_EN_COK_BELIRTEC = 4096
-
-        fun ozet(f: File): String {
-            val md = MessageDigest.getInstance("SHA-256")
-            f.inputStream().use { g ->
-                val t = ByteArray(1 shl 20)
-                while (true) { val n = g.read(t); if (n < 0) break; md.update(t, 0, n) }
-            }
-            return md.digest().joinToString("") { "%02x".format(it) }
-        }
 
         /** Dosyanın boyuna göre hızlı ön tanıma (özet ayrıca denetlenir). */
         fun boyutaGore(bayt: Long): Dosya? = Dosya.entries.firstOrNull { it.bayt == bayt }

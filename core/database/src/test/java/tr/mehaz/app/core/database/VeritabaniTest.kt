@@ -1,6 +1,5 @@
 package tr.mehaz.app.core.database
 
-import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -15,9 +14,9 @@ class VeritabaniTest {
 
     @Test fun paketliMotorBeklenenSurumVeAyarlarla() {
         assertEquals("3.55.0", Veritabani.motorSurumu)
-        assertTrue(Veritabani.derlemeAyariVar("ENABLE_FTS5"))
-        assertTrue(Veritabani.derlemeAyariVar("OMIT_LOAD_EXTENSION"))
-        assertTrue(Veritabani.derlemeAyariVar("DEFAULT_FOREIGN_KEYS"))
+        assertTrue(YerelSqlite.derlemeAyari("ENABLE_FTS5"))
+        assertTrue(YerelSqlite.derlemeAyari("OMIT_LOAD_EXTENSION"))
+        assertTrue(YerelSqlite.derlemeAyari("DEFAULT_FOREIGN_KEYS"))
     }
 
     @Test fun metinlerBozulmadanGidipGelir() {
@@ -40,18 +39,15 @@ class VeritabaniTest {
     @Test fun turlerVeBos() {
         Veritabani.bellekte().use { vt ->
             vt.betik("CREATE TABLE t(a, b, c, d, e)")
-            val blob = byteArrayOf(0, 1, -1, 127)
-            vt.calistir("INSERT INTO t VALUES(?,?,?,?,?)", null, 42, Long.MAX_VALUE, 1.5, blob)
-            vt.tek("SELECT a,b,c,d,e FROM t") { s ->
+            vt.calistir("INSERT INTO t VALUES(?,?,?,?,?)", null, 42, Long.MAX_VALUE, 1.5, byteArrayOf(0, 1, -1, 127))
+            vt.tek("SELECT a,b,c,d,hex(e) FROM t") { s ->
                 assertTrue(s.bosMu(0))
                 assertNull(s.metin(0))
                 assertNull(s.longVeyaBos(0))
                 assertEquals(42, s.int(1))
                 assertEquals(Long.MAX_VALUE, s.long(2))
                 assertEquals(1.5, s.double(3), 0.0)
-                assertArrayEquals(blob, s.blob(4))
-                assertEquals("e", s.ad(4))
-                assertEquals(5, s.sutunSayisi)
+                assertEquals("0001FF7F", s.metin(4))
             }
         }
     }

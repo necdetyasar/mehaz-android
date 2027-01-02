@@ -54,7 +54,7 @@ object Licenses {
             "Apache-2.0",
             APACHE,
         ),
-        LicenseEntry("Hy-MT3 7B (Tencent)", "Model APK'da değildir; kullanıcı ekler (GGUF Q4_K_M)", "Apache-2.0", APACHE),
+        LicenseEntry("Hy-MT3 7B (Tencent)", "Model APK'da değildir; kullanıcı indirir (GGUF Q4_K_M)", "Apache-2.0", APACHE),
         // 3.8.0 (K95): yalnız künye listesi; kitap metni APK'da değildir.
         LicenseEntry("Şamile kitap listesi (AuthenticIlm/Shamela4_Full_DB)", "Yalnız künyeler; kitabı kullanıcı indirir", "MIT (veri sayfasındaki işaret)", "lisanslar/samile-liste.txt"),
         LicenseEntry("Google Sans Flex", "google/fonts 021c06b", "OFL-1.1", "lisanslar/google-sans-flex-OFL.txt"),

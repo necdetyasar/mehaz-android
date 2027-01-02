@@ -6,7 +6,6 @@ import android.app.Activity
 import android.app.Application
 import android.os.Bundle
 import tr.mehaz.app.kutuphane.Sistem
-import java.io.File
 
 /** Uygulama nesnesi (Görev 4.3): beklenmeyen çökmeyi, kişisel metin olmadan, sistem kaydına yazar. */
 class MehazUygulamasi : Application() {
@@ -19,7 +18,6 @@ class MehazUygulamasi : Application() {
         }
         Sistem.kapanmalariKaydet(this)
         Ag.dosyaIzni = { YalnizWifi.izin(this) }
-        eskiModelleriSil()
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             private var acik = 0
             private var donuyor = false
@@ -37,12 +35,5 @@ class MehazUygulamasi : Application() {
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
         if (level >= TRIM_MEMORY_BACKGROUND) tr.mehaz.app.yz.TelefonModeli.birak()
-    }
-
-    /** 4.1.0 (K101): telefondaki Dil, Anlam ve Eleyici modelleri kalktı; dosyaları (birkaç GB) yer tutmasın. Nuqta ayrı klasördedir. */
-    private fun eskiModelleriSil() {
-        val k = File(filesDir, "modeller")
-        if (!k.exists()) return
-        Thread({ k.deleteRecursively(); deleteSharedPreferences("model") }, "eski-modeller").start()
     }
 }
