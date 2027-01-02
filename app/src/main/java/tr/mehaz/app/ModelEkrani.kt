@@ -1,5 +1,9 @@
 package tr.mehaz.app
 
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.shape.RoundedCornerShape
+import tr.mehaz.app.core.designsystem.MehazMenuOgesi
+import tr.mehaz.app.core.designsystem.MehazMenu
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -8,10 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -33,6 +34,7 @@ import kotlinx.coroutines.withContext
 import tr.mehaz.app.core.designsystem.LocalMehazColors
 import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
+import tr.mehaz.app.core.designsystem.MehazPencere
 import tr.mehaz.app.yz.ModelArama
 import tr.mehaz.app.yz.ModelArama.Uygunluk
 import tr.mehaz.app.yz.TelefonDosyasi
@@ -59,8 +61,8 @@ internal fun TelefonSatiri(m: TelefonDosyasi, etkin: Boolean) {
                             if (secili) EtkinEtiketi(etkin)
                             AnahtarDugmesi(m.ad, secili) { TelefonModeli.sec(context, if (it) m else null) }
                         } else if (suren != null) {
-                            if (suren.asama == TelefonModeli.Asama.INIYOR) TextButton(onClick = { TelefonModeli.duraklat() }) { Text("Duraklat") }
-                        } else if (TelefonModeli.suren == null) TextButton(onClick = { TelefonModeli.indir(context, m) }) { Text("Sürdür") }
+                            if (suren.asama == TelefonModeli.Asama.INIYOR) HapDugme("Duraklat") { TelefonModeli.duraklat() }
+                        } else if (TelefonModeli.suren == null) HapDugme("Sürdür") { TelefonModeli.indir(context, m) }
                     }
                 },
             )
@@ -69,8 +71,8 @@ internal fun TelefonSatiri(m: TelefonDosyasi, etkin: Boolean) {
                 Modifier.padding(start = MehazTokens.Space.XL.dp, end = MehazTokens.Space.XL.dp, bottom = MehazTokens.Space.M.dp),
             )
         }
-        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-            DropdownMenuItem(text = { Text("Sil", color = MaterialTheme.colorScheme.error) }, onClick = { menu = false; TelefonModeli.sil(context, m) })
+        MehazMenu(menu, { menu = false }) {
+            MehazMenuOgesi("Sil", { menu = false; TelefonModeli.sil(context, m) }, MehazIcons.trash, renk = MaterialTheme.colorScheme.error)
         }
     }
 }
@@ -126,9 +128,19 @@ internal fun ModelBulSayfasi() {
 
 @Composable
 private fun BulunanSatiri(ad: String, sahip: String, bayt: Long, u: Uygunluk, bos: Boolean, onAl: () -> Unit) = AyarSatiri(
-    null, ad, alt = "$sahip · ${boyutYaz(bayt)} · ${u.yazi}", altRenk = if (u == Uygunluk.UYGUN) null else LocalMehazColors.current.warning,
-    sag = if (u.iner && bos) ({ MehazIconButton(MehazIcons.indir, "$ad indir", onClick = onAl) }) else null,
+    null, ad, alt = "$sahip · ${boyutYaz(bayt)}",
+    sag = {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (u != Uygunluk.UYGUN) Text(u.yazi, style = MaterialTheme.typography.bodyMedium, color = LocalMehazColors.current.warning)
+            if (u.iner && bos) MehazIconButton(MehazIcons.indir, "$ad indir", onClick = onAl)
+        }
+    },
 )
+
+@Composable
+private fun HapDugme(ad: String, onClick: () -> Unit) = Surface(onClick = onClick, shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)) {
+    Text(ad, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
+}
 
 /** İndirmeden önce: dosyanın gerçek boyu ve uygunluğu; deponun başka boyları da seçilebilir. */
 @Composable
@@ -145,17 +157,17 @@ private fun IndirmePenceresi(depo: String, oneri: TelefonDosyasi?, telefon: Mode
         }
     }
     val s = l?.let { x -> x.firstOrNull { it.dosya.ozet == secili } ?: x.firstOrNull() }
-    AlertDialog(
-        onDismissRequest = onKapat,
-        title = { Text(s?.dosya?.ad ?: depo.substringAfter('/')) },
-        text = {
+    MehazPencere(
+        onKapat = onKapat,
+        baslik = s?.dosya?.ad ?: depo.substringAfter('/'),
+        icerik = {
             Column(verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
                 if (s != null && l!!.size > 1) AcilirSecim("Boy", s.dosya.ozet, l!!.sortedBy { it.dosya.bayt }.map { Secenek(it.dosya.ozet, "${it.tur} · ${boyutYaz(it.dosya.bayt)}") }, onSec = { secili = it })
                 val yazi = hata ?: if (l == null) "Bakılıyor…" else s?.let { "${boyutYaz(it.dosya.bayt)} · ${it.uygunluk.yazi}" } ?: "Model dosyası bulunamadı"
                 Text(yazi, color = if (hata != null || s?.uygunluk?.iner == false) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
-        confirmButton = { TextButton(onClick = { onIndir(s!!.dosya) }, enabled = s?.uygunluk?.iner == true) { Text("İndir") } },
-        dismissButton = { TextButton(onClick = onKapat) { Text("Vazgeç") } },
+        onay = { TextButton(onClick = { onIndir(s!!.dosya) }, enabled = s?.uygunluk?.iner == true) { Text("İndir") } },
+        vazgec = { TextButton(onClick = onKapat) { Text("Vazgeç") } },
     )
 }

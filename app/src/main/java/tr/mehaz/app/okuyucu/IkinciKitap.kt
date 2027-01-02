@@ -1,5 +1,7 @@
 package tr.mehaz.app.okuyucu
 
+import androidx.compose.material3.TextButton
+import tr.mehaz.app.core.designsystem.MehazPencere
 import android.content.Context
 import android.util.Log
 import android.view.MotionEvent
@@ -215,6 +217,18 @@ private class Tutamac(context: Context, private val dikey: LinearLayout) : View(
     override fun performClick(): Boolean = super.performClick()
 }
 
+/** [okundu] değilse kayıtlar okunamamıştır; sıfırlanamaz. */
+@Composable
+internal fun SifirlamaPenceresi(okundu: Boolean, onKapat: () -> Unit, onSil: () -> Unit) = if (!okundu) MehazPencere(
+    onKapat, "Şimdi sıfırlanamaz", icerik = { Text("Kayıtlı yer imleri, notlar ve ayarlar okunamadı. Okuyucuyu kapatıp yeniden aç.") },
+    onay = { TextButton(onClick = onKapat) { Text("Tamam") } },
+) else MehazPencere(
+    onKapat, "Her şey silinsin mi?",
+    icerik = { Text("Yer imleri, vurgular, notlar, okuma ayarları ve son okunan sayfalar silinir. Önce bir kopya alınır.") },
+    onay = { TextButton(onClick = onSil) { Text("Sil", color = MaterialTheme.colorScheme.error) } },
+    vazgec = { TextButton(onClick = onKapat) { Text("Vazgeç") } },
+)
+
 /** Altta açılacak kitabın seçimi. */
 @Composable
 internal fun IkinciKitapSecimi(adaylar: List<KitapKaydi>, altBosluk: Int, onSec: (String) -> Unit, onKapat: () -> Unit) {
@@ -230,7 +244,7 @@ internal fun IkinciKitapSecimi(adaylar: List<KitapKaydi>, altBosluk: Int, onSec:
                 Text("İkinci kitap", Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleMedium)
                 MehazIconButton(MehazIcons.close, "Kapat", onKapat)
             }
-            MehazSearchField(sorgu, { sorgu = it }, "Eser veya müellif", onSearch = {}, onClear = { sorgu = "" }, height = 48.dp)
+            MehazSearchField(sorgu, { sorgu = it }, "Eser veya müellif", onSearch = {}, onClear = { sorgu = "" })
             LazyColumn(contentPadding = androidx.compose.foundation.layout.PaddingValues(top = MehazTokens.Space.S.dp, bottom = (altBosluk + MehazTokens.Space.L).dp)) {
                 if (gorunen.isEmpty()) item { Text(if (adaylar.isEmpty()) "Başka kitap yok" else "Bulunamadı", Modifier.padding(vertical = MehazTokens.Space.L.dp), color = c.onSurfaceVariant) }
                 items(gorunen, key = { it.id }) { k ->

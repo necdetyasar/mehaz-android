@@ -19,7 +19,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -104,7 +103,7 @@ fun SecenekAyraci() {
 fun AltSayfaBasligi(baslik: String, onGeri: () -> Unit, eylem: String? = null, eylemAcik: Boolean = true, onEylem: () -> Unit = {}) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         // K60: her alt sayfada aynı geri biçimi (yuvarlak içinde ok).
-        YuvarlakDugme(MehazIcons.arrowLeft, "Geri", onGeri)
+        CamDugme(MehazIcons.arrowLeft, "Geri", onClick = onGeri)
         Spacer(Modifier.width(MehazTokens.Space.M.dp))
         Text(baslik, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
         if (eylem != null) TextButton(onClick = onEylem, enabled = eylemAcik) { Text(eylem) }
@@ -113,22 +112,8 @@ fun AltSayfaBasligi(baslik: String, onGeri: () -> Unit, eylem: String? = null, e
 
 /** Alt listenin arama kutusu. */
 @Composable
-fun ListeAramaKutusu(metin: String, onChange: (String) -> Unit, ipucu: String) {
-    OutlinedTextField(
-        value = metin,
-        onValueChange = onChange,
-        placeholder = { Text(ipucu) },
-        singleLine = true,
-        leadingIcon = { Icon(painterResource(MehazIcons.search), contentDescription = null, modifier = Modifier.size(20.dp)) },
-        trailingIcon = if (metin.isNotEmpty()) {
-            { IconButton(onClick = { onChange("") }) { Icon(painterResource(MehazIcons.close), contentDescription = "Aramayı temizle", modifier = Modifier.size(18.dp)) } }
-        } else {
-            null
-        },
-        shape = RoundedCornerShape(MehazTokens.Radius.FIELD.dp),
-        modifier = Modifier.fillMaxWidth().padding(vertical = MehazTokens.Space.S.dp).klavyeAlani(),
-    )
-}
+fun ListeAramaKutusu(metin: String, onChange: (String) -> Unit, ipucu: String) =
+    MehazSearchField(metin, onChange, ipucu, onSearch = {}, onClear = { onChange("") }, modifier = Modifier.padding(vertical = MehazTokens.Space.S.dp))
 
 /** Tek seçim satırı (radyo). [etiket] verilirse soluk ve seçilemez. [ileri] verilirse sağda › ile alt liste açılır. */
 @Composable

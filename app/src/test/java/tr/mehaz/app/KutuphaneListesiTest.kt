@@ -24,6 +24,12 @@ class KutuphaneListesiTest {
     )
 
     @Test
+    fun citationLeavesOutWhatIsUnknown() {
+        assertEquals("Ali Rıza, İbadet Notları, 2. cilt, 1. baskı", KutuphaneListesi.kunye(e[0].copy(cilt = "2. cilt", baski = "1. baskı")))
+        assertEquals("Dalsız Kitap", KutuphaneListesi.kunye(e[2].copy(baski = " ")))
+    }
+
+    @Test
     fun searchIsTurkishCaseInsensitiveOnTitleAndAuthor() {
         assertEquals(listOf("a"), KutuphaneListesi.ara(e, "İBADET").map { it.id })
         assertEquals(listOf("a"), KutuphaneListesi.ara(e, "ali rıza").map { it.id })

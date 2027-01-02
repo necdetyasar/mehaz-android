@@ -1,5 +1,10 @@
 package tr.mehaz.app
 
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.clickable
+import tr.mehaz.app.core.designsystem.MehazMenuAyraci
+import tr.mehaz.app.core.designsystem.MehazMenuOgesi
+import tr.mehaz.app.core.designsystem.MehazMenu
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,12 +24,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,13 +39,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.remember
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.platform.LocalContext
@@ -56,7 +54,7 @@ import tr.mehaz.app.core.designsystem.LocalMehazColors
 import tr.mehaz.app.core.designsystem.MehazCover
 import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
-import tr.mehaz.app.core.designsystem.kalin
+import tr.mehaz.app.core.designsystem.MehazPencere
 
 /**
  * Ayarlar sekmesinin sayfaları (3.3.1, K86): kökte Görünüm · Yapay zekâ, Kitap deposu, Arama, Okuma · Yedekleme, Depolama, Bakım ·
@@ -94,6 +92,7 @@ class MenuState {
     var saglayici by mutableStateOf("")
 
     var defterBolumu by mutableStateOf(DefterBolumu.NOTLAR)
+    var defterAraAcik by mutableStateOf(false)
     var defterSorgu by mutableStateOf("")
     var defterSira by mutableStateOf(DefterSirasi.ESERE_GORE)
 
@@ -108,7 +107,7 @@ class MenuState {
                 val z = s.defterSuzgec
                 listOf(
                     ArrayList(s.yigin.map { it.name }), s.defterBolumu.name, s.defterSorgu, s.defterSira.name, s.defterSuzgecAcik,
-                    ArrayList(z.eserler), z.tarih.name, z.bas, z.son, ArrayList(z.renkler), ArrayList(z.etiketler), s.saglayici,
+                    ArrayList(z.eserler), z.tarih.name, z.bas, z.son, ArrayList(z.renkler), ArrayList(z.etiketler), s.saglayici, s.defterAraAcik,
                 )
             },
             restore = { l ->
@@ -119,6 +118,7 @@ class MenuState {
                     defterSuzgecAcik = l[4] as Boolean
                     defterSuzgec = DefterSuzgeci(metinler(5).toSet(), DefterTarihi.valueOf(l[6] as String), l[7] as Long?, l[8] as Long?, (l[9] as List<*>).filterIsInstance<Int>().toSet(), metinler(10).toSet())
                     saglayici = l[11] as String
+                    defterAraAcik = l[12] as Boolean
                 }
             },
         )
@@ -140,15 +140,17 @@ fun MenuScreen(
     versionText: String,
     onOpenLicense: (Int) -> Unit,
 ) {
-    ScreenColumn(padding) {
-        val sayfa = state.sayfa
-        val ac: (MenuSayfa) -> Unit = { state.git(it) }
+    val context = LocalContext.current
+    val sayfa = state.sayfa
+    val ac: (MenuSayfa) -> Unit = { state.git(it) }
+    ScreenColumn(padding, ust = {
+        if (sayfa == null) ScreenTitle("Ayarlar")
+        else SubpageHeader(if (sayfa == MenuSayfa.SAGLAYICI) tr.mehaz.app.yz.YzAyari.saglayici(context, state.saglayici).ad else sayfa.title, onBack = { state.geri() })
+    }) {
         if (sayfa == null) {
             AyarlarKok(theme, ac)
             return@ScreenColumn
         }
-        val context = androidx.compose.ui.platform.LocalContext.current
-        SubpageHeader(if (sayfa == MenuSayfa.SAGLAYICI) tr.mehaz.app.yz.YzAyari.saglayici(context, state.saglayici).ad else sayfa.title, onBack = { state.geri() })
         when (sayfa) {
             MenuSayfa.GORUNUM -> GorunumSayfasi(theme, onThemeChange, glassUserEnabled, onGlassUserEnabledChange, glassExplanation)
             MenuSayfa.YAPAY_ZEKA -> YzSayfasi(onSaglayici = { state.saglayici = it; ac(MenuSayfa.SAGLAYICI) }, onModelBul = { ac(MenuSayfa.MODEL_BUL) })
@@ -173,10 +175,7 @@ fun MenuScreen(
 /** Defterim sekmesi (K60): okurken biriktirilen notlar, vurgular, yer imleri ve pasajlar. */
 @Composable
 fun DefterimScreen(padding: PaddingValues, state: MenuState, onYedek: () -> Unit, onOpenDefterKaydi: (Defter.Kayit) -> Unit) {
-    DefterimListesi(padding, state, onOpenDefterKaydi) {
-        ScreenTitle("Defterim")
-        YedekHatirlatmaKarti(onYedek)
-    }
+    DefterimListesi(padding, state, onOpenDefterKaydi) { YedekHatirlatmaKarti(onYedek) }
 }
 
 internal val THEME_OPTIONS = listOf(
@@ -263,7 +262,7 @@ private fun tumSilme(tur: Defterim.Silme, sayi: Int): SilmeIstegi = when (tur) {
 }
 
 @Composable
-private fun DefterimListesi(padding: PaddingValues, state: MenuState, onOpenKayit: (Defter.Kayit) -> Unit, ust: @Composable () -> Unit) {
+private fun DefterimListesi(padding: PaddingValues, state: MenuState, onOpenKayit: (Defter.Kayit) -> Unit, uyari: @Composable () -> Unit) {
     val extra = LocalMehazColors.current
     val context = LocalContext.current
     var silme by remember { mutableStateOf<SilmeIstegi?>(null) }
@@ -339,25 +338,35 @@ private fun DefterimListesi(padding: PaddingValues, state: MenuState, onOpenKayi
     }
     val gorunen = gruplar.sumOf { it.second.size }
 
-    ScreenList(padding) {
+    val yer = rememberLazyListState()
+    LaunchedEffect(state.defterSuzgecAcik) { if (state.defterSuzgecAcik) yer.animateScrollToItem(0) }
+    ScreenList(padding, yer = yer, ust = {
+        UstSatir {
+            ScreenTitle("Defterim", Modifier.weight(1f))
+            if (tumSayisi > 0) {
+                CamDugme(MehazIcons.search, "Ara", secili = state.defterAraAcik) {
+                    state.defterAraAcik = !state.defterAraAcik
+                    if (!state.defterAraAcik) state.defterSorgu = ""
+                }
+                DefterMenusu(
+                    state, suzgecAcik = !suzgecBos, onAktar = { aktarma = true },
+                    // Arama veya süzgeç varken yok: yalnız görünenleri değil bölümün hepsini siler.
+                    onTumunuSil = if (tur != null && hepsi.isNotEmpty() && !arama && suzgecBos) ({ silme = tumSilme(tur, hepsi.size) }) else null,
+                )
+            }
+        }
+        if (state.defterAraAcik && tumSayisi > 0) MehazSearchField(state.defterSorgu, { state.defterSorgu = it }, "Defterimde ara", onSearch = {}, onClear = { state.defterSorgu = "" })
+        if (!arama) HapSekmeler(DefterBolumu.entries.map { it to it.label }, state.defterBolumu) { state.defterBolumu = it }
+    }) {
         item("ust") { Column(verticalArrangement = Arrangement.spacedBy(MehazTokens.Layout.CARD_GAP.dp)) {
-            ust()
+            uyari()
             when (d) {
                 DefterDurumu.Yukleniyor -> Text("Yükleniyor…", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 is DefterDurumu.Hata -> Text(d.mesaj, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.error)
                 is DefterDurumu.Hazir -> Unit
             }
             hata?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
-            bilgi?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = extra.accent) }
-            if (tumSayisi > 0) MehazSearchField(
-                value = state.defterSorgu,
-                onValueChange = { state.defterSorgu = it },
-                placeholder = "Defterimde ara",
-                onSearch = {},
-                onClear = { state.defterSorgu = "" },
-                height = 48.dp,
-            )
-            if (!arama) HapSekmeler(DefterBolumu.entries.map { it to it.label }, state.defterBolumu) { state.defterBolumu = it }
+            bilgi?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = extra.altinYazi) }
             if (hazir != null && hepsi.isEmpty() && !arama) Text(
                 when (bolum) {
                     DefterBolumu.NOTLAR -> "Henüz not yok"
@@ -368,47 +377,14 @@ private fun DefterimListesi(padding: PaddingValues, state: MenuState, onOpenKayi
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            // Dışa aktarma bütün Defterim'i de kapsar; bu bölüm boş olsa da diğerlerinde kayıt varsa görünür.
-            if (tumSayisi > 0) TextButton(onClick = { aktarma = true }) { Text("Dışa aktar") }
-            if (hepsi.isNotEmpty()) {
-                Row(
-                    Modifier.fillMaxWidth().selectableGroup(),
-                    horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    // K72: sıralama Claude tipi açılır menü.
-                    Box {
-                        var siraAcik by remember { mutableStateOf(false) }
-                        TextButton(onClick = { siraAcik = true }) {
-                            Icon(painterResource(MehazIcons.sort), contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(MehazTokens.Space.S.dp))
-                            Text(state.defterSira.label)
-                        }
-                        SecimMenusu(siraAcik, { siraAcik = false }, DefterSirasi.entries.map { Secenek(it, it.label) }, state.defterSira, { state.defterSira = it })
-                    }
-                    Spacer(Modifier.weight(1f))
-                    // Arama veya süzgeç varken gizli: "Tümünü sil" yalnız görünenleri değil bölümün hepsini siler.
-                    if (tur != null && !arama && suzgecBos) {
-                        TextButton(
-                            onClick = { silme = tumSilme(tur, hepsi.size) },
-                            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                        ) { Text("Tümünü sil") }
-                    }
-                }
-                // Süzgeç (Görev 4.4): eser, tarih, renk; arama ve sıralamayla birlikte.
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { state.defterSuzgecAcik = !state.defterSuzgecAcik }) {
-                        Text((if (state.defterSuzgecAcik) "Süzgeç ▴" else "Süzgeç ▾") + if (suzgecBos) "" else " · açık")
-                    }
-                    Spacer(Modifier.weight(1f))
-                    if (!suzgecBos) TextButton(onClick = { state.defterSuzgec = DefterSuzgeci() }) { Text("Süzgeci kaldır") }
-                }
-                if (state.defterSuzgecAcik) DefterSuzgecBolumu(state.defterSuzgec, hepsi, renkVar, onChange = { state.defterSuzgec = it })
-                if (!suzgecBos || arama) Text(
-                    if (gorunen > 0) "$gorunen kayıt" else if (!suzgecBos) "Süzgece uyan kayıt yok." else "Bulunamadı.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+            // Süzgeç (Görev 4.4): eser, tarih, renk; arama ve sıralamayla birlikte.
+            if (hepsi.isNotEmpty() && state.defterSuzgecAcik) CardColumn { DefterSuzgecBolumu(state.defterSuzgec, hepsi, renkVar, onChange = { state.defterSuzgec = it }) }
+            if (hepsi.isNotEmpty() && (!suzgecBos || arama)) Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    if (gorunen > 0) "$gorunen kayıt" else if (!suzgecBos) "Süzgece uyan kayıt yok" else "Bulunamadı",
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f),
                 )
+                if (!suzgecBos) TextButton(onClick = { state.defterSuzgec = DefterSuzgeci() }) { Text("Süzgeci kaldır") }
             }
         } }
         for ((b, l) in gruplar) {
@@ -457,11 +433,11 @@ private fun DefterimListesi(padding: PaddingValues, state: MenuState, onOpenKayi
         }
     }
     silme?.let { s ->
-        AlertDialog(
-            onDismissRequest = { if (!siliniyor) silme = null },
-            title = { Text(s.baslik) },
-            text = { Text(s.aciklama) },
-            confirmButton = {
+        MehazPencere(
+            onKapat = { if (!siliniyor) silme = null },
+            baslik = s.baslik,
+            icerik = { Text(s.aciklama) },
+            onay = {
                 TextButton(
                     enabled = !siliniyor,
                     onClick = {
@@ -476,10 +452,30 @@ private fun DefterimListesi(padding: PaddingValues, state: MenuState, onOpenKayi
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
                 ) { Text(if (siliniyor) "Siliniyor…" else s.onay) }
             },
-            dismissButton = {
+            vazgec = {
                 TextButton(enabled = !siliniyor, onClick = { silme = null }) { Text("Vazgeç") }
             },
         )
+    }
+}
+
+/** Defterim'in ⋮ menüsü (4.3.0, K106): sıralama, süzgeç, dışa aktarma, bölümü silme. */
+@Composable
+private fun DefterMenusu(state: MenuState, suzgecAcik: Boolean, onAktar: () -> Unit, onTumunuSil: (() -> Unit)?) {
+    var acik by remember { mutableStateOf(false) }
+    Box {
+        CamDugme(MehazIcons.more, "Diğer", secili = suzgecAcik) { acik = true }
+        MehazMenu(acik, { acik = false }) {
+            SecimOgeleri(DefterSirasi.entries.map { Secenek(it, it.label) }, state.defterSira) { acik = false; state.defterSira = it }
+            MehazMenuAyraci()
+            MehazMenuOgesi("Süzgeç", { acik = false; state.defterSuzgecAcik = !state.defterSuzgecAcik }, MehazIcons.filter, secili = state.defterSuzgecAcik)
+            // Dışa aktarma bütün Defterim'i de kapsar; bu bölüm boş olsa da vardır.
+            MehazMenuOgesi("Dışa aktar", { acik = false; onAktar() }, MehazIcons.dosya)
+            if (onTumunuSil != null) {
+                MehazMenuAyraci()
+                MehazMenuOgesi("Tümünü sil", { acik = false; onTumunuSil() }, MehazIcons.trash, renk = MaterialTheme.colorScheme.error)
+            }
+        }
     }
 }
 
@@ -523,12 +519,12 @@ private fun DisaAktarmaPenceresi(
     onVazgec: () -> Unit,
     onAktar: (tumu: Boolean, bicim: DefterAktarimi.Bicim) -> Unit,
 ) {
-    var tumu by remember { mutableStateOf(bolumSayisi == 0) }
-    var bicim by remember { mutableStateOf(DefterAktarimi.Bicim.METIN) }
-    AlertDialog(
-        onDismissRequest = onVazgec,
-        title = { Text("Dışa aktar") },
-        text = {
+    var tumu by rememberSaveable { mutableStateOf(bolumSayisi == 0) }
+    var bicim by rememberSaveable { mutableStateOf(DefterAktarimi.Bicim.METIN) }
+    MehazPencere(
+        onKapat = onVazgec,
+        baslik = "Dışa aktar",
+        icerik = {
             Column(Modifier.selectableGroup()) {
                 Text("Ne aktarılsın?", style = MaterialTheme.typography.titleSmall)
                 SecimSatiri(
@@ -544,8 +540,8 @@ private fun DisaAktarmaPenceresi(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { onAktar(tumu, bicim) }) { Text("Dosyaya kaydet") } },
-        dismissButton = { TextButton(onClick = onVazgec) { Text("Vazgeç") } },
+        onay = { TextButton(onClick = { onAktar(tumu, bicim) }) { Text("Dosyaya kaydet") } },
+        vazgec = { TextButton(onClick = onVazgec) { Text("Vazgeç") } },
     )
 }
 
@@ -571,13 +567,8 @@ private fun SecimSatiri(metin: String, secili: Boolean, etkin: Boolean, onClick:
 @Composable
 private fun DefterKarti(k: Defter.Kayit, bolum: DefterBolumu, eserAdiyla: Boolean, onOpen: () -> Unit, onEtiket: () -> Unit, onSil: () -> Unit) {
     val extra = LocalMehazColors.current
-    Surface(
-        onClick = onOpen,
-        shape = RoundedCornerShape(MehazTokens.Radius.CARD.dp),
-        color = MaterialTheme.colorScheme.surface,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(Modifier.padding(start = MehazTokens.Space.L.dp, end = MehazTokens.Space.S.dp, top = MehazTokens.Space.M.dp)) {
+    Kart {
+        Column(Modifier.clickable(role = Role.Button, onClickLabel = "Kitapta aç", onClick = onOpen).padding(start = MehazTokens.Space.L.dp, end = MehazTokens.Space.S.dp, top = MehazTokens.Space.M.dp)) {
             Box(Modifier.padding(end = MehazTokens.Space.S.dp)) {
                 when (bolum) {
                     DefterBolumu.NOTLAR -> Column {
@@ -639,7 +630,7 @@ private fun DefterKarti(k: Defter.Kayit, bolum: DefterBolumu, eserAdiyla: Boolea
             if (k.etiketler.isNotEmpty()) Text(
                 k.etiketler.joinToString("  ") { "#$it" },
                 style = MaterialTheme.typography.labelLarge,
-                color = extra.accent,
+                color = extra.altinYazi,
                 modifier = Modifier.padding(top = MehazTokens.Space.S.dp, end = MehazTokens.Space.S.dp),
             )
             Row(verticalAlignment = Alignment.CenterVertically) {

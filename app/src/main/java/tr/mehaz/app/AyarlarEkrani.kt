@@ -1,5 +1,9 @@
 package tr.mehaz.app
 
+import tr.mehaz.app.core.designsystem.kalin
+import tr.mehaz.app.core.designsystem.MehazMenuOgesi
+import tr.mehaz.app.core.designsystem.MehazMenu
+import androidx.compose.ui.layout.layout
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -24,11 +28,8 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -66,51 +67,41 @@ import tr.mehaz.app.kutuphane.YedekHatirlatma
 import tr.mehaz.app.kutuphane.Sistem.mb
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.unit.DpOffset
-import androidx.compose.material3.MenuDefaults
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 
 /*
- * 2.3.0 (K72): Ayarlar Claude düzeninde. Satırlar ayrı kutularda (aralarında ince boşluk, grubun yalnız dış köşeleri
- * yuvarlak); simgeler ince çizgili ve tek renk (temanın yazı rengi); kökte ok ve alt yazı yok, değer sağda gri.
- * Seçenekler satırın hizasında açılan yuvarlak menüyle seçilir; seçili satır tema renginin açık tonunda ve ✓ işaretli.
+ * Ayarlar düzeni (K72; 4.3.0, K106): her grup tek kart, satırlar arasında içeriden başlayan ince çizgi; simgeler ince çizgili ve
+ * tek renk; değer sağda gri. Seçenekler satırın hizasında açılan cam menüyle seçilir, seçili olan ✓ işaretlidir.
  */
 
-private val GRUP_DIS = 24.dp
-private val GRUP_IC = 6.dp
-
-/** Bölüm başlığı: küçük, gri, kalın değil (Claude'daki "Sohbet", "Code"). */
+/** Grup başlığı: küçük, gri, yarı kalın. */
 @Composable
 internal fun AyarBasligi(metin: String) {
     Text(
         metin,
-        style = MaterialTheme.typography.bodyLarge,
+        style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier
-            .padding(start = MehazTokens.Space.L.dp, top = MehazTokens.Space.S.dp)
+            .padding(start = MehazTokens.Space.S.dp, top = MehazTokens.Space.S.dp)
             .semantics { heading() },
     )
 }
 
-/**
- * Ayar grubu: her satır kendi kutusunda, aralarında 2dp boşluk; ilk satırın üst, son satırın alt köşeleri büyük
- * yuvarlak, aradakiler az yuvarlak.
- */
+/** Ayar grubu: tek kart. */
 @Composable
-internal fun AyarGrubu(vararg satirlar: @Composable () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        satirlar.forEachIndexed { i, satir ->
-            val ust = if (i == 0) GRUP_DIS else GRUP_IC
-            val alt = if (i == satirlar.lastIndex) GRUP_DIS else GRUP_IC
-            Surface(
-                shape = RoundedCornerShape(topStart = ust, topEnd = ust, bottomStart = alt, bottomEnd = alt),
-                color = MaterialTheme.colorScheme.surface,
-                modifier = Modifier.fillMaxWidth(),
-            ) { satir() }
+internal fun AyarGrubu(vararg satirlar: @Composable () -> Unit) = AyarGrubuListe(satirlar.asList()) { it() }
+
+/** Liste için: aynı grup biçimi, satırlar bir listeden. */
+@Composable
+internal fun <T> AyarGrubuListe(ogeler: List<T>, satir: @Composable (T) -> Unit) {
+    if (ogeler.isNotEmpty()) Kart {
+        Column {
+            ogeler.forEachIndexed { i, o ->
+                if (i > 0) KartAyraci()
+                satir(o)
+            }
         }
     }
 }
@@ -118,30 +109,20 @@ internal fun AyarGrubu(vararg satirlar: @Composable () -> Unit) {
 /** Uzun liste için: aynı grup biçimi, yalnız görünen satırlar çizilir (3.5.0, K92). */
 internal fun <T> androidx.compose.foundation.lazy.LazyListScope.ayarGrubu(ogeler: List<T>, anahtar: (T) -> Any, satir: @Composable (T) -> Unit) {
     items(ogeler.size, key = { anahtar(ogeler[it]) }) { i ->
-        val ust = if (i == 0) GRUP_DIS else GRUP_IC
-        val alt = if (i == ogeler.lastIndex) GRUP_DIS else GRUP_IC
-        Surface(
-            shape = RoundedCornerShape(topStart = ust, topEnd = ust, bottomStart = alt, bottomEnd = alt),
-            color = MaterialTheme.colorScheme.surface,
-            modifier = Modifier.fillMaxWidth().padding(top = if (i == 0) 0.dp else 2.dp),
-        ) { satir(ogeler[i]) }
+        KartParcasi(i == 0, i == ogeler.lastIndex, if (i > 0) Modifier.bitisik() else Modifier) {
+            Column {
+                if (i > 0) KartAyraci()
+                satir(ogeler[i])
+            }
+        }
     }
 }
 
-/** Liste için: aynı grup biçimi, satırlar bir listeden. */
-@Composable
-internal fun <T> AyarGrubuListe(ogeler: List<T>, satir: @Composable (T) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        ogeler.forEachIndexed { i, o ->
-            val ust = if (i == 0) GRUP_DIS else GRUP_IC
-            val alt = if (i == ogeler.lastIndex) GRUP_DIS else GRUP_IC
-            Surface(
-                shape = RoundedCornerShape(topStart = ust, topEnd = ust, bottomStart = alt, bottomEnd = alt),
-                color = MaterialTheme.colorScheme.surface,
-                modifier = Modifier.fillMaxWidth(),
-            ) { satir(o) }
-        }
-    }
+/** Listenin öğeler arasına koyduğu boşluğu kapatır: satır bir öncekine bitişir. */
+private fun Modifier.bitisik(): Modifier = layout { m, k ->
+    val p = m.measure(k)
+    val bosluk = MehazTokens.Layout.CARD_GAP.dp.roundToPx()
+    layout(p.width, (p.height - bosluk).coerceAtLeast(0)) { p.place(0, -bosluk) }
 }
 
 /**
@@ -173,7 +154,7 @@ internal fun AyarSatiri(
             Spacer(Modifier.width(MehazTokens.Space.L.dp))
         }
         Column(Modifier.weight(1f)) {
-            Text(baslik, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+            Text(baslik, style = MaterialTheme.typography.bodyLarge.kalin(), color = MaterialTheme.colorScheme.onSurface)
             if (!alt.isNullOrBlank()) {
                 Text(alt, style = MaterialTheme.typography.bodyMedium, color = altRenk ?: MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -203,7 +184,7 @@ internal fun DegerSatiri(etiket: String, deger: String) {
             .padding(horizontal = MehazTokens.Space.XL.dp, vertical = MehazTokens.Space.S.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(etiket, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Text(etiket, style = MaterialTheme.typography.bodyLarge.kalin(), modifier = Modifier.weight(1f))
         Spacer(Modifier.width(MehazTokens.Space.M.dp))
         Text(deger, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.End)
     }
@@ -212,61 +193,17 @@ internal fun DegerSatiri(etiket: String, deger: String) {
 /** Açılır menüde bir seçenek; [icon] isteğe bağlı (solda). */
 internal data class Secenek<T>(val deger: T, val ad: String, @DrawableRes val icon: Int? = null, val aciklama: String? = null)
 
-/**
- * Claude tipi açılır menü: yuvarlak köşeli kutu; seçili satır tema renginin açık tonunda hap içinde, yazısı tema
- * renginde ve ✓ işaretli. Bütün seçim menüleri bununla (Görünüm, Yedekleme, Kütüphane › Sırala, Defterim, Eşleşme).
- */
+/** Bütün seçim menüleri: cam kutu, seçili satır ✓ işaretli. */
 @Composable
-internal fun <T> SecimMenusu(
-    acik: Boolean,
-    onKapat: () -> Unit,
-    secenekler: List<Secenek<T>>,
-    secili: T,
-    onSec: (T) -> Unit,
-    offset: DpOffset = DpOffset(0.dp, 0.dp),
-) {
-    val ana = MaterialTheme.colorScheme.primary
-    DropdownMenu(
-        expanded = acik,
-        onDismissRequest = onKapat,
-        offset = offset,
-        shape = RoundedCornerShape(28.dp),
-        containerColor = MaterialTheme.colorScheme.surface,
-        tonalElevation = 0.dp,
-        shadowElevation = 8.dp,
-        modifier = Modifier.widthIn(min = 200.dp),
-    ) {
-        secenekler.forEach { s ->
-            val on = s.deger == secili
-            val renk = if (on) ana else MaterialTheme.colorScheme.onSurface
-            DropdownMenuItem(
-                text = {
-                    Column {
-                        Text(s.ad, style = MaterialTheme.typography.bodyLarge, color = renk)
-                        if (s.aciklama != null) Text(s.aciklama, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                },
-                leadingIcon = s.icon?.let { ic -> { Icon(painterResource(ic), contentDescription = null, tint = renk, modifier = Modifier.size(22.dp)) } },
-                trailingIcon = if (on) {
-                    { Icon(painterResource(MehazIcons.check), contentDescription = "Seçili", tint = ana, modifier = Modifier.size(20.dp)) }
-                } else null,
-                colors = MenuDefaults.itemColors(),
-                contentPadding = PaddingValues(horizontal = MehazTokens.Space.L.dp),
-                modifier = Modifier
-                    .padding(horizontal = MehazTokens.Space.S.dp, vertical = 2.dp)
-                    .clip(RoundedCornerShape(50))
-                    .background(if (on) ana.copy(alpha = 0.12f) else Color.Transparent)
-                    .heightIn(min = 52.dp),
-                onClick = {
-                    onKapat()
-                    onSec(s.deger)
-                },
-            )
-        }
-    }
-}
+internal fun <T> SecimMenusu(acik: Boolean, onKapat: () -> Unit, secenekler: List<Secenek<T>>, secili: T, onSec: (T) -> Unit) =
+    MehazMenu(acik, onKapat) { SecimOgeleri(secenekler, secili) { onKapat(); onSec(it) } }
 
-/** Açılır seçim satırı: başlık ve altında seçili değer; dokununca menü satırın hizasında açılır (yer yoksa üstte). */
+/** Menünün içinde bir seçim grubu. */
+@Composable
+internal fun <T> SecimOgeleri(secenekler: List<Secenek<T>>, secili: T, onSec: (T) -> Unit) =
+    secenekler.forEach { s -> MehazMenuOgesi(s.ad, { onSec(s.deger) }, s.icon, secili = s.deger == secili, aciklama = s.aciklama) }
+
+/** Açılır seçim satırı: başlık ve altında seçili değer; dokununca menü satırın altında açılır. */
 @Composable
 internal fun <T> AcilirSecim(
     baslik: String,
@@ -284,7 +221,7 @@ internal fun <T> AcilirSecim(
             alt = secenekler.firstOrNull { it.deger == secili }?.ad,
             onClick = if (etkin) ({ acik = true }) else null,
         )
-        SecimMenusu(acik, { acik = false }, secenekler, secili, onSec, offset = DpOffset(MehazTokens.Space.L.dp, (-8).dp))
+        SecimMenusu(acik, { acik = false }, secenekler, secili, onSec)
     }
 }
 
@@ -300,7 +237,6 @@ internal fun AyarlarKok(tema: AppTheme, onAc: (MenuSayfa) -> Unit) {
     LaunchedEffect(Unit) {
         Sistem.yenile(context)
     }
-    ScreenTitle("Ayarlar")
     val o = Sistem.ozet
     val sorun = Sistem.sorunSayisi
     val hata = MaterialTheme.colorScheme.error
@@ -345,7 +281,7 @@ private fun TemaKutucugu(tema: AppTheme, secili: Boolean, ad: String, onSec: () 
     val cerceve = if (secili) MaterialTheme.colorScheme.primary else LocalMehazColors.current.border
     Box(
         Modifier
-            .size(width = 50.dp, height = 40.dp)
+            .size(width = 42.dp, height = 40.dp)
             .clip(sekil)
             .border(BorderStroke(if (secili) 2.5.dp else 1.dp, cerceve), sekil)
             .selectable(selected = secili, role = Role.RadioButton, onClick = onSec)
@@ -392,7 +328,7 @@ internal fun GorunumSayfasi(
                     .heightIn(min = 72.dp)
                     .padding(horizontal = MehazTokens.Space.XL.dp, vertical = MehazTokens.Space.M.dp),
             ) {
-                Text("Renk modu", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                Text("Renk modu", style = MaterialTheme.typography.bodyLarge.kalin(), modifier = Modifier.weight(1f))
                 Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
                     listOf(AppTheme.LIGHT, AppTheme.DARK, AppTheme.SEPIA, AppTheme.SYSTEM).forEach { t ->
                         TemaKutucugu(t, t == theme, THEME_OPTIONS.first { it.first == t }.second) { onThemeChange(t) }
@@ -431,7 +367,7 @@ internal fun GorunumSayfasi(
                     .padding(horizontal = MehazTokens.Space.XL.dp, vertical = MehazTokens.Space.M.dp),
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("Cam efekti", style = MaterialTheme.typography.bodyLarge)
+                    Text("Cam efekti", style = MaterialTheme.typography.bodyLarge.kalin())
                     if (glassExplanation != null) {
                         Text(glassExplanation, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }

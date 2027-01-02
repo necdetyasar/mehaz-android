@@ -83,7 +83,7 @@ fun AltCubuk(
     val temel = MaterialTheme.typography.labelSmall.copy(fontSize = with(yogunluk) { YAZI.toSp() })
     val olcer = rememberTextMeasurer()
     val paylar = remember(sekmeler, temel, yogunluk) {
-        sekmeler.map { d -> SABIT_PAY + YAZI_PAYI * with(yogunluk) { olcer.measure(d.label, temel.kalin()).size.width.toDp().value } }
+        sekmeler.map { d -> SABIT_PAY + YAZI_PAYI * with(yogunluk) { olcer.measure(d.label, temel.kalin(FontWeight.Bold)).size.width.toDp().value } }
     }
     Box(
         modifier
@@ -108,7 +108,7 @@ fun AltCubuk(
                     sekmeler.forEachIndexed { i, d ->
                         val etkin = d == secili
                         val renk by animateColorAsState(
-                            if (etkin) renkler.onBackground else renkler.onSurfaceVariant,
+                            if (etkin) renkler.onBackground else renkler.onSurface.copy(alpha = 0.78f),
                             animationSpec = mehazTween(MehazTokens.MotionMs.INDICATOR),
                             label = "simge",
                         )

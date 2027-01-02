@@ -5,23 +5,16 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -34,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import tr.mehaz.app.core.database.yedek.YedekKapsami
 import tr.mehaz.app.core.designsystem.MehazTokens
+import tr.mehaz.app.core.designsystem.MehazPencere
 import tr.mehaz.app.kutuphane.GeriYuklemeDurumu
 import tr.mehaz.app.kutuphane.GeriYuklemeIsi
 import tr.mehaz.app.kutuphane.OtomatikYedek
@@ -202,64 +196,48 @@ internal fun YedekHatirlatmaKarti(onYedek: () -> Unit) {
 }
 
 /** Deneme gösterimi: henüz hiçbir şey değişmedi; "Geri yükle" ayrı onay ister. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DenemeGosterimiPaneli(d: GeriYuklemeDurumu.Onizleme) {
     val context = LocalContext.current
     var onaySor by rememberSaveable { mutableStateOf(false) }
-    val durum = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(onDismissRequest = { GeriYuklemeIsi.kapat(context) }, sheetState = durum) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = MehazTokens.Space.L.dp)
-                .navigationBarsPadding(),
-            verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp),
-        ) {
-            Text("Deneme gösterimi", style = MaterialTheme.typography.titleLarge)
-            Text(GeriYuklemeMetni.baslik(d.manifest), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (d.degisti) {
-                SonucSatiri("Bu arada verin değişti; aşağıdaki güncel duruma yeniden bak.", basarili = false)
+    MehazPencere(
+        onKapat = { GeriYuklemeIsi.kapat(context) },
+        baslik = "Deneme gösterimi",
+        icerik = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
+                Text(GeriYuklemeMetni.baslik(d.manifest), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (d.degisti) SonucSatiri("Bu arada verin değişti; aşağıdaki güncel duruma yeniden bak.", basarili = false)
+                GeriYuklemeMetni.satirlar(d.plan, d.ayarDegisecek).forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
+                GeriYuklemeMetni.uyarilar(d.plan).forEach { SonucSatiri(it, basarili = false) }
+                Text(
+                    "Henüz hiçbir şey değişmedi. Geri yüklersen önce şimdiki verinin kopyası saklanır. " + GeriYuklemeMetni.yer(d.plan),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
-            GeriYuklemeMetni.satirlar(d.plan, d.ayarDegisecek).forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
-            GeriYuklemeMetni.uyarilar(d.plan).forEach { SonucSatiri(it, basarili = false) }
-            Text(
-                "Henüz hiçbir şey değişmedi. Geri yüklersen önce şimdiki verinin kopyası saklanır. " + GeriYuklemeMetni.yer(d.plan),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(MehazTokens.Space.S.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
-                OutlinedButton(onClick = { GeriYuklemeIsi.kapat(context) }, modifier = Modifier.weight(1f)) { Text("Vazgeç") }
-                Button(
-                    onClick = { onaySor = true },
-                    enabled = !(d.plan.degisiklikYok && !d.ayarDegisecek),
-                    modifier = Modifier.weight(1f),
-                ) { Text("Geri yükle") }
-            }
-            Spacer(Modifier.height(MehazTokens.Space.L.dp))
-        }
-    }
+        },
+        onay = { TextButton(onClick = { onaySor = true }, enabled = !(d.plan.degisiklikYok && !d.ayarDegisecek)) { Text("Geri yükle") } },
+        vazgec = { TextButton(onClick = { GeriYuklemeIsi.kapat(context) }) { Text("Vazgeç") } },
+    )
     if (onaySor) {
         val uyarilar = GeriYuklemeMetni.uyarilar(d.plan)
-        AlertDialog(
-            onDismissRequest = { onaySor = false },
-            title = { Text("Yedek geri yüklensin mi?") },
-            text = {
+        MehazPencere(
+            onKapat = { onaySor = false },
+            baslik = "Yedek geri yüklensin mi?",
+            icerik = {
                 Text(
                     (if (d.manifest.kapsam == YedekKapsami.TAM) "Kütüphanenin tamamı yedektekiyle değiştirilecek. " else "Yedekteki kayıtlar şimdiki verine eklenecek; aynı kaydın yenisi kalacak. ") +
                         (if (uyarilar.isEmpty()) "" else uyarilar.joinToString(" ") + " ") +
                         "Öncesinde şimdiki verinin kopyası saklanır.",
                 )
             },
-            confirmButton = {
+            onay = {
                 TextButton(onClick = {
                     onaySor = false
                     GeriYuklemeIsi.uygula(context)
                 }) { Text("Geri yükle") }
             },
-            dismissButton = { TextButton(onClick = { onaySor = false }) { Text("Vazgeç") } },
+            vazgec = { TextButton(onClick = { onaySor = false }) { Text("Vazgeç") } },
         )
     }
 }

@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -36,7 +35,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -48,7 +46,6 @@ import tr.mehaz.app.core.designsystem.MehazTokens
 import tr.mehaz.app.kutuphane.KitapListesi
 import tr.mehaz.app.kutuphane.Kitaplar
 import tr.mehaz.app.kutuphane.KutuphaneDeposu
-import tr.mehaz.app.kutuphane.OzgunDosya
 import tr.mehaz.app.okuyucu.OzgunSayfaActivity
 
 /** Cam panelde açılabilen içerikler. */
@@ -122,25 +119,10 @@ fun ColumnScope.PanelIcerigi(
                     Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp),
                 ) {
-                    KitapAyrintisi(
-                        k,
-                        onOku = {
-                            onClose()
-                            onOku(k.id)
-                        },
-                        onDuzenle = {
-                            onClose()
-                            kutuphane.duzenle = k.id
-                        },
-                        onSil = {
-                            onClose()
-                            tr.mehaz.app.kutuphane.KitapSilmeIsi.sor(baglam, listOf(k.id))
-                        },
-                        onArsivle = {
-                            onClose()
-                            Kitaplar.arsivle(baglam, k.id, arsivde = k.arsivlenme == null)
-                        },
-                    )
+                    KitapAyrintisi(k) {
+                        onClose()
+                        onOku(k.id)
+                    }
                 }
             }
         }
@@ -217,16 +199,8 @@ private fun AraSecenekleri(ara: AraState, onKapat: () -> Unit) {
     val s = ara.suzgec
     val baglam = LocalContext.current
     // 3.1.0 (K81), 3.3.1 (K86): kipler.
-    Column(Modifier.selectableGroup()) {
-        for (m in AraModu.entries) KipSatiri(
-            when (m) {
-                AraModu.BUL -> tr.mehaz.app.core.designsystem.MehazIcons.search
-                AraModu.SOR -> tr.mehaz.app.core.designsystem.MehazIcons.research
-            },
-            m.ad, ara.mod == m,
-        ) { ara.modSec(baglam, m); onKapat() }
-    }
-    SecenekAyraci()
+    HapSekmeler(AraModu.entries.map { it to it.ad }, ara.mod) { ara.modSec(baglam, it); onKapat() }
+    Spacer(Modifier.height(MehazTokens.Space.S.dp))
     // K72: Eşleşme Claude tipi açılır menüyle (ayrı sayfa değil). Sor anlamca aradığı için onda yok.
     if (ara.mod == AraModu.BUL) androidx.compose.foundation.layout.Box {
         var eslesmeAcik by remember { mutableStateOf(false) }
@@ -299,30 +273,6 @@ private fun AraSecenekleri(ara: AraState, onKapat: () -> Unit) {
         enabled = !varsayilan,
         modifier = Modifier.fillMaxWidth().padding(top = MehazTokens.Space.L.dp),
     ) { Text("Tümünü sıfırla") }
-}
-
-/** + panelinin kip satırı: simge ve ad; seçili olan ✓ ile. */
-@Composable
-private fun KipSatiri(@androidx.annotation.DrawableRes simge: Int, ad: String, secili: Boolean, onSec: () -> Unit) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 52.dp)
-            .selectable(selected = secili, role = Role.RadioButton, onClick = onSec)
-            .padding(vertical = MehazTokens.Space.S.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        val renk = if (secili) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-        androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(simge), contentDescription = null, tint = renk, modifier = Modifier.size(24.dp))
-        Spacer(Modifier.width(MehazTokens.Space.L.dp))
-        Text(ad, style = MaterialTheme.typography.bodyLarge, color = renk, modifier = Modifier.weight(1f))
-        if (secili) {
-            androidx.compose.material3.Icon(
-                androidx.compose.ui.res.painterResource(tr.mehaz.app.core.designsystem.MehazIcons.check), contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp),
-            )
-        }
-    }
 }
 
 /** Çoklu seçim listesi: arama kutusu, "Tümü", kutucuklu satırlar. [ogeler]: (anahtar, ad, sayı). */
@@ -447,9 +397,9 @@ internal fun DalListesi(
     }
 }
 
-/** Kitap ayrıntısı: kapak, bilgi, ilerleme; Oku ve Bilgileri düzenle (Görev 2.3). */
+/** Kitap bilgisi: kapak, bilgi, ilerleme, Oku. Kitapla yapılan işler uzun basış menüsündedir (4.3.0, K106). */
 @Composable
-private fun KitapAyrintisi(k: KitapKaydi, onOku: () -> Unit, onDuzenle: () -> Unit, onSil: () -> Unit, onArsivle: () -> Unit) {
+private fun KitapAyrintisi(k: KitapKaydi, onOku: () -> Unit) {
     Row {
         KitapKapagi(k, Modifier.width(96.dp))
         Spacer(Modifier.width(MehazTokens.Space.L.dp))
@@ -482,13 +432,7 @@ private fun KitapAyrintisi(k: KitapKaydi, onOku: () -> Unit, onDuzenle: () -> Un
         Text(if (k.konum != null) "Kaldığın yerden devam et" else "Oku")
     }
     if (k.ocrSayfa > 0) KontrolBolumu(k)
-    OutlinedButton(onClick = onDuzenle, modifier = Modifier.fillMaxWidth()) { Text("Bilgileri düzenle") }
-    DosyaIslemleri(k)
-    // Arşiv (Görev 4.5): kitap raftan ve aramadan kalkar; kitap ve notlar silinmez.
-    OutlinedButton(onClick = onArsivle, modifier = Modifier.fillMaxWidth()) {
-        Text(if (k.arsivlenme == null) "Arşivle" else "Arşivden çıkar")
-    }
-    TextButton(onClick = onSil, modifier = Modifier.fillMaxWidth()) { Text("Kaldır", color = MaterialTheme.colorScheme.error) }
+    MetinKaydi(k)
 }
 
 /** OCR'lı kitapta kontrol sayısı ve sıradaki sayfa (3.0.3, K80). */
@@ -517,23 +461,15 @@ private fun KontrolBolumu(k: KitapKaydi) {
     TextButton(onClick = { ac(SayfaDuzeltme.Sira.GUVEN) }, modifier = Modifier.fillMaxWidth()) { Text("En şüpheli sayfadan başla") }
 }
 
-/** Özgün dosyayı başka uygulamada açma ve kitabı metin dosyası olarak kaydetme (3.0.3, K80). */
+/** Kitabı metin dosyası olarak kaydetme (3.0.3, K80). */
 @Composable
-private fun DosyaIslemleri(k: KitapKaydi) {
+private fun MetinKaydi(k: KitapKaydi) {
     val context = LocalContext.current
     val app = context.applicationContext
     val kapsam = rememberCoroutineScope()
     var mesaj by remember(k.id) { mutableStateOf<String?>(null) }
     var hata by remember(k.id) { mutableStateOf(false) }
     var yaziliyor by remember(k.id) { mutableStateOf(false) }
-    val ozgun by produceState<OzgunDosya.Oge?>(null, k.id) {
-        value = withContext(Dispatchers.IO) {
-            runCatching {
-                val sha = KutuphaneDeposu.yazici.submit<String?> { KutuphaneDeposu.vt(app).tek("SELECT source_sha256 FROM book WHERE id=?", k.id) { it.metin(0) } }.get()
-                OzgunDosya.bul(app, sha)
-            }.getOrNull()
-        }
-    }
     val kaydet = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         yaziliyor = true
@@ -552,16 +488,6 @@ private fun DosyaIslemleri(k: KitapKaydi) {
             hata = sonuc.isFailure
             mesaj = sonuc.fold({ "${sayiYaz(it)} sayfa kaydedildi." }, { "Kaydedilemedi; telefonda yer kalmamış olabilir." })
         }
-    }
-    ozgun?.takeIf { !it.fotograf && !it.sikisik }?.let { o ->
-        OutlinedButton(
-            onClick = {
-                val m = OzgunDosya.baskaUygulamadaAc(context, o, k.baslik)
-                hata = m != null
-                mesaj = m
-            },
-            modifier = Modifier.fillMaxWidth(),
-        ) { Text("Özgün dosyayı aç") }
     }
     OutlinedButton(
         onClick = { kaydet.launch(k.baslik.replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"), " ").trim().take(80).ifEmpty { "kitap" } + ".txt") },

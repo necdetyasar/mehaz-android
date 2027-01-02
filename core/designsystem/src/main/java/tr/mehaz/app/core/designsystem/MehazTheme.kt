@@ -45,10 +45,15 @@ data class MehazExtraColors(
     val success: Color,
     val warning: Color,
     val glassTint: Color,
-    /** Cam renk örtüsü saydamlığı (açık 0.60 / koyu 0.72 / sepya 0.71). */
+    /** Cam renk örtüsünün saydamlığı ([MehazTokens.Glass]). */
     val glassTintAlpha: Float,
+    /** Camın ve kartın ince kenarı, satır ayraçları. */
+    val hairline: Color,
     val isDark: Boolean,
-)
+) {
+    /** Altın renkli yazı: açık zeminlerde [accent] okunmaz, koyu altın kullanılır (TASARIM.md 2). */
+    val altinYazi: Color get() = if (isDark) accent else warning
+}
 
 val LocalMehazColors = staticCompositionLocalOf {
     MehazTokens.light.toExtraColors(isDark = false, glassTintAlpha = MehazTokens.Glass.TINT_ALPHA_LIGHT)
@@ -58,6 +63,7 @@ internal fun ThemeTokens.toExtraColors(isDark: Boolean, glassTintAlpha: Float) =
     accent = accent.toColor(), onAccent = onAccent.toColor(), border = border.toColor(),
     selected = selected.toColor(), success = success.toColor(), warning = warning.toColor(),
     glassTint = glassTint.toColor(), glassTintAlpha = glassTintAlpha, isDark = isDark,
+    hairline = if (isDark) Color.White.copy(alpha = MehazTokens.Glass.STROKE_ALPHA_DARK) else text.toColor().copy(alpha = MehazTokens.Glass.STROKE_ALPHA_LIGHT),
 )
 
 internal fun ThemeTokens.toColorScheme(isDark: Boolean): ColorScheme {

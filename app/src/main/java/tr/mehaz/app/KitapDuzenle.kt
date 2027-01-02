@@ -1,5 +1,8 @@
 package tr.mehaz.app
 
+import tr.mehaz.app.core.designsystem.MehazMenuOgesi
+import tr.mehaz.app.core.designsystem.MehazMenu
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -8,14 +11,11 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,8 +27,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
@@ -57,7 +55,7 @@ import tr.mehaz.app.kutuphane.Kitaplar
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun KitapDuzenleme(k: KitapKaydi, onBitti: () -> Unit) {
+fun KitapDuzenleme(padding: PaddingValues, k: KitapKaydi, onBitti: () -> Unit) {
     val context = LocalContext.current
     var ad by rememberSaveable(k.id) { mutableStateOf(k.baslik) }
     var muellif by rememberSaveable(k.id) { mutableStateOf(k.muellif ?: "") }
@@ -77,7 +75,7 @@ fun KitapDuzenleme(k: KitapKaydi, onBitti: () -> Unit) {
     )
     val onizleme = k.copy(baslik = ad.trim().ifEmpty { k.baslik }, muellif = muellif.trim().ifEmpty { null }, cilt = cilt.trim().ifEmpty { null }, dal = dal)
 
-    SubpageHeader("Bilgileri düzenle", onBack = onBitti)
+    ScreenColumn(padding, ust = { SubpageHeader("Düzenle", onBack = onBitti) }) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         KitapKapagi(onizleme, Modifier.width(104.dp))
         Spacer(Modifier.width(MehazTokens.Space.L.dp))
@@ -175,8 +173,7 @@ fun KitapDuzenleme(k: KitapKaydi, onBitti: () -> Unit) {
             modifier = Modifier.weight(1f),
         ) { Text(if (kaydediliyor) "Kaydediliyor…" else "Kaydet") }
     }
-    // Klavye açıkken son alanlar ve düğmeler kaydırılarak görülebilsin.
-    Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.ime))
+    }
 }
 
 /** Kütüphaneden bir kitap ya da "Yok". */
@@ -187,14 +184,9 @@ private fun KitapSecimi(yazi: String, kitaplar: List<KitapKaydi>, secili: String
         OutlinedButton(onClick = { acik = true }, enabled = kitaplar.isNotEmpty() || !secili.isNullOrEmpty(), modifier = Modifier.fillMaxWidth()) {
             Text(yazi, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        DropdownMenu(expanded = acik, onDismissRequest = { acik = false }) {
-            DropdownMenuItem(text = { Text("Yok") }, onClick = { onYok(); acik = false })
-            kitaplar.forEach { d ->
-                DropdownMenuItem(
-                    text = { Text(d.baslik + (d.muellif?.let { " — $it" } ?: "") + if (d.id == secili) "  ✓" else "", maxLines = 2) },
-                    onClick = { onSec(d.id); acik = false },
-                )
-            }
+        MehazMenu(acik, { acik = false }) {
+            MehazMenuOgesi("Yok", { onYok(); acik = false }, secili = secili.isNullOrEmpty())
+            kitaplar.forEach { d -> MehazMenuOgesi(d.baslik, { onSec(d.id); acik = false }, secili = d.id == secili, aciklama = d.muellif) }
         }
     }
 }

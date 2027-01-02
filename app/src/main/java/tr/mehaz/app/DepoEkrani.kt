@@ -1,5 +1,6 @@
 package tr.mehaz.app
 
+import tr.mehaz.app.core.designsystem.kalin
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -8,7 +9,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -32,6 +32,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
+import tr.mehaz.app.core.designsystem.MehazPencere
 import tr.mehaz.app.kutuphane.DepoKitabi
 import tr.mehaz.app.kutuphane.IceAktarma
 import tr.mehaz.app.kutuphane.KitapDeposu
@@ -92,19 +93,17 @@ internal fun DepoSayfasi(padding: PaddingValues, state: DepoState, ekleme: Kitap
         liste?.kitaplar.orEmpty().filter { k -> (state.dil == null || k.dil == state.dil) && (klasor == null || k.klasor == klasor) && (state.sorgu.isBlank() || k.uyar(state.sorgu)) }
     }
     LaunchedEffect(klasor, state.dil, state.sorgu) { state.yer.scrollToItem(0) }
-    ScreenList(padding, state.yer) {
-        item("baslik") {
-            SubpageHeader(klasor ?: "Kitaplarım", { if (!state.geri()) onBack() }) {
-                if (liste != null) BaslikDugmesi(MehazIcons.search, "Ara", secili = state.araAcik) { if (state.araAcik) state.aramayiKapat() else state.araAcik = true }
-            }
+    ScreenList(padding, yer = state.yer, ust = {
+        SubpageHeader(klasor ?: "Kitaplarım", { if (!state.geri()) onBack() }) {
+            if (liste != null) CamDugme(MehazIcons.search, "Ara", secili = state.araAcik) { if (state.araAcik) state.aramayiKapat() else state.araAcik = true }
         }
+        if (bagli && state.araAcik) MehazSearchField(state.sorgu, { state.sorgu = it }, "Kitap veya müellif", onSearch = {}, onClear = { state.sorgu = "" })
+        if (bagli && liste != null) HapSekmeler(listOf<Pair<String?, String>>(null to "Tümü") + AramaSuzgeci.DILLER, state.dil) { state.dil = it }
+    }) {
         item("ekleme") { EklemeSatiri(ekleme, onAyrinti) }
         if (!bagli) {
             item("bagla") { Button(onClick = onBagla, modifier = Modifier.fillMaxWidth()) { Text("Depoyu bağla") } }
             return@ScreenList
-        }
-        if (state.araAcik) item("ara") {
-            MehazSearchField(state.sorgu, { state.sorgu = it }, "Kitap veya müellif", onSearch = {}, onClear = { state.sorgu = "" }, height = 52.dp)
         }
         KitapDeposu.hata?.let { h ->
             item("hata") { AyarGrubu({ AyarSatiri(null, h, altRenk = null, sag = { TextButton(onClick = { KitapDeposu.yenile(app) }) { Text("Yenile") } }) }) }
@@ -113,7 +112,6 @@ internal fun DepoSayfasi(padding: PaddingValues, state: DepoState, ekleme: Kitap
             if (KitapDeposu.suruyor) item("bekle") { CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp) }
             return@ScreenList
         }
-        item("dil") { HapSekmeler(listOf<Pair<String?, String>>(null to "Tümü") + AramaSuzgeci.DILLER, state.dil) { state.dil = it } }
         if (klasor == null && state.sorgu.isBlank()) {
             val sayilar = kitaplar.groupingBy { it.klasor }.eachCount()
             val klasorler = liste.klasorler.filter { state.dil == null || it in sayilar }
@@ -138,12 +136,12 @@ internal fun DepoSayfasi(padding: PaddingValues, state: DepoState, ekleme: Kitap
         }
     }
     toplu?.let { t ->
-        AlertDialog(
-            onDismissRequest = { toplu = null },
-            title = { Text(if (t.isEmpty()) "Hepsi zaten var" else "${sayiYaz(t.size)} kitap indirilsin mi?") },
-            text = if (t.isEmpty()) null else ({ Text("${mb(t.sumOf { it.boyut })} · sırayla iner, istediğinde durur") }),
-            confirmButton = { TextButton(onClick = { toplu = null; if (t.isNotEmpty()) al(t) }) { Text(if (t.isEmpty()) "Tamam" else "İndir") } },
-            dismissButton = if (t.isEmpty()) null else ({ TextButton(onClick = { toplu = null }) { Text("Vazgeç") } }),
+        MehazPencere(
+            onKapat = { toplu = null },
+            baslik = if (t.isEmpty()) "Hepsi zaten var" else "${sayiYaz(t.size)} kitap indirilsin mi?",
+            icerik = if (t.isEmpty()) null else ({ Text("${mb(t.sumOf { it.boyut })} · sırayla iner, istediğinde durur") }),
+            onay = { TextButton(onClick = { toplu = null; if (t.isNotEmpty()) al(t) }) { Text(if (t.isEmpty()) "Tamam" else "İndir") } },
+            vazgec = if (t.isEmpty()) null else ({ TextButton(onClick = { toplu = null }) { Text("Vazgeç") } }),
         )
     }
 }
@@ -155,7 +153,7 @@ private fun Bulunamadi() = Text("Bulunamadı", style = MaterialTheme.typography.
 private fun DepoSatiri(k: DepoKitabi, hal: IndirmeHali, onAl: () -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(end = MehazTokens.Space.XS.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(start = MehazTokens.Space.XL.dp, top = MehazTokens.Space.M.dp, bottom = MehazTokens.Space.M.dp)) {
-            Text(k.ad, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(k.ad, style = MaterialTheme.typography.bodyLarge.kalin(), maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
                 listOfNotNull(k.muellif, k.uzanti.uppercase(java.util.Locale.ROOT).takeIf { k.uzanti != "jsonl" }, mb(k.boyut).takeIf { k.boyut > 0 }).joinToString(" · "),
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,

@@ -1,5 +1,7 @@
 package tr.mehaz.app
 
+import tr.mehaz.app.core.designsystem.MehazKatman
+import tr.mehaz.app.core.designsystem.LocalMehazKatman
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -188,7 +190,8 @@ fun MehazApp(
                         .mehazGlassSource(glass),
                     label = "sekme",
                 ) { target ->
-                    stateHolder.SaveableStateProvider(target.route) {
+                    // Ekranların kendisi camın arkasındaki kaynaktır; içlerindeki cam yalnız örtü rengidir (sabit başlık ayrı kaynak kurar).
+                    CompositionLocalProvider(LocalMehazKatman provides MehazKatman.Icerik) { stateHolder.SaveableStateProvider(target.route) {
                         when (target) {
                             MainDestination.ARASTIR -> AramaEkrani(
                                 padding = contentPadding,
@@ -242,7 +245,7 @@ fun MehazApp(
                                 onOpenLicense = { openPanel(Panel.Lisans(it)) },
                             )
                         }
-                    }
+                    } }
                 }
 
                 // K60: düz alt çubuk; klavye açıkken gizlenir.

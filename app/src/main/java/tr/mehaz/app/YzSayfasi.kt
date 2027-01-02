@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -44,6 +43,7 @@ import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
 import tr.mehaz.app.core.designsystem.LocalMehazColors
 import tr.mehaz.app.core.designsystem.kalin
+import tr.mehaz.app.core.designsystem.MehazPencere
 import tr.mehaz.app.yz.Anahtarlik
 import tr.mehaz.app.yz.SaglayiciHali
 import tr.mehaz.app.yz.YzKullanim
@@ -193,10 +193,10 @@ internal fun YaziPenceresi(baslik: String, ilk: String, ipucu: String, gizli: Bo
     // Anahtar ekran durumuna yazılmaz; yalnız adres saklanır.
     var yazi by if (gizli) remember { mutableStateOf(ilk) } else rememberSaveable { mutableStateOf(ilk) }
     var hata by remember { mutableStateOf<String?>(null) }
-    AlertDialog(
-        onDismissRequest = onKapat,
-        title = { Text(baslik) },
-        text = {
+    MehazPencere(
+        onKapat = onKapat,
+        baslik = baslik,
+        icerik = {
             Column(verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
                 OutlinedTextField(
                     yazi, { yazi = it; hata = null }, singleLine = true, isError = hata != null, placeholder = { Text(ipucu) },
@@ -206,8 +206,8 @@ internal fun YaziPenceresi(baslik: String, ilk: String, ipucu: String, gizli: Bo
                 )
             }
         },
-        confirmButton = { TextButton(onClick = { hata = onKaydet(yazi) }, enabled = yazi.isNotBlank()) { Text("Kaydet") } },
-        dismissButton = {
+        onay = { TextButton(onClick = { hata = onKaydet(yazi) }, enabled = yazi.isNotBlank()) { Text("Kaydet") } },
+        vazgec = {
             if (sil != null) TextButton(onClick = sil) { Text("Sil", color = MaterialTheme.colorScheme.error) }
             TextButton(onClick = onKapat) { Text("Vazgeç") }
         },
@@ -220,12 +220,12 @@ private fun ModelSirasi(sunulan: List<String>, ilk: List<String>, onKapat: () ->
     var secili by rememberSaveable { mutableStateOf(ArrayList(ilk)) }
     var ara by rememberSaveable { mutableStateOf("") }
     val gorunen = remember(sunulan, ara) { (ilk + sunulan).distinct().filter { it.contains(ara.trim(), ignoreCase = true) } }
-    AlertDialog(
-        onDismissRequest = onKapat,
-        title = { Text("Modeller") },
-        text = {
+    MehazPencere(
+        onKapat = onKapat,
+        baslik = "Modeller",
+        icerik = {
             Column {
-                if (sunulan.size > 12) MehazSearchField(ara, { ara = it }, "Model ara", onSearch = {}, onClear = { ara = "" }, height = 48.dp)
+                if (sunulan.size > 12) MehazSearchField(ara, { ara = it }, "Model ara", onSearch = {}, onClear = { ara = "" })
                 LazyColumn(Modifier.heightIn(max = 380.dp)) {
                     if (ara.isBlank()) item { AyarSatiri(null, "Kendiliğinden", sag = if (secili.isEmpty()) ({ Icon(painterResource(MehazIcons.check), contentDescription = "Seçili", tint = MaterialTheme.colorScheme.primary) }) else null, onClick = { secili = ArrayList() }) }
                     items(gorunen, key = { it }) { m ->
@@ -235,7 +235,7 @@ private fun ModelSirasi(sunulan: List<String>, ilk: List<String>, onKapat: () ->
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { onKaydet(secili) }) { Text("Kaydet") } },
-        dismissButton = { TextButton(onClick = onKapat) { Text("Vazgeç") } },
+        onay = { TextButton(onClick = { onKaydet(secili) }) { Text("Kaydet") } },
+        vazgec = { TextButton(onClick = onKapat) { Text("Vazgeç") } },
     )
 }

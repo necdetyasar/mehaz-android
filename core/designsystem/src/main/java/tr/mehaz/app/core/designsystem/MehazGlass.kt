@@ -9,12 +9,17 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.asComposeRenderEffect
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
@@ -58,8 +63,32 @@ fun Modifier.mehazGlassSource(state: MehazGlassState): Modifier =
 fun <T> mehazTween(durationMs: Int): FiniteAnimationSpec<T> =
     if (LocalMehazReducedMotion.current) snap() else tween(durationMs, easing = FastOutSlowInEasing)
 
+/** Cam yüzeyin arkasında ne var: neyin bulanıklaşacağını belirler. */
+sealed interface MehazKatman {
+    /** Bütün ekranın üstünde (alt çubuk, panel, menü, pencere): arkasında [LocalMehazGlass] kaynağı. */
+    data object Pencere : MehazKatman
+
+    /** Sabit başlık: arkasında yalnız kayan içerik. */
+    data class Baslik(val cam: MehazGlassState) : MehazKatman
+
+    /** İçeriğin kendisi ya da başka bir camın üstü: arkası zaten düz; örtü rengi yeter. */
+    data object Icerik : MehazKatman
+}
+
+val LocalMehazKatman = staticCompositionLocalOf<MehazKatman> { MehazKatman.Pencere }
+
+/** Camın arkasındaki renkler soluk kalmasın (TASARIM.md 5). */
+private val DOYGUNLUK = android.graphics.RenderEffect.createColorFilterEffect(
+    android.graphics.ColorMatrixColorFilter(android.graphics.ColorMatrix().apply { setSaturation(MehazTokens.Glass.SATURATION) }),
+).asComposeRenderEffect()
+
+/** Camın yumuşak gölgesi; malzeme gölgesinden açık. */
+fun Modifier.camGolgesi(sekil: Shape, yukseklik: Dp): Modifier =
+    if (yukseklik.value <= 0f) this
+    else shadow(yukseklik, sekil, clip = false, ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.16f))
+
 /**
- * Yüzen cam yüzey: gerçek arka plan bulanıklığı + tema renginde örtü + 1dp kenar + 6dp gölge.
+ * Cam yüzey: gerçek arka plan bulanıklığı + renk örtüsü + ince kenar + yumuşak gölge.
  * Cam kapalıysa (kullanıcı, pil tasarrufu, ısınma) aynı ölçülerde opak yüzey.
  * Üzerindeki yazı ve simgeler ana metin rengini kullanır.
  */
@@ -67,42 +96,46 @@ fun <T> mehazTween(durationMs: Int): FiniteAnimationSpec<T> =
 fun MehazGlassSurface(
     shape: Shape,
     modifier: Modifier = Modifier,
-    border: BorderStroke = BorderStroke(MehazTokens.Glass.STROKE_DP.dp, LocalMehazColors.current.border),
+    border: BorderStroke? = BorderStroke(MehazTokens.Glass.STROKE_DP.dp, LocalMehazColors.current.hairline),
     shadowElevation: Dp = MehazTokens.Glass.SHADOW_DP.dp,
+    /** Uzun yazı taşıyan panel ve pencerede örtü koyulaşır. */
+    yogun: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val glass = LocalMehazGlass.current
-    val glassOn = glass != null && glass.enabled
+    val acik = LocalMehazGlass.current?.takeIf { it.enabled }
+    val katman = LocalMehazKatman.current
+    val kaynak = when {
+        acik == null || katman == MehazKatman.Icerik -> null
+        katman is MehazKatman.Baslik -> katman.cam.haze
+        else -> acik.haze
+    }
     val extra = LocalMehazColors.current
     val colors = MaterialTheme.colorScheme
+    val ortu = extra.glassTint.copy(alpha = if (yogun) MehazTokens.Glass.TINT_ALPHA_DENSE else extra.glassTintAlpha)
 
     Surface(
-        modifier = modifier,
+        modifier = modifier.camGolgesi(shape, shadowElevation),
         shape = shape,
-        color = if (glassOn) Color.Transparent else colors.surface,
+        color = if (kaynak != null) Color.Transparent else if (acik != null) ortu.compositeOver(colors.background) else colors.surface,
         contentColor = colors.onSurface,
         border = border,
-        shadowElevation = shadowElevation,
     ) {
-        Box(
-            modifier = if (glassOn) {
-                Modifier.hazeEffect(
-                    state = glass!!.haze,
+        Box(propagateMinConstraints = true) {
+            if (kaynak != null) Box(
+                Modifier.matchParentSize().graphicsLayer { renderEffect = DOYGUNLUK }.hazeEffect(
+                    state = kaynak,
                     style = HazeStyle(
                         backgroundColor = colors.background,
-                        tint = HazeTint(extra.glassTint.copy(alpha = extra.glassTintAlpha)),
+                        tint = HazeTint(ortu),
                         blurRadius = MehazTokens.Glass.BLUR_RADIUS_DP.dp,
                         noiseFactor = 0f,
                         // Bulanıklık sistemce yapılamazsa opak yüzeye düş.
                         fallbackTint = HazeTint(colors.surface),
                     ),
-                )
-            } else {
-                Modifier
-            },
-            propagateMinConstraints = true,
-        ) {
-            content()
+                ),
+            )
+            // Camın üstündeki cam yeniden bulanıklaştırılmaz.
+            CompositionLocalProvider(LocalMehazKatman provides MehazKatman.Icerik, content = content)
         }
     }
 }

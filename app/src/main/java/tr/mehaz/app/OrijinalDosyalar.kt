@@ -1,5 +1,6 @@
 package tr.mehaz.app
 
+import tr.mehaz.app.core.designsystem.kalin
 import tr.mehaz.app.core.database.kitap.SamileListesi
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
@@ -34,6 +34,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import tr.mehaz.app.core.designsystem.MehazTokens
+import tr.mehaz.app.core.designsystem.MehazPencere
 import tr.mehaz.app.kutuphane.IceAktarma
 import tr.mehaz.app.kutuphane.KutuphaneDeposu
 import tr.mehaz.app.kutuphane.OzgunDosya
@@ -120,16 +121,16 @@ internal fun OrijinalDosyalarSayfasi() {
 
     if (onay) {
         val kalan = secilenler.sumOf { it.kontrolsuz }
-        AlertDialog(
-            onDismissRequest = { onay = false },
-            title = { Text(if (secilenler.size == 1) "Orijinal dosya silinsin mi?" else "${sayiYaz(secilenler.size)} orijinal dosya silinsin mi?") },
-            text = {
+        MehazPencere(
+            onKapat = { onay = false },
+            baslik = if (secilenler.size == 1) "Orijinal dosya silinsin mi?" else "${sayiYaz(secilenler.size)} orijinal dosya silinsin mi?",
+            icerik = {
                 Text(
                     "Kitapların metni, notların ve arama kalır; yalnız \"Özgün sayfa\" açılmaz." +
                         if (kalan > 0) "\n\n${sayiYaz(kalan)} sayfa henüz kontrol edilmedi. Orijinali silersen bu sayfaları özgün sayfayla karşılaştıramazsın." else "",
                 )
             },
-            confirmButton = {
+            onay = {
                 TextButton(onClick = {
                     onay = false
                     val shalar = secilenler.map { it.sha }
@@ -142,7 +143,7 @@ internal fun OrijinalDosyalarSayfasi() {
                     }
                 }) { Text("Sil", color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = { onay = false }) { Text("Vazgeç") } },
+            vazgec = { TextButton(onClick = { onay = false }) { Text("Vazgeç") } },
         )
     }
 }
@@ -160,7 +161,7 @@ private fun OrijinalSatiri(o: Orijinal, secili: Boolean, onDegis: () -> Unit) {
         Checkbox(checked = secili, onCheckedChange = null)
         Spacer(Modifier.width(MehazTokens.Space.M.dp))
         Column(Modifier.weight(1f)) {
-            Text(o.baslik, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(o.baslik, style = MaterialTheme.typography.bodyLarge.kalin(), maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
                 listOfNotNull(o.tur, o.kontrolsuz.takeIf { it > 0 }?.let { "${sayiYaz(it)} sayfa kontrol edilmedi" }).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
@@ -177,8 +178,7 @@ private fun OrijinalSatiri(o: Orijinal, secili: Boolean, onDegis: () -> Unit) {
 internal fun KaldirilanlarSayfasi(padding: PaddingValues, liste: List<Orijinal>, onBack: () -> Unit) {
     val context = LocalContext.current
     val sirada = IceAktarma.kuyruk.map { it.ad }.toSet() + setOfNotNull(IceAktarma.dosyaAdi.takeIf { IceAktarma.calisiyor })
-    ScreenList(padding) {
-        item("baslik") { SubpageHeader("Kaldırılanlar", onBack = onBack) }
+    ScreenList(padding, ust = { SubpageHeader("Kaldırılanlar", onBack = onBack) }) {
         if (liste.isEmpty()) item("bos") { Not("Kaldırılan kitap yok") }
         ayarGrubu(liste, { it.oge.sha }) { o ->
             AyarSatiri(null, o.baslik, alt = "${o.tur} · ${mb(o.boyut)}", sag = {

@@ -7,7 +7,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -20,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import tr.mehaz.app.core.database.kitap.Defter
+import tr.mehaz.app.core.designsystem.MehazPencere
 
 /** Kaydın etiketleri (3.6.0, K93): yenisi yazılır, kullanılanlar işaretlenir. Etiket Defterim süzgecinde ve aramada çıkar. */
 @Composable
@@ -37,10 +37,10 @@ internal fun EtiketPenceresi(k: Defter.Kayit, kullanilan: List<String>, onKapat:
         return secili
     }
     val dolu = secili.size >= Defter.EN_COK_ETIKET
-    AlertDialog(
-        onDismissRequest = onKapat,
-        title = { Text("Etiketler") },
-        text = {
+    MehazPencere(
+        onKapat = onKapat,
+        baslik = "Etiketler",
+        icerik = {
             Column {
                 OutlinedTextField(
                     yazi, { yazi = it.take(Defter.EN_UZUN_ETIKET) },
@@ -58,7 +58,7 @@ internal fun EtiketPenceresi(k: Defter.Kayit, kullanilan: List<String>, onKapat:
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { onKaydet(ekle()) }) { Text("Kaydet") } },
-        dismissButton = { TextButton(onClick = onKapat) { Text("Vazgeç") } },
+        onay = { TextButton(onClick = { onKaydet(ekle()) }) { Text("Kaydet") } },
+        vazgec = { TextButton(onClick = onKapat) { Text("Vazgeç") } },
     )
 }

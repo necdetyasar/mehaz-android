@@ -1,5 +1,6 @@
 package tr.mehaz.app
 
+import tr.mehaz.app.core.designsystem.kalin
 import tr.mehaz.app.kutuphane.KlasorOkuyucu
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
@@ -17,7 +18,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,7 +33,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -227,7 +227,7 @@ private fun KameraKarti(e: KitapEkleme) {
  * künye. Sayfadan çıkılsa da iş sürer.
  */
 @Composable
-internal fun ColumnScope.KitapEkleSayfasi(ekleme: KitapEkleme, onBack: () -> Unit, onOku: (String) -> Unit) {
+internal fun KitapEkleSayfasi(padding: PaddingValues, ekleme: KitapEkleme, onBack: () -> Unit, onOku: (String) -> Unit) {
     val context = LocalContext.current
     val durum = IceAktarma.durum
     var duzenle by rememberSaveable { mutableStateOf(false) }
@@ -237,12 +237,12 @@ internal fun ColumnScope.KitapEkleSayfasi(ekleme: KitapEkleme, onBack: () -> Uni
     val duzenlenecek = eklenen?.let { e -> Kitaplar.kitap(e.id) }
     if (duzenle && duzenlenecek != null) {
         androidx.activity.compose.BackHandler { duzenle = false }
-        KitapDuzenleme(duzenlenecek, onBitti = { duzenle = false })
+        KitapDuzenleme(padding, duzenlenecek, onBitti = { duzenle = false })
         return
     }
 
     val suruyor = IceAktarma.calisiyor
-    SubpageHeader(
+    ScreenColumn(padding, ust = { SubpageHeader(
         when {
             suruyor -> "Kitap ekleniyor"
             durum is IceAktarmaDurumu.Bitti && durum.rapor.eklenenKitap > 0 -> "Kitap eklendi"
@@ -251,13 +251,13 @@ internal fun ColumnScope.KitapEkleSayfasi(ekleme: KitapEkleme, onBack: () -> Uni
             else -> "Kitap ekle"
         },
         onBack,
-    )
+    ) }) {
 
     if (durum == IceAktarmaDurumu.Bos) {
         // Kapatılmış ya da bitip temizlenmiş iş: gösterilecek bir şey yoksa Kütüphane'ye dönülür.
         if (IceAktarma.sonuclar.isEmpty()) LaunchedEffect(Unit) { onBack() }
         SonucListesi(onOku)
-        return
+        return@ScreenColumn
     }
 
     IlerlemeKarti(durum, IceAktarma.dosyaAdi)
@@ -324,6 +324,7 @@ internal fun ColumnScope.KitapEkleSayfasi(ekleme: KitapEkleme, onBack: () -> Uni
     }
     if (suruyor) {
         OutlinedButton(onClick = { ekleme.dosya() }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Sıraya ekle") }
+    }
     }
 }
 
@@ -398,7 +399,7 @@ private fun IlerlemeKarti(durum: IceAktarmaDurumu, dosyaAdi: String?) {
     val oran = ilerlemeOrani(durum)
     val duraklatildi = IceAktarma.duraklatildi
     val hata = !duraklatildi && (durum is IceAktarmaDurumu.Hata || durum == IceAktarmaDurumu.IptalEdildiDurum)
-    Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
+    Kart {
         Column(
             Modifier.padding(horizontal = MehazTokens.Space.XL.dp, vertical = MehazTokens.Space.L.dp),
             verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp),
@@ -446,7 +447,7 @@ private fun IlerlemeKarti(durum: IceAktarmaDurumu, dosyaAdi: String?) {
 /** ✓ adım listesi: her satırda durum simgesi, başlık, ayrıntı; süren adımda ince çubuk. */
 @Composable
 private fun AdimListesi(adimlar: List<Adim>) {
-    Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
+    Kart {
         Column(Modifier.padding(vertical = MehazTokens.Space.S.dp)) {
             adimlar.forEach { AdimSatiri(it) }
         }
@@ -480,7 +481,7 @@ private fun AdimSatiri(a: Adim) {
         Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) { AdimSimgesi(a.durum) }
         Spacer(Modifier.width(MehazTokens.Space.L.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(a.baslik, style = MaterialTheme.typography.bodyLarge, color = baslikRengi)
+            Text(a.baslik, style = MaterialTheme.typography.bodyLarge.kalin(), color = baslikRengi)
             if (!a.ayrinti.isNullOrBlank()) {
                 Text(
                     a.ayrinti,

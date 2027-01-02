@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,6 +26,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import tr.mehaz.app.core.database.kitap.KitapSilme
 import tr.mehaz.app.core.designsystem.MehazTokens
+import tr.mehaz.app.core.designsystem.MehazPencere
 import tr.mehaz.app.kutuphane.KitapSilmeIsi
 
 /** "Kaldır" onayı (Görev 4.2c, K36). Kişisel kayıtlar yalnız kutu işaretlenirse silinir. */
@@ -45,10 +45,10 @@ fun KitapSilmePenceresi() {
         is KitapSilmeIsi.Durum.Onay -> {
             var kisisel by rememberSaveable(d.idler) { mutableStateOf(false) }
             var ozgun by rememberSaveable(d.idler) { mutableStateOf(false) }
-            AlertDialog(
-                onDismissRequest = { KitapSilmeIsi.kapat() },
-                title = { Text("“${d.ozet.baslik}” kaldırılsın mı?") },
-                text = {
+            MehazPencere(
+                onKapat = { KitapSilmeIsi.kapat() },
+                baslik = "“${d.ozet.baslik}” kaldırılsın mı?",
+                icerik = {
                     Column(verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
                         Text("${sayiYaz(d.ozet.sayfa)} sayfa raftan ve aramadan kalkar. " + if (d.ozgunBoyut != null && !ozgun) "Dosyası telefonda kalır; istediğinde geri yüklersin." else "Yeniden eklemek için dosyası gerekir.")
                         if (d.ozet.kisiselVar) {
@@ -69,30 +69,30 @@ fun KitapSilmePenceresi() {
                         }
                     }
                 },
-                confirmButton = {
+                onay = {
                     TextButton(onClick = { KitapSilmeIsi.sil(context, kisisel, ozgun) }) {
                         Text("Kaldır", color = MaterialTheme.colorScheme.error)
                     }
                 },
-                dismissButton = { TextButton(onClick = { KitapSilmeIsi.kapat() }) { Text("Vazgeç") } },
+                vazgec = { TextButton(onClick = { KitapSilmeIsi.kapat() }) { Text("Vazgeç") } },
             )
         }
-        is KitapSilmeIsi.Durum.Siliniyor -> AlertDialog(
-            onDismissRequest = {},
-            title = { Text("Kaldırılıyor…") },
-            text = {
+        is KitapSilmeIsi.Durum.Siliniyor -> MehazPencere(
+            onKapat = {},
+            baslik = "Kaldırılıyor…",
+            icerik = {
                 Column(verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
                     Text("“${d.baslik}” kaldırılıyor ve yer açılıyor.")
                     DuzCubuk(null)
                 }
             },
-            confirmButton = {},
+            onay = {},
         )
-        is KitapSilmeIsi.Durum.Hata -> AlertDialog(
-            onDismissRequest = { KitapSilmeIsi.kapat() },
-            title = { Text("Kaldırılamadı") },
-            text = { Text(d.mesaj) },
-            confirmButton = { TextButton(onClick = { KitapSilmeIsi.kapat() }) { Text("Tamam") } },
+        is KitapSilmeIsi.Durum.Hata -> MehazPencere(
+            onKapat = { KitapSilmeIsi.kapat() },
+            baslik = "Kaldırılamadı",
+            icerik = { Text(d.mesaj) },
+            onay = { TextButton(onClick = { KitapSilmeIsi.kapat() }) { Text("Tamam") } },
         )
     }
 }

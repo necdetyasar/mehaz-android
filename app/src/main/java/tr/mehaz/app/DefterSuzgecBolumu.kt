@@ -65,7 +65,7 @@ fun DefterSuzgecBolumu(
     var acik by rememberSaveable { mutableStateOf<DefterSatiri?>(null) }
     var sorgu by rememberSaveable { mutableStateOf("") }
     val ac = { s: DefterSatiri -> acik = if (acik == s) null else s }
-    Column {
+    Column(Modifier.padding(horizontal = MehazTokens.Space.L.dp)) {
         val eserler = kayitlar.groupBy { it.kitapId }.map { (id, l) -> Triple(id, DefterListesi.kitapAdi(l.first()), l.size) }
             .sortedBy { it.second }
         AcilirSatir(

@@ -104,6 +104,7 @@ fun MehazGlassPanel(
                     .fillMaxWidth()
                     .heightIn(max = maxPanelHeight)
                     .offset { IntOffset(0, dragOffset.value.roundToInt()) },
+                yogun = true,
             ) {
                 Column(Modifier.navigationBarsPadding()) {
                     // Tutamaç + başlık: sürükleyerek kapatma alanı.

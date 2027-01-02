@@ -1,6 +1,5 @@
 package tr.mehaz.app.okuyucu
 
-import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
@@ -18,7 +17,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.JavaScriptReplyProxy
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
-import java.io.File
 import tr.mehaz.app.core.database.kitap.Kitaplik
 import tr.mehaz.app.core.designsystem.MehazTheme
 import tr.mehaz.app.core.designsystem.ResolvedTheme
@@ -90,7 +88,7 @@ class OkuyucuActivity : ComponentActivity() {
     private var tema by androidx.compose.runtime.mutableStateOf(ResolvedTheme.LIGHT)
     /** Altta açık ikinci kitap (3.8.0, K95). */
     private var ikinci: IkinciKitap? = null
-    private var ikinciGorunumu: androidx.compose.ui.platform.ComposeView? = null
+    private var pencereler: androidx.compose.ui.platform.ComposeView? = null
     private var ikinciAdaylar: List<tr.mehaz.app.core.database.kitap.KitapKaydi>? by androidx.compose.runtime.mutableStateOf(null)
     private var dikey: android.widget.LinearLayout? = null
     private var ustBosluk = 0
@@ -424,11 +422,17 @@ class OkuyucuActivity : ComponentActivity() {
 
     private fun ikinciListe(l: List<tr.mehaz.app.core.database.kitap.KitapKaydi>) {
         ikinciAdaylar = l
-        if (ikinciGorunumu != null) return
-        ikinciGorunumu = androidx.compose.ui.platform.ComposeView(this).also { v ->
+        pencereleriKur()
+    }
+
+    /** Okuyucunun üstündeki Compose katmanı: ikinci kitap seçimi ve sıfırlama onayı. */
+    private fun pencereleriKur() {
+        if (pencereler != null) return
+        pencereler = androidx.compose.ui.platform.ComposeView(this).also { v ->
             v.setContent {
                 MehazTheme(tema) {
                     ikinciAdaylar?.let { a -> IkinciKitapSecimi(a, altBosluk, onSec = { ikinciAdaylar = null; ikinciAc(it) }, onKapat = { ikinciAdaylar = null }) }
+                    if (sifirlama) SifirlamaPenceresi(okundu = durumYuklendi, onKapat = { sifirlama = false }) { sifirlama = false; sifirla() }
                 }
             }
             (dikey!!.parent as android.widget.FrameLayout).addView(v, android.widget.FrameLayout.LayoutParams(-1, -2, android.view.Gravity.BOTTOM))
@@ -474,35 +478,29 @@ class OkuyucuActivity : ComponentActivity() {
         y.postMessage(Kopru.GERI_TUSU)
     }
 
-    // Sıfırlama onayı uygulama penceresiyle (madde 6).
+    /** Sıfırlama onayı uygulama penceresiyle (madde 6). */
+    private var sifirlama by androidx.compose.runtime.mutableStateOf(false)
+
     private fun sifirlamaSor() {
-        if (!durumYuklendi) {
-            AlertDialog.Builder(this)
-                .setMessage("Kayıtlı yer imleri, notlar ve ayarlar okunamadığı için şimdi sıfırlanamaz. Okuyucuyu kapatıp yeniden açın.")
-                .setPositiveButton("Tamam", null)
-                .show()
-            return
-        }
-        AlertDialog.Builder(this)
-            .setMessage("Yer imleri, vurgular, notlar, okuma ayarları ve son okunan sayfalar silinsin mi? Silmeden önce bir kopya alınır.")
-            .setPositiveButton("Sil") { _, _ ->
-                // Silmeden önce kopya alınır; alınamazsa silinmez.
-                val app = applicationContext
-                KutuphaneDeposu.yazici.execute {
-                    val tamam = KutuphaneDeposu.sifirlamayaHazirla(app)
-                    ana.post {
-                        if (isDestroyed) return@post
-                        if (tamam) {
-                            yanitci?.postMessage(Kopru.SIFIRLA)
-                            ikinci?.gonder(Kopru.SIFIRLA)
-                        } else {
-                            android.widget.Toast.makeText(this, "Önce kopya alınamadı; hiçbir şey silinmedi.", android.widget.Toast.LENGTH_LONG).show()
-                        }
-                    }
+        sifirlama = true
+        pencereleriKur()
+    }
+
+    /** Silmeden önce kopya alınır; alınamazsa silinmez. */
+    private fun sifirla() {
+        val app = applicationContext
+        KutuphaneDeposu.yazici.execute {
+            val tamam = KutuphaneDeposu.sifirlamayaHazirla(app)
+            ana.post {
+                if (isDestroyed) return@post
+                if (tamam) {
+                    yanitci?.postMessage(Kopru.SIFIRLA)
+                    ikinci?.gonder(Kopru.SIFIRLA)
+                } else {
+                    android.widget.Toast.makeText(this, "Önce kopya alınamadı; hiçbir şey silinmedi.", android.widget.Toast.LENGTH_LONG).show()
                 }
             }
-            .setNegativeButton("Vazgeç", null)
-            .show()
+        }
     }
 
     override fun onPause() {

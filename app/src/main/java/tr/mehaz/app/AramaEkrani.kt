@@ -1,5 +1,6 @@
 package tr.mehaz.app
 
+import tr.mehaz.app.core.designsystem.MehazGlassSurface
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
@@ -131,6 +132,31 @@ fun AramaEkrani(
         odak.clearFocus()
     }
 
+    val kutu: @Composable (Modifier, Boolean) -> Unit = { mod, genis ->
+        Box(mod.klavyeAlani()) {
+            AramaKutusu(
+                ara = ara,
+                odakIstegi = odakIstegi,
+                genis = genis,
+                ince = ara.gonderildi,
+                onOdak = { odakli = it },
+                onGonder = gonder,
+                onSecenekler = seceneklereGit,
+            )
+        }
+    }
+    // Sonuç ekranı: üstte sabit geri oku ve dar kutu, sonuçlar altından kayar.
+    if (ara.gonderildi) return SayfaDuzeni(padding, ust = {
+        UstSatir {
+            CamDugme(MehazIcons.arrowLeft, "Geri") {
+                odak.clearFocus()
+                klavye?.hide()
+                ara.kapat()
+            }
+            kutu(Modifier.weight(1f), false)
+        }
+    }) { bosluk -> BulSonuclari(ara, bosluk, onOpenBulgu, onYapayZeka) }
+
     val yon = LocalLayoutDirection.current
     Column(
         Modifier
@@ -141,78 +167,35 @@ fun AramaEkrani(
             .padding(bottom = MehazTokens.Space.S.dp + altBosluk),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        val kutu: @Composable (Modifier, Boolean) -> Unit = { mod, genis ->
-            Box(mod.klavyeAlani()) {
-                AramaKutusu(
-                    ara = ara,
-                    odakIstegi = odakIstegi,
-                    genis = genis,
-                    ince = ara.gonderildi,
-                    onOdak = { odakli = it },
-                    onGonder = gonder,
-                    onSecenekler = seceneklereGit,
-                )
-            }
-        }
-        if (ara.gonderildi) {
-            // Sonuç ekranı: üstte geri oku ve dar kutu, altında sonuçlar.
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth().padding(top = MehazTokens.Space.S.dp, bottom = MehazTokens.Space.XS.dp),
-            ) {
-                // K71: geri, + ve ↑ aynı boyda (40dp) üç yuvarlak; kutu onlardan çok az (4dp) taşar.
-                Surface(
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, LocalMehazColors.current.border),
-                    modifier = Modifier
-                        .size(INCE_DUGME)
-                        .clip(CircleShape)
-                        .clickable(role = Role.Button, onClickLabel = "Geri") {
-                            odak.clearFocus()
-                            klavye?.hide()
-                            ara.kapat()
-                        },
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(painterResource(MehazIcons.arrowLeft), contentDescription = "Geri", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(20.dp))
-                    }
-                }
-                Spacer(Modifier.width(MehazTokens.Space.S.dp))
-                kutu(Modifier.weight(1f), false)
-            }
-            BulSonuclari(ara, Modifier.weight(1f).fillMaxWidth(), onOpenBulgu, onYapayZeka)
+        // Sor'da kutuya dokununca eski sorular (K104); yer açılsın diye logo ve ad çekilir.
+        var listeAcik by rememberSaveable { mutableStateOf(false) }
+        LaunchedEffect(odakli) { if (odakli) listeAcik = true }
+        val sorda = ara.mod == AraModu.SOR && listeAcik
+        val eskiler = if (sorda) remember(EskiSorular.liste, ara.sorgu) { SorGecmisi.benzer(EskiSorular.liste, ara.sorgu, if (ara.sorgu.isBlank()) EskiSorular.liste.size else BENZER) } else emptyList()
+        BackHandler(eskiler.isNotEmpty()) { listeAcik = false; odak.clearFocus() }
+        if (eskiler.isEmpty()) {
+            Spacer(Modifier.weight(1f))
+            // 3.3.1 (K86): Bul ve Sor aynı ekrandır; yalnız kutudaki yazı değişir.
+            Image(
+                painter = painterResource(if (LocalMehazColors.current.isDark) MehazIcons.markDark else MehazIcons.markLight),
+                contentDescription = null,
+                modifier = Modifier.size(width = 64.dp, height = 72.dp),
+            )
+            Spacer(Modifier.height(MehazTokens.Space.L.dp))
+            Text("Me'haz", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onBackground)
+            Text("(مأخذ)", style = MaterialTheme.typography.headlineMedium.copy(fontFamily = MehazFonts.arabic, fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onBackground)
+            Spacer(Modifier.height(MehazTokens.Space.XL.dp))
+        } else Spacer(Modifier.height(MehazTokens.Space.L.dp))
+        kutu(Modifier, odakli || ara.sorgu.isNotEmpty())
+        if (ara.mod == AraModu.SOR) SorHazirligi(onYapayZeka)
+        if (eskiler.isNotEmpty()) EskiSoruListesi(eskiler, hepsi = ara.sorgu.isBlank(), Modifier.weight(1f).fillMaxWidth()) {
+            klavye?.hide()
+            odak.clearFocus()
+            ara.eskiSoru(context, it)
         } else {
-            // Sor'da kutuya dokununca eski sorular (K104); yer açılsın diye logo ve ad çekilir.
-            var listeAcik by rememberSaveable { mutableStateOf(false) }
-            LaunchedEffect(odakli) { if (odakli) listeAcik = true }
-            val sorda = ara.mod == AraModu.SOR && listeAcik
-            val eskiler = if (sorda) remember(EskiSorular.liste, ara.sorgu) { SorGecmisi.benzer(EskiSorular.liste, ara.sorgu, if (ara.sorgu.isBlank()) EskiSorular.liste.size else BENZER) } else emptyList()
-            BackHandler(eskiler.isNotEmpty()) { listeAcik = false; odak.clearFocus() }
-            if (eskiler.isEmpty()) {
-                Spacer(Modifier.weight(1f))
-                // 3.3.1 (K86): Bul ve Sor aynı ekrandır; yalnız kutudaki yazı değişir.
-                Image(
-                    painter = painterResource(if (LocalMehazColors.current.isDark) MehazIcons.markDark else MehazIcons.markLight),
-                    contentDescription = null,
-                    modifier = Modifier.size(width = 64.dp, height = 72.dp),
-                )
-                Spacer(Modifier.height(MehazTokens.Space.L.dp))
-                Text("Me'haz", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onBackground)
-                Text("(مأخذ)", style = MaterialTheme.typography.headlineMedium.copy(fontFamily = MehazFonts.arabic, fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onBackground)
-                Spacer(Modifier.height(MehazTokens.Space.XL.dp))
-            } else Spacer(Modifier.height(MehazTokens.Space.L.dp))
-            kutu(Modifier, odakli || ara.sorgu.isNotEmpty())
-            if (ara.mod == AraModu.SOR) SorHazirligi(onYapayZeka)
-            if (eskiler.isNotEmpty()) EskiSoruListesi(eskiler, hepsi = ara.sorgu.isBlank(), Modifier.weight(1f).fillMaxWidth()) {
-                klavye?.hide()
-                odak.clearFocus()
-                ara.eskiSoru(context, it)
-            } else {
-                val kitaplar = (Kitaplar.liste as? KitapListesi.Hazir)?.kitaplar.orEmpty()
-                if (ara.sorgu.isEmpty() && !odakli && kitaplar.isNotEmpty()) Ornekler(kitaplar) { ara.soruSor(context, it) }
-                Spacer(Modifier.weight(1.25f))
-            }
+            val kitaplar = (Kitaplar.liste as? KitapListesi.Hazir)?.kitaplar.orEmpty()
+            if (ara.sorgu.isEmpty() && !odakli && kitaplar.isNotEmpty()) Ornekler(kitaplar) { ara.soruSor(context, it) }
+            Spacer(Modifier.weight(1.25f))
         }
     }
 }
@@ -225,7 +208,7 @@ private fun Ornekler(kitaplar: List<KitapKaydi>, onSec: (String) -> Unit) {
     Spacer(Modifier.height(MehazTokens.Space.L.dp))
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
         l.forEach { s ->
-            Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surface, border = BorderStroke(0.5.dp, LocalMehazColors.current.border), modifier = Modifier.clip(RoundedCornerShape(50)).clickable(role = Role.Button, onClickLabel = "Sor") { onSec(s) }) {
+            MehazGlassSurface(RoundedCornerShape(50), Modifier.clip(RoundedCornerShape(50)).clickable(role = Role.Button, onClickLabel = "Sor") { onSec(s) }, shadowElevation = 0.dp) {
                 Text(s, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = 10.dp))
             }
         }
@@ -304,12 +287,7 @@ private fun AramaKutusu(
         }
     }
     val sekil = RoundedCornerShape(if (genis) 28.dp else 50.dp)
-    Surface(
-        shape = sekil,
-        color = renkler.surface,
-        border = BorderStroke(0.5.dp, ekstra.border.copy(alpha = 0.7f)),
-        modifier = Modifier.fillMaxWidth().yumusakGolge(sekil, yukseklik = 6.dp, koyuluk = 0.12f).animateContentSize(),
-    ) {
+    MehazGlassSurface(sekil, Modifier.fillMaxWidth().animateContentSize()) {
         Column(Modifier.padding(if (genis) MehazTokens.Space.S.dp else if (ince) 4.dp else 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (!genis) {
@@ -358,7 +336,7 @@ private fun AramaKutusu(
                         Surface(
                             shape = RoundedCornerShape(50),
                             color = Color.Transparent,
-                            border = BorderStroke(1.dp, ekstra.border),
+                            border = BorderStroke(1.dp, ekstra.hairline),
                             modifier = Modifier.clip(RoundedCornerShape(50)).clickable(role = Role.Button, onClickLabel = "Arama seçenekleri", onClick = onSecenekler),
                         ) {
                             Box(contentAlignment = Alignment.Center, modifier = Modifier.height(HAP).padding(horizontal = MehazTokens.Space.M.dp)) {

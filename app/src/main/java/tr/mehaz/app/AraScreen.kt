@@ -1,5 +1,6 @@
 package tr.mehaz.app
 
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -16,9 +17,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.TextButton
@@ -31,7 +31,6 @@ import tr.mehaz.app.kutuphane.AramaDizinleyici
 import tr.mehaz.app.kutuphane.DizinDurumu
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -57,7 +56,7 @@ import tr.mehaz.app.core.designsystem.MehazTokens
 @Composable
 fun BulSonuclari(
     state: AraState,
-    modifier: Modifier,
+    bosluk: PaddingValues,
     onOpenBulgu: (kitap: String, sayfaNo: Int, terimler: List<String>) -> Unit,
     onYapayZeka: () -> Unit,
 ) {
@@ -81,8 +80,8 @@ fun BulSonuclari(
     var topluca by remember(sonuc) { mutableStateOf(emptyList<String>()) }
     LazyColumn(
         state = state.liste,
-        modifier = modifier,
-        contentPadding = PaddingValues(top = MehazTokens.Space.M.dp, bottom = MehazTokens.Space.XL.dp),
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = bosluk,
     ) {
         item(key = "kutu") {
             Column(verticalArrangement = Arrangement.spacedBy(MehazTokens.Layout.CARD_GAP.dp)) {
@@ -92,11 +91,12 @@ fun BulSonuclari(
                 Spacer(Modifier.height(MehazTokens.Space.XS.dp))
             }
         }
-        items(satirlar, key = { it.anahtar }, contentType = { it::class }) { satir ->
+        itemsIndexed(satirlar, key = { _, s -> s.anahtar }, contentType = { _, s -> s::class }) { i, satir ->
             val h = sonuc as? AramaSonucu.Hazir
             if (h != null && satir is SonucDuzeni.Satir.Eser) LaunchedEffect(h.nesil, satir.eser.kitap.id) { state.ilkler(context, satir.eser.kitap.id) }
             SonucSatiri(
                 satir,
+                son = satirlar.getOrNull(i + 1) is SonucDuzeni.Satir.KartSonu,
                 terimler = terimler,
                 cumleler = (satir as? SonucDuzeni.Satir.Pasaj)?.let { yerler[it.bulgu.kitap to it.bulgu.sira]?.cumleler }.orEmpty(),
                 kip = h?.sorgu?.kip,
@@ -219,21 +219,11 @@ private fun yalit(s: String): String = "\u2068$s\u2069"
 
 private fun sayi(n: Int): String = java.text.NumberFormat.getIntegerInstance(java.util.Locale.forLanguageTag("tr")).format(n)
 
-/** Kart satırlarının köşeleri: kartın başı üstten, sonu alttan yuvarlak; aradakiler düz. */
-@Composable
-private fun KartParcasi(ust: Boolean, alt: Boolean, content: @Composable () -> Unit) {
-    val r = MehazTokens.Radius.CARD.dp
-    Surface(
-        shape = RoundedCornerShape(topStart = if (ust) r else 0.dp, topEnd = if (ust) r else 0.dp, bottomStart = if (alt) r else 0.dp, bottomEnd = if (alt) r else 0.dp),
-        color = MaterialTheme.colorScheme.surface,
-        modifier = Modifier.fillMaxWidth(),
-        content = content,
-    )
-}
-
 @Composable
 private fun SonucSatiri(
     satir: SonucDuzeni.Satir,
+    /** Kartın son satırı: alt köşeler burada yuvarlanır. */
+    son: Boolean,
     terimler: (LafizArama.Bulgu) -> List<String>,
     /** Sor: cevabın bu yere dayanan cümleleri. */
     cumleler: List<String>,
@@ -253,13 +243,13 @@ private fun SonucSatiri(
             SectionTitle(satir.grup.baslik, Modifier.weight(1f))
             Text("${sayi(satir.grup.toplam)} sonuç", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
         }
-        is SonucDuzeni.Satir.Eser -> KartParcasi(ust = true, alt = false) {
+        is SonucDuzeni.Satir.Eser -> KartParcasi(ilk = true, son = son) {
             Column(Modifier.padding(start = yatay, end = yatay, top = MehazTokens.Space.M.dp)) {
                 val k = satir.eser.kitap
                 Text(
                     k.baslik,
                     style = MaterialTheme.typography.titleSmall,
-                    color = extra.accent,
+                    color = extra.altinYazi,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -277,7 +267,7 @@ private fun SonucSatiri(
                 )
             }
         }
-        is SonucDuzeni.Satir.Pasaj -> KartParcasi(ust = false, alt = false) {
+        is SonucDuzeni.Satir.Pasaj -> KartParcasi(ilk = false, son = son) {
             val b = satir.bulgu
             val p = b.pasaj
             val k = satir.eser.kitap
@@ -293,7 +283,7 @@ private fun SonucSatiri(
                 Modifier
                     .fillMaxWidth()
                     .clickable(role = Role.Button, onClickLabel = "Kitapta bu sayfayı aç") { onAc(b) }
-                    .padding(start = yatay, end = MehazTokens.Space.XS.dp, bottom = MehazTokens.Space.S.dp),
+                    .padding(start = yatay, end = MehazTokens.Space.XS.dp, bottom = if (son) MehazTokens.Space.L.dp else MehazTokens.Space.S.dp),
             ) {
               Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -355,7 +345,7 @@ private fun SonucSatiri(
                 )
             }
         }
-        is SonucDuzeni.Satir.Devami -> KartParcasi(ust = false, alt = false) {
+        is SonucDuzeni.Satir.Devami -> KartParcasi(ilk = false, son = son) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
@@ -367,16 +357,13 @@ private fun SonucSatiri(
                 Text(
                     "Devamı (${sayi(satir.kalan)})",
                     style = MaterialTheme.typography.labelLarge,
-                    color = extra.accent,
+                    color = extra.altinYazi,
                     modifier = Modifier.weight(1f),
                 )
                 if (satir.yukleniyor) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
             }
         }
-        is SonucDuzeni.Satir.KartSonu -> Column {
-            KartParcasi(ust = false, alt = true) { Spacer(Modifier.height(MehazTokens.Space.S.dp)) }
-            Spacer(Modifier.height(MehazTokens.Layout.CARD_GAP.dp))
-        }
+        is SonucDuzeni.Satir.KartSonu -> Spacer(Modifier.height(MehazTokens.Layout.CARD_GAP.dp))
     }
 }
 

@@ -47,6 +47,7 @@ class MehazTokensParityTest {
         assertEquals(int("body"), MehazTokens.TypeSp.BODY)
         assertEquals(int("caption"), MehazTokens.TypeSp.CAPTION)
         assertEquals(int("card"), MehazTokens.Radius.CARD)
+        assertEquals(int("menu"), MehazTokens.Radius.MENU)
         assertEquals(int("sheet"), MehazTokens.Radius.SHEET)
     }
 
@@ -70,6 +71,10 @@ class MehazTokensParityTest {
         assertEquals(num("tintAlphaLight"), MehazTokens.Glass.TINT_ALPHA_LIGHT, 0f)
         assertEquals(num("tintAlphaDark"), MehazTokens.Glass.TINT_ALPHA_DARK, 0f)
         assertEquals(num("tintAlphaSepia"), MehazTokens.Glass.TINT_ALPHA_SEPIA, 0f)
+        assertEquals(num("tintAlphaDense"), MehazTokens.Glass.TINT_ALPHA_DENSE, 0f)
+        assertEquals(num("saturation"), MehazTokens.Glass.SATURATION, 0f)
+        assertEquals(num("strokeAlphaLight"), MehazTokens.Glass.STROKE_ALPHA_LIGHT, 0f)
+        assertEquals(num("strokeAlphaDark"), MehazTokens.Glass.STROKE_ALPHA_DARK, 0f)
         assertEquals(num("strokeDp"), MehazTokens.Glass.STROKE_DP.toFloat(), 0f)
         assertEquals(num("shadowElevationDp"), MehazTokens.Glass.SHADOW_DP.toFloat(), 0f)
         assertEquals(MehazTokens.Glass.TINT_ALPHA_LIGHT, ResolvedTheme.LIGHT.glassTintAlpha, 0f)

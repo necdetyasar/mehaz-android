@@ -130,6 +130,9 @@ object KutuphaneListesi {
         else -> "c${k.baslik.trim().lowercase(tr)}|${k.muellif?.trim()?.lowercase(tr)}"
     }
 
+    /** Kopyalanan künye: "Müellif, Eser, 2. cilt, baskı". */
+    fun kunye(k: KitapKaydi): String = listOfNotNull(k.muellif, k.baslik, k.cilt, k.baski).map { it.trim() }.filter { it.isNotEmpty() }.joinToString(", ")
+
     /** "2. cilt" → 2; "Mukaddime" gibi numarasızlar başta. */
     private fun ciltSirasi(k: KitapKaydi): Int = Regex("\\d+").find(k.cilt ?: "")?.value?.toIntOrNull() ?: 0
 

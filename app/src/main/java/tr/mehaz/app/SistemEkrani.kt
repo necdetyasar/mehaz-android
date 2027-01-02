@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -38,6 +37,7 @@ import tr.mehaz.app.core.database.sistem.GuvenliIslem
 import tr.mehaz.app.core.database.sistem.KayitTuru
 import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
+import tr.mehaz.app.core.designsystem.MehazPencere
 import tr.mehaz.app.kutuphane.Sistem
 import tr.mehaz.app.kutuphane.Sistem.mb
 
@@ -136,21 +136,21 @@ internal fun BakimSayfasi(surum: String, onAc: (MenuSayfa) -> Unit) {
     if (ayrinti) SistemAyrintisi(ozet, surum, islem)
 
     if (dizinOnayi) {
-        AlertDialog(
-            onDismissRequest = { dizinOnayi = false },
-            title = { Text("Arama dizini yeniden kurulsun mu?") },
-            text = {
+        MehazPencere(
+            onKapat = { dizinOnayi = false },
+            baslik = "Arama dizini yeniden kurulsun mu?",
+            icerik = {
                 Text(
                     "Birkaç dakika sürer; o sırada arama eksik kalabilir. Kitaplar ve notlar etkilenmez.",
                 )
             },
-            confirmButton = {
+            onay = {
                 TextButton(onClick = {
                     dizinOnayi = false
                     Sistem.dizinYenidenKur(context)
                 }) { Text("Yeniden kur") }
             },
-            dismissButton = { TextButton(onClick = { dizinOnayi = false }) { Text("Vazgeç") } },
+            vazgec = { TextButton(onClick = { dizinOnayi = false }) { Text("Vazgeç") } },
         )
     }
 }
@@ -233,23 +233,23 @@ internal fun TemizlikKarti(ozet: Sistem.Ozet, islem: Sistem.Islem) {
     }
 
     if (onay) {
-        AlertDialog(
-            onDismissRequest = { onay = false },
-            title = { Text("Temizlensin mi?") },
-            text = {
+        MehazPencere(
+            onKapat = { onay = false },
+            baslik = "Temizlensin mi?",
+            icerik = {
                 Text(
                     secilen.joinToString("\n") { "• ${it.ad}: ${it.dosyalar.size} dosya, ${mb(it.bayt)}" } +
                         "\n\nKitaplar ve notlar etkilenmez.",
                 )
             },
-            confirmButton = {
+            onay = {
                 TextButton(onClick = {
                     onay = false
                     Sistem.temizle(context, secilen.map { it.kimlik }.toSet())
                     secim = emptyMap()
                 }) { Text("Temizle") }
             },
-            dismissButton = { TextButton(onClick = { onay = false }) { Text("Vazgeç") } },
+            vazgec = { TextButton(onClick = { onay = false }) { Text("Vazgeç") } },
         )
     }
 }
@@ -305,32 +305,32 @@ internal fun KayitlarSayfasi() {
 
     secili?.let { o ->
         val metin = remember(o) { kayitMetni(o) }
-        AlertDialog(
-            onDismissRequest = { secili = null },
-            title = { Text(o.tanim?.baslik ?: o.kod) },
-            text = {
+        MehazPencere(
+            onKapat = { secili = null },
+            baslik = o.tanim?.baslik ?: o.kod,
+            icerik = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
                     o.tanim?.let { Text(it.aciklama) }
                     Text(metin, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             },
-            confirmButton = {
+            onay = {
                 TextButton(onClick = {
                     panoyaKopyala(context, "Me'haz kaydı", metin)
                     android.widget.Toast.makeText(context, "Kopyalandı", android.widget.Toast.LENGTH_SHORT).show()
                     secili = null
                 }) { Text("Kopyala") }
             },
-            dismissButton = { TextButton(onClick = { secili = null }) { Text("Kapat") } },
+            vazgec = { TextButton(onClick = { secili = null }) { Text("Kapat") } },
         )
     }
     if (temizle) {
-        AlertDialog(
-            onDismissRequest = { temizle = false },
-            title = { Text("Kayıtlar silinsin mi?") },
-            text = { Text("Kitaplar ve notlar kalır.") },
-            confirmButton = { TextButton(onClick = { temizle = false; Sistem.kayitlariTemizle(context) }) { Text("Temizle") } },
-            dismissButton = { TextButton(onClick = { temizle = false }) { Text("Vazgeç") } },
+        MehazPencere(
+            onKapat = { temizle = false },
+            baslik = "Kayıtlar silinsin mi?",
+            icerik = { Text("Kitaplar ve notlar kalır.") },
+            onay = { TextButton(onClick = { temizle = false; Sistem.kayitlariTemizle(context) }) { Text("Temizle") } },
+            vazgec = { TextButton(onClick = { temizle = false }) { Text("Vazgeç") } },
         )
     }
 }

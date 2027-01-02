@@ -1,8 +1,34 @@
 package tr.mehaz.app
 
+import tr.mehaz.app.core.designsystem.mehazGlassSource
+import tr.mehaz.app.core.designsystem.rememberMehazGlassState
+import tr.mehaz.app.core.designsystem.MehazGlassSurface
+import tr.mehaz.app.core.designsystem.MehazKatman
+import tr.mehaz.app.core.designsystem.LocalMehazKatman
+import tr.mehaz.app.core.designsystem.LocalMehazGlass
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.clip
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -48,52 +74,75 @@ import androidx.compose.ui.unit.dp
 import tr.mehaz.app.core.designsystem.LocalMehazColors
 import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
-import tr.mehaz.app.core.designsystem.kalin
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.ui.unit.sp
 
+/**
+ * Sayfa düzeni (4.3.0, K106): [ust] yerinde durur, içerik altından kayar ve başlığa yaklaşırken söner. Başlıktaki cam düğmeler
+ * altlarından geçen içeriği bulanık gösterir. [icerik]'e verilen boşluk başlığın boyunu da içerir.
+ */
 @Composable
-fun ScreenColumn(padding: PaddingValues, content: @Composable ColumnScope.() -> Unit) {
-    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
+internal fun SayfaDuzeni(padding: PaddingValues, ust: @Composable ColumnScope.() -> Unit, icerik: @Composable (PaddingValues) -> Unit) {
+    val cam = rememberMehazGlassState(LocalMehazGlass.current?.enabled == true)
+    val zemin = MaterialTheme.colorScheme.background
+    val yon = LocalLayoutDirection.current
+    val bas = padding.calculateStartPadding(yon)
+    val son = padding.calculateEndPadding(yon)
+    SubcomposeLayout(Modifier.fillMaxSize()) { k ->
+        val baslik = subcompose("ust") {
+            CompositionLocalProvider(LocalMehazKatman provides MehazKatman.Baslik(cam)) {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .drawBehind {
+                            // Başlığın arkası dolu, altında kısa bir sönme.
+                            val boy = size.height + 8.dp.toPx()
+                            drawRect(Brush.verticalGradient((size.height - 20.dp.toPx()) / boy to zemin.copy(alpha = 0.96f), 1f to zemin.copy(alpha = 0f), endY = boy), size = Size(size.width, boy))
+                        }
+                        .padding(start = bas, end = son, top = padding.calculateTopPadding(), bottom = MehazTokens.Layout.CARD_GAP.dp),
+                    verticalArrangement = Arrangement.spacedBy(MehazTokens.Layout.CARD_GAP.dp),
+                    content = ust,
+                )
+            }
+        }.map { it.measure(k.copy(minHeight = 0)) }
+        val boy = baslik.maxOfOrNull { it.height } ?: 0
+        val govde = subcompose("icerik") {
+            CompositionLocalProvider(LocalMehazKatman provides MehazKatman.Icerik) {
                 // adjustResize ile pencere kaydırılmaz: klavye açıkken alan klavyenin üstünde biter, odaktaki kutu görünür kalır.
-                .imePadding()
-                .verticalScroll(rememberScrollState())
-                .padding(padding),
-            verticalArrangement = Arrangement.spacedBy(MehazTokens.Layout.CARD_GAP.dp),
-            content = content,
-        )
-        // 2.4.0 (K73): kaydırılan içerik saydam durum çubuğunun altında yazıyla çakışmasın diye zemin renginde şerit.
-        DurumSeridi()
+                Box(Modifier.fillMaxSize().mehazGlassSource(cam).imePadding()) {
+                    icerik(PaddingValues(start = bas, end = son, top = boy.toDp() + MehazTokens.Space.XS.dp, bottom = padding.calculateBottomPadding()))
+                }
+            }
+        }.map { it.measure(k) }
+        layout(k.maxWidth, k.maxHeight) {
+            govde.forEach { it.place(0, 0) }
+            baslik.forEach { it.place(0, 0) }
+        }
     }
 }
 
 @Composable
-private fun DurumSeridi() = androidx.compose.foundation.layout.Box(
-    Modifier
-        .fillMaxWidth()
-        .windowInsetsTopHeight(androidx.compose.foundation.layout.WindowInsets.statusBars)
-        .background(MaterialTheme.colorScheme.background),
-)
+fun ScreenColumn(padding: PaddingValues, ust: @Composable ColumnScope.() -> Unit, content: @Composable ColumnScope.() -> Unit) = SayfaDuzeni(padding, ust) { ic ->
+    Column(
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(ic),
+        verticalArrangement = Arrangement.spacedBy(MehazTokens.Layout.CARD_GAP.dp),
+        content = content,
+    )
+}
 
 /** [ScreenColumn]'un uzun listeler için olanı: yalnız görünen satırlar çizilir (3.5.0, K92). */
 @Composable
-fun ScreenList(padding: PaddingValues, yer: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState(), content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) {
-    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
-        androidx.compose.foundation.lazy.LazyColumn(
-            state = yer,
-            modifier = Modifier.fillMaxSize().imePadding(),
-            contentPadding = padding,
-            verticalArrangement = Arrangement.spacedBy(MehazTokens.Layout.CARD_GAP.dp),
-            content = content,
-        )
-        DurumSeridi()
-    }
+fun ScreenList(padding: PaddingValues, ust: @Composable ColumnScope.() -> Unit, yer: LazyListState = rememberLazyListState(), content: LazyListScope.() -> Unit) = SayfaDuzeni(padding, ust) { ic ->
+    LazyColumn(
+        state = yer,
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = ic,
+        verticalArrangement = Arrangement.spacedBy(MehazTokens.Layout.CARD_GAP.dp),
+        content = content,
+    )
 }
 
 @Composable
@@ -121,15 +170,48 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun CardColumn(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Surface(
-        shape = RoundedCornerShape(MehazTokens.Radius.CARD.dp),
-        color = MaterialTheme.colorScheme.surface,
-        modifier = modifier.fillMaxWidth(),
-    ) {
-        Column(Modifier.padding(vertical = MehazTokens.Space.S.dp), content = content)
-    }
+fun CardColumn(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) = Kart(modifier) {
+    Column(Modifier.padding(vertical = MehazTokens.Space.S.dp), content = content)
 }
+
+/** Kart: düz yüzey, ince kenar (cam değil; TASARIM.md 5). */
+@Composable
+fun Kart(modifier: Modifier = Modifier, content: @Composable () -> Unit) = Surface(
+    shape = RoundedCornerShape(MehazTokens.Radius.CARD.dp),
+    color = MaterialTheme.colorScheme.surface,
+    border = BorderStroke(1.dp, LocalMehazColors.current.hairline),
+    modifier = modifier.fillMaxWidth(),
+    content = content,
+)
+
+/** Uzun listede tek satırın çizdiği kart parçası: [ilk] üst, [son] alt köşeleri yuvarlar; aradakiler yalnız yan kenarları çizer. */
+@Composable
+internal fun KartParcasi(ilk: Boolean, son: Boolean, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val kenar = LocalMehazColors.current.hairline
+    val zemin = MaterialTheme.colorScheme.surface
+    val r = MehazTokens.Radius.CARD.dp
+    val sekil = RoundedCornerShape(topStart = if (ilk) r else 0.dp, topEnd = if (ilk) r else 0.dp, bottomStart = if (son) r else 0.dp, bottomEnd = if (son) r else 0.dp)
+    Box(
+        modifier.fillMaxWidth().clip(sekil).drawWithContent {
+            // Kenar, öbür satırlara doğru uzatılmış tek kartın bu satıra düşen parçasıdır.
+            val k = 1.dp.toPx()
+            val tasma = r.toPx() * 2
+            val yukari = if (ilk) 0f else tasma
+            val boy = size.height + yukari + if (son) 0f else tasma
+            drawRect(zemin)
+            drawContent()
+            drawRoundRect(
+                kenar, topLeft = Offset(k / 2, k / 2 - yukari), size = Size(size.width - k, boy - k),
+                cornerRadius = CornerRadius(r.toPx() - k / 2), style = Stroke(k),
+            )
+        },
+    ) { CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface, content = content) }
+}
+
+/** Kart satırları arasındaki, yazının hizasından başlayan ince çizgi. */
+@Composable
+internal fun KartAyraci(bas: Dp = MehazTokens.Space.XL.dp) =
+    HorizontalDivider(Modifier.padding(start = bas, end = MehazTokens.Space.XL.dp), color = LocalMehazColors.current.hairline)
 
 @Composable
 fun MehazIconButton(@DrawableRes icon: Int, description: String, onClick: () -> Unit) {
@@ -138,31 +220,32 @@ fun MehazIconButton(@DrawableRes icon: Int, description: String, onClick: () -> 
     }
 }
 
-/**
- * Alt sayfa başlığı (K60): sol üstte yuvarlak içinde geri oku, yanında başlık. Ok ve geri hareketi bir önceki
- * sayfaya döner.
- */
+/** Alt sayfa başlığı (K60): solda geri düğmesi, yanında başlık, sağda sayfanın kendi düğmeleri. Ok ve geri hareketi bir önceki sayfaya döner. */
 @Composable
-fun SubpageHeader(title: String, onBack: () -> Unit, sag: (@Composable () -> Unit)? = null) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        YuvarlakDugme(MehazIcons.arrowLeft, "Geri", onBack)
-        Spacer(Modifier.width(MehazTokens.Space.M.dp))
-        // K72: alt sayfa başlığı Claude'daki gibi orta boy (sekme başlığından küçük).
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.weight(1f).semantics { heading() },
-        )
-        sag?.invoke()
-    }
+fun SubpageHeader(title: String, onBack: () -> Unit, sag: (@Composable () -> Unit)? = null) = UstSatir {
+    CamDugme(MehazIcons.arrowLeft, "Geri", onClick = onBack)
+    Spacer(Modifier.width(MehazTokens.Space.XS.dp))
+    Text(
+        text = title,
+        style = MaterialTheme.typography.titleLarge,
+        color = MaterialTheme.colorScheme.onBackground,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.weight(1f).semantics { heading() },
+    )
+    sag?.invoke()
 }
+
+/** Sayfa üstü: başlık ve aralarında 8dp olan cam düğmeler. */
+@Composable
+fun UstSatir(icerik: @Composable RowScope.() -> Unit) =
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp), content = icerik)
 
 /** Eşit genişlikte sekmeler, tek hap içinde; büyük yazıda yazı küçülür, taşmaz. */
 @Composable
 internal fun <T> HapSekmeler(secenekler: List<Pair<T, String>>, secili: T, onSec: (T) -> Unit) {
-    Surface(shape = RoundedCornerShape(percent = 50), color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
+    val hap = RoundedCornerShape(percent = 50)
+    MehazGlassSurface(hap, Modifier.fillMaxWidth()) {
         Row(Modifier.padding(4.dp).selectableGroup()) {
             secenekler.forEach { (deger, ad) ->
                 val on = deger == secili
@@ -171,13 +254,14 @@ internal fun <T> HapSekmeler(secenekler: List<Pair<T, String>>, secili: T, onSec
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = 40.dp)
-                        .background(if (on) LocalMehazColors.current.selected else androidx.compose.ui.graphics.Color.Transparent, RoundedCornerShape(percent = 50))
+                        .clip(hap)
+                        .background(if (on) seciliHap() else Color.Transparent)
                         .selectable(selected = on, role = Role.Tab, onClick = { onSec(deger) })
                         .padding(horizontal = 4.dp),
                 ) {
                     BasicText(
                         ad,
-                        style = MaterialTheme.typography.labelLarge.kalin().copy(color = MaterialTheme.colorScheme.onSurface),
+                        style = MaterialTheme.typography.labelLarge.copy(color = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant),
                         maxLines = 1,
                         autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = MaterialTheme.typography.labelLarge.fontSize),
                     )
@@ -187,7 +271,11 @@ internal fun <T> HapSekmeler(secenekler: List<Pair<T, String>>, secili: T, onSec
     }
 }
 
-/** Geniş hap biçimli arama alanı (en az 56dp). */
+/** Camın üstündeki seçili hapın zemini. */
+@Composable
+internal fun seciliHap(): Color = if (LocalMehazColors.current.isDark) Color.White.copy(alpha = 0.14f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+
+/** Geniş hap biçimli cam arama alanı. */
 @Composable
 fun MehazSearchField(
     value: String,
@@ -196,16 +284,11 @@ fun MehazSearchField(
     onSearch: () -> Unit,
     onClear: () -> Unit,
     modifier: Modifier = Modifier,
-    height: Dp = 56.dp,
+    height: Dp = 48.dp,
     alanModifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
-    Surface(
-        modifier = modifier.fillMaxWidth().height(height).klavyeAlani(),
-        shape = RoundedCornerShape(percent = 50),
-        color = colors.surface,
-        border = BorderStroke(1.dp, LocalMehazColors.current.border),
-    ) {
+    MehazGlassSurface(RoundedCornerShape(percent = 50), modifier.fillMaxWidth().height(height).klavyeAlani()) {
         Row(
             modifier = Modifier.padding(start = MehazTokens.Space.L.dp, end = MehazTokens.Space.XS.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -274,38 +357,16 @@ fun Modifier.yumusakGolge(sekil: androidx.compose.ui.graphics.Shape, yukseklik: 
         spotColor = androidx.compose.ui.graphics.Color.Black.copy(alpha = koyuluk),
     )
 
-/** Beyaz yuvarlak simge düğmesi (sol üst geri, Kütüphane ⚙). */
+/** Sayfa üstündeki bütün simge düğmeleri (4.3.0, K106): 48dp, yuvarlak köşeli cam kare. */
 @Composable
-fun YuvarlakDugme(@DrawableRes icon: Int, aciklama: String, onClick: () -> Unit) {
-    Surface(
-        shape = androidx.compose.foundation.shape.CircleShape,
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, tr.mehaz.app.core.designsystem.LocalMehazColors.current.border),
-        // Dokunma alanı 48dp'nin altına düşmesin diye dışta boşluk.
-        modifier = Modifier.padding(2.dp).size(44.dp).clickable(role = Role.Button, onClickLabel = aciklama, onClick = onClick),
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(painterResource(icon), contentDescription = aciklama, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(22.dp))
-        }
-    }
-}
-
-/**
- * Başlık satırındaki yuvarlak simge düğmesi (K71): 40dp, ince çerçeveli; sonuç satırındaki düğmelerle aynı.
- * Dokunma alanı 48dp.
- */
-@Composable
-fun BaslikDugmesi(@DrawableRes icon: Int, aciklama: String, secili: Boolean = false, onClick: () -> Unit) {
-    Box(Modifier.size(48.dp).clickable(role = Role.Button, onClickLabel = aciklama, onClick = onClick), contentAlignment = Alignment.Center) {
-        Surface(
-            shape = androidx.compose.foundation.shape.CircleShape,
-            color = if (secili) LocalMehazColors.current.selected else MaterialTheme.colorScheme.surface,
-            border = BorderStroke(1.dp, LocalMehazColors.current.border),
-            modifier = Modifier.size(40.dp),
+fun CamDugme(@DrawableRes icon: Int, aciklama: String, secili: Boolean = false, onClick: () -> Unit) {
+    val sekil = RoundedCornerShape(MehazTokens.Radius.FIELD.dp)
+    MehazGlassSurface(sekil, Modifier.size(48.dp)) {
+        Box(
+            Modifier.clip(sekil).background(if (secili) seciliHap() else Color.Transparent).clickable(role = Role.Button, onClickLabel = aciklama, onClick = onClick),
+            contentAlignment = Alignment.Center,
         ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(painterResource(icon), contentDescription = aciklama, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(20.dp))
-            }
+            Icon(painterResource(icon), contentDescription = aciklama, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(24.dp))
         }
     }
 }

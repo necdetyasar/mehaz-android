@@ -23,15 +23,15 @@
       "selected": "#DFEADB",
       "success": "#236344",
       "warning": "#875714",
-      "error": "#A64C4C",
-      "glassTint": "#F1F1ED"
+      "error": "#B3383A",
+      "glassTint": "#FAFBF8"
     },
     "dark": {
       "background": "#0B2017",
       "surface": "#142C20",
       "surfaceRaised": "#1E382A",
       "surfaceDeep": "#10271D",
-      "text": "#E8EAE6",
+      "text": "#F1F3EF",
       "secondary": "#B1C6B7",
       "primary": "#81B29A",
       "onPrimary": "#10271D",
@@ -41,8 +41,8 @@
       "selected": "#2A3F2C",
       "success": "#81B29A",
       "warning": "#E4B775",
-      "error": "#EF8585",
-      "glassTint": "#1B3527"
+      "error": "#FF7B78",
+      "glassTint": "#11241B"
     },
     "sepia": {
       "background": "#F2E7D5",
@@ -60,7 +60,7 @@
       "success": "#385F37",
       "warning": "#855418",
       "error": "#963A35",
-      "glassTint": "#F2E7D5"
+      "glassTint": "#FBF4E6"
     }
   },
   "systemTheme": "follow Android light/dark",
@@ -101,7 +101,8 @@
   ],
   "radiiDp": {
     "field": 16,
-    "card": 20,
+    "card": 22,
+    "menu": 26,
     "sheet": 28,
     "cover": 6,
     "pill": 999
@@ -152,9 +153,13 @@
       16,
       28
     ],
-    "tintAlphaLight": 0.6,
-    "tintAlphaDark": 0.72,
-    "tintAlphaSepia": 0.71,
+    "tintAlphaLight": 0.56,
+    "tintAlphaDark": 0.56,
+    "tintAlphaSepia": 0.6,
+    "tintAlphaDense": 0.84,
+    "saturation": 1.7,
+    "strokeAlphaLight": 0.13,
+    "strokeAlphaDark": 0.15,
     "minTextContrast": 4.5,
     "strokeDp": 1,
     "shadowElevationDp": 6,

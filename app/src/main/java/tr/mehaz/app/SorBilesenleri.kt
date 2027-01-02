@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import tr.mehaz.app.core.database.arama.SorGecmisi
 import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
+import tr.mehaz.app.core.designsystem.MehazPencere
 import tr.mehaz.app.kutuphane.EskiSorular
 import tr.mehaz.app.yz.YapayZeka
 import tr.mehaz.app.yz.YzAyari
@@ -62,12 +62,12 @@ internal fun EskiSoruListesi(l: List<SorGecmisi.Soru>, hepsi: Boolean, modifier:
         }
         if (hepsi && l.size > 1) item { TextButton(onClick = { soruluyor = true }) { Text("Hepsini sil", color = MaterialTheme.colorScheme.error) } }
     }
-    if (soruluyor) AlertDialog(
-        onDismissRequest = { soruluyor = false },
-        title = { Text("Eski sorular silinsin mi?") },
-        text = { Text("Soruların ve cevapların hepsi silinir.") },
-        confirmButton = { TextButton(onClick = { soruluyor = false; EskiSorular.hepsiniSil(context) }) { Text("Sil", color = MaterialTheme.colorScheme.error) } },
-        dismissButton = { TextButton(onClick = { soruluyor = false }) { Text("Vazgeç") } },
+    if (soruluyor) MehazPencere(
+        onKapat = { soruluyor = false },
+        baslik = "Eski sorular silinsin mi?",
+        icerik = { Text("Soruların ve cevapların hepsi silinir.") },
+        onay = { TextButton(onClick = { soruluyor = false; EskiSorular.hepsiniSil(context) }) { Text("Sil", color = MaterialTheme.colorScheme.error) } },
+        vazgec = { TextButton(onClick = { soruluyor = false }) { Text("Vazgeç") } },
     )
 }
 

@@ -1,10 +1,9 @@
 package tr.mehaz.app
 
+import tr.mehaz.app.core.designsystem.MehazGlassSurface
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.AlertDialog
 import tr.mehaz.app.kutuphane.IceAktarma
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,8 +21,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -46,9 +43,9 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import tr.mehaz.app.core.database.kitap.SamileKitabi
 import tr.mehaz.app.core.database.kitap.SamileListesi
-import tr.mehaz.app.core.designsystem.LocalMehazColors
 import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
+import tr.mehaz.app.core.designsystem.MehazPencere
 import tr.mehaz.app.kutuphane.KitapListesi
 import tr.mehaz.app.kutuphane.Kitaplar
 import tr.mehaz.app.kutuphane.SamileKatalogu
@@ -117,25 +114,19 @@ internal fun SamileSayfasi(padding: PaddingValues, state: SamileState, ekleme: K
         if (state.gosterilen != null) state.yer.scrollToItem(0)
         state.gosterilen = arama
     }
-    ScreenList(padding, state.yer) {
-        item("baslik") { SubpageHeader("Şamile", onBack) }
-        item("ekleme") { EklemeSatiri(ekleme, onAyrinti) }
-        item("ara") {
-            MehazSearchField(
-                value = state.sorgu, onValueChange = { state.sorgu = it }, placeholder = "Kitap veya müellif",
-                onSearch = {}, onClear = { state.sorgu = "" }, height = 52.dp,
+    ScreenList(padding, yer = state.yer, ust = {
+        SubpageHeader("Şamile", onBack)
+        MehazSearchField(state.sorgu, { state.sorgu = it }, "Kitap veya müellif", onSearch = {}, onClear = { state.sorgu = "" })
+        Row(horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
+            SecimHapi(
+                MehazIcons.filter, state.dal?.let { SamileListesi.DALLAR.getValue(it).ad } ?: "Bütün dallar",
+                listOf(Secenek<Int?>(null, "Bütün dallar")) + SamileListesi.DALLAR.map { (no, d) -> Secenek<Int?>(no, d.ad, aciklama = l?.dalSayilari?.get(no)?.let { "${sayiYaz(it)} kitap" }) },
+                state.dal, { state.dal = it }, Modifier.weight(1f, fill = false),
             )
+            SecimHapi(MehazIcons.sort, state.sira.ad, SamileListesi.Sira.entries.map { Secenek(it, it.ad) }, state.sira, { state.sira = it })
         }
-        item("suz") {
-            Row(horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
-                SecimHapi(
-                    MehazIcons.filter, state.dal?.let { SamileListesi.DALLAR.getValue(it).ad } ?: "Bütün dallar",
-                    listOf(Secenek<Int?>(null, "Bütün dallar")) + SamileListesi.DALLAR.map { (no, d) -> Secenek<Int?>(no, d.ad, aciklama = l?.dalSayilari?.get(no)?.let { "${sayiYaz(it)} kitap" }) },
-                    state.dal, { state.dal = it }, Modifier.weight(1f, fill = false),
-                )
-                SecimHapi(MehazIcons.sort, state.sira.ad, SamileListesi.Sira.entries.map { Secenek(it, it.ad) }, state.sira, { state.sira = it })
-            }
-        }
+    }) {
+        item("ekleme") { EklemeSatiri(ekleme, onAyrinti) }
         val s = sonuc
         if (s == null) {
             item("bekle") { CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp) }
@@ -154,12 +145,12 @@ internal fun SamileSayfasi(padding: PaddingValues, state: SamileState, ekleme: K
         }
     }
     toplu?.let { t ->
-        AlertDialog(
-            onDismissRequest = { toplu = null },
-            title = { Text(if (t.isEmpty()) "Hepsi zaten var" else "${sayiYaz(t.size)} kitap indirilsin mi?") },
-            text = if (t.isEmpty()) null else ({ Text(listOfNotNull(t.sumOf { it.sayfa.toLong() }.takeIf { it > 0 }?.let { "En az ${sayiYaz(it)} sayfa" }, "sırayla iner, istediğinde durur").joinToString(" · ")) }),
-            confirmButton = { TextButton(onClick = { toplu = null; if (t.isNotEmpty()) al(t) }) { Text(if (t.isEmpty()) "Tamam" else "İndir") } },
-            dismissButton = if (t.isEmpty()) null else ({ TextButton(onClick = { toplu = null }) { Text("Vazgeç") } }),
+        MehazPencere(
+            onKapat = { toplu = null },
+            baslik = if (t.isEmpty()) "Hepsi zaten var" else "${sayiYaz(t.size)} kitap indirilsin mi?",
+            icerik = if (t.isEmpty()) null else ({ Text(listOfNotNull(t.sumOf { it.sayfa.toLong() }.takeIf { it > 0 }?.let { "En az ${sayiYaz(it)} sayfa" }, "sırayla iner, istediğinde durur").joinToString(" · ")) }),
+            onay = { TextButton(onClick = { toplu = null; if (t.isNotEmpty()) al(t) }) { Text(if (t.isEmpty()) "Tamam" else "İndir") } },
+            vazgec = if (t.isEmpty()) null else ({ TextButton(onClick = { toplu = null }) { Text("Vazgeç") } }),
         )
     }
 }
@@ -179,7 +170,7 @@ internal fun IndirmeDugmesi(hal: IndirmeHali, onAl: () -> Unit, onCikar: () -> U
 
 @Composable
 private fun SamileSatiri(k: SamileKitabi, hal: IndirmeHali, onAl: () -> Unit, onAc: () -> Unit) {
-    Surface(shape = RoundedCornerShape(MehazTokens.Radius.CARD.dp), color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
+    Kart {
         Row(Modifier.clickable(role = Role.Button, onClick = onAc).padding(end = MehazTokens.Space.XS.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(
             Modifier.weight(1f).padding(start = MehazTokens.Space.L.dp, top = MehazTokens.Space.M.dp, bottom = MehazTokens.Space.M.dp),
@@ -198,8 +189,7 @@ private fun SamileSatiri(k: SamileKitabi, hal: IndirmeHali, onAl: () -> Unit, on
 /** Kitabın bilgisi; indirme ya da geri yükleme. */
 @Composable
 private fun SamileKitapSayfasi(padding: PaddingValues, k: SamileKitabi, hal: IndirmeHali, ekleme: KitapEkleme, onAyrinti: () -> Unit, onAl: () -> Unit, onMuellif: (String) -> Unit, onBack: () -> Unit) {
-    ScreenColumn(padding) {
-        SubpageHeader(k.turkceAd ?: "Kitap", onBack)
+    ScreenColumn(padding, ust = { SubpageHeader(k.turkceAd ?: "Kitap", onBack) }) {
         EklemeSatiri(ekleme, onAyrinti)
         Text(k.ad, style = MaterialTheme.typography.titleLarge, modifier = Modifier.fillMaxWidth())
         AyarGrubu(
@@ -231,12 +221,9 @@ private fun SamileKitapSayfasi(padding: PaddingValues, k: SamileKitabi, hal: Ind
 internal fun <T> SecimHapi(@DrawableRes icon: Int, ad: String, secenekler: List<Secenek<T>>, secili: T, onSec: (T) -> Unit, modifier: Modifier = Modifier) {
     var acik by remember { mutableStateOf(false) }
     Box(modifier) {
-        Surface(
-            shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, LocalMehazColors.current.border),
-            modifier = Modifier.heightIn(min = 48.dp).clickable(role = Role.Button) { acik = true },
-        ) {
+        MehazGlassSurface(RoundedCornerShape(50), Modifier.heightIn(min = 48.dp)) {
             Row(
-                Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.M.dp),
+                Modifier.clickable(role = Role.Button) { acik = true }.padding(horizontal = MehazTokens.Space.L.dp, vertical = MehazTokens.Space.M.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp),
             ) {
                 Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(18.dp))

@@ -59,7 +59,6 @@ import androidx.compose.ui.unit.sp
 import android.graphics.ImageDecoder
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.DisposableEffect
@@ -78,6 +77,7 @@ import tr.mehaz.app.AppearancePreferences
 import tr.mehaz.app.core.database.kitap.SayfaDuzeltme
 import tr.mehaz.app.core.designsystem.MehazTheme
 import tr.mehaz.app.core.designsystem.resolve
+import tr.mehaz.app.core.designsystem.MehazPencere
 import tr.mehaz.app.core.pdf.GriGoruntu
 import tr.mehaz.app.core.pdf.PdfBelgesi
 import tr.mehaz.app.core.pdf.PdfParolali
@@ -354,18 +354,18 @@ private fun OzgunSayfaEkrani(
     }
 
     bekleyen?.let { islem ->
-        AlertDialog(
-            onDismissRequest = { bekleyen = null },
-            title = { Text("Değişiklik kaydedilmedi") },
-            text = { Text("Bu sayfada yaptığın değişiklik kaydedilmeden bırakılsın mı?") },
-            confirmButton = {
+        MehazPencere(
+            onKapat = { bekleyen = null },
+            baslik = "Değişiklik kaydedilmedi",
+            icerik = { Text("Bu sayfada yaptığın değişiklik kaydedilmeden bırakılsın mı?") },
+            onay = {
                 TextButton(onClick = {
                     bekleyen = null
                     degisti = false
                     islem()
                 }) { Text("Kaydetmeden devam et") }
             },
-            dismissButton = { TextButton(onClick = { bekleyen = null }) { Text("Vazgeç") } },
+            vazgec = { TextButton(onClick = { bekleyen = null }) { Text("Vazgeç") } },
         )
     }
 }

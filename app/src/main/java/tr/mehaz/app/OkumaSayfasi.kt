@@ -1,20 +1,14 @@
 package tr.mehaz.app
 
+import tr.mehaz.app.core.designsystem.MehazMenuOgesi
+import tr.mehaz.app.core.designsystem.MehazMenu
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -22,16 +16,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.size
-import androidx.compose.ui.res.painterResource
-import androidx.compose.material3.Icon
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import tr.mehaz.app.nuqta.Nuqta
 import tr.mehaz.app.kutuphane.OcrAyarlari
 import tr.mehaz.app.kutuphane.NuqtaMotoru
-import androidx.compose.ui.Alignment
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.material3.Switch
@@ -44,7 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
-import tr.mehaz.app.kutuphane.KitapListesi
+import tr.mehaz.app.core.designsystem.MehazPencere
 import tr.mehaz.app.kutuphane.Kitaplar
 
 /** Eklenecek dosya nereden iner; "Ekle"ye dokununca gösterilir. Model dosyasını uygulama indirmez, kullanıcı indirir. */
@@ -115,18 +105,18 @@ internal fun OkumaSayfasi() {
 @Composable
 internal fun TarifPenceresi(t: Tarif, onKapat: () -> Unit, onSec: () -> Unit) {
     val context = LocalContext.current
-    AlertDialog(
-        onDismissRequest = onKapat,
-        title = { Text("${t.ad} · ${t.boy}") },
-        text = {
+    MehazPencere(
+        onKapat = onKapat,
+        baslik = "${t.ad} · ${t.boy}",
+        icerik = {
             Column(verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
                 Text(if (t.dosyalar.size > 1) "Tarayıcıda indir, sonra ${t.dosyalar.size} dosyayı birlikte seç:" else "Tarayıcıda indir, sonra seç:")
                 androidx.compose.foundation.text.selection.SelectionContainer { Text(t.adres) }
                 t.dosyalar.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
         },
-        confirmButton = { TextButton(onClick = onSec) { Text("Dosya seç") } },
-        dismissButton = {
+        onay = { TextButton(onClick = onSec) { Text("Dosya seç") } },
+        vazgec = {
             TextButton(onClick = {
                 panoyaKopyala(context, "Adres", "https://${t.adres}")
                 android.widget.Toast.makeText(context, "Kopyalandı", android.widget.Toast.LENGTH_SHORT).show()
@@ -137,12 +127,12 @@ internal fun TarifPenceresi(t: Tarif, onKapat: () -> Unit, onSec: () -> Unit) {
 
 @Composable
 internal fun KaldirPenceresi(ad: String, boy: String, onKapat: () -> Unit, onKaldir: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onKapat,
-        title = { Text("“$ad” kaldırılsın mı?") },
-        text = { Text("Model dosyası ($boy) silinir. Kitaplar ve notlar etkilenmez.") },
-        confirmButton = { TextButton(onClick = onKaldir) { Text("Kaldır", color = MaterialTheme.colorScheme.error) } },
-        dismissButton = { TextButton(onClick = onKapat) { Text("Vazgeç") } },
+    MehazPencere(
+        onKapat = onKapat,
+        baslik = "“$ad” kaldırılsın mı?",
+        icerik = { Text("Model dosyası ($boy) silinir. Kitaplar ve notlar etkilenmez.") },
+        onay = { TextButton(onClick = onKaldir) { Text("Kaldır", color = MaterialTheme.colorScheme.error) } },
+        vazgec = { TextButton(onClick = onKapat) { Text("Vazgeç") } },
     )
 }
 
@@ -160,9 +150,7 @@ internal fun ModelSatiri(ad: String, boy: String, aktif: Boolean, onDegis: (Bool
                 )
             },
         )
-        DropdownMenu(expanded = acik, onDismissRequest = { acik = false }) {
-            menu.forEach { (yazi, is_) -> DropdownMenuItem(text = { Text(yazi) }, onClick = { acik = false; is_() }) }
-        }
+        MehazMenu(acik, { acik = false }) { menu.forEach { (yazi, is_) -> MehazMenuOgesi(yazi, { acik = false; is_() }) } }
     }
 }
 
