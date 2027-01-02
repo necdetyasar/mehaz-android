@@ -169,7 +169,7 @@ class Defter(private val vt: Veritabani) {
     fun vurguSil(id: String): Boolean = vt.calistir("DELETE FROM highlight WHERE id=?", id) == 1
 
     /** Yalnız notu siler; vurgu kalır. */
-    fun notSil(id: String): Boolean = vt.calistir("UPDATE highlight SET note='' WHERE id=? AND note<>''", id) == 1
+    fun notSil(id: String): Boolean = vt.calistir("UPDATE highlight SET note='', updated_at=? WHERE id=? AND note<>''", System.currentTimeMillis(), id) == 1
 
     fun tumYerImleriniSil(): Int = vt.calistir("DELETE FROM bookmark")
 
@@ -177,7 +177,7 @@ class Defter(private val vt: Veritabani) {
     fun tumVurgulariSil(): Int = vt.calistir("DELETE FROM highlight")
 
     /** Bütün notlar silinir; vurgular kalır. */
-    fun tumNotlariSil(): Int = vt.calistir("UPDATE highlight SET note='' WHERE note<>''")
+    fun tumNotlariSil(): Int = vt.calistir("UPDATE highlight SET note='', updated_at=? WHERE note<>''", System.currentTimeMillis())
 
     companion object {
         const val EN_UZUN_ALINTI = 2000

@@ -45,9 +45,9 @@ class GeriYuklemeTest {
     /** Yedek alır, açar (doğrular) ve hazırlar; uygulanacak veritabanı kopyası döner. */
     private fun yedekle(kaynak: File, kapsam: YedekKapsami, ad: String): Yedek.AcilmisYedek {
         val zip = File(klasor.root, "zip/$ad.zip")
-        Yedek.al(kaynak, kapsam, """{"gorunum":{"tema":"koyu","cam":true}}""", "0.13.0", File(klasor.root, "calisma"), zip)
-        val acik = Yedek.ac(zip, File(klasor.root, "calisma"), File(klasor.root, "acik-$ad"))
-        return acik
+        zip.parentFile.mkdirs()
+        zip.outputStream().use { Yedek.yaz(kaynak, kapsam, """{"gorunum":{"tema":"koyu","cam":true}}""", "0.13.0", File(klasor.root, "calisma"), it) }
+        return zip.inputStream().use { Yedek.ac(it, File(klasor.root, "acik-$ad")) }
     }
 
     private fun anlik(v: Veritabani): List<String> = listOf("book", "position", "bookmark", "highlight", "saved_passage", "pref").flatMap { t ->
@@ -162,12 +162,78 @@ class GeriYuklemeTest {
             assertEquals("22", c.tek("SELECT value FROM pref WHERE key='fsTr'") { it.metin(0) })
             assertEquals(20, c.tek("SELECT count(*) FROM page") { it.int(0) }) // kitap sayfalarına dokunulmadı
             assertEquals(1, Defter(c).pasajlar().size)
-            // Yedekteki not cihazda değiştirildiyse yedekteki gelir; deneme gösteriminde "değişecek" sayılır.
-            c.calistir("UPDATE highlight SET note='cihazda' WHERE id='h1'")
+            // Cihazdaki not yedektekinden yeniyse eski yedek üzerine yazmaz; eskiyse yedekteki gelir (4.3.0, K106).
+            c.calistir("UPDATE highlight SET note='cihazda', updated_at=50 WHERE id='h1'")
+            assertEquals(GeriYukleme.Degisim(0, 0, 0), g.plan(acik.vt, YedekKapsami.KISISEL).vurgu)
+            Veritabani.ac(acik.vt).use { y -> y.calistir("UPDATE highlight SET note='yedekte yeni', updated_at=60 WHERE id='h1'") }
             assertEquals(GeriYukleme.Degisim(0, 1, 0), g.plan(acik.vt, YedekKapsami.KISISEL).vurgu)
             g.uygula(acik.vt, YedekKapsami.KISISEL, File(klasor.root, "onceki/c2.db"))
-            assertEquals("not 1", c.tek("SELECT note FROM highlight WHERE id='h1'") { it.metin(0) })
+            assertEquals("yedekte yeni", c.tek("SELECT note FROM highlight WHERE id='h1'") { it.metin(0) })
             assertTrue(g.plan(acik.vt, YedekKapsami.KISISEL).degisiklikYok)
+        }
+    }
+
+    /** 4.3.0 (K106): telefonda daha yeni olan son sayfa ve kitap bilgisi eski yedekle geri alınmaz. */
+    @Test fun eskiYedekYeniKaydinUstuneYazilmaz() {
+        val (dosyaA, a) = yeniVt("ya")
+        val acik = a.use { kitaplar(a, "k1", "k2"); kisisel(a); yedekle(dosyaA, YedekKapsami.KISISEL, "yeni") }
+        val (_, c) = yeniVt("yc")
+        c.use {
+            kitaplar(c, "k1", "k2")
+            c.calistir("INSERT INTO position(book_id,page_no,updated_at) VALUES('k1',18,9),('k2',1,2)")
+            tr.mehaz.app.core.database.kitap.Kitaplik(c).bilgiGuncelle("k1", tr.mehaz.app.core.database.kitap.KitapBilgisi("Yeni ad", "Müellif", "cat-02", null, dil = "ku"))
+            val g = GeriYukleme(c)
+            g.hazirla(acik.vt)
+            val p = g.plan(acik.vt, YedekKapsami.KISISEL)
+            assertEquals(GeriYukleme.Degisim(0, 0, 0), p.kitap)
+            assertEquals(GeriYukleme.Degisim(0, 1, 0), p.konum)
+            g.uygula(acik.vt, YedekKapsami.KISISEL, File(klasor.root, "onceki/y.db"), p)
+            assertEquals(listOf("k1" to 18, "k2" to 3), c.sorgu("SELECT book_id, page_no FROM position ORDER BY 1") { it.metin(0) to it.int(1) })
+            assertEquals("Yeni ad", c.tek("SELECT title FROM book WHERE id='k1' AND kurdish=1 AND category='cat-02'") { it.metin(0) })
+        }
+    }
+
+    /** 4.3.0 (K106): telefon değişince kitabın bilgisi, son sayfası ve başlıkları kitap eklenene kadar bekler, sonra yerine konur. */
+    @Test fun telefondaOlmayanKitabinBilgisiBekler() {
+        val sha = "c".repeat(64)
+        val id = tr.mehaz.app.core.database.kitap.BelgeYazici.kimlik(sha)
+        val icerik = tr.mehaz.app.core.database.kitap.BelgeMetni.md((1..5).joinToString("\n\n") { "# Bölüm $it\n\nuydurma metin $it" })
+        val belge = tr.mehaz.app.core.database.kitap.BelgeKitabi("Dosya adı", null, "tr", null, false, "md", "Şamile 12", icerik, depoYolu = "Kitaplarim/Fıkıh/a.md")
+        fun ekle(v: Veritabani) = tr.mehaz.app.core.database.kitap.BelgeYazici(v).yaz(belge, sha)
+        val (dosyaA, a) = yeniVt("ta")
+        val acik = a.use {
+            assertEquals(tr.mehaz.app.core.database.kitap.KitapSonucu.Durum.EKLENDI, ekle(a).durum)
+            val k = tr.mehaz.app.core.database.kitap.Kitaplik(a)
+            k.bilgiGuncelle(id, tr.mehaz.app.core.database.kitap.KitapBilgisi("Benim adım", "Müellif", "cat-04", "2. cilt", dil = "ku"))
+            assertTrue(k.konumKaydet(id, 1))
+            a.calistir("INSERT INTO toc_user(id,book_id,page_no,title,level,hidden,created_at) VALUES('u1',?,1,'Fasıl',1,0,1)", id)
+            a.calistir("INSERT INTO bookmark(id,book_id,page_no,created_at) VALUES('b1',?,1,1)", id)
+            yedekle(dosyaA, YedekKapsami.KISISEL, "bekleyen")
+        }
+        val (dosyaC, c) = yeniVt("tc")
+        val ikinci = c.use {
+            val g = GeriYukleme(c)
+            g.hazirla(acik.vt)
+            val p = g.plan(acik.vt, YedekKapsami.KISISEL)
+            assertEquals(1, p.bekleyecek)
+            g.uygula(acik.vt, YedekKapsami.KISISEL, File(klasor.root, "onceki/t.db"), p)
+            assertTrue(g.plan(acik.vt, YedekKapsami.KISISEL).degisiklikYok)
+            val bekleyen = tr.mehaz.app.core.database.kitap.BekleyenKitaplar(c).liste().single()
+            assertEquals(listOf("Benim adım", 12, "Kitaplarim/Fıkıh/a.md"), listOf(bekleyen.baslik, bekleyen.samile, bekleyen.depoYolu))
+            // Kitap daha eklenmeden alınan yedekte de bekler.
+            yedekle(dosyaC, YedekKapsami.KISISEL, "bekleyen2")
+        }
+        val (_, d) = yeniVt("td")
+        d.use {
+            val g = GeriYukleme(d)
+            g.hazirla(ikinci.vt)
+            g.uygula(ikinci.vt, YedekKapsami.KISISEL, File(klasor.root, "onceki/t2.db"))
+            assertEquals("Benim adım", ekle(d).baslik)
+            val k = tr.mehaz.app.core.database.kitap.Kitaplik(d).kitap(id)!!
+            assertEquals(listOf("Benim adım", "Müellif", "cat-04", "2. cilt", "ku", 1), listOf(k.baslik, k.muellif, k.dal, k.cilt, k.dilKodu, k.konum))
+            assertEquals("Fasıl", d.tek("SELECT title FROM toc_user WHERE book_id=?", id) { it.metin(0) })
+            assertTrue(tr.mehaz.app.core.database.kitap.BekleyenKitaplar(d).liste().isEmpty())
+            assertEquals(0, d.tek("SELECT count(*) FROM toc_wait") { it.int(0) })
         }
     }
 

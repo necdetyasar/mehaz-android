@@ -5,12 +5,14 @@ import android.content.Intent
 import android.util.Log
 import androidx.core.content.FileProvider
 import tr.mehaz.app.core.database.MiniJson
+import tr.mehaz.app.core.database.yedek.Yedek
+import tr.mehaz.app.core.database.yedek.YedekManifesti
 import java.io.File
 
 /**
  * Eklenen kitapların orijinal dosyaları (K75; 3.0.3, K80 ile bütün türler). Uygulamanın özel klasöründe, dosya özetiyle
  * adlandırılır: `<özet>.<uzantı>`, fotoğraflar `<özet>.foto/` klasöründe sırayla; `<özet>.json` dosyanın adı ve kitabı
- * silindiyse kitabın adıdır. Veritabanına ve yedeğe girmez. Kitap silinince kendiliğinden silinmez: kullanıcı silme
+ * silindiyse kitabın adıdır. Veritabanına girmez; tam yedeğe girer (4.3.0, K106). Kitap silinince kendiliğinden silinmez: kullanıcı silme
  * penceresinde ya da Ayarlar › Depolama › Orijinaller'den siler. Silinen dosya, aynısı yeniden seçilince bağlanır.
  */
 object OzgunDosya {
@@ -137,6 +139,25 @@ object OzgunDosya {
     fun sil(app: Context, sha: String) {
         if (!OZET.matches(sha)) return
         klasor(app).listFiles { f -> f.name.startsWith("$sha.") }.orEmpty().forEach { it.deleteRecursively() }
+    }
+
+    /** Tam yedeğe giren dosyalar. */
+    fun yedekEkleri(app: Context): List<Yedek.Ek> {
+        val k = klasor(app)
+        return k.walkTopDown().filter { it.isFile }.map { Yedek.Ek("ozgun/" + it.relativeTo(k).invariantSeparatorsPath, it) }
+            .filter { Yedek.ozgunAdi(it.yol) != null }.sortedBy { it.yol }.toList()
+    }
+
+    /** Yedekteki orijinallerden telefonda olmayanlar: yedekteki yol → konacağı yer. */
+    fun yedektenGelecekler(app: Context, m: YedekManifesti): Map<String, File> {
+        val k = klasor(app)
+        val var_ = k.list().orEmpty().filter { !it.endsWith(".json") && !it.endsWith(".tmp") }.map { it.substringBefore('.') }.toSet()
+        return m.dosyalar.mapNotNull { d -> Yedek.ozgunAdi(d.yol)?.takeIf { it.substringBefore('.') !in var_ }?.let { d.yol to File(k, it) } }.toMap()
+    }
+
+    /** Yarım kalan geri yüklemeden sonra: fotoğrafları eksik gelen kitabın klasörü kalmaz (sonra yeniden alınabilsin). */
+    fun eksikFotograflariSil(gelecekler: Map<String, File>) {
+        gelecekler.values.groupBy { it.parentFile!! }.forEach { (d, l) -> if (d.name.endsWith(".$FOTO") && l.any { !it.exists() }) d.deleteRecursively() }
     }
 
     private fun mime(uzanti: String): String = when (uzanti) {

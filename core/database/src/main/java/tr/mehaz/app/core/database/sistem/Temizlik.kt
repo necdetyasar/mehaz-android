@@ -37,10 +37,7 @@ class Temizlik(private val kok: File) {
         val gecici = geciciKlasorler.flatMap { dosyalar(it) } +
             dosyalar(guvenlikKlasoru, derin = false).filter { it.name.endsWith(".yaziliyor") }
         // Güvenlik kopyaları: her türün en yenisi korunur.
-        val kopyalar = dosyalar(guvenlikKlasoru, derin = false).filter { !it.name.endsWith(".yaziliyor") }
-            .mapNotNull { f -> KOPYA_TURLERI.firstOrNull { it.matches(f.name) }?.let { f to it.pattern } }
-            .groupBy({ it.second }, { it.first })
-            .flatMap { (_, l) -> l.sortedByDescending { it.lastModified() }.drop(1) }
+        val kopyalar = eskiKopyalar(guvenlikKlasoru, 1)
         val tasinmis = dosyalar(okuyucuKlasoru, derin = false).filter { it.name.startsWith("durum.json.tasindi-") }
         return listOf(
             Kategori(
@@ -55,6 +52,15 @@ class Temizlik(private val kok: File) {
             ),
         ).filter { it.dosyalar.isNotEmpty() }
     }
+
+    /** Her kopya türünün en yeni [saklanan] tanesi dışında kalanlar. */
+    private fun eskiKopyalar(klasor: File, saklanan: Int): List<File> =
+        dosyalar(klasor, derin = false).mapNotNull { f -> KOPYA_TURLERI.firstOrNull { it.matches(f.name) }?.let { f to it.pattern } }
+            .groupBy({ it.second }, { it.first })
+            .flatMap { (_, l) -> l.sortedByDescending { it.lastModified() }.drop(saklanan) }
+
+    /** Güvenlik kopyaları yığılmasın (F6, 4.3.0): her türden son [SAKLANAN] kopya kalır, eskiler kendiliğinden silinir. */
+    fun eskiKopyalariSil(guvenlikKlasoru: File): Int = eskiKopyalar(guvenlikKlasoru, SAKLANAN).count { guvenli(it) && it.delete() }
 
     /** Seçilen kategorileri siler. [mesgul] her dosyadan önce sorulur; iş başlarsa kalanlar atlanır. */
     fun temizle(kategoriler: List<Kategori>, mesgul: () -> Boolean = { false }): Sonuc {
@@ -121,6 +127,8 @@ class Temizlik(private val kok: File) {
             Regex("library-v\\d+-.+\\.db"),
             Regex("geri-yukleme-oncesi-.+\\.db"),
             Regex("okuyucu-sifirlama-\\d+\\.json"),
+            Regex("defterim-silme-\\d+\\.json"),
         )
+        const val SAKLANAN = 3
     }
 }

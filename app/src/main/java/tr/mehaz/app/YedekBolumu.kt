@@ -77,7 +77,7 @@ fun YedekKarti() {
         }
     }
     LaunchedEffect(geri) {
-        if (geri is GeriYuklemeDurumu.Bitti && !geri.ayarlarYazilamadi) {
+        if (geri is GeriYuklemeDurumu.Bitti && !geri.ayarlarYazilamadi && !geri.orijinalEksik) {
             delay(SONUC_SURESI)
             GeriYuklemeIsi.kapat(context)
         }
@@ -91,7 +91,7 @@ fun YedekKarti() {
             kapsam,
             listOf(
                 Secenek(YedekKapsami.KISISEL, "Kişisel" + (kisiselBoyut?.let { " · yaklaşık ${mb(it)}" } ?: "")),
-                Secenek(YedekKapsami.TAM, "Tam · ${mb(YedekIsi.veritabaniBoyutu(context))}"),
+                Secenek(YedekKapsami.TAM, "Tam · ${mb(YedekIsi.veritabaniBoyutu(context) + (tr.mehaz.app.kutuphane.Sistem.ozet?.depolama?.orijinaller ?: 0L))}"),
             ),
             { kapsamAdi = it.name },
             icon = tr.mehaz.app.core.designsystem.MehazIcons.refresh,
@@ -114,13 +114,13 @@ fun YedekKarti() {
     }.toTypedArray())
     Text(
         if (kapsam == YedekKapsami.KISISEL) "Notlar, vurgular, yer imleri, pasajlar, düzelttiğin sayfalar ve ayarlar."
-        else "Hepsi, kitaplarla birlikte.",
+        else "Hepsi: kitaplar ve orijinal dosyaları da.",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(horizontal = MehazTokens.Space.L.dp),
     )
     Text(
-        YedekHatirlatma.ozet(context) + ". Orijinal dosyalar yedeğe girmez.",
+        YedekHatirlatma.ozet(context),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(horizontal = MehazTokens.Space.L.dp),
@@ -136,8 +136,8 @@ fun YedekKarti() {
                 geri is GeriYuklemeDurumu.Calisiyor -> IlerlemeDugmesi(
                     geri.asama,
                     if (geri.toplam > 0) geri.islenen.toFloat() / geri.toplam else null,
-                    // İptal yalnız dosya kopyalanırken ve doğrulanırken; uygulama tek işlemdir, yarıda kesilmez.
-                    if (geri.asama == "Dosya kopyalanıyor" || geri.asama == "Yedek doğrulanıyor") ({ GeriYuklemeIsi.iptal() }) else null,
+                    // İptal yalnız doğrulanırken; uygulama tek işlemdir, yarıda kesilmez.
+                    if (geri.asama == GeriYuklemeIsi.DOGRULAMA) ({ GeriYuklemeIsi.iptal() }) else null,
                 )
                 yedek is YedekDurumu.Bitti -> SonucSatiri("Yedek alındı ve denetlendi · ${mb(yedek.boyut)}", basarili = true)
                 geri is GeriYuklemeDurumu.Bitti -> SonucSatiri("Yedek geri yüklendi", basarili = true)
@@ -170,6 +170,8 @@ fun YedekKarti() {
                 GeriYuklemeDurumu.Iptal -> SonucSatiri("Geri yükleme iptal edildi; hiçbir şey değişmedi.", basarili = false)
                 is GeriYuklemeDurumu.Bitti -> if (geri.ayarlarYazilamadi) {
                     SonucSatiri("Görünüm ve arama ayarları geri yüklenemedi; kütüphane geri geldi.", basarili = false)
+                } else if (geri.orijinalEksik) {
+                    SonucSatiri("Orijinal dosyaların hepsi alınamadı; kütüphane geri geldi.", basarili = false)
                 }
                 else -> Unit
             }
@@ -246,7 +248,7 @@ private fun DenemeGosterimiPaneli(d: GeriYuklemeDurumu.Onizleme) {
             title = { Text("Yedek geri yüklensin mi?") },
             text = {
                 Text(
-                    (if (d.manifest.kapsam == YedekKapsami.TAM) "Kütüphanenin tamamı yedektekiyle değiştirilecek. " else "Yedekteki kayıtlar şimdiki verine eklenecek; aynı kayıtlarda yedektekiler geçerli olacak. ") +
+                    (if (d.manifest.kapsam == YedekKapsami.TAM) "Kütüphanenin tamamı yedektekiyle değiştirilecek. " else "Yedekteki kayıtlar şimdiki verine eklenecek; aynı kaydın yenisi kalacak. ") +
                         (if (uyarilar.isEmpty()) "" else uyarilar.joinToString(" ") + " ") +
                         "Öncesinde şimdiki verinin kopyası saklanır.",
                 )

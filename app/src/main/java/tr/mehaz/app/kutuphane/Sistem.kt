@@ -132,6 +132,7 @@ object Sistem {
                         zaman = k.timestamp,
                     )
                 }
+                eskiKopyalariSil(app)
                 l.maxOfOrNull { it.timestamp }?.let { p.edit().putLong("son_kapanma", maxOf(it, son)).apply() }
             }.onFailure { Log.w(ETIKET, "Kapanma sebepleri okunamadı", it) }
         }
@@ -159,6 +160,11 @@ object Sistem {
     private fun geciciKlasorler(app: Context) = listOf("ice-aktarma", "yedek-calisma", "yedek-cikti", "geri-yukleme").map { File(app.cacheDir, it) }
 
     private fun temizlik(app: Context) = Temizlik(app.filesDir.parentFile ?: app.filesDir)
+
+    /** İş parçacığında çağrılır. */
+    fun eskiKopyalariSil(app: Context) {
+        runCatching { temizlik(app).eskiKopyalariSil(File(app.filesDir, "yedek")) }.onFailure { Log.w(ETIKET, "Eski güvenlik kopyaları silinemedi", it) }
+    }
 
     private fun vtDosyasi(app: Context) = app.getDatabasePath(KutuphaneSemasi.DOSYA_ADI)
 

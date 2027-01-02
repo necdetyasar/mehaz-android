@@ -77,7 +77,7 @@ object GeriYuklemeMetni {
         if (kisiselKayip > 0) l += "Yedekte olmayan ${sayi(kisiselKayip)} kişisel kayıt (yer imi, vurgu, not, pasaj, İçindekiler başlığı, düzeltilen sayfa) silinecek."
         if (p.eksikKitaplar.isNotEmpty()) {
             l += "${sayi(p.eksikKitaplar.size)} kitap kütüphanede yok (${p.eksikKitaplar.take(3).joinToString(", ")}" +
-                (if (p.eksikKitaplar.size > 3) " …" else "") + "): bilgisi ve son sayfası atlanacak, işaretleri yine eklenecek; kitap eklenince görünür."
+                (if (p.eksikKitaplar.size > 3) " …" else "") + "): kitap eklenince bilgisi, son sayfası ve notları kendiliğinden gelir."
         }
         return l
     }

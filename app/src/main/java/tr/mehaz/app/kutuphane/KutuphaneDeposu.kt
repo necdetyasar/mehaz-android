@@ -2,10 +2,11 @@ package tr.mehaz.app.kutuphane
 
 import android.content.Context
 import tr.mehaz.app.core.database.KutuphaneSemasi
+import tr.mehaz.app.core.database.MiniJson
+import tr.mehaz.app.core.database.SqliteHatasi
 import tr.mehaz.app.core.database.Veritabani
 import tr.mehaz.app.core.database.kitap.Kitaplik
 import tr.mehaz.app.core.database.kitap.OkuyucuVerisi
-import tr.mehaz.app.okuyucu.OkuyucuDurumDeposu
 import java.io.File
 import android.util.Log
 import java.util.concurrent.Executors
@@ -52,17 +53,22 @@ object KutuphaneDeposu {
     /** Henüz yazılamamış konum (okuyucu açılırken veritabanındakinden önce gelir). */
     fun bekleyenKonum(kitapId: String): Int? = synchronized(bekleyenKonum) { bekleyenKonum[kitapId] }
 
-    /** Yazılmayı bekleyen son okuyucu durumu (ayar, yer imi, vurgu, not); yalnız sonuncusu tutulur. */
-    private var bekleyenDurum: String? = null
+    /** Yazılmayı bekleyen okuyucu durumları (kitap → ayar, yer imi, vurgu, not); her kitabın yalnız sonuncusu, en yenisi en sonda. */
+    private val bekleyenDurum = LinkedHashMap<String, String>()
+
+    /** Yazmanın olmadığı ilk an; 0: sorun yok. Kullanıcı uyarıldıysa [uyarildi]. */
+    private var olmayanBas = 0L
+    private var uyarildi = false
 
     /**
-     * Okuyucunun ayar ve işaretlerini veritabanına yazar (Görev 2.4). Konum gibi: yazılamazsa bellekte
-     * bekler ve yeniden denenir; arka arkaya gelen kayıtlarda yalnız sonuncusu yazılır.
+     * Okuyucunun ayarlarını ve [kitap]ın işaretlerini veritabanına yazar (Görev 2.4; 4.3.0: yalnız o kitabınkileri, K106). Konum
+     * gibi: yazılamazsa bellekte bekler ve yeniden denenir; arka arkaya gelen kayıtlarda yalnız sonuncusu yazılır.
      */
-    fun durumYaz(context: Context, durumJson: String) {
+    fun durumYaz(context: Context, kitap: String, durumJson: String) {
         val app = context.applicationContext
         synchronized(bekleyenKonum) {
-            bekleyenDurum = durumJson
+            bekleyenDurum.remove(kitap)
+            bekleyenDurum[kitap] = durumJson
             if (bosaltmaPlanli) return
             bosaltmaPlanli = true
         }
@@ -70,47 +76,41 @@ object KutuphaneDeposu {
     }
 
     /**
-     * Okuyucuya gidecek kayıtlı durum. Yazılmayı bekleyen varsa o (en yenisi); yoksa veritabanındaki.
-     * Eski sürümlerin `durum.json` dosyası varsa önce bir kez veritabanına taşınır ([OkuyucuDurumDeposu]).
-     * [yazici] iş parçacığında çağrılmalıdır (yazmalarla aynı sıra).
+     * Okuyucuya gidecek kayıtlı durum: ayarlar ve [kitap]ın işaretleri. Yazılmayı bekleyen varsa o (en yenisi); yoksa
+     * veritabanındaki. [yazici] iş parçacığında çağrılmalıdır (yazmalarla aynı sıra).
      */
-    fun okuyucuDurumuOku(app: Context, eskiDosya: OkuyucuDurumDeposu): String {
-        synchronized(bekleyenKonum) { bekleyenDurum }?.let { return it }
-        val veri = OkuyucuVerisi(okuma(app))
-        eskiDosya.oku()?.let { eski ->
-            // Taşınamazsa hata yukarı gider: okuyucu bu oturumda ayar ve işaret yazmaz (eksik veriyle
-            // açılıp varsayılanları kaydetmesin); dosya yerinde kalır, sonraki açılışta yeniden denenir.
-            val (y, v) = veri.dosyadanTasi(eski)
-            eskiDosya.tasindi()
-            Log.i("KutuphaneDeposu", "Eski okuyucu dosyası veritabanına taşındı: $y yer imi, $v vurgu")
-        }
-        return veri.oku()
+    fun okuyucuDurumuOku(app: Context, kitap: String): String {
+        val (buKitap, sonDurum) = synchronized(bekleyenKonum) { bekleyenDurum[kitap] to bekleyenDurum.values.lastOrNull() }
+        val taban = buKitap ?: OkuyucuVerisi(okuma(app)).oku(kitap)
+        if (sonDurum == null || sonDurum === buKitap) return taban
+        // Ayarlar bütün kitaplarındır: en son kaydedilen, başka kitapta bekliyor olabilir.
+        val ayar = (MiniJson.oku(sonDurum) as? Map<*, *>)?.get("prefs") ?: return taban
+        val m = LinkedHashMap<String, Any?>()
+        (MiniJson.oku(taban) as Map<*, *>).forEach { (k, v) -> m[k as String] = v }
+        m["prefs"] = ayar
+        return MiniJson.yaz(m)
     }
 
     /**
-     * "Tüm verileri sıfırla" onaylanınca: önce yer imi, vurgu, not, ayar ve son okunan sayfaların bir kopyası
-     * `files/yedek/okuyucu-sifirlama-<zaman>.json` dosyasına yazılır (CLAUDE.md: kullanıcı verisini kaybetme);
-     * sonra son okunan sayfalar silinir (referans okuyucu `doReset` gibi: kitaplar kapakla açılır).
-     * Yer imi, vurgu, not ve ayarları okuyucunun gönderdiği boş durum siler. [yazici] iş parçacığında çalışır;
-     * sıfırlama kaydından önce sıraya girer. Kopya alınamazsa hiçbir şey silinmez, false döner.
+     * "Tüm verileri sıfırla" onaylanınca: önce bütün kitapların yer imi, vurgu, not ve son sayfaları ile ayarların bir kopyası
+     * `files/yedek/okuyucu-sifirlama-<zaman>.json` dosyasına yazılır (CLAUDE.md: kullanıcı verisini kaybetme); sonra hepsi
+     * silinir. [yazici] iş parçacığında çalışır. Kopya alınamazsa hiçbir şey silinmez, false döner.
      */
     fun sifirlamayaHazirla(app: Context): Boolean = try {
+        bekleyenleriYaz(app)
         val v = okuma(app)
-        val durum = synchronized(bekleyenKonum) { bekleyenDurum } ?: OkuyucuVerisi(v).oku()
         val konumlar = LinkedHashMap<String, Any?>()
         v.sorgu("SELECT book_id, page_no FROM position ORDER BY book_id") { konumlar[it.metin(0) ?: ""] = it.int(1) }
-        synchronized(bekleyenKonum) { bekleyenKonum.forEach { (k, n) -> konumlar[k] = n } }
-        val json = "{\"durum\":$durum,\"konumlar\":${tr.mehaz.app.core.database.MiniJson.yaz(konumlar)}}"
+        val json = "{\"durum\":${OkuyucuVerisi(v).oku()},\"konumlar\":${MiniJson.yaz(konumlar)}}"
         val klasor = File(app.filesDir, "yedek").apply { mkdirs() }
         val hedef = File(klasor, "okuyucu-sifirlama-${System.currentTimeMillis()}.json")
         val gecici = File(klasor, hedef.name + ".yaziliyor")
         gecici.writeText(json, Charsets.UTF_8)
         if (!gecici.renameTo(hedef)) throw java.io.IOException("yedek yerine taşınamadı")
-        synchronized(bekleyenKonum) { bekleyenKonum.clear() }
-        v.calistir("DELETE FROM position")
+        OkuyucuVerisi(v).sifirla()
         true
     } catch (t: Throwable) {
-        Log.e("KutuphaneDeposu", "Sıfırlama yedeği yazılamadı", t)
+        Log.e("KutuphaneDeposu", "Sıfırlama yapılamadı", t)
         false
     }
 
@@ -119,9 +119,18 @@ object KutuphaneDeposu {
      * silinen kayıt geri gelirdi. [yazici] iş parçacığında çağrılmalıdır. Yazılamazsa hata yukarı gider.
      */
     fun bekleyenDurumuYaz(app: Context) {
-        val durum = synchronized(bekleyenKonum) { bekleyenDurum } ?: return
-        OkuyucuVerisi(okuma(app)).yaz(durum)
-        synchronized(bekleyenKonum) { if (bekleyenDurum === durum) bekleyenDurum = null }
+        for ((kitap, durum) in synchronized(bekleyenKonum) { LinkedHashMap(bekleyenDurum) }) durumuYaz(app, kitap, durum)
+    }
+
+    private fun durumuYaz(app: Context, kitap: String, durum: String) {
+        OkuyucuVerisi(okuma(app)).yaz(durum, kitap)
+        synchronized(bekleyenKonum) { if (bekleyenDurum[kitap] === durum) bekleyenDurum.remove(kitap) }
+    }
+
+    private fun konumuYaz(app: Context, kitap: String, no: Int) {
+        kitaplik(app).konumKaydet(kitap, no)
+        // Bu arada daha yeni bir sayfa geldiyse o kalır.
+        synchronized(bekleyenKonum) { if (bekleyenKonum[kitap] == no) bekleyenKonum.remove(kitap) }
     }
 
     /**
@@ -130,52 +139,49 @@ object KutuphaneDeposu {
      */
     fun bekleyenleriYaz(app: Context) {
         bekleyenDurumuYaz(app)
-        val isler = synchronized(bekleyenKonum) { LinkedHashMap(bekleyenKonum) }
-        for ((id, no) in isler) {
-            kitaplik(app).konumKaydet(id, no)
-            synchronized(bekleyenKonum) { if (bekleyenKonum[id] == no) bekleyenKonum.remove(id) }
-        }
+        for ((id, no) in synchronized(bekleyenKonum) { LinkedHashMap(bekleyenKonum) }) konumuYaz(app, id, no)
     }
 
     private fun bosalt(app: Context) {
-        val isler = synchronized(bekleyenKonum) { LinkedHashMap(bekleyenKonum) }
-        var kalanVar = false
-        val durum = synchronized(bekleyenKonum) { bekleyenDurum }
-        if (durum != null) {
-            val tamam = try {
-                OkuyucuVerisi(okuma(app)).yaz(durum)
-                true
-            } catch (t: Throwable) {
+        // Her kayıt ayrı denenir: biri yazılamazsa öbürleri beklemesin.
+        var hata: Throwable? = null
+        fun dene(is_: () -> Unit) {
+            try { is_() } catch (t: Throwable) {
                 Log.w("KutuphaneDeposu", "Okuyucu kaydı şimdi yazılamadı; yeniden denenecek", t)
-                false
-            }
-            synchronized(bekleyenKonum) {
-                if (tamam && bekleyenDurum === durum) bekleyenDurum = null
-                if (!tamam) kalanVar = true
+                hata = hata ?: t
             }
         }
-        for ((id, no) in isler) {
-            val tamam = try {
-                kitaplik(app).konumKaydet(id, no)
-                true
-            } catch (t: Throwable) {
-                Log.w("KutuphaneDeposu", "Son sayfa şimdi yazılamadı; yeniden denenecek", t)
-                false
-            }
-            synchronized(bekleyenKonum) {
-                // Bu arada daha yeni bir sayfa geldiyse o kalır.
-                if (tamam && bekleyenKonum[id] == no) bekleyenKonum.remove(id)
-                if (!tamam) kalanVar = true
-            }
-        }
+        for ((kitap, durum) in synchronized(bekleyenKonum) { LinkedHashMap(bekleyenDurum) }) dene { durumuYaz(app, kitap, durum) }
+        for ((kitap, no) in synchronized(bekleyenKonum) { LinkedHashMap(bekleyenKonum) }) dene { konumuYaz(app, kitap, no) }
+        bildir(app, hata)
         synchronized(bekleyenKonum) {
-            if (kalanVar || bekleyenKonum.isNotEmpty() || bekleyenDurum != null) {
-                yazici.schedule({ bosalt(app) }, if (kalanVar) 3L else 0L, TimeUnit.SECONDS)
+            if (hata != null || bekleyenKonum.isNotEmpty() || bekleyenDurum.isNotEmpty()) {
+                yazici.schedule({ bosalt(app) }, if (hata != null) 3L else 0L, TimeUnit.SECONDS)
             } else {
                 bosaltmaPlanli = false
             }
         }
     }
+
+    /** Kayıt uzun süre yazılamazsa kullanıcı bir kez uyarılır (F12); içe aktarma sırasındaki kısa bekleme uyarı değildir. */
+    private fun bildir(app: Context, hata: Throwable?) {
+        if (hata == null) { olmayanBas = 0L; uyarildi = false; return }
+        val simdi = android.os.SystemClock.elapsedRealtime()
+        if (olmayanBas == 0L) olmayanBas = simdi
+        val yerYok = (hata as? SqliteHatasi)?.birincilKod == YER_YOK
+        if (uyarildi || !yerYok && simdi - olmayanBas < UYARI_SURESI) return
+        uyarildi = true
+        Sistem.olay(app, "KAYIT_BEKLIYOR")
+        uyar(app, if (yerYok) "Telefonda yer yok; notlar kaydedilemedi." else "Notlar henüz kaydedilemedi; deneniyor.")
+    }
+
+    internal fun uyar(app: Context, mesaj: String) {
+        android.os.Handler(android.os.Looper.getMainLooper()).post { android.widget.Toast.makeText(app, mesaj, android.widget.Toast.LENGTH_LONG).show() }
+    }
+
+    /** SQLITE_FULL. */
+    private const val YER_YOK = 13
+    private const val UYARI_SURESI = 20_000L
 
     fun vt(context: Context): Veritabani {
         acik?.let { return it }

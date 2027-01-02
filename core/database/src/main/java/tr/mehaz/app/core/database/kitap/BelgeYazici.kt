@@ -29,6 +29,9 @@ data class BelgeKitabi(
     val baski: String? = null,
     /** Sayfa yerine kullanılan birim ("sıra"); null: sayfa. */
     val birim: String? = null,
+    val kurtce: Boolean = false,
+    /** Kullanıcının kendi kitap deposundaki yolu. */
+    val depoYolu: String? = null,
 )
 
 /**
@@ -70,20 +73,23 @@ class BelgeYazici(private val vt: Veritabani, private val saat: () -> Long = Sys
         if (iptalMi()) throw IptalEdildi()
         vt.islem {
             vt.calistir(
-                "INSERT INTO book(id,title,title_ar,author,lang,unit,hue,source_sha256,text_revision,added_at,category,source_kind,source_name,category_auto,volume,edition) " +
-                    "VALUES(?,?,?,?,?,?,NULL,?,?,?,?,?,?,?,?,?)",
+                "INSERT INTO book(id,title,title_ar,author,lang,unit,hue,source_sha256,text_revision,added_at,category,source_kind,source_name,category_auto,volume,edition,kurdish,repo_path) " +
+                    "VALUES(?,?,?,?,?,?,NULL,?,?,?,?,?,?,?,?,?,?,?)",
                 id, baslik, kitap.arapcaBaslik?.take(KitapBilgisi.EN_UZUN_AD), kitap.muellif?.trim()?.takeIf { it.isNotEmpty() }?.take(KitapBilgisi.EN_UZUN_MUELLIF), kitap.dil, kitap.birim, kaynakOzeti, kitap.metinSurumu.coerceAtLeast(1), saat(),
                 kitap.dal, kitap.kaynakTuru, kitap.kaynakAdi.take(255).ifEmpty { null }, if (kitap.dal != null && kitap.dalOtomatik) 1 else 0,
                 kitap.cilt?.take(KitapBilgisi.EN_UZUN_CILT), kitap.baski?.take(KitapBilgisi.EN_UZUN_BASKI),
+                if (kitap.kurtce) 1 else 0, kitap.depoYolu?.take(1024),
             )
             sayfalariYaz(id, kitap.icerik, iptalMi, ilerleme)
             // Kitap daha önce silindiyse ya da Kişisel yedekten yalnız düzeltmeleri döndüyse sayfalara geri yazılır (v13).
             SayfaDuzeltme.saklananlariUygula(vt, id)
+            BekleyenKitaplar(vt).uygula(id)
             KitapSayilari.tamamla(vt, id)
             if (iptalMi()) throw IptalEdildi()
         }
         ilerleme(sayfalar.size)
-        return KitapSonucu(id, baslik, sayfalar.size, KitapSonucu.Durum.EKLENDI)
+        // Yedekten bekleyen bilgi uygulandıysa kitabın adı değişmiş olabilir.
+        return KitapSonucu(id, vt.tek("SELECT title FROM book WHERE id=?", id) { it.metin(0) } ?: baslik, sayfalar.size, KitapSonucu.Durum.EKLENDI)
     }
 
     private fun sayfalariYaz(id: String, icerik: BelgeIcerigi, iptalMi: () -> Boolean, ilerleme: (Int) -> Unit) {

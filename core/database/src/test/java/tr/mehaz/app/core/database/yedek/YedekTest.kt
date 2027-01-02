@@ -41,8 +41,31 @@ class YedekTest {
         return dosya to v
     }
 
-    private fun al(kapsam: YedekKapsami, dosya: File, hedef: File = File(klasor.root, "cikti/yedek-${kapsam.ad}.zip")) =
-        Yedek.al(dosya, kapsam, ayarlar, "0.13.0", File(klasor.root, "calisma"), hedef, zaman = 1796947200000L) to hedef
+    private fun al(kapsam: YedekKapsami, dosya: File, hedef: File = File(klasor.root, "cikti/yedek-${kapsam.ad}.zip"), ekler: List<Yedek.Ek> = emptyList()): Pair<YedekManifesti, File> {
+        hedef.parentFile.mkdirs()
+        val m = hedef.outputStream().use { Yedek.yaz(dosya, kapsam, ayarlar, "0.13.0", File(klasor.root, "calisma"), it, ekler, zaman = 1796947200000L) }
+        hedef.inputStream().use { Yedek.denetle(it, m) }
+        return m to hedef
+    }
+
+    private fun ac(zip: File, hedef: File, bosYer: Long = Long.MAX_VALUE) = zip.inputStream().use { Yedek.ac(it, hedef, bosYer = { bosYer }) }
+    private fun dogrula(zip: File, hedef: File) = ac(zip, hedef).manifest
+
+    /** 4.2.1'e kadarki biçim: manifest başta, sürüm 1. */
+    private fun eskiBicim(zip: File): File {
+        val hedef = File(klasor.root, "eski-${zip.name}")
+        ZipFile(zip).use { z ->
+            ZipOutputStream(hedef.outputStream()).use { o ->
+                for (ad in listOf(Yedek.MANIFEST, Yedek.VT_YOLU, Yedek.AYAR_YOLU)) {
+                    val b = z.getInputStream(z.getEntry(ad)).readBytes()
+                    o.putNextEntry(ZipEntry(ad))
+                    o.write(if (ad == Yedek.MANIFEST) String(b).replace("\"surum\":2", "\"surum\":1").toByteArray() else b)
+                    o.closeEntry()
+                }
+            }
+        }
+        return hedef
+    }
 
     private fun vtCikar(zip: File): File {
         val hedef = File(klasor.root, "cikar-${zip.name}.db")
@@ -68,7 +91,7 @@ class YedekTest {
             assertEquals(KutuphaneSemasi.GECISLER.size, m.sema)
             assertEquals(YedekKapsami.TAM, m.kapsam)
             assertEquals("0.13.0", m.uygulama)
-            assertEquals(m, Yedek.dogrula(zip, File(klasor.root, "d")))
+            assertEquals(m, dogrula(zip, File(klasor.root, "d")))
             ZipFile(zip).use { z -> assertEquals(setOf("manifest.json", "veri/library.db", "veri/ayarlar.json"), z.entries().toList().map { it.name }.toSet()) }
             Veritabani.ac(vtCikar(zip), salt = true).use { y ->
                 assertEquals(300, y.tek("SELECT count(*) FROM page") { it.int(0) })
@@ -100,27 +123,70 @@ class YedekTest {
                 assertEquals(1, y.tek("SELECT count(*) FROM saved_passage") { it.int(0) })
                 assertEquals(1, y.tek("SELECT count(*) FROM position") { it.int(0) })
             }
-            assertEquals(m, Yedek.dogrula(zip, File(klasor.root, "d")))
+            assertEquals(m, dogrula(zip, File(klasor.root, "d")))
             // Kaynak veritabanına dokunulmadı.
             assertEquals(300, v.tek("SELECT count(*) FROM page") { it.int(0) })
         }
     }
 
-    /** Hazırlık (v21) yedeğe girer, yeniden istenmesin; ondan kurulan dizin girmez. */
-    @Test fun hazirlikYedegeGirerDiziniGirmez() {
+    /** Hazırlık (v21) yalnız tam yedeğe girer (haftalık yedek küçük kalsın, 4.3.0); ondan kurulan dizin hiçbirine girmez. */
+    @Test fun hazirlikYalnizTamYedegeGirer() {
         val (dosya, v) = kutuphane()
         v.use {
             val h = tr.mehaz.app.core.database.arama.Hazirlik(v)
             h.yaz(h.bekleyen(h.kitaplar().first(), 0, 1).single(), listOf("Mest nedir?"))
-            tr.mehaz.app.core.database.arama.AramaDizini(v).kokleriTamamla()
-            assertEquals(1, v.tek("SELECT count(*) FROM ask_one") { it.int(0) })
+            while (v.tek("SELECT count(*) FROM ask_one") { it.int(0) } == 0) tr.mehaz.app.core.database.arama.AramaDizini(v).calis()
             for (k in YedekKapsami.entries) {
                 val (_, zip) = al(k, dosya)
                 Veritabani.ac(vtCikar(zip), salt = true).use { y ->
-                    assertEquals("Mest nedir?", y.tek("SELECT body FROM page_ask") { it.metin(0) })
+                    assertEquals(if (k == YedekKapsami.TAM) "Mest nedir?" else null, y.tek("SELECT body FROM page_ask") { it.metin(0) })
                     assertEquals(0, y.tek("SELECT count(*) FROM ask_one") { it.int(0) })
                 }
                 zip.delete()
+            }
+        }
+    }
+
+    /** 4.3.0 (K106): orijinal dosyalar tam yedekle gider ve telefonda olmayanlar geri gelir. */
+    @Test fun orijinalDosyalarTamYedekteGiderGelir() {
+        val (dosya, v) = kutuphane()
+        v.use {
+            val ic = (1..3).map { ByteArray(200_000) { b -> (b * it).toByte() } }
+            val (x, y) = "a".repeat(64) to "b".repeat(64)
+            val yollar = listOf("ozgun/$x.pdf", "ozgun/$x.json", "ozgun/$y.foto/0001")
+            val ekler = yollar.mapIndexed { i, yol -> Yedek.Ek(yol, File(klasor.root, "ek$i").apply { writeBytes(ic[i]) }) }
+            val (m, zip) = al(YedekKapsami.TAM, dosya, ekler = ekler)
+            assertEquals(listOf(Yedek.VT_YOLU, Yedek.AYAR_YOLU) + yollar, m.dosyalar.map { it.yol })
+            assertEquals(m, dogrula(zip, File(klasor.root, "d")))
+            val yer = File(klasor.root, "ozgun")
+            // İlki telefonda zaten var: dokunulmaz.
+            fun getir(f: File) = zipAkisi(f) { Yedek.ekleriAl(it, m) { d -> if (d.yol.endsWith(".pdf")) null else File(yer, Yedek.ozgunAdi(d.yol)!!) } }
+            assertEquals(2, getir(zip))
+            assertEquals(listOf("$x.json", "$y.foto/0001"), yer.walkTopDown().filter { it.isFile }.map { it.relativeTo(yer).path }.sorted().toList())
+            assertTrue(ic[2].contentEquals(File(yer, "$y.foto/0001").readBytes()))
+            // Bir orijinali bozuk yedek hiç açılmaz, çıkarma da yarım dosya bırakmaz.
+            val bozuk = File(klasor.root, "bozuk-ek.zip")
+            yenidenYaz(zip, bozuk) { ad, b -> if (ad.endsWith("0001")) b.copyOf().also { it[5] = 9 } else b }
+            hataBekle("özet tutmuyor") { dogrula(bozuk, File(klasor.root, "d")) }
+            yer.deleteRecursively()
+            hataBekle("özet tutmuyor") { getir(bozuk) }
+            assertEquals(listOf("$x.json"), yer.walkTopDown().filter { it.isFile }.map { it.name }.toList())
+            // Kişisel yedeğe orijinal dosya konmaz; yol dışarı çıkamaz.
+            for (yol in listOf("ozgun/../x.pdf", "ozgun/$x.tmp", "ozgun/$x.foto/../../a", "veri/$x.pdf")) assertEquals(null, Yedek.ozgunAdi(yol))
+            val sahte = m.copy(kapsam = YedekKapsami.KISISEL).json()
+            hataBekle("izinsiz") { Yedek.manifestOku(sahte) }
+        }
+    }
+
+    private fun <T> zipAkisi(f: File, is_: (java.io.InputStream) -> T): T = f.inputStream().use(is_)
+
+    /** 4.2.1'in yedeği (manifest başta, sürüm 1) açılır. */
+    @Test fun eskiBicimdekiYedekAcilir() {
+        val (dosya, v) = kutuphane()
+        v.use {
+            for (k in YedekKapsami.entries) {
+                val (m, zip) = al(k, dosya)
+                assertEquals(m.copy(surum = 1), dogrula(eskiBicim(zip), File(klasor.root, "d-$k")))
             }
         }
     }
@@ -151,22 +217,22 @@ class YedekTest {
             // Veritabanında bir bayt değişti: özet tutmaz.
             val bozuk = File(klasor.root, "bozuk.zip")
             yenidenYaz(zip, bozuk) { ad, b -> if (ad == Yedek.VT_YOLU) b.copyOf().also { it[it.size / 2] = (it[it.size / 2] + 1).toByte() } else b }
-            hataBekle("özet tutmuyor") { Yedek.dogrula(bozuk, d) }
+            hataBekle("özet tutmuyor") { dogrula(bozuk, d) }
             // Ayarlar değişti.
             val ayarBozuk = File(klasor.root, "ayar.zip")
             yenidenYaz(zip, ayarBozuk) { ad, b -> if (ad == Yedek.AYAR_YOLU) "{}".toByteArray() else b }
-            hataBekle("doğrulanamadı") { Yedek.dogrula(ayarBozuk, d) }
+            hataBekle("doğrulanamadı") { dogrula(ayarBozuk, d) }
             // Fazladan dosya (ör. ../../ ile dışarı yazma denemesi).
             val fazla = File(klasor.root, "fazla.zip")
             yenidenYaz(zip, fazla, ekle = mapOf("../../disari.txt" to "x".toByteArray()))
-            hataBekle("dosya listesi") { Yedek.dogrula(fazla, d) }
+            hataBekle("dosya listesi") { dogrula(fazla, d) }
             // Kesilmiş dosya (yarıda kalan kopya).
             val kesik = File(klasor.root, "kesik.zip")
             kesik.writeBytes(zip.readBytes().copyOf((zip.length() / 2).toInt()))
-            hataBekle("ZIP açılamadı") { Yedek.dogrula(kesik, d) }
+            hataBekle("bozuk ya da yarım") { dogrula(kesik, d) }
             // ZIP olmayan dosya.
             val metin = File(klasor.root, "metin.zip").apply { writeText("merhaba") }
-            hataBekle("Me'haz yedeği değil") { Yedek.dogrula(metin, d) }
+            hataBekle("Me'haz yedeği değil") { dogrula(metin, d) }
             assertFalse(d.exists())
         }
     }
@@ -176,7 +242,7 @@ class YedekTest {
         val (m, _) = v.use { al(YedekKapsami.KISISEL, dosya) }
         val json = m.json()
         assertEquals(m, Yedek.manifestOku(json))
-        hataBekle("daha yeni bir Me'haz") { Yedek.manifestOku(json.replace("\"surum\":1", "\"surum\":2")) }
+        hataBekle("daha yeni bir Me'haz") { Yedek.manifestOku(json.replace("\"surum\":2", "\"surum\":3")) }
         hataBekle("daha yeni bir Me'haz") { Yedek.manifestOku(json.replace("\"sema\":${KutuphaneSemasi.GECISLER.size}", "\"sema\":99")) }
         hataBekle("Me'haz yedeği değil") { Yedek.manifestOku(json.replace("mehaz-yedek", "baska")) }
         hataBekle("izinsiz dosya yolu") { Yedek.manifestOku(json.replace("veri/ayarlar.json", "../ayarlar.json")) }
@@ -188,14 +254,14 @@ class YedekTest {
         val (_, zip) = Pair(null, File(klasor.root, "cikti/yedek-kisisel.zip"))
         val yanlis = File(klasor.root, "yanlis.zip")
         yenidenYaz(zip, yanlis) { ad, b -> if (ad == Yedek.MANIFEST) String(b).replace("\"sema\":${KutuphaneSemasi.GECISLER.size}", "\"sema\":${KutuphaneSemasi.GECISLER.size - 1}").toByteArray() else b }
-        hataBekle("veritabanı sürümü manifestle uyuşmuyor") { Yedek.dogrula(yanlis, File(klasor.root, "d")) }
+        hataBekle("veritabanı sürümü manifestle uyuşmuyor") { dogrula(yanlis, File(klasor.root, "d")) }
         // Kişisel yedeğin kapsamı "tam" diye değiştirilirse (sayfasız "tam" yedek) içerik denetimi yakalar.
         val sahteTam = File(klasor.root, "sahte-tam.zip")
         yenidenYaz(zip, sahteTam) { ad, b -> if (ad == Yedek.MANIFEST) String(b).replace("\"kisisel\"", "\"tam\"").toByteArray() else b }
-        hataBekle("türüyle (tam) uyuşmuyor") { Yedek.ac(sahteTam, File(klasor.root, "d"), File(klasor.root, "acik")) }
+        hataBekle("türüyle (tam) uyuşmuyor") { ac(sahteTam, File(klasor.root, "acik")) }
         assertFalse(File(klasor.root, "acik/library.db").exists())
         // Açılacak veritabanı için yer yoksa açmadan önce reddedilir.
-        hataBekle("yeterli boş yer yok") { Yedek.ac(zip, File(klasor.root, "d"), File(klasor.root, "acik"), bosYer = 1000) }
+        hataBekle("yeterli boş yer yok") { ac(zip, File(klasor.root, "acik"), bosYer = 1000) }
     }
 
     /** Özetleri doğru ama içine yabancı öğe konmuş yedek (4.2.0, K104). */
@@ -213,9 +279,9 @@ class YedekTest {
                 yenidenYaz(zip, f) { ad, x -> if (ad == Yedek.VT_YOLU) b else if (ad == Yedek.MANIFEST) String(x).replace(eski.sha256, sha).replace("\"boyut\":${eski.boyut}", "\"boyut\":${b.size}").toByteArray() else x }
                 return f
             }
-            hataBekle("beklenmeyen") { Yedek.dogrula(dene("CREATE VIEW gizli AS SELECT 1"), File(klasor.root, "d")) }
+            hataBekle("beklenmeyen") { dogrula(dene("CREATE VIEW gizli AS SELECT 1"), File(klasor.root, "d")) }
             // Zararsız bir ek yapılınca aynı yol geçerli yedek üretir: ret, görünümden kaynaklanır.
-            Yedek.dogrula(dene("UPDATE book SET title='Başka' WHERE id='k1'"), File(klasor.root, "d3"))
+            dogrula(dene("UPDATE book SET title='Başka' WHERE id='k1'"), File(klasor.root, "d3"))
         }
     }
 
@@ -223,33 +289,28 @@ class YedekTest {
         val (dosya, v) = kutuphane()
         v.use {
             val (_, zip) = al(YedekKapsami.TAM, dosya)
-            Yedek.ac(zip, File(klasor.root, "d"), File(klasor.root, "acik"))
+            ac(zip, File(klasor.root, "acik"))
             // Beyandaki sayfa sayısı içerikle tutmazsa.
             val yanlis = File(klasor.root, "sayfa.zip")
             yenidenYaz(zip, yanlis) { ad, b -> if (ad == Yedek.MANIFEST) String(b).replace(Regex("\"sayfa\":(\\d+)")) { "\"sayfa\":" + (it.groupValues[1].toInt() + 1) }.toByteArray() else b }
-            hataBekle("türüyle (tam) uyuşmuyor") { Yedek.dogrula(yanlis, File(klasor.root, "d2")) }
+            hataBekle("türüyle (tam) uyuşmuyor") { dogrula(yanlis, File(klasor.root, "d2")) }
         }
     }
 
-    @Test fun iptalVeHataYarimDosyaBirakmaz() {
+    @Test fun iptalVeYarimDosya() {
         val (dosya, v) = kutuphane()
         v.use {
-            val hedef = File(klasor.root, "cikti/iptal.zip")
             var sayac = 0
             try {
-                Yedek.al(dosya, YedekKapsami.TAM, ayarlar, "0.13.0", File(klasor.root, "calisma"), hedef, iptal = { ++sayac > 1 })
+                Yedek.yaz(dosya, YedekKapsami.TAM, ayarlar, "0.13.0", File(klasor.root, "calisma"), java.io.ByteArrayOutputStream(), iptal = { ++sayac > 1 })
                 fail("iptal bekleniyordu")
             } catch (e: IptalEdildi) {
                 // beklenen
             }
-            assertFalse(hedef.exists())
-            assertTrue(hedef.parentFile.list().isNullOrEmpty())
             assertFalse(File(klasor.root, "calisma").exists())
-            // Hedef zaten varsa üzerine yazılmaz.
-            hedef.parentFile.mkdirs()
-            hedef.writeText("eski")
-            hataBekle("zaten var") { al(YedekKapsami.KISISEL, dosya, hedef) }
-            assertEquals("eski", hedef.readText())
+            // Seçilen yerdeki dosya yazılandan farklıysa denetim yakalar.
+            val (m, zip) = al(YedekKapsami.KISISEL, dosya)
+            hataBekle("doğrulanamadı") { zipAkisi(zip) { Yedek.denetle(it, m.copy(zaman = 1)) } }
         }
     }
 
@@ -262,7 +323,7 @@ class YedekTest {
             val (m, zip) = al(YedekKapsami.KISISEL, dosya)
             assertEquals(3, m.sema)
             assertEquals(0, m.sayilar.pasaj)
-            assertEquals(m, Yedek.dogrula(zip, File(klasor.root, "d")))
+            assertEquals(m, dogrula(zip, File(klasor.root, "d")))
         }
     }
 }

@@ -30,15 +30,15 @@ sealed interface GeriYuklemeDurumu {
         /** Önceki deneme gösteriminden sonra veri değişti; bu yeni plandır, yeniden onay gerekir. */
         val degisti: Boolean = false,
     ) : GeriYuklemeDurumu
-    data class Bitti(val sayilar: YedekSayilari, val oncekiKopya: String, val ayarlarYazilamadi: Boolean) : GeriYuklemeDurumu
+    data class Bitti(val sayilar: YedekSayilari, val oncekiKopya: String, val ayarlarYazilamadi: Boolean, val orijinalEksik: Boolean = false) : GeriYuklemeDurumu
     data class Hata(val mesaj: String) : GeriYuklemeDurumu
     data object Iptal : GeriYuklemeDurumu
 }
 
 /**
- * Yedekten geri yükleme (VERI.md "Yedek"): seçilen dosya uygulamanın geçici klasörüne kopyalanır, baştan sona
- * doğrulanır, eski şemadaysa kopyada yükseltilir ve deneme gösterimi hazırlanır. Kullanıcı onaylayınca mevcut
- * veritabanının kopyası `files/yedek/` altına alınır, sonra değişiklik tek işlemde yapılır. Ağ kullanılmaz.
+ * Yedekten geri yükleme (VERI.md "Yedek"): seçilen dosya baştan sona okunup doğrulanır (kopyası alınmaz), eski şemadaysa kopyada yükseltilir ve deneme gösterimi hazırlanır. Kullanıcı onaylayınca mevcut
+ * veritabanının kopyası `files/yedek/` altına alınır, sonra değişiklik tek işlemde yapılır; tam yedekte en son telefonda
+ * olmayan orijinal dosyalar alınır. Ağ kullanılmaz.
  */
 object GeriYuklemeIsi {
     var durum: GeriYuklemeDurumu by mutableStateOf(GeriYuklemeDurumu.Bos)
@@ -50,6 +50,7 @@ object GeriYuklemeIsi {
     private val isci = Executors.newSingleThreadExecutor()
     private val ana = Handler(Looper.getMainLooper())
     @Volatile private var acik: Yedek.AcilmisYedek? = null
+    @Volatile private var kaynak: Uri? = null
 
     private fun yaz(d: GeriYuklemeDurumu) = ana.post { durum = d }
     private fun klasor(app: Context) = File(app.cacheDir, "geri-yukleme")
@@ -78,7 +79,7 @@ object GeriYuklemeIsi {
             return
         }
         iptalIstendi = false
-        durum = GeriYuklemeDurumu.Calisiyor("Dosya kopyalanıyor", 0, 0)
+        durum = GeriYuklemeDurumu.Calisiyor(DOGRULAMA, 0, 0)
         isci.execute {
             val k = klasor(app)
             try {
@@ -88,33 +89,27 @@ object GeriYuklemeIsi {
                 val toplam = app.contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { c ->
                     if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else null
                 } ?: 0L
-                // Kopya + açılmış veritabanı (sıkıştırmasız, birkaç kat) için yer.
-                if (toplam > 0 && app.cacheDir.usableSpace < toplam * 5) {
-                    throw YedekHatasi("Yer yetmiyor: yedeğin beş katı gerekir.")
-                }
-                val zip = File(k, "kaynak.zip")
                 val girdi = app.contentResolver.openInputStream(uri) ?: throw YedekHatasi("Dosya açılamadı.")
-                girdi.use { g ->
-                    zip.outputStream().use { o ->
-                        Yedek.ozetle(g, o, { iptalIstendi }) { n -> yaz(GeriYuklemeDurumu.Calisiyor("Dosya kopyalanıyor", n, toplam)) }
+                val y = girdi.use { g ->
+                    Yedek.ac(g, File(k, "acik"), { iptalIstendi }, bosYer = { app.cacheDir.usableSpace }, boyut = toplam) { i ->
+                        yaz(GeriYuklemeDurumu.Calisiyor(i.asama, i.islenen, i.toplam))
                     }
                 }
-                val y = Yedek.ac(zip, File(k, "calisma"), File(k, "acik"), { iptalIstendi }, bosYer = app.cacheDir.usableSpace) { i ->
-                    yaz(GeriYuklemeDurumu.Calisiyor(i.asama, i.islenen, i.toplam))
-                }
-                zip.delete()
                 if (iptalIstendi) throw IptalEdildi()
                 yaz(GeriYuklemeDurumu.Calisiyor("Deneme gösterimi hazırlanıyor", 0, 0))
+                val gelecek = OzgunDosya.yedektenGelecekler(app, y.manifest)
+                val ekYer = y.manifest.dosyalar.sumOf { if (it.yol in gelecek) it.boyut else 0L }
                 val g = GeriYukleme(KutuphaneDeposu.vt(app))
                 g.hazirla(y.vt)
                 val plan = KutuphaneDeposu.yazici.submit(
                     java.util.concurrent.Callable {
                         KutuphaneDeposu.bekleyenleriYaz(app)
-                        g.plan(y.vt, y.manifest.kapsam)
+                        g.plan(y.vt, y.manifest.kapsam).let { it.copy(gerekenYer = it.gerekenYer + ekYer) }
                     },
                 ).get()
                 if (iptalIstendi) throw IptalEdildi()
                 acik = y
+                kaynak = uri
                 yaz(GeriYuklemeDurumu.Onizleme(y.manifest, plan, AyarYedegi.farkliMi(app, y.ayarlarJson)))
             } catch (e: Throwable) {
                 k.deleteRecursively()
@@ -157,13 +152,15 @@ object GeriYuklemeIsi {
                     .onFailure { Log.e(ETIKET, "Ayarlar geri yüklenemedi", it) }
                     .isFailure
                 Sistem.olay(app, "GERI_YUKLENDI", mapOf("tam" to if (y.manifest.kapsam == tr.mehaz.app.core.database.yedek.YedekKapsami.TAM) 1L else 0L))
-                yaz(GeriYuklemeDurumu.Bitti(sayilar, "files/yedek/${onceki.name}", ayarHatasi))
+                val orijinalEksik = runCatching { orijinalleriAl(app, y.manifest) }.onFailure { Log.e(ETIKET, "Orijinal dosyalar alınamadı", it) }.isFailure
+                Sistem.eskiKopyalariSil(app)
+                yaz(GeriYuklemeDurumu.Bitti(sayilar, "files/yedek/${onceki.name}", ayarHatasi, orijinalEksik))
             } catch (e: Throwable) {
                 val degisti = (e as? java.util.concurrent.ExecutionException)?.cause as? GeriYukleme.PlanDegisti
                 if (degisti != null && y != null) {
                     // Bu arada veri değişti: hiçbir şey yapılmadı; yeni deneme gösterimi yeniden onaya sunulur.
                     sakla = true
-                    yaz(GeriYuklemeDurumu.Onizleme(y.manifest, degisti.yeni, AyarYedegi.farkliMi(app, y.ayarlarJson), degisti = true))
+                    yaz(GeriYuklemeDurumu.Onizleme(y.manifest, degisti.yeni.copy(gerekenYer = d.plan.gerekenYer), AyarYedegi.farkliMi(app, y.ayarlarJson), degisti = true))
                 } else {
                     val h = hata(e, "Yedek uygulanamadı")
                     if (h is GeriYuklemeDurumu.Hata) Sistem.olay(app, "GERI_YUKLEME_HATASI")
@@ -184,6 +181,20 @@ object GeriYuklemeIsi {
         }
     }
 
+    private fun orijinalleriAl(app: Context, m: YedekManifesti) {
+        val gelecek = OzgunDosya.yedektenGelecekler(app, m)
+        if (gelecek.isEmpty()) return
+        try {
+            val girdi = kaynak?.let { app.contentResolver.openInputStream(it) } ?: throw YedekHatasi("Yedek dosyası yeniden açılamadı.")
+            val n = girdi.use { g ->
+                Yedek.ekleriAl(g, m, bosYer = { app.filesDir.usableSpace }, ilerleme = { i -> yaz(GeriYuklemeDurumu.Calisiyor(i.asama, i.islenen, i.toplam)) }) { gelecek[it.yol] }
+            }
+            if (n < gelecek.size) throw YedekHatasi("Orijinal dosyaların hepsi alınamadı.")
+        } finally {
+            OzgunDosya.eksikFotograflariSil(gelecek)
+        }
+    }
+
     private fun hata(e: Throwable, baslik: String): GeriYuklemeDurumu {
         val k = (e as? java.util.concurrent.ExecutionException)?.cause ?: e
         return when (k) {
@@ -198,5 +209,7 @@ object GeriYuklemeIsi {
         }
     }
 
+    /** Yalnız bu aşamada vazgeçilebilir. */
+    const val DOGRULAMA = "Yedek doğrulanıyor"
     private const val ETIKET = "MehazGeriYukleme"
 }

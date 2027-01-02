@@ -25,7 +25,7 @@ class DefterTest {
     private fun hazirla(v: Veritabani) {
         v.calistir("INSERT INTO book(id,title,author,category,lang,source_sha256,added_at) VALUES('kitap1','Deneme Kitabı','Müellif','cat-04','tr','00',1)")
         v.calistir("INSERT INTO toc(book_id,ord,level,title,page_no) VALUES('kitap1',0,1,'Giriş',1),('kitap1',1,1,'Birinci Bölüm',2)")
-        OkuyucuVerisi(v).yaz(okuyucuKaydi)
+        OkuyucuVerisi(v).yaz(okuyucuKaydi, "kitap1")
     }
 
     @Test fun okuyucudaEklenenlerDefterdeGorunur() {
@@ -60,7 +60,7 @@ class DefterTest {
             assertEquals(listOf("vaaz notu", "namaz"), d.notlar().single().etiketler)
             assertFalse(d.etiketle(Defter.Tur.PASAJ, "yok", listOf("a")))
             // Okuyucu aynı vurguyu yeniden kaydederse etiketi durur; kayıt silinince gider.
-            OkuyucuVerisi(v).yaz(okuyucuKaydi.replace("not deneme", "yeni not"))
+            OkuyucuVerisi(v).yaz(okuyucuKaydi.replace("not deneme", "yeni not"), "kitap1")
             assertEquals(listOf("vaaz notu", "namaz"), d.notlar().single().etiketler)
             d.notSil("h1796975721558")
             assertEquals(2, d.vurgular().first { it.id == "h1796975721558" }.etiketler.size)
@@ -118,7 +118,7 @@ class DefterTest {
 
     @Test fun kitapYoksaKayitYineGorunur() {
         vt().use { v ->
-            OkuyucuVerisi(v).yaz("""{"marks":[{"id":5,"bk":"silinmis","n":3,"ts":5}]}""")
+            OkuyucuVerisi(v).yaz("""{"marks":[{"id":5,"bk":"silinmis","n":3,"ts":5}]}""", "silinmis")
             val y = Defter(v).yerImleri().single()
             assertNull(y.kitapAdi)
             assertNull(y.bolum)

@@ -73,11 +73,15 @@ object Kopru {
     const val NESNE_ADI = "mehaz"
     const val GIRIS_ADRESI = "$KOKEN/okuyucu/index.html"
 
-    const val EN_BUYUK_MESAJ = 4 * 1024 * 1024
+    /** Açık kitabın bütün işaretleri tek mesajdadır; binlerce uzun not sığar. */
+    const val EN_BUYUK_MESAJ = 32 * 1024 * 1024
     const val EN_BUYUK_KOPYA = 200_000
 
     private val KIMLIK = Regex("[A-Za-z0-9_-]{1,64}")
     private val DURUM_ALANLARI = setOf("prefs", "pos", "last", "marks", "hls")
+
+    /** Çözülemeyen mesaj bir kayıt mıydı: öyleyse kullanıcıya söylenir, sessizce yitmez (4.3.0, K106). */
+    fun kayitMesaji(ham: String?): Boolean = ham?.startsWith("{\"t\":\"save\"") == true
 
     fun cozumle(ham: String?): KopruIstegi? {
         if (ham == null || ham.length > EN_BUYUK_MESAJ) return null

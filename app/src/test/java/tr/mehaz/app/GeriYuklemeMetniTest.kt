@@ -34,7 +34,7 @@ class GeriYuklemeMetniTest {
         val p = plan(YedekKapsami.KISISEL, kitap = Degisim(0, 2, 0), eksik = listOf("A", "B", "C", "D"))
         assertEquals(listOf("Kitap bilgisi: 2 yedektekiyle değişecek", "Görünüm ayarları yedektekiyle değişecek."), GeriYuklemeMetni.satirlar(p, true))
         assertEquals(1, GeriYuklemeMetni.uyarilar(p).size)
-        assertEquals(true, GeriYuklemeMetni.uyarilar(p)[0].startsWith("4 kitap kütüphanede yok (A, B, C …)"))
+        assertEquals("4 kitap kütüphanede yok (A, B, C …): kitap eklenince bilgisi, son sayfası ve notları kendiliğinden gelir.", GeriYuklemeMetni.uyarilar(p)[0])
         assertEquals(listOf("Bu yedek şimdiki verinle aynı; geri yüklemek bir şey değiştirmez."), GeriYuklemeMetni.satirlar(plan(YedekKapsami.KISISEL), false))
     }
 

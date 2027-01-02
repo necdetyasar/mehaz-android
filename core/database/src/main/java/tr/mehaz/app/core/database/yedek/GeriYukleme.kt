@@ -13,9 +13,9 @@ import java.io.File
  *
  * - **Tam** yedek: kütüphanenin tamamı (kitaplar, sayfalar, kişisel veri, okuyucu ayarları) yedektekiyle
  *   değiştirilir. Cihazda olup yedekte olmayan kitap ve kayıtlar gider (deneme gösteriminde ayrıca yazılır).
- * - **Kişisel** yedek: birleştirilir. Yedekteki kayıt cihazda yoksa eklenir; aynı kayıt farklıysa yedekteki gelir;
- *   cihazda olup yedekte olmayan kayıt kalır. Kitap bilgisi (ad, müellif, ilim dalı, cilt) yalnız kütüphanede
- *   bulunan kitaplara uygulanır; kütüphanede olmayan kitabın son sayfası atlanır, işaretleri yine eklenir.
+ * - **Kişisel** yedek: birleştirilir. Yedekteki kayıt cihazda yoksa eklenir; aynı kayıt farklıysa yenisi kalır
+ *   (eski yedek yeni notun üstüne yazılmaz, 4.3.0, K106); cihazda olup yedekte olmayan kayıt kalır. Kütüphanede olmayan kitabın bilgisi ve
+ *   son sayfası kitap eklenene kadar bekler ([tr.mehaz.app.core.database.kitap.BekleyenKitaplar]), işaretleri hemen eklenir.
  *
  * [yedekVt], [Yedek.ac] ile açılmış kopyadır; eski şemadaysa önce bu kopyada güncel şemaya yükseltilir.
  */
@@ -41,7 +41,7 @@ class GeriYukleme(private val vt: Veritabani) {
         val ayar: Degisim,
         /** Tam yedekte: cihazda olup yedekte olmayan, silinecek kitapların adları. */
         val gidecekKitaplar: List<String>,
-        /** Kişisel yedekte: yedekte adı geçen ama kütüphanede olmayan kitaplar (bilgisi ve son sayfası uygulanmaz). */
+        /** Kişisel yedekte: yedekte adı geçen ama kütüphanede olmayan kitaplar (bilgisi ve son sayfası kitap eklenince gelir). */
         val eksikKitaplar: List<String>,
         /** Değişmeden önce alınacak kopyanın yaklaşık boyutu ve yedeğin uygulanması için gereken boş yer. */
         val gerekenYer: Long,
@@ -54,17 +54,19 @@ class GeriYukleme(private val vt: Veritabani) {
         /** Saklanan sayfa tercümeleri (v20, K99). */
         val tercume: Degisim = Degisim(0, 0, 0),
         val soru: Degisim = Degisim(0, 0, 0),
+        /** Kişisel yedekte [eksikKitaplar]dan ilk kez beklemeye alınacaklar. */
+        val bekleyecek: Int = 0,
     ) {
         val degisiklikYok: Boolean
-            get() = listOf(kitap, konum, yerImi, vurgu, pasaj, ayar, baslik, duzeltme, etiket, tercume, soru).all { it.bos }
+            get() = listOf(kitap, konum, yerImi, vurgu, pasaj, ayar, baslik, duzeltme, etiket, tercume, soru).all { it.bos } && bekleyecek == 0
     }
 
     /** Yedek kopyasını güncel şemaya yükseltir (kopyada; özgün yedek dosyasına dokunulmaz). */
     fun hazirla(yedekVt: File) {
         val onceki = Veritabani.ac(yedekVt).use { y ->
-            GecisYoneticisi.uygula(y, KutuphaneSemasi.GECISLER, File(yedekVt.parentFile, "gecis")).onceki
+            // Bu zaten bir kopyadır: yükseltmeden önce ikinci kopya alınmaz.
+            GecisYoneticisi.uygula(y, KutuphaneSemasi.GECISLER, yedekVt.parentFile) { _, _ -> }.onceki
         }
-        File(yedekVt.parentFile, "gecis").deleteRecursively()
         // 1.24.0 (K66): v9'dan eski yedekte baskı ve şerh bağı yoktur (NULL). Geri yüklemede cihazdaki değerler
         // silinmesin diye kopyaya cihazdakiler yazılır (yalnız kopya; özgün yedek dosyasına dokunulmaz).
         if (onceki in 1 until BASKI_SURUMU) {
@@ -84,6 +86,10 @@ class GeriYukleme(private val vt: Veritabani) {
                        lang_mixed=coalesce((SELECT m.lang_mixed FROM main.book m WHERE m.id=book.id), lang_mixed)""",
                 )
             }
+        }
+        // 4.3.0 (v23): eski yedek hangi kitabın Kürtçe olduğunu bilmez.
+        if (onceki in 1 until KURTCE_SURUMU) {
+            ekli(yedekVt) { vt.calistir("UPDATE y.book SET kurdish=coalesce((SELECT m.kurdish FROM main.book m WHERE m.id=book.id), 0)") }
         }
     }
 
@@ -119,13 +125,13 @@ class GeriYukleme(private val vt: Veritabani) {
         }
         Plan(
             kapsam, mevcut, yedek,
-            kitap = Degisim(0, n(KITAP_FARKLI), 0),
+            kitap = Degisim(0, n("$KITAP_FARKLI AND $KITAP_YENI"), 0),
             konum = Degisim(
                 n("SELECT count(*) FROM y.position s WHERE s.book_id IN (SELECT id FROM main.book) AND NOT EXISTS (SELECT 1 FROM main.position m WHERE m.book_id=s.book_id)"),
-                n(KONUM_FARKLI), 0,
+                n("$KONUM_FARKLI AND s.updated_at>m.updated_at"), 0,
             ),
             yerImi = Degisim(n("SELECT count(*) FROM y.bookmark s WHERE NOT EXISTS (SELECT 1 FROM main.bookmark m WHERE m.id=s.id OR (m.book_id=s.book_id AND m.page_no=s.page_no))"), 0, 0),
-            vurgu = Degisim(n("SELECT count(*) FROM y.highlight s WHERE NOT EXISTS (SELECT 1 FROM main.highlight m WHERE m.id=s.id)"), n(VURGU_FARKLI), 0),
+            vurgu = Degisim(n("SELECT count(*) FROM y.highlight s WHERE NOT EXISTS (SELECT 1 FROM main.highlight m WHERE m.id=s.id)"), n("$VURGU_FARKLI AND $VURGU_YENI"), 0),
             pasaj = Degisim(
                 n("SELECT count(*) FROM y.saved_passage s WHERE NOT EXISTS (SELECT 1 FROM main.saved_passage m WHERE m.id=s.id OR (m.book_id=s.book_id AND m.page_no=s.page_no AND m.quote=s.quote))"),
                 n(PASAJ_FARKLI_BIRLESTIRME), 0,
@@ -145,6 +151,7 @@ class GeriYukleme(private val vt: Veritabani) {
             gidecekKitaplar = emptyList(),
             eksikKitaplar = vt.sorgu("SELECT title FROM y.book s WHERE NOT EXISTS (SELECT 1 FROM main.book m WHERE m.id=s.id) ORDER BY title") { it.metin(0) ?: "" },
             gerekenYer = gereken,
+            bekleyecek = n("SELECT count(*) FROM (SELECT id FROM y.book UNION SELECT id FROM y.book_wait) s WHERE s.id NOT IN (SELECT id FROM main.book) AND s.id NOT IN (SELECT id FROM main.book_wait)"),
         )
     }
 
@@ -173,10 +180,10 @@ class GeriYukleme(private val vt: Veritabani) {
 
     private fun tamDegistir() {
         // Çocuk tablolardan başlayarak boşalt, sonra ana tablolardan başlayarak yedektekini yaz.
-        for (t in listOf("search_index", "position", "toc", "toc_user", "page", "book", "bookmark", "highlight", "saved_passage", "pref", "page_edit", "tag", "page_tr", "page_ask", "asked")) {
+        for (t in listOf("book_wait", "toc_wait", "search_index", "position", "toc", "toc_user", "page", "book", "bookmark", "highlight", "saved_passage", "pref", "page_edit", "tag", "page_tr", "page_ask", "asked")) {
             vt.calistir("DELETE FROM main.$t")
         }
-        for (t in listOf("book", "page", "toc", "toc_user", "position", "bookmark", "highlight", "saved_passage", "pref", "page_edit", "tag", "page_tr", "page_ask", "asked")) {
+        for (t in listOf("book", "page", "toc", "toc_user", "position", "bookmark", "highlight", "saved_passage", "pref", "page_edit", "tag", "page_tr", "page_ask", "asked", "book_wait", "toc_wait")) {
             vt.calistir("INSERT INTO main.$t SELECT * FROM y.$t")
         }
         // Arama dizini yedekte yoktur; kitaplar geri gelince yeniden kurulur.
@@ -186,17 +193,29 @@ class GeriYukleme(private val vt: Veritabani) {
         vt.calistir(
             // K73: dal değişiyorsa "otomatik" işareti yedektekinden gelir; değişmiyorsa cihazdaki kalır.
             """UPDATE main.book SET category_auto=CASE WHEN main.book.category IS s.category THEN main.book.category_auto ELSE s.category_auto END,
-                  title=s.title, title_ar=s.title_ar, author=s.author, lang=s.lang, lang_mixed=s.lang_mixed, category=s.category, volume=s.volume, edition=s.edition, commentary_of=s.commentary_of, same_work=s.same_work, archived_at=s.archived_at
-               FROM y.book s WHERE main.book.id=s.id AND ($KITAP_FARK_KOSULU)""",
+                  title=s.title, title_ar=s.title_ar, author=s.author, lang=s.lang, lang_mixed=s.lang_mixed, kurdish=s.kurdish, category=s.category, volume=s.volume, edition=s.edition, commentary_of=s.commentary_of, same_work=s.same_work, archived_at=s.archived_at, edited_at=s.edited_at
+               FROM y.book s WHERE main.book.id=s.id AND (${KITAP_FARKI.replace("m.", "main.book.")}) AND ${KITAP_YENI.replace("m.", "main.book.")}""",
         )
         vt.calistir(
             """INSERT INTO main.position(book_id,page_no,updated_at)
                SELECT book_id,page_no,updated_at FROM y.position WHERE book_id IN (SELECT id FROM main.book)
-               ON CONFLICT(book_id) DO UPDATE SET page_no=excluded.page_no, updated_at=excluded.updated_at""",
+               ON CONFLICT(book_id) DO UPDATE SET page_no=excluded.page_no, updated_at=excluded.updated_at WHERE excluded.updated_at>position.updated_at""",
         )
         vt.calistir("INSERT OR IGNORE INTO main.bookmark SELECT * FROM y.bookmark")
         // 3.0.0 (K76): kullanıcının İçindekiler başlıkları; yalnız cihazda bulunan kitaplara, kimlik yoksa eklenir.
         vt.calistir("INSERT OR IGNORE INTO main.toc_user SELECT * FROM y.toc_user WHERE book_id IN (SELECT id FROM main.book)")
+        // 4.3.0 (v23): telefonda olmayan kitapların bilgisi, son sayfası ve başlıkları kitap eklenene kadar bekler.
+        vt.calistir(
+            """INSERT INTO main.book_wait($BEKLEYEN)
+               SELECT s.id,s.title,s.title_ar,s.author,s.lang,s.lang_mixed,s.kurdish,s.category,s.category_auto,s.volume,s.edition,s.commentary_of,s.same_work,s.archived_at,s.edited_at,s.source_kind,s.source_name,s.repo_path,p.page_no,p.updated_at
+               FROM y.book s LEFT JOIN y.position p ON p.book_id=s.id WHERE s.id NOT IN (SELECT id FROM main.book)
+               UNION ALL SELECT $BEKLEYEN FROM y.book_wait WHERE id NOT IN (SELECT id FROM main.book) AND id NOT IN (SELECT id FROM y.book)
+               ON CONFLICT(id) DO UPDATE SET ${BEKLEYEN.split(',').drop(1).joinToString(",") { "$it=excluded.$it" }}
+               WHERE coalesce(excluded.edited_at,0)>coalesce(book_wait.edited_at,0) OR coalesce(excluded.edited_at,0)=coalesce(book_wait.edited_at,0) AND coalesce(excluded.read_at,0)>coalesce(book_wait.read_at,0)""",
+        )
+        for (t in listOf("toc_user", "toc_wait")) {
+            vt.calistir("INSERT OR IGNORE INTO main.toc_wait(id,book_id,page_no,title,level,hidden,created_at) SELECT id,book_id,page_no,title,level,hidden,created_at FROM y.$t WHERE book_id IN (SELECT id FROM main.book_wait)")
+        }
         // 3.0.3 (v13): düzeltilen ve kontrol edilen sayfalar. Aynı sayfada iki kayıt varsa yenisi kalır; kitabı kütüphanede
         // olmayan kayıt da saklanır, kitap yeniden eklenince uygulanır.
         vt.calistir(
@@ -207,8 +226,8 @@ class GeriYukleme(private val vt: Veritabani) {
         )
         vt.calistir(
             """UPDATE main.highlight SET book_id=s.book_id, page_no=s.page_no, block=s.block, start=s.start, "end"=s."end",
-                  color=s.color, quote=s.quote, note=s.note, text_revision=s.text_revision, created_at=s.created_at
-               FROM y.highlight s WHERE main.highlight.id=s.id""",
+                  color=s.color, quote=s.quote, note=s.note, text_revision=s.text_revision, created_at=s.created_at, updated_at=s.updated_at
+               FROM y.highlight s WHERE main.highlight.id=s.id AND ${VURGU_YENI.replace("m.", "main.highlight.")}""",
         )
         vt.calistir("INSERT OR IGNORE INTO main.highlight SELECT * FROM y.highlight")
         vt.calistir(
@@ -287,13 +306,18 @@ class GeriYukleme(private val vt: Veritabani) {
                 "(s.kind='passage' AND EXISTS (SELECT 1 FROM y.saved_passage b WHERE b.id=s.ref AND NOT EXISTS (SELECT 1 FROM main.saved_passage o WHERE o.book_id=b.book_id AND o.page_no=b.page_no AND o.quote=b.quote))))"
         /** Kitap dilinin elle seçilebildiği şema (v12, 3.0.0). */
         const val DIL_SURUMU = 12
-        const val KITAP_FARK_KOSULU =
-            "main.book.title IS NOT s.title OR main.book.lang IS NOT s.lang OR main.book.lang_mixed IS NOT s.lang_mixed OR main.book.title_ar IS NOT s.title_ar OR main.book.author IS NOT s.author OR main.book.category IS NOT s.category OR main.book.volume IS NOT s.volume OR main.book.edition IS NOT s.edition OR main.book.commentary_of IS NOT s.commentary_of OR main.book.same_work IS NOT s.same_work OR main.book.archived_at IS NOT s.archived_at"
+        /** Kürtçe işaretinin geldiği şema (v23, 4.3.0). */
+        const val KURTCE_SURUMU = 23
+        val KITAP_FARKI = listOf("title", "title_ar", "author", "lang", "lang_mixed", "kurdish", "category", "volume", "edition", "commentary_of", "same_work", "archived_at").joinToString(" OR ") { "m.$it IS NOT s.$it" }
+        /** Kitap bilgisi telefonda daha sonra değiştirilmişse yedekteki uygulanmaz; an bilinmiyorsa (4.3.0 öncesi) yedekteki gelir. */
+        const val KITAP_YENI = "(m.edited_at IS NULL OR s.edited_at>m.edited_at)"
+        /** Vurgunun ve notunun yenisi kalır. */
+        const val VURGU_YENI = "coalesce(s.updated_at,s.created_at)>coalesce(m.updated_at,m.created_at)"
+        const val BEKLEYEN = "id,title,title_ar,author,lang,lang_mixed,kurdish,category,category_auto,volume,edition,commentary_of,same_work,archived_at,edited_at,source_kind,source_name,repo_path,page_no,read_at"
         const val SORU_AYNI = "m.key=s.key AND m.scope=s.scope"
         const val SORU_FARKLI = "SELECT count(*) FROM main.asked m JOIN y.asked s ON $SORU_AYNI WHERE m.body<>s.body"
         const val SORU_YENI = "((s.body<>'')>(m.body<>'') OR (s.body<>'')=(m.body<>'') AND s.created_at>m.created_at)"
-        const val KITAP_FARKLI =
-            "SELECT count(*) FROM main.book m JOIN y.book s ON s.id=m.id WHERE m.title IS NOT s.title OR m.lang IS NOT s.lang OR m.lang_mixed IS NOT s.lang_mixed OR m.title_ar IS NOT s.title_ar OR m.author IS NOT s.author OR m.category IS NOT s.category OR m.volume IS NOT s.volume OR m.edition IS NOT s.edition OR m.commentary_of IS NOT s.commentary_of OR m.same_work IS NOT s.same_work OR m.archived_at IS NOT s.archived_at"
+        val KITAP_FARKLI = "SELECT count(*) FROM main.book m JOIN y.book s ON s.id=m.id WHERE ($KITAP_FARKI)"
         const val BASLIK_FARKLI =
             "SELECT count(*) FROM main.toc_user m JOIN y.toc_user s ON s.id=m.id WHERE m.book_id IS NOT s.book_id OR m.page_no<>s.page_no OR m.title IS NOT s.title OR m.level<>s.level OR m.hidden<>s.hidden"
         const val DUZELTME_FARKLI =
@@ -301,7 +325,7 @@ class GeriYukleme(private val vt: Veritabani) {
         const val KONUM_FARKLI =
             "SELECT count(*) FROM main.position m JOIN y.position s ON s.book_id=m.book_id WHERE m.page_no<>s.page_no"
         const val VURGU_FARKLI =
-            "SELECT count(*) FROM main.highlight m JOIN y.highlight s ON s.id=m.id WHERE m.book_id IS NOT s.book_id OR m.page_no<>s.page_no OR m.block<>s.block OR m.start<>s.start OR m.\"end\"<>s.\"end\" OR m.color<>s.color OR m.quote IS NOT s.quote OR m.note IS NOT s.note"
+            "SELECT count(*) FROM main.highlight m JOIN y.highlight s ON s.id=m.id WHERE (m.book_id IS NOT s.book_id OR m.page_no<>s.page_no OR m.block<>s.block OR m.start<>s.start OR m.\"end\"<>s.\"end\" OR m.color<>s.color OR m.quote IS NOT s.quote OR m.note IS NOT s.note)"
         const val PASAJ_FARKLI_ICIN =
             "SELECT count(*) FROM main.saved_passage m JOIN y.saved_passage s ON s.id=m.id WHERE (m.book_id IS NOT s.book_id OR m.page_no<>s.page_no OR m.quote IS NOT s.quote OR m.marks IS NOT s.marks OR m.terms IS NOT s.terms)"
         const val PASAJ_FARKLI = PASAJ_FARKLI_ICIN

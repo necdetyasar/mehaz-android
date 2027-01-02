@@ -63,6 +63,7 @@ object HataKodlari {
         HataKodu("OZGUN_SILINDI", KayitTuru.ISLEM, "Orijinal dosya silindi", "Seçilen orijinal dosyalar silindi; kitapların metni ve notlar kaldı."),
         HataKodu("KITAP_EKLENDI", KayitTuru.ISLEM, "Kitap eklendi", "Kitap ya da kütüphane dosyası eklendi."),
         HataKodu("KITAP_SILINDI", KayitTuru.ISLEM, "Kitap silindi", "Bir kitap kütüphaneden silindi."),
+        HataKodu("KAYIT_BEKLIYOR", KayitTuru.HATA, "Not yazılamadı", "Notlar bir süre kaydedilemedi; yer yoksa yer aç."),
         HataKodu("YEDEK_ALINDI", KayitTuru.ISLEM, "Yedek alındı", "Yedek dosyası yazıldı ve denetlendi."),
         HataKodu("GERI_YUKLENDI", KayitTuru.ISLEM, "Yedek geri yüklendi", "Öncesinde şimdiki verinin kopyası alındı."),
         HataKodu("PIL_KULLANIMI", KayitTuru.ISLEM, "Pil kullanımı", "Süren işin başı ile sonu arasında pilden giden; ekran ve telefonun diğer işleri de içindedir. Şarjdayken ölçülmez."),

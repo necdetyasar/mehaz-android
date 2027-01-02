@@ -45,7 +45,14 @@ data class KitapKaydi(
     val kontrolSayfa: Int = 0,
     /** Şamile kitabının listedeki numarası (K95). */
     val samile: Int? = null,
+    /** Kitap Kürtçedir (v23); [dil] yazının yönünü söyler. */
+    val kurtce: Boolean = false,
+    /** Kullanıcının kendi kitap deposundaki yolu (v23). */
+    val depoYolu: String? = null,
 ) {
+    /** Kullanıcının gördüğü dil: "tr", "ar" ya da "ku". */
+    val dilKodu: String get() = if (kurtce) "ku" else dil
+
     /** Okunan kısım yüzdesi (son okunan sayfa dahil); hiç açılmadıysa null. */
     val yuzde: Int?
         get() = konumSirasi?.let { if (sayfaSayisi <= 0) null else ((it + 1) * 100 / sayfaSayisi).coerceIn(0, 100) }
@@ -59,7 +66,7 @@ data class KitapBilgisi(
     val cilt: String?,
     val baski: String? = null,
     val serhEttigi: String? = null,
-    /** 3.0.0 (11.6): kitabın dili elle: "tr", "ar"; null = değişmez. [karma] yalnız "tr" ile. */
+    /** Kitabın dili elle: "tr", "ar", "ku" (yazının yönü değişmez); null = değişmez. [karma] yalnız "tr" ile. */
     val dil: String? = null,
     val karma: Boolean = false,
     /** [KitapKaydi.ayniEser] gibi. */
@@ -75,7 +82,7 @@ data class KitapBilgisi(
         serhEttigi != null && !KIMLIK.matches(serhEttigi) -> "Şerh ettiği kitap geçersiz."
         !ayniEser.isNullOrEmpty() && !KIMLIK.matches(ayniEser) -> "Aynı eser geçersiz."
         dal != null && !DAL.matches(dal) -> "İlim dalı geçersiz."
-        dil != null && dil !in setOf("tr", "ar") -> "Dil geçersiz."
+        dil != null && dil !in setOf("tr", "ar", "ku") -> "Dil geçersiz."
         karma && dil != "tr" -> "Karma dil yalnız Türkçe metinle seçilir."
         listOfNotNull(baslik, muellif, cilt, baski).any { s -> s.any { it.isISOControl() } } -> "Satır sonu ve görünmez karakter kullanılamaz."
         else -> null
@@ -118,7 +125,7 @@ class Kitaplik(private val vt: Veritabani, private val saat: () -> Long = System
                b.added_at, pos.page_no,
                (SELECT idx FROM page p WHERE p.book_id=b.id AND p.no=pos.page_no),
                pos.updated_at, b.archived_at, b.edition, b.commentary_of, b.category_auto, b.source_kind, b.lang_mixed,
-               ${KitapSayilari.sutun("ocr")}, ${KitapSayilari.sutun("checked")}, b.source_name, b.same_work
+               ${KitapSayilari.sutun("ocr")}, ${KitapSayilari.sutun("checked")}, b.source_name, b.same_work, b.kurdish, b.repo_path
         FROM book b LEFT JOIN book_stat bs ON bs.book_id=b.id LEFT JOIN position pos ON pos.book_id=b.id
     """.trimIndent()
 
@@ -149,6 +156,8 @@ class Kitaplik(private val vt: Veritabani, private val saat: () -> Long = System
         kontrolSayfa = s.int(22),
         samile = SamileListesi.kaynakNo(s.metin(23)),
         ayniEser = s.metin(24),
+        kurtce = s.int(25) == 1,
+        depoYolu = s.metin(26),
     )
 
     /** Bütün kitaplar, eklenme sırasıyla. */
@@ -161,7 +170,7 @@ class Kitaplik(private val vt: Veritabani, private val saat: () -> Long = System
      * sayfalar, arama dizini, konum ve kişisel kayıtlar olduğu gibi kalır. Kitap yoksa false.
      */
     fun arsivle(id: String, arsivde: Boolean): Boolean =
-        vt.calistir("UPDATE book SET archived_at=? WHERE id=?", if (arsivde) saat() else null, id) == 1
+        saat().let { an -> vt.calistir("UPDATE book SET archived_at=?, edited_at=? WHERE id=?", if (arsivde) an else null, an, id) == 1 }
 
     /** Kitap bilgisini değiştirir. Geçersiz bilgide [IllegalArgumentException]; kitap yoksa false. */
     fun bilgiGuncelle(id: String, bilgi: KitapBilgisi): Boolean {
@@ -173,8 +182,8 @@ class Kitaplik(private val vt: Veritabani, private val saat: () -> Long = System
         // kitap metni ve arama dizini değişmez. Kullanıcı bilgiyi kaydedince dal onaylanmış sayılır (K73).
         return vt.calistir(
             "UPDATE book SET title=?, author=?, category=?, volume=?, edition=?, commentary_of=?, same_work=?, category_auto=0, " +
-                "lang=coalesce(?, lang), lang_mixed=coalesce(?, lang_mixed) WHERE id=?",
-            b.baslik, b.muellif, b.dal, b.cilt, b.baski, b.serhEttigi, b.ayniEser, b.dil, b.dil?.let { if (b.karma) 1 else 0 }, id,
+                "lang=coalesce(?, lang), lang_mixed=coalesce(?, lang_mixed), kurdish=coalesce(?, kurdish), edited_at=? WHERE id=?",
+            b.baslik, b.muellif, b.dal, b.cilt, b.baski, b.serhEttigi, b.ayniEser, b.dil?.takeIf { it != "ku" }, b.dil?.let { if (b.karma) 1 else 0 }, b.dil?.let { if (it == "ku") 1 else 0 }, saat(), id,
         ) == 1
     }
 

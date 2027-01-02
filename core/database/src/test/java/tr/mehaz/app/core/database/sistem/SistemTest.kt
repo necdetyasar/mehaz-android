@@ -115,6 +115,18 @@ class SistemTest {
         assertTrue(ice2.exists())
     }
 
+    /** F6 (4.3.0): her türden son üç kopya kalır; tanınmayan dosyaya dokunulmaz. */
+    @Test fun guvenlikKopyalariYigilmaz() {
+        val kok = klasor.newFolder("kok2")
+        val d = File(kok, "files/yedek").apply { mkdirs() }
+        fun kopya(ad: String, z: Long) = File(d, ad).apply { writeText("x"); setLastModified(z * 1000) }
+        val geri = (1..5L).map { kopya("geri-yukleme-oncesi-$it.db", it) }
+        val silme = (1..4L).map { kopya("defterim-silme-$it.json", it) }
+        val baskasi = (1..5L).map { kopya("notlarim-$it.txt", it) }
+        assertEquals(3, Temizlik(kok).eskiKopyalariSil(d))
+        assertEquals((geri.takeLast(3) + silme.takeLast(3) + baskasi).toSet(), d.listFiles()!!.toSet())
+    }
+
     @Test fun depolamaDagilimiGercekSayfalardan() {
         val vt = KutuphaneSemasi.ac(File(klasor.root, "library.db"), File(klasor.root, "y"))
         vt.use {

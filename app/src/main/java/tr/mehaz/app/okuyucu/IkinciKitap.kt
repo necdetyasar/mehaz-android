@@ -70,7 +70,6 @@ internal class IkinciKitap(
     /** Dikey yerleşim: üstte birinci okuyucu, altta bu. */
     private val dikey: LinearLayout,
     val kitapId: String,
-    private val durumJson: () -> String?,
     private val ustKitap: String,
     private val ustSayfa: () -> Int?,
     private val altBosluk: () -> Int,
@@ -130,11 +129,12 @@ internal class IkinciKitap(
                     val k = KutuphaneDeposu.kitaplik(app)
                     val konum = KutuphaneDeposu.bekleyenKonum(kitapId) ?: KutuphaneDeposu.yazici.submit<Int?> { KutuphaneDeposu.bekleyenKonum(kitapId) ?: k.konum(kitapId) }.get()
                     yazilan = konum
+                    val durum = KutuphaneDeposu.yazici.submit<String> { KutuphaneDeposu.okuyucuDurumuOku(app, kitapId) }.get()
                     val kayit = k.kitap(kitapId)
                     // İlk açılışta üstteki bahsin yeri aranır; daha önce okunduysa kaldığı yerden açılır.
                     val sayfa = konum ?: ayniBahis() ?: kayit?.ilkSayfa
                     Kopru.baslatYaniti(
-                        id = istek.id, metaJson = k.okuyucuMeta(kitapId, KutuphaneListesi.okuyucuTonu(kayit?.dal))!!, durumJson = Kopru.okuyucuDurumu(durumJson(), kitapId, konum),
+                        id = istek.id, metaJson = k.okuyucuMeta(kitapId, KutuphaneListesi.okuyucuTonu(kayit?.dal))!!, durumJson = Kopru.okuyucuDurumu(durum, kitapId, konum),
                         kitap = kitapId, sayfaNo = sayfa, ustBosluk = 0, altBosluk = altBosluk(), kitaptaAra = true, kapakRengi = kayit?.let { KutuphaneListesi.kapakRengi(it) }, cilt = kayit?.cilt, ikinci = true,
                     )
                 }.onFailure { Log.e(ETIKET, "İkinci kitap açılamadı", it) }.getOrNull()

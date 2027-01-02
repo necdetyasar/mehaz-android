@@ -44,7 +44,6 @@ import androidx.compose.runtime.setValue
 class OkuyucuActivity : ComponentActivity() {
     private lateinit var webView: OkuyucuWebView
     private lateinit var kitaplik: Kitaplik
-    private lateinit var depo: OkuyucuDurumDeposu
     private lateinit var kitapId: String
     /** Defterim'den açılınca gidilecek sayfa; yoksa son okunan sayfa. */
     private var acilacakSayfa: Int? = null
@@ -80,6 +79,7 @@ class OkuyucuActivity : ComponentActivity() {
      */
     @Volatile private var durumYuklendi = false
     @Volatile private var yazilanDurum: String? = null
+    private var kayitUyarisi = false
 
     private val ana = Handler(Looper.getMainLooper())
     private val arkaPlan = Executors.newSingleThreadExecutor()
@@ -117,7 +117,6 @@ class OkuyucuActivity : ComponentActivity() {
         aramaTerimleri = if (acilacakSayfa != null) Kopru.aramaTerimleri(intent.getStringArrayListExtra(EK_ARAMA)) else null
         defterden = acilacakSayfa != null && intent.getBooleanExtra(EK_DEFTER, false)
         vurguId = if (defterden) intent.getStringExtra(EK_VURGU) else null
-        depo = OkuyucuDurumDeposu(File(filesDir, "okuyucu"))
         // Kitap bilgisi ve son konum, WebView yüklenirken arka planda okunur (Görev 2.3).
         hazirlik = arkaPlan.submit<Unit> {
             val k = KutuphaneDeposu.kitaplik(applicationContext)
@@ -126,10 +125,10 @@ class OkuyucuActivity : ComponentActivity() {
             sonKonum = KutuphaneDeposu.bekleyenKonum(id)
                 ?: KutuphaneDeposu.yazici.submit<Int?> { KutuphaneDeposu.bekleyenKonum(id) ?: k.konum(id) }.get()
             yazilanKonum = sonKonum
-            // Ayar ve işaretler de bekleyen yazmalarla aynı sırada okunur; eski durum.json bir kez taşınır.
+            // Ayarlar ve bu kitabın işaretleri de bekleyen yazmalarla aynı sırada okunur.
             val app = applicationContext
             kayitliDurum = runCatching {
-                KutuphaneDeposu.yazici.submit<String> { KutuphaneDeposu.okuyucuDurumuOku(app, depo) }.get()
+                KutuphaneDeposu.yazici.submit<String> { KutuphaneDeposu.okuyucuDurumuOku(app, id) }.get()
             }.onFailure { Log.e(ETIKET, "Okuyucu ayar ve işaretleri okunamadı", it) }.getOrNull()
             durumYuklendi = kayitliDurum != null
             yazilanDurum = kayitliDurum
@@ -188,6 +187,10 @@ class OkuyucuActivity : ComponentActivity() {
             val istek = Kopru.cozumle(mesaj.data)
             if (istek == null) {
                 Log.w(ETIKET, "Geçersiz köprü mesajı yok sayıldı (${mesaj.data?.length ?: 0} karakter)")
+                if (Kopru.kayitMesaji(mesaj.data) && !kayitUyarisi) {
+                    kayitUyarisi = true
+                    KutuphaneDeposu.uyar(applicationContext, "Son notlar kaydedilemedi.")
+                }
                 return@addWebMessageListener
             }
             yanitci = yanit
@@ -355,7 +358,7 @@ class OkuyucuActivity : ComponentActivity() {
         val ayrik = Kopru.kaydiAyir(durumJson, kitapId)
         if (durumYuklendi && ayrik.durumJson != yazilanDurum) {
             yazilanDurum = ayrik.durumJson
-            KutuphaneDeposu.durumYaz(applicationContext, ayrik.durumJson)
+            KutuphaneDeposu.durumYaz(applicationContext, kitapId, ayrik.durumJson)
         }
         val konum = ayrik.konum ?: return
         if (konum == yazilanKonum || metaJson == null) return
@@ -439,7 +442,7 @@ class OkuyucuActivity : ComponentActivity() {
         ikiliKayit().edit().putString(kitapId, id).putString(id, kitapId).apply()
         sonAyar = null
         ikinci = IkinciKitap(
-            this, dikey!!, id, durumJson = { yazilanDurum }, ustKitap = kitapId, ustSayfa = { yazilanKonum }, altBosluk = { altBosluk },
+            this, dikey!!, id, ustKitap = kitapId, ustSayfa = { yazilanKonum }, altBosluk = { altBosluk },
             ortak = { istek -> yanitci?.let { isle(istek, it) } }, kapat = ::ikinciKapat,
         )
         yanitci?.postMessage(Kopru.ikili(true))
@@ -491,6 +494,7 @@ class OkuyucuActivity : ComponentActivity() {
                         if (isDestroyed) return@post
                         if (tamam) {
                             yanitci?.postMessage(Kopru.SIFIRLA)
+                            ikinci?.gonder(Kopru.SIFIRLA)
                         } else {
                             android.widget.Toast.makeText(this, "Önce kopya alınamadı; hiçbir şey silinmedi.", android.widget.Toast.LENGTH_LONG).show()
                         }

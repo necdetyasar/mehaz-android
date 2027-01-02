@@ -16,7 +16,8 @@
 | `v20-uc-kip.sql` | library.db geçiş 20: Mim'in tabloları kalkar (v7, v8, v15–v17); metin kopyasız `page_fts`, `book_stat`, başlık vektörleri (`sem_head`), tercümeler (`page_tr`; iki yedeğe de girer) | 4.0.0 |
 | `v21-hazirlik.sql` | library.db geçiş 21: Sor hazırlığı (`page_ask`, `ask_page`, `ask_one`); anlam dizini tabloları kalkar | 4.1.0 |
 | `v22-eski-sorular.sql` | library.db geçiş 22: eski sorular (`asked`; iki yedeğe de girer) ve aynı eserin öteki dili (`book.same_work`) | 4.2.0 |
+| `v23-kurtce-bekleyenler.sql` | library.db geçiş 23: Kürtçe işareti, kitabın depodaki yolu, kitap bilgisinin ve vurgunun son değişme anı (yedekte yenisi kalır); telefonda olmayan kitapların bekleyen bilgisi (`book_wait`, `toc_wait`; iki yedeğe de girer) | 4.3.0 |
 
 SQL dosyaları bu pakette SQLite 3.53 (FTS5 trigram açık) ile çalıştırılıp denendi. Çapraz alan kuralları (ör. aralık başı ≤ sonu, özet doğrulaması, işlenen ≤ toplam) uygulama katmanında da kontrol edilir.
 
-`v1`–`v22` dosyaları testlerle koddaki şemaya bağlıdır; silinmez ve değiştirilmez.
+`v1`–`v23` dosyaları testlerle koddaki şemaya bağlıdır; silinmez ve değiştirilmez.
