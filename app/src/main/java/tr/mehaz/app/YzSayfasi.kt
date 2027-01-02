@@ -1,7 +1,5 @@
 package tr.mehaz.app
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -57,7 +55,7 @@ import tr.mehaz.app.yz.YapayZeka
 
 /** Ayarlar › Yapay zekâ (K99, K101, K106): sağlayıcılar kullanılma sırasıyla; hangisinin çalıştığı, bugünkü kullanım ve telefondaki model. */
 @Composable
-internal fun YzSayfasi(onSaglayici: (String) -> Unit) {
+internal fun YzSayfasi(onSaglayici: (String) -> Unit, onModelBul: () -> Unit) {
     val context = LocalContext.current
     var surum by remember { mutableIntStateOf(0) }
     val haller = remember(surum, YapayZeka.surum) { YapayZeka.haller(context) }
@@ -77,12 +75,18 @@ internal fun YzSayfasi(onSaglayici: (String) -> Unit) {
             }),
         )
     }
-    TelefonGrubu()
+    AyarBasligi("Telefon modeli")
+    val modeller = remember(TelefonModeli.surum) { TelefonModeli.liste(context) }
+    val etkin = haller.none { it.hal == SaglayiciHali.ETKIN }
+    AyarGrubu(
+        *modeller.map { m -> @Composable { TelefonSatiri(m, etkin) } }.toTypedArray(),
+        { AyarSatiri(MehazIcons.search, "Model bul", onClick = onModelBul, ileri = true) },
+    )
     Not("Kitap sayfaları ve soruların açık sağlayıcılara gider; notların gitmez", modifier = Modifier)
 }
 
 @Composable
-private fun AnahtarDugmesi(ad: String, acik: Boolean, onDegis: (Boolean) -> Unit) = Switch(
+internal fun AnahtarDugmesi(ad: String, acik: Boolean, onDegis: (Boolean) -> Unit) = Switch(
     checked = acik, onCheckedChange = onDegis,
     modifier = Modifier.semantics { contentDescription = ad; stateDescription = if (acik) "Açık" else "Kapalı" },
 )
@@ -90,16 +94,18 @@ private fun AnahtarDugmesi(ad: String, acik: Boolean, onDegis: (Boolean) -> Unit
 /** "Etkin" dolu hap, "Sırada" gri hap; hakkı dolan sağlayıcıda yeniden açılacağı saat. */
 @Composable
 private fun HalEtiketi(g: YapayZeka.Gorunen) {
-    val renk = MaterialTheme.colorScheme
     when (g.hal) {
         SaglayiciHali.DOLU -> Text("Doldu · ${YapayZeka.saat(g.kadar!!)}", style = MaterialTheme.typography.bodyMedium, color = LocalMehazColors.current.warning)
-        SaglayiciHali.ETKIN, SaglayiciHali.SIRADA -> {
-            val etkin = g.hal == SaglayiciHali.ETKIN
-            Surface(shape = RoundedCornerShape(50), color = if (etkin) renk.primary else renk.onSurface.copy(alpha = 0.08f)) {
-                Text(if (etkin) "Etkin" else "Sırada", style = MaterialTheme.typography.labelLarge.kalin(), color = if (etkin) renk.onPrimary else renk.onSurfaceVariant, modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp))
-            }
-        }
+        SaglayiciHali.ETKIN, SaglayiciHali.SIRADA -> EtkinEtiketi(g.hal == SaglayiciHali.ETKIN)
         else -> Unit
+    }
+}
+
+@Composable
+internal fun EtkinEtiketi(etkin: Boolean) {
+    val renk = MaterialTheme.colorScheme
+    Surface(shape = RoundedCornerShape(50), color = if (etkin) renk.primary else renk.onSurface.copy(alpha = 0.08f)) {
+        Text(if (etkin) "Etkin" else "Sırada", style = MaterialTheme.typography.labelLarge.kalin(), color = if (etkin) renk.onPrimary else renk.onSurfaceVariant, modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp))
     }
 }
 
@@ -179,30 +185,6 @@ internal fun SaglayiciSayfasi(kimlik: String) {
         YzAyari.anahtarYaz(context, s, a); anahtarAcik = false; degisti(); dene(); null
     }
     if (modelAcik && sunulan.isNotEmpty()) ModelSirasi(sunulan.map { it.ad }, modeller, onKapat = { modelAcik = false }) { YzAyari.modellerYaz(context, s, it); modelAcik = false; degisti() }
-}
-
-/** Telefondaki yedek model (K103): sağlayıcılara ulaşılamayınca internetsiz çalışır. */
-@Composable
-private fun TelefonGrubu() {
-    val context = LocalContext.current
-    val t = remember { TelefonModeli.tarif(context) }
-    val kurulu = remember(TelefonModeli.surum) { TelefonModeli.kurulu(context) }
-    var tarif by remember { mutableStateOf(false) }
-    var kaldir by remember { mutableStateOf(false) }
-    val secici = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u -> u?.let { TelefonModeli.ekle(context, it) } }
-    val ekleniyor = TelefonModeli.ekleniyor
-    AyarBasligi("Telefon modeli")
-    AyarGrubu({
-        if (kurulu && ekleniyor == null) ModelSatiri(
-            t.ad, t.boy, remember(TelefonModeli.surum) { TelefonModeli.aktif(context) }, onDegis = { TelefonModeli.aktif(context, it) },
-            menu = listOf("Kaldır" to { kaldir = true }),
-        ) else AyarSatiri(
-            MehazIcons.plus, "Model ekle", alt = ekleniyor?.let { "%$it" }, onClick = if (ekleniyor == null) ({ tarif = true }) else null,
-        )
-    })
-    TelefonModeli.hata?.let { Not(it, renk = MaterialTheme.colorScheme.error) }
-    if (tarif) TarifPenceresi(Tarif(t.ad, t.boy, t.adres, listOf(t.dosya)), onKapat = { tarif = false }) { tarif = false; secici.launch(arrayOf("*/*")) }
-    if (kaldir) KaldirPenceresi(t.ad, t.boy, onKapat = { kaldir = false }) { TelefonModeli.kaldir(context); kaldir = false }
 }
 
 /** Tek yazı kutulu pencere; [onKaydet] hata iletisi döndürürse kutu açık kalır. */

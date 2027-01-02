@@ -65,6 +65,7 @@ import tr.mehaz.app.core.designsystem.kalin
 enum class MenuSayfa(val title: String) {
     GORUNUM("Görünüm"),
     YAPAY_ZEKA("Yapay zekâ"),
+    MODEL_BUL("Model bul"),
     /** Başlığı sağlayıcının adıdır ([MenuState.saglayici]). */
     SAGLAYICI("Sağlayıcı"),
     KITAP_DEPOSU("Kitap deposu"),
@@ -150,7 +151,8 @@ fun MenuScreen(
         SubpageHeader(if (sayfa == MenuSayfa.SAGLAYICI) tr.mehaz.app.yz.YzAyari.saglayici(context, state.saglayici).ad else sayfa.title, onBack = { state.geri() })
         when (sayfa) {
             MenuSayfa.GORUNUM -> GorunumSayfasi(theme, onThemeChange, glassUserEnabled, onGlassUserEnabledChange, glassExplanation)
-            MenuSayfa.YAPAY_ZEKA -> YzSayfasi { state.saglayici = it; ac(MenuSayfa.SAGLAYICI) }
+            MenuSayfa.YAPAY_ZEKA -> YzSayfasi(onSaglayici = { state.saglayici = it; ac(MenuSayfa.SAGLAYICI) }, onModelBul = { ac(MenuSayfa.MODEL_BUL) })
+            MenuSayfa.MODEL_BUL -> ModelBulSayfasi()
             MenuSayfa.SAGLAYICI -> SaglayiciSayfasi(state.saglayici)
             MenuSayfa.KITAP_DEPOSU -> KitapDeposuSayfasi()
             MenuSayfa.ARAMA -> AramaAyarSayfasi(onYapayZeka = { ac(MenuSayfa.YAPAY_ZEKA) })

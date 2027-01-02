@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Yalnız iki iş için (K100): Şamile'den kitap indirme ve yapay zekâ. Tek ağ kodu ag/Ag.kt'dir; CI izin listesini denetler. -->
+    <!-- Yalnız şunlar için (K100, K106): kitap ve telefon modeli indirme, yapay zekâ. Tek ağ kodu ag/Ag.kt'dir; CI izin listesini denetler. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Dizinleri uygulama kapalıyken de tamamlamak için (Görev 6.3 düzeltmesi, K49): bildirimli ön plan hizmeti,
@@ -27,9 +27,6 @@
         android:theme="@style/Theme.Mehaz">
         <!-- Okuyucunun tarayıcı parçası Google'a kullanım bilgisi göndermesin. -->
         <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />
-        <!-- Telefondaki çeviri modeli grafik çipinde çalışır (K103); yoksa işlemci kullanılır. -->
-        <uses-native-library android:name="libvndksupport.so" android:required="false" />
-        <uses-native-library android:name="libOpenCL.so" android:required="false" />
         <activity
             android:name=".MainActivity"
             android:windowSoftInputMode="adjustResize"
@@ -81,14 +78,15 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Telefondaki kitaplardan yerel arama dizini hazırlama (ağ kullanılmaz)" />
         </service>
-        <!-- Paket B (K75): uzun kitap ekleme (OCR) ya da Şamile indirmesi sürerken bildirim ve uyanık kalma. -->
+        <!-- Paket B (K75): uzun kitap ekleme (OCR) ya da Şamile indirmesi sürerken bildirim ve uyanık kalma; telefon modeli
+             indirmesi de (K106). -->
         <service
             android:name=".kutuphane.IceAktarmaHizmeti"
             android:exported="false"
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Kullanıcının seçtiği kitabı indirip ekleme ve taranmış sayfalarını yerel OCR ile okuma" />
+                android:value="Kullanıcının seçtiği kitabı indirip ekleme, taranmış sayfalarını yerel OCR ile okuma ve seçtiği telefon modelini indirme" />
         </service>
         <receiver
             android:name=".dizin.DizinAlicisi"

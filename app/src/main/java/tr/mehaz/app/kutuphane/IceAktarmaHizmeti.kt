@@ -16,13 +16,16 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
 import tr.mehaz.app.MainActivity
+import tr.mehaz.app.MenuSayfa
 import tr.mehaz.app.PilIsisi
 import tr.mehaz.app.R
+import tr.mehaz.app.yz.TelefonModeli
 
 /**
  * Uzun kitap ekleme (OCR) sürerken uygulamayı ve işlemciyi ayakta tutan ön plan hizmeti (Paket B, K75). İşi kendisi
  * yapmaz; [IceAktarma] işçisi çalışırken bildirimde ilerlemeyi gösterir, iş bitince kapanır. Uygulama kapatılırsa
- * iş yarıda kalır; açılışta "Sürdür" ile kaldığı yerden sürer. Şamile kitabını [IceAktarma] indirir (K100).
+ * iş yarıda kalır; açılışta "Sürdür" ile kaldığı yerden sürer. Kitabı [IceAktarma] indirir (K100), telefon modelini
+ * [TelefonModeli] (K106).
  */
 class IceAktarmaHizmeti : Service() {
     private val ana = Handler(Looper.getMainLooper())
@@ -62,11 +65,11 @@ class IceAktarmaHizmeti : Service() {
     private fun denetle() {
         if (!calisiyor) return
         // İki dosya arasındaki kısa boşlukta kapanmasın: sırada dosya varken (duraklatılmadıysa) sürer.
-        if (!IceAktarma.calisiyor && (IceAktarma.kuyruk.isEmpty() || IceAktarma.duraklatildi)) {
+        if (!IceAktarma.calisiyor && (IceAktarma.kuyruk.isEmpty() || IceAktarma.duraklatildi) && TelefonModeli.suren == null) {
             bitir()
             return
         }
-        if (IceAktarma.sogutuluyor && SystemClock.elapsedRealtime() > uyanikKal) {
+        if (IceAktarma.sogutuluyor && TelefonModeli.suren == null && SystemClock.elapsedRealtime() > uyanikKal) {
             // Soğurken işlemci uyanık tutulmaz (3.5.0, K92); ekran kapalıysa alarm yeniden baktırır.
             if (!alarmKurulu) {
                 alarmKurulu = true
@@ -104,23 +107,22 @@ class IceAktarmaHizmeti : Service() {
 
     private fun bildirim(): Notification {
         val nm = getSystemService(NotificationManager::class.java)
-        if (nm.getNotificationChannel(KANAL) == null) {
-            nm.createNotificationChannel(
-                NotificationChannel(KANAL, "Kitap ekleme", NotificationManager.IMPORTANCE_LOW).apply {
-                    description = "Kitap eklenirken (OCR) ilerlemeyi gösterir."
-                    setShowBadge(false)
-                },
-            )
-        }
+        nm.createNotificationChannel(
+            NotificationChannel(KANAL, "Kitap ve model ekleme", NotificationManager.IMPORTANCE_LOW).apply {
+                description = "Kitap ya da telefon modeli eklenirken ilerlemeyi gösterir."
+                setShowBadge(false)
+            },
+        )
+        val model = TelefonModeli.suren.takeIf { !IceAktarma.calisiyor }
         val ac = PendingIntent.getActivity(
-            this, 1, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            this, 1, if (model != null) MainActivity.ayarNiyeti(this, MenuSayfa.MODEL_BUL) else Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val (metin, yapilan, toplam) = IceAktarma.bildirimOzeti()
+        val (metin, yapilan, toplam) = model?.let { Triple("${it.model.ad} · ${TelefonModeli.yazi(it)}", (it.yapilan * 100 / it.model.bayt.coerceAtLeast(1)).toInt(), 100) } ?: IceAktarma.bildirimOzeti()
         val yazi = metin + PilIsisi.ek(this)
         return Notification.Builder(this, KANAL)
             .setSmallIcon(R.drawable.ic_launcher_monochrome)
-            .setContentTitle("Me'haz · kitap ekleniyor")
+            .setContentTitle(if (model != null) "Me'haz · model ekleniyor" else "Me'haz · kitap ekleniyor")
             .setContentText(yazi)
             .setStyle(Notification.BigTextStyle().bigText(yazi))
             .setOngoing(true)

@@ -81,7 +81,7 @@ object TercumeServisi {
     private fun telefonda(app: Context, i: Istek, ozet: String, blok: Int): Yanit {
         val metin = i.paragraflar.firstOrNull { it.blok == blok }?.metin ?: throw Durdu("Tercüme alınamadı.")
         val eski = toplu(app, i, ozet)
-        val t = eski[blok] ?: telefonCevir(app, metin).also { yaz(app, i, TOPLU, ozet, TelefonModeli.tarif(app).ad, TercumeMetni.topluYaz((eski + (blok to it)).toSortedMap())) }
+        val t = eski[blok] ?: telefonCevir(app, metin).also { yaz(app, i, TOPLU, ozet, TelefonModeli.secili(app)?.ad.orEmpty(), TercumeMetni.topluYaz((eski + (blok to it)).toSortedMap())) }
         return Yanit.Hazir(TercumeMetni.topluYaz(mapOf(blok to t)))
     }
 

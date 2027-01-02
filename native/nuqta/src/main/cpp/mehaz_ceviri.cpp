@@ -18,16 +18,31 @@ jbyteArray bayt(JNIEnv * env, const std::string & s) {
     return a;
 }
 
+// Yalnız hatalar yazılır; kitap metni günlüğe düşmez.
+void gunluk() {
+    llama_log_set([](enum ggml_log_level s, const char * m, void *) {
+        if (s == GGML_LOG_LEVEL_ERROR) __android_log_write(ANDROID_LOG_ERROR, "MehazCeviri", m);
+    }, nullptr);
+}
+
 }  // namespace
 
 extern "C" {
 
 JNIEXPORT jboolean JNICALL
+Java_tr_mehaz_app_nuqta_CeviriYerel_tanir(JNIEnv * env, jobject, jbyteArray mimari, jbyteArray sablon) {
+    return ceviri::tanir(dize(env, mimari), dize(env, sablon)) ? JNI_TRUE : JNI_FALSE;
+}
+
+JNIEXPORT jboolean JNICALL
+Java_tr_mehaz_app_nuqta_CeviriYerel_denetle(JNIEnv * env, jobject, jbyteArray yol, jbyteArray arka_uc) {
+    gunluk();
+    return ceviri::denetle(dize(env, yol), dize(env, arka_uc)) ? JNI_TRUE : JNI_FALSE;
+}
+
+JNIEXPORT jboolean JNICALL
 Java_tr_mehaz_app_nuqta_CeviriYerel_ac(JNIEnv * env, jobject, jbyteArray yol, jint baglam, jint is_sayisi, jboolean hizli, jbyteArray arka_uc) {
-    // Yalnız hatalar yazılır; kitap metni günlüğe düşmez.
-    llama_log_set([](enum ggml_log_level s, const char * m, void *) {
-        if (s == GGML_LOG_LEVEL_ERROR) __android_log_write(ANDROID_LOG_ERROR, "MehazCeviri", m);
-    }, nullptr);
+    gunluk();
     return ceviri::ac(dize(env, yol), baglam, is_sayisi, hizli == JNI_TRUE, dize(env, arka_uc)) ? JNI_TRUE : JNI_FALSE;
 }
 

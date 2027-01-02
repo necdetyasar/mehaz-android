@@ -28,7 +28,9 @@ add_library(mehaz_nuqta SHARED mehaz_nuqta.cpp)
 target_include_directories(mehaz_nuqta PRIVATE ${LLAMA_SRC}/include ${LLAMA_SRC}/ggml/include ${LLAMA_SRC}/tools/mtmd)
 target_link_libraries(mehaz_nuqta mtmd llama android log)
 
-# Telefondaki çeviri modeli (4.1.2, K103); aynı llama.cpp.
-add_library(mehaz_ceviri SHARED mehaz_ceviri.cpp)
-target_include_directories(mehaz_ceviri PRIVATE ${LLAMA_SRC}/include ${LLAMA_SRC}/ggml/include)
+# Telefondaki çeviri modeli (4.1.2, K103); aynı llama.cpp. Modelin sohbet şablonunu llama.cpp'nin jinja motoru işler (4.3.0).
+add_library(mehaz_ceviri SHARED mehaz_ceviri.cpp
+    ${LLAMA_SRC}/common/jinja/lexer.cpp ${LLAMA_SRC}/common/jinja/parser.cpp ${LLAMA_SRC}/common/jinja/runtime.cpp
+    ${LLAMA_SRC}/common/jinja/value.cpp ${LLAMA_SRC}/common/jinja/string.cpp ${LLAMA_SRC}/common/unicode.cpp ${LLAMA_SRC}/common/json.cpp)
+target_include_directories(mehaz_ceviri PRIVATE ${LLAMA_SRC}/include ${LLAMA_SRC}/ggml/include ${LLAMA_SRC}/common ${LLAMA_SRC}/src ${LLAMA_SRC}/vendor)
 target_link_libraries(mehaz_ceviri llama android log)

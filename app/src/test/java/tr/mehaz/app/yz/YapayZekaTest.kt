@@ -131,13 +131,6 @@ class YapayZekaTest {
         assertEquals(mapOf("sira" to "claude,gemini", "kapali-gemini" to true, "sinir-claude" to 50, "adres" to "https://a/v1"), y)
     }
 
-    @Test fun telefonModelininTarifi() {
-        val t = TelefonTarifi.oku(File("src/main/assets/model/telefon.json").readText())
-        assertTrue(t.bayt > 1_000_000_000 && Regex("[0-9a-f]{64}").matches(t.ozet) && t.dosya.endsWith(".gguf"))
-        assertTrue(t.istem("نص", "tr").let { "Turkish" in it && it.endsWith("نص") && "{" !in it })
-        assertTrue("Arabic" in t.istem("soru", "ar"))
-    }
-
     @Test fun openRouterinHakCevaplari() {
         assertEquals(Sonuc.Gecici(bugunluk = true), SohbetBicimi.coz(429, """{"error":{"message":"Rate limit exceeded: free-models-per-day. Add 10 credits","code":429}}"""))
         assertEquals(Sonuc.Gecici(), SohbetBicimi.coz(429, """{"error":{"message":"Rate limit exceeded: free-models-per-min.","code":429}}"""))

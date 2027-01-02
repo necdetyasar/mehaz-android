@@ -200,11 +200,34 @@ object Ag {
         }
     }
 
-    private fun istek(adres: String, anahtar: String, bas: Long): HttpURLConnection {
+    /** Herkese açık dosyanın [bas]'tan başlayan [boy] baytı; bozuk inen modelin yalnız o parçası yenilenir. */
+    fun parca(adres: String, bas: Long, boy: Int): ByteArray {
+        if (!izinli(Is.DOSYA, adres)) throw IOException("İndirilemedi.")
+        var b = istek(adres, "", bas, bas + boy - 1)
+        try {
+            var kalan = EN_COK_YONLENDIRME
+            while (b.responseCode in 300..399) {
+                val yeni = b.getHeaderField("Location")?.let { runCatching { b.url.toURI().resolve(it) }.getOrNull() }
+                if (yeni == null || yeni.scheme != "https" || kalan-- == 0) throw IOException("İndirilemedi.")
+                b.disconnect()
+                b = istek(yeni.toString(), "", bas, bas + boy - 1)
+            }
+            if (b.responseCode == 429 || b.responseCode >= 500) throw AgSorunu("Sunucu yoğun.", bekle = bekleme(b.getHeaderField("Retry-After"), b.getHeaderField("RateLimit")))
+            if (b.responseCode != 206) throw Verilmedi(b.responseCode)
+            val veri = try { b.inputStream.use { it.readNBytes(boy) } } catch (e: IOException) { throw AgSorunu("Bağlantı koptu.", e) }
+            if (veri.size != boy) throw AgSorunu("Bağlantı koptu.")
+            return veri
+        } finally {
+            b.disconnect()
+        }
+    }
+
+    /** [son]: istenen son bayt; negatifse dosyanın sonuna kadar. */
+    private fun istek(adres: String, anahtar: String, bas: Long, son: Long = -1): HttpURLConnection {
         val b = ac(adres, INDIRME_MS)
         b.setRequestProperty("Accept-Encoding", "identity")
         if (anahtar.isNotEmpty()) b.setRequestProperty("Authorization", "Bearer $anahtar")
-        if (bas > 0) b.setRequestProperty("Range", "bytes=$bas-")
+        if (bas > 0 || son >= 0) b.setRequestProperty("Range", "bytes=$bas-" + if (son >= 0) "$son" else "")
         try {
             b.responseCode
         } catch (e: IOException) {
