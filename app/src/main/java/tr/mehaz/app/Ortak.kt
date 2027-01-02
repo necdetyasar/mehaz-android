@@ -98,9 +98,9 @@ internal fun SayfaDuzeni(padding: PaddingValues, ust: @Composable ColumnScope.()
                     Modifier
                         .fillMaxWidth()
                         .drawBehind {
-                            // Başlığın arkası dolu, altında kısa bir sönme.
+                            // Başlığın ve saatin arkası dolu: kayan yazı oradan görünmez (K107); altında kısa bir sönme.
                             val boy = size.height + 8.dp.toPx()
-                            drawRect(Brush.verticalGradient((size.height - 20.dp.toPx()) / boy to zemin.copy(alpha = 0.96f), 1f to zemin.copy(alpha = 0f), endY = boy), size = Size(size.width, boy))
+                            drawRect(Brush.verticalGradient((size.height - 10.dp.toPx()) / boy to zemin, 1f to zemin.copy(alpha = 0f), endY = boy), size = Size(size.width, boy))
                         }
                         .padding(start = bas, end = son, top = padding.calculateTopPadding(), bottom = MehazTokens.Layout.CARD_GAP.dp),
                     verticalArrangement = Arrangement.spacedBy(MehazTokens.Layout.CARD_GAP.dp),
@@ -378,9 +378,9 @@ fun GizlilikMetni() {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(
                 "Notların, vurguların ve Defterim yalnız bu telefonda durur; hiçbir yere gönderilmez.",
-                "İnternete iki iş için bağlanır: yapay zekâya sormak ve Hugging Face'ten kitap ya da telefon modeli indirmek. Kitap depondan yalnız okunur, oraya hiçbir şey yazılmaz.",
+                "İnternete iki iş için bağlanır: yapay zekâya sormak ve Hugging Face'ten kitap ya da telefon modeli indirmek. Oradan yalnız okunur, hiçbir şey yazılmaz.",
                 "Kitaplarının sayfaları ve Sor'a yazdığın soru, anahtarını girdiğin yapay zekâ şirketlerine gider. Ücretsiz kullanımda şirket bunları kendi ürünleri için kullanabilir.",
-                "Yapay zekâ ve kitap deposu anahtarların bu telefonda şifreli durur; yedeğe ve kayıtlara yazılmaz.",
+                "Yapay zekâ ve Hugging Face anahtarların bu telefonda şifreli durur; yedeğe ve kayıtlara yazılmaz.",
                 "Yazı kutularında klavye öğrenmez (Gboard'da gizli kip simgesi görünür).",
                 "Kopyaladığın metin “hassas” işaretlenir; son uygulamalar ekranında içerik gizlenir.",
                 "Dikkat: klavyenin kendi mikrofonuyla (sesle yazma) söylediğin, klavyenin şirketine gidebilir.",

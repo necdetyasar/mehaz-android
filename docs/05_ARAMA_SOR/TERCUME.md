@@ -1,4 +1,4 @@
-# Tercüme ve yapay zekâ bağlantısı (4.3.0, K99, K101, K103, K106)
+# Tercüme ve yapay zekâ bağlantısı (4.3.1, K99, K101, K103, K106, K107)
 
 ## İş
 Arapça kitabı okurken **Tercüme** düğmesine basılır; sayfanın bütün ibarelerinin altına kırık manası yazılır.
@@ -15,7 +15,7 @@ okuyucu → TercumeServisi ┐
 Araştır → SorServisi     ├→ YapayZeka → Ag.kt → https sağlayıcı
 arka plan → Hazirlayici  ┘
 ```
-- Sağlayıcı tarifleri `assets/model/saglayicilar.json`'da: Gemini, Claude, ChatGPT, DeepSeek, Grok, OpenRouter, **Başka**. Çoğu OpenAI uyumlu `/chat/completions` ucudur; `bicim: claude` olan kendi `/messages` ucunu kullanır. Kodda model adı geçmez.
+- Sağlayıcı tarifleri `assets/model/saglayicilar.json`'da: Gemini, Claude, ChatGPT, DeepSeek, Grok, OpenRouter, **Diğer**. Çoğu OpenAI uyumlu `/chat/completions` ucudur; `bicim: claude` olan kendi `/messages` ucunu kullanır. Kodda model adı geçmez.
 - **Model seçimi (K106):** `isler` her iş için desen verir (`*` sürüm yerine geçer, `+` en yeni, `-` bir önceki). Uygulama sağlayıcının model listesini günde bir okur, desene uyanı kendisi seçer; yeni sürüm çıkınca uygulamayı değiştirmek gerekmez. Kullanıcı **Modeller**'den kendi sırasını seçerse o kullanılır.
 - **Açma-kapama, sıra, sınır (K106):** kapalı sağlayıcı kullanılmaz. Ücretlide günlük sınır vardır (ilk değer 1 dolar); dolunca sıradakine geçilir. Kullanım, sağlayıcının bildirdiği belirteç sayısından ve tarifteki fiyattan hesaplanır; kesin fatura sağlayıcının sitesindedir.
 - Anahtar Ayarlar › Yapay zekâ'da girilir, telefonda şifreli durur, yalnız o sağlayıcının adresine gönderilir; birden çok sağlayıcının anahtarı girilebilir.
@@ -31,7 +31,7 @@ arka plan → Hazirlayici  ┘
 - Telefondaki model sağlayıcılardan zayıftır; yalnız onlara ulaşılamayınca kullanılır.
 
 ## Telefondaki model (K103)
-- **Bulma ve indirme (K106):** Ayarlar › Yapay zekâ › **Model bul** Hugging Face'te arar. `ModelArama` inmeden bakar: motor mimariyi ve şablonu tanıyor mu, belleğin %80'ini ve boş yeri aşıyor mu (Uygun · Yavaş olabilir · Sığmaz · Açılmaz; son ikisi indirilmez). İndirme duraklar ve sürer; ilk 8, 32, 128 MB'ta açılıp açılmadığı denenir; bitince SHA-256 denetlenir ve bir cümle çevirtilir. **Dosyadan ekle** elle indirilmiş dosyayı alır.
+- **Bulma ve indirme (K106):** Ayarlar › Yapay zekâ › **Model bul** Hugging Face'te arar; arama boşken Türkçe ve Arapça etiketli çeviri modellerini listeler (K107). `ModelArama` inmeden bakar: motorun tanımadığı ya da belleğin %80'ini aşan model listeye girmez, aynı ad bir kez görünür (en çok inen), denetimi kaldırılmış türevler yalnız adıyla aranınca çıkar. Dil bilgisi yükleyenin beyanıdır. İndirme duraklar ve sürer; ilk 8, 32, 128 MB'ta açılıp açılmadığı denenir; bitince SHA-256 denetlenir ve bir cümle çevirtilir. **Dosyadan ekle** elle indirilmiş dosyayı alır.
 - `assets/model/telefon.json` yalnız önerilen modeli (parça parça özetiyle; bozuk dosyanın yalnız bozuk parçası yeniden iner), istemi ve deneme cümlesini taşır. Sohbet şablonunu modelin kendi dosyasından jinja motoru işler. Birden çok model durabilir, biri seçilidir.
 - Sağlayıcılara ulaşılamayınca okuyucu sayfanın paragraflarını sırayla ister (`yb`), biten hemen altına yazılır; sayfa değişince durur. Metin **toplu manadır**, `page_tr`'de `akici` görünüşüyle saklanır; aynı sayfa açılınca önce yine sağlayıcı denenir.
 - Kırık mana verdirilmez: denemede ibareleri birleştirdi.

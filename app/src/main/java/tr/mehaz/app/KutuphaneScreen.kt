@@ -5,7 +5,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import tr.mehaz.app.kutuphane.KitapSilmeIsi
 import tr.mehaz.app.kutuphane.OzgunDosya
 import tr.mehaz.app.kutuphane.KutuphaneDeposu
-import tr.mehaz.app.core.designsystem.kalin
 import tr.mehaz.app.core.designsystem.LocalMehazColors
 import tr.mehaz.app.core.designsystem.MenuYeri
 import tr.mehaz.app.core.designsystem.MehazMenuAyraci
@@ -310,7 +309,7 @@ private fun EkleMenusu(acik: Boolean, onKapat: () -> Unit, ekleme: KitapEkleme, 
     oge(MehazIcons.fotograf, "Fotoğraf", ekleme.fotograf)
     oge(MehazIcons.kamera, "Kamera", ekleme.kamera)
     MehazMenuAyraci()
-    oge(MehazIcons.indir, "Kitaplarım") { state.depoAcik = true }
+    oge(MehazIcons.indir, MenuSayfa.HUGGING_FACE.title) { state.depoAcik = true }
     oge(MehazIcons.indir, "Şamile") { state.samileAcik = true }
 }
 
@@ -395,7 +394,7 @@ internal fun ArsivSayfasi(padding: PaddingValues, arsiv: List<KitapKaydi>, onBac
                 KitapKapagi(k, showText = false, modifier = Modifier.width(40.dp))
                 Spacer(Modifier.width(MehazTokens.Space.M.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(k.baslik, style = MaterialTheme.typography.bodyLarge.kalin(), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(k.baslik, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(
                         listOfNotNull(k.muellif, k.cilt).joinToString(" · ").ifEmpty { KutuphaneListesi.dalAdi(k) },
                         style = MaterialTheme.typography.bodySmall,

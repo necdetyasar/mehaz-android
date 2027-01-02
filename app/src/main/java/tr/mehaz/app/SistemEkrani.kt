@@ -48,7 +48,7 @@ private fun Kucuk(metin: String, modifier: Modifier = bosluk) {
     Not(metin, modifier)
 }
 
-/** Ayarlar › Bakım (Görev 4.3; 3.3.1, K86): sorunlar, kayıtlar, veritabanı ve cihaz. Bütün değerler ölçülür. */
+/** Ayarlar › Hakkında › Bakım (Görev 4.3; 3.3.1, K86): sorunlar, kayıtlar, veritabanı ve cihaz. Bütün değerler ölçülür. */
 @Composable
 internal fun BakimSayfasi(surum: String, onAc: (MenuSayfa) -> Unit) {
     val context = LocalContext.current
@@ -253,7 +253,7 @@ internal fun TemizlikKarti(ozet: Sistem.Ozet, islem: Sistem.Islem) {
     }
 }
 
-/** Ayarlar › Bakım › Kayıtlar (3.0.3, K80): son 14 günün olayları; dokununca ayrıntı ve Kopyala. */
+/** Bakım › Kayıtlar (3.0.3, K80): son 14 günün olayları; dokununca ayrıntı ve Kopyala. */
 @Composable
 internal fun KayitlarSayfasi() {
     val context = LocalContext.current

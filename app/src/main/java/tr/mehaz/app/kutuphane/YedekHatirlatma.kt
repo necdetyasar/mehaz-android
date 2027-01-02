@@ -33,7 +33,7 @@ object YedekHatirlatma {
     }
 
     /** Son yedeğin zamanı; 3.0.3'ten önce alınmışsa sistem kaydından (14 gün), o da yoksa null. */
-    private fun son(c: Context): Long? {
+    fun son(c: Context): Long? {
         surum
         return p(c).getLong("son", 0L).takeIf { it > 0 } ?: Sistem.ozet?.kayitlar?.firstOrNull { it.kod == "YEDEK_ALINDI" }?.zaman
     }

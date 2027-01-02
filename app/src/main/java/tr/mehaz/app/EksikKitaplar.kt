@@ -47,7 +47,7 @@ internal fun EksikSayfasi(padding: PaddingValues, kitaplar: List<BekleyenKitapla
     fun iner(k: BekleyenKitaplar.Kitap) = if (k.depoYolu != null) depoVar else k.samile != null
     ScreenList(padding, ust = { SubpageHeader("Eksik kitaplar", onBack) }) {
         item("ekleme") { EklemeSatiri(ekleme, onAyrinti) }
-        if (!depoVar && kitaplar.any { it.depoYolu != null }) item("bagla") { AyarGrubu({ AyarSatiri(MehazIcons.indir, "Kitap deposu", deger = "Bağlı değil", onClick = onDepoBagla, ileri = true) }) }
+        if (!depoVar && kitaplar.any { it.depoYolu != null }) item("bagla") { AyarGrubu({ AyarSatiri(MehazIcons.indir, MenuSayfa.HUGGING_FACE.title, deger = "Bağlı değil", onClick = onDepoBagla, ileri = true) }) }
         item("sayi") {
             val inecek = kitaplar.filter { iner(it) && hal(it) == IndirmeHali.YOK }
             Row(verticalAlignment = Alignment.CenterVertically) {

@@ -1,5 +1,5 @@
 # Devir belgesi
-Projeyi devralan kişi ya da yapay zekâ oturumu buradan başlar. Kurallar `CLAUDE.md`'dedir ve bağlayıcıdır; bu belge özettir (4.3.0, 02.01.2027).
+Projeyi devralan kişi ya da yapay zekâ oturumu buradan başlar. Kurallar `CLAUDE.md`'dedir ve bağlayıcıdır; bu belge özettir (4.3.1, 02.01.2027).
 
 ## Ne
 Me'haz (مأخذ): tek kullanıcılı, kişisel İslami ilimler kütüphanesi. Yalnız Android, yalnız yandan kurulum. Sahibi yazılımcı değildir, telefondan çalışır, Türkçe ve kısa yazışma ister. Büyük değişiklikten önce plan ve onay bekler.
@@ -46,7 +46,7 @@ Anahtarla çalışan sınavlar varsayılan olarak atlanır. `main`'e her gönder
 - Bu deponun açık ya da gizli olması: Actions ücretsiz kalsın diye açıktır.
 
 ## Bilinen eksikler
-`STATUS.md` "Açık kalanlar"dadır. En önemlisi: 4.3.0 telefonda denenmedi.
+`STATUS.md` "Açık kalanlar"dadır. En önemlisi: 4.3.1 telefonda denenmedi.
 
 ## Ertelenen fikirler
 Kullanıcı istemeden başlanmaz: Kur'an ve meal arasında ayet bağı, tefsir karşılaştırma, hadis tahrici (hüküm yalnız kaynağa nispetle), mezhep görüşlerini şartlarıyla karşılaştırma, kaynaklı kavram haritası, aynı kütüphanenin internet sitesi.

@@ -34,15 +34,15 @@ Arayüzde bu adlar kullanılır. Kısa, anlaşılır; uygun yerde dinî/ilmî te
 | Araştır, kutunun altında (K104) | Eski sorular · **Hepsini sil** | Dokununca kayıtlı cevap açılır; ✕ tek soruyu siler |
 | Kitap bilgisi (K104) | **Arapçası · Türkçesi** | Aynı eserin öteki dildeki kitabı; uygulama önerir, kullanıcı düzeltir |
 | Okuyucu, altta (K101) | **Tercüme** | Kırık mana Arapçanın altında; telefonda saklanır |
-| Ayarlar › Yapay zekâ (K99, K106) | Her sağlayıcı bir satır ve düğme; kullanılanın yanında **Etkin**. İçinde **Anahtar · Anahtar al · Modeller · Dene · Sıra · Günlük sınır · İyileştirme** | Anahtar telefonda şifreli durur; **Sırada** yedeği, **Doldu** hakkın bittiğini gösterir |
-| Telefon modeli (K103, K106) | **Telefon modeli · Model bul · Önerilen · Dosyadan ekle · Duraklat · Sürdür · Kaldır**; **Uygun · Yavaş olabilir · Sığmaz · Açılmaz** | Sağlayıcılara ulaşılamayınca çeviri yapar; okuyucuda **Telefon çeviriyor… · Telefondaki model çevirdi** |
+| Ayarlar › Yapay zekâ (K99, K106, K107) | Yalnız anahtarı girilmiş sağlayıcılar: satır ve düğme, kullanılanın yanında **Etkin**; gerisi **Sağlayıcı ekle**'de, listede olmayan **Diğer**. İçinde **Anahtar · Anahtar al · Modeller · Dene · Sıra · Günlük sınır · İyileştirme**. Altta **Telefon modeli**, **Sor: İyileştirme** (Durdur · Devam) | Anahtar telefonda şifreli durur; **Sırada** yedeği, **Doldu** hakkın bittiğini gösterir |
+| Telefon modeli (K103, K106, K107) | **Telefon modeli · Model bul · Önerilen · Türkçe ve Arapça bilen · Dosyadan ekle · Duraklat · Sürdür · Kaldır**; yalnız telefonda çalışacak olanlar, **Yavaş olabilir · Yer yetmiyor** | Sağlayıcılara ulaşılamayınca çeviri yapar; okuyucuda **Telefon çeviriyor… · Telefondaki model çevirdi** |
 | Seçimde kırık mana (K103) | **Mana** | Arapça seçimde, seçim çubuğunun sonunda |
-| Kitap deposu (K106) | Ayarlar'da **Kitap deposu**: **Depo · Anahtar · Anahtar oluştur**; listesi Kütüphane › **+** içinde **Kitaplarım** | Kullanıcının özel Hugging Face deposu; yalnız okunur |
+| Hugging Face (K106, K107) | Ayarlar › Kitaplar'da **Depo · Kitaplar · Anahtar · Anahtar oluştur**; kitap listesi Kütüphane › **+** içinde aynı adla | Kullanıcının özel kitap deposu; yalnız okunur. "Kitap deposu" ve "Kitaplarım" adları kullanılmaz |
 | Kütüphane, üstte (K106) | **Eksik kitaplar**: **Hepsini indir · Listeyi temizle** | Yedekten dönen ama dosyası olmayan kitaplar; boşsa görünmez |
 | Simgeye uzun basınca (K106) | **Bul · Sor · Son kitap** | Başka uygulamada yazı seçince **Me'haz'da ara** |
-| Kütüphane › + (K97) | **Dosya · Klasör · Fotoğraf · Kamera · Kitaplarım · Şamile**; Şamile'de **İndir · Geri yükle · Hepsini indir** | Kitap uygulamanın içinde iner, tarayıcı açılmaz |
+| Kütüphane › + (K97) | **Dosya · Klasör · Fotoğraf · Kamera · Hugging Face · Şamile**; Şamile'de **İndir · Geri yükle · Hepsini indir** | Kitap uygulamanın içinde iner, tarayıcı açılmaz |
 | Kitap (K97) | **Kaldır** → **Geri yükle** | Kitabın metni kalkar, notlar ve özgün dosya kalır |
-| Ayarlar › Okuma (K101) | **Tesseract · Waraqa** (Yerleşik) · **Nuqta** (Aktif / Pasif, **Değiştir · Kaldır**, **Nuqta hızı**) | Taranmış sayfayı yazıya çevirenler |
+| Ayarlar › Kitaplar › Yazı tanıma (K101, K107) | **Tesseract · Waraqa** (Yerleşik) · **Nuqta** (Aktif / Pasif, **Değiştir · Kaldır**, **Nuqta hızı**) | Taranmış sayfayı yazıya çevirenler |
 | Araştır › Bul (K69) | **Tam ifade · Tüm kelimeler** | Eşleşme |
 | Okuyucu, altta (K95) | **İkinci kitap**; alttakinde **Üstteki bahse git** | Metin üstte, şerhi altta |
 | Defterim kaydı (K93) | **Etiket** | Süzgeçte **Etiket** satırı |
@@ -54,10 +54,11 @@ Arayüzde bu adlar kullanılır. Kısa, anlaşılır; uygun yerde dinî/ilmî te
 | Okuyucu (K76) | **Başlık olarak ekle** (seçim çubuğu) · İçindekiler **Düzenle / Bitti** · **Gizlenen başlıkları geri getir** | Kullanıcı başlığı yedeğe girer |
 | Kütüphane › + (K86) | Ekleme ayrıntısında **Duraklat · Sürdür · İptal** | Kamera sistem uygulamasıyla, izin istemez |
 | Kitap bilgisi (K66) | **Baskı · Şerh ettiği kitap** | Kütüphane › kitap › Düzenle; elle girilir, otomatik eşleştirme yok |
-| Ayarlar (K86, K106) | **Görünüm** / **Yapay zekâ · Kitap deposu · Arama · Okuma** / **Yedekleme · Depolama · Bakım** / **Hakkında** | Satırın sağında o anki değer; Hakkında › Gizlilik · Lisanslar |
-| Ayarlar › Arama (K86, K101, K103) | Bul: **Kelime dizini** · Sor: **İyileştirme** (Durdur · Devam) | |
-| Ayarlar › Depolama (K86, K106) | **Yalnız Wi-Fi**; **Kitaplar · Orijinaller · Nuqta · Diğer**; **Orijinaller** (dal, eser, boyut, **Kitabı silinmiş**), **Temizlik** | Orijinal silinince kitabın metni, notlar ve arama kalır; aynı dosya yeniden eklenince bağlanır |
-| Ayarlar › Bakım › Kayıtlar (K80, K86) | **Göster: Yalnız hatalar · Bütün kayıtlar**; satıra dokununca ayrıntı · **Kopyala** · Dosyaya kaydet · Kayıtları temizle | Kitap adı, not, arama, dosya yolu yazılmaz |
+| Ayarlar (K107) | **Görünüm · Yapay zekâ · Kitaplar · Veriler · Hakkında** | Satırın sağında o anki değer; sorun varsa en üstte kırmızı **Bakım** ya da **Pil kısıtı** satırı |
+| Ayarlar › Kitaplar (K107) | **Hugging Face · Yazı tanıma · Kelime dizini**; **İndirme: Yalnız Wi-Fi** | |
+| Ayarlar › Veriler (K86, K107) | **Yedekleme**; **Alan: Kitaplar · Orijinaller · Nuqta · Diğer**, **Orijinaller** (dal, eser, boyut, **Kitabı silinmiş**), **Temizlik** | Orijinal silinince kitabın metni, notlar ve arama kalır; aynı dosya yeniden eklenince bağlanır |
+| Ayarlar › Hakkında (K107) | **Bakım · Gizlilik · Lisanslar** | |
+| Bakım › Kayıtlar (K80, K86) | **Göster: Yalnız hatalar · Bütün kayıtlar**; satıra dokununca ayrıntı · **Kopyala** · Dosyaya kaydet · Kayıtları temizle | Kitap adı, not, arama, dosya yolu yazılmaz |
 | Kitap bilgileri (K80) | **180/200 sayfa kontrol edildi · Sıradaki kontrol edilmemiş sayfa · En şüpheli sayfadan başla · Özgün dosyayı aç · Metin dosyası olarak kaydet** | Kitabı sil penceresinde işaretsiz **Orijinal dosyasını da sil** |
 | Defterim (K80) | **30 gündür yedek almadın** kartı (Yedek al · Sonra) | "Sonra" 7 gün erteler; Yedekleme'de son yedek tarihi |
 | Ekleme ayrıntısı (K73, K86) | ✓ adım listesi (Dosya kopyalandı · Tür · Sayfalar okundu · Yazı tipleri · OCR · Paragraflar · Kaynak bilgileri · Kütüphaneye eklendi · Orijinal dosya) · **Sırada · N** · **Bitenler** · **Kitabı aç · Bilgileri düzenle · Başka kitap ekle** | PDF (parolalı da), taranmış PDF, fotoğraf, EPUB, DOCX, TXT, MD, OpenITI, Me'haz kütüphanesi; başka uygulamadan Paylaş / Birlikte aç; uygulama kapansa da **Duraklatıldı · Sürdür** |

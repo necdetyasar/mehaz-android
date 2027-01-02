@@ -4,13 +4,13 @@ Renk ve ölçülerin tek kaynağı `DESIGN_TOKENS.json`; Kotlin tokenları ondan
 ## 1. Yön
 - Sade, sıcak bir kitaplık havası: derin orman yeşili, mat altın, sıcak krem. Gösterişli süs, desen ve gradyan yok.
 - Bileşen dili **Material 3 Expressive**, yalnız kararlı sürüm (material3 sürümü sabit). Yuvarlak, yumuşak biçimler; yay (spring) hareketleri; kenardan kenara (edge-to-edge) yerleşim; tahmini geri hareketi (predictive back).
-- Cam, içeriğin üstünde duran parçalardadır (4.3.0, K106): alt çubuk, sayfa üstündeki düğmeler, sekmeler ve arama kutusu, menüler, pencereler, paneller, okuyucu çubukları. İçerik, liste ve kartlar düz ve nettir.
+- Cam, içeriğin üstünde duran parçalardadır (4.3.0, K106): alt çubuk, sayfa üstündeki düğmeler, sekmeler ve arama kutusu, menüler, pencereler, paneller, okuyucu çubukları. İçerik, liste ve kartlar düz ve nettir. Sayfa başlığının ve saatin arkası doludur; kayan yazı orada görünmez (K107).
 - Temalar: açık, koyu, sepya, sistem. Android dinamik rengi (duvar kâğıdından renk) kullanılmaz.
 
 ## 2. Ölçüler
 - Boşluk: 4 / 8 / 12 / 16 / 20 / 24 / 32. Kenar 16dp, kartlar arası 12dp.
 - Köşe: kart 22dp, düğme ve giriş alanı 16dp, menü 26dp, pencere ve alt panel 28dp.
-- Yazı: ölçüler `MehazType.kt`'dedir. Başlıklar, satır adları ve düğmeler yarı kalın; gövde ve durum yazısı ince.
+- Yazı: ölçüler `MehazType.kt`'dedir. Başlıklar ve düğmeler orta (500); satır adları, grup başlıkları, gövde ve durum yazısı normal (400) (K107). Yarı kalın yalnız seçili sekmenin adında ve kapaktadır.
 - Kart: düz yüzey, ince kenar; satırlar arasında içeriden başlayan ince çizgi (`Kart`, `KartAyraci`). Her grup tek karttır.
 - Dokunma hedefi en az 48dp. Sistem yazı ölçeğine uyulur; büyük yazıda yerleşim sarar veya 2×2'ye geçer, taşma olmaz.
 - Düğme sırası: birincil dolu, ikincil tonlu/çerçeveli, üçüncül metin/simge. Bir grupta tek birincil.
@@ -23,7 +23,7 @@ Google Sans Flex (arayüz), Amiri (Arapça metin), Amiri Quran (Kur'an ve Arapç
 - Tek aile, çizgisel 24dp vektör, çizgi ~1.75–2dp, yuvarlak uç. Emoji yok. Aynı işlev her yerde aynı simge; farklı işlevler farklı.
 - Alt çubuk: Araştır büyüteç, Kütüphane iki dik bir eğik kitap, Defterim not defteri, Ayarlar; seçilince dolu simge.
 - Diğerleri: Defterim not defteri-kalem, Görünüm palet, Yönetim kaydırıcılar, Sistem nabız, Hakkında bilgi, Model işlemci, Kitap ekle dosya-artı, OCR taranmış metin, yedek veritabanı-ok, yer imi, filtre, geçmiş, hata.
-- Alt çubuk (K105): yüzen hap, 56dp, kenarlardan 23,4dp; simge 24dp, altında 12dp kalın adı. Seçilinin arkasında 48dp boyunda, çerçevesiz, açık zeminli hap; yatay kayarak geçer. Klavye, okuyucu ve tam ekran panellerde gizlenir. İçeriğin alt boşluğu çubuk yüksekliği + güvenli alandan büyüktür.
+- Alt çubuk (K105): yüzen hap, 56dp, kenarlardan 23,4dp; simge 24dp, altında 12dp kalın adı. Seçilinin arkasında 48dp boyunda, açık zeminli hap; yatay kayarak geçer. Çubuk ve hap, arama kutusuyla aynı ince çizgiyi taşır; rengi temaya uyar (K107). Klavye, okuyucu ve tam ekran panellerde gizlenir. İçeriğin alt boşluğu çubuk yüksekliği + güvenli alandan büyüktür.
 - HyperOS değişken yazı tipinin kalınlığını uygulamaz; kalın ağırlıklar sabit dosyalardan gelir (`MehazFonts.sans`), her yazıda kendiliğinden çalışır.
 - Logo: `brand/` klasöründeki biçim korunur; açık/koyu sürümler oradadır.
 

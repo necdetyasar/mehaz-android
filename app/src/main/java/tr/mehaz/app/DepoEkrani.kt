@@ -1,6 +1,5 @@
 package tr.mehaz.app
 
-import tr.mehaz.app.core.designsystem.kalin
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -42,7 +41,7 @@ import tr.mehaz.app.kutuphane.OzgunDosya
 import tr.mehaz.app.kutuphane.Sistem.mb
 import tr.mehaz.app.yz.Anahtarlik
 
-/** Kitaplarım sayfasının durumu; başka sayfaya gidip dönünce korunur. */
+/** Kitap deposu sayfasının durumu; başka sayfaya gidip dönünce korunur. */
 @Stable
 class DepoState {
     var araAcik by mutableStateOf(false)
@@ -63,7 +62,7 @@ class DepoState {
     }
 }
 
-/** Kütüphane › + › Kitaplarım (4.3.0, K106): kendi kitap deposu, klasör klasör; yeni klasör kendiliğinden görünür. */
+/** Kütüphane › + › Hugging Face (4.3.0, K106, K107): kendi kitap deposu, klasör klasör; yeni klasör kendiliğinden görünür. */
 @Composable
 internal fun DepoSayfasi(padding: PaddingValues, state: DepoState, ekleme: KitapEkleme, onAyrinti: () -> Unit, onBagla: () -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
@@ -94,7 +93,7 @@ internal fun DepoSayfasi(padding: PaddingValues, state: DepoState, ekleme: Kitap
     }
     LaunchedEffect(klasor, state.dil, state.sorgu) { state.yer.scrollToItem(0) }
     ScreenList(padding, yer = state.yer, ust = {
-        SubpageHeader(klasor ?: "Kitaplarım", { if (!state.geri()) onBack() }) {
+        SubpageHeader(klasor ?: MenuSayfa.HUGGING_FACE.title, { if (!state.geri()) onBack() }) {
             if (liste != null) CamDugme(MehazIcons.search, "Ara", secili = state.araAcik) { if (state.araAcik) state.aramayiKapat() else state.araAcik = true }
         }
         if (bagli && state.araAcik) MehazSearchField(state.sorgu, { state.sorgu = it }, "Kitap veya müellif", onSearch = {}, onClear = { state.sorgu = "" })
@@ -102,7 +101,7 @@ internal fun DepoSayfasi(padding: PaddingValues, state: DepoState, ekleme: Kitap
     }) {
         item("ekleme") { EklemeSatiri(ekleme, onAyrinti) }
         if (!bagli) {
-            item("bagla") { Button(onClick = onBagla, modifier = Modifier.fillMaxWidth()) { Text("Depoyu bağla") } }
+            item("bagla") { Button(onClick = onBagla, modifier = Modifier.fillMaxWidth()) { Text("Bağlan") } }
             return@ScreenList
         }
         KitapDeposu.hata?.let { h ->
@@ -153,7 +152,7 @@ private fun Bulunamadi() = Text("Bulunamadı", style = MaterialTheme.typography.
 private fun DepoSatiri(k: DepoKitabi, hal: IndirmeHali, onAl: () -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(end = MehazTokens.Space.XS.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(start = MehazTokens.Space.XL.dp, top = MehazTokens.Space.M.dp, bottom = MehazTokens.Space.M.dp)) {
-            Text(k.ad, style = MaterialTheme.typography.bodyLarge.kalin(), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(k.ad, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
                 listOfNotNull(k.muellif, k.uzanti.uppercase(java.util.Locale.ROOT).takeIf { k.uzanti != "jsonl" }, mb(k.boyut).takeIf { k.boyut > 0 }).joinToString(" · "),
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -163,7 +162,7 @@ private fun DepoSatiri(k: DepoKitabi, hal: IndirmeHali, onAl: () -> Unit) {
     }
 }
 
-/** Ayarlar › Kitap deposu: salt okunur anahtar. Bağlanınca deponun adı ve kitap sayısı görünür. */
+/** Ayarlar › Kitaplar › Hugging Face: salt okunur anahtar. Bağlanınca deponun adı ve kitap sayısı görünür. */
 @Composable
 internal fun KitapDeposuSayfasi() {
     val context = LocalContext.current
@@ -193,9 +192,9 @@ internal fun KitapDeposuSayfasi() {
         },
         { AyarSatiri(null, "Anahtar oluştur", alt = "huggingface.co", onClick = { runCatching { adres.openUri(KitapDeposu.ANAHTAR_SAYFASI) } }, ileri = true) },
     )
-    Not("Anahtar yalnız okur; depona hiçbir şey yazılmaz", modifier = Modifier)
+    Not("Kitapların buradan iner; buraya hiçbir şey yazılmaz", modifier = Modifier)
     if (anahtar) YaziPenceresi(
-        "Depo anahtarı", "", "hf_…", gizli = true,
+        "Hugging Face anahtarı", "", "hf_…", gizli = true,
         sil = if (bagli) ({ KitapDeposu.ayril(app); anahtar = false }) else null, onKapat = { anahtar = false },
     ) { y ->
         val a = Anahtarlik.duzelt(y) ?: return@YaziPenceresi "Anahtar eksik"

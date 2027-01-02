@@ -130,7 +130,7 @@ class DizinHizmeti : Service() {
         }
         val ac = PendingIntent.getActivity(
             // Numara ayrı: aynı numaralı öteki bildirimlerin niyetini değiştirmesin.
-            this, BILDIRIM_NO, MainActivity.ayarNiyeti(this, MenuSayfa.ARAMA),
+            this, BILDIRIM_NO, MainActivity.ayarNiyeti(this, if (Dizinler.sorIsi(AramaDizinleyici.durum, Hazirlayici.durum)) MenuSayfa.YAPAY_ZEKA else MenuSayfa.KITAPLAR),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val (metin, hazir, toplam) = Dizinler.ozet(AramaDizinleyici.durum, Hazirlayici.durum)

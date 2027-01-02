@@ -482,7 +482,7 @@ object IceAktarma {
                 val sakli = OzgunDosya.depo(app, k.yol)
                 i.ad = k.yol.substringAfterLast('/')
                 if (sakli == null) {
-                    val f = indir(i, listOf((KitapDeposu.adres(app, k.yol) ?: throw KitapDosyasiHatasi("Kitap deposu bağlı değil.")) to KitapDeposu.anahtar(app).orEmpty()))
+                    val f = indir(i, listOf((KitapDeposu.adres(app, k.yol) ?: throw KitapDosyasiHatasi("Hugging Face bağlı değil.")) to KitapDeposu.anahtar(app).orEmpty()))
                     if (k.yol.endsWith(".jsonl", ignoreCase = true)) yerBak(app, f)
                 } else if (sakli.sikisik) {
                     yerBak(app, saklidan(i, sakli))
@@ -542,7 +542,7 @@ object IceAktarma {
                 val son = android.os.SystemClock.elapsedRealtime() + maxOf(BEKLEMELER[deneme], e.bekle) * 1000L
                 while (android.os.SystemClock.elapsedRealtime() < son) { if (i.iptal) throw IptalEdildi(); Thread.sleep(200) }
             } catch (e: Ag.Verilmedi) {
-                throw KitapDosyasiHatasi(if (e.durum == 401 || e.durum == 403) "Depo anahtarı geçersiz." else if (e.durum == 404) "Dosya depoda bulunamadı." else e.message!!)
+                throw KitapDosyasiHatasi(if (e.durum == 401 || e.durum == 403) "Hugging Face anahtarı geçersiz." else if (e.durum == 404) "Dosya Hugging Face'te bulunamadı." else e.message!!)
             } catch (e: java.io.IOException) {
                 throw KitapDosyasiHatasi(e.message ?: "İndirilemedi.")
             }

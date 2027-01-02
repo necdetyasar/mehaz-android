@@ -31,5 +31,5 @@
    "yedek": {"son": ":free", "haric": "decision|decider|toolcall|embed|guard|safety|rerank|raven"},
    "ek": {"reasoning": {"effort": "low"}},
    "modelEk": {"google/gemma-4-31b-it:free": {"reasoning": {"enabled": false}}, "google/gemma-4-26b-a4b-it:free": {"reasoning": {"enabled": false}}, "particle-ai/particle-1:free": {"reasoning": {"enabled": false}}}},
-  {"kimlik": "ozel", "ad": "Başka", "adres": "", "anahtarYeri": null, "modeller": [], "isler": {}, "ek": {}}
+  {"kimlik": "ozel", "ad": "Diğer", "adres": "", "anahtarYeri": null, "modeller": [], "isler": {}, "ek": {}}
 ]

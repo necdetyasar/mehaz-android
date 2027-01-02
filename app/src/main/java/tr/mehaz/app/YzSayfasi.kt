@@ -55,28 +55,35 @@ import tr.mehaz.app.yz.TelefonModeli
 import tr.mehaz.app.yz.YzAyari
 import tr.mehaz.app.yz.YapayZeka
 
-/** Ayarlar › Yapay zekâ (K99, K101, K106): sağlayıcılar kullanılma sırasıyla; hangisinin çalıştığı, bugünkü kullanım ve telefondaki model. */
+/** Ayarlar › Yapay zekâ (K99, K106, K107): anahtarı girilmiş sağlayıcılar kullanılma sırasıyla, telefondaki model, Sor'un iyileştirmesi. */
 @Composable
-internal fun YzSayfasi(onSaglayici: (String) -> Unit, onModelBul: () -> Unit) {
+internal fun YzSayfasi(onSaglayici: (String) -> Unit, onEkle: () -> Unit, onModelBul: () -> Unit) {
     val context = LocalContext.current
     var surum by remember { mutableIntStateOf(0) }
     val haller = remember(surum, YapayZeka.surum) { YapayZeka.haller(context) }
-    AyarGrubuListe(haller) { g ->
+    @Composable fun satir(g: YapayZeka.Gorunen) {
         val ad = g.tarif.ad
         val sorun = when (g.hal) { SaglayiciHali.HATALI -> "Anahtar hatalı"; SaglayiciHali.BAKIYE -> "Bakiye yok"; else -> null }
         AyarSatiri(
             null, ad,
-            alt = sorun ?: if (g.hal == SaglayiciHali.ANAHTAR_YOK) "Anahtar yok" else if (g.kullanim.istek > 0) "Bugün " + YzKullanim.yazi(g.kullanim) else null,
+            alt = sorun ?: if (g.kullanim.istek > 0) "Bugün " + YzKullanim.yazi(g.kullanim) else null,
             altRenk = if (sorun != null) MaterialTheme.colorScheme.error else null,
-            onClick = { onSaglayici(g.tarif.kimlik) }, ileri = g.hal == SaglayiciHali.ANAHTAR_YOK,
-            sag = if (g.hal == SaglayiciHali.ANAHTAR_YOK) null else ({
+            onClick = { onSaglayici(g.tarif.kimlik) },
+            sag = {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.M.dp)) {
                     HalEtiketi(g)
                     AnahtarDugmesi(ad, g.hal != SaglayiciHali.KAPALI) { YzAyari.acikYaz(context, g.tarif, it); ayarDegisti(context); surum++ }
                 }
-            }),
+            },
         )
     }
+    val (eklenmemis, ekli) = haller.partition { it.hal == SaglayiciHali.ANAHTAR_YOK }
+    AyarGrubu(
+        *ekli.map { g -> @Composable { satir(g) } }.toTypedArray(),
+        *listOfNotNull<@Composable () -> Unit>(
+            if (eklenmemis.isNotEmpty()) ({ AyarSatiri(MehazIcons.plus, MenuSayfa.SAGLAYICI_EKLE.title, onClick = onEkle, ileri = true) }) else null,
+        ).toTypedArray(),
+    )
     AyarBasligi("Telefon modeli")
     val modeller = remember(TelefonModeli.surum) { TelefonModeli.liste(context) }
     val etkin = haller.none { it.hal == SaglayiciHali.ETKIN }
@@ -84,7 +91,22 @@ internal fun YzSayfasi(onSaglayici: (String) -> Unit, onModelBul: () -> Unit) {
         *modeller.map { m -> @Composable { TelefonSatiri(m, etkin) } }.toTypedArray(),
         { AyarSatiri(MehazIcons.search, "Model bul", onClick = onModelBul, ileri = true) },
     )
+    val hazirlik = tr.mehaz.app.sor.Hazirlayici.durum
+    if (hazirlik != tr.mehaz.app.sor.HazirlikDurumu.Yok) {
+        AyarBasligi("Sor")
+        AyarGrubu({ HazirlikSatiri(hazirlik) })
+    }
     Not("Kitap sayfaları ve soruların açık sağlayıcılara gider; notların gitmez", modifier = Modifier)
+}
+
+/** Yapay zekâ › Sağlayıcı ekle (4.3.1, K107): anahtarı henüz girilmemiş olanlar. */
+@Composable
+internal fun SaglayiciEkleSayfasi(onSaglayici: (String) -> Unit) {
+    val context = LocalContext.current
+    val haller = remember(YapayZeka.surum) { YapayZeka.haller(context) }
+    AyarGrubuListe(haller.filter { it.hal == SaglayiciHali.ANAHTAR_YOK }) { g ->
+        AyarSatiri(null, g.tarif.ad, deger = if (g.tarif.ucretli) "Ücretli" else null, onClick = { onSaglayici(g.tarif.kimlik) }, ileri = true)
+    }
 }
 
 /** Aç-kapa düğmesi; [onDegis] null ise satırın kendisi değiştirir. */

@@ -1,5 +1,5 @@
 # Me'haz Rehberi
-Uygulamanın özellikleri, ekran ekran, sade dille (4.3.0). Bu belge senin okuman içindir; kodlama için kaynak `PLAN.md` ve `docs/`'tur.
+Uygulamanın özellikleri, ekran ekran, sade dille (4.3.1). Bu belge senin okuman içindir; kodlama için kaynak `PLAN.md` ve `docs/`'tur.
 
 Me'haz telefonunda çalışan bir İslami ilimler kütüphanesidir. Alt çubukta dört sekme vardır: **Araştır · Kütüphane · Defterim · Ayarlar**. Uygulama Araştır'la açılır; orada iki kez geri kaydırınca çıkılır. Simgesine uzun basınca **Bul · Sor · Son kitap** kısayolları çıkar.
 
@@ -22,9 +22,9 @@ Sorunu günlük dille yaz: "Burnum kanadı, abdestim gitti mi?" Kitaplarının h
 ## 2. Kütüphane
 - En üstte kaldığın kitap. Altında ilim dallarına göre raflar (13 dal; sonuncusu Kürtçe Eserler).
 - Kapağa dokun: kaldığın yerden açılır. Uzun bas: düzenle, arşivle, künyeyi kopyala, orijinal dosya, bilgi, sil.
-- **Kitap ekle (+):** Dosya, Klasör, Fotoğraf, Kamera, **Kitaplarım**, **Şamile**. PDF (taranmış ve parolalı da), EPUB, Word, TXT, MD, HTML, OpenITI. WhatsApp'tan Paylaş ile de eklenir.
+- **Kitap ekle (+):** Dosya, Klasör, Fotoğraf, Kamera, **Hugging Face**, **Şamile**. PDF (taranmış ve parolalı da), EPUB, Word, TXT, MD, HTML, OpenITI. WhatsApp'tan Paylaş ile de eklenir.
 - Taranmış sayfayı telefon okur (OCR). Uzun iş durur ve sürer; uygulama kapansa da kaldığı yerden devam eder.
-- **Kitaplarım:** kendi Hugging Face deponun listesi. Klasörü aç, kitaba dokun, insin. Yeni kitabı depoya koyunca burada kendiliğinden görünür.
+- **Hugging Face:** kendi kitap deponun listesi. Klasörü aç, kitaba dokun, insin. Yeni kitabı depoya koyunca burada kendiliğinden görünür.
 - **Şamile:** 8.589 kitap; Türkçe harfle de aranır ("mülteka").
 - **Eksik kitaplar:** yedekten döndükten sonra dosyası olmayan kitaplar burada durur. **Hepsini indir** de; kaldığın yer, notların yerine oturur.
 - Çok ciltli eser tek kapaktır. Kaldırdığın kitabın notları kalır; **Kaldırılanlar**'dan geri yüklenir.
@@ -42,12 +42,14 @@ Notlar, vurgular, yer imleri, pasajlar. Ara, sırala, etiket ver; dokununca tam 
 Sağ üstteki menü: süzgeç, **dışa aktar**, sil. Word dosyasının sonunda kaynakça olur; metin ve Markdown da vardır.
 
 ## 5. Ayarlar
-- **Yapay zekâ:** her sağlayıcı bir satır. Dokun, anahtarını gir; yanındaki düğme açar kapatır. O an kullanılanın yanında **Etkin** yazar; hakkı bitince sıradakine kendiliğinden geçer. Ücretlilerde **Günlük sınır** vardır. En az bir anahtar gerekir; Gemini ücretsizdir.
-- **Telefon modeli:** internet ya da hak yokken çeviriyi telefon yapar. **Model bul** de, Önerilen'i indir. Telefonuna sığmayanı baştan söyler. İnternettekiler kadar iyi değildir, Sor'da cevap yazmaz.
-- **Kitap deposu:** **Anahtar oluştur** siteyi açar; oradaki anahtarı **Anahtar**'a yapıştır.
-- **Arama:** Sor'un iyileştirilmesi arka planda sürer; ilerlemesi buradadır.
-- **Yedekleme:** *Kişisel* (notlar, ayarlar, kitap listesi) ya da *Tam* (kitaplar ve orijinal dosyalar da). **Haftalık** seçtiğin klasöre kendiliğinden yazar.
-- **Depolama:** ne kadar yer tuttuğu, orijinaller, temizlik, **Yalnız Wi-Fi**.
+Beş satırdır. Bir sorun varsa en üstte kırmızı yazar.
+- **Görünüm:** tema, yazı tipi ve boyutu, cam, hareket.
+- **Yapay zekâ:** **Sağlayıcı ekle** de, birini seç, anahtarını gir. Eklediğin burada satır olur; yanındaki düğme açar kapatır. O an kullanılanın yanında **Etkin** yazar; hakkı bitince sıradakine kendiliğinden geçer. Ücretlilerde **Günlük sınır** vardır. En az bir anahtar gerekir; Gemini ücretsizdir.
+  - **Telefon modeli:** internet ya da hak yokken çeviriyi telefon yapar. **Model bul** de, Önerilen'i indir. Listede yalnız telefonunda çalışacak olanlar vardır. İnternettekiler kadar iyi değildir, Sor'da cevap yazmaz.
+  - **İyileştirme:** Sor'un daha iyi bulması için kitaplar arka planda taranır; ilerlemesi buradadır.
+- **Kitaplar:** **Hugging Face** bağlantısı (**Anahtar oluştur** siteyi açar; türünü **Read** seç, çıkan anahtarı **Anahtar**'a yapıştır), yazı tanıma, kelime dizini, **Yalnız Wi-Fi**.
+- **Veriler:** yedekleme, kaplanan yer, orijinaller, temizlik. Yedek *Kişisel* (notlar, ayarlar, kitap listesi) ya da *Tam* (kitaplar ve orijinal dosyalar da). **Haftalık** seçtiğin klasöre kendiliğinden yazar.
+- **Hakkında:** bakım, gizlilik, lisanslar.
 
 ## Gizlilik
 Notların, vurguların ve Defterim telefondan çıkmaz. Tercüme ettiğin sayfa, Sor'a yazdığın soru ve kitap sayfaları anahtarını girdiğin yapay zekâ şirketine gider. Kitap depondan yalnız okunur. Anahtarların şifreli durur, yedeğe girmez.

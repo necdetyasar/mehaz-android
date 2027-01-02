@@ -47,6 +47,8 @@ class KitapDeposuTest {
         assertFalse(dene("""{"auth":{"accessToken":{"role":"read"}}}"""))
         assertTrue(dene("""{"auth":{"accessToken":{"role":"fineGrained","fineGrained":{"scoped":[{"permissions":["repo.content.read","repo.write"]}]}}}}"""))
         assertFalse(dene("""{"auth":{"accessToken":{"role":"fineGrained","fineGrained":{"global":[],"scoped":[{"permissions":["repo.content.read"]}]}}}}"""))
+        // Yapay zekâ çağırma yetkisi depoya yazmaz.
+        assertFalse(dene("""{"auth":{"accessToken":{"role":"fineGrained","fineGrained":{"global":["inference.serverless.write"],"scoped":[{"permissions":["repo.content.read"]}]}}}}"""))
     }
 
     @Test fun tasinanDosyaAdindanTaninir() {

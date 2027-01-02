@@ -4,6 +4,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -65,8 +66,8 @@ private const val YAZI_PAYI = 0.4f
 val ALT_CUBUK: Dp = KAP_BOY + ALT_BOSLUK
 
 /**
- * Yüzen hap alt çubuk (K69; bugünkü biçimi K105): dört sekme yuvarlak uçlu tek kapta; simge ve altında kalın adı. Seçilinin
- * arkasında çerçevesiz, açık zeminli hap durur ve yeni sekmeye kayar. Yazı boyu sistem yazı ölçeğiyle büyümez, simgeye binmez.
+ * Yüzen hap alt çubuk (K69; bugünkü biçimi K105, çerçevesi K107): dört sekme yuvarlak uçlu tek kapta; simge ve altında kalın adı. Seçilinin
+ * arkasında ince çerçeveli, açık zeminli hap durur ve yeni sekmeye kayar. Yazı boyu sistem yazı ölçeğiyle büyümez, simgeye binmez.
  * Klavye açıkken [MehazApp] çubuğu gizler.
  */
 @Composable
@@ -77,13 +78,14 @@ fun AltCubuk(
     modifier: Modifier = Modifier,
 ) {
     val renkler = MaterialTheme.colorScheme
-    val ekstra = LocalMehazColors.current
     val sekil = RoundedCornerShape(50)
+    // Çubuk ve hap, arama kutusuyla aynı ince çizgiyi taşır; rengi temaya uyar.
+    val cerceve = BorderStroke(1.dp, LocalMehazColors.current.hairline)
     val yogunluk = LocalDensity.current
     val temel = MaterialTheme.typography.labelSmall.copy(fontSize = with(yogunluk) { YAZI.toSp() })
     val olcer = rememberTextMeasurer()
     val paylar = remember(sekmeler, temel, yogunluk) {
-        sekmeler.map { d -> SABIT_PAY + YAZI_PAYI * with(yogunluk) { olcer.measure(d.label, temel.kalin(FontWeight.Bold)).size.width.toDp().value } }
+        sekmeler.map { d -> SABIT_PAY + YAZI_PAYI * with(yogunluk) { olcer.measure(d.label, temel.kalin(FontWeight.SemiBold)).size.width.toDp().value } }
     }
     Box(
         modifier
@@ -95,7 +97,7 @@ fun AltCubuk(
         MehazGlassSurface(
             shape = sekil,
             shadowElevation = 0.dp,
-            border = BorderStroke(0.5.dp, ekstra.border.copy(alpha = 0.7f)),
+            border = cerceve,
             modifier = Modifier.fillMaxWidth().yumusakGolge(sekil, yukseklik = 8.dp, koyuluk = 0.10f),
         ) {
             BoxWithConstraints(Modifier.fillMaxWidth().height(KAP_BOY).padding(KAP_IC)) {
@@ -103,7 +105,7 @@ fun AltCubuk(
                 val sira = sekmeler.indexOf(secili).coerceAtLeast(0)
                 val hapYeri by animateDpAsState(birim * paylar.take(sira).sum(), mehazTween(MehazTokens.MotionMs.INDICATOR), label = "hapYeri")
                 val hapEni by animateDpAsState(birim * paylar[sira], mehazTween(MehazTokens.MotionMs.INDICATOR), label = "hapEni")
-                Box(Modifier.offset(x = hapYeri).width(hapEni).fillMaxHeight().background(renkler.primary.copy(alpha = 0.10f), sekil))
+                Box(Modifier.offset(x = hapYeri).width(hapEni).fillMaxHeight().background(renkler.primary.copy(alpha = 0.10f), sekil).border(cerceve, sekil))
                 Row(Modifier.fillMaxWidth().selectableGroup()) {
                     sekmeler.forEachIndexed { i, d ->
                         val etkin = d == secili
@@ -128,7 +130,7 @@ fun AltCubuk(
                             )
                             BasicText(
                                 d.label,
-                                style = temel.kalin(if (etkin) FontWeight.Bold else FontWeight.SemiBold).copy(color = renk),
+                                style = temel.kalin(if (etkin) FontWeight.SemiBold else FontWeight.Medium).copy(color = renk),
                                 maxLines = 1,
                                 softWrap = false,
                                 modifier = Modifier.paddingFromBaseline(top = YAZI_TABANI),

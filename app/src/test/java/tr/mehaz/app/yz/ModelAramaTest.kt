@@ -14,9 +14,10 @@ class ModelAramaTest {
 
     @Test fun uygunlukBellegeVeYereGore() {
         assertEquals(listOf(Uygunluk.UYGUN, Uygunluk.YAVAS, Uygunluk.SIGMAZ), listOf(5_100_000_000, 7_000_000_000, 11_000_000_000).map(telefon::uygunluk))
-        assertEquals(Uygunluk.SIGMAZ, ModelArama.Telefon(12_000_000_000, 1_000_000_000).uygunluk(2_000_000_000))
+        assertEquals(Uygunluk.YER_YOK, ModelArama.Telefon(12_000_000_000, 1_000_000_000).uygunluk(2_000_000_000))
     }
 
+    /** Listede yalnız bu telefonda çalışacak modeller durur (4.3.1, K107): sığmayan, açılmayan ve tekrar eden görünmez. */
     @Test fun aramaCevabi() {
         fun m(ad: String, ek: String) = """{"id":"$ad",$ek}"""
         val gguf = """"gguf":{"total":4000000000,"architecture":"abc","chat_template":"{{ m }}"}"""
@@ -27,9 +28,15 @@ class ModelAramaTest {
             m("b/Sablonsuz.i1-GGUF", """"gated":false,"gguf":{"total":4000000000,"architecture":"abc"}"""),
             m("b/Ek-LoRA-GGUF", """"gated":false,"gguf":{"total":27000000,"architecture":"abc","chat_template":"{{ m }}"}"""),
             m("b/Dosyasiz", """"gated":false"""),
+            m("c/MODEL.i1-GGUF", """"gated":false,$gguf"""),
+            m("d/model-Q4_K_M-GGUF", """"gated":false,$gguf"""),
+            m("c/Buyuk-GGUF", """"gated":false,"gguf":{"total":30000000000,"architecture":"abc","chat_template":"{{ m }}"}"""),
+            m("c/Model-Uncensored-GGUF", """"gated":false,$gguf"""),
         ).joinToString(",", "[", "]")
-        val l = ModelArama.bulunanlar(json, telefon) { _, sablon -> sablon.isNotEmpty() }
-        assertEquals(listOf("Model" to Uygunluk.UYGUN, "Sablonsuz" to Uygunluk.ACILMAZ), l.map { it.ad to it.uygunluk })
+        val l = ModelArama.bulunanlar(json, telefon, degismisler = false) { _, sablon -> sablon.isNotEmpty() }
+        assertEquals(listOf("a/Model-GGUF" to Uygunluk.UYGUN), l.map { it.depo to it.uygunluk })
+        // Adıyla arayan, değiştirilmiş olanı da bulur.
+        assertEquals(2, ModelArama.bulunanlar(json, telefon, degismisler = true) { _, sablon -> sablon.isNotEmpty() }.size)
         assertEquals(2_600_000_000, l[0].bayt)
     }
 

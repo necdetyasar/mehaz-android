@@ -228,7 +228,7 @@ fun MehazApp(
                                 liste = Kitaplar.liste,
                                 onOpenKitap = { openPanel(Panel.Kitap(it)) },
                                 onOku = okuyucuyuAc,
-                                onDepoBagla = { ayarAc(MenuSayfa.KITAP_DEPOSU) },
+                                onDepoBagla = { ayarAc(MenuSayfa.HUGGING_FACE) },
                             )
                             MainDestination.DEFTERIM -> DefterimScreen(
                                 padding = contentPadding,

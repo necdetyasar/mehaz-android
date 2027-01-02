@@ -1,6 +1,5 @@
 package tr.mehaz.app
 
-import tr.mehaz.app.core.designsystem.kalin
 import tr.mehaz.app.core.database.kitap.SamileListesi
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -62,13 +61,13 @@ internal fun orijinalleriOku(app: android.content.Context): List<Orijinal> {
         val k = kitaplar[o.sha] ?: o.samile?.let { kitaplar["s$it"] } ?: o.depo?.let { kitaplar["d$it"] }
         Orijinal(
             o, o.sha, k?.baslik ?: o.silinenBaslik ?: o.ad ?: "Adı bilinmiyor", if (k != null) k.dal else o.silinenDal, k != null,
-            if (o.samile != null) "Şamile" else if (o.sikisik) "Kitaplarım" else if (o.fotograf) "${sayiYaz(o.dosyalar.size)} fotoğraf" else o.uzanti.uppercase(java.util.Locale.ROOT), o.boyut, k?.kalan ?: 0,
+            if (o.samile != null) "Şamile" else if (o.sikisik) MenuSayfa.HUGGING_FACE.title else if (o.fotograf) "${sayiYaz(o.dosyalar.size)} fotoğraf" else o.uzanti.uppercase(java.util.Locale.ROOT), o.boyut, k?.kalan ?: 0,
         )
     }
 }
 
 /**
- * Ayarlar › Depolama › Orijinaller (3.0.3, K80): eklenen kitapların saklanan orijinalleri; ana dal, alt dal, eser
+ * Ayarlar › Veriler › Orijinaller (3.0.3, K80): eklenen kitapların saklanan orijinalleri; ana dal, alt dal, eser
  * ve boyutla. Biri ya da birkaçı seçilip silinir: kitabın metni, notlar ve arama kalır, yalnız "Özgün sayfa" kalkar.
  */
 @Composable
@@ -161,7 +160,7 @@ private fun OrijinalSatiri(o: Orijinal, secili: Boolean, onDegis: () -> Unit) {
         Checkbox(checked = secili, onCheckedChange = null)
         Spacer(Modifier.width(MehazTokens.Space.M.dp))
         Column(Modifier.weight(1f)) {
-            Text(o.baslik, style = MaterialTheme.typography.bodyLarge.kalin(), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(o.baslik, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
                 listOfNotNull(o.tur, o.kontrolsuz.takeIf { it > 0 }?.let { "${sayiYaz(it)} sayfa kontrol edilmedi" }).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,

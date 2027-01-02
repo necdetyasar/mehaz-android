@@ -13,12 +13,12 @@ import androidx.compose.ui.unit.sp
 object MehazFonts {
     /**
      * Arayüz (Latin). Kalınlar ayrı sabit dosyadır (4.2.1, K105): HyperOS değişken yazı tipinin kalınlık eksenini uygulamaz,
-     * tek dosyayla her yazı ince çıkardı.
+     * tek dosyayla her yazı ince çıkardı. Orta ağırlık 4.3.1'de eklendi (K107).
      */
     @OptIn(ExperimentalTextApi::class)
     val sans: FontFamily = FontFamily(
         Font(R.font.google_sans_flex, FontWeight.Normal, variationSettings = FontVariation.Settings(FontVariation.weight(FontWeight.Normal.weight))),
-        Font(R.font.google_sans_flex_semibold, FontWeight.Medium),
+        Font(R.font.google_sans_flex_medium, FontWeight.Medium),
         Font(R.font.google_sans_flex_semibold, FontWeight.SemiBold),
         Font(R.font.google_sans_flex_bold, FontWeight.Bold),
     )
@@ -30,7 +30,7 @@ object MehazFonts {
     )
 }
 
-fun TextStyle.kalin(agirlik: FontWeight = FontWeight.SemiBold): TextStyle = copy(fontWeight = agirlik)
+fun TextStyle.kalin(agirlik: FontWeight = FontWeight.Medium): TextStyle = copy(fontWeight = agirlik)
 
 /**
  * 2.0.0 (K69, kullanıcı: "yazılar Claude'daki gibi daha okunaklı"): bütün arayüz yazıları tasarım ölçüsünün
@@ -47,19 +47,19 @@ private fun style(sizeSp: Int, weight: FontWeight, lineHeightSp: Int) = TextStyl
 
 private val T = MehazTokens.TypeSp
 
-/** Başlık 24, bölüm 18, gövde 16, etiket 14, açıklama 12 (TASARIM.md 2). Başlık ve etiketler yarı kalın, gövde ince. */
+/** Başlık 24, bölüm 18, gövde 16, etiket 14, açıklama 12 (TASARIM.md 2). Başlık ve etiketler orta, gövde ince (K107). */
 val MehazTypography = Typography(
     displaySmall = style(T.BRAND, FontWeight.SemiBold, 42),
-    headlineLarge = style(30, FontWeight.SemiBold, 38),
-    headlineMedium = style(26, FontWeight.SemiBold, 34),
-    headlineSmall = style(T.SCREEN_TITLE, FontWeight.SemiBold, 32),
-    titleLarge = style(T.SCREEN_TITLE, FontWeight.SemiBold, 32),
-    titleMedium = style(T.SECTION_TITLE, FontWeight.SemiBold, 26),
-    titleSmall = style(T.LABEL, FontWeight.SemiBold, 20),
+    headlineLarge = style(30, FontWeight.Medium, 38),
+    headlineMedium = style(26, FontWeight.Medium, 34),
+    headlineSmall = style(T.SCREEN_TITLE, FontWeight.Medium, 32),
+    titleLarge = style(T.SCREEN_TITLE, FontWeight.Medium, 32),
+    titleMedium = style(T.SECTION_TITLE, FontWeight.Medium, 26),
+    titleSmall = style(T.LABEL, FontWeight.Normal, 20),
     bodyLarge = style(T.BODY, FontWeight.Normal, 24),
     bodyMedium = style(T.LABEL, FontWeight.Normal, 20),
     bodySmall = style(T.CAPTION, FontWeight.Normal, 16),
-    labelLarge = style(T.LABEL, FontWeight.SemiBold, 20),
-    labelMedium = style(T.NAV, FontWeight.SemiBold, 16),
+    labelLarge = style(T.LABEL, FontWeight.Medium, 20),
+    labelMedium = style(T.NAV, FontWeight.Medium, 16),
     labelSmall = style(T.CAPTION, FontWeight.Normal, 16),
 )

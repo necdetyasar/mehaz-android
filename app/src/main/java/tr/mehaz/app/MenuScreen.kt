@@ -59,25 +59,26 @@ import tr.mehaz.app.core.designsystem.MehazTokens
 import tr.mehaz.app.core.designsystem.MehazPencere
 
 /**
- * Ayarlar sekmesinin sayfaları (3.3.1, K86): kökte Görünüm · Yapay zekâ, Kitap deposu, Arama, Okuma · Yedekleme, Depolama, Bakım ·
- * Hakkında; diğerleri bunların alt sayfasıdır. Yeni ayar bu gruplardan birine girer; aynı iş iki sayfada bulunmaz.
+ * Ayarlar sekmesinin sayfaları (4.3.1, K107): kökte beş konu (Görünüm, Yapay zekâ, Kitaplar, Veriler, Hakkında); diğerleri bunların
+ * alt sayfasıdır. Yeni ayar bu konulardan birine girer, kök uzamaz; aynı iş iki sayfada bulunmaz.
  */
 enum class MenuSayfa(val title: String) {
     GORUNUM("Görünüm"),
     YAPAY_ZEKA("Yapay zekâ"),
+    SAGLAYICI_EKLE("Sağlayıcı ekle"),
     MODEL_BUL("Model bul"),
     /** Başlığı sağlayıcının adıdır ([MenuState.saglayici]). */
     SAGLAYICI("Sağlayıcı"),
-    KITAP_DEPOSU("Kitap deposu"),
-    ARAMA("Arama"),
-    OKUMA("Okuma"),
+    KITAPLAR("Kitaplar"),
+    HUGGING_FACE("Hugging Face"),
+    YAZI_TANIMA("Yazı tanıma"),
+    VERILER("Veriler"),
     YEDEKLEME("Yedekleme"),
-    DEPOLAMA("Depolama"),
     ORIJINALLER("Orijinaller"),
     TEMIZLIK("Temizlik"),
+    HAKKINDA("Hakkında"),
     BAKIM("Bakım"),
     KAYITLAR("Kayıtlar"),
-    HAKKINDA("Hakkında"),
     GIZLILIK("Gizlilik"),
     LISANSLAR("Lisanslar"),
 }
@@ -88,6 +89,8 @@ class MenuState {
     private val yigin = mutableStateListOf<MenuSayfa>()
     val sayfa: MenuSayfa? get() = yigin.lastOrNull()
     fun git(s: MenuSayfa) { if (sayfa != s) yigin.add(s) }
+    /** Sağlayıcının sayfası; ekleme listesinden gelindiyse geri, listeye değil Yapay zekâ'ya döner. */
+    fun saglayiciAc(kimlik: String) { if (sayfa == MenuSayfa.SAGLAYICI_EKLE) geri(); saglayici = kimlik; git(MenuSayfa.SAGLAYICI) }
     fun geri() { if (yigin.isNotEmpty()) yigin.removeAt(yigin.lastIndex) }
     fun sifirla() = yigin.clear()
     /** [MenuSayfa.SAGLAYICI] sayfasında açık olan sağlayıcı. */
@@ -115,7 +118,7 @@ class MenuState {
             restore = { l ->
                 fun metinler(i: Int) = (l[i] as List<*>).filterIsInstance<String>()
                 MenuState().apply {
-                    yigin += metinler(0).map(MenuSayfa::valueOf)
+                    yigin += metinler(0).mapNotNull { ad -> MenuSayfa.entries.firstOrNull { it.name == ad } }
                     defterBolumu = DefterBolumu.valueOf(l[1] as String); defterSorgu = l[2] as String; defterSira = DefterSirasi.valueOf(l[3] as String)
                     defterSuzgecAcik = l[4] as Boolean
                     defterSuzgec = DefterSuzgeci(metinler(5).toSet(), DefterTarihi.valueOf(l[6] as String), l[7] as Long?, l[8] as Long?, (l[9] as List<*>).filterIsInstance<Int>().toSet(), metinler(10).toSet())
@@ -155,14 +158,15 @@ fun MenuScreen(
         }
         when (sayfa) {
             MenuSayfa.GORUNUM -> GorunumSayfasi(theme, onThemeChange, glassUserEnabled, onGlassUserEnabledChange, glassExplanation)
-            MenuSayfa.YAPAY_ZEKA -> YzSayfasi(onSaglayici = { state.saglayici = it; ac(MenuSayfa.SAGLAYICI) }, onModelBul = { ac(MenuSayfa.MODEL_BUL) })
+            MenuSayfa.YAPAY_ZEKA -> YzSayfasi(state::saglayiciAc, onEkle = { ac(MenuSayfa.SAGLAYICI_EKLE) }, onModelBul = { ac(MenuSayfa.MODEL_BUL) })
+            MenuSayfa.SAGLAYICI_EKLE -> SaglayiciEkleSayfasi(state::saglayiciAc)
             MenuSayfa.MODEL_BUL -> ModelBulSayfasi()
             MenuSayfa.SAGLAYICI -> SaglayiciSayfasi(state.saglayici)
-            MenuSayfa.KITAP_DEPOSU -> KitapDeposuSayfasi()
-            MenuSayfa.ARAMA -> AramaAyarSayfasi(onYapayZeka = { ac(MenuSayfa.YAPAY_ZEKA) })
-            MenuSayfa.OKUMA -> OkumaSayfasi()
+            MenuSayfa.KITAPLAR -> KitaplarSayfasi(ac)
+            MenuSayfa.HUGGING_FACE -> KitapDeposuSayfasi()
+            MenuSayfa.YAZI_TANIMA -> OkumaSayfasi()
+            MenuSayfa.VERILER -> VerilerSayfasi(ac)
             MenuSayfa.YEDEKLEME -> YedekKarti()
-            MenuSayfa.DEPOLAMA -> DepolamaSayfasi(ac)
             MenuSayfa.ORIJINALLER -> OrijinalDosyalarSayfasi()
             MenuSayfa.TEMIZLIK -> TemizlikSayfasi()
             MenuSayfa.BAKIM -> BakimSayfasi(versionText, ac)

@@ -1,19 +1,20 @@
 # Durum
 
 - Tarih: 2 Ocak 2027
-- Sürüm: **4.3.0 (126)** (K106: veri kaybı düzeltmeleri, hız, kitap deposu, Kürtçe, sağlayıcılar, telefon modeli, cam tasarım, ekler, temizlik). APK: `4da17fe`, CI 53300743187 başarılı, GitHub Releases'ta **taslak** (v4.3.0; yayımlama kullanıcıda), SHA-256 `4f825874a931b8c6a6480e6a820a4a92c16e555bf0315e9f9ae6e0bff554b586`. Telefonda denenmedi. Bağımsız denetçi çalıştırılmadı.
+- Sürüm: **4.3.1 (127)** (K107: beş satırlık Ayarlar, ince yazı, kısa model listesi, alt çubuk çerçevesi, dolu başlık). APK: CI derlemesi bekleniyor. Telefonda denenmedi. Bağımsız denetçi çalıştırılmadı.
+- Önceki: **4.3.0 (126)** (K106). APK: `4da17fe`, CI 53300743187 başarılı, SHA-256 `4f825874a931b8c6a6480e6a820a4a92c16e555bf0315e9f9ae6e0bff554b586`. Kullanıcı kurdu, geri bildirimi K107'dir. GitHub Releases'taki taslağı yayımlanmayacak.
 - Önceki: **4.2.1 (125)** (K105). APK: `721ade6`, CI 52134655239 başarılı, SHA-256 `ca3c6b5fc35509b8e2e87160405b3148eff3deec41899dbbbef8d9b48989b301`.
 - Daha eskileri git geçmişindedir (`git show 721ade6:STATUS.md`).
 - Dal: yalnız `main` (K77).
-- **Sıradaki:** 4.3.0 telefon denemesi. Yeni iş açılmadı.
+- **Sıradaki:** 4.3.1 telefon denemesi. Yeni iş açılmadı.
 - Cihaz: Xiaomi 14, Android 16, 12 GB RAM
 
 ## Açık kalanlar
-- **4.3.0 telefonda denenmedi.** Ekranlar sunucuda çizilip görüldü; bulanık cam orada görünmez.
+- **4.3.1 telefonda denenmedi.** Ekranlar sunucuda çizilip görüldü; bulanık cam orada görünmez.
 - **Sağlayıcılar:** Claude, ChatGPT, DeepSeek ve Grok gerçek anahtarla denenmedi; istek biçimleri belgelerinden yazıldı. Fiyat ve model desenleri `assets/model/saglayicilar.json`'dadır, sağlayıcı değiştirirse güncellenir.
 - **Devam sorusu** gerçek sağlayıcıyla denenmedi; birleştiremezse iki soruyu birlikte arar.
-- **Telefon modeli telefonda denenmedi:** 5,1 GB'lık önerilen modelin 12 GB bellekte hızı bilinmiyor. Uygunluk denetimi tahmindir; asıl sınama inince yapılan deneme cümlesidir.
-- **Kitap deposu** uygulamanın koduyla sunucudan denendi: gerçek depodaki 29 kitap listelendi, indi, boyu tuttu, sayfalarına ayrıldı. Anahtar girme ekranı ve telefondan indirme denenmedi.
+- **Telefon modeli telefonda denenmedi:** 5,1 GB'lık önerilen modelin 12 GB bellekte hızı bilinmiyor. Uygunluk denetimi tahmindir; asıl sınama inince yapılan deneme cümlesidir. Model bul listesi 02.01.2027'de canlı denendi: 21 model, hepsi ölçüye göre sığıyor; "Türkçe ve Arapça" bilgisi yükleyenin etiketidir.
+- **Kitap deposu** uygulamanın koduyla sunucudan denendi: gerçek depodaki 29 kitap listelendi, indi, boyu tuttu, sayfalarına ayrıldı. Telefonda anahtar girildi, yazma yetkili olduğu için reddedildi; **Read** türünde anahtarla bağlanma ve telefondan indirme denenmedi.
 - **Künyesi eksik kitaplar:** depodaki 12 kitabın müellifi belli değil; kullanıcı dosya adından ya da **Düzenle**'den tamamlar.
 - **Aynı eser** eşlemesi ad ve müelliften tahmindir; kitap bilgilerinden düzeltilir.
 - **Artık güvenlik riskleri** `docs/04_MIMARI/GUVENLIK.md` "Bilinen artık riskler" bölümündedir.
@@ -27,14 +28,20 @@
 - OCR hızı ve bellek telefonda ölçülmedi.
 
 ## Kullanıcıdan beklenenler
-- GitHub Releases'taki v4.3.0 taslağını yayımlamak (**Publish release**). Yapay zekâ oturumu sürüm oluşturamaz, değiştiremez, yayımlayamaz.
-- 4.3.0'ı kurup denemek; kitap deposu için salt okunur anahtar oluşturup girmek; kitap yüklemesi bitince yükleme anahtarını silmek.
+- v4.3.0 taslağını silmek; 4.3.1 beğenilince Actions › **Yayın** ile taslağını hazırlatıp **Publish release** demek. Yapay zekâ oturumu sürüm oluşturamaz, değiştiremez, yayımlayamaz.
+- 4.3.1'i kurup denemek; Hugging Face'te **Read** türünde anahtar oluşturup girmek; kitap yüklemesi bitince yükleme anahtarını silmek.
 - İmza anahtarını iki ayrı yerde saklamak; **Yedekleme**'de otomatik yedek klasörünü seçmek.
 - Google geliştirici kaydı (`imza/README.md`): sitenin verdiği kod parçası.
 - Deponun gizliye alınması kullanıcıya aittir.
 
 ## Görev günlüğü
 (Her görev sonunda: tarih · görev · yapılan · test sonucu · açık kalan · telefonda onay durumu. Önceki günlük git geçmişindedir: `git show 721ade6:STATUS.md`.)
+
+### 02.01.2027 · 4.3.1 (K107) · 4.3.0 denemesinden düzeltmeler
+- Kullanıcı: "Evet, planı onaylıyorum, başla" (resimleri gördü).
+- Yapılan: yedi madde (`PLAN.md` 12.5, `docs/08_KARARLAR.md` K107). Şema, yedek biçimi ve izinler değişmedi.
+- Test: sunucuda 553 test, 0 hata, 4 atlandı; lint ve assembleDebug geçti; okuyucu denemesi tarayıcıda geçti. Ayarlar sayfaları üç temada, Kütüphane, Defterim ve Araştır kaydırılmış hâlde çizilip görüldü.
+- Açık: telefonda denenmedi. Bağımsız denetçi çalıştırılmadı.
 
 ### 02.01.2027 · 4.3.0 (K106) · Son sürüm
 - Kullanıcı: "Planı ve tasarımı onaylıyorum, başla".

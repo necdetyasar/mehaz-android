@@ -31,7 +31,6 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
-import tr.mehaz.app.core.designsystem.LocalMehazColors
 import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
 import tr.mehaz.app.core.designsystem.MehazPencere
@@ -51,7 +50,7 @@ internal fun TelefonSatiri(m: TelefonDosyasi, etkin: Boolean) {
     Box {
         Column {
             AyarSatiri(
-                null, m.ad,
+                null, m.ad, tekSatir = true,
                 alt = hata ?: suren?.let { TelefonModeli.yazi(it) } ?: if (m.tamam) boyutYaz(m.bayt) else "${boyutYaz(TelefonModeli.inen(context, m))} / ${boyutYaz(m.bayt)} · Duraklatıldı",
                 altRenk = if (hata != null) MaterialTheme.colorScheme.error else null,
                 onClick = { menu = true },
@@ -105,21 +104,25 @@ internal fun ModelBulSayfasi() {
     }
 
     MehazSearchField(soru, { soru = it }, "Model ara", onSearch = {}, onClear = { soru = "" })
-    AyarBasligi("Önerilen")
-    AyarGrubu(
-        {
-            modeller.firstOrNull { it.ozet == oneri.ozet }?.let { TelefonSatiri(it, etkin = false) }
+    val araniyor = soru.isNotBlank()
+    val oneriInen = modeller.firstOrNull { it.ozet == oneri.ozet }
+    val oneriVar = !araniyor && (oneriInen != null || telefon.uygunluk(oneri.bayt) != Uygunluk.SIGMAZ)
+    if (oneriVar) AyarBasligi("Önerilen")
+    // Arama sırasında yalnız bulunanlar görünür.
+    if (!araniyor) AyarGrubu(*listOfNotNull<@Composable () -> Unit>(
+        if (oneriVar) ({
+            oneriInen?.let { TelefonSatiri(it, etkin = false) }
                 ?: BulunanSatiri(oneri.ad, oneri.depo.substringBefore('/'), oneri.bayt, telefon.uygunluk(oneri.bayt), bos) { acik = oneri.depo }
-        },
+        }) else null,
         { AyarSatiri(MehazIcons.dosya, "Dosyadan ekle", alt = TelefonModeli.suren?.takeIf { it.model.ozet.isEmpty() }?.let { TelefonModeli.yazi(it) } ?: TelefonModeli.hata?.takeIf { it.first.isEmpty() }?.second, onClick = if (bos) ({ secici.launch(arrayOf("*/*")) }) else null) },
-    )
-    AyarBasligi("Hugging Face")
-    val l = bulunan
+    ).toTypedArray())
+    AyarBasligi(if (araniyor) "Bulunan" else "Türkçe ve Arapça bilen")
+    val l = bulunan?.filter { !oneriVar || ModelArama.anahtar(it.ad) != ModelArama.anahtar(oneri.ad) }
     when {
         hata != null -> AyarGrubu({ AyarSatiri(null, hata!!, sag = { TextButton(onClick = { deneme++ }) { Text("Yenile") } }) })
         l == null -> CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
         l.isEmpty() -> Not("Bulunamadı")
-        else -> AyarGrubuListe(l.filter { it.depo != oneri.depo }) { b ->
+        else -> AyarGrubuListe(l) { b ->
             modeller.firstOrNull { it.depo == b.depo }?.let { TelefonSatiri(it, etkin = false) } ?: BulunanSatiri(b.ad, b.sahip, b.bayt, b.uygunluk, bos) { acik = b.depo }
         }
     }
@@ -128,13 +131,8 @@ internal fun ModelBulSayfasi() {
 
 @Composable
 private fun BulunanSatiri(ad: String, sahip: String, bayt: Long, u: Uygunluk, bos: Boolean, onAl: () -> Unit) = AyarSatiri(
-    null, ad, alt = "$sahip · ${boyutYaz(bayt)}",
-    sag = {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (u != Uygunluk.UYGUN) Text(u.yazi, style = MaterialTheme.typography.bodyMedium, color = LocalMehazColors.current.warning)
-            if (u.iner && bos) MehazIconButton(MehazIcons.indir, "$ad indir", onClick = onAl)
-        }
-    },
+    null, ad, alt = listOfNotNull(sahip, boyutYaz(bayt), u.yazi.takeIf { u != Uygunluk.UYGUN }).joinToString(" · "), tekSatir = true,
+    sag = if (u.iner && bos) ({ MehazIconButton(MehazIcons.indir, "$ad indir", onClick = onAl) }) else null,
 )
 
 @Composable

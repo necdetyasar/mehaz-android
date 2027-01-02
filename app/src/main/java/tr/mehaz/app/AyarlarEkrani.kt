@@ -1,7 +1,6 @@
 package tr.mehaz.app
 
 import tr.mehaz.app.ag.YalnizWifi
-import tr.mehaz.app.core.designsystem.kalin
 import tr.mehaz.app.core.designsystem.MehazMenuOgesi
 import tr.mehaz.app.core.designsystem.MehazMenu
 import androidx.compose.ui.layout.layout
@@ -47,8 +46,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import tr.mehaz.app.dizin.Dizinler
 import tr.mehaz.app.sor.Hazirlayici
@@ -59,6 +58,7 @@ import tr.mehaz.app.core.designsystem.LocalMehazColors
 import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
 import tr.mehaz.app.kutuphane.DizinDurumu
+import tr.mehaz.app.kutuphane.KitapDeposu
 import tr.mehaz.app.yz.SaglayiciHali
 import tr.mehaz.app.yz.YapayZeka
 import tr.mehaz.app.kutuphane.PilKisiti
@@ -76,7 +76,7 @@ import androidx.compose.ui.semantics.semantics
  * tek renk; değer sağda gri. Seçenekler satırın hizasında açılan cam menüyle seçilir, seçili olan ✓ işaretlidir.
  */
 
-/** Grup başlığı: küçük, gri, yarı kalın. */
+/** Grup başlığı: küçük, gri. */
 @Composable
 internal fun AyarBasligi(metin: String) {
     Text(
@@ -139,6 +139,8 @@ internal fun AyarSatiri(
     onClick: (() -> Unit)? = null,
     /** Başka sayfa açan satır: en sağda ›. */
     ileri: Boolean = false,
+    /** Uzun ad tek satırda kesilir (model adları). */
+    tekSatir: Boolean = false,
     sag: (@Composable () -> Unit)? = null,
 ) {
     Row(
@@ -154,7 +156,7 @@ internal fun AyarSatiri(
             Spacer(Modifier.width(MehazTokens.Space.L.dp))
         }
         Column(Modifier.weight(1f)) {
-            Text(baslik, style = MaterialTheme.typography.bodyLarge.kalin(), color = MaterialTheme.colorScheme.onSurface)
+            Text(baslik, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, maxLines = if (tekSatir) 1 else Int.MAX_VALUE, overflow = TextOverflow.Ellipsis)
             if (!alt.isNullOrBlank()) {
                 Text(alt, style = MaterialTheme.typography.bodyMedium, color = altRenk ?: MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -184,7 +186,7 @@ internal fun DegerSatiri(etiket: String, deger: String) {
             .padding(horizontal = MehazTokens.Space.XL.dp, vertical = MehazTokens.Space.S.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(etiket, style = MaterialTheme.typography.bodyLarge.kalin(), modifier = Modifier.weight(1f))
+        Text(etiket, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
         Spacer(Modifier.width(MehazTokens.Space.M.dp))
         Text(deger, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.End)
     }
@@ -228,8 +230,8 @@ internal fun <T> AcilirSecim(
 // ───────────────────────────── Kök ─────────────────────────────
 
 /**
- * Ayarlar'ın kökü (3.3.1, K86): dört grup, tek kelimelik adlar, sağda o anki değer. Günlük işler kendi sekmesindedir;
- * burada yalnız ayar durur ve hiçbir iş iki yerde bulunmaz.
+ * Ayarlar'ın kökü (4.3.1, K107): beş konu, sağda o anki değer. Günlük işler kendi sekmesindedir; burada yalnız ayar durur ve hiçbir iş
+ * iki yerde bulunmaz. İlgi isteyen bir şey varsa en üstte kırmızı satır olarak görünür.
  */
 @Composable
 internal fun AyarlarKok(tema: AppTheme, onAc: (MenuSayfa) -> Unit) {
@@ -237,37 +239,27 @@ internal fun AyarlarKok(tema: AppTheme, onAc: (MenuSayfa) -> Unit) {
     LaunchedEffect(Unit) {
         Sistem.yenile(context)
     }
-    val o = Sistem.ozet
     val sorun = Sistem.sorunSayisi
     val hata = MaterialTheme.colorScheme.error
     @Composable fun satir(@DrawableRes icon: Int, s: MenuSayfa, deger: String?, renk: Color? = null) =
         AyarSatiri(icon, s.title, deger = deger, altRenk = renk, onClick = { onAc(s) }, ileri = true)
+    val kisit = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState().value.let { remember(it) { PilKisiti.isVar(context) } }
     AyarGrubu(
-        { satir(MehazIcons.palette, MenuSayfa.GORUNUM, THEME_OPTIONS.first { it.first == tema }.second) },
+        *listOfNotNull<@Composable () -> Unit>(
+            if (sorun > 0) ({ satir(MehazIcons.pulse, MenuSayfa.BAKIM, "$sorun sorun", hata) }) else null,
+            if (kisit) ({ AyarSatiri(MehazIcons.pulse, "Pil kısıtı", deger = "Var", altRenk = hata, onClick = { PilKisiti.ac(context) }, ileri = true) }) else null,
+        ).toTypedArray(),
     )
     AyarGrubu(
+        { satir(MehazIcons.palette, MenuSayfa.GORUNUM, THEME_OPTIONS.first { it.first == tema }.second) },
         {
             val h = remember(YapayZeka.surum) { YapayZeka.haller(context) }
             satir(MehazIcons.research, MenuSayfa.YAPAY_ZEKA, h.firstOrNull { it.hal == SaglayiciHali.ETKIN }?.tarif?.ad ?: if (h.all { it.hal == SaglayiciHali.ANAHTAR_YOK }) "Anahtar yok" else null)
         },
-        {
-            val bagli = remember(tr.mehaz.app.kutuphane.KitapDeposu.surum) { tr.mehaz.app.kutuphane.KitapDeposu.bagli(context) }
-            satir(MehazIcons.indir, MenuSayfa.KITAP_DEPOSU, if (bagli) "Bağlı" else "Bağlı değil")
-        },
-        { satir(MehazIcons.search, MenuSayfa.ARAMA, null) },
-        {
-            val nuqta = remember { tr.mehaz.app.kutuphane.NuqtaMotoru.kurulu(context) != null && tr.mehaz.app.kutuphane.OcrAyarlari.aktif(context) }
-            satir(MehazIcons.sliders, MenuSayfa.OKUMA, if (nuqta) "Nuqta" else null)
-        },
+        { satir(MehazIcons.library, MenuSayfa.KITAPLAR, null) },
+        { satir(MehazIcons.refresh, MenuSayfa.VERILER, if (YedekHatirlatma.son(context) == null) "Yedek yok" else null, if (YedekHatirlatma.gecikti(context)) hata else null) },
+        { satir(MehazIcons.info, MenuSayfa.HAKKINDA, BuildConfig.VERSION_NAME) },
     )
-    AyarGrubu(
-        { satir(MehazIcons.refresh, MenuSayfa.YEDEKLEME, YedekHatirlatma.kisa(context), if (YedekHatirlatma.gecikti(context)) hata else null) },
-        { satir(MehazIcons.library, MenuSayfa.DEPOLAMA, o?.let { mb(it.depolama.toplam) }) },
-        { satir(MehazIcons.pulse, MenuSayfa.BAKIM, if (o == null) null else if (sorun > 0) "$sorun sorun" else "Sorun yok", if (sorun > 0) hata else null) },
-    )
-    val kisit = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState().value.let { remember(it) { PilKisiti.isVar(context) } }
-    if (kisit) AyarGrubu({ AyarSatiri(MehazIcons.pulse, "Pil kısıtı", deger = "Var", altRenk = hata, onClick = { PilKisiti.ac(context) }, ileri = true) })
-    AyarGrubu({ satir(MehazIcons.info, MenuSayfa.HAKKINDA, BuildConfig.VERSION_NAME) })
 }
 
 // ───────────────────────────── Görünüm ─────────────────────────────
@@ -328,7 +320,7 @@ internal fun GorunumSayfasi(
                     .heightIn(min = 72.dp)
                     .padding(horizontal = MehazTokens.Space.XL.dp, vertical = MehazTokens.Space.M.dp),
             ) {
-                Text("Renk modu", style = MaterialTheme.typography.bodyLarge.kalin(), modifier = Modifier.weight(1f))
+                Text("Renk modu", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                 Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
                     listOf(AppTheme.LIGHT, AppTheme.DARK, AppTheme.SEPIA, AppTheme.SYSTEM).forEach { t ->
                         TemaKutucugu(t, t == theme, THEME_OPTIONS.first { it.first == t }.second) { onThemeChange(t) }
@@ -367,7 +359,7 @@ internal fun GorunumSayfasi(
                     .padding(horizontal = MehazTokens.Space.XL.dp, vertical = MehazTokens.Space.M.dp),
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("Cam efekti", style = MaterialTheme.typography.bodyLarge.kalin())
+                    Text("Cam efekti", style = MaterialTheme.typography.bodyLarge)
                     if (glassExplanation != null) {
                         Text(glassExplanation, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -391,55 +383,72 @@ internal fun GorunumSayfasi(
 
 }
 
-// ───────────────────────────── Arama ─────────────────────────────
+// ───────────────────────────── Kitaplar ─────────────────────────────
 
-/** Ayarlar › Arama (3.3.1, K86): Bul'un kelime dizini, Sor'un hazırlığı. */
+/** Ayarlar › Kitaplar (4.3.1, K107): kitabın geldiği yer, taranmış sayfanın okunması, kelime dizini, indirme. */
 @Composable
-internal fun AramaAyarSayfasi(onYapayZeka: () -> Unit) {
+internal fun KitaplarSayfasi(onAc: (MenuSayfa) -> Unit) {
     val context = LocalContext.current
     LaunchedEffect(Unit) {
-        tr.mehaz.app.dizin.Dizinler.baslat(context)
+        Dizinler.baslat(context)
     }
-    val d = tr.mehaz.app.kutuphane.AramaDizinleyici.durum
-    AyarBasligi("Bul")
+    AyarGrubu(
+        {
+            val bagli = remember(KitapDeposu.surum) { KitapDeposu.bagli(context) }
+            AyarSatiri(MehazIcons.indir, MenuSayfa.HUGGING_FACE.title, deger = if (bagli) "Bağlı" else "Bağlı değil", onClick = { onAc(MenuSayfa.HUGGING_FACE) }, ileri = true)
+        },
+        {
+            val nuqta = remember { tr.mehaz.app.kutuphane.NuqtaMotoru.kurulu(context) != null && tr.mehaz.app.kutuphane.OcrAyarlari.aktif(context) }
+            AyarSatiri(MehazIcons.fotograf, MenuSayfa.YAZI_TANIMA.title, deger = if (nuqta) "Nuqta" else null, onClick = { onAc(MenuSayfa.YAZI_TANIMA) }, ileri = true)
+        },
+        { KelimeDizini() },
+    )
+    AyarBasligi("İndirme")
     AyarGrubu({
-        Column {
-            AyarSatiri(
-                MehazIcons.search, "Kelime dizini",
-                when (d) {
-                    is DizinDurumu.Hazir -> "${sayiYaz(d.toplamSayfa)} sayfa"
-                    is DizinDurumu.Hazirlaniyor -> "${sayiYaz(d.hazirSayfa)} / ${sayiYaz(d.toplamSayfa)} sayfa"
-                    is DizinDurumu.YerYok -> "Yer yetmiyor"
-                    is DizinDurumu.Hata -> "Durdu"
-                    DizinDurumu.Bilinmiyor -> null
-                },
-                altRenk = if (d is DizinDurumu.YerYok || d is DizinDurumu.Hata) MaterialTheme.colorScheme.error else null,
-                sag = when (d) {
-                    is DizinDurumu.Hazir -> ({ Icon(painterResource(MehazIcons.check), contentDescription = "Hazır", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp)) })
-                    is DizinDurumu.Hazirlaniyor -> ({ PilIsisi() })
-                    else -> null
-                },
-            )
-            if (d is DizinDurumu.Hazirlaniyor) {
-                DuzCubuk(
-                    d.hazirSayfa.toFloat() / d.toplamSayfa.coerceAtLeast(1),
-                    Modifier.padding(start = 60.dp, end = MehazTokens.Space.XL.dp, bottom = MehazTokens.Space.M.dp),
-                )
-            }
-        }
+        var wifi by remember { mutableStateOf(YalnizWifi.acik(context)) }
+        val degis = { yeni: Boolean -> wifi = yeni; YalnizWifi.yap(context, yeni) }
+        AyarSatiri(MehazIcons.indir, "Yalnız Wi-Fi", onClick = { degis(!wifi) }, sag = { AnahtarDugmesi("Yalnız Wi-Fi", wifi, degis) })
     })
-    AyarBasligi("Sor")
-    AyarGrubu({ HazirlikSatiri(Hazirlayici.durum, onYapayZeka) })
 }
 
-/** Sor hazırlığının satırı: yüzde, bekleme sebebi, Durdur / Devam. */
+/** Bul'un kelime dizini: sayfa sayısı, sürerken ilerleme. */
 @Composable
-private fun HazirlikSatiri(d: HazirlikDurumu, onYapayZeka: () -> Unit) {
+private fun KelimeDizini() {
+    val d = tr.mehaz.app.kutuphane.AramaDizinleyici.durum
+    Column {
+        AyarSatiri(
+            MehazIcons.search, "Kelime dizini",
+            when (d) {
+                is DizinDurumu.Hazir -> "${sayiYaz(d.toplamSayfa)} sayfa"
+                is DizinDurumu.Hazirlaniyor -> "${sayiYaz(d.hazirSayfa)} / ${sayiYaz(d.toplamSayfa)} sayfa"
+                is DizinDurumu.YerYok -> "Yer yetmiyor"
+                is DizinDurumu.Hata -> "Durdu"
+                DizinDurumu.Bilinmiyor -> null
+            },
+            altRenk = if (d is DizinDurumu.YerYok || d is DizinDurumu.Hata) MaterialTheme.colorScheme.error else null,
+            sag = when (d) {
+                is DizinDurumu.Hazir -> ({ Icon(painterResource(MehazIcons.check), contentDescription = "Hazır", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp)) })
+                is DizinDurumu.Hazirlaniyor -> ({ PilIsisi() })
+                else -> null
+            },
+        )
+        if (d is DizinDurumu.Hazirlaniyor) {
+            DuzCubuk(
+                d.hazirSayfa.toFloat() / d.toplamSayfa.coerceAtLeast(1),
+                Modifier.padding(start = 60.dp, end = MehazTokens.Space.XL.dp, bottom = MehazTokens.Space.M.dp),
+            )
+        }
+    }
+}
+
+/** Sor hazırlığının satırı (Ayarlar › Yapay zekâ): yüzde, bekleme sebebi, Durdur / Devam. */
+@Composable
+internal fun HazirlikSatiri(d: HazirlikDurumu) {
     val context = LocalContext.current
     val durdur: @Composable () -> Unit = { TextButton(onClick = { Hazirlayici.durdur(context) }) { Text("Durdur") } }
     @Composable fun satir(alt: String, sag: (@Composable () -> Unit)? = null) = AyarSatiri(MehazIcons.pulse, "İyileştirme", alt = alt, sag = sag)
     when (d) {
-        HazirlikDurumu.Yok -> AyarSatiri(MehazIcons.pulse, "İyileştirme", deger = "Yapay zekâ yok", onClick = onYapayZeka, ileri = true)
+        HazirlikDurumu.Yok -> Unit
         is HazirlikDurumu.Suruyor -> satir(Dizinler.iyilestirme(d.hazir, d.toplam, ""), durdur)
         is HazirlikDurumu.Bekliyor -> satir(Dizinler.iyilestirme(d.hazir, d.toplam, d.sebep), durdur)
         is HazirlikDurumu.Durduruldu -> satir(Dizinler.iyilestirme(d.hazir, d.toplam, "Durdu")) { TextButton(onClick = { Hazirlayici.surdur(context) }) { Text("Devam") } }
@@ -449,13 +458,13 @@ private fun HazirlikSatiri(d: HazirlikDurumu, onYapayZeka: () -> Unit) {
     }
 }
 
-// ───────────────────────────── Depolama ─────────────────────────────
+// ───────────────────────────── Veriler ─────────────────────────────
 
 private data class Dilim(val ad: String, val bayt: Long, val renk: Color)
 
-/** Ayarlar › Depolama (3.3.1, K86): uygulamanın kapladığı bütün yer (gerçek ölçüm), orijinaller, temizlik. */
+/** Ayarlar › Veriler (4.3.1, K107): yedekleme; uygulamanın kapladığı bütün yer (gerçek ölçüm), orijinaller, temizlik. */
 @Composable
-internal fun DepolamaSayfasi(onAc: (MenuSayfa) -> Unit) {
+internal fun VerilerSayfasi(onAc: (MenuSayfa) -> Unit) {
     val context = LocalContext.current
     LaunchedEffect(Unit) { Sistem.yenile(context) }
     val ozet = Sistem.ozet
@@ -463,6 +472,14 @@ internal fun DepolamaSayfasi(onAc: (MenuSayfa) -> Unit) {
     val ekstra = LocalMehazColors.current
     val renkler = MaterialTheme.colorScheme
 
+    AyarGrubu({
+        AyarSatiri(
+            MehazIcons.refresh, MenuSayfa.YEDEKLEME.title, deger = YedekHatirlatma.kisa(context),
+            altRenk = if (YedekHatirlatma.gecikti(context)) renkler.error else null, onClick = { onAc(MenuSayfa.YEDEKLEME) }, ileri = true,
+        )
+    })
+    AyarBasligi("Alan")
+    val temizlenebilir = ozet?.kategoriler?.filter { it.varsayilan }?.sumOf { it.bayt } ?: 0L
     AyarGrubu(
         {
             Column(Modifier.fillMaxWidth().padding(horizontal = MehazTokens.Space.XL.dp, vertical = MehazTokens.Space.L.dp)) {
@@ -477,7 +494,7 @@ internal fun DepolamaSayfasi(onAc: (MenuSayfa) -> Unit) {
                         Dilim("Diğer", o.diger, ekstra.border),
                     )
                     val toplam = o.toplam.coerceAtLeast(1)
-                    Text(mb(toplam), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+                    Text(mb(toplam), style = MaterialTheme.typography.headlineSmall)
                     Spacer(Modifier.height(MehazTokens.Space.S.dp))
                     Row(Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(50)).background(ekstra.border.copy(alpha = 0.5f))) {
                         dilimler.filter { it.bayt > 0 }.forEach { s ->
@@ -497,19 +514,9 @@ internal fun DepolamaSayfasi(onAc: (MenuSayfa) -> Unit) {
             }
         },
         { DegerSatiri("Boş alan", o?.let { mb(it.bosYer) } ?: "…") },
-    )
-
-    val temizlenebilir = ozet?.kategoriler?.filter { it.varsayilan }?.sumOf { it.bayt } ?: 0L
-    AyarGrubu(
         { AyarSatiri(MehazIcons.copy, MenuSayfa.ORIJINALLER.title, deger = o?.let { sayiYaz(it.orijinalSayisi) }, onClick = { onAc(MenuSayfa.ORIJINALLER) }, ileri = true) },
         { AyarSatiri(MehazIcons.trash, MenuSayfa.TEMIZLIK.title, deger = ozet?.let { mb(temizlenebilir) }, onClick = { onAc(MenuSayfa.TEMIZLIK) }, ileri = true) },
     )
-    AyarBasligi("İndirme")
-    AyarGrubu({
-        var wifi by remember { mutableStateOf(YalnizWifi.acik(context)) }
-        val degis = { yeni: Boolean -> wifi = yeni; YalnizWifi.yap(context, yeni) }
-        AyarSatiri(MehazIcons.indir, "Yalnız Wi-Fi", onClick = { degis(!wifi) }, sag = { AnahtarDugmesi("Yalnız Wi-Fi", wifi, degis) })
-    })
 }
 
 // ───────────────────────────── Hakkında ─────────────────────────────
@@ -528,10 +535,17 @@ internal fun HakkindaSayfasi(versionText: String, onAc: (MenuSayfa) -> Unit) {
             )
         }
         Spacer(Modifier.height(MehazTokens.Space.M.dp))
-        Text(AppInfo.NAME, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+        Text(AppInfo.NAME, style = MaterialTheme.typography.headlineSmall)
         Text(versionText, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     AyarGrubu(
+        {
+            val sorun = Sistem.sorunSayisi
+            AyarSatiri(
+                MehazIcons.pulse, MenuSayfa.BAKIM.title, deger = if (Sistem.ozet == null) null else if (sorun > 0) "$sorun sorun" else "Sorun yok",
+                altRenk = if (sorun > 0) MaterialTheme.colorScheme.error else null, onClick = { onAc(MenuSayfa.BAKIM) }, ileri = true,
+            )
+        },
         { AyarSatiri(MehazIcons.info, MenuSayfa.GIZLILIK.title, onClick = { onAc(MenuSayfa.GIZLILIK) }, ileri = true) },
         { AyarSatiri(MehazIcons.copy, MenuSayfa.LISANSLAR.title, deger = "${Licenses.entries.size}", onClick = { onAc(MenuSayfa.LISANSLAR) }, ileri = true) },
     )

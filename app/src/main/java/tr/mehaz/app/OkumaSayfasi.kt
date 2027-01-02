@@ -37,7 +37,7 @@ internal class Tarif(val ad: String, val boy: String, val adres: String, val dos
 
 private val NUQTA_TARIFI = Tarif("Nuqta", "765 MB", "huggingface.co/SalahALHaismawi/Nuqta-Arabic-OCR-0.8B-GGUF", listOf(Nuqta.Dosya.Q4.ad, Nuqta.Dosya.MMPROJ.ad))
 
-/** Ayarlar › Okuma: taranmış sayfayı yazıya çevirenler; kitap eklerken çalışan yerleşik ikisi ve zor sayfa için isteğe bağlı Nuqta (K76, K80). */
+/** Ayarlar › Kitaplar › Yazı tanıma: taranmış sayfayı yazıya çevirenler; kitap eklerken çalışan yerleşik ikisi ve zor sayfa için isteğe bağlı Nuqta (K76, K80). */
 @Composable
 internal fun OkumaSayfasi() {
     val context = LocalContext.current

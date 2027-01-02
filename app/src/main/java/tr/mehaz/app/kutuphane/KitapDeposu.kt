@@ -92,7 +92,7 @@ object KitapDeposu {
     fun bagla(context: Context, anahtar: String) = calistir {
         val c = context.applicationContext
         val kim = MiniJson.oku(sor("$API/whoami-v2", anahtar).metin) as Map<*, *>
-        if (yazabilir(kim)) throw Olmadi("Bu anahtar yazabiliyor; salt okunur anahtar gerekli.")
+        if (yazabilir(kim)) throw Olmadi("Bu yükleme anahtarı, Read türünde oluştur.")
         val kullanici = kim["name"] as? String ?: throw Olmadi("Anahtar geçersiz.")
         val depolar = (MiniJson.oku(sor("$API/datasets?author=${URLEncoder.encode(kullanici, "UTF-8")}&limit=100", anahtar).metin) as List<*>).mapNotNull { (it as? Map<*, *>)?.get("id") as? String }
         val ad = depolar.firstOrNull { Ag.bilgi("$API/datasets/$it/tree/main/${DepoKitabi.KOK}", anahtar).durum in 200..299 } ?: throw Olmadi("${DepoKitabi.KOK} klasörü bulunamadı.")
@@ -102,11 +102,11 @@ object KitapDeposu {
         oku(c, ad, anahtar)
     }
 
-    /** Anahtarın yazma yetkisi var mı (`whoami-v2` cevabı). */
+    /** Anahtar depoya yazabiliyor mu (`whoami-v2` cevabı). Yapay zekâ çağırma yetkisi ("inference.serverless.write") hiçbir şey yazmaz, engel değildir. */
     internal fun yazabilir(kim: Map<*, *>): Boolean {
         val a = (kim["auth"] as? Map<*, *>)?.get("accessToken") as? Map<*, *> ?: return false
         fun izinler(o: Any?): List<String> = when (o) { is Map<*, *> -> o.values.flatMap(::izinler); is List<*> -> o.flatMap(::izinler); is String -> listOf(o); else -> emptyList() }
-        return a["role"] == "write" || izinler(a["fineGrained"]).any { it.endsWith(".write") || it.endsWith(".manage") }
+        return a["role"] == "write" || izinler(a["fineGrained"]).any { !it.startsWith("inference.") && (it.endsWith(".write") || it.endsWith(".manage")) }
     }
 
     fun ayril(c: Context) {

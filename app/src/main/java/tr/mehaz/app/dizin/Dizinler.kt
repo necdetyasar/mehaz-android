@@ -44,10 +44,11 @@ object Dizinler {
     }
 
     /** Bildirim başlığı: iki ayrı iş karışmasın (3.2.1, K83). */
-    fun baslik(arama: DizinDurumu, tarama: HazirlikDurumu): String = when {
-        arama !is DizinDurumu.Hazirlaniyor && (tarama is HazirlikDurumu.Suruyor || tarama is HazirlikDurumu.Bekliyor) -> "Sor iyileştiriliyor"
-        else -> "Arama dizini hazırlanıyor"
-    }
+    fun baslik(arama: DizinDurumu, tarama: HazirlikDurumu): String = if (sorIsi(arama, tarama)) "Sor iyileştiriliyor" else "Arama dizini hazırlanıyor"
+
+    /** Süren iş kelime dizini değil, Sor'un iyileştirmesi mi. */
+    fun sorIsi(arama: DizinDurumu, tarama: HazirlikDurumu): Boolean =
+        arama !is DizinDurumu.Hazirlaniyor && (tarama is HazirlikDurumu.Suruyor || tarama is HazirlikDurumu.Bekliyor)
 
     /** Sor'un isteğe bağlı iyileştirmesi: kitaplar bu bitmeden de aranır, yazı önce onu söyler (K103). */
     fun iyilestirme(hazir: Int, toplam: Int, sebep: String): String =
