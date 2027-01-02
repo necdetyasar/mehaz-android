@@ -37,7 +37,7 @@ Anahtarla çalışan sınavlar varsayılan olarak atlanır. `main`'e her gönder
 ## Sürüm çıkarmak
 1. `app/build.gradle.kts`: `versionCode` bir artar, `versionName` yazılır.
 2. `main`'e gönder, Actions'taki **Android** derlemesinin geçmesini bekle.
-3. Kullanıcı onayıyla Actions'ta **Yayın**'ı çalıştır (derleme numarası ve sürümle); taslak sürüm oluşur. İmzasını, sürümünü, izinlerini denetle, sonra yayımla; `STATUS.md`'ye yaz.
+3. Yayını kullanıcı yapar: Actions'ta **Yayın**'ı çalıştırır (derleme numarası ve sürümle), oluşan taslakta **Publish release** der. Yapay zekâ oturumu sürüm yayımlayamaz. Sonra `STATUS.md`'ye yaz.
 
 ## Kullanıcının elinde olanlar
 - İmza anahtarının iki ayrı yedeği. Kaybolursa uygulama üzerine kurulamaz.
