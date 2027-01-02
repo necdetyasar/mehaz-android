@@ -34,7 +34,7 @@ Arayüzde bu adlar kullanılır. Kısa, anlaşılır; uygun yerde dinî/ilmî te
 | Araştır, kutunun altında (K104) | Eski sorular · **Hepsini sil** | Dokununca kayıtlı cevap açılır; ✕ tek soruyu siler |
 | Kitap bilgisi (K104) | **Arapçası · Türkçesi** | Aynı eserin öteki dildeki kitabı; uygulama önerir, kullanıcı düzeltir |
 | Okuyucu, altta (K101) | **Tercüme** | Kırık mana Arapçanın altında; telefonda saklanır |
-| Ayarlar › Yapay zekâ (K99, K106) | Her sağlayıcı bir satır ve düğme; kullanılanın yanında **Etkin**. İçinde **Anahtar · Anahtar al · Modeller · Dene · Sıra · Günlük sınır · İyileştirme** | Anahtar telefonda şifreli durur; **Doldu** hakkın bittiğini gösterir |
+| Ayarlar › Yapay zekâ (K99, K106) | Her sağlayıcı bir satır ve düğme; kullanılanın yanında **Etkin**. İçinde **Anahtar · Anahtar al · Modeller · Dene · Sıra · Günlük sınır · İyileştirme** | Anahtar telefonda şifreli durur; **Sırada** yedeği, **Doldu** hakkın bittiğini gösterir |
 | Telefon modeli (K103, K106) | **Telefon modeli · Model bul · Önerilen · Dosyadan ekle · Duraklat · Sürdür · Kaldır**; **Uygun · Yavaş olabilir · Sığmaz · Açılmaz** | Sağlayıcılara ulaşılamayınca çeviri yapar; okuyucuda **Telefon çeviriyor… · Telefondaki model çevirdi** |
 | Seçimde kırık mana (K103) | **Mana** | Arapça seçimde, seçim çubuğunun sonunda |
 | Kitap deposu (K106) | Ayarlar'da **Kitap deposu**: **Depo · Anahtar · Anahtar oluştur**; listesi Kütüphane › **+** içinde **Kitaplarım** | Kullanıcının özel Hugging Face deposu; yalnız okunur |
