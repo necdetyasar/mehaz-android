@@ -38,7 +38,8 @@ Tema renkleri `reader.css` içindeki `[data-theme=…]` değerleridir. Okuyucu k
 - Son okunan sayfa her açılışta kaydedilir.
 - Yer imi sayfa başınadır; ekle/kaldır bildirimi çıkar.
 - Seçim çubuğu: sarı, yeşil, pembe, not, başlık, kopyala, paylaş; Arapça seçimde Mana (K103). Vurgu tek paragraf içindedir. Not, sarı vurgu oluşturup not panelini açar.
-- Vurguya dokununca: alıntı, renk, not, Sil, Kaydet.
+- Vurguya dokununca: çöp kutusu, üç renk, not; nottan alıntı, renk, not, Sil, Kaydet penceresi.
+- Bir yer tek vurgu taşır (K108): aynı renk birleşir, başka renk eskisini keser, not kaybolmaz. Sil o yerin bütün boyasını kaldırır. Renkli yer seçilince çubuğun başında çöp kutusu çıkar ve yalnız seçilen yerin boyasını kaldırır.
 - Kaynaklı kopya: `— Kitap adı, s. N`; yazı arşivlerinde sayfa yerine yazı başlığı. Sistem kopyalamasında da eklenir.
 - İçindekiler: bulunulan başlık vurgulu ve görünür; üst başlıkları açık (Türkçe kitaplarda 1. düzey hep açık); başlıklarda arama en çok 250 sonuç.
 - Dipnot numarasına dokununca dipnot paneli; “İlgili yazılar” bağlantıları o yazıyı açar.

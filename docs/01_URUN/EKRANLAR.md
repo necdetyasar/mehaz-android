@@ -1,17 +1,16 @@
-# Ekranlar (4.3.1)
+# Ekranlar (4.3.2)
 Referans genişlik 360dp; 320dp ve büyük yazı tipiyle denenir; 600/840dp uyarlanır. Kenar 16dp, öğe arası 12dp, dokunma hedefi en az 48dp. Adlar: `URUN.md`.
 
 ## Araştır
 Uygulama bu ekranla açılır. Kutunun altında iki kip: **Bul · Sor** (K96, K101).
 - Bul ve Sor aynı ekrandır, yalnız kutudaki yazı değişir ("Kelime veya ifade" / "Sorunu yaz").
 - Bul çok eserde bulduysa pasajlar eser ekrana gelince yüklenir; uzun aramada o ana kadar bulunan sayfa sayısı yazar (K97).
-- Ana ekran: logo, "Me'haz", hemen altında **(مأخذ)** ve ortada arama kutusu. Kutuya dokununca klavye açılır, alt çubuk gizlenir. Kutuda **+** (Arama seçenekleri) ve **↑** (ara); yazı varken ✕ siler. Klavyedeki Ara tuşu da arar.
+- Ana ekran: logo, altında talik hattıyla **مأخذ** ve ortada arama kutusu (K108). Kutuya dokununca klavye açılır, alt çubuğun üstünü örter. Kutuda **+** (Arama seçenekleri) ve **↑** (ara); yazı varken ✕ siler. Klavyedeki Ara tuşu da arar.
 - **Arama seçenekleri:** Eşleşme (*Tam ifade* · *Tüm kelimeler*), Dil (*Hepsi · Türkçe · Arapça · Kürtçe*), Kapsam (tüm kütüphane, bir ana dal veya bir alt dal), Müellif, Eser. Okuyucudan "Kitapta ara" ile gelinirse yalnız o kitap. Panel kapanınca klavye önceden açıksa yeniden açılır.
 - **Sonuçlar:** kutu daralıp en üste geçer, solunda yuvarlak geri oku; alt çubuk gizlenir, geri ile ana ekrana dönülür. Sonuçlar ana ilim dalı → kitap kartı düzenindedir (K101); kitap başına 3 yer, altta "Devamı (N)". Kur'an-ı Kerim ve meal en üsttedir. Arapça pasaj sağdan soladır. Dizin eksikse "kısmî sonuç"; süzgeç yüzünden sonuç yoksa sebep ve "Süzgeci kaldır".
 - Pasaja dokununca okuyucu tam yerde, boyalı açılır; geri dönünce sonuçlar ve kaydırma yerindedir. Kaydet simgesi pasajı Defterim › Pasajlar'a ekler ya da kaldırır (K34).
 
 - **Sor** (K101, K103): kitap kartları; cevabın her cümlesi dayandığı yerin içinde, kitabın parçasının üstünde yazar. Dokununca o yer boyalı açılır. Yapay zekâya ulaşılamazsa sebebi ve bulunan yerler.
-- Kutu boşken üç örnek soru: üç ayrı ilim dalından, yalnız kitabı olan dallardan, her açılışta yeniden seçilir; dokununca Sor'a sorulur (K104).
 - **Eski sorular** (K104): Sor'a yazarken kutunun altında benzeyen eski sorular çıkar; dokununca kayıtlı cevap açılır, ✕ siler, **Hepsini sil** onay ister. Aynı soru yeniden sorulunca kayıtlı cevap hemen, internetsiz gelir. Üstünde cevabın tarihi ve sonradan eklenen kitap sayısı, altında **Devam sorusu**, **Paylaş** ve **Yenile**.
 - **Devam sorusu** (K106): kutu boşalır, "Devam sorunu yaz" yazar; yazılan soru öncekiyle birlikte anlaşılır ve kitaplarda baştan aranır. Yazmadan kutudan çıkılınca vazgeçilir.
 - Aynı eserin Arapçası ve Türkçesi peş peşe iki karttır, önce Arapçası (K104).
@@ -46,4 +45,4 @@ Kök (K107) tek kartta beş satır: **Görünüm · Yapay zekâ · Kitaplar · V
 - **Hakkında:** sürüm, **Bakım** (K93: sorun yoksa yalnız durum; veritabanı, kayıtlar ve cihaz **Ayrıntı**'da), Gizlilik, Lisanslar.
 
 ## Klavye (her ekranda, 1.6.6)
-- Yazı kutusuna basınca klavye açılır. Kutunun dışına dokununca ya da ekranda parmağı aşağı kaydırınca klavye gizlenir; yukarı veya yana kaydırma gizlemez. Okuyucu ve sistem pencereleri (tarih seçici) bu kuralın dışındadır.
+- Yazı kutusuna basınca klavye açılır. Kutunun dışına dokununca ya da ekranda parmağı aşağı kaydırınca klavye inme hareketi olmadan, bir anda kalkar ve alt çubuk yerinde görünür (K108); yukarı veya yana kaydırma gizlemez. Okuyucu ve sistem pencereleri (tarih seçici) bu kuralın dışındadır.

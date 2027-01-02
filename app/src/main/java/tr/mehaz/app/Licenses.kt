@@ -60,5 +60,6 @@ object Licenses {
         LicenseEntry("Google Sans Flex", "google/fonts 021c06b", "OFL-1.1", "lisanslar/google-sans-flex-OFL.txt"),
         LicenseEntry("Amiri", "google/fonts 021c06b", "OFL-1.1", "lisanslar/amiri-OFL.txt"),
         LicenseEntry("Amiri Quran", "google/fonts 021c06b", "OFL-1.1", "lisanslar/amiri-quran-OFL.txt"),
+        LicenseEntry("Noto Nastaliq Urdu", "3.009; yalnız مأخذ kelimesinin çizimi", "OFL-1.1", "lisanslar/noto-nastaliq-OFL.txt"),
     )
 }

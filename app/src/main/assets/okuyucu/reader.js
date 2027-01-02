@@ -284,7 +284,7 @@ function doReset(){S={prefs:{...DEF},pos:{},last:null,marks:[],hls:[]};save();ap
 const selbar=$('#selbar');let selT;
 function selInfo(){const s=getSelection();if(!s||s.isCollapsed||!s.rangeCount)return null;const r=s.getRangeAt(0);if(!pageEl.contains(r.commonAncestorContainer))return null;const blk=n=>{n=n.nodeType===3?n.parentElement:n;return n.closest('[data-b]')};const a=blk(r.startContainer),z=blk(r.endContainer);return{r,a,z,text:s.toString()}}
 function offs(el,node,off){const rg=document.createRange();rg.selectNodeContents(el);rg.setEnd(node,off);return rg.toString().length}
-document.addEventListener('selectionchange',()=>{clearTimeout(selT);selT=setTimeout(()=>{if(view!=='reader'){selbar.classList.remove('on');return}const i=selInfo();if(!i||!i.text.trim()){if(!selbar.classList.contains('hb'))selbar.classList.remove('on');return}selbar.classList.remove('hb');const rc=i.r.getBoundingClientRect();selbar.innerHTML=`${FEAT.second===true?'':`<button data-a="h1" aria-label="Sarı vurgu"><span class="dot d1"></span></button><button data-a="h2" aria-label="Yeşil vurgu"><span class="dot d2"></span></button><button data-a="h3" aria-label="Pembe vurgu"><span class="dot d3"></span></button><button data-a="note" aria-label="Not ekle">${ic('pen')}</button><button data-a="toc" aria-label="Başlık olarak ekle">${ic('list')}</button>`}<button data-a="copy" aria-label="Kopyala">${ic('copy')}</button><button data-a="share" aria-label="Kaynağıyla paylaş">${ic('share')}</button>`+(cur.b.rtl&&!TR.on&&TRX.test(i.text)?'<button class="tx" data-a="mana">Mana</button>':'');barYeri(rc)},200)});
+document.addEventListener('selectionchange',()=>{clearTimeout(selT);selT=setTimeout(()=>{if(view!=='reader'){selbar.classList.remove('on');return}const i=selInfo();if(!i||!i.text.trim()){if(!selbar.classList.contains('hb'))selbar.classList.remove('on');return}selbar.classList.remove('hb');const rc=i.r.getBoundingClientRect();selbar.innerHTML=`${hlSecili(i)?`<button data-a="sil" aria-label="Vurguyu kaldır">${ic('trash')}</button>`:''}${FEAT.second===true?'':`<button data-a="h1" aria-label="Sarı vurgu"><span class="dot d1"></span></button><button data-a="h2" aria-label="Yeşil vurgu"><span class="dot d2"></span></button><button data-a="h3" aria-label="Pembe vurgu"><span class="dot d3"></span></button><button data-a="note" aria-label="Not ekle">${ic('pen')}</button><button data-a="toc" aria-label="Başlık olarak ekle">${ic('list')}</button>`}<button data-a="copy" aria-label="Kopyala">${ic('copy')}</button><button data-a="share" aria-label="Kaynağıyla paylaş">${ic('share')}</button>`+(cur.b.rtl&&!TR.on&&TRX.test(i.text)?'<button class="tx" data-a="mana">Mana</button>':'');barYeri(rc)},200)});
 selbar.addEventListener('mousedown',e=>e.preventDefault());selbar.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
 /* M7: touchstart engellendiği için dokunmatikte click gelmiyordu. */
 selbar.addEventListener('touchend',e=>{e.preventDefault();e.target.closest('button')?.click()},{passive:false});
@@ -294,14 +294,35 @@ selbar.addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)r
  if(a==='mana'){trSec(i.r.cloneRange());return}
  if(a==='toc'){tocAdd(i.text);return}
  if(i.a!==i.z||!i.a){toast('Vurgu için tek paragraf içinde seçim yapın');return}
- const el=i.a,s=offs(el,i.r.startContainer,i.r.startOffset),en=offs(el,i.r.endContainer,i.r.endOffset);if(en<=s)return;
- const h={id:'h'+Date.now(),bk:cur.b.id,n:cur.n,b:+el.dataset.b,s,e:en,c:a==='note'?1:+a[1],t:el.textContent.slice(s,en).slice(0,400),note:'',ts:Date.now()};S.hls.push(h);save();getSelection().removeAllRanges();selbar.classList.remove('on');const st=rS.scrollTop;renderPage().then(()=>{rS.scrollTop=st;if(a==='note')hlSheet(h.id)})});
+ const[b,s,en]=hlAralik(i);if(en<=s)return;
+ if(a==='sil'){hlKes(b,s,en,null,true);hlYenile();toast('Vurgu kaldırıldı');return}
+ const h=a==='note'?hlYer(b,s,en).find(x=>x.s<=s&&x.e>=en)||hlBoya(b,s,en,1):hlBoya(b,s,en,+a[1]);save();getSelection().removeAllRanges();selbar.classList.remove('on');const st=rS.scrollTop;renderPage().then(()=>{rS.scrollTop=st;if(a==='note')hlSheet(h.id)})});
 const OCRK='OCR – kontrol edilmedi',ocrK=()=>isObj(cur.ex)&&cur.ex.o===1;
 function cite(){return(cur.b.at?`— ${cur.b.title}, ${cur.b.at[cur.n-1]}`:`— ${cur.b.title}, s. ${cur.n}`)+(ocrK()?' · '+OCRK:'')}
 function kuyruk(){return S.prefs.cite?'\n'+cite():(ocrK()?`\n(${OCRK})`:'')}
 async function copyText(t){t=t.trim()+kuyruk();send({t:'copy',text:t});toast('Kopyalandı'+(S.prefs.cite?' (kaynakla)':''));selbar.classList.remove('on')}
 document.addEventListener('copy',e=>{if(view!=='reader'||!(S.prefs.cite||ocrK()))return;const i=selInfo();if(!i)return;e.clipboardData.setData('text/plain',i.text.trim()+kuyruk());e.preventDefault()});
 rS.addEventListener('scroll',()=>{if(selbar.classList.contains('hb'))selbar.classList.remove('on','hb')},{passive:true});
+/* 4.3.2 (K108): bir yer tek vurgu taşır, üst üste yığılmaz. Aynı renk birleşir, başka renk eskisini keser; notlar korunur. */
+let hlNo=0;
+const hlYer=(b,s,e)=>S.hls.filter(h=>h.bk===cur.b.id&&h.n===cur.n&&h.b===b&&h.s<e&&h.e>s);
+const hlAralik=i=>[+i.a.dataset.b,offs(i.a,i.r.startContainer,i.r.startOffset),offs(i.a,i.r.endContainer,i.r.endOffset)];
+const hlSecili=i=>FEAT.second!==true&&!!i.a&&i.a===i.z&&hlYer(...hlAralik(i)).length>0;
+const hlMetin=b=>{const e=pageEl.querySelector(`[data-b="${b}"]`);return e?e.textContent:''};
+/* [s,e) arasının boyasını kaldırır; taşan kısım kalır. Notlu vurgu bütünüyle kapanıyorsa yalnız hepsi doğruysa silinir. x'e dokunulmaz. */
+function hlKes(b,s,e,x,hepsi){const t=hlMetin(b),ic=hlYer(b,s,e),L=[];for(const h of S.hls){if(h===x||!ic.includes(h)){L.push(h);continue}
+  const son=h.e,on=h.s<s&&t.slice(h.s,s).trim(),ar=son>e&&t.slice(e,son).trim();
+  if(!on&&!ar){if(h.note&&!hepsi)L.push(h);continue}
+  if(on){h.e=s;h.t=t.slice(h.s,s).slice(0,400);L.push(h)}
+  if(ar){const y=on?{...h,id:'h'+Date.now()+'_'+(++hlNo),note:''}:h;y.s=e;y.e=son;y.t=t.slice(e,son).slice(0,400);L.push(y)}}
+ S.hls=L}
+function hlBoya(b,s,e,c){for(let k=1;k;){k=0;for(const h of hlYer(b,s,e))if(h.c===c&&(h.s<s||h.e>e)){s=Math.min(s,h.s);e=Math.max(e,h.e);k=1}}
+ const ic=hlYer(b,s,e).filter(h=>h.s>=s&&h.e<=e),t=hlMetin(b).slice(s,e).slice(0,400);let h=ic.find(x=>x.note)||ic[0];
+ if(h){const note=[...new Set(ic.map(x=>x.note).filter(Boolean))].join('\n');S.hls=S.hls.filter(x=>x===h||!ic.includes(x));Object.assign(h,{s,e,c,t,note})}
+ else{h={id:'h'+Date.now()+'_'+(++hlNo),bk:cur.b.id,n:cur.n,b,s,e,c,t,note:'',ts:Date.now()};S.hls.push(h)}
+ hlKes(b,s,e,h);return h}
+/* Vurguyu ve altında kalmış eski boyaları kaldırır. */
+function hlSil(h){S.hls=S.hls.filter(x=>x!==h);if(cur&&h.bk===cur.b.id&&h.n===cur.n&&hlMetin(h.b))hlKes(h.b,h.s,h.e)}
 /* 3.7.0 (K94): vurguya dokununca küçük çubuk: çöp kutusu tek dokunuşla kaldırır, renk değiştirir, kalem nota gider. */
 function barYeri(rc){selbar.classList.add('on');const w=selbar.offsetWidth;let top=rc.top-62;if(top<80)top=rc.bottom+14;top=Math.max(80,Math.min(innerHeight-150,top));selbar.style.top=top+'px';selbar.style.left=Math.max(8,Math.min(innerWidth-w-8,rc.left+rc.width/2-w/2))+'px'}
 function hlYenile(){save();const st=rS.scrollTop;renderPage().then(()=>{rS.scrollTop=st})}
@@ -310,12 +331,12 @@ function hlBar(el){const id=el.dataset.h,h=S.hls.find(x=>x.id===id);if(!h)return
  selbar.classList.add('hb');selbar.dataset.h=id;barYeri(el.getBoundingClientRect())}
 function hlSec(v){const id=selbar.dataset.h,h=S.hls.find(x=>x.id===id);selbar.classList.remove('on','hb');if(!h)return;
  if(v==='not'){hlSheet(id);return}
- if(v==='sil'){S.hls=S.hls.filter(x=>x.id!==id);hlYenile();toast('Vurgu kaldırıldı');return}
- h.c=+v;hlYenile()}
+ if(v==='sil'){hlSil(h);hlYenile();toast('Vurgu kaldırıldı');return}
+ hlBoya(h.b,h.s,h.e,+v);hlYenile()}
 function hlSheet(id){const h=S.hls.find(x=>x.id===id);if(!h)return;const b=BY[h.bk];
  openSheet(`<div class="sh"><h3>Vurgu</h3><button class="ib" data-close>${ic('x')}</button></div><div class="sb"><div class="pv"><div class="${b.rtl?'t2':'t1'}" style="max-height:120px;overflow:auto;font-size:${b.rtl?'22px':'15px'}">${esc(h.t)}</div></div><div class="chips" style="gap:12px">${[1,2,3].map(c=>`<button class="chip ${h.c===c?'on':''}" data-c="${c}"><span class="dot d${c}" style="margin:0 6px 0 0"></span>${['Sarı','Yeşil','Pembe'][c-1]}</button>`).join('')}</div><textarea class="fi" id="hn" placeholder="Not ekle…">${esc(h.note||'')}</textarea><div style="display:flex;gap:10px"><button class="btn2" id="hd" style="flex:1">Sil</button><button class="btn" id="hs" style="flex:2">Kaydet</button></div></div>`,{},()=>{let col=h.c;$$('[data-c]',$('#sheet')).forEach(e=>e.onclick=()=>{col=+e.dataset.c;$$('[data-c]',$('#sheet')).forEach(x=>x.classList.toggle('on',x===e))});
-  $('#hs').onclick=()=>{h.c=col;h.note=$('#hn').value.trim();save();closeSheet();if(cur&&cur.b.id===h.bk)renderPage()};
-  $('#hd').onclick=()=>{S.hls=S.hls.filter(x=>x.id!==id);save();closeSheet();if(cur)renderPage()}})}
+  $('#hs').onclick=()=>{h.note=$('#hn').value.trim();if(col!==h.c)hlBoya(h.b,h.s,h.e,col);save();closeSheet();if(cur&&cur.b.id===h.bk)renderPage()};
+  $('#hd').onclick=()=>{hlSil(h);closeSheet();if(cur)hlYenile();else save()}})}
 /* ---------- init ---------- */
 $('#back').innerHTML=ic('back');$('#tocb').innerHTML=ic('list');$('#rsearch').innerHTML=ic('search');$('#aab').innerHTML='<span class="aa">aA</span>';
 $('#iki').innerHTML=ic('iki');$('#ayni').innerHTML=ic('ayni');$('#pm').innerHTML=ic('down');$('#pm2').innerHTML=ic('up');

@@ -44,18 +44,18 @@ import tr.mehaz.app.core.designsystem.MehazTokens
 import tr.mehaz.app.core.designsystem.kalin
 import tr.mehaz.app.core.designsystem.mehazTween
 
-// Ölçüler kullanıcının verdiği örnek görüntüden piksel piksel alındı (4.2.1, K105; 1220 piksel = 375dp).
+// Ölçüler kullanıcının verdiği örnek görüntüden piksel piksel alındı (4.2.1, K105; 1220 piksel = 375dp); boyu 4.3.2'de 4dp arttı (K108).
 private val KAP_BOY = MehazTokens.Layout.NAV_HEIGHT.dp
 private val KENAR = 23.4.dp
 private val ALT_BOSLUK = 8.dp
 
 /** Hap ile kabın arası. */
 private val KAP_IC = MehazTokens.Layout.NAV_INNER_PADDING.dp
-private val SIMGE_UST = 4.dp
+private val SIMGE_UST = 6.dp
 private val SIMGE = MehazTokens.Layout.NAV_ICON.dp
 
 /** Yazının taban çizgisi, hapın üstünden. */
-private val YAZI_TABANI = 41.2.dp
+private val YAZI_TABANI = 43.2.dp
 private val YAZI = 12.dp
 
 /** Sekmenin genişliği = sabit pay + yazı genişliğinin beşte ikisi; örnekte uzun adın hapı daha geniştir. */
@@ -68,7 +68,7 @@ val ALT_CUBUK: Dp = KAP_BOY + ALT_BOSLUK
 /**
  * Yüzen hap alt çubuk (K69; bugünkü biçimi K105, çerçevesi K107): dört sekme yuvarlak uçlu tek kapta; simge ve altında kalın adı. Seçilinin
  * arkasında ince çerçeveli, açık zeminli hap durur ve yeni sekmeye kayar. Yazı boyu sistem yazı ölçeğiyle büyümez, simgeye binmez.
- * Klavye açıkken [MehazApp] çubuğu gizler.
+ * Klavye açılınca çubuk altında kalır.
  */
 @Composable
 fun AltCubuk(

@@ -1,5 +1,5 @@
 # Me'haz Rehberi
-Uygulamanın özellikleri, ekran ekran, sade dille (4.3.1). Bu belge senin okuman içindir; kodlama için kaynak `PLAN.md` ve `docs/`'tur.
+Uygulamanın özellikleri, ekran ekran, sade dille (4.3.2). Bu belge senin okuman içindir; kodlama için kaynak `PLAN.md` ve `docs/`'tur.
 
 Me'haz telefonunda çalışan bir İslami ilimler kütüphanesidir. Alt çubukta dört sekme vardır: **Araştır · Kütüphane · Defterim · Ayarlar**. Uygulama Araştır'la açılır; orada iki kez geri kaydırınca çıkılır. Simgesine uzun basınca **Bul · Sor · Son kitap** kısayolları çıkar.
 
@@ -32,6 +32,7 @@ Sorunu günlük dille yaz: "Burnum kanadı, abdestim gitti mi?" Kitaplarının h
 ## 3. Okuyucu
 - Boş yere dokununca çubuklar gizlenir. Kaydırarak sayfa çevrilir; Arapça kitapta sağdan sola.
 - **aA:** tema, yazı boyutu, satır aralığı, kenar boşluğu ve ötekiler.
+- **Renklendirdiğini geri al:** renkli yere dokun, çöp kutusuna bas; ya da renkli yeri seç, baştaki çöp kutusuna bas. Notlu olsa da kalkar.
 - **Yazı seçince:** vurgu, not, kaynaklı kopyala, paylaş, başlık olarak ekle; Arapçada **Mana**.
 - **Tercüme:** her ibarenin altına Türkçe kırık manası gelir. Çevrilen sayfa telefonda kalır. Manayı yapay zekâ yazar, yanılabilir.
 - **İkinci kitap:** metin üstte, şerhi altta. **Üstteki bahse git** aynı başlığı bulur.

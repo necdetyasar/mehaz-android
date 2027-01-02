@@ -41,4 +41,6 @@ object MehazIcons {
     @DrawableRes val arsiv = R.drawable.ic_mehaz_arsiv
     @DrawableRes val markLight = R.drawable.mehaz_mark
     @DrawableRes val markDark = R.drawable.mehaz_mark_dark
+    /** "مأخذ", talik hattıyla (K108); rengi çizerken verilir. */
+    @DrawableRes val hat = R.drawable.mehaz_hat
 }

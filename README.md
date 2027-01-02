@@ -1,6 +1,6 @@
 # Me'haz (مأخذ)
 
-Kişisel İslami ilimler kaynak ve araştırma kütüphanesi — Android (`tr.mehaz.app`), sürüm 4.3.1. Son APK: [Releases](https://github.com/necdetyasar/mehaz-android/releases/latest).
+Kişisel İslami ilimler kaynak ve araştırma kütüphanesi — Android (`tr.mehaz.app`), sürüm 4.3.2. Son APK: [Releases](https://github.com/necdetyasar/mehaz-android/releases/latest).
 
 - **Araştır:** **Bul** kelimeyi arar. **Sor** soruyu yalnız kitaplığındaki kitaplardan, her cümlesi kaynaklı cevaplar; eski sorular telefonda durur.
 - **Kütüphane:** İlim dallarına göre raflar ve okuyucu. Şamile'den ve kendi özel kitap deposundan indirme; PDF (taranmış dahil, telefonda OCR), fotoğraf, EPUB, DOCX, TXT, MD ve OpenITI ekleme. Arapça kitapta satır altı **Tercüme**.

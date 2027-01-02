@@ -57,6 +57,20 @@ const pn=p=>p.$eval('#pn',e=>e.textContent.trim());
  await p.tap('.hl');await p.waitForTimeout(400);await p.tap('#selbar [data-v=not]');await p.waitForTimeout(400);ok('Vurguya dokununca: alıntı, renk, not, Sil, Kaydet',(await p.$('#sheet .pv'))&&(await p.$$('#sheet [data-c]')).length===3&&(await p.$('#hn'))&&(await p.$('#hd'))&&(await p.$('#hs')));
  await p.tap('#sheet [data-close]');await p.waitForTimeout(400);ok('Panel ✕ ile kapanır',!(await p.$eval('#sheet',e=>e.classList.contains('on'))));
  await sec();await p.tap('#nxt');await p.waitForTimeout(500);ok('Sayfa değişince seçim çubuğu kapanır (M8)',!(await p.$eval('#selbar',e=>e.classList.contains('on'))));
+ // Vurguyu geri alma (K108): bir yer tek vurgu taşır, Sil her yerde o yerin boyasını kaldırır, not kaybolmaz.
+ {const v=await ac(br,'ornektr',1,{pos:{ornektr:1},last:'ornektr'}),blok=await v.$eval('#page p',e=>+e.dataset.b);
+  const hls=()=>v.evaluate(()=>LOG.filter(m=>m.t==='save').pop().state.hls.map(h=>[h.s,h.e,h.c,h.note].join()).join(' | '));
+  const sc=async(a,z)=>{await v.evaluate(([a,z])=>{const w=document.createTreeWalker(document.querySelector('#page p'),NodeFilter.SHOW_TEXT),r=document.createRange();let c=0,b=0;for(let n;n=w.nextNode();c+=n.data.length){if(!b&&c+n.data.length>a){r.setStart(n,a-c);b=1}if(c+n.data.length>=z){r.setEnd(n,z-c);break}}getSelection().removeAllRanges();getSelection().addRange(r);document.dispatchEvent(new Event('selectionchange'))},[a,z]);await v.waitForTimeout(350)};
+  const bas=async x=>{await v.tap(x);await v.waitForTimeout(400)},renk=async(a,z,r)=>{await sc(a,z);await bas(`#selbar [data-a=${r}]`)};
+  await renk(0,10,'h1');await renk(0,10,'h1');await renk(0,20,'h1');ok('Aynı renk üst üste yığılmaz, birleşir',await hls()==='0,20,1,',await hls());
+  await renk(5,9,'h3');ok('Başka renk eskisini keser',await hls()==='0,5,1, | 9,20,1, | 5,9,3,',await hls());
+  await sc(0,20);await bas('#selbar [data-a=sil]');ok('Boyalı yer seçilince çöp kutusu hepsini kaldırır',await hls()===''&&!(await v.$('#page .hl')),await hls());
+  await renk(0,20,'h2');await bas('.hl');await bas('#selbar [data-v=not]');await v.fill('#hn','notum');await bas('#hs');await renk(0,20,'h3');ok('Yeniden boyanınca not kalır',await hls()==='0,20,3,notum',await hls());
+  await bas('.hl');await bas('#selbar [data-v=not]');await bas('#hd');ok('Penceredeki Sil vurguyu kaldırır',await hls()===''&&!(await v.$('#page .hl')),await hls());
+  await v.context().close();
+  const y=await ac(br,'ornektr',1,{pos:{ornektr:1},last:'ornektr',hls:[[1,''],[1,''],[3,'']].map(([c,note],i)=>({id:'eski'+i,bk:'ornektr',n:1,b:blok,s:0,e:10,c,t:'x',note,ts:i}))});
+  await y.tap('.hl');await y.waitForTimeout(350);await y.tap('#selbar [data-v=sil]');await y.waitForTimeout(350);ok('Eskiden üst üste binmiş vurgular tek Sil ile kalkar',!(await y.$('#page .hl')));
+  await y.context().close()}
  // İçindekiler
  await p.tap('#tocb');await p.waitForTimeout(400);ok('İçindekiler: bulunulan başlık vurgulu',await p.$('#sheet .on, #sheet .cur'));
  await nav(p);ok('Geri: açık paneli kapatır',!(await p.$eval('#sheet',e=>e.classList.contains('on'))));

@@ -23,9 +23,9 @@ Google Sans Flex (arayüz), Amiri (Arapça metin), Amiri Quran (Kur'an ve Arapç
 - Tek aile, çizgisel 24dp vektör, çizgi ~1.75–2dp, yuvarlak uç. Emoji yok. Aynı işlev her yerde aynı simge; farklı işlevler farklı.
 - Alt çubuk: Araştır büyüteç, Kütüphane iki dik bir eğik kitap, Defterim not defteri, Ayarlar; seçilince dolu simge.
 - Diğerleri: Defterim not defteri-kalem, Görünüm palet, Yönetim kaydırıcılar, Sistem nabız, Hakkında bilgi, Model işlemci, Kitap ekle dosya-artı, OCR taranmış metin, yedek veritabanı-ok, yer imi, filtre, geçmiş, hata.
-- Alt çubuk (K105): yüzen hap, 56dp, kenarlardan 23,4dp; simge 24dp, altında 12dp kalın adı. Seçilinin arkasında 48dp boyunda, açık zeminli hap; yatay kayarak geçer. Çubuk ve hap, arama kutusuyla aynı ince çizgiyi taşır; rengi temaya uyar (K107). Klavye, okuyucu ve tam ekran panellerde gizlenir. İçeriğin alt boşluğu çubuk yüksekliği + güvenli alandan büyüktür.
+- Alt çubuk (K105): yüzen hap, 60dp (K108), kenarlardan 23,4dp; simge 24dp, altında 12dp kalın adı. Seçilinin arkasında 52dp boyunda, açık zeminli hap; yatay kayarak geçer. Çubuk ve hap, arama kutusuyla aynı ince çizgiyi taşır; rengi temaya uyar (K107). Okuyucu ve tam ekran panellerde gizlenir; klavye açılınca altında kalır. İçeriğin alt boşluğu çubuk yüksekliği + güvenli alandan büyüktür.
 - HyperOS değişken yazı tipinin kalınlığını uygulamaz; kalın ağırlıklar sabit dosyalardan gelir (`MehazFonts.sans`), her yazıda kendiliğinden çalışır.
-- Logo: `brand/` klasöründeki biçim korunur; açık/koyu sürümler oradadır.
+- Logo: `brand/` klasöründeki biçim korunur; açık/koyu sürümler oradadır. Araştır'ın ilk ekranında altında talik hattıyla مأخذ durur (`mehaz_hat.xml`, K108); hat yalnız bu kelimededir.
 
 ## 5. Cam
 - Gerçek arka plan bulanıklığı: **Haze** kütüphanesi (github.com/chrisbanes/haze), kararlı sürüm, sabit, lisans kayıtlı. Kararlı sürüm uygun değilse kullanıcıya sorulur.

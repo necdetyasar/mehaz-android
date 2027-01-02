@@ -14,8 +14,6 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -80,15 +78,12 @@ class MainActivity : ComponentActivity() {
                   typography = if (ArayuzAyari.yaziTipi == YaziTipi.SISTEM) remember(tipo) { tipo.sistemYazisi() } else tipo,
               ) {
                 // Her ekranda: yazı kutusunun dışına dokununca ya da aşağı kaydırınca klavye gizlenir (KlavyeDokunma.kt).
-                val odak = LocalFocusManager.current
-                val klavye = LocalSoftwareKeyboardController.current
+                KlavyeKendiKapansin()
+                val klavyeKapat = rememberKlavyeKapat()
                 Box(
                     Modifier.fillMaxSize().disariDokununcaKlavyeyiKapat(
                         haric = { KlavyeAlani.sinir },
-                        kapat = {
-                            klavye?.hide()
-                            odak.clearFocus()
-                        },
+                        kapat = klavyeKapat,
                     ),
                 ) {
                 // Bütün yazı kutularında klavye öğrenmez (Gboard gizli kip; 1.14.2).

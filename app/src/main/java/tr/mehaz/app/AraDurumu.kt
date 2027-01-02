@@ -143,18 +143,13 @@ class AraState {
         ara(context)
     }
 
-    /** Hazır bir soruyu (örnek) sorar; kip ne olursa olsun Sor'dur. */
-    fun soruSor(context: Context, soru: String) {
-        mod = AraModu.SOR
-        onceki = null
-        sorgu = soru
-        ara(context)
-    }
-
     /** Eski sorunun saklı cevabını açar; cevap o günkü kitap kapsamındandır. */
     fun eskiSoru(context: Context, s: SorGecmisi.Soru) {
         eskiKapsam = s.kapsam
-        soruSor(context, s.yazi)
+        mod = AraModu.SOR
+        onceki = null
+        sorgu = s.yazi
+        ara(context)
     }
 
     private var eskiKapsam: String? = null

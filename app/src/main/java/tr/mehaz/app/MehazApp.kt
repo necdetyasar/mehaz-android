@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
@@ -33,7 +32,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import tr.mehaz.app.core.designsystem.AppTheme
 import tr.mehaz.app.core.designsystem.LocalMehazGlass
@@ -177,10 +175,9 @@ fun MehazApp(
         }
     }
 
-    val keyboardOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
-    // K60: alt çubuk her sekmede; klavye açıkken ve Araştır'ın çekmecesi açıkken gizlenir. Okuyucu ayrı ekrandır (tam ekran).
+    // K60: alt çubuk her sekmede. Klavye açılınca altında kalır, kapanınca yerinde durur (4.3.2, K108). Okuyucu ayrı ekrandır (tam ekran).
     // K70: Araştır'da sonuçlar açıkken de alt çubuk gizlenir (kutu üstte, geri oku solunda).
-    val dockVisible = !keyboardOpen && !(destination == MainDestination.ARASTIR && ara.gonderildi)
+    val dockVisible = !(destination == MainDestination.ARASTIR && ara.gonderildi)
 
     CompositionLocalProvider(
         LocalMehazGlass provides glass,
@@ -214,7 +211,6 @@ fun MehazApp(
                             MainDestination.ARASTIR -> AramaEkrani(
                                 padding = contentPadding,
                                 ara = ara,
-                                altBosluk = if (dockVisible) ALT_CUBUK else 0.dp,
                                 panelAcik = panelOpen,
                                 onSecenekler = { openPanel(Panel.AraSecenekleri) },
                                 // Sonuç okuyucuda o sayfada, eşleşmeler boyalı açılır; geri ile sonuçlara dönülür.
@@ -266,7 +262,6 @@ fun MehazApp(
                     } }
                 }
 
-                // K60: düz alt çubuk; klavye açıkken gizlenir.
                 AnimatedVisibility(
                     visible = dockVisible,
                     enter = fadeIn(fadeSpec),

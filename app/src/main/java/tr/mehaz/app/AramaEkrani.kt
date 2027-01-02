@@ -3,11 +3,11 @@ package tr.mehaz.app
 import tr.mehaz.app.core.designsystem.MehazGlassSurface
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
@@ -55,7 +54,6 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
@@ -64,26 +62,24 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.offset
 import androidx.compose.ui.unit.dp
 import tr.mehaz.app.core.database.arama.SorGecmisi
-import tr.mehaz.app.core.database.kitap.KitapKaydi
 import tr.mehaz.app.core.designsystem.LocalMehazColors
-import tr.mehaz.app.core.designsystem.MehazFonts
 import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
+import tr.mehaz.app.core.designsystem.mehazTween
 import tr.mehaz.app.kutuphane.EskiSorular
-import tr.mehaz.app.kutuphane.KitapListesi
-import tr.mehaz.app.kutuphane.Kitaplar
 
 /**
  * Araştır (2.0.0, K69; 3.0.0 K76): Bul: kelime araması (Lafız: tam ifade / tüm kelimeler), Türkçe ve Arapça kitaplarda; yapay zekâ kullanmaz.
  *
  * + panelinde Bul · Sor. Sor aynı kutuyu ve aynı sonuç düzenini kullanır; üstte kitaplardan cevap (K101).
  *
- * - Arama yokken: Me'haz logosu, altında adı, hemen altında arama kutusu; üçü birlikte ekranın ortasında (biraz
- *   yukarıda). Klavye açılınca grup klavyenin üstünde kalan alanın ortasına kayar; alt çubuk gizlenir ([MehazApp]).
+ * - Arama yokken: Me'haz logosu, altında Arapça adı, hemen altında arama kutusu; üçü birlikte ekranın ortasında (biraz
+ *   yukarıda). Klavye açılınca grup klavyenin üstünde kalan alanın ortasına kayar.
  * - Kutu dokunulmadan ve boşken ince (+ · yazı · ara); dokununca genişler: yazı satırı, altında + ve seçenek hapı.
  * - + ve seçenek hapı Arama seçenekleri panelini açar (klavye kapanır); panel kapanınca kutuya odak verilir ve
  *   klavye kendiliğinden yeniden açılır.
@@ -95,7 +91,6 @@ import tr.mehaz.app.kutuphane.Kitaplar
 fun AramaEkrani(
     padding: PaddingValues,
     ara: AraState,
-    altBosluk: Dp,
     panelAcik: Boolean,
     onSecenekler: () -> Unit,
     onOpenBulgu: (kitap: String, sayfaNo: Int, terimler: List<String>) -> Unit,
@@ -104,7 +99,7 @@ fun AramaEkrani(
 ) {
     val context = LocalContext.current
     val klavye = LocalSoftwareKeyboardController.current
-    val odak = LocalFocusManager.current
+    val klavyeKapat = rememberKlavyeKapat()
     val odakIstegi = remember { FocusRequester() }
     var odakli by remember { mutableStateOf(false) }
     // Seçenekler paneli açılırken klavye kapanır; panel kapanınca kutuya dönülür ve klavye yeniden açılır.
@@ -127,8 +122,7 @@ fun AramaEkrani(
     }
     val seceneklereGit = {
         klavyeGeriAcilsin = true
-        odak.clearFocus()
-        klavye?.hide()
+        klavyeKapat()
         onSecenekler()
     }
     val gonder = {
@@ -136,8 +130,7 @@ fun AramaEkrani(
             ara.sorgu = ara.sorgu.trim()
             ara.ara(context)
         }
-        klavye?.hide()
-        odak.clearFocus()
+        klavyeKapat()
     }
 
     val kutu: @Composable (Modifier, Boolean) -> Unit = { mod, genis ->
@@ -157,8 +150,7 @@ fun AramaEkrani(
     if (ara.gonderildi) return SayfaDuzeni(padding, ust = {
         UstSatir {
             CamDugme(MehazIcons.arrowLeft, "Geri") {
-                odak.clearFocus()
-                klavye?.hide()
+                klavyeKapat()
                 ara.kapat()
             }
             kutu(Modifier.weight(1f), false)
@@ -166,13 +158,20 @@ fun AramaEkrani(
     }) { bosluk -> BulSonuclari(ara, bosluk, onOpenBulgu, onYapayZeka) }
 
     val yon = LocalLayoutDirection.current
+    // Klavyenin alt çubuktan taşan boyu; klavyenin yalnız son yeri bilindiği için kutu oraya kendisi kayar (K108).
+    val yogunluk = LocalDensity.current
+    val tasan = WindowInsets.ime.getBottom(yogunluk) - WindowInsets.navigationBars.getBottom(yogunluk) - with(yogunluk) { ALT_CUBUK.roundToPx() }
+    val klavyePayi by animateIntAsState(tasan.coerceAtLeast(0), mehazTween(MehazTokens.MotionMs.MICRO), label = "klavyePayi")
     Column(
         Modifier
             .fillMaxSize()
             .padding(start = padding.calculateStartPadding(yon), end = padding.calculateEndPadding(yon), top = padding.calculateTopPadding())
-            // Altta klavye açıksa klavye, değilse gezinme çubuğu kadar boşluk; klavye kapalıyken alt çubuk payı.
-            .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars).only(WindowInsetsSides.Bottom))
-            .padding(bottom = MehazTokens.Space.S.dp + altBosluk),
+            .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
+            .padding(bottom = MehazTokens.Space.S.dp + ALT_CUBUK)
+            .layout { icerik, k ->
+                val p = icerik.measure(k.offset(vertical = -klavyePayi))
+                layout(p.width, p.height + klavyePayi) { p.place(0, 0) }
+            },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         // Sor'da kutuya dokununca eski sorular (K104); yer açılsın diye logo ve ad çekilir.
@@ -180,7 +179,7 @@ fun AramaEkrani(
         LaunchedEffect(odakli) { if (odakli) listeAcik = true }
         val sorda = ara.mod == AraModu.SOR && listeAcik
         val eskiler = if (sorda) remember(EskiSorular.liste, ara.sorgu) { SorGecmisi.benzer(EskiSorular.liste, ara.sorgu, if (ara.sorgu.isBlank()) EskiSorular.liste.size else BENZER) } else emptyList()
-        BackHandler(eskiler.isNotEmpty()) { listeAcik = false; odak.clearFocus() }
+        BackHandler(eskiler.isNotEmpty()) { listeAcik = false; klavyeKapat() }
         if (eskiler.isEmpty()) {
             Spacer(Modifier.weight(1f))
             // 3.3.1 (K86): Bul ve Sor aynı ekrandır; yalnız kutudaki yazı değişir.
@@ -189,36 +188,18 @@ fun AramaEkrani(
                 contentDescription = null,
                 modifier = Modifier.size(width = 64.dp, height = 72.dp),
             )
-            Spacer(Modifier.height(MehazTokens.Space.L.dp))
-            Text("Me'haz", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onBackground)
-            Text("(مأخذ)", style = MaterialTheme.typography.headlineMedium.copy(fontFamily = MehazFonts.arabic, fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onBackground)
             Spacer(Modifier.height(MehazTokens.Space.XL.dp))
+            // "مأخذ", talik hattı (K108).
+            Icon(painterResource(MehazIcons.hat), contentDescription = AppInfo.NAME, tint = MaterialTheme.colorScheme.onBackground)
+            Spacer(Modifier.height(MehazTokens.Space.XXL.dp))
         } else Spacer(Modifier.height(MehazTokens.Space.L.dp))
         kutu(Modifier, odakli || ara.sorgu.isNotEmpty())
         if (ara.mod == AraModu.SOR) SorHazirligi(onYapayZeka)
         if (eskiler.isNotEmpty()) EskiSoruListesi(eskiler, hepsi = ara.sorgu.isBlank(), Modifier.weight(1f).fillMaxWidth()) {
-            klavye?.hide()
-            odak.clearFocus()
+            klavyeKapat()
             ara.eskiSoru(context, it)
         } else {
-            val kitaplar = (Kitaplar.liste as? KitapListesi.Hazir)?.kitaplar.orEmpty()
-            if (ara.sorgu.isEmpty() && !odakli && kitaplar.isNotEmpty()) Ornekler(kitaplar) { ara.soruSor(context, it) }
             Spacer(Modifier.weight(1.25f))
-        }
-    }
-}
-
-/** Kutu boşken dokunup denenecek sorular; her açılışta değişir (K104). */
-@Composable
-private fun Ornekler(kitaplar: List<KitapKaydi>, onSec: (String) -> Unit) {
-    val dallar = remember(kitaplar) { kitaplar.mapNotNullTo(HashSet()) { KutuphaneListesi.anaDal(it)?.id } }
-    val l = remember(OrnekSorular.acilis, dallar) { OrnekSorular.sec(dallar, kotlin.random.Random(OrnekSorular.acilis)) }
-    Spacer(Modifier.height(MehazTokens.Space.L.dp))
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
-        l.forEach { s ->
-            MehazGlassSurface(RoundedCornerShape(50), Modifier.clip(RoundedCornerShape(50)).clickable(role = Role.Button, onClickLabel = "Sor") { onSec(s) }, shadowElevation = 0.dp) {
-                Text(s, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = MehazTokens.Space.L.dp, vertical = 10.dp))
-            }
         }
     }
 }

@@ -42,6 +42,7 @@ Sürümler `gradle/libs.versions.toml` ve `gradle/wrapper/gradle-wrapper.propert
 | Google Sans Flex Bold, SemiBold, Medium (sabit örnek, `google_sans_flex_bold.ttf`, `google_sans_flex_semibold.ttf`, `google_sans_flex_medium.ttf`) | Değişken dosyadan fontTools `varLib.instancer` ile wght=700 / 600 / 500, opsz=18, wdth=100 (K105, K107) | 1.1 | OFL-1.1 (aynı lisans) |
 | Amiri Regular, Bold | google/fonts @ 021c06b (aliftype/amiri 04d40ee) | 1.1 | OFL-1.1 |
 | Amiri Quran | google/fonts @ 021c06b (aliftype/amiri 480bb74) | 1.1 | OFL-1.1 |
+| Noto Nastaliq Urdu (yazı tipi dosyası APK'da yok; yalnız مأخذ kelimesinin çizimi, `mehaz_hat.xml`) | 3.009, wght=550 (google/fonts, notofonts/nastaliq) | 4.3.2 | OFL-1.1 |
 
 Lisans metinleri APK'ya girer (`app/src/main/assets/lisanslar/apache-2.0.txt`, `core/designsystem/src/main/assets/lisanslar/`, `core/database/src/main/assets/lisanslar/`) ve Ayarlar > Hakkında > Lisanslar'da gösterilir (`Licenses.kt`; listesi bu tabloyla aynı tutulur).
 
