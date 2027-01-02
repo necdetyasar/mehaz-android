@@ -101,7 +101,7 @@ fun YedekKarti() {
                 tr.mehaz.app.core.designsystem.MehazIcons.history, "Haftalık yedek", alt = if (klasor == null) null else otoHata ?: "Kişisel, son dördü kalır",
                 altRenk = if (otoHata != null) MaterialTheme.colorScheme.error else null,
                 onClick = { if (klasor == null) klasorSec.launch(null) else OtomatikYedek.kapat(context) },
-                sag = { androidx.compose.material3.Switch(checked = klasor != null, onCheckedChange = null) },
+                sag = { AnahtarDugmesi("Haftalık", klasor != null, null) },
             )
         }
         if (klasor != null) add { AyarSatiri(null, "Klasör", deger = klasor, onClick = { klasorSec.launch(null) }, ileri = true) }

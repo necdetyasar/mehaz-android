@@ -1,5 +1,7 @@
 package tr.mehaz.app
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -85,10 +87,13 @@ internal fun YzSayfasi(onSaglayici: (String) -> Unit, onModelBul: () -> Unit) {
     Not("Kitap sayfaları ve soruların açık sağlayıcılara gider; notların gitmez", modifier = Modifier)
 }
 
+/** Aç-kapa düğmesi; [onDegis] null ise satırın kendisi değiştirir. */
 @Composable
-internal fun AnahtarDugmesi(ad: String, acik: Boolean, onDegis: (Boolean) -> Unit) = Switch(
+internal fun AnahtarDugmesi(ad: String, acik: Boolean, onDegis: ((Boolean) -> Unit)?) = Switch(
     checked = acik, onCheckedChange = onDegis,
-    modifier = Modifier.semantics { contentDescription = ad; stateDescription = if (acik) "Açık" else "Kapalı" },
+    modifier = if (onDegis == null) Modifier else Modifier.semantics { contentDescription = ad; stateDescription = if (acik) "Açık" else "Kapalı" },
+    // Kapalı hâli de zeminden seçilsin.
+    colors = MaterialTheme.colorScheme.onSurfaceVariant.let { SwitchDefaults.colors(uncheckedThumbColor = it, uncheckedBorderColor = it.copy(alpha = 0.6f), uncheckedTrackColor = Color.Transparent) },
 )
 
 /** "Etkin" dolu hap, "Sırada" gri hap; hakkı dolan sağlayıcıda yeniden açılacağı saat. */

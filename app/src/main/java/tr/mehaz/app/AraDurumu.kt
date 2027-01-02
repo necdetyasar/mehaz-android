@@ -68,6 +68,13 @@ class AraState {
     var kip by mutableStateOf(LafizKipi.TAM)
     var mod by mutableStateOf(AraModu.BUL)
 
+    /** Yazılan sorunun devamı olduğu soru (4.3.0, K106); null ise soru tek başınadır. */
+    var onceki by mutableStateOf<String?>(null)
+        private set
+
+    /** Ekran kutuya odaklanıp klavyeyi açsın; ekran yapınca sıfırlar. */
+    var odakIste by mutableStateOf(false)
+
     /** Seçili alt dal kimlikleri; boşsa tüm kütüphane. */
     var dallar by mutableStateOf(setOf<String>())
 
@@ -112,9 +119,34 @@ class AraState {
         }
     }
 
+    /** "Devam sorusu": kutu boşalır, yazılan soru ekrandaki cevabın sorusuyla birlikte anlaşılır. */
+    fun devamSor() {
+        onceki = (sonuc as? AramaSonucu.Cevap)?.sor?.soru ?: return
+        sorgu = ""
+        odakIste = true
+    }
+
+    /** Devam sorusu yazılmadan kutudan çıkıldı. */
+    fun devamBirak() {
+        if (sorgu.isBlank()) onceki?.let { sorgu = it; onceki = null }
+    }
+
+    /** Simge kısayolu ya da başka uygulamada seçilen yazı: yazı varsa bütün kütüphanede aranır, yoksa kutu açılır. */
+    fun disaridan(context: Context, kip: AraModu, metin: String) {
+        kapat()
+        mod = kip
+        sorgu = metin
+        if (metin.isEmpty()) { odakIste = true; return }
+        kitaplar = emptySet()
+        dallar = emptySet()
+        suzgec = AramaSuzgeci()
+        ara(context)
+    }
+
     /** Hazır bir soruyu (örnek) sorar; kip ne olursa olsun Sor'dur. */
     fun soruSor(context: Context, soru: String) {
         mod = AraModu.SOR
+        onceki = null
         sorgu = soru
         ara(context)
     }
@@ -145,6 +177,7 @@ class AraState {
             sor(context)
             return
         }
+        onceki = null
         val s = LafizSorgusu.olustur(sorgu, kip.kip)
         if (s == null) {
             AramaServisi.birak()
@@ -242,6 +275,14 @@ class AraState {
         }
         val (hepsi, _, kapsam) = kapsamiBul() ?: return
         AramaServisi.birak()
+        onceki?.takeIf { !yenile }?.let { o ->
+            onceki = null
+            val bekleyen = AramaSonucu.Calisiyor(adim = SorServisi.Adim.SORU.yazi)
+            sonuc = bekleyen
+            return SorServisi.birlestir(context, o, sorgu.trim()) { tam ->
+                if (sonuc === bekleyen) { sorgu = tam; sor(context) }
+            }
+        }
         val soru = sorgu.trim()
         val idler = kapsam?.map { it.id }
         val bekleyen = AramaSonucu.Calisiyor()
@@ -322,6 +363,7 @@ class AraState {
     /** Başlangıca dönüş (geri veya ✕): sonuçlar bırakılır, sorgu kutuda kalır. */
     fun kapat() {
         gonderildi = false
+        onceki = null
         SorServisi.birak()
         AramaServisi.birak()
         sonuc = AramaSonucu.Yok

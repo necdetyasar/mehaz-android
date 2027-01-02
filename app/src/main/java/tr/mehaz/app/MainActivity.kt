@@ -41,7 +41,10 @@ class MainActivity : ComponentActivity() {
         ArayuzAyari.yukle(applicationContext)
         // 3.0.3 (K80): yarıda kalan ekleme "Sürdür" ile döner; sonra (varsa) paylaşılan dosya sıraya girer.
         IceAktarma.acilista(applicationContext)
-        if (savedInstanceState == null) paylasilaniAl(intent)
+        if (savedInstanceState == null) {
+            paylasilaniAl(intent)
+            DisIstek.kisayollariKur(applicationContext)
+        }
         // K71: ilk açılış ekranı yok; uygulama her zaman Araştır'la açılır.
         val versionText = AppInfo.versionText(BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
 
@@ -129,6 +132,10 @@ class MainActivity : ComponentActivity() {
             if (i.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) ayarAc = MenuSayfa.entries.firstOrNull { it.name == ad }
             return
         }
+        i.getStringExtra(EK_ISTEK)?.let { ad ->
+            if (i.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) istek = DisIstek.coz(ad, i.getStringExtra(EK_METIN))
+            return
+        }
         if (i.getBooleanExtra(EK_KITAP_EKLE, false)) {
             kitapEkleAc = true
             return
@@ -153,6 +160,13 @@ class MainActivity : ComponentActivity() {
     companion object {
         private const val EK_KITAP_EKLE = "kitap-ekle"
         private const val EK_AYAR = "ayar"
+        private const val EK_ISTEK = "istek"
+        private const val EK_METIN = "metin"
+
+        /** Kısayol ya da başka uygulamada seçilen yazı; ana ekran uygular ve sıfırlar (4.3.0, K106). */
+        var istek by mutableStateOf<DisIstek?>(null)
+
+        fun istekNiyeti(context: Context, tur: DisIstek.Tur, metin: String? = null): Intent = niyet(context).putExtra(EK_ISTEK, tur.name).putExtra(EK_METIN, metin)
 
         /** Bildirim ya da okuyucu Ayarlar'ın bir sayfasını istedi; ana ekran açar ve sıfırlar (K99, K101). */
         var ayarAc by mutableStateOf<MenuSayfa?>(null)
@@ -170,9 +184,7 @@ class MainActivity : ComponentActivity() {
         var kitapEkleAc by mutableStateOf(false)
 
         fun kitapEkleNiyeti(context: Context): Intent =
-            Intent(context, MainActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
-                .putExtra(EK_KITAP_EKLE, true)
+            niyet(context).putExtra(EK_KITAP_EKLE, true)
     }
 
     // Kitap listesi her dönüşte yenilenir: okuyucudan gelince son okunan sayfa ve yüzde güncel olur (Görev 2.3).

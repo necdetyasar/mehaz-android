@@ -1,5 +1,6 @@
 package tr.mehaz.app
 
+import tr.mehaz.app.kutuphane.KitapListesi
 import tr.mehaz.app.core.designsystem.MehazKatman
 import tr.mehaz.app.core.designsystem.LocalMehazKatman
 import androidx.activity.compose.BackHandler
@@ -123,6 +124,22 @@ fun MehazApp(
         panelOpen = true
     }
 
+    // Simge kısayolu ya da başka uygulamada seçilen yazı (4.3.0, K106); arama kitap listesini bekler.
+    val istek = MainActivity.istek
+    val listeHazir = Kitaplar.liste !is KitapListesi.Yukleniyor
+    LaunchedEffect(istek, listeHazir) {
+        if (istek == null || !listeHazir) return@LaunchedEffect
+        MainActivity.istek = null
+        panelOpen = false
+        if (istek.tur != DisIstek.Tur.KITAP) {
+            ara.disaridan(context, if (istek.tur == DisIstek.Tur.SOR) AraModu.SOR else AraModu.BUL, istek.metin)
+            current = MainDestination.ARASTIR.route
+        } else {
+            val son = KutuphaneListesi.devam((Kitaplar.liste as? KitapListesi.Hazir)?.kitaplar.orEmpty())
+            if (son != null) okuyucuyuAc(son.id) else { kutuphane.koke(); current = MainDestination.KUTUPHANE.route }
+        }
+    }
+
     // Geri tuşu: panel > sekme içi alt sayfa > Araştır'a dönüş > (Araştır kökünde) iki kez kaydırınca çıkış.
     // K60: her ayar sayfasında geri hareketi sol üstteki yuvarlak okla aynıdır (bir önceki sayfa).
     val subpageBack: (() -> Unit)? = when {
@@ -132,6 +149,7 @@ fun MehazApp(
         destination == MainDestination.KUTUPHANE && kutuphane.ekleAcik -> { { kutuphane.ekleAcik = false } }
         destination == MainDestination.KUTUPHANE && kutuphane.samileAcik -> { { if (kutuphane.samile.kitap != null) kutuphane.samile.kitap = null else kutuphane.samileAcik = false } }
         destination == MainDestination.KUTUPHANE && kutuphane.depoAcik -> { { if (!kutuphane.depo.geri()) kutuphane.depoAcik = false } }
+        destination == MainDestination.KUTUPHANE && kutuphane.eksikAcik -> { { kutuphane.eksikAcik = false } }
         destination == MainDestination.KUTUPHANE && kutuphane.duzenle != null && Kitaplar.kitap(kutuphane.duzenle!!) != null -> { { kutuphane.duzenle = null } }
         destination == MainDestination.KUTUPHANE && kutuphane.kaldirilanAcik -> { { kutuphane.kaldirilanAcik = false } }
         destination == MainDestination.KUTUPHANE && kutuphane.arsivAcik -> { { kutuphane.arsivAcik = false } }

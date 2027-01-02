@@ -1,5 +1,6 @@
 package tr.mehaz.app.kutuphane
 
+import tr.mehaz.app.core.database.kitap.BekleyenKitaplar
 import tr.mehaz.app.core.database.kitap.SamileKitabi
 import tr.mehaz.app.ag.Ag
 import android.content.Context
@@ -110,7 +111,10 @@ object IceAktarma {
         private set
 
     /** Sırada bekleyen dosya. */
-    data class Bekleyen(val no: Long, val ad: String, val samile: Int? = null, val depo: String? = null)
+    data class Bekleyen(val no: Long, val ad: String, val samile: Int? = null, val depo: String? = null) {
+        /** İneceği yer: deposundaki yolu ya da Şamile numarası; dosyadan eklenende null. */
+        val kaynak: Any? get() = depo ?: samile
+    }
     var kuyruk: List<Bekleyen> by mutableStateOf(emptyList())
         private set
 
@@ -245,15 +249,27 @@ object IceAktarma {
 
     private fun kuyrukYaz() { kuyruk = bekleyenler.map { Bekleyen(it.no, it.ad ?: "Dosya", (it.kaynak as? Kaynak.Samile)?.no, (it.kaynak as? Kaynak.Depo)?.yol) } }
 
+    /** Süren ya da duraklatılmış indirmenin kaynağı ([Bekleyen.kaynak] gibi). */
+    val surenKaynak: Any? get() = (depoYolu ?: samileNo).takeIf { calisiyor || duraklatildi }
+
+    /** Sırada bekleyen ve süren indirmelerin kaynakları. */
+    fun siradakiler(): Set<Any> = (kuyruk.map { it.kaynak } + surenKaynak).filterNotNull().toSet()
+
+    /** Yedekteki listede olup telefonda bulunmayan kitapları kaynağından indirir; kitap, bilgisi ve kaldığı yerle geri gelir. */
+    fun eksikEkle(context: Context, kitaplar: List<BekleyenKitaplar.Kitap>) {
+        val var_ = siradakiler()
+        siraya(context, kitaplar.filter { k -> (k.depoYolu ?: k.samile).let { it != null && it !in var_ } }.mapNotNull { k -> (k.depoYolu?.let { Kaynak.Depo(it) } ?: k.samile?.let { Kaynak.Samile(it) })?.to(k.baslik) })
+    }
+
     /** Şamile kitaplarını indirip ekler; saklanan hâli duruyorsa internetsiz geri yükler. Sırada olan yinelenmez. */
     fun samileEkle(context: Context, kitaplar: List<SamileKitabi>) {
-        val var_ = kuyruk.mapNotNull { it.samile }.toSet() + setOfNotNull(samileNo.takeIf { calisiyor || duraklatildi })
+        val var_ = siradakiler()
         siraya(context, kitaplar.filter { it.no !in var_ }.map { Kaynak.Samile(it.no) to (it.turkceAd ?: it.ad) })
     }
 
     /** Kendi kitap deposundaki dosyaları indirip ekler ([samileEkle] gibi). */
     fun depoEkle(context: Context, kitaplar: List<DepoKitabi>) {
-        val var_ = kuyruk.mapNotNull { it.depo }.toSet() + setOfNotNull(depoYolu.takeIf { calisiyor || duraklatildi })
+        val var_ = siradakiler()
         siraya(context, kitaplar.filter { it.yol !in var_ }.map { Kaynak.Depo(it.yol) to it.ad })
     }
 

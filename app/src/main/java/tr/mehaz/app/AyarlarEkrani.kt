@@ -1,5 +1,6 @@
 package tr.mehaz.app
 
+import tr.mehaz.app.ag.YalnizWifi
 import tr.mehaz.app.core.designsystem.kalin
 import tr.mehaz.app.core.designsystem.MehazMenuOgesi
 import tr.mehaz.app.core.designsystem.MehazMenu
@@ -30,7 +31,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -373,7 +373,7 @@ internal fun GorunumSayfasi(
                     }
                 }
                 Spacer(Modifier.width(MehazTokens.Space.M.dp))
-                Switch(checked = glassUserEnabled, onCheckedChange = null)
+                AnahtarDugmesi("Cam efekti", glassUserEnabled, null)
             }
         },
     )
@@ -504,6 +504,12 @@ internal fun DepolamaSayfasi(onAc: (MenuSayfa) -> Unit) {
         { AyarSatiri(MehazIcons.copy, MenuSayfa.ORIJINALLER.title, deger = o?.let { sayiYaz(it.orijinalSayisi) }, onClick = { onAc(MenuSayfa.ORIJINALLER) }, ileri = true) },
         { AyarSatiri(MehazIcons.trash, MenuSayfa.TEMIZLIK.title, deger = ozet?.let { mb(temizlenebilir) }, onClick = { onAc(MenuSayfa.TEMIZLIK) }, ileri = true) },
     )
+    AyarBasligi("İndirme")
+    AyarGrubu({
+        var wifi by remember { mutableStateOf(YalnizWifi.acik(context)) }
+        val degis = { yeni: Boolean -> wifi = yeni; YalnizWifi.yap(context, yeni) }
+        AyarSatiri(MehazIcons.indir, "Yalnız Wi-Fi", onClick = { degis(!wifi) }, sag = { AnahtarDugmesi("Yalnız Wi-Fi", wifi, degis) })
+    })
 }
 
 // ───────────────────────────── Hakkında ─────────────────────────────

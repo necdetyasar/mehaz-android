@@ -1,5 +1,7 @@
 package tr.mehaz.app
 
+import tr.mehaz.app.core.database.kitap.BekleyenKitaplar
+import androidx.compose.runtime.mutableIntStateOf
 import tr.mehaz.app.kutuphane.KitapSilmeIsi
 import tr.mehaz.app.kutuphane.OzgunDosya
 import tr.mehaz.app.kutuphane.KutuphaneDeposu
@@ -83,6 +85,8 @@ class KutuphaneState {
     var kaldirilanAcik by mutableStateOf(false)
     /** Kütüphane › Arşiv sayfası açık mı (Görev 4.5). */
     var arsivAcik by mutableStateOf(false)
+    /** Yedekten dönen ama dosyası olmayan kitapların sayfası (4.3.0, K106). */
+    var eksikAcik by mutableStateOf(false)
     /** Süren ya da eklenemeyen kitabın ayrıntısı açık mı (3.3.1, K86). */
     var ekleAcik by mutableStateOf(false)
     /** + menüsü açık mı: arkadaki sayfa kararır ([MehazApp]). */
@@ -107,6 +111,7 @@ class KutuphaneState {
         eser = null
         kaldirilanAcik = false
         arsivAcik = false
+        eksikAcik = false
         ekleAcik = false
         samileAcik = false
         depoAcik = false
@@ -123,7 +128,7 @@ class KutuphaneState {
                 listOf(
                     s.dal, s.eser, s.kaldirilanAcik, s.arsivAcik, s.ekleAcik, s.samileAcik, s.araAcik, s.sorgu, s.sira.name, ArrayList(s.dallar), s.duzenle,
                     s.samile.sorgu, s.samile.dal, s.samile.sira.name, s.samile.kitap,
-                    s.depoAcik, s.depo.araAcik, s.depo.sorgu, s.depo.dil, s.depo.klasor,
+                    s.depoAcik, s.depo.araAcik, s.depo.sorgu, s.depo.dil, s.depo.klasor, s.eksikAcik,
                 )
             },
             restore = { l ->
@@ -133,6 +138,7 @@ class KutuphaneState {
                     dallar = (l[9] as List<*>).filterIsInstance<String>().toSet(); duzenle = l[10] as String?
                     samile.sorgu = l[11] as String; samile.dal = l[12] as Int?; samile.sira = SamileListesi.Sira.valueOf(l[13] as String); samile.kitap = l[14] as Int?
                     depoAcik = l[15] as Boolean; depo.araAcik = l[16] as Boolean; depo.sorgu = l[17] as String; depo.dil = l[18] as String?; depo.klasor = l[19] as String?
+                    eksikAcik = l[20] as Boolean
                 }
             },
         )
@@ -175,11 +181,14 @@ fun KutuphaneScreen(
     val kaldirilan by produceState(emptyList<Orijinal>(), liste) {
         value = withContext(Dispatchers.IO) { runCatching { orijinalleriOku(app).filter { !it.kitapVar }.sortedBy { it.baslik } }.getOrDefault(emptyList()) }
     }
+    var eksikSurumu by remember { mutableIntStateOf(0) }
+    val eksik by produceState(emptyList<BekleyenKitaplar.Kitap>(), liste, eksikSurumu) { value = withContext(Dispatchers.IO) { eksikleriOku(app) } }
     LaunchedEffect(liste, state.sorgu, state.dallar, state.sira) {
         if (liste is KitapListesi.Hazir) state.gorunum = withContext(Dispatchers.Default) { KutuphaneGorunumu.hazirla(liste.kitaplar, state.sorgu, state.dallar, state.sira) }
     }
     if (liste is KitapListesi.Hazir && !state.ekleAcik && state.arsivAcik) return ArsivSayfasi(padding, liste.arsiv, onBack = { state.arsivAcik = false }, onOku = onOku)
     if (liste is KitapListesi.Hazir && !state.ekleAcik && state.kaldirilanAcik) return KaldirilanlarSayfasi(padding, kaldirilan) { state.kaldirilanAcik = false }
+    if (!state.ekleAcik && state.eksikAcik) return EksikSayfasi(padding, eksik, ekleme, onAyrinti = { state.ekleAcik = true }, onDepoBagla, onDegisti = { eksikSurumu++ }) { state.eksikAcik = false }
     if (state.ekleAcik) return KitapEkleSayfasi(padding, ekleme, onBack = { state.ekleAcik = false }, onOku = onOku)
     val duzenlenen = state.duzenle?.let { id -> (liste as? KitapListesi.Hazir)?.kitaplar?.firstOrNull { it.id == id } }
     // Kayıt gecikip bu arada başka kitabın düzenlemesi açıldıysa o kapanmaz.
@@ -230,6 +239,7 @@ fun KutuphaneScreen(
         if (hepsi.isEmpty()) {
             EklemeSatiri(ekleme) { state.ekleAcik = true }
             ArsivBildirimi()
+            EksikSatiri(eksik.size, state)
             BosKutuphane(ekleme, state)
             ArsivSatiri(arsiv.size, kaldirilan.size, state)
             return@ScreenColumn
@@ -237,6 +247,7 @@ fun KutuphaneScreen(
 
         EklemeSatiri(ekleme) { state.ekleAcik = true }
         ArsivBildirimi()
+        EksikSatiri(eksik.size, state)
         val ozet = listOfNotNull(
             state.dallar.takeIf { it.isNotEmpty() }?.let { KapsamSecimi.ozet(it) },
             state.sira.takeIf { it != KutuphaneSirasi.EKLENME }?.label,
@@ -332,6 +343,12 @@ private fun KitapMenusu(k: KitapKaydi, acik: Boolean, onKapat: () -> Unit, yer: 
         MehazMenuAyraci()
         MehazMenuOgesi("Kitabı sil", { onKapat(); KitapSilmeIsi.sor(context, listOf(k.id)) }, MehazIcons.trash, renk = MaterialTheme.colorScheme.error)
     }
+}
+
+/** Yedekten dönen ama dosyası olmayan kitaplar; liste boşalınca kaybolur. */
+@Composable
+private fun EksikSatiri(sayi: Int, state: KutuphaneState) {
+    if (sayi > 0) AyarGrubu({ AyarSatiri(MehazIcons.indir, "Eksik kitaplar", deger = sayiYaz(sayi), onClick = { state.eksikAcik = true }, ileri = true) })
 }
 
 /** Rafta olmayan kitaplar: arşivdekiler ve kaldırılıp dosyası duranlar. */

@@ -1,5 +1,6 @@
 package tr.mehaz.app.kutuphane
 
+import tr.mehaz.app.ag.YalnizWifi
 import android.content.Context
 import android.net.Uri
 import android.os.Handler
@@ -173,6 +174,7 @@ object AyarYedegi {
         val m = MiniJson.oku(yedekJson) as? Map<*, *> ?: return "{}"
         val g = m["gorunum"] as? Map<*, *>
         val yz = (m["yapay_zeka"] as? Map<*, *>)?.let { mapOf("yapay_zeka" to tr.mehaz.app.yz.YzAyari.yedeklenen(it)) }.orEmpty()
+        val wifi = ((m["indirme"] as? Map<*, *>)?.get("wifi") as? Boolean)?.let { mapOf("indirme" to mapOf("wifi" to it)) }.orEmpty()
         // Eski yedeklerdeki "arama_gecmisi" (K60) ve "calisma" (K101) alanları yok sayılır.
         return MiniJson.yaz(
             linkedMapOf<String, Any?>(
@@ -185,7 +187,7 @@ object AyarYedegi {
                     // K72; eski yedeklerde yok, Varsayılan alınır.
                     "yazi_tipi" to tr.mehaz.app.YaziTipi.anahtardan(g?.get("yazi_tipi") as? String).anahtar,
                 ),
-            ) + yz,
+            ) + yz + wifi,
         )
     }
 
@@ -203,6 +205,7 @@ object AyarYedegi {
             .commit()
         // 4.3.0; eski yedeklerde yok, şimdiki ayar kalır. Anahtarlar yedeğe hiç girmez.
         (m["yapay_zeka"] as? Map<*, *>)?.let { tr.mehaz.app.yz.YzAyari.yedektenYaz(context, it) }
+        ((m["indirme"] as? Map<*, *>)?.get("wifi") as? Boolean)?.let { YalnizWifi.yap(context, it) }
         Handler(Looper.getMainLooper()).post {
             surum++
         }
@@ -220,6 +223,7 @@ object AyarYedegi {
                     "yazi_tipi" to tr.mehaz.app.YaziTipi.anahtardan(g.getString(tr.mehaz.app.ArayuzAyari.YAZI_TIPI, null)).anahtar,
                 ),
                 "yapay_zeka" to tr.mehaz.app.yz.YzAyari.yedek(context),
+                "indirme" to mapOf("wifi" to YalnizWifi.acik(context)),
             ),
         )
     }

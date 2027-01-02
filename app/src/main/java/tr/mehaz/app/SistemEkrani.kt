@@ -175,7 +175,6 @@ private fun SistemAyrintisi(ozet: Sistem.Ozet, surum: String, islem: Sistem.Isle
     val cihaz = buildList {
         add("Uygulama" to surum)
         add("Paket" to BuildConfig.APPLICATION_ID)
-        add("İnternet izni" to "Yok")
         add("Cihaz" to c.model)
         add("Android" to c.android)
         add("Bellek" to "${mb(c.ramBos)} boş / ${mb(c.ramToplam)}")

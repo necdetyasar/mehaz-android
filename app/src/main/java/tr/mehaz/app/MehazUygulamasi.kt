@@ -1,5 +1,7 @@
 package tr.mehaz.app
 
+import tr.mehaz.app.ag.YalnizWifi
+import tr.mehaz.app.ag.Ag
 import android.app.Activity
 import android.app.Application
 import android.os.Bundle
@@ -16,6 +18,7 @@ class MehazUygulamasi : Application() {
             onceki?.uncaughtException(is_, hata)
         }
         Sistem.kapanmalariKaydet(this)
+        Ag.dosyaIzni = { YalnizWifi.izin(this) }
         eskiModelleriSil()
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             private var acik = 0

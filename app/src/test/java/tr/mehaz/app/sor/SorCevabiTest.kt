@@ -44,6 +44,18 @@ class SorCevabiTest {
         assertTrue(r.yerler[0].terimler.size >= 2 && r.yerler[1].cumleler.isEmpty())
     }
 
+    @Test fun devamSorusuOncekiyleBirlesir() {
+        var giden = ""
+        assertEquals("Seferî olan kimse orucu nasıl tutar?", SorServisi.birlestir("Oruç nasıl tutulur?", "peki seferî olan?") { sistem, istek ->
+            assertEquals(SorIstemi.DEVAM, sistem); giden = istek
+            """{"s":"Seferî olan kimse orucu nasıl tutar?"}"""
+        })
+        assertEquals("Önceki soru: Oruç nasıl tutulur?\nDevamı: peki seferî olan?", giden)
+        // Ulaşılamazsa ya da okunamazsa iki soru birlikte aranır.
+        assertEquals("Oruç nasıl tutulur? peki seferî olan?", SorServisi.birlestir("Oruç nasıl tutulur?", "peki seferî olan?") { _, _ -> yok() })
+        assertEquals("a? b?", SorServisi.birlestir("a?", "b?") { _, _ -> """{"s":""}""" })
+    }
+
     @Test fun cevapYoksaYakinYerlerIstenince() {
         val r = sor { if (it == SorIstemi.SORGU) """{"g":["farz"],"t":[],"a":[]}""" else """{"y":[],"c":[]}""" }
         assertEquals(0, r.gosterilecek.size)

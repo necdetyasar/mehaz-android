@@ -31,6 +31,9 @@ Yalnız JSON: {"y":[..],"c":[{"n":1,"k":"","m":""}]}"""
     /** Hiçbir alıntı tutmadıysa soru bir kez bununla yeniden sorulur. */
     const val YENIDEN = "\n\nÖnceki cevabının alıntıları sayfalarda bulunamadı. \"k\"yı sayfadan, sayfanın dilinde, harfi harfine kopyala."
 
+    const val DEVAM = """Kullanıcı kitaplığına bir soru sordu, şimdi onun devamını yazdı. Soruyu CEVAPLAMA. Devamı, önceki sorunun konusuyla birleştirip tek başına anlaşılan tek bir soru olarak, devamın yazıldığı dilde yaz. Kullanıcının söylemediği hiçbir şeyi ekleme. Devam önceki sorudan bağımsız, tam bir soruysa aynen yaz.
+Yalnız JSON: {"s":""}"""
+
     const val HAZIRLIK = """Sana İslamî kitaplardan numaralı sayfalar verilir. Her sayfa için, o sayfayı arayacak bir insanın yazacağı soruları yaz. Kitabı hiç bilmeyen, terimleri bilmeyen halktan biri gibi düşün.
 Her sayfa için Türkçe 8 soru:
 - 3 tanesi günlük dille yaşanmış bir durum olsun (kendi başına gelen bir olay gibi; terim kullanma),
@@ -41,6 +44,7 @@ Yalnız JSON yaz: {"numara": ["soru", ...], ...}"""
 
     /** [sayfalar]: kitabın adı → sayfanın metni. */
     fun cevapSorusu(soru: String, sayfalar: List<Pair<String, String>>): String = "Soru: $soru\n\n" + numarali(sayfalar.map { (ad, metin) -> "($ad)\n$metin" })
+    fun devamSorusu(onceki: String, devam: String): String = "Önceki soru: $onceki\nDevamı: $devam"
     fun hazirlikSorusu(sayfalar: List<String>): String = numarali(sayfalar)
     private fun numarali(l: List<String>) = l.withIndex().joinToString("\n\n") { (i, s) -> "[${i + 1}] $s" }
 
@@ -50,6 +54,9 @@ Yalnız JSON yaz: {"numara": ["soru", ...], ...}"""
         if (listOf("g", "t", "a").none { m[it] is List<*> }) return null
         return listOf("g", "t", "a").flatMap { (m[it] as? List<*>).orEmpty() }.mapNotNull { (it as? String)?.trim()?.takeIf { s -> s.length in 2..300 } }.distinct().take(EN_COK_IFADE)
     }
+
+    /** Birleştirilen soru; okunamazsa null. */
+    fun devamCoz(cevap: String): String? = (nesne(cevap)?.get("s") as? String)?.replace('\n', ' ')?.trim()?.takeIf { it.length in 3..500 }
 
     /** [sayfa]: cevaptaki numara (0'dan başlar); [yer]: alıntının o sayfadaki yeri. */
     data class Cumle(val metin: String, val sayfa: Int, val yer: IntRange)

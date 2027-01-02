@@ -56,6 +56,20 @@ object SorServisi {
         }
     }
 
+    /** Devam sorusunu önceki soruyla birleştirip tek başına anlaşılan soru yapar; [sonuc] ana iş parçacığında. */
+    fun birlestir(c: Context, onceki: String, devam: String, sonuc: (String) -> Unit) {
+        val app = c.applicationContext
+        val no = nesil.incrementAndGet()
+        isci.execute {
+            val tam = birlestir(onceki, devam) { sistem, istek -> YapayZeka.sor(app, YzIsi.SOR, sistem, istek, YEDEK_SORGU_SN, json = true).second }
+            ana.post { if (no == nesil.get()) sonuc(tam) }
+        }
+    }
+
+    /** Yapay zekâya ulaşılamazsa iki soru yan yana kalır: aramada ikisinin kelimeleri de geçer. */
+    internal fun birlestir(onceki: String, devam: String, yz: (String, String) -> String): String =
+        runCatching { SorIstemi.devamCoz(yz(SorIstemi.DEVAM, SorIstemi.devamSorusu(onceki, devam))) }.getOrNull() ?: "$onceki $devam"
+
     private fun cevapla(app: Context, soru: String, kapsam: List<String>?, gecerli: () -> Boolean, adim: (Adim) -> Unit): SorSonucu = cevapla(
         soru, gecerli, adim,
         yz = { sistem, istek, yedekSn -> YapayZeka.sor(app, YzIsi.SOR, sistem, istek, yedekSn, json = true).second },

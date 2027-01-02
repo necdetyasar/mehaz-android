@@ -16,21 +16,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.size
-import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.contentDescription
 import tr.mehaz.app.nuqta.Nuqta
 import tr.mehaz.app.kutuphane.OcrAyarlari
 import tr.mehaz.app.kutuphane.NuqtaMotoru
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.material3.Switch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
@@ -143,12 +138,7 @@ internal fun ModelSatiri(ad: String, boy: String, aktif: Boolean, onDegis: (Bool
     Box {
         AyarSatiri(
             null, ad, alt = listOfNotNull(boy, if (aktif) null else "Pasif").joinToString(" · "), onClick = { acik = true },
-            sag = {
-                Switch(
-                    checked = aktif, onCheckedChange = onDegis,
-                    modifier = Modifier.semantics { contentDescription = ad; stateDescription = if (aktif) "Aktif" else "Pasif" },
-                )
-            },
+            sag = { AnahtarDugmesi(ad, aktif, onDegis) },
         )
         MehazMenu(acik, { acik = false }) { menu.forEach { (yazi, is_) -> MehazMenuOgesi(yazi, { acik = false; is_() }) } }
     }

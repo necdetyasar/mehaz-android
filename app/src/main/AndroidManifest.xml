@@ -4,6 +4,8 @@
 
     <!-- Yalnız şunlar için (K100, K106): kitap ve telefon modeli indirme, yapay zekâ. Tek ağ kodu ag/Ag.kt'dir; CI izin listesini denetler. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- "Yalnız Wi-Fi" ayarı için: telefonun hangi ağda olduğunu öğrenir, bağlantı kurmaz. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <!-- Dizinleri uygulama kapalıyken de tamamlamak için (Görev 6.3 düzeltmesi, K49): bildirimli ön plan hizmeti,
          iş sürerken işlemciyi uyanık tutma, telefon açılınca/uygulama güncellenince yarım işi sürdürme.
@@ -55,6 +57,21 @@
                 <data android:mimeType="application/*" />
                 <data android:mimeType="text/*" />
                 <data android:mimeType="image/*" />
+            </intent-filter>
+        </activity>
+        <!-- Başka uygulamada yazı seçilince "Me'haz'da ara" (4.3.0, K106); yazı yalnız telefondaki aramaya gider. -->
+        <activity
+            android:name=".AramaGirisi"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:label="@string/secince_ara"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
         <!-- Okuyucu: WebView kendi ekranında. Dönünce yeniden yüklenmez. singleTop: üstte açıkken ikinci kopya açılmaz. -->

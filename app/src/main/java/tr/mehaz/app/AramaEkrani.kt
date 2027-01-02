@@ -117,6 +117,14 @@ fun AramaEkrani(
             klavye?.show()
         }
     }
+    LaunchedEffect(ara.odakIste) {
+        if (ara.odakIste) {
+            withFrameNanos { }
+            runCatching { odakIstegi.requestFocus() }
+            klavye?.show()
+            ara.odakIste = false
+        }
+    }
     val seceneklereGit = {
         klavyeGeriAcilsin = true
         odak.clearFocus()
@@ -139,7 +147,7 @@ fun AramaEkrani(
                 odakIstegi = odakIstegi,
                 genis = genis,
                 ince = ara.gonderildi,
-                onOdak = { odakli = it },
+                onOdak = { odakli = it; if (!it) ara.devamBirak() },
                 onGonder = gonder,
                 onSecenekler = seceneklereGit,
             )
@@ -249,7 +257,7 @@ private fun AramaKutusu(
             modifier = mod,
             decorationBox = { ic ->
                 Box(contentAlignment = Alignment.CenterStart) {
-                    if (ara.sorgu.isEmpty()) Text(when (ara.mod) { AraModu.SOR -> "Sorunu yaz"; AraModu.BUL -> "Kelime veya ifade" }, style = MaterialTheme.typography.bodyLarge, color = renkler.onSurfaceVariant)
+                    if (ara.sorgu.isEmpty()) Text(if (ara.onceki != null) "Devam sorunu yaz" else when (ara.mod) { AraModu.SOR -> "Sorunu yaz"; AraModu.BUL -> "Kelime veya ifade" }, style = MaterialTheme.typography.bodyLarge, color = renkler.onSurfaceVariant)
                     ic()
                 }
             },
@@ -321,6 +329,7 @@ private fun AramaKutusu(
                     }
                 }
                 if (!genis) {
+                    Spacer(Modifier.width(MehazTokens.Space.S.dp))
                     araDugmesi()
                 }
             }

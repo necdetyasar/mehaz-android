@@ -75,7 +75,7 @@ internal fun yuzde(hazir: Int, toplam: Int): Int = if (toplam <= 0) 0 else (hazi
 
 /** Sor sonucunun üstü: cevabı kimin yazdığı ya da niye cevap olmadığı. Cevabın cümleleri kendi kaynağının içindedir (K103). */
 @Composable
-internal fun SorCevabi(s: AramaSonucu.Cevap, yakinAcik: Boolean, onYakin: () -> Unit, onYapayZeka: () -> Unit, onYenile: () -> Unit) {
+internal fun SorCevabi(s: AramaSonucu.Cevap, yakinAcik: Boolean, onYakin: () -> Unit, onYapayZeka: () -> Unit, onYenile: () -> Unit, onDevam: () -> Unit) {
     val context = LocalContext.current
     val gri = MaterialTheme.colorScheme.onSurfaceVariant
     val r = s.sor
@@ -87,7 +87,8 @@ internal fun SorCevabi(s: AramaSonucu.Cevap, yakinAcik: Boolean, onYakin: () -> 
     }
     if (cevapli) Text("Yapay zekâ yazdı, yanılabilir", style = MaterialTheme.typography.bodySmall, color = gri)
     if (eski != null) Text(eski, style = MaterialTheme.typography.bodySmall, color = gri)
-    if (cevapli || eski != null) Row(horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.L.dp)) {
+    if (cevapli || eski != null) androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.L.dp)) {
+        if (cevapli) TextButton(contentPadding = PaddingValues(0.dp), onClick = onDevam) { Text("Devam sorusu") }
         if (cevapli) TextButton(contentPadding = PaddingValues(0.dp), onClick = {
             SorPaylasimi.metin(r, s.kitaplar)?.let { m ->
                 context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, m), "Cevabı paylaş"))

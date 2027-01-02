@@ -39,6 +39,13 @@ class AyarYedegiTest {
         assertEquals(setOf("gorunum"), oku("""{"calisma":{"pil_tasarrufu":true}}""").keys)
     }
 
+    @Test
+    fun yalnizWifiAyariAlinir() {
+        fun oku(j: String) = (MiniJson.oku(AyarYedegi.normalize(j)) as Map<*, *>)["indirme"]
+        assertEquals(mapOf("wifi" to true), oku("""{"indirme":{"wifi":true,"x":1}}"""))
+        assertEquals(null, oku("""{"indirme":{"wifi":"evet"}}"""))
+    }
+
     /** 4.3.0: yapay zekâ ayarları yedekte, anahtar değil; eski yedekte bölüm yoksa eklenmez. */
     @Test
     fun yapayZekaAyariAnahtarsizAlinir() {

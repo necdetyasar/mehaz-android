@@ -75,8 +75,46 @@ Me'haz · 11 Aralık 2026 · 4 kayıt
         assertTrue("Boş" !in t && "BOŞ" !in t)
     }
 
+    private fun oku(dosya: ByteArray): Map<String, org.w3c.dom.Document> {
+        val m = LinkedHashMap<String, org.w3c.dom.Document>()
+        java.util.zip.ZipInputStream(dosya.inputStream()).use { z ->
+            while (true) {
+                val e = z.nextEntry ?: break
+                m[e.name] = javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(z.readBytes().inputStream())
+            }
+        }
+        return m
+    }
+
+    private fun org.w3c.dom.Element.hepsi(ad: String) = getElementsByTagName(ad).let { l -> (0 until l.length).map { l.item(it) as org.w3c.dom.Element } }
+
+    @Test fun wordKaynakcayla() {
+        val arapca = vurgu("c", 5, "قال <b> & \u0001الماء طهور\niki")
+        val dosya = DefterAktarimi.word(bolumler + DefterAktarimi.Bolum("Arapça", listOf(arapca)), gun, { if (it.kitapId == "k1") "Müellif, Fetvalar, 2. cilt" else "Minhâc" }, utc)
+        val m = oku(dosya)
+        assertEquals(setOf("[Content_Types].xml", "_rels/.rels", "word/_rels/document.xml.rels", "word/styles.xml", "word/document.xml"), m.keys)
+        val p = m.getValue("word/document.xml").documentElement.hepsi("w:p")
+        val satirlar = p.map { e -> e.hepsi("w:pStyle").single().getAttribute("w:val") to e.textContent }
+        assertEquals("Title" to "Defterim", satirlar[0])
+        assertEquals("Bilgi" to "Me'haz · 11 Aralık 2026 · 5 kayıt", satirlar[1])
+        assertTrue(("Quote" to "“İlim ehli”") in satirlar && ("Quote" to "Not: Delillere bak") in satirlar && ("Quote" to "Namaz Bahsi") in satirlar)
+        assertTrue(("Kaynak" to "s. 2 · sarı vurgu · 11 Ara 2026 · konum belirsiz") in satirlar)
+        // Kaynakça en sonda, her kitap bir kez, ada göre sıralı.
+        assertEquals(listOf("Heading1" to "Kaynakça", "Bibliography" to "Minhâc", "Bibliography" to "Müellif, Fetvalar, 2. cilt"), satirlar.takeLast(3))
+        // Arapça alıntı sağdan başlar; yalnız Arapça parçalar sağdan sola işaretlidir, XML'e uymayan karakter atılır.
+        val a = p.single { "الماء" in it.textContent }
+        assertEquals(1, a.hepsi("w:bidi").size)
+        assertEquals("“قال <b> & الماء طهور" + "iki”", a.textContent)
+        assertEquals(listOf("قال", "الماء طهور"), a.hepsi("w:r").filter { it.hepsi("w:rtl").isNotEmpty() }.map { it.textContent })
+        assertEquals(1, a.hepsi("w:br").size)
+        // Kullanılan her biçem tanımlı.
+        assertTrue(satirlar.map { it.first }.toSet().minus(m.getValue("word/styles.xml").documentElement.hepsi("w:style").map { it.getAttribute("w:styleId") }.toSet()).isEmpty())
+        System.getenv("MEHAZ_WORD")?.let { java.io.File(it).writeBytes(dosya) }
+    }
+
     @Test fun dosyaAdi() {
         assertEquals("Defterim-2026-12-11.md", DefterAktarimi.dosyaAdi(DefterAktarimi.Bicim.MARKDOWN, gun, utc))
+        assertEquals("Defterim-2026-12-11.docx", DefterAktarimi.dosyaAdi(DefterAktarimi.Bicim.WORD, gun, utc))
         assertEquals("Defterim-2026-12-11.txt", DefterAktarimi.dosyaAdi(DefterAktarimi.Bicim.METIN, gun, utc))
     }
 }

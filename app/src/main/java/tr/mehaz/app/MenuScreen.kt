@@ -1,5 +1,6 @@
 package tr.mehaz.app
 
+import tr.mehaz.app.kutuphane.Kitaplar
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.clickable
 import tr.mehaz.app.core.designsystem.MehazMenuAyraci
@@ -273,8 +274,8 @@ private fun DefterimListesi(padding: PaddingValues, state: MenuState, onOpenKayi
     var bilgi by remember { mutableStateOf<String?>(null) }
     var aktarma by remember { mutableStateOf(false) }
     var etiketlenen by remember { mutableStateOf<Defter.Kayit?>(null) }
-    // Dışa aktarılacak metin; kullanıcı dosya yerini seçince yazılır.
-    var bekleyenAktarim by remember { mutableStateOf<String?>(null) }
+    // Dışa aktarılacak dosyanın içi; kullanıcı dosya yerini seçince yazılır.
+    var bekleyenAktarim by remember { mutableStateOf<ByteArray?>(null) }
     val dosyayaYaz: (android.net.Uri?) -> Unit = yaz@{ uri ->
         val metin = bekleyenAktarim
         bekleyenAktarim = null
@@ -288,7 +289,7 @@ private fun DefterimListesi(padding: PaddingValues, state: MenuState, onOpenKayi
         val ana = android.os.Handler(android.os.Looper.getMainLooper())
         Thread {
             val sonuc = try {
-                app.contentResolver.openOutputStream(uri, "wt")?.use { it.write(metin.toByteArray(Charsets.UTF_8)) }
+                app.contentResolver.openOutputStream(uri, "wt")?.use { it.write(metin) }
                     ?: throw java.io.IOException("dosya açılamadı")
                 null
             } catch (t: Throwable) {
@@ -302,14 +303,9 @@ private fun DefterimListesi(padding: PaddingValues, state: MenuState, onOpenKayi
         }.start()
     }
     // Her biçim kendi türüyle: dosya seçici uzantıyı değiştirmesin.
-    val metinPenceresi = androidx.activity.compose.rememberLauncherForActivityResult(
-        androidx.activity.result.contract.ActivityResultContracts.CreateDocument(DefterAktarimi.Bicim.METIN.mime),
-        dosyayaYaz,
-    )
-    val markdownPenceresi = androidx.activity.compose.rememberLauncherForActivityResult(
-        androidx.activity.result.contract.ActivityResultContracts.CreateDocument(DefterAktarimi.Bicim.MARKDOWN.mime),
-        dosyayaYaz,
-    )
+    val pencereler = DefterAktarimi.Bicim.entries.associateWith {
+        androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument(it.mime), dosyayaYaz)
+    }
 
     val d = Defterim.durum
     val hazir = d as? DefterDurumu.Hazir
@@ -420,11 +416,10 @@ private fun DefterimListesi(padding: PaddingValues, state: MenuState, onOpenKayi
             } else {
                 gruplar.map { (b, l) -> DefterAktarimi.Bolum(b.label, l) }
             }
-            bekleyenAktarim = DefterAktarimi.yaz(bolumler, bicim, simdi)
+            bekleyenAktarim = DefterAktarimi.dosya(bolumler, bicim, simdi) { k -> Kitaplar.kitap(k.kitapId)?.let(KutuphaneListesi::kunye) ?: listOfNotNull(k.muellif, DefterListesi.kitapAdi(k)).joinToString(", ") }
             hata = null
             bilgi = null
-            val pencere = if (bicim == DefterAktarimi.Bicim.MARKDOWN) markdownPenceresi else metinPenceresi
-            pencere.launch(DefterAktarimi.dosyaAdi(bicim, simdi))
+            pencereler.getValue(bicim).launch(DefterAktarimi.dosyaAdi(bicim, simdi))
         },
     )
     etiketlenen?.let { k ->

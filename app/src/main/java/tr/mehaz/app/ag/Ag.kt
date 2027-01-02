@@ -48,6 +48,10 @@ object Ag {
     /** Sunucu dosyayı vermedi (yok, izin yok). */
     class Verilmedi(val durum: Int) : IOException("İndirilemedi ($durum).")
 
+    /** [Is.DOSYA] şu anki ağda yapılabilir mi ([YalnizWifi]); uygulama açılırken kurulur. */
+    @Volatile var dosyaIzni: () -> Boolean = { true }
+    private fun agaBak() { if (!dosyaIzni()) throw AgSorunu("Wi-Fi yok.") }
+
     fun izinli(i: Is, adres: String): Boolean {
         val u = runCatching { URI(adres) }.getOrNull() ?: return false
         if (u.scheme != "https" || u.host.isNullOrEmpty() || u.userInfo != null) return false
@@ -156,6 +160,7 @@ object Ag {
      */
     fun indir(adres: String, hedef: File, anahtar: String = "", iptalMi: () -> Boolean, ilerleme: (Long, Long?) -> Unit): String? {
         if (!izinli(Is.DOSYA, adres)) throw IOException("İndirilemedi.")
+        agaBak()
         var bas = if (iz(hedef).isFile) hedef.length() else 0L
         while (true) {
             var b = istek(adres, anahtar, bas)
@@ -190,7 +195,12 @@ object Ag {
                     val toplam = b.contentLengthLong.takeIf { it >= 0 }?.plus(bas)
                     if (toplam != null && toplam - bas + YER_PAYI > (hedef.absoluteFile.parentFile?.usableSpace ?: 0)) throw IOException("Yer yetmiyor.")
                     if (kimlik != null) iz(hedef).writeText(kimlik) else iz(hedef).delete()
-                    kaydet(b.inputStream, toplam, hedef, bas, iptalMi, ilerleme)
+                    var bakilan = bas
+                    kaydet(b.inputStream, toplam, hedef, bas, iptalMi) { inen, t ->
+                        // İnerken Wi-Fi'den çıkıldıysa ya da ayar açıldıysa durur.
+                        if (inen - bakilan >= 1 shl 22) { bakilan = inen; agaBak() }
+                        ilerleme(inen, t)
+                    }
                 }
                 iz(hedef).delete()
                 return kimlik?.takeIf(SHA256::matches)
@@ -203,6 +213,7 @@ object Ag {
     /** Herkese açık dosyanın [bas]'tan başlayan [boy] baytı; bozuk inen modelin yalnız o parçası yenilenir. */
     fun parca(adres: String, bas: Long, boy: Int): ByteArray {
         if (!izinli(Is.DOSYA, adres)) throw IOException("İndirilemedi.")
+        agaBak()
         var b = istek(adres, "", bas, bas + boy - 1)
         try {
             var kalan = EN_COK_YONLENDIRME

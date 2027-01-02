@@ -53,6 +53,17 @@ class AgTest {
         assertEquals(5L, f.length())
     }
 
+    @Test fun yalnizWifiAcikkenDosyaIstegiGitmez() = hedef { f ->
+        val adres = "https://huggingface.co/datasets/biri/depo/resolve/main/a.jsonl"
+        Ag.dosyaIzni = { false }
+        try {
+            assertEquals("Wi-Fi yok.", assertThrows(Ag.AgSorunu::class.java) { Ag.indir(adres, f, iptalMi = { false }) { _, _ -> } }.message)
+            assertEquals("Wi-Fi yok.", assertThrows(Ag.AgSorunu::class.java) { Ag.parca(adres, 0, 10) }.message)
+        } finally {
+            Ag.dosyaIzni = { true }
+        }
+    }
+
     @Test fun sunucununIstedigiKadarBeklenir() {
         assertEquals(12, Ag.bekleme("12", null))
         assertEquals(91, Ag.bekleme(null, "\"api\";r=0;t=91"))
