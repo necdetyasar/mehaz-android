@@ -38,4 +38,11 @@ class AyarYedegiTest {
         // K101: telefondaki modellerin ayarları kalktı.
         assertEquals(setOf("gorunum"), oku("""{"calisma":{"pil_tasarrufu":true}}""").keys)
     }
+
+    /** 4.3.0: yapay zekâ ayarları yedekte, anahtar değil; eski yedekte bölüm yoksa eklenmez. */
+    @Test
+    fun yapayZekaAyariAnahtarsizAlinir() {
+        val m = MiniJson.oku(AyarYedegi.normalize("""{"yapay_zeka":{"sira":"claude,gemini","anahtar-claude":"gizli","kapali-grok":true}}""")) as Map<*, *>
+        assertEquals(mapOf("sira" to "claude,gemini", "kapali-grok" to true), m["yapay_zeka"])
+    }
 }

@@ -32,7 +32,7 @@ class AgTest {
         assertFalse(Ag.izinli(Ag.Is.SOHBET, "http://ornek.com/v1/chat/completions"))
         assertFalse(Ag.izinli(Ag.Is.SOHBET, "https://ornek.com/yukle"))
         assertFalse(Ag.izinli(Ag.Is.MODELLER, kitap))
-        assertEquals(Ag.IZINSIZ, Ag.gonder("https://ornek.com/yukle", "x", "{}", 1000).durum)
+        assertEquals(Ag.IZINSIZ, Ag.gonder("https://ornek.com/yukle", emptyMap(), "{}", 1000).durum)
     }
 
     @Test fun inenDosyaYazilir() = hedef { f ->

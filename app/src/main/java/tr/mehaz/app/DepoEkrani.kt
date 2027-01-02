@@ -197,7 +197,7 @@ internal fun KitapDeposuSayfasi() {
     )
     Not("Anahtar yalnız okur; depona hiçbir şey yazılmaz", modifier = Modifier)
     if (anahtar) YaziPenceresi(
-        "Depo anahtarı", "", "hf_…", gizli = true, not = null,
+        "Depo anahtarı", "", "hf_…", gizli = true,
         sil = if (bagli) ({ KitapDeposu.ayril(app); anahtar = false }) else null, onKapat = { anahtar = false },
     ) { y ->
         val a = Anahtarlik.duzelt(y) ?: return@YaziPenceresi "Anahtar eksik"

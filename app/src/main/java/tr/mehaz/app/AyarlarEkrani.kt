@@ -58,6 +58,8 @@ import tr.mehaz.app.core.designsystem.LocalMehazColors
 import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
 import tr.mehaz.app.kutuphane.DizinDurumu
+import tr.mehaz.app.yz.SaglayiciHali
+import tr.mehaz.app.yz.YapayZeka
 import tr.mehaz.app.kutuphane.PilKisiti
 import tr.mehaz.app.kutuphane.Sistem
 import tr.mehaz.app.kutuphane.YedekHatirlatma
@@ -309,8 +311,8 @@ internal fun AyarlarKok(tema: AppTheme, onAc: (MenuSayfa) -> Unit) {
     )
     AyarGrubu(
         {
-            val s = remember { tr.mehaz.app.yz.YzAyari.anahtarlilar(context) }
-            satir(MehazIcons.research, MenuSayfa.YAPAY_ZEKA, s.joinToString(" · ") { it.ad }.ifEmpty { "Anahtar yok" })
+            val h = remember(YapayZeka.surum) { YapayZeka.haller(context) }
+            satir(MehazIcons.research, MenuSayfa.YAPAY_ZEKA, h.firstOrNull { it.hal == SaglayiciHali.ETKIN }?.tarif?.ad ?: if (h.all { it.hal == SaglayiciHali.ANAHTAR_YOK }) "Anahtar yok" else null)
         },
         {
             val bagli = remember(tr.mehaz.app.kutuphane.KitapDeposu.surum) { tr.mehaz.app.kutuphane.KitapDeposu.bagli(context) }

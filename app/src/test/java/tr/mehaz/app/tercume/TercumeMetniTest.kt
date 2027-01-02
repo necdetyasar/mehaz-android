@@ -71,7 +71,7 @@ class TercumeMetniTest {
         assertEquals(Sonuc.AnahtarGecersiz, SohbetBicimi.coz(401, ""))
         assertEquals(Sonuc.Uymadi, SohbetBicimi.coz(400, "unknown field"))
         assertEquals(Sonuc.AgYok(true), SohbetBicimi.coz(Ag.AG_YOK, ""))
-        assertEquals(listOf("gemini-x", "y"), SohbetBicimi.modeller("""{"data":[{"id":"models/gemini-x"},{"id":"y"},{}]}"""))
+        assertEquals(listOf("gemini-x", "y").map { tr.mehaz.app.yz.SunulanModel(it) }, SohbetBicimi.modeller("""{"data":[{"id":"models/gemini-x"},{"id":"y"},{}]}"""))
         assertNull(SohbetBicimi.modeller("[]"))
     }
 

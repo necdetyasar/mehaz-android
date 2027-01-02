@@ -65,6 +65,8 @@ import tr.mehaz.app.core.designsystem.kalin
 enum class MenuSayfa(val title: String) {
     GORUNUM("Görünüm"),
     YAPAY_ZEKA("Yapay zekâ"),
+    /** Başlığı sağlayıcının adıdır ([MenuState.saglayici]). */
+    SAGLAYICI("Sağlayıcı"),
     KITAP_DEPOSU("Kitap deposu"),
     ARAMA("Arama"),
     OKUMA("Okuma"),
@@ -87,6 +89,8 @@ class MenuState {
     fun git(s: MenuSayfa) { if (sayfa != s) yigin.add(s) }
     fun geri() { if (yigin.isNotEmpty()) yigin.removeAt(yigin.lastIndex) }
     fun sifirla() = yigin.clear()
+    /** [MenuSayfa.SAGLAYICI] sayfasında açık olan sağlayıcı. */
+    var saglayici by mutableStateOf("")
 
     var defterBolumu by mutableStateOf(DefterBolumu.NOTLAR)
     var defterSorgu by mutableStateOf("")
@@ -103,7 +107,7 @@ class MenuState {
                 val z = s.defterSuzgec
                 listOf(
                     ArrayList(s.yigin.map { it.name }), s.defterBolumu.name, s.defterSorgu, s.defterSira.name, s.defterSuzgecAcik,
-                    ArrayList(z.eserler), z.tarih.name, z.bas, z.son, ArrayList(z.renkler), ArrayList(z.etiketler),
+                    ArrayList(z.eserler), z.tarih.name, z.bas, z.son, ArrayList(z.renkler), ArrayList(z.etiketler), s.saglayici,
                 )
             },
             restore = { l ->
@@ -113,6 +117,7 @@ class MenuState {
                     defterBolumu = DefterBolumu.valueOf(l[1] as String); defterSorgu = l[2] as String; defterSira = DefterSirasi.valueOf(l[3] as String)
                     defterSuzgecAcik = l[4] as Boolean
                     defterSuzgec = DefterSuzgeci(metinler(5).toSet(), DefterTarihi.valueOf(l[6] as String), l[7] as Long?, l[8] as Long?, (l[9] as List<*>).filterIsInstance<Int>().toSet(), metinler(10).toSet())
+                    saglayici = l[11] as String
                 }
             },
         )
@@ -141,10 +146,12 @@ fun MenuScreen(
             AyarlarKok(theme, ac)
             return@ScreenColumn
         }
-        SubpageHeader(sayfa.title, onBack = { state.geri() })
+        val context = androidx.compose.ui.platform.LocalContext.current
+        SubpageHeader(if (sayfa == MenuSayfa.SAGLAYICI) tr.mehaz.app.yz.YzAyari.saglayici(context, state.saglayici).ad else sayfa.title, onBack = { state.geri() })
         when (sayfa) {
             MenuSayfa.GORUNUM -> GorunumSayfasi(theme, onThemeChange, glassUserEnabled, onGlassUserEnabledChange, glassExplanation)
-            MenuSayfa.YAPAY_ZEKA -> YzSayfasi()
+            MenuSayfa.YAPAY_ZEKA -> YzSayfasi { state.saglayici = it; ac(MenuSayfa.SAGLAYICI) }
+            MenuSayfa.SAGLAYICI -> SaglayiciSayfasi(state.saglayici)
             MenuSayfa.KITAP_DEPOSU -> KitapDeposuSayfasi()
             MenuSayfa.ARAMA -> AramaAyarSayfasi(onYapayZeka = { ac(MenuSayfa.YAPAY_ZEKA) })
             MenuSayfa.OKUMA -> OkumaSayfasi()

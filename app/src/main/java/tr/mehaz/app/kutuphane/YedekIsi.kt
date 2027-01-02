@@ -172,6 +172,7 @@ object AyarYedegi {
     internal fun normalize(yedekJson: String): String {
         val m = MiniJson.oku(yedekJson) as? Map<*, *> ?: return "{}"
         val g = m["gorunum"] as? Map<*, *>
+        val yz = (m["yapay_zeka"] as? Map<*, *>)?.let { mapOf("yapay_zeka" to tr.mehaz.app.yz.YzAyari.yedeklenen(it)) }.orEmpty()
         // Eski yedeklerdeki "arama_gecmisi" (K60) ve "calisma" (K101) alanları yok sayılır.
         return MiniJson.yaz(
             linkedMapOf<String, Any?>(
@@ -184,7 +185,7 @@ object AyarYedegi {
                     // K72; eski yedeklerde yok, Varsayılan alınır.
                     "yazi_tipi" to tr.mehaz.app.YaziTipi.anahtardan(g?.get("yazi_tipi") as? String).anahtar,
                 ),
-            ),
+            ) + yz,
         )
     }
 
@@ -200,6 +201,8 @@ object AyarYedegi {
             // K72: normalize eski yedekte yoksa "varsayilan" yazar.
             .putString(tr.mehaz.app.ArayuzAyari.YAZI_TIPI, g["yazi_tipi"] as String)
             .commit()
+        // 4.3.0; eski yedeklerde yok, şimdiki ayar kalır. Anahtarlar yedeğe hiç girmez.
+        (m["yapay_zeka"] as? Map<*, *>)?.let { tr.mehaz.app.yz.YzAyari.yedektenYaz(context, it) }
         Handler(Looper.getMainLooper()).post {
             surum++
         }
@@ -216,6 +219,7 @@ object AyarYedegi {
                     "hareket" to tr.mehaz.app.HareketAyari.anahtardan(g.getString(tr.mehaz.app.ArayuzAyari.HAREKET, null)).anahtar,
                     "yazi_tipi" to tr.mehaz.app.YaziTipi.anahtardan(g.getString(tr.mehaz.app.ArayuzAyari.YAZI_TIPI, null)).anahtar,
                 ),
+                "yapay_zeka" to tr.mehaz.app.yz.YzAyari.yedek(context),
             ),
         )
     }

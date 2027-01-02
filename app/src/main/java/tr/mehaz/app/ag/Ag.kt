@@ -55,7 +55,7 @@ object Ag {
             Is.DOSYA -> u.host == HF && u.port == -1 && DOSYA_YOLU.matches(u.path.orEmpty()) && u.normalize() == u
             Is.BILGI -> u.host == HF && u.port == -1 && BILGI_YOLU.matches(u.path.orEmpty()) && u.normalize() == u
             Is.MODELLER -> u.path.orEmpty().endsWith("/models")
-            Is.SOHBET -> u.path.orEmpty().endsWith("/chat/completions")
+            Is.SOHBET -> u.path.orEmpty().let { it.endsWith("/chat/completions") || it.endsWith("/messages") }
         }
     }
 
@@ -70,20 +70,20 @@ object Ag {
         }
 
     /** Yapay zekâ adresine istek; [govde] null ise model listesi istenir. */
-    fun gonder(adres: String, anahtar: String, govde: String?, sure: Int): Cevap {
+    fun gonder(adres: String, basliklar: Map<String, String>, govde: String?, sure: Int): Cevap {
         val i = if (govde == null) Is.MODELLER else Is.SOHBET
         if (!izinli(i, adres)) return Cevap(IZINSIZ, "")
         val g = govde?.toByteArray(Charsets.UTF_8)
         require((g?.size ?: 0) <= EN_BUYUK_GOVDE) { "istek çok uzun" }
         val son = System.nanoTime() + sure * 1_000_000L
-        return tekrarla(ARALAR) { bir(adres, anahtar, g, sure, son) }
+        return tekrarla(ARALAR) { bir(adres, basliklar, g, sure, son) }
     }
 
     /** Hugging Face'in listesi: depodaki kitaplar, modeller. */
     fun bilgi(adres: String, anahtar: String = "", sure: Int = BILGI_MS): Cevap {
         if (!izinli(Is.BILGI, adres)) return Cevap(IZINSIZ, "")
         val son = System.nanoTime() + sure * 1_000_000L
-        return tekrarla(ARALAR) { bir(adres, anahtar, null, sure, son) }
+        return tekrarla(ARALAR) { bir(adres, if (anahtar.isEmpty()) emptyMap() else mapOf("Authorization" to "Bearer $anahtar"), null, sure, son) }
     }
 
     /** Kopan bağlantıda [is_] yeniden yapılır; öteki sonuçlar (zaman aşımı dahil) olduğu gibi döner. */
@@ -96,14 +96,14 @@ object Ag {
         return is_()
     }
 
-    private fun bir(adres: String, anahtar: String, g: ByteArray?, sure: Int, son: Long): Cevap {
+    private fun bir(adres: String, basliklar: Map<String, String>, g: ByteArray?, sure: Int, son: Long): Cevap {
         var b: HttpURLConnection? = null
         var baglandi = false
         return try {
             b = ac(adres, sure)
             // Her istek yeni bağlantı açar: telefonun sakladığı eski bağlantıyı sunucu kapatmış olabilir, o da "internet yok" sanılıyordu.
             b.setRequestProperty("Connection", "close")
-            if (anahtar.isNotEmpty()) b.setRequestProperty("Authorization", "Bearer $anahtar")
+            for ((ad, deger) in basliklar) b.setRequestProperty(ad, deger)
             if (g != null) {
                 b.requestMethod = "POST"
                 b.doOutput = true
