@@ -100,7 +100,7 @@ object Hazirlayici {
                     sira = (if (giden.size < dolu.size) l[dolu[giden.size]].sira else l.last().sira + 1)
                     if (giden.isEmpty()) continue
                     if (app.getSystemService(PowerManager::class.java).isPowerSaveMode) { sebep = "Pil tasarrufu açık"; break@kitap }
-                    if (!hakVar(app, giden.size)) { sebep = ""; break@kitap }
+                    if (bugunku(app) + giden.size > GUNLUK) { sebep = ""; break@kitap }
                     val cevap = try {
                         iste(app, giden.map { metinler[it] })
                     } catch (e: YapayZeka.Durdu) {
@@ -112,6 +112,7 @@ object Hazirlayici {
                     }
                     // Cevapta olmayan sayfa işaretlenmez; sonraki açılışta yeniden denenir.
                     cevap?.forEach { (i, sorular) -> h.yaz(l[giden[i]], sorular) }
+                    if (cevap != null) hakDus(app, giden.size)
                     if (++parti % 5 == 0) {
                         // Yazılan sorular aramaya hemen girer; dizini tek iş parçacığı yazar.
                         AramaDizinleyici.baslat(app)
@@ -144,14 +145,10 @@ object Hazirlayici {
         }
     }
 
-    private fun hakVar(app: Context, sayfa: Int): Boolean {
-        val bugun = YapayZeka.bugun()
-        val a = ayar(app)
-        val n = (if (a.getString("gun", null) == bugun) a.getInt("sayfa", 0) else 0) + sayfa
-        if (n > GUNLUK) return false
-        a.edit().putString("gun", bugun).putInt("sayfa", n).apply()
-        return true
-    }
+    private fun bugunku(app: Context): Int = ayar(app).let { if (it.getString("gun", null) == YapayZeka.bugun()) it.getInt("sayfa", 0) else 0 }
+
+    /** Yalnız cevabı gelen sayfa haktan düşer (4.3.0). */
+    private fun hakDus(app: Context, sayfa: Int) = ayar(app).edit().putInt("sayfa", bugunku(app) + sayfa).putString("gun", YapayZeka.bugun()).apply()
 
     private fun yaz(d: HazirlikDurumu) { ana.post { durum = d } }
 

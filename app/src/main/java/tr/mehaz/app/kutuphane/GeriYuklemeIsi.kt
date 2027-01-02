@@ -191,7 +191,7 @@ object GeriYuklemeIsi {
             }
             if (n < gelecek.size) throw YedekHatasi("Orijinal dosyaların hepsi alınamadı.")
         } finally {
-            OzgunDosya.eksikFotograflariSil(gelecek)
+            OzgunDosya.yedektenGeldi(gelecek)
         }
     }
 

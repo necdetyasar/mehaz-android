@@ -25,13 +25,26 @@ class Eser(val anahtar: String, val ciltler: List<KitapKaydi>) {
     val okunan: KitapKaydi? get() = ciltler.filter { it.konumZamani != null }.maxByOrNull { it.konumZamani!! }
 }
 
+/** Kütüphane ekranının arama, süzme ve sıralamadan sonraki hâli; on binlerce ciltte ekran iş parçacığında hesaplanmaz (4.3.0). */
+class KutuphaneGorunumu(val raflar: List<Raf>, val eserSayisi: Int, val sayfaSayisi: Long, val devam: KitapKaydi?) {
+    companion object {
+        fun hazirla(hepsi: List<KitapKaydi>, sorgu: String, dallar: Set<String>, sira: KutuphaneSirasi) = KutuphaneGorunumu(
+            raflar = KutuphaneListesi.raflar(KutuphaneListesi.sirala(KutuphaneListesi.dalaGore(KutuphaneListesi.ara(hepsi, sorgu), dallar), sira)),
+            eserSayisi = hepsi.mapTo(HashSet(), KutuphaneListesi::eserAnahtari).size,
+            sayfaSayisi = hepsi.sumOf { it.sayfaSayisi.toLong() },
+            devam = if (sorgu.isBlank() && dallar.isEmpty()) KutuphaneListesi.devam(hepsi) else null,
+        )
+    }
+}
+
 /** Kütüphane rafları, arama, süzme ve sıralama (gerçek kitaplar, Görev 2.3). */
 object KutuphaneListesi {
     const val DALSIZ = "Dalı belirlenmemiş"
     const val DALSIZ_ID = "dalsiz"
 
     private val tr = java.util.Locale.forLanguageTag("tr")
-    private val collator = java.text.Collator.getInstance(tr).apply { strength = java.text.Collator.PRIMARY }
+    /** Her sıralama kendi nesnesini kullanır: karşılaştırıcı iş parçacıkları arasında paylaşılmaz. */
+    private fun collator() = java.text.Collator.getInstance(tr).apply { strength = java.text.Collator.PRIMARY }
 
     /** Kitabın ana dalı (cat-NN); dalı yoksa veya bilinmiyorsa null. */
     fun anaDal(k: KitapKaydi): IlimDali? = k.dal?.let { d -> IlimDallari.all.firstOrNull { it.id == d.take(6) } }
@@ -97,17 +110,15 @@ object KutuphaneListesi {
 
     fun sirala(kitaplar: List<KitapKaydi>, sira: KutuphaneSirasi): List<KitapKaydi> = when (sira) {
         KutuphaneSirasi.EKLENME -> kitaplar.sortedBy { it.eklenme }
-        KutuphaneSirasi.AD -> kitaplar.sortedWith(compareBy(collator) { it.baslik })
-        KutuphaneSirasi.MUELLIF -> kitaplar.sortedWith(compareBy(collator) { it.muellif ?: "￿" })
+        KutuphaneSirasi.AD -> kitaplar.sortedWith(compareBy(collator()) { it.baslik })
+        KutuphaneSirasi.MUELLIF -> kitaplar.sortedWith(compareBy(collator()) { it.muellif ?: "￿" })
     }
 
     /** Raflar taksonomi sırasıyla; kitabı olmayan dal gösterilmez; dalı belirlenmemişler en sonda. */
     fun raflar(kitaplar: List<KitapKaydi>): List<Raf> {
-        val dallar = IlimDallari.all.mapNotNull { dal ->
-            kitaplar.filter { anaDal(it)?.id == dal.id }.takeIf { it.isNotEmpty() }?.let { Raf(dal, it) }
-        }
-        val dalsiz = kitaplar.filter { anaDal(it) == null }
-        return if (dalsiz.isEmpty()) dallar else dallar + Raf(null, dalsiz)
+        val g = kitaplar.groupBy { anaDal(it)?.id }
+        val dallar = IlimDallari.all.mapNotNull { dal -> g[dal.id]?.let { Raf(dal, it) } }
+        return g[null]?.let { dallar + Raf(null, it) } ?: dallar
     }
 
     /** Ciltleri tek eserde toplar; sıra, eserin listedeki ilk cildinin yeridir. */
@@ -126,6 +137,12 @@ object KutuphaneListesi {
     fun devam(kitaplar: List<KitapKaydi>): KitapKaydi? =
         kitaplar.filter { it.konum != null && it.konumZamani != null }.maxByOrNull { it.konumZamani!! }
 
-    /** Süzme panelinde ana dal satırındaki kitap sayısı. */
-    fun dalSayisi(kitaplar: List<KitapKaydi>, anaDalId: String): Int = kitaplar.count { anaDal(it)?.id == anaDalId }
+    /** Süzme panelindeki kitap sayıları: ana ve alt dal kimliği → sayı. */
+    fun dalSayilari(kitaplar: List<KitapKaydi>): Map<String, Int> = HashMap<String, Int>().also { m ->
+        for (k in kitaplar) {
+            val ana = anaDal(k)?.id ?: continue
+            m.merge(ana, 1, Int::plus)
+            if (k.dal != ana) m.merge(k.dal!!, 1, Int::plus)
+        }
+    }
 }

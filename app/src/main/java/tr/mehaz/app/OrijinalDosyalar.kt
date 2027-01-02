@@ -2,6 +2,7 @@ package tr.mehaz.app
 
 import tr.mehaz.app.core.database.kitap.SamileListesi
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -172,15 +173,17 @@ private fun OrijinalSatiri(o: Orijinal, secili: Boolean, onDegis: () -> Unit) {
 
 /** Kütüphane › Kaldırılanlar (K97): raftan kaldırılan, dosyası duran kitaplar; internet gerekmeden geri yüklenir. */
 @Composable
-internal fun KaldirilanlarSayfasi(liste: List<Orijinal>, onBack: () -> Unit) {
+internal fun KaldirilanlarSayfasi(padding: PaddingValues, liste: List<Orijinal>, onBack: () -> Unit) {
     val context = LocalContext.current
-    SubpageHeader("Kaldırılanlar", onBack = onBack)
     val sirada = IceAktarma.kuyruk.map { it.ad }.toSet() + setOfNotNull(IceAktarma.dosyaAdi.takeIf { IceAktarma.calisiyor })
-    if (liste.isEmpty()) { Not("Kaldırılan kitap yok"); return }
-    AyarGrubuListe(liste) { o ->
-        AyarSatiri(null, o.baslik, alt = "${o.tur} · ${mb(o.boyut)}", sag = {
-            if (o.baslik in sirada) Text("Sırada", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            else TextButton(onClick = { IceAktarma.geriYukle(context, o.oge) }) { Text("Geri yükle") }
-        })
+    ScreenList(padding) {
+        item("baslik") { SubpageHeader("Kaldırılanlar", onBack = onBack) }
+        if (liste.isEmpty()) item("bos") { Not("Kaldırılan kitap yok") }
+        ayarGrubu(liste, { it.oge.sha }) { o ->
+            AyarSatiri(null, o.baslik, alt = "${o.tur} · ${mb(o.boyut)}", sag = {
+                if (o.baslik in sirada) Text("Sırada", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                else TextButton(onClick = { IceAktarma.geriYukle(context, o.oge) }) { Text("Geri yükle") }
+            })
+        }
     }
 }

@@ -14,7 +14,7 @@ class VeritabaniTest {
     @get:Rule val klasor = TemporaryFolder()
 
     @Test fun paketliMotorBeklenenSurumVeAyarlarla() {
-        assertEquals("3.54.1", Veritabani.motorSurumu)
+        assertEquals("3.55.0", Veritabani.motorSurumu)
         assertTrue(Veritabani.derlemeAyariVar("ENABLE_FTS5"))
         assertTrue(Veritabani.derlemeAyariVar("OMIT_LOAD_EXTENSION"))
         assertTrue(Veritabani.derlemeAyariVar("DEFAULT_FOREIGN_KEYS"))

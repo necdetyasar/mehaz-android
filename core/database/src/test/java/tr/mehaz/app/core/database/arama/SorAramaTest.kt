@@ -62,6 +62,23 @@ class SorAramaTest {
         assertEquals(listOf("b" to 1), ara("zekât"))
     }
 
+    /** Dağınık kapsam (40 aralıktan az ve çok) ve ardışık kitaplar: yalnız seçilen kitaplardan, puan sırasıyla. */
+    @Test fun genisKapsam() {
+        val n = 130
+        for (i in 0 until n) kitap("k%03d".format(i), p("namaz ".repeat(1 + i % 7) + "ders $i ${"kelime$i ".repeat(3)}"), p("oruç bahsi $i"))
+        AramaDizini(vt).calis()
+        for (secili in listOf((0 until n step 10), (0 until n step 2), (20..59))) {
+            val l = secili.map { "k%03d".format(it) }
+            val bulunan = SorArama(vt).ara("namaz", emptyList(), l, 10)
+            assertEquals(10, bulunan.size)
+            assertTrue(bulunan.all { it.kitap in l && it.sayfaNo == 1 })
+            // En çok geçen sayfalar önce.
+            assertEquals(bulunan.map { -it.metin.split("namaz").size }.sorted(), bulunan.map { -it.metin.split("namaz").size })
+        }
+        vt.calistir("UPDATE book SET archived_at=1 WHERE id='k020'")
+        assertTrue(ara("namaz", kitaplar = listOf("k020")).isEmpty())
+    }
+
     /** Metinde geçmeyen günlük dilli soru, hazırlık sorusundan bulunur; metin değişince hazırlık gider. */
     @Test fun hazirlikSorusuBulunurMetinDegisinceGider() {
         kitap("a", p("Mukim için bir gün bir gece, misafir için üç gündür."), p("Başka bahis"))

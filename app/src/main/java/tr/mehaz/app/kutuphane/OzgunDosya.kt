@@ -48,18 +48,47 @@ object OzgunDosya {
         return Oge(sha, dosyalar, foto, b["ad"] as? String, b["baslik"] as? String, b["dal"] as? String, (b["samile"] as? Number)?.toInt())
     }
 
-    fun hepsi(app: Context): List<Oge> = klasor(app).listFiles().orEmpty().mapNotNull { oge(app, it) }.distinctBy { it.sha }
+    /**
+     * Saklananların dizini (4.3.0): binlerce kitapta klasör ve bilgi dosyaları her soruşta baştan okunmaz. Klasörü değiştiren her iş
+     * dizini de günceller; topluca değişince [dizin] boşaltılır.
+     */
+    private class Dizin { val ogeler = LinkedHashMap<String, Oge>(); val samile = HashMap<Int, String>() }
+    private var dizin: Dizin? = null
 
-    fun bul(app: Context, sha: String?): Oge? {
-        if (sha == null || !OZET.matches(sha)) return null
-        return klasor(app).listFiles { f -> f.name.startsWith("$sha.") }.orEmpty().firstNotNullOfOrNull { oge(app, it) }
+    private fun dizin(app: Context): Dizin = dizin ?: Dizin().also { d ->
+        klasor(app).listFiles().orEmpty().forEach { f -> oge(app, f)?.let { koy(d, it) } }
+        dizin = d
     }
+
+    private fun koy(d: Dizin, o: Oge) {
+        if (d.ogeler.putIfAbsent(o.sha, o) == null) o.samile?.let { d.samile.putIfAbsent(it, o.sha) }
+    }
+
+    private fun cikar(sha: String) {
+        val d = dizin ?: return
+        val o = d.ogeler.remove(sha) ?: return
+        if (o.samile != null && d.samile[o.samile] == sha) {
+            d.samile.remove(o.samile)
+            d.ogeler.values.firstOrNull { it.samile == o.samile }?.let { d.samile[o.samile] = it.sha }
+        }
+    }
+
+    /** [f] az önce saklandı ya da bilgisi değişti. */
+    private fun yenile(app: Context, f: File) {
+        val d = dizin ?: return
+        cikar(f.name.substringBefore('.'))
+        oge(app, f)?.let { koy(d, it) }
+    }
+
+    @Synchronized fun hepsi(app: Context): List<Oge> = dizin(app).ogeler.values.toList()
+
+    @Synchronized fun bul(app: Context, sha: String?): Oge? = sha?.let { dizin(app).ogeler[it] }
 
     /**
      * [kaynaklar] (uygulamanın kendi geçici kopyaları) saklama klasörüne TAŞINIR: ikinci kez yer kaplamaz. Zaten
      * saklıysa dokunmaz. Taşınamaz ve kopyaya yer yetmezse [Sonuc.OLMADI].
      */
-    fun sakla(app: Context, sha: String, kaynaklar: List<File>, tur: DosyaTuru, ad: String?): Sonuc {
+    @Synchronized fun sakla(app: Context, sha: String, kaynaklar: List<File>, tur: DosyaTuru, ad: String?): Sonuc {
         if (!OZET.matches(sha) || kaynaklar.isEmpty()) return Sonuc.OLMADI
         val d = klasor(app).apply { mkdirs() }
         // Aynı özet aynı dosyadır; yalnız yarım kalmış (boyu ya da sayısı tutmayan) kopya yenilenir.
@@ -80,6 +109,7 @@ object OzgunDosya {
             }
             File(d, "$sha.json").writeText(MiniJson.yaz(linkedMapOf<String, Any?>("ad" to ad)))
             if (!gecici.renameTo(hedef)) throw java.io.IOException("yerine konamadı")
+            yenile(app, hedef)
             Sonuc.SAKLANDI
         } catch (e: Exception) {
             Log.w(ETIKET, "Orijinal dosya saklanamadı", e)
@@ -90,9 +120,9 @@ object OzgunDosya {
     }
 
     /** İnen Şamile kitabının saklanan sıkıştırılmış hâli; kitap kaldırılınca durur, internetsiz geri yüklenir (K97). */
-    fun samile(app: Context, no: Int): Oge? = hepsi(app).firstOrNull { it.samile == no }
+    @Synchronized fun samile(app: Context, no: Int): Oge? = dizin(app).let { d -> d.samile[no]?.let { d.ogeler[it] } }
 
-    fun samileSakla(app: Context, sha: String, kaynak: File, no: Int, ad: String): Sonuc {
+    @Synchronized fun samileSakla(app: Context, sha: String, kaynak: File, no: Int, ad: String): Sonuc {
         if (!OZET.matches(sha)) return Sonuc.OLMADI
         if (bul(app, sha) != null) return Sonuc.ZATEN
         val d = klasor(app).apply { mkdirs() }
@@ -100,7 +130,9 @@ object OzgunDosya {
         return try {
             java.util.zip.GZIPOutputStream(gecici.outputStream(), 1 shl 16).use { o -> kaynak.inputStream().use { it.copyTo(o, 1 shl 16) } }
             File(d, "$sha.json").writeText(MiniJson.yaz(linkedMapOf<String, Any?>("ad" to ad, "samile" to no)))
-            if (!gecici.renameTo(File(d, "$sha.gz"))) throw java.io.IOException("yerine konamadı")
+            val hedef = File(d, "$sha.gz")
+            if (!gecici.renameTo(hedef)) throw java.io.IOException("yerine konamadı")
+            yenile(app, hedef)
             Sonuc.SAKLANDI
         } catch (e: Exception) {
             Log.w(ETIKET, "Şamile dosyası saklanamadı", e)
@@ -128,16 +160,18 @@ object OzgunDosya {
     }
 
     /** Kitap silindi, orijinali kaldı: listede "Kaldırılanlar" altında adıyla görünsün. */
-    fun kitapSilindi(app: Context, sha: String, baslik: String, dal: String?) {
+    @Synchronized fun kitapSilindi(app: Context, sha: String, baslik: String, dal: String?) {
         val o = bul(app, sha) ?: return
         runCatching {
             File(klasor(app), "$sha.json").writeText(MiniJson.yaz(linkedMapOf<String, Any?>("ad" to o.ad, "baslik" to baslik, "dal" to dal, "samile" to o.samile)))
+            yenile(app, if (o.fotograf) File(klasor(app), "$sha.$FOTO") else o.dosyalar.first())
         }.onFailure { Log.w(ETIKET, "Orijinal dosya bilgisi yazılamadı", it) }
     }
 
     /** Orijinali siler; kitabın metnine, notlara ve aramaya dokunmaz. */
-    fun sil(app: Context, sha: String) {
+    @Synchronized fun sil(app: Context, sha: String) {
         if (!OZET.matches(sha)) return
+        cikar(sha)
         klasor(app).listFiles { f -> f.name.startsWith("$sha.") }.orEmpty().forEach { it.deleteRecursively() }
     }
 
@@ -155,8 +189,9 @@ object OzgunDosya {
         return m.dosyalar.mapNotNull { d -> Yedek.ozgunAdi(d.yol)?.takeIf { it.substringBefore('.') !in var_ }?.let { d.yol to File(k, it) } }.toMap()
     }
 
-    /** Yarım kalan geri yüklemeden sonra: fotoğrafları eksik gelen kitabın klasörü kalmaz (sonra yeniden alınabilsin). */
-    fun eksikFotograflariSil(gelecekler: Map<String, File>) {
+    /** Yedekten alma bitti: fotoğrafları eksik gelen kitabın klasörü kalmaz (sonra yeniden alınabilsin), dizin yeniden okunur. */
+    @Synchronized fun yedektenGeldi(gelecekler: Map<String, File>) {
+        dizin = null
         gelecekler.values.groupBy { it.parentFile!! }.forEach { (d, l) -> if (d.name.endsWith(".$FOTO") && l.any { !it.exists() }) d.deleteRecursively() }
     }
 

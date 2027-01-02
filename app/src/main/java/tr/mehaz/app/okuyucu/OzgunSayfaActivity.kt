@@ -41,6 +41,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -450,8 +451,8 @@ private fun Duzeltme(
     val kapsam = rememberCoroutineScope()
     val no = a.no
     val ozgunVar = a.goruntu != null
-    var metin by remember { mutableStateOf(sayfa.metin) }
-    var kontrol by remember { mutableStateOf(sayfa.ocr == 2 && ozgunVar) }
+    var metin by rememberSaveable(no) { mutableStateOf(sayfa.metin) }
+    var kontrol by rememberSaveable(no) { mutableStateOf(sayfa.ocr == 2 && ozgunVar) }
     var mesaj by remember { mutableStateOf<String?>(null) }
     var yaziliyor by remember { mutableStateOf(false) }
     // Nuqta: süren iş, geçen saniye ve okuduğu metin (kullanıcı "Bunu kullan" demeden kutuya girmez).

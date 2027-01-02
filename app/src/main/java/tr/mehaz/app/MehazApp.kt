@@ -67,8 +67,8 @@ fun MehazApp(
     // Arama durumu süreç boyunca tutulur: okuyucudayken ekran döndürülüp ana ekran yeniden kurulsa da sonuçlar ve kaydırma yerinde kalır.
     val ara = AraState.SUREC
 
-    val kutuphane = remember { KutuphaneState() }
-    val menu = remember { MenuState() }
+    val kutuphane = rememberSaveable(saver = KutuphaneState.SAVER) { KutuphaneState() }
+    val menu = rememberSaveable(saver = MenuState.SAVER) { MenuState() }
     // Araştır kökünde iki kez geri: çıkış (son denemenin zamanı).
     var cikisDenemesi by remember { mutableStateOf(0L) }
 

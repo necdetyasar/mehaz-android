@@ -381,7 +381,7 @@ internal fun DalListesi(
     var sorgu by rememberSaveable { mutableStateOf("") }
     BackHandler(enabled = acikAna != null) { acikAna = null }
     val durum = KapsamSecimi.durum(secili)
-    val altSayi = { id: String -> kitaplar.count { it.dal == id } }
+    val sayilar = remember(kitaplar) { KutuphaneListesi.dalSayilari(kitaplar) }
 
     val ana = acikAna?.let { id -> IlimDallari.all.firstOrNull { it.id == id } }
     if (ana != null) {
@@ -390,14 +390,14 @@ internal fun DalListesi(
             TekSecimSatiri(
                 "${ana.title} (tamamı)",
                 secili = tekKitap == null && durum == KapsamSecimi.Durum.Ana(ana),
-                sayi = KutuphaneListesi.dalSayisi(kitaplar, ana.id),
+                sayi = sayilar[ana.id] ?: 0,
                 onClick = { onSec(KapsamSecimi.anaDal(ana)) },
             )
             ana.children.forEach { alt ->
                 TekSecimSatiri(
                     alt.title,
                     secili = tekKitap == null && durum == KapsamSecimi.Durum.Alt(ana, alt),
-                    sayi = altSayi(alt.id),
+                    sayi = sayilar[alt.id] ?: 0,
                     onClick = { onSec(KapsamSecimi.altDal(alt)) },
                 )
             }
@@ -428,7 +428,7 @@ internal fun DalListesi(
             TekSecimSatiri(
                 d.title,
                 secili = tekKitap == null && durum == KapsamSecimi.Durum.Ana(d),
-                sayi = KutuphaneListesi.dalSayisi(kitaplar, d.id),
+                sayi = sayilar[d.id] ?: 0,
                 aciklama = altSecili?.let { "Seçili: ${it.title}" },
                 onClick = { onSec(KapsamSecimi.anaDal(d)) },
                 ileri = { acikAna = d.id },
@@ -438,7 +438,7 @@ internal fun DalListesi(
             TekSecimSatiri(
                 alt.title,
                 secili = tekKitap == null && durum == KapsamSecimi.Durum.Alt(d, alt),
-                sayi = altSayi(alt.id),
+                sayi = sayilar[alt.id] ?: 0,
                 aciklama = d.title,
                 onClick = { onSec(KapsamSecimi.altDal(alt)) },
             )

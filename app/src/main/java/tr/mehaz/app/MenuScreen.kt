@@ -29,6 +29,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -92,6 +94,28 @@ class MenuState {
     /** Defterim süzgeci (Görev 4.4): bölümler arasında korunur. */
     var defterSuzgec by mutableStateOf(DefterSuzgeci())
     var defterSuzgecAcik by mutableStateOf(false)
+
+    companion object {
+        /** Ekran dönünce ve süreç yeniden başlayınca açık ayar sayfası ve Defterim'in hâli kalır (4.3.0). */
+        val SAVER: Saver<MenuState, Any> = listSaver(
+            save = { s ->
+                val z = s.defterSuzgec
+                listOf(
+                    ArrayList(s.yigin.map { it.name }), s.defterBolumu.name, s.defterSorgu, s.defterSira.name, s.defterSuzgecAcik,
+                    ArrayList(z.eserler), z.tarih.name, z.bas, z.son, ArrayList(z.renkler), ArrayList(z.etiketler),
+                )
+            },
+            restore = { l ->
+                fun metinler(i: Int) = (l[i] as List<*>).filterIsInstance<String>()
+                MenuState().apply {
+                    yigin += metinler(0).map(MenuSayfa::valueOf)
+                    defterBolumu = DefterBolumu.valueOf(l[1] as String); defterSorgu = l[2] as String; defterSira = DefterSirasi.valueOf(l[3] as String)
+                    defterSuzgecAcik = l[4] as Boolean
+                    defterSuzgec = DefterSuzgeci(metinler(5).toSet(), DefterTarihi.valueOf(l[6] as String), l[7] as Long?, l[8] as Long?, (l[9] as List<*>).filterIsInstance<Int>().toSet(), metinler(10).toSet())
+                }
+            },
+        )
+    }
 }
 
 /**

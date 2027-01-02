@@ -34,6 +34,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -57,6 +58,7 @@ import tr.mehaz.app.core.designsystem.LocalMehazColors
 import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
 import tr.mehaz.app.kutuphane.DizinDurumu
+import tr.mehaz.app.kutuphane.PilKisiti
 import tr.mehaz.app.kutuphane.Sistem
 import tr.mehaz.app.kutuphane.YedekHatirlatma
 import tr.mehaz.app.kutuphane.Sistem.mb
@@ -325,6 +327,8 @@ internal fun AyarlarKok(tema: AppTheme, onAc: (MenuSayfa) -> Unit) {
         { satir(MehazIcons.library, MenuSayfa.DEPOLAMA, o?.let { mb(it.depolama.toplam) }) },
         { satir(MehazIcons.pulse, MenuSayfa.BAKIM, if (o == null) null else if (sorun > 0) "$sorun sorun" else "Sorun yok", if (sorun > 0) hata else null) },
     )
+    val kisit = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState().value.let { remember(it) { PilKisiti.isVar(context) } }
+    if (kisit) AyarGrubu({ AyarSatiri(MehazIcons.pulse, "Pil kısıtı", deger = "Var", altRenk = hata, onClick = { PilKisiti.ac(context) }, ileri = true) })
     AyarGrubu({ satir(MehazIcons.info, MenuSayfa.HAKKINDA, BuildConfig.VERSION_NAME) })
 }
 

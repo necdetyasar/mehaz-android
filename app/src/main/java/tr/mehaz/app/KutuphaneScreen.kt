@@ -38,6 +38,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,6 +54,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import tr.mehaz.app.core.database.kitap.KitapKaydi
+import tr.mehaz.app.core.database.kitap.SamileListesi
 import tr.mehaz.app.core.designsystem.MehazCover
 import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
@@ -96,8 +99,28 @@ class KutuphaneState {
         duzenle = null
     }
 
-    fun gorunenKitaplar(hepsi: List<KitapKaydi>): List<KitapKaydi> =
-        KutuphaneListesi.sirala(KutuphaneListesi.dalaGore(KutuphaneListesi.ara(hepsi, sorgu), dallar), sira)
+    /** Son hesaplanan görünüm; sekme değişince kalır, yenisi hazır olunca değişir. */
+    internal var gorunum by mutableStateOf<KutuphaneGorunumu?>(null)
+
+    companion object {
+        /** Ekran dönünce ve süreç yeniden başlayınca açık sayfa, arama ve süzgeç yerinde kalır (4.3.0). */
+        val SAVER: Saver<KutuphaneState, Any> = listSaver(
+            save = { s ->
+                listOf(
+                    s.dal, s.eser, s.kaldirilanAcik, s.arsivAcik, s.ekleAcik, s.samileAcik, s.araAcik, s.sorgu, s.sira.name, ArrayList(s.dallar), s.duzenle,
+                    s.samile.sorgu, s.samile.dal, s.samile.sira.name, s.samile.kitap,
+                )
+            },
+            restore = { l ->
+                KutuphaneState().apply {
+                    dal = l[0] as String?; eser = l[1] as String?; kaldirilanAcik = l[2] as Boolean; arsivAcik = l[3] as Boolean; ekleAcik = l[4] as Boolean
+                    samileAcik = l[5] as Boolean; araAcik = l[6] as Boolean; sorgu = l[7] as String; sira = KutuphaneSirasi.valueOf(l[8] as String)
+                    dallar = (l[9] as List<*>).filterIsInstance<String>().toSet(); duzenle = l[10] as String?
+                    samile.sorgu = l[11] as String; samile.dal = l[12] as Int?; samile.sira = SamileListesi.Sira.valueOf(l[13] as String); samile.kitap = l[14] as Int?
+                }
+            },
+        )
+    }
 }
 
 private val TR = Locale.forLanguageTag("tr")
@@ -130,18 +153,22 @@ fun KutuphaneScreen(
     val kaldirilan by produceState(emptyList<Orijinal>(), liste) {
         value = withContext(Dispatchers.IO) { runCatching { orijinalleriOku(app).filter { !it.kitapVar }.sortedBy { it.baslik } }.getOrDefault(emptyList()) }
     }
-    val altSayfa = liste is KitapListesi.Hazir && liste.kitaplar.isNotEmpty() && !state.ekleAcik && !state.arsivAcik && !state.kaldirilanAcik && liste.kitaplar.none { it.id == state.duzenle }
+    LaunchedEffect(liste, state.sorgu, state.dallar, state.sira) {
+        if (liste is KitapListesi.Hazir) state.gorunum = withContext(Dispatchers.Default) { KutuphaneGorunumu.hazirla(liste.kitaplar, state.sorgu, state.dallar, state.sira) }
+    }
+    if (liste is KitapListesi.Hazir && !state.ekleAcik && state.arsivAcik) return ArsivSayfasi(padding, liste.arsiv, onBack = { state.arsivAcik = false }, onOku = onOku)
+    if (liste is KitapListesi.Hazir && !state.ekleAcik && state.kaldirilanAcik) return KaldirilanlarSayfasi(padding, kaldirilan) { state.kaldirilanAcik = false }
+    val altSayfa = liste is KitapListesi.Hazir && liste.kitaplar.isNotEmpty() && !state.ekleAcik && liste.kitaplar.none { it.id == state.duzenle }
     val eserId = state.eser
     if (eserId != null && altSayfa) {
-        val eser = KutuphaneListesi.eserler((liste as KitapListesi.Hazir).kitaplar.filter { KutuphaneListesi.eserAnahtari(it) == eserId }).firstOrNull()
+        val eser = remember(liste, eserId) { KutuphaneListesi.eserler((liste as KitapListesi.Hazir).kitaplar.filter { KutuphaneListesi.eserAnahtari(it) == eserId }).firstOrNull() }
         LaunchedEffect(eser == null) { if (eser == null) state.eser = null }
         if (eser != null) EserSayfasi(padding, eser, onBack = { state.eser = null }, onOku, onOpenKitap)
         return
     }
     val rafId = state.dal
-    if (rafId != null && altSayfa && liste is KitapListesi.Hazir) {
-        val raf = KutuphaneListesi.raflar(state.gorunenKitaplar(liste.kitaplar)).firstOrNull { it.id == rafId }
-        RafSayfasi(padding, rafId, raf, onBack = { state.dal = null }, onOku, onOpenKitap) { state.eser = it }
+    if (rafId != null && altSayfa) {
+        RafSayfasi(padding, rafId, state.gorunum, onBack = { state.dal = null }, onOku, onOpenKitap) { state.eser = it }
         return
     }
     ScreenColumn(padding) {
@@ -167,14 +194,6 @@ fun KutuphaneScreen(
             is KitapListesi.Hazir -> liste.kitaplar
         }
         val arsiv = (liste as KitapListesi.Hazir).arsiv
-        if (state.arsivAcik) {
-            ArsivSayfasi(arsiv, onBack = { state.arsivAcik = false }, onOku = onOku)
-            return@ScreenColumn
-        }
-        if (state.kaldirilanAcik) {
-            KaldirilanlarSayfasi(kaldirilan) { state.kaldirilanAcik = false }
-            return@ScreenColumn
-        }
         if (hepsi.isEmpty()) {
             ScreenTitle("Kütüphane")
             EklemeSatiri(ekleme) { state.ekleAcik = true }
@@ -190,8 +209,6 @@ fun KutuphaneScreen(
             KitapDuzenleme(duzenlenen, onBitti = { if (state.duzenle == duzenlenen.id) state.duzenle = null })
             return@ScreenColumn
         }
-
-        val kitaplar = state.gorunenKitaplar(hepsi)
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             ScreenTitle("Kütüphane")
@@ -234,14 +251,12 @@ fun KutuphaneScreen(
             }
         }
 
-        if (state.sorgu.isBlank() && state.dallar.isEmpty()) {
-            KutuphaneListesi.devam(hepsi)?.let { DevamKarti(it, onOku) }
-        }
-
-        val raflar = KutuphaneListesi.raflar(kitaplar)
+        val g = state.gorunum ?: return@ScreenColumn
+        g.devam?.let { DevamKarti(it, onOku) }
+        val raflar = g.raflar
         if (raflar.isEmpty()) {
             Text(
-                "Sonuç yok.",
+                "Bulunamadı",
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -252,7 +267,7 @@ fun KutuphaneScreen(
         ArsivSatiri(arsiv.size, kaldirilan.size, state)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "${sayiYaz(KutuphaneListesi.eserler(hepsi).size)} kitap · ${sayiYaz(hepsi.sumOf { it.sayfaSayisi })} sayfa",
+                "${sayiYaz(g.eserSayisi)} kitap · ${sayiYaz(g.sayfaSayisi)} sayfa",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f),
@@ -329,15 +344,12 @@ private fun ArsivBildirimi() {
 
 /** Kütüphane › Arşiv (Görev 4.5): arşivdeki kitaplar; dokununca okunur, "Geri al" rafa döndürür. */
 @Composable
-internal fun ArsivSayfasi(arsiv: List<KitapKaydi>, onBack: () -> Unit, onOku: (String) -> Unit) {
+internal fun ArsivSayfasi(padding: PaddingValues, arsiv: List<KitapKaydi>, onBack: () -> Unit, onOku: (String) -> Unit) {
     val baglam = LocalContext.current
-    SubpageHeader("Arşiv", onBack = onBack)
-    if (arsiv.isEmpty()) {
-        Text("Arşiv boş", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        return
-    }
-    CardColumn {
-        arsiv.forEach { k ->
+    ScreenList(padding) {
+        item("baslik") { SubpageHeader("Arşiv", onBack = onBack) }
+        if (arsiv.isEmpty()) item("bos") { Text("Arşiv boş", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        ayarGrubu(arsiv, { it.id }) { k ->
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
@@ -459,14 +471,14 @@ private fun RafGorunumu(raf: Raf, onSeeAll: () -> Unit, onOku: (String) -> Unit,
 }
 
 @Composable
-private fun RafSayfasi(padding: PaddingValues, rafId: String, raf: Raf?, onBack: () -> Unit, onOku: (String) -> Unit, onOpenKitap: (String) -> Unit, onEser: (String) -> Unit) {
+private fun RafSayfasi(padding: PaddingValues, rafId: String, g: KutuphaneGorunumu?, onBack: () -> Unit, onOku: (String) -> Unit, onOpenKitap: (String) -> Unit, onEser: (String) -> Unit) {
     val columns = kapakSutunu()
-    val satirlar = remember(raf, columns) { KutuphaneListesi.eserler(raf?.kitaplar.orEmpty()).chunked(columns) }
+    val satirlar = remember(g, rafId, columns) { g?.let { KutuphaneListesi.eserler(it.raflar.firstOrNull { r -> r.id == rafId }?.kitaplar.orEmpty()).chunked(columns) } }
     val baslik = if (rafId == KutuphaneListesi.DALSIZ_ID) KutuphaneListesi.DALSIZ else IlimDallari.all.firstOrNull { it.id == rafId }?.title ?: ""
     ScreenList(padding) {
         item("baslik") { SubpageHeader(baslik, onBack) }
-        if (satirlar.isEmpty()) item("bos") { Text("Raf boş", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-        items(satirlar, key = { it.first().anahtar }) { satir ->
+        if (satirlar?.isEmpty() == true) item("bos") { Text("Raf boş", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        items(satirlar.orEmpty(), key = { it.first().anahtar }) { satir ->
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val gap = MehazTokens.Layout.CARD_GAP.dp
                 val w = (maxWidth - gap * (columns - 1)) / columns

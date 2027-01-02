@@ -15,7 +15,7 @@ class Veritabani private constructor(@Volatile private var db: Long, val dosya: 
     private var islemDerinligi = 0
 
     companion object {
-        /** Paketli SQLite sürümü (ör. "3.54.1"). */
+        /** Paketli SQLite sürümü (ör. "3.55.0"). */
         val motorSurumu: String get() = YerelSqlite.surum()
 
         /** Derlemede bir ayar açık mı (ör. "ENABLE_FTS5"). */

@@ -114,6 +114,7 @@ object Sistem {
                 val l = app.getSystemService(ActivityManager::class.java).getHistoricalProcessExitReasons(app.packageName, 0, 20)
                 for (k in l.filter { it.timestamp > son }.sortedBy { it.timestamp }) {
                     val onde = k.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND_SERVICE
+                    if (PilKisiti.kesilmeMi(k.reason, k.importance, k.status)) PilKisiti.kesildi(app)
                     val kod = when (k.reason) {
                         ApplicationExitInfo.REASON_ANR -> "UYGULAMA_DONDU"
                         ApplicationExitInfo.REASON_CRASH_NATIVE -> "YEREL_KOD_COKMESI"

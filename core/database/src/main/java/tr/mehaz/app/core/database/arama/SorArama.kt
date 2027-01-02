@@ -1,6 +1,9 @@
 package tr.mehaz.app.core.database.arama
 
+import tr.mehaz.app.core.database.MiniJson
 import tr.mehaz.app.core.database.Veritabani
+import tr.mehaz.app.core.database.kitap.KitapSayilari
+import java.util.PriorityQueue
 
 /**
  * Sor'un araması (4.1.0, K101): sorunun kendisi ve yapay zekânın yazdığı arama ifadeleri (Türkçe ve Arapça), kök dizininde (`page_word`)
@@ -25,7 +28,8 @@ class SorArama(private val vt: Veritabani) {
 
     /** En uygun [adet] sayfa. [kitaplar] null ise bütün kütüphane; arşiv aranmaz. Aynı metnin başka kitaptaki kopyası atlanır. */
     fun ara(soru: String, ifadeler: List<String>, kitaplar: Collection<String>?, adet: Int, iptalMi: () -> Boolean = { false }): List<Yer> {
-        if (kitaplar?.isEmpty() == true) return emptyList()
+        val kapsam = if (kitaplar == null) null else Kapsam(kitaplar, KitapSayilari.araliklar(vt, kitaplar)?.let(::birlestir))
+        if (kapsam != null && (kapsam.kitaplar.isEmpty() || kapsam.araliklar?.isEmpty() == true)) return emptyList()
         val sorular = (listOf(soru to if (ifadeler.isEmpty()) 1.0 else SORU_AGIRLIGI) + ifadeler.map { it to 1.0 })
             .map { (m, a) -> Kelimeler.kokler(m).take(EN_COK_KOK) to a }.filter { it.first.isNotEmpty() }.distinctBy { it.first }
         val ham = HashMap<Long, Double>()
@@ -34,10 +38,10 @@ class SorArama(private val vt: Veritabani) {
         for ((kokler, agirlik) in sorular) {
             if (iptalMi()) return emptyList()
             fun ekle(h: HashMap<Long, Double>, l: List<Long>, a: Double) = l.forEachIndexed { i, id -> h.merge(id, a * agirlik / (RRF + i), Double::plus) }
-            ekle(ham, sayfalar(Dizin.METIN, kokler, kitaplar), 0.7)
+            ekle(ham, sayfalar(Dizin.METIN, kokler, kapsam), 0.7)
             if (hazirlik) {
-                ekle(soran, sayfalar(Dizin.SORULAR, kokler, kitaplar), 0.7)
-                ekle(soran, sayfalar(Dizin.TEK_SORU, kokler, kitaplar), 1.0)
+                ekle(soran, sayfalar(Dizin.SORULAR, kokler, kapsam), 0.7)
+                ekle(soran, sayfalar(Dizin.TEK_SORU, kokler, kapsam), 1.0)
             }
         }
         fun sirala(h: Map<Long, Double>) = h.entries.sortedWith(compareByDescending<Map.Entry<Long, Double>> { it.value }.thenBy { it.key }).map { it.key }
@@ -65,20 +69,50 @@ class SorArama(private val vt: Veritabani) {
         Yer(id, r.metin(0)!!, listOfNotNull(r.metin(6), r.metin(7)).filter { it.isNotBlank() }.joinToString(" · "), r.int(1), r.int(2), r.metin(3), r.int(5), metin)
     }?.let { y -> if (y.bolum != null) y else Yer(y.sayfaId, y.kitap, y.ad, y.sira, y.sayfaNo, LafizArama(vt).bolum(y.kitap, y.sayfaNo), y.ocr, y.metin) }
 
-    /** [sayfa]: satır numarasından page.id'ye. */
-    private enum class Dizin(val tablo: String, val sayfa: String, val puan: String) {
-        METIN("page_word", "f.rowid", "bm25(page_word, 1.0, 1.0)"),
-        SORULAR("ask_page", "f.rowid", "bm25(ask_page)"),
-        TEK_SORU("ask_one", "f.rowid/32", "bm25(ask_one)"),
+    /** Dizinde bir sayfanın [kat] satırı vardır: satır numarası / kat = page.id. */
+    private enum class Dizin(val tablo: String, val kat: Int, val puan: String) {
+        METIN("page_word", 1, "bm25(page_word, 1.0, 1.0)"),
+        SORULAR("ask_page", 1, "bm25(ask_page)"),
+        TEK_SORU("ask_one", 32, "bm25(ask_one)"),
     }
 
-    private fun sayfalar(d: Dizin, kokler: List<String>, kitaplar: Collection<String>?): List<Long> {
-        val k = seyrekler(d, kokler).ifEmpty { return emptyList() }
+    /** Seçili kitapların `page.id` aralıkları, sırayla; null: aralıklar çakışıyor (olmamalı), kitaba tek tek bakılır. */
+    private class Kapsam(val kitaplar: Collection<String>, val araliklar: List<LongRange>?) {
+        val genislik = araliklar?.sumOf { it.last - it.first + 1 }
+    }
+
+    /** Ardışık kitaplar tek aralık olur. */
+    private fun birlestir(l: List<KitapSayilari.Aralik>): List<LongRange> = ArrayList<LongRange>().also { c ->
+        for (a in l) if (c.isNotEmpty() && c.last().last + 1 == a.ilk) c[c.lastIndex] = c.last().first..a.son else c += a.ilk..a.son
+    }
+
+    private fun sayfalar(d: Dizin, kokler: List<String>, kapsam: Kapsam?): List<Long> {
+        val k = seyrekler(d, kokler, kapsam).ifEmpty { return emptyList() }
         val sorgu = k.joinToString(" OR ") { "\"$it\"" }
+        val sec = "SELECT f.rowid,${d.puan} FROM ${d.tablo} f WHERE ${d.tablo} MATCH ?"
         // Kapsam yokken eşleşen her sayfa için kitaba bakılmaz (milyonlarca olabilir); arşiv sonradan süzülür.
-        val (ek, degerler) = if (kitaplar == null) "" to emptyArray()
-        else " AND ${d.sayfa} IN (SELECT id FROM page WHERE book_id IN (${kitaplar.joinToString(",") { "?" }}))" to kitaplar.toTypedArray()
-        return vt.sorgu("SELECT ${d.sayfa} FROM ${d.tablo} f WHERE ${d.tablo} MATCH ?$ek ORDER BY ${d.puan} LIMIT $LISTE", sorgu, *degerler) { it.long(0) }.distinct()
+        if (kapsam == null) return vt.sorgu("$sec ORDER BY 2 LIMIT $LISTE", sorgu) { it.long(0) / d.kat }.distinct()
+        val l = kapsam.araliklar ?: return vt.sorgu(
+            "$sec AND f.rowid/${d.kat} IN (SELECT id FROM page WHERE book_id IN (SELECT value FROM json_each(?))) ORDER BY 2 LIMIT $LISTE", sorgu, MiniJson.yaz(kapsam.kitaplar.toList()),
+        ) { it.long(0) / d.kat }.distinct()
+        // En iyi LISTE satır; en kötüsü başta durur (bm25 küçüldükçe iyidir).
+        val eniyi = PriorityQueue<Pair<Long, Double>>(compareByDescending<Pair<Long, Double>> { it.second }.thenByDescending { it.first })
+        fun tara(parca: List<LongRange>) {
+            var i = 0
+            vt.gez("$sec AND f.rowid BETWEEN ? AND ?", sorgu, parca.first().first * d.kat, parca.last().last * d.kat + d.kat - 1) { r ->
+                val satir = r.long(0)
+                val id = satir / d.kat
+                while (i < parca.size && parca[i].last < id) i++
+                if (i < parca.size && id >= parca[i].first) {
+                    val puan = r.double(1)
+                    if (eniyi.size < LISTE || puan < eniyi.peek()!!.second) { eniyi += satir to puan; if (eniyi.size > LISTE) eniyi.poll() }
+                }
+                i < parca.size
+            }
+        }
+        // Az aralıkta yalnız onlara bakılır; çoksa dizin bir kez baştan sona geçilir.
+        if (l.size <= TEK_TEK) l.forEach { tara(listOf(it)) } else tara(l)
+        return eniyi.sortedWith(compareBy<Pair<Long, Double>> { it.second }.thenBy { it.first }).map { it.first / d.kat }.distinct()
     }
 
     private val sayilar = HashMap<Pair<Dizin, String>, Long>()
@@ -88,9 +122,9 @@ class SorArama(private val vt: Veritabani) {
      * Milyonlarca sayfada sık kelimenin puanı neredeyse sıfırdır ama bütün geçişleri okunur; bu yüzden en seyrek kökler alınır,
      * toplam geçiş [EN_COK_GECIS]'i aşınca durulur (K97). Sıklık, ilk [ORNEK] geçişin yayıldığı yerden kestirilir.
      */
-    private fun seyrekler(d: Dizin, kokler: List<String>): List<String> {
-        if (sonSayfa < KUCUK) return kokler
-        val son = if (d == Dizin.TEK_SORU) sonSayfa * 32 else sonSayfa
+    private fun seyrekler(d: Dizin, kokler: List<String>, kapsam: Kapsam?): List<String> {
+        if (sonSayfa < KUCUK || (kapsam?.genislik ?: Long.MAX_VALUE) < KUCUK) return kokler
+        val son = sonSayfa * d.kat
         fun sayi(k: String) = sayilar.getOrPut(d to k) {
             var n = 0L
             var yer = 0L
@@ -110,6 +144,7 @@ class SorArama(private val vt: Veritabani) {
         const val LISTE = 60
         const val EN_COK_KOK = 24
         const val EN_COK_VURGU = 6
+        const val TEK_TEK = 40
         const val KUCUK = 50_000L
         const val ORNEK = 5000L
         const val EN_COK_GECIS = 200_000L
