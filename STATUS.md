@@ -1,7 +1,7 @@
 # Durum
 
 - Tarih: 2 Ocak 2027
-- Sürüm: **4.3.1 (127)** (K107: beş satırlık Ayarlar, ince yazı, kısa model listesi, alt çubuk çerçevesi, dolu başlık). APK: CI derlemesi bekleniyor. Telefonda denenmedi. Bağımsız denetçi çalıştırılmadı.
+- Sürüm: **4.3.1 (127)** (K107: beş satırlık Ayarlar, ince yazı, kısa model listesi, alt çubuk çerçevesi, dolu başlık). APK: `718c3ee`, CI 53307329581 başarılı, SHA-256 `61d2aab113de0eaf6f3db0d3341d2a752173db7ca82bfe795a895d5f43abf3e7`. Telefonda denenmedi. Bağımsız denetçi çalıştırılmadı.
 - Önceki: **4.3.0 (126)** (K106). APK: `4da17fe`, CI 53300743187 başarılı, SHA-256 `4f825874a931b8c6a6480e6a820a4a92c16e555bf0315e9f9ae6e0bff554b586`. Kullanıcı kurdu, geri bildirimi K107'dir. GitHub Releases'taki taslağı yayımlanmayacak.
 - Önceki: **4.2.1 (125)** (K105). APK: `721ade6`, CI 52134655239 başarılı, SHA-256 `ca3c6b5fc35509b8e2e87160405b3148eff3deec41899dbbbef8d9b48989b301`.
 - Daha eskileri git geçmişindedir (`git show 721ade6:STATUS.md`).
