@@ -1,0 +1,39 @@
+# Biten derlemenin imzalı APK'sını GitHub Releases'a TASLAK olarak koyar (K106). Taslak denetlendikten sonra elle yayımlanır.
+name: Yayın
+
+on:
+  workflow_dispatch:
+    inputs:
+      derleme:
+        description: "Android derlemesinin numarası (run id)"
+        required: true
+      surum:
+        description: "Sürüm, örnek: 4.3.0"
+        required: true
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  taslak:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: APK'yı al, denetle, taslak sürüm oluştur
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DERLEME: ${{ inputs.derleme }}
+          SURUM: ${{ inputs.surum }}
+        run: |
+          set -euo pipefail
+          [[ "$DERLEME" =~ ^[0-9]+$ && "$SURUM" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          # Yalnız main'de başarıyla bitmiş Android derlemesi yayımlanır.
+          read -r SONUC DAL YOL SHA < <(gh api "repos/$GH_REPO/actions/runs/$DERLEME" --jq '[.conclusion, .head_branch, .path, .head_sha] | join(" ")')
+          echo "$SONUC $DAL $YOL $SHA"
+          [ "$SONUC" = success ] && [ "$DAL" = main ] && [ "$YOL" = .github/workflows/android.yml ]
+          gh run download "$DERLEME" -n mehaz-release-apk -D teslim
+          cd teslim
+          sha256sum -c SHA256SUMS.txt
+          gh release create "v$SURUM" mehaz.apk SHA256SUMS.txt --draft --target "$SHA" --title "Me'haz $SURUM" --notes "$(cat SHA256SUMS.txt)"
