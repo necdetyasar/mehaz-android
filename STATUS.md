@@ -1,7 +1,7 @@
 # Durum
 
 - Tarih: 2 Ocak 2027
-- Sürüm: **4.3.0 (126)** (K106: veri kaybı düzeltmeleri, hız, kitap deposu, Kürtçe, sağlayıcılar, telefon modeli, cam tasarım, ekler, temizlik). APK kaydı aşağıdaki günlükte. Telefonda denenmedi. Bağımsız denetçi çalıştırılmadı.
+- Sürüm: **4.3.0 (126)** (K106: veri kaybı düzeltmeleri, hız, kitap deposu, Kürtçe, sağlayıcılar, telefon modeli, cam tasarım, ekler, temizlik). APK: `4da17fe`, CI 53300743187 başarılı, [v4.3.0](https://github.com/necdetyasar/mehaz-android/releases/tag/v4.3.0) olarak yayında, SHA-256 `4f825874a931b8c6a6480e6a820a4a92c16e555bf0315e9f9ae6e0bff554b586`. Telefonda denenmedi. Bağımsız denetçi çalıştırılmadı.
 - Önceki: **4.2.1 (125)** (K105). APK: `721ade6`, CI 52134655239 başarılı, SHA-256 `ca3c6b5fc35509b8e2e87160405b3148eff3deec41899dbbbef8d9b48989b301`.
 - Daha eskileri git geçmişindedir (`git show 721ade6:STATUS.md`).
 - Dal: yalnız `main` (K77).
