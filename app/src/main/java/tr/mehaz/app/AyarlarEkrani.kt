@@ -313,10 +313,10 @@ internal fun AyarlarKok(tema: AppTheme, onAc: (MenuSayfa) -> Unit) {
             satir(MehazIcons.research, MenuSayfa.YAPAY_ZEKA, s.joinToString(" · ") { it.ad }.ifEmpty { "Anahtar yok" })
         },
         {
-            satir(
-                MehazIcons.search, MenuSayfa.ARAMA, null,
-            )
+            val bagli = remember(tr.mehaz.app.kutuphane.KitapDeposu.surum) { tr.mehaz.app.kutuphane.KitapDeposu.bagli(context) }
+            satir(MehazIcons.indir, MenuSayfa.KITAP_DEPOSU, if (bagli) "Bağlı" else "Bağlı değil")
         },
+        { satir(MehazIcons.search, MenuSayfa.ARAMA, null) },
         {
             val nuqta = remember { tr.mehaz.app.kutuphane.NuqtaMotoru.kurulu(context) != null && tr.mehaz.app.kutuphane.OcrAyarlari.aktif(context) }
             satir(MehazIcons.sliders, MenuSayfa.OKUMA, if (nuqta) "Nuqta" else null)

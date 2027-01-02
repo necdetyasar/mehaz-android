@@ -6,7 +6,8 @@ import kotlin.random.Random
 
 class OrnekSorularTest {
     @Test fun herDaldaUcSoru() {
-        assertEquals(IlimDallari.all.map { it.id }.toSet(), OrnekSorular.SORULAR.keys)
+        // Kürtçe Eserler'in kendi konusu yok; örnek sorusu da yok.
+        assertEquals(IlimDallari.all.map { it.id }.toSet() - "cat-13", OrnekSorular.SORULAR.keys)
         assertEquals(36, OrnekSorular.SORULAR.values.onEach { assertEquals(3, it.size) }.flatten().distinct().size)
     }
 

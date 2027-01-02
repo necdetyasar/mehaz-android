@@ -28,11 +28,11 @@ class OzgunDosyaTest {
         assertEquals(0, OzgunDosya.hepsi(app).size)
         assertEquals(OzgunDosya.Sonuc.SAKLANDI, OzgunDosya.sakla(app, sha(1), listOf(dosya("metin")), DosyaTuru.TXT, "a.txt"))
         assertEquals(OzgunDosya.Sonuc.SAKLANDI, OzgunDosya.sakla(app, sha(2), listOf(dosya("1"), dosya("2")), DosyaTuru.GORSEL, null))
-        assertEquals(OzgunDosya.Sonuc.SAKLANDI, OzgunDosya.samileSakla(app, sha(3), dosya("{}"), 42, "kitap"))
+        assertEquals(OzgunDosya.Sonuc.SAKLANDI, OzgunDosya.sikistirSakla(app, sha(3), dosya("{}"), "kitap", 42, null))
         assertEquals("a.txt", OzgunDosya.bul(app, sha(1))!!.ad)
         assertEquals(2, OzgunDosya.bul(app, sha(2))!!.dosyalar.size)
         assertEquals(sha(3), OzgunDosya.samile(app, 42)!!.sha)
-        assertEquals(OzgunDosya.Sonuc.ZATEN, OzgunDosya.samileSakla(app, sha(3), dosya("{}"), 42, "kitap"))
+        assertEquals(OzgunDosya.Sonuc.ZATEN, OzgunDosya.sikistirSakla(app, sha(3), dosya("{}"), "kitap", 42, null))
 
         OzgunDosya.kitapSilindi(app, sha(3), "Silinen", "cat-01")
         assertEquals("Silinen", OzgunDosya.samile(app, 42)!!.silinenBaslik)
@@ -53,8 +53,8 @@ class OzgunDosyaTest {
     /** Aynı Şamile kitabının iki dosyası varsa biri silinince öteki bulunur. */
     @Test fun samileIkiDosya() {
         OzgunDosya.yedektenGeldi(emptyMap())
-        OzgunDosya.samileSakla(app, sha(4), dosya("a"), 7, "x")
-        OzgunDosya.samileSakla(app, sha(5), dosya("b"), 7, "x")
+        OzgunDosya.sikistirSakla(app, sha(4), dosya("a"), "x", 7, null)
+        OzgunDosya.sikistirSakla(app, sha(5), dosya("b"), "x", 7, null)
         OzgunDosya.sil(app, OzgunDosya.samile(app, 7)!!.sha)
         assertTrue(OzgunDosya.samile(app, 7) != null)
     }

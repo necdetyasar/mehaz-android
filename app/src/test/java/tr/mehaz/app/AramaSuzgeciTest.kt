@@ -30,6 +30,13 @@ class AramaSuzgeciTest {
         assertTrue(AramaSuzgeci(muellifler = setOf("Çelebi"), diller = setOf("ar")).uygula(kitaplar).isEmpty())
     }
 
+    @Test fun kurtceAyriDildir() {
+        val l = kitaplar + listOf(k("f", "X", "tr").copy(kurtce = true), k("g", "X", "ar").copy(kurtce = true))
+        assertEquals(listOf("f", "g"), AramaSuzgeci(diller = DilSecimi.KURTCE.diller).uygula(l).map { it.id })
+        assertEquals(listOf("b", "c", "e"), AramaSuzgeci(diller = DilSecimi.TURKCE.diller).uygula(l).map { it.id })
+        assertEquals("Kürtçe", AramaSuzgeci(diller = setOf("ku")).ozet(l))
+    }
+
     @Test fun muellifListesiTurkceSirali() {
         assertEquals(listOf("Çelebi" to 1, "Gazâlî" to 2, "" to 2), AramaSuzgeci.muellifler(kitaplar))
     }
@@ -38,7 +45,7 @@ class AramaSuzgeciTest {
         assertEquals("Müellif: Gazâlî · Arapça", AramaSuzgeci(muellifler = setOf("Gazâlî"), diller = setOf("ar")).ozet(kitaplar))
         assertEquals("2 müellif · Eser: Kitap c", AramaSuzgeci(muellifler = setOf("Gazâlî", ""), eserler = setOf("c")).ozet(kitaplar))
         assertEquals("Müellif: Müellif belirtilmemiş", AramaSuzgeci(muellifler = setOf("")).ozet(kitaplar))
-        assertEquals("Arapça, Türkçe", AramaSuzgeci(diller = setOf("tr", "ar")).ozet(kitaplar))
+        assertEquals("Türkçe, Arapça", AramaSuzgeci(diller = setOf("tr", "ar")).ozet(kitaplar))
         val t = AramaSuzgeci(muellifler = setOf("Yok", "Çelebi"), eserler = setOf("z", "a")).temizle(kitaplar)
         assertEquals(setOf("Çelebi"), t.muellifler)
         assertEquals(setOf("a"), t.eserler)

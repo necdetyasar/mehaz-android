@@ -146,6 +146,11 @@ object Bicimler {
         return sb.toString()
     }
 
+    private val SAYFA_DISI = Regex("<(nav|footer|aside|form|noscript|template)\\b[^>]*>.*?</\\1\\s*>", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE))
+
+    /** Tek HTML sayfası (4.3.0): gezinme, altlık ve kod atılır, başlık ve paragraflar kalır. */
+    fun htmlBelgesiMd(html: String): String = htmlMd(SAYFA_DISI.replace(html, " "))
+
     private fun yolBirlestir(taban: String, href: String): String {
         val h = href.substringBefore('#').let { h -> runCatching { java.net.URLDecoder.decode(h.replace("+", "%2B"), "UTF-8") }.getOrDefault(h) }
         val parcalar = ArrayList<String>()

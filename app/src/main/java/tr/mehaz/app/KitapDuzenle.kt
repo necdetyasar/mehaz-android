@@ -67,7 +67,7 @@ fun KitapDuzenleme(k: KitapKaydi, onBitti: () -> Unit) {
     var serhEttigi by rememberSaveable(k.id) { mutableStateOf(k.serhEttigi) }
     var ayniEser by rememberSaveable(k.id) { mutableStateOf(k.ayniEser) }
     // 3.0.0 (11.6): kitap dili elle: "tr", "ar" ya da "karma" (Türkçe metin, Arapça süzgecinde de).
-    var dil by rememberSaveable(k.id) { mutableStateOf(if (k.karma) "karma" else k.dil) }
+    var dil by rememberSaveable(k.id) { mutableStateOf(if (k.karma) "karma" else k.dilKodu) }
     var hata by rememberSaveable(k.id) { mutableStateOf<String?>(null) }
     var kaydediliyor by rememberSaveable(k.id) { mutableStateOf(false) }
 
@@ -132,7 +132,7 @@ fun KitapDuzenleme(k: KitapKaydi, onBitti: () -> Unit) {
     // 4.2.0 (K104): sonuçlarda Arapçası ve Türkçesi peş peşe gelir. Seçilmedikçe adlardan bulunur.
     if (dil == "tr" || dil == "ar") {
         SectionTitle(if (dil == "tr") "Arapçası" else "Türkçesi")
-        val obur = digerleri.filter { it.dil != dil }
+        val obur = digerleri.filter { it.dil != dil && !it.kurtce }
         // Bağ öbür kitaptan da seçilmiş olabilir.
         val bagli = ayniEser ?: obur.firstOrNull { it.ayniEser == k.id }?.id ?: remember(ad, muellif, dil, obur) { AyniEser.oneri(k.copy(baslik = ad, muellif = muellif, dil = dil), obur.filter { it.ayniEser == null })?.id }
         KitapSecimi(obur.firstOrNull { it.id == bagli }?.baslik ?: "Yok", obur, bagli, onYok = { ayniEser = "" }) { ayniEser = it }
@@ -140,7 +140,7 @@ fun KitapDuzenleme(k: KitapKaydi, onBitti: () -> Unit) {
 
     SectionTitle("Dil")
     FlowRow(horizontalArrangement = Arrangement.spacedBy(MehazTokens.Space.S.dp)) {
-        listOf("tr" to "Türkçe", "ar" to "Arapça", "karma" to "Karma").forEach { (deger, ad) ->
+        (AramaSuzgeci.DILLER + ("karma" to "Karma")).forEach { (deger, ad) ->
             FilterChip(selected = dil == deger, onClick = { dil = deger }, label = { Text(ad) })
         }
     }
@@ -213,7 +213,7 @@ private fun DalTekSecim(secili: String?, onChange: (String?) -> Unit) {
                 selected = secAna == d.id,
                 onClick = { if (secAna != d.id) onChange(d.id) },
             )
-            if (secAna == d.id) {
+            if (secAna == d.id && d.children.isNotEmpty()) {
                 Text(
                     "Alt dal (isteğe bağlı)",
                     style = MaterialTheme.typography.bodySmall,

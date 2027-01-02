@@ -66,6 +66,8 @@ class BelgeYazici(private val vt: Veritabani, private val saat: () -> Long = Sys
             if (mevcut.ozet == kaynakOzeti && mevcut.tur == kitap.kaynakTuru && mevcut.surum < kitap.metinSurumu) {
                 return yenile(mevcut.id, mevcut.baslik, kitap, iptalMi, ilerleme)
             }
+            // Elle eklenmiş kitap depoda da varsa oradaki yeri bilinsin.
+            if (kitap.depoYolu != null) vt.calistir("UPDATE book SET repo_path=? WHERE id=?", kitap.depoYolu.take(1024), mevcut.id)
             val aciklama = if (mevcut.arsivde) "Zaten var; arşivde."
             else "Zaten var; kopya oluşturulmadı."
             return KitapSonucu(mevcut.id, mevcut.baslik, sayfalar.size, KitapSonucu.Durum.ZATEN_VAR, aciklama)

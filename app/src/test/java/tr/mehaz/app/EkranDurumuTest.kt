@@ -19,10 +19,13 @@ class EkranDurumuTest {
         val s = KutuphaneState().apply {
             dal = "cat-04"; arsivAcik = true; araAcik = true; sorgu = "nev"; sira = KutuphaneSirasi.MUELLIF; dallar = setOf("cat-04-07", "cat-08-02"); duzenle = "b"
             samileAcik = true; samile.sorgu = "مغني"; samile.dal = 3; samile.sira = SamileListesi.Sira.VEFAT; samile.kitap = 9
+            depoAcik = true; depo.araAcik = true; depo.sorgu = "ilm"; depo.dil = "ku"; depo.klasor = "Fıkıh"
         }
         val y = don(KutuphaneState.SAVER, s)
         assertEquals(listOf(s.dal, null, true, true, "nev", s.sira, s.dallar, "b"), listOf(y.dal, y.eser, y.arsivAcik, y.araAcik, y.sorgu, y.sira, y.dallar, y.duzenle))
         assertEquals(listOf("مغني", 3, SamileListesi.Sira.VEFAT, 9, true), listOf(y.samile.sorgu, y.samile.dal, y.samile.sira, y.samile.kitap, y.samileAcik))
+        assertEquals(listOf(true, true, "ilm", "ku", "Fıkıh"), listOf(y.depoAcik, y.depo.araAcik, y.depo.sorgu, y.depo.dil, y.depo.klasor))
+        assertTrue(y.depo.geri()); assertTrue(y.depo.geri()); assertFalse(y.depo.geri())
     }
 
     @Test fun ayarlarVeDefterim() {

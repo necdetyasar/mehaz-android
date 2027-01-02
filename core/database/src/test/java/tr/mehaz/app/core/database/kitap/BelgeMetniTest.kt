@@ -20,6 +20,15 @@ class BelgeMetniTest {
         assertEquals("Uydurma metin", BelgeMetni.coz("Uydurma metin".toByteArray(Charsets.UTF_16LE)).metin)
     }
 
+    @Test fun kurtceTaninir() {
+        fun kod(s: String) = BelgeMetni.dilBul(s.repeat(8)).kod
+        assertEquals("ku", kod("Uydurma nivîsek e; ew bi xwe xwendina pirtûkê ji me re dibêje û qenciyê dixwaze. "))
+        assertEquals("tr", kod("Uydurma bir Türkçe metindir; kitabın okunması hâlinde faydası görülür, hikâye anlatılır. "))
+        assertEquals(BelgeMetni.Dil("ar", true), BelgeMetni.dilBul("بنڤێ خودێ ئەڤ پەرتووکا مە یا کوردی یە و ژ خوە رە دخوینن ".repeat(8)))
+        assertEquals("ar", kod("هذا كتاب مصنوع للتجربة وليس من كتب أهل العلم "))
+        assertEquals("tr", BelgeMetni.dilBul("xw ê").kod)
+    }
+
     @Test fun dilTespiti() {
         assertEquals("ar", BelgeMetni.dil("بسم الله الرحمن الرحيم abc"))
         assertEquals("tr", BelgeMetni.dil("Uydurma Türkçe metin, içinde الله geçse de."))

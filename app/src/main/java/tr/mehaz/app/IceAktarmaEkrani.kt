@@ -521,7 +521,7 @@ private fun KunyeKarti(e: EklenenBelge) {
                 else -> "Belirlenmemiş"
             },
         )
-        add("Kaynak" to (when (e.tur) { "pdf" -> "PDF"; "md" -> "Markdown"; else -> "TXT" } + if (e.dil == "ar") " · Arapça" else " · Türkçe"))
+        add("Kaynak" to (when (e.tur) { "pdf" -> "PDF"; "md" -> "Markdown"; else -> "TXT" } + " · " + AramaSuzgeci.dilAdi(e.dil)))
     }
     AyarGrubuListe(satirlar) { (k, v) -> DegerSatiri(k, v) }
 }

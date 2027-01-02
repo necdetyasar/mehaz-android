@@ -79,6 +79,8 @@ enum class DosyaTuru(val ad: String) {
     EPUB("EPUB"),
     DOCX("Word (DOCX)"),
     OPENITI("OpenITI mARkdown"),
+    /** Me'haz kütüphanesi olmayan HTML sayfası (4.3.0). */
+    HTML("HTML"),
     GORSEL("Fotoğraf"),
     /** Şamile arşivinin kitap dosyası (3.8.0, K95). */
     SAMILE("Şamile"),
@@ -108,7 +110,7 @@ object IceAktarma {
         private set
 
     /** Sırada bekleyen dosya. */
-    data class Bekleyen(val no: Long, val ad: String, val samile: Int? = null)
+    data class Bekleyen(val no: Long, val ad: String, val samile: Int? = null, val depo: String? = null)
     var kuyruk: List<Bekleyen> by mutableStateOf(emptyList())
         private set
 
@@ -120,6 +122,9 @@ object IceAktarma {
     /** Ekrandaki iş bir Şamile kitabıysa numarası. */
     var samileNo: Int? by mutableStateOf(null)
         private set
+    /** Ekrandaki iş kendi kitap deposundansa yolu. */
+    var depoYolu: String? by mutableStateOf(null)
+        private set
 
     val calisiyor: Boolean
         get() = durum is IceAktarmaDurumu.Kopyalaniyor || durum is IceAktarmaDurumu.Taraniyor || durum is IceAktarmaDurumu.Aktariliyor
@@ -128,6 +133,8 @@ object IceAktarma {
     private sealed interface Kaynak {
         /** Şamile'den inecek ya da saklanan hâlinden açılacak kitap. */
         class Samile(val no: Int) : Kaynak
+        /** Kendi kitap deposundan inecek ya da saklanan hâlinden açılacak dosya. */
+        class Depo(val yol: String) : Kaynak
         /** Kaldırılmış kitabın saklanan orijinali. */
         class Ozgun(val sha: String) : Kaynak
         /** Seçilen klasördeki dosya (okuma izni kalıcı alınır). */
@@ -183,6 +190,8 @@ object IceAktarma {
 
     /** İşin adım listesi; her değişiklikte kopyası ekrana gönderilir (iş ekrandaysa). */
     private class Adimlar(private val is_: Is) {
+        /** Dosya Me'haz kütüphanesi değil, düz HTML sayfası çıktı. */
+        @Volatile var html = false
         private val liste = ArrayList<Adim>()
         private var son = false
         @Synchronized fun gonder() { val k = liste.toList(); ekrana(son, is_) { adimlar = k } }
@@ -234,7 +243,7 @@ object IceAktarma {
 
     private fun siraKlasoru(app: Context) = File(app.filesDir, "sirada")
 
-    private fun kuyrukYaz() { kuyruk = bekleyenler.map { Bekleyen(it.no, it.ad ?: "Dosya", (it.kaynak as? Kaynak.Samile)?.no) } }
+    private fun kuyrukYaz() { kuyruk = bekleyenler.map { Bekleyen(it.no, it.ad ?: "Dosya", (it.kaynak as? Kaynak.Samile)?.no, (it.kaynak as? Kaynak.Depo)?.yol) } }
 
     /** Şamile kitaplarını indirip ekler; saklanan hâli duruyorsa internetsiz geri yükler. Sırada olan yinelenmez. */
     fun samileEkle(context: Context, kitaplar: List<SamileKitabi>) {
@@ -242,9 +251,15 @@ object IceAktarma {
         siraya(context, kitaplar.filter { it.no !in var_ }.map { Kaynak.Samile(it.no) to (it.turkceAd ?: it.ad) })
     }
 
+    /** Kendi kitap deposundaki dosyaları indirip ekler ([samileEkle] gibi). */
+    fun depoEkle(context: Context, kitaplar: List<DepoKitabi>) {
+        val var_ = kuyruk.mapNotNull { it.depo }.toSet() + setOfNotNull(depoYolu.takeIf { calisiyor || duraklatildi })
+        siraya(context, kitaplar.filter { it.yol !in var_ }.map { Kaynak.Depo(it.yol) to it.ad })
+    }
+
     /** Kaldırılan kitabı saklanan orijinalinden yeniden ekler. */
     fun geriYukle(context: Context, o: OzgunDosya.Oge) =
-        siraya(context, listOf((o.samile?.let { Kaynak.Samile(it) } ?: Kaynak.Ozgun(o.sha)) to (o.silinenBaslik ?: o.ad ?: "Kitap")))
+        siraya(context, listOf((o.samile?.let { Kaynak.Samile(it) } ?: o.depo?.let { Kaynak.Depo(it) } ?: Kaynak.Ozgun(o.sha)) to (o.silinenBaslik ?: o.ad ?: "Kitap")))
 
     /** Klasördeki dosyalar (ad, adres); kopya sırası gelince alınır. */
     fun klasorEkle(context: Context, dosyalar: List<Pair<String, Uri>>) = siraya(context, dosyalar.map { (ad, u) -> Kaynak.Klasordeki(u) to ad })
@@ -261,6 +276,7 @@ object IceAktarma {
                 val m = linkedMapOf<String, Any?>("ad" to ad)
                 when (k) {
                     is Kaynak.Samile -> m["samile"] = k.no
+                    is Kaynak.Depo -> m["depo"] = k.yol
                     is Kaynak.Ozgun -> m["ozgun"] = k.sha
                     is Kaynak.Klasordeki -> m["uri"] = k.uri.toString()
                 }
@@ -333,6 +349,7 @@ object IceAktarma {
         eklenen = null
         dosyaAdi = i.ad
         samileNo = (i.kaynak as? Kaynak.Samile)?.no
+        depoYolu = (i.kaynak as? Kaynak.Depo)?.yol
         duraklamaSebebi = null
         // İndirme ve birden çok dosya uzun sürer: ekran kapansa da sıra ilerlesin.
         if (bekleyenler.isNotEmpty() || i.kaynak != null) IceAktarmaHizmeti.baslat(app)
@@ -452,40 +469,92 @@ object IceAktarma {
                 o.ad?.let { i.ad = it }
             }
             is Kaynak.Samile -> {
-                val f = File(i.klasor, "0000.bin")
                 val sakli = OzgunDosya.samile(app, k.no)
-                if (sakli != null) {
-                    a.ekle("dosya", "Dosya açılıyor", AdimDurumu.SURUYOR)
-                    java.util.zip.GZIPInputStream(sakli.dosyalar.first().inputStream(), 1 shl 16).use { g -> i.sha = IceAktarici.kopyalaVeOzetle(g, f, { i.iptal }) { } }
-                } else {
+                val f = if (sakli != null) saklidan(i, sakli) else {
                     val kitap = SamileKatalogu.liste(app).bul(k.no) ?: throw KitapDosyasiHatasi("Kitap listede yok.")
-                    a.ekle("dosya", "İndiriliyor", AdimDurumu.SURUYOR)
-                    for (deneme in 0..BEKLEMELER.size) {
-                        try {
-                            Ag.indir(SamileListesi.adres(kitap), f, { i.iptal }) { n, t ->
-                                val yazi = "İndiriliyor · " + boyut(n) + (t?.let { " / ${boyut(it)}" } ?: "")
-                                ocrOzeti = Triple("${i.ad} · $yazi", if (t != null) (n * 100 / t).toInt() else 0, if (t != null) 100 else 0)
-                                ekrana(i = i) { if (durum is IceAktarmaDurumu.Kopyalaniyor) durum = IceAktarmaDurumu.Kopyalaniyor(n, t) }
-                                a.yaz("dosya", yazi, AdimDurumu.SURUYOR, null, t?.let { n.toFloat() / it })
-                            }
-                            break
-                        } catch (e: Ag.AgSorunu) {
-                            if (deneme == BEKLEMELER.size) throw e
-                            a.yaz("dosya", "Yeniden deneniyor", AdimDurumu.SURUYOR, e.message)
-                            val son = android.os.SystemClock.elapsedRealtime() + BEKLEMELER[deneme] * 1000L
-                            while (android.os.SystemClock.elapsedRealtime() < son) { if (i.iptal) throw IptalEdildi(); Thread.sleep(200) }
-                        } catch (e: java.io.IOException) {
-                            throw KitapDosyasiHatasi(e.message ?: "İndirilemedi.")
-                        }
-                    }
-                    ocrOzeti = null
-                    i.sha = f.inputStream().use { g -> val m = java.security.MessageDigest.getInstance("SHA-256"); val b = ByteArray(1 shl 16); while (true) { val n = g.read(b); if (n < 0) break; m.update(b, 0, n) }; m.digest().joinToString("") { "%02x".format(it) } }
+                    // Kendi deposu bağlıysa önce oradan; olmazsa arşivin açık adresinden.
+                    indir(i, listOfNotNull(KitapDeposu.adres(app, kitap)?.let { it to KitapDeposu.anahtar(app).orEmpty() }, SamileListesi.adres(kitap) to ""))
                 }
-                i.dosyalar += f
-                val bosYer = app.filesDir.usableSpace
-                if (f.length() * 3 > bosYer) throw KitapDosyasiHatasi("Yer yetmiyor: ${boyut(f.length() * 3)} gerekir, boş ${boyut(bosYer)}.")
+                yerBak(app, f)
+            }
+            is Kaynak.Depo -> {
+                val sakli = OzgunDosya.depo(app, k.yol)
+                i.ad = k.yol.substringAfterLast('/')
+                if (sakli == null) {
+                    val f = indir(i, listOf((KitapDeposu.adres(app, k.yol) ?: throw KitapDosyasiHatasi("Kitap deposu bağlı değil.")) to KitapDeposu.anahtar(app).orEmpty()))
+                    if (k.yol.endsWith(".jsonl", ignoreCase = true)) yerBak(app, f)
+                } else if (sakli.sikisik) {
+                    yerBak(app, saklidan(i, sakli))
+                } else {
+                    i.dosyalar += sakli.dosyalar
+                    i.sha = sakli.sha
+                }
             }
         }
+    }
+
+    /** Sıkıştırılmış saklanan orijinali açar. */
+    private fun saklidan(i: Is, o: OzgunDosya.Oge): File {
+        val f = File(i.klasor, "0000.bin")
+        i.adimlar.ekle("dosya", "Dosya açılıyor", AdimDurumu.SURUYOR)
+        java.util.zip.GZIPInputStream(o.dosyalar.first().inputStream(), 1 shl 16).use { g -> i.sha = IceAktarici.kopyalaVeOzetle(g, f, { i.iptal }) { } }
+        i.dosyalar += f
+        return f
+    }
+
+    /** Sayfa sayfa yazılan metin veritabanında dosyanın birkaç katı yer tutar. */
+    private fun yerBak(app: Context, f: File) {
+        val bosYer = app.filesDir.usableSpace
+        if (f.length() * 3 > bosYer) throw KitapDosyasiHatasi("Yer yetmiyor: ${boyut(f.length() * 3)} gerekir, boş ${boyut(bosYer)}.")
+    }
+
+    /** [adresler] (adres, anahtar) sırayla denenir; kopan indirme kaldığı yerden sürer. */
+    private fun indir(i: Is, adresler: List<Pair<String, String>>): File {
+        val a = i.adimlar
+        val f = File(i.klasor, "0000.bin")
+        a.ekle("dosya", "İndiriliyor", AdimDurumu.SURUYOR)
+        fun birinden(): String? {
+            for ((n, adres) in adresler.withIndex()) {
+                try {
+                    return Ag.indir(adres.first, f, adres.second, { i.iptal }) { inen, t ->
+                        val yazi = "İndiriliyor · " + boyut(inen) + (t?.let { " / ${boyut(it)}" } ?: "")
+                        ocrOzeti = Triple("${i.ad} · $yazi", if (t != null && t > 0) (inen * 100 / t).toInt() else 0, if (t != null) 100 else 0)
+                        ekrana(i = i) { if (durum is IceAktarmaDurumu.Kopyalaniyor) durum = IceAktarmaDurumu.Kopyalaniyor(inen, t) }
+                        a.yaz("dosya", yazi, AdimDurumu.SURUYOR, null, t?.takeIf { it > 0 }?.let { inen.toFloat() / it })
+                    }
+                } catch (e: java.io.IOException) {
+                    if (n == adresler.lastIndex) throw e
+                    Log.w(ETIKET, "Dosya ilk adresten inmedi", e)
+                }
+            }
+            throw KitapDosyasiHatasi("İndirilemedi.")
+        }
+        for (deneme in 0..BEKLEMELER.size) {
+            try {
+                val beklenen = birinden()
+                i.sha = ozet(f)
+                if (beklenen != null && beklenen != i.sha) { f.delete(); throw Ag.AgSorunu("Dosya bozuk indi.") }
+                break
+            } catch (e: Ag.AgSorunu) {
+                if (deneme == BEKLEMELER.size) throw e
+                a.yaz("dosya", "Yeniden deneniyor", AdimDurumu.SURUYOR, e.message)
+                val son = android.os.SystemClock.elapsedRealtime() + maxOf(BEKLEMELER[deneme], e.bekle) * 1000L
+                while (android.os.SystemClock.elapsedRealtime() < son) { if (i.iptal) throw IptalEdildi(); Thread.sleep(200) }
+            } catch (e: Ag.Verilmedi) {
+                throw KitapDosyasiHatasi(if (e.durum == 401 || e.durum == 403) "Depo anahtarı geçersiz." else if (e.durum == 404) "Dosya depoda bulunamadı." else e.message!!)
+            } catch (e: java.io.IOException) {
+                throw KitapDosyasiHatasi(e.message ?: "İndirilemedi.")
+            }
+        }
+        ocrOzeti = null
+        i.dosyalar += f
+        return f
+    }
+
+    private fun ozet(f: File): String {
+        val m = java.security.MessageDigest.getInstance("SHA-256")
+        f.inputStream().use { g -> val b = ByteArray(1 shl 16); while (true) { val n = g.read(b); if (n < 0) break; m.update(b, 0, n) } }
+        return m.digest().joinToString("") { "%02x".format(it) }
     }
 
     /** Kopan indirme bu aralıklarla (sn) yeniden denenir; sonra iş duraklar, sıra bozulmaz. */
@@ -494,7 +563,7 @@ object IceAktarma {
     /** Diskte hazır duran iş (duraklatılmış, yarıda kalmış, parola bekleyen); kopya eksikse null. */
     private fun diskten(klasor: File): Is? = runCatching {
         val m = MiniJson.oku(File(klasor, BILGI).readText()) as Map<*, *>
-        val kaynak = (m["samile"] as? Number)?.let { Kaynak.Samile(it.toInt()) } ?: (m["ozgun"] as? String)?.let { Kaynak.Ozgun(it) } ?: (m["uri"] as? String)?.let { Kaynak.Klasordeki(Uri.parse(it)) }
+        val kaynak = (m["samile"] as? Number)?.let { Kaynak.Samile(it.toInt()) } ?: (m["depo"] as? String)?.let { Kaynak.Depo(it) } ?: (m["ozgun"] as? String)?.let { Kaynak.Ozgun(it) } ?: (m["uri"] as? String)?.let { Kaynak.Klasordeki(Uri.parse(it)) }
         if (kaynak != null) return@runCatching Is(klasor, listOfNotNull((kaynak as? Kaynak.Klasordeki)?.uri), m["ad"] as? String, kaynak)
         val i = Is(klasor, emptyList(), m["ad"] as? String)
         i.sha = m["sha"] as String
@@ -516,6 +585,7 @@ object IceAktarma {
         duraklatilan = ilk
         dosyaAdi = ilk.ad
         samileNo = (ilk.kaynak as? Kaynak.Samile)?.no
+        depoYolu = (ilk.kaynak as? Kaynak.Depo)?.yol
         durum = IceAktarmaDurumu.IptalEdildiDurum
         adimlar = listOf(
             Adim("dosya", "Dosya hazır", AdimDurumu.TAMAM, ilk.ad),
@@ -721,15 +791,15 @@ object IceAktarma {
             yaz(IceAktarmaDurumu.Taraniyor)
             pil = PilOlcumu(app)
             val rapor = when (t) {
-                DosyaTuru.MEHAZ -> mehaz(app, dosya, sha, a)
+                DosyaTuru.MEHAZ -> mehaz(app, dosya, sha, ad ?: "Adsız.html", a)
                 DosyaTuru.TXT, DosyaTuru.MD -> metin(app, dosya, sha, ad ?: "Adsız.txt", t, a)
                 DosyaTuru.PDF -> pdf(app, dosya, sha, ad ?: "Adsız.pdf", a, parola)
-                DosyaTuru.EPUB, DosyaTuru.DOCX, DosyaTuru.OPENITI -> bicim(app, dosya, sha, ad ?: "Adsız", t, a)
+                DosyaTuru.EPUB, DosyaTuru.DOCX, DosyaTuru.OPENITI, DosyaTuru.HTML -> bicim(app, dosya, sha, ad ?: "Adsız", t, a)
                 DosyaTuru.SAMILE -> samile(app, is_, a)
                 DosyaTuru.GORSEL -> gorsel(app, is_.dosyalar, sha, ad ?: "Fotoğraf", a)
             }
-            // Şamile dosyası [samile] içinde sıkıştırılıp saklanır.
-            if (t != DosyaTuru.MEHAZ && t != DosyaTuru.SAMILE) rapor.kitaplar.firstOrNull()?.let { ozgunuSakla(app, is_, t, it, a) }
+            // Şamile dosyası [samile] içinde sıkıştırılıp saklanır; Me'haz kütüphanesinin kitapları tek dosyanın parçası değildir.
+            if (t != DosyaTuru.SAMILE && (t != DosyaTuru.MEHAZ || a.html)) rapor.kitaplar.firstOrNull()?.let { ozgunuSakla(app, is_, t, it, a) }
             if (rapor.eklenenKitap > 0) Sistem.olay(app, "KITAP_EKLENDI", mapOf("kitap" to rapor.eklenenKitap.toLong(), "sayfa" to rapor.eklenenSayfa.toLong()))
             if (rapor.kitaplar.any { it.durum == KitapSonucu.Durum.HATA }) Sistem.olay(app, "ICE_AKTARMA_HATASI", mapOf("adim" to HataKodlari.adimNo("yaz"), "tur" to HataKodlari.turNo(t.name)))
             a.bitti()
@@ -807,7 +877,7 @@ object IceAktarma {
     private fun ozgunuSakla(app: Context, i: Is, tur: DosyaTuru, k: KitapSonucu, a: Adimlar) {
         if (k.durum != KitapSonucu.Durum.EKLENDI && k.durum != KitapSonucu.Durum.YENILENDI && k.durum != KitapSonucu.Durum.ZATEN_VAR) return
         a.yaz("ozgun", "Orijinal dosya saklanıyor", AdimDurumu.SURUYOR)
-        when (OzgunDosya.sakla(app, i.sha, i.dosyalar, tur, i.ad)) {
+        when (OzgunDosya.sakla(app, i.sha, i.dosyalar, tur, i.ad, (i.kaynak as? Kaynak.Depo)?.yol)) {
             OzgunDosya.Sonuc.SAKLANDI -> a.yaz(
                 "ozgun", if (k.durum == KitapSonucu.Durum.ZATEN_VAR) "Orijinal dosya bağlandı" else "Orijinal dosya saklandı", AdimDurumu.TAMAM,
             )
@@ -832,7 +902,7 @@ object IceAktarma {
 
     // ---------------------------------------------------------------- Kütüphane.html
 
-    private fun mehaz(app: Context, dosya: File, sha: String, a: Adimlar): IceAktarmaRaporu {
+    private fun mehaz(app: Context, dosya: File, sha: String, ad: String, a: Adimlar): IceAktarmaRaporu {
         a.yaz("tur", "Tür: ${DosyaTuru.MEHAZ.ad}", AdimDurumu.TAMAM)
         a.ekle("yaz", "Kitaplar ekleniyor", AdimDurumu.SURUYOR, "Kitap listesi okunuyor")
         a.ekle("dizin", "Arama dizinine eklenecek")
@@ -846,9 +916,10 @@ object IceAktarma {
                 )
             }
         } catch (e: KitapDosyasiHatasi) {
-            // HTML ama Me'haz kütüphanesi değilse bunu söyle; başka bozukluklarda ileti olduğu gibi.
-            val m = e.message ?: "Dosya okunamadı."
-            throw KitapDosyasiHatasi(if (m.startsWith("Bu dosya bir Me'haz kütüphanesi değil")) "$m Başka HTML sayfaları sonraki pakette eklenebilecek." else m)
+            // Me'haz kütüphanesi değilse düz HTML belgesidir (4.3.0); başka bozukluklarda ileti olduğu gibi.
+            if (e.message?.startsWith("Bu dosya bir Me'haz kütüphanesi değil") != true) throw e
+            a.html = true
+            return bicim(app, dosya, sha, ad, DosyaTuru.HTML, a)
         }
         if (rapor.iptalEdildi) {
             // Tamamlanan kitaplar kalır; yarım kitap geri alındı. Rapor yine gösterilir.
@@ -892,7 +963,7 @@ object IceAktarma {
             "duzen", "Sayfalara bölündü", AdimDurumu.TAMAM,
             "${sayi(icerik.sayfalar.size)} sayfa" + if (icerik.icindekiler.isNotEmpty()) " · ${sayi(icerik.icindekiler.size)} başlık" else " · başlık bulunamadı",
         )
-        val dil = BelgeMetni.dil(cozulmus.metin)
+        val dil = BelgeMetni.dilBul(cozulmus.metin)
         return kitapYaz(app, sha, ad, if (tur == DosyaTuru.MD) "md" else "txt", dil, icerik, a)
     }
 
@@ -907,6 +978,10 @@ object IceAktarma {
         val md = when (tur) {
             DosyaTuru.EPUB -> Bicimler.epubMd(dosya)
             DosyaTuru.DOCX -> Bicimler.docxMd(dosya)
+            DosyaTuru.HTML -> {
+                if (dosya.length() > EN_BUYUK_METIN) throw KitapDosyasiHatasi("Metin dosyası çok büyük (en çok 20 MB).")
+                Bicimler.htmlBelgesiMd(BelgeMetni.coz(dosya.readBytes()).metin)
+            }
             else -> {
                 if (dosya.length() > EN_BUYUK_METIN) throw KitapDosyasiHatasi("Metin dosyası çok büyük (en çok 20 MB).")
                 Bicimler.openItiMd(BelgeMetni.coz(dosya.readBytes()).metin)
@@ -923,33 +998,36 @@ object IceAktarma {
             "${sayi(icerik.sayfalar.size)} sayfa" + if (icerik.icindekiler.isNotEmpty()) " · ${sayi(icerik.icindekiler.size)} başlık" else " · başlık bulunamadı",
         )
         // Kaynak türü: Markdown'a çevrildiği için "md" (şemadaki izinli türler: txt, md, pdf).
-        return kitapYaz(app, sha, ad, "md", BelgeMetni.dil(md), icerik, a, metinSurumu = if (tur == DosyaTuru.EPUB) Bicimler.EPUB_METIN_SURUMU else 1)
+        return kitapYaz(app, sha, ad, "md", BelgeMetni.dilBul(md), icerik, a, metinSurumu = if (tur == DosyaTuru.EPUB) Bicimler.EPUB_METIN_SURUMU else 1)
     }
 
     // ---------------------------------------------------------------- Şamile (3.8.0, K95)
 
     /** Şamile dosyası: ad, müellif, dal ve baskı uygulamadaki listeden gelir; her cilt ayrı kitaptır. */
     private fun samile(app: Context, i: Is, a: Adimlar): IceAktarmaRaporu {
-        a.ekle("tur", "Tür: ${DosyaTuru.SAMILE.ad}", AdimDurumu.SURUYOR)
+        val turAdi = if (i.kaynak is Kaynak.Depo) "Kitap" else DosyaTuru.SAMILE.ad
+        a.ekle("tur", "Tür: $turAdi", AdimDurumu.SURUYOR)
         a.ekle("yaz", "Kütüphaneye yazılacak")
         a.ekle("dizin", "Arama dizinine eklenecek")
         val d = SamileDosyasi.tara(i.dosyalar.first()) { i.iptal }
-        val k = SamileKatalogu.liste(app).bul(d.kitapNo)
-        val baslik = k?.turkceAd ?: k?.ad ?: "Şamile ${d.kitapNo}"
+        val depo = (i.kaynak as? Kaynak.Depo)?.let { DepoKitabi(it.yol, 0) }
+        val k = if (depo == null) SamileKatalogu.liste(app).bul(d.kitapNo) else null
+        val baslik = depo?.ad ?: k?.turkceAd ?: k?.ad ?: "Şamile ${d.kitapNo}"
         i.ad = baslik
         ekrana(i = i) { dosyaAdi = baslik }
         val toplam = d.ciltler.sumOf { it.sayfaSayisi }
-        a.yaz("tur", "Tür: ${DosyaTuru.SAMILE.ad}", AdimDurumu.TAMAM, (if (d.ciltler.size > 1) "${sayi(d.ciltler.size)} cilt · " else "") + "${sayi(toplam)} sayfa")
+        a.yaz("tur", "Tür: $turAdi", AdimDurumu.TAMAM, (if (d.ciltler.size > 1) "${sayi(d.ciltler.size)} cilt · " else "") + "${sayi(toplam)} sayfa")
         val sonuclar = ArrayList<KitapSonucu>()
         var biten = 0
         for ((n, c) in d.ciltler.withIndex()) {
             val icerik = d.icerik(c) { i.iptal }
             // Tek ciltte dosyanın özeti, çok ciltte cilt başına ayrı özet: aynı dosya yeniden eklenince kopya oluşmaz.
             val sha = if (d.ciltler.size == 1) i.sha else java.security.MessageDigest.getInstance("SHA-256").digest("${i.sha}/$n".toByteArray()).joinToString("") { "%02x".format(it) }
-            val dal = k?.let { SamileListesi.DALLAR[it.dal]?.dal }
+            val dal = depo?.dal ?: k?.let { SamileListesi.DALLAR[it.dal]?.dal }
+            val dil = BelgeMetni.dilBul(icerik.sayfalar.asSequence().take(40).flatMap { it.bloklar }.joinToString(" ") { it[1] })
             val kitap = BelgeKitabi(
-                baslik = baslik, muellif = k?.muellif, dil = BelgeMetni.dil(icerik.sayfalar.asSequence().take(40).flatMap { it.bloklar }.joinToString(" ") { it[1] }),
-                dal = dal, dalOtomatik = false, kaynakTuru = "md", kaynakAdi = SamileListesi.kaynakAdi(d.kitapNo), icerik = icerik,
+                baslik = baslik, muellif = depo?.muellif ?: k?.muellif, dil = dil.yazi, kurtce = dil.kurtce || depo?.dil == "ku", depoYolu = depo?.yol,
+                dal = dal, dalOtomatik = false, kaynakTuru = "md", kaynakAdi = depo?.yol?.substringAfterLast('/') ?: SamileListesi.kaynakAdi(d.kitapNo), icerik = icerik,
                 arapcaBaslik = k?.ad?.takeIf { it != baslik }, cilt = c.ad, baski = k?.baski, birim = if (c.sirali) "sıra" else null,
             )
             val once = biten
@@ -960,7 +1038,7 @@ object IceAktarma {
             biten += c.sayfaSayisi
         }
         a.yaz("ozgun", "Orijinal dosya saklanıyor", AdimDurumu.SURUYOR)
-        if (OzgunDosya.samileSakla(app, i.sha, i.dosyalar.first(), d.kitapNo, baslik) == OzgunDosya.Sonuc.OLMADI) a.yaz("ozgun", "Orijinal dosya saklanamadı", AdimDurumu.UYARI)
+        if (OzgunDosya.sikistirSakla(app, i.sha, i.dosyalar.first(), baslik, samile = d.kitapNo.takeIf { depo == null }, depo = depo?.yol) == OzgunDosya.Sonuc.OLMADI) a.yaz("ozgun", "Orijinal dosya saklanamadı", AdimDurumu.UYARI)
         else a.yaz("ozgun", "Orijinal dosya saklandı", AdimDurumu.TAMAM)
         if (sonuclar.all { it.durum == KitapSonucu.Durum.ZATEN_VAR }) {
             a.yaz("yaz", "Bu kitap zaten kütüphanede", AdimDurumu.UYARI)
@@ -1045,7 +1123,7 @@ object IceAktarma {
         a.yaz("duzen", "Paragraflar ve başlıklar düzenleniyor", AdimDurumu.SURUYOR)
         val sonuc = BelgeMetni.pdf(BelgeMetni.PdfGirdisi(sayfalar, ocrGuveni = guvenler.map { it ?: 0 }))
         a.yaz("duzen", "Paragraflar ve başlıklar düzenlendi", AdimDurumu.TAMAM, if (sonuc.icerik.icindekiler.isNotEmpty()) "${sayi(sonuc.icerik.icindekiler.size)} başlık" else "başlık bulunamadı")
-        val dil = BelgeMetni.dil(sayfalar.joinToString("\n") { s -> s.joinToString("\n") { it.metin } })
+        val dil = BelgeMetni.dilBul(sayfalar.joinToString("\n") { s -> s.joinToString("\n") { it.metin } })
         // Kaynak türü "pdf": OCR'lı sayfa düzeni taranmış PDF'inkiyle aynıdır (şemadaki izinli türler: txt, md, pdf).
         return kitapYaz(app, sha, ad, "pdf", dil, sonuc.icerik, a, sayfaYariIlerleme = dosyalar.size, metinSurumu = BelgeMetni.PDF_METIN_SURUMU)
     }
@@ -1190,7 +1268,7 @@ object IceAktarma {
                 if (okunan.girdi.etiketler != null) "basılı sayfa numaraları alındı" else null,
             ).joinToString(" · "),
         )
-        val dil = BelgeMetni.dil((0 until minOf(n, 200)).joinToString("\n") { k -> girdi.sayfalar[k].joinToString("\n") { it.metin } })
+        val dil = BelgeMetni.dilBul((0 until minOf(n, 200)).joinToString("\n") { k -> girdi.sayfalar[k].joinToString("\n") { it.metin } })
         // Yedek motorla (PdfRenderer) okunan kitap 2.4.0 metniyle aynıdır: sürüm 1 kalır, pdfium dönünce yenilenebilir.
         // OCR yapılamadıysa sürüm 2 (A2) kalır: OCR çalışınca aynı dosya yeniden eklenip yenilenebilir.
         val surum = when {
@@ -1228,13 +1306,18 @@ object IceAktarma {
         sha: String,
         ad: String,
         kaynakTuru: String,
-        dil: String,
+        dil: BelgeMetni.Dil,
         icerik: BelgeIcerigi,
         a: Adimlar,
         sayfaYariIlerleme: Int? = null,
         metinSurumu: Int = 1,
     ): IceAktarmaRaporu {
-        val kunye = KunyeTahmini.tahmin(ad, icerik.ilkBaslik, icerik.icindekiler.map { it.baslik })
+        // Kendi deposundaki kitabın adını, müellifini ve dalını dosyanın yeri söyler; yalnız bilinmeyen dal tahmin edilir.
+        val depo = (yurutulen?.kaynak as? Kaynak.Depo)?.let { DepoKitabi(it.yol, 0) }
+        val kunye = KunyeTahmini.tahmin(ad, icerik.ilkBaslik, icerik.icindekiler.map { it.baslik }).let { t ->
+            if (depo == null) t else t.copy(baslik = depo.ad, muellif = depo.muellif, dal = depo.dal ?: t.dal, dalOnerisi = if (depo.dal != null) null else t.dalOnerisi)
+        }
+        val dalOtomatik = kunye.dal != null && depo?.dal == null
         val dalAdi = kunye.dal?.let { dalAdi(it) }
         a.yaz(
             "kunye", "Kaynak bilgileri hazır", AdimDurumu.TAMAM,
@@ -1242,19 +1325,19 @@ object IceAktarma {
                 kunye.baslik,
                 kunye.muellif,
                 when {
-                    dalAdi != null -> "$dalAdi (otomatik)"
+                    dalAdi != null -> if (dalOtomatik) "$dalAdi (otomatik)" else dalAdi
                     kunye.dalOnerisi != null -> "Dalı belirlenmemiş · öneri: ${dalAdi(kunye.dalOnerisi!!)}"
                     else -> "Dalı belirlenmemiş"
                 },
-                if (dil == "ar") "Arapça" else null,
+                tr.mehaz.app.AramaSuzgeci.dilAdi(dil.kod).takeIf { dil.kod != "tr" },
             ).joinToString(" · "),
         )
         val toplam = icerik.sayfalar.size
         a.yaz("yaz", "Kütüphaneye yazılıyor", AdimDurumu.SURUYOR, "0/${sayi(toplam)} sayfa", 0f)
         val kitap = BelgeKitabi(
-            baslik = kunye.baslik, muellif = kunye.muellif, dil = dil, dal = kunye.dal, dalOtomatik = kunye.dal != null,
+            baslik = kunye.baslik, muellif = kunye.muellif, dil = dil.yazi, dal = kunye.dal, dalOtomatik = dalOtomatik,
             kaynakTuru = kaynakTuru, kaynakAdi = ad, icerik = icerik,
-            metinSurumu = metinSurumu,
+            metinSurumu = metinSurumu, kurtce = dil.kurtce || depo?.dil == "ku", depoYolu = depo?.yol,
         )
         val sonuc = BelgeYazici(KutuphaneDeposu.vt(app)).yaz(kitap, sha, { iptalIstendi }) { n ->
             if (sayfaYariIlerleme != null) {
@@ -1275,14 +1358,14 @@ object IceAktarma {
                 a.yaz("yaz", "Kitap yenilendi", AdimDurumu.TAMAM, "${sonuc.baslik} · ${sayi(sonuc.sayfaSayisi)} sayfa · yer imleri ve notlar korundu; metni değişen vurgular Defterim'de işaretli")
                 a.yaz("dizin", "Arama dizini arka planda yenileniyor", AdimDurumu.TAMAM)
                 // "Kitabı aç" kartı: künye kartı kitabın kayıtlı bilgilerini gösterir (tahmin değil).
-                ekrana(son = true) { eklenen = EklenenBelge(sonuc.id, sonuc.baslik, null, null, false, null, dil, kaynakTuru) }
+                ekrana(son = true) { eklenen = EklenenBelge(sonuc.id, sonuc.baslik, null, null, false, null, dil.kod, kaynakTuru) }
             }
             else -> {
                 a.yaz("yaz", "Kütüphaneye eklendi", AdimDurumu.TAMAM, "${sayi(sonuc.sayfaSayisi)} sayfa")
                 // 3.0.0 (K76): Arapça kitaplar da Araştır'da aranır.
                 a.yaz("dizin", "Arama dizini arka planda hazırlanıyor", AdimDurumu.TAMAM, "Bitince kitap Araştır'da aranabilir olur.")
                 ekrana(son = true) {
-                    eklenen = EklenenBelge(sonuc.id, sonuc.baslik, kunye.muellif, kunye.dal, kunye.dal != null, kunye.dalOnerisi, dil, kaynakTuru)
+                    eklenen = EklenenBelge(sonuc.id, sonuc.baslik, kunye.muellif, kunye.dal, dalOtomatik, kunye.dalOnerisi, dil.kod, kaynakTuru)
                 }
             }
         }

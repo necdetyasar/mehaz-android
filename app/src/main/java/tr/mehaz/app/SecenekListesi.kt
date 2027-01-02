@@ -19,7 +19,7 @@ object KapsamSecimi {
 
     fun durum(dallar: Set<String>): Durum {
         if (dallar.isEmpty()) return Durum.Tum
-        IlimDallari.all.firstOrNull { d -> d.children.map { it.id }.toSet() == dallar }?.let { return Durum.Ana(it) }
+        IlimDallari.all.firstOrNull { it.kapsam == dallar }?.let { return Durum.Ana(it) }
         if (dallar.size == 1) {
             val id = dallar.single()
             val ana = IlimDallari.all.firstOrNull { d -> d.children.any { it.id == id } }
@@ -28,7 +28,7 @@ object KapsamSecimi {
         return Durum.Karisik(dallar)
     }
 
-    fun anaDal(dal: IlimDali): Set<String> = dal.children.map { it.id }.toSet()
+    fun anaDal(dal: IlimDali): Set<String> = dal.kapsam
 
     fun altDal(alt: AltDal): Set<String> = setOf(alt.id)
 

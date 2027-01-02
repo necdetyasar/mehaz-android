@@ -80,6 +80,9 @@ class KutuphaneState {
     /** Kütüphane › + › Şamile sayfası (3.8.0, K95). */
     var samileAcik by mutableStateOf(false)
     val samile = SamileState()
+    /** Kütüphane › + › Kitaplarım sayfası (4.3.0, K106). */
+    var depoAcik by mutableStateOf(false)
+    val depo = DepoState()
     var araAcik by mutableStateOf(false)
     var sorgu by mutableStateOf("")
     var sira by mutableStateOf(KutuphaneSirasi.EKLENME)
@@ -96,6 +99,7 @@ class KutuphaneState {
         arsivAcik = false
         ekleAcik = false
         samileAcik = false
+        depoAcik = false
         duzenle = null
     }
 
@@ -109,6 +113,7 @@ class KutuphaneState {
                 listOf(
                     s.dal, s.eser, s.kaldirilanAcik, s.arsivAcik, s.ekleAcik, s.samileAcik, s.araAcik, s.sorgu, s.sira.name, ArrayList(s.dallar), s.duzenle,
                     s.samile.sorgu, s.samile.dal, s.samile.sira.name, s.samile.kitap,
+                    s.depoAcik, s.depo.araAcik, s.depo.sorgu, s.depo.dil, s.depo.klasor,
                 )
             },
             restore = { l ->
@@ -117,6 +122,7 @@ class KutuphaneState {
                     samileAcik = l[5] as Boolean; araAcik = l[6] as Boolean; sorgu = l[7] as String; sira = KutuphaneSirasi.valueOf(l[8] as String)
                     dallar = (l[9] as List<*>).filterIsInstance<String>().toSet(); duzenle = l[10] as String?
                     samile.sorgu = l[11] as String; samile.dal = l[12] as Int?; samile.sira = SamileListesi.Sira.valueOf(l[13] as String); samile.kitap = l[14] as Int?
+                    depoAcik = l[15] as Boolean; depo.araAcik = l[16] as Boolean; depo.sorgu = l[17] as String; depo.dil = l[18] as String?; depo.klasor = l[19] as String?
                 }
             },
         )
@@ -142,11 +148,17 @@ fun KutuphaneScreen(
     onOpenKitap: (String) -> Unit,
     /** Dokunuş: okuyucu (kaldığı yerden; hiç açılmadıysa kitap kapağıyla). */
     onOku: (String) -> Unit,
+    /** Ayarlar'da kitap deposu. */
+    onDepoBagla: () -> Unit,
 ) {
     KitapSilmePenceresi()
     val ekleme = rememberKitapEkleme()
     if (state.samileAcik && !state.ekleAcik) {
         SamileSayfasi(padding, state.samile, ekleme, onAyrinti = { state.ekleAcik = true }) { state.samileAcik = false }
+        return
+    }
+    if (state.depoAcik && !state.ekleAcik) {
+        DepoSayfasi(padding, state.depo, ekleme, onAyrinti = { state.ekleAcik = true }, onBagla = onDepoBagla) { state.depoAcik = false }
         return
     }
     val app = LocalContext.current.applicationContext
@@ -198,7 +210,7 @@ fun KutuphaneScreen(
             ScreenTitle("Kütüphane")
             EklemeSatiri(ekleme) { state.ekleAcik = true }
             ArsivBildirimi()
-            BosKutuphane(ekleme) { state.samileAcik = true }
+            BosKutuphane(ekleme, state)
             ArsivSatiri(arsiv.size, kaldirilan.size, state)
             return@ScreenColumn
         }
@@ -289,12 +301,12 @@ private fun EkleDugmesi(ekleme: KitapEkleme, state: KutuphaneState) {
                 }
             }
         }
-        EkleMenusu(acik, { state.ekleMenusu = false }, ekleme) { state.samileAcik = true }
+        EkleMenusu(acik, { state.ekleMenusu = false }, ekleme, state)
     }
 }
 
 @Composable
-private fun EkleMenusu(acik: Boolean, onKapat: () -> Unit, ekleme: KitapEkleme, onSamile: () -> Unit) {
+private fun EkleMenusu(acik: Boolean, onKapat: () -> Unit, ekleme: KitapEkleme, state: KutuphaneState) {
     DropdownMenu(
         expanded = acik, onDismissRequest = onKapat, shape = RoundedCornerShape(24.dp), containerColor = MaterialTheme.colorScheme.surface,
         tonalElevation = 0.dp, shadowElevation = 8.dp, offset = DpOffset(0.dp, 4.dp),
@@ -304,7 +316,8 @@ private fun EkleMenusu(acik: Boolean, onKapat: () -> Unit, ekleme: KitapEkleme, 
             Triple(MehazIcons.library, "Klasör", ekleme.klasor),
             Triple(MehazIcons.fotograf, "Fotoğraf", ekleme.fotograf),
             Triple(MehazIcons.kamera, "Kamera", ekleme.kamera),
-            Triple(MehazIcons.indir, "Şamile", onSamile),
+            Triple(MehazIcons.indir, "Kitaplarım", { state.depoAcik = true }),
+            Triple(MehazIcons.indir, "Şamile", { state.samileAcik = true }),
         )) DropdownMenuItem(
             text = { Text(ad, style = MaterialTheme.typography.bodyLarge) },
             leadingIcon = { Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(24.dp)) },
@@ -377,7 +390,7 @@ internal fun ArsivSayfasi(padding: PaddingValues, arsiv: List<KitapKaydi>, onBac
 
 /** Boş Kütüphane: ortada tek düğme (3.3.1, K86). */
 @Composable
-private fun BosKutuphane(ekleme: KitapEkleme, onSamile: () -> Unit) {
+private fun BosKutuphane(ekleme: KitapEkleme, state: KutuphaneState) {
     var acik by remember { mutableStateOf(false) }
     Column(
         Modifier.fillMaxWidth().padding(vertical = (LocalConfiguration.current.screenHeightDp * 0.2f).dp),
@@ -388,7 +401,7 @@ private fun BosKutuphane(ekleme: KitapEkleme, onSamile: () -> Unit) {
         Text("Henüz kitap yok", style = MaterialTheme.typography.titleMedium)
         Box {
             Button(onClick = { acik = true }) { Text("Kitap ekle") }
-            EkleMenusu(acik, { acik = false }, ekleme, onSamile)
+            EkleMenusu(acik, { acik = false }, ekleme, state)
         }
     }
 }

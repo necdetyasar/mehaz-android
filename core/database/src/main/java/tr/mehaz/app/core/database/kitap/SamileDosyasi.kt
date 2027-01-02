@@ -217,21 +217,40 @@ class SamileDosyasi private constructor(private val dosya: File, val kitapNo: In
         private val ETIKET = Regex("</?[a-zA-Z][^>]*>")
         private val COK_BOSLUK = Regex("[ \\u00A0\\t]{2,}")
 
+        private val KALIN = Regex("<(/?)(?:b|strong)(?:\\s[^>]*)?>", RegexOption.IGNORE_CASE)
+        private val BOS_KALIN = Regex("\u0001(\\s*)\u0002")
+
         private fun duz(s: String): String = COK_BOSLUK.replace(Bicimler.varliklar(ETIKET.replace(s, "")).replace("¬", ""), " ").trim()
 
         /** Sayfa gövdesi → bloklar: başlıklar h1–h3, satırlar paragraf, gömülü resim temizlenmiş H. */
         internal fun govde(ham: String, etiketsiz: MutableList<List<String>>? = null): List<List<String>> {
             val r = ArrayList<List<String>>()
+            var kalin = false
+            /** Kalın yazı kitap biçimindeki \u0001…\u0002 olur; satır sonunda açık kalan kalın, sonraki satırda sürer. */
+            fun paragraf(s: String) {
+                val b = StringBuilder(if (kalin) "\u0001" else "")
+                var i = 0
+                for (m in KALIN.findAll(s)) {
+                    b.append(s, i, m.range.first)
+                    i = m.range.last + 1
+                    val ac = m.groupValues[1].isEmpty()
+                    if (ac != kalin) { b.append(if (ac) '\u0001' else '\u0002'); kalin = ac }
+                }
+                b.append(s, i, s.length)
+                if (kalin) b.append('\u0002')
+                val t = duz(BOS_KALIN.replace(duz(b.toString()), "$1"))
+                if (t.isNotEmpty()) r += listOf("p", t)
+            }
             fun metin(s: String) {
                 for (satir in CIZGI.replace(s, "\r").split('\r', '\n')) {
                     var i = 0
                     for (m in RESIM.findAll(satir)) {
-                        duz(satir.substring(i, m.range.first)).takeIf { it.isNotEmpty() }?.let { r += listOf("p", it) }
+                        paragraf(satir.substring(i, m.range.first))
                         i = m.range.last + 1
                         val img = HtmlTemizleyici.temizle(m.value)
                         if ("src=" in img) r += listOf("H", "<div>$img</div>")
                     }
-                    duz(satir.substring(i)).takeIf { it.isNotEmpty() }?.let { r += listOf("p", it) }
+                    paragraf(satir.substring(i))
                 }
             }
             val s = BelgeMetni.temizle(ham.replace('\r', '\n'))

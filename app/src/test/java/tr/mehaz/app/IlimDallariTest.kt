@@ -19,7 +19,7 @@ class IlimDallariTest {
 
     @Test
     fun branchesMatchTaxonomy() {
-        assertEquals(12, main.size)
+        assertEquals(13, main.size)
         assertEquals(main.map { it.first to it.second }, IlimDallari.all.map { it.id to it.title })
     }
 
@@ -43,6 +43,10 @@ class IlimDallariTest {
         assertEquals(IlimDallari.Secim.TAMAMI, IlimDallari.secim(fikih, hepsi))
         val kismen = setOf("cat-04-01")
         assertEquals(IlimDallari.Secim.KISMEN, IlimDallari.secim(fikih, kismen))
+        val kurtce = IlimDallari.byId("cat-13")
+        assertEquals(IlimDallari.Secim.YOK, IlimDallari.secim(kurtce, hepsi))
+        assertEquals(IlimDallari.Secim.TAMAMI, IlimDallari.secim(kurtce, KapsamSecimi.anaDal(kurtce)))
+        assertEquals("Kürtçe Eserler", KapsamSecimi.ozet(KapsamSecimi.anaDal(kurtce)))
     }
 
     @Test

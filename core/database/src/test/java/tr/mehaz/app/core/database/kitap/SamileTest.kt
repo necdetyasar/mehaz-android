@@ -54,6 +54,16 @@ class SamileTest {
         assertEquals(listOf(IcindekilerSatiri(2, "(باب المياه)", 5)), i.icindekiler)
     }
 
+    @Test fun kalinYaziKorunur() {
+        fun p(s: String) = SamileDosyasi.govde(s)
+        assertEquals(listOf(listOf("p", "• \u0001sure\u0002 ve \u0001ayet\u0002lerin")), p("• <b>sure</b> ve <strong>ayet</strong>lerin"))
+        // Satır aşan kalın her satırda kapanır; boş ve iç içe kalın iz bırakmaz; başlıkta kalın imi olmaz.
+        assertEquals(listOf(listOf("p", "\u0001bir\u0002"), listOf("p", "\u0001iki\u0002 üç")), p("<b>bir\riki</b> üç"))
+        assertEquals(listOf(listOf("p", "a b")), p("a <b> </b>b"))
+        assertEquals(listOf(listOf("p", "\u0001a b\u0002")), p("<b>a <b>b</b></b>"))
+        assertEquals(listOf(listOf("h2", "Bab")), p("<span data-type=\"title\" id=toc-1><b>Bab</b></span>"))
+    }
+
     @Test fun ciltlerAyriKitapOlur() {
         val d = SamileDosyasi.tara(dosya(listOf(S(1, 3, "م", "المقدمة"), S(2, 1, "ا", "1"), S(3, 2, "ب", 1), S(4, 1, "ج", "2"))))
         assertEquals(listOf("Mukaddime", "1. cilt", "2. cilt"), d.ciltler.map { it.ad })

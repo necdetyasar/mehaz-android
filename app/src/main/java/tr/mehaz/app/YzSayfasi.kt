@@ -102,9 +102,7 @@ internal fun YzSayfasi() {
         sil = if (anahtarVar) ({ YzAyari.anahtarYaz(context, saglayici, null); anahtarAcik = false; durum = null; degisti() }) else null,
         onKapat = { anahtarAcik = false },
     ) { y ->
-        // Yapıştırılan anahtarda satır sonu ya da boşluk kalmasın.
-        val a = y.filterNot { it.isWhitespace() }
-        if (a.length < 8 || a.any { it.code !in 33..126 }) return@YaziPenceresi "Anahtar eksik"
+        val a = tr.mehaz.app.yz.Anahtarlik.duzelt(y) ?: return@YaziPenceresi "Anahtar eksik"
         YzAyari.anahtarYaz(context, saglayici, a); anahtarAcik = false; degisti(); dene(); null
     }
     if (modelAcik) ModelSirasi(sunulan.orEmpty(), modeller, onKapat = { modelAcik = false }) { YzAyari.modellerYaz(context, saglayici, it); modelAcik = false; degisti() }
@@ -136,7 +134,7 @@ private fun TelefonGrubu() {
 
 /** Tek yazı kutulu pencere; [onKaydet] hata iletisi döndürürse kutu açık kalır. */
 @Composable
-private fun YaziPenceresi(baslik: String, ilk: String, ipucu: String, gizli: Boolean, not: String?, sil: (() -> Unit)? = null, onKapat: () -> Unit, onKaydet: (String) -> String?) {
+internal fun YaziPenceresi(baslik: String, ilk: String, ipucu: String, gizli: Boolean, not: String?, sil: (() -> Unit)? = null, onKapat: () -> Unit, onKaydet: (String) -> String?) {
     var yazi by remember { mutableStateOf(ilk) }
     var hata by remember { mutableStateOf<String?>(null) }
     AlertDialog(

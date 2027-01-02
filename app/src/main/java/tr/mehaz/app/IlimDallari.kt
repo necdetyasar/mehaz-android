@@ -4,7 +4,10 @@ package tr.mehaz.app
 data class AltDal(val id: String, val title: String)
 
 /** Ana ilim dalı ve alt dalları (docs/05_ARAMA_SOR/veri/taxonomy.json, K24). Eşliği birim test denetler. */
-data class IlimDali(val id: String, val title: String, val children: List<AltDal>)
+data class IlimDali(val id: String, val title: String, val children: List<AltDal>) {
+    /** Dalın tamamını anlatan kimlikler: alt dalları, alt dalı yoksa kendisi. */
+    val kapsam: Set<String> = children.map { it.id }.toSet().ifEmpty { setOf(id) }
+}
 
 object IlimDallari {
     val all = listOf(
@@ -56,6 +59,7 @@ object IlimDallari {
             "cat-12", "Diğer",
             listOf(AltDal("cat-12-01", "Felsefe"), AltDal("cat-12-02", "Dinler Tarihi"), AltDal("cat-12-03", "Vaaz ve Hutbe"), AltDal("cat-12-04", "Dua"), AltDal("cat-12-05", "Makale ve Tez"), AltDal("cat-12-06", "Sınıflandırılmamış")),
         ),
+        IlimDali("cat-13", "Kürtçe Eserler", emptyList()),
     )
 
     fun byId(id: String): IlimDali = all.first { it.id == id }
@@ -69,10 +73,10 @@ object IlimDallari {
     enum class Secim { YOK, KISMEN, TAMAMI }
 
     fun secim(dal: IlimDali, secili: Set<String>): Secim {
-        val n = dal.children.count { it.id in secili }
+        val n = dal.kapsam.count { it in secili }
         return when (n) {
             0 -> Secim.YOK
-            dal.children.size -> Secim.TAMAMI
+            dal.kapsam.size -> Secim.TAMAMI
             else -> Secim.KISMEN
         }
     }

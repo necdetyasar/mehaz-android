@@ -48,6 +48,12 @@ import androidx.compose.ui.unit.dp
 import tr.mehaz.app.core.designsystem.LocalMehazColors
 import tr.mehaz.app.core.designsystem.MehazIcons
 import tr.mehaz.app.core.designsystem.MehazTokens
+import tr.mehaz.app.core.designsystem.kalin
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.unit.sp
 
 @Composable
 fun ScreenColumn(padding: PaddingValues, content: @Composable ColumnScope.() -> Unit) {
@@ -137,7 +143,7 @@ fun MehazIconButton(@DrawableRes icon: Int, description: String, onClick: () -> 
  * sayfaya döner.
  */
 @Composable
-fun SubpageHeader(title: String, onBack: () -> Unit) {
+fun SubpageHeader(title: String, onBack: () -> Unit, sag: (@Composable () -> Unit)? = null) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         YuvarlakDugme(MehazIcons.arrowLeft, "Geri", onBack)
         Spacer(Modifier.width(MehazTokens.Space.M.dp))
@@ -147,8 +153,37 @@ fun SubpageHeader(title: String, onBack: () -> Unit) {
             style = MaterialTheme.typography.titleLarge,
             fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.semantics { heading() },
+            modifier = Modifier.weight(1f).semantics { heading() },
         )
+        sag?.invoke()
+    }
+}
+
+/** Eşit genişlikte sekmeler, tek hap içinde; büyük yazıda yazı küçülür, taşmaz. */
+@Composable
+internal fun <T> HapSekmeler(secenekler: List<Pair<T, String>>, secili: T, onSec: (T) -> Unit) {
+    Surface(shape = RoundedCornerShape(percent = 50), color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(4.dp).selectableGroup()) {
+            secenekler.forEach { (deger, ad) ->
+                val on = deger == secili
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 40.dp)
+                        .background(if (on) LocalMehazColors.current.selected else androidx.compose.ui.graphics.Color.Transparent, RoundedCornerShape(percent = 50))
+                        .selectable(selected = on, role = Role.Tab, onClick = { onSec(deger) })
+                        .padding(horizontal = 4.dp),
+                ) {
+                    BasicText(
+                        ad,
+                        style = MaterialTheme.typography.labelLarge.kalin().copy(color = MaterialTheme.colorScheme.onSurface),
+                        maxLines = 1,
+                        autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = MaterialTheme.typography.labelLarge.fontSize),
+                    )
+                }
+            }
+        }
     }
 }
 

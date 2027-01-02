@@ -87,11 +87,11 @@ internal fun SamileSayfasi(padding: PaddingValues, state: SamileState, ekleme: K
     val sirada = IceAktarma.kuyruk.mapNotNull { it.samile }.toSet()
     val suren = IceAktarma.samileNo.takeIf { IceAktarma.calisiyor || IceAktarma.duraklatildi }
     fun hal(no: Int) = when (no) {
-        suren -> SamileHali.SURUYOR
-        in sirada -> SamileHali.SIRADA
-        in eklenenler -> SamileHali.EKLI
-        in saklanan -> SamileHali.KALDIRILMIS
-        else -> SamileHali.YOK
+        suren -> IndirmeHali.SURUYOR
+        in sirada -> IndirmeHali.SIRADA
+        in eklenenler -> IndirmeHali.EKLI
+        in saklanan -> IndirmeHali.KALDIRILMIS
+        else -> IndirmeHali.YOK
     }
     fun al(l: List<SamileKitabi>) = IceAktarma.samileEkle(context, l)
     var toplu by remember { mutableStateOf<List<SamileKitabi>?>(null) }
@@ -147,7 +147,7 @@ internal fun SamileSayfasi(padding: PaddingValues, state: SamileState, ekleme: K
                         style = if (s.isEmpty()) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f),
                     )
-                    if (s.size > 1 && (state.sorgu.isNotBlank() || state.dal != null)) TextButton(onClick = { toplu = s.filter { hal(it.no) == SamileHali.YOK || hal(it.no) == SamileHali.KALDIRILMIS } }) { Text("Hepsini indir") }
+                    if (s.size > 1 && (state.sorgu.isNotBlank() || state.dal != null)) TextButton(onClick = { toplu = s.filter { hal(it.no) == IndirmeHali.YOK || hal(it.no) == IndirmeHali.KALDIRILMIS } }) { Text("Hepsini indir") }
                 }
             }
             items(s, key = { it.no }) { k -> SamileSatiri(k, hal(k.no), onAl = { al(listOf(k)) }) { state.kitap = k.no } }
@@ -164,11 +164,21 @@ internal fun SamileSayfasi(padding: PaddingValues, state: SamileState, ekleme: K
     }
 }
 
-/** Şamile kitabının telefondaki hâli. */
-internal enum class SamileHali { YOK, SIRADA, SURUYOR, EKLI, KALDIRILMIS }
+/** İndirilebilen kitabın telefondaki hâli. */
+internal enum class IndirmeHali { YOK, SIRADA, SURUYOR, EKLI, KALDIRILMIS }
+
+/** Satırın sağındaki düğme ya da işaret. */
+@Composable
+internal fun IndirmeDugmesi(hal: IndirmeHali, onAl: () -> Unit, onCikar: () -> Unit) = when (hal) {
+    IndirmeHali.YOK -> MehazIconButton(MehazIcons.indir, "İndir", onClick = onAl)
+    IndirmeHali.KALDIRILMIS -> MehazIconButton(MehazIcons.refresh, "Geri yükle", onClick = onAl)
+    IndirmeHali.SIRADA -> MehazIconButton(MehazIcons.close, "Sıradan çıkar", onClick = onCikar)
+    IndirmeHali.SURUYOR -> Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) }
+    IndirmeHali.EKLI -> Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { Icon(painterResource(MehazIcons.check), contentDescription = "Kütüphanede", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp)) }
+}
 
 @Composable
-private fun SamileSatiri(k: SamileKitabi, hal: SamileHali, onAl: () -> Unit, onAc: () -> Unit) {
+private fun SamileSatiri(k: SamileKitabi, hal: IndirmeHali, onAl: () -> Unit, onAc: () -> Unit) {
     Surface(shape = RoundedCornerShape(MehazTokens.Radius.CARD.dp), color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.clickable(role = Role.Button, onClick = onAc).padding(end = MehazTokens.Space.XS.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(
@@ -180,20 +190,14 @@ private fun SamileSatiri(k: SamileKitabi, hal: SamileHali, onAl: () -> Unit, onA
             val alt = samileAlti(k)
             if (alt.isNotEmpty()) Text(alt, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-            when (hal) {
-                SamileHali.YOK -> MehazIconButton(MehazIcons.indir, "İndir", onClick = onAl)
-                SamileHali.KALDIRILMIS -> MehazIconButton(MehazIcons.refresh, "Geri yükle", onClick = onAl)
-                SamileHali.SIRADA -> MehazIconButton(MehazIcons.close, "Sıradan çıkar") { IceAktarma.kuyruk.firstOrNull { it.samile == k.no }?.let { IceAktarma.kuyruktanCikar(it.no) } }
-                SamileHali.SURUYOR -> Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) }
-                SamileHali.EKLI -> Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { Icon(painterResource(MehazIcons.check), contentDescription = "Kütüphanede", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp)) }
-            }
+            IndirmeDugmesi(hal, onAl) { IceAktarma.kuyruk.firstOrNull { it.samile == k.no }?.let { IceAktarma.kuyruktanCikar(it.no) } }
         }
     }
 }
 
 /** Kitabın bilgisi; indirme ya da geri yükleme. */
 @Composable
-private fun SamileKitapSayfasi(padding: PaddingValues, k: SamileKitabi, hal: SamileHali, ekleme: KitapEkleme, onAyrinti: () -> Unit, onAl: () -> Unit, onMuellif: (String) -> Unit, onBack: () -> Unit) {
+private fun SamileKitapSayfasi(padding: PaddingValues, k: SamileKitabi, hal: IndirmeHali, ekleme: KitapEkleme, onAyrinti: () -> Unit, onAl: () -> Unit, onMuellif: (String) -> Unit, onBack: () -> Unit) {
     ScreenColumn(padding) {
         SubpageHeader(k.turkceAd ?: "Kitap", onBack)
         EklemeSatiri(ekleme, onAyrinti)
@@ -213,10 +217,10 @@ private fun SamileKitapSayfasi(padding: PaddingValues, k: SamileKitabi, hal: Sam
             }
         }
         when (hal) {
-            SamileHali.EKLI -> Text("Kütüphanede", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
-            SamileHali.SIRADA -> Text("Sırada", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            SamileHali.SURUYOR -> Unit
-            else -> Button(onClick = onAl, modifier = Modifier.fillMaxWidth()) { Text(if (hal == SamileHali.YOK) "İndir" else "Geri yükle") }
+            IndirmeHali.EKLI -> Text("Kütüphanede", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+            IndirmeHali.SIRADA -> Text("Sırada", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            IndirmeHali.SURUYOR -> Unit
+            else -> Button(onClick = onAl, modifier = Modifier.fillMaxWidth()) { Text(if (hal == IndirmeHali.YOK) "İndir" else "Geri yükle") }
         }
         Not("Kişisel kullanım içindir", modifier = Modifier)
     }

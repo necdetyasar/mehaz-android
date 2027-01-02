@@ -122,6 +122,35 @@ object BelgeMetni {
         return if (arapca > latin) "ar" else "tr"
     }
 
+    /** Metnin yazısı ("tr" soldan, "ar" sağdan) ve Kürtçe olup olmadığı. */
+    data class Dil(val yazi: String, val kurtce: Boolean) {
+        val kod: String get() = if (kurtce) "ku" else yazi
+    }
+
+    /**
+     * Kürtçe, harflerinden tanınır: Latin yazıda ê ve w/x/q sıktır, Türkçede yoktur; Arap yazısında ێ ڤ ۆ ڕ ڵ yalnız Kürtçededir.
+     * Az metinde karar verilmez.
+     */
+    fun dilBul(metin: CharSequence): Dil {
+        val yazi = dil(metin)
+        var harf = 0
+        var e = 0
+        var wxq = 0
+        var ozel = 0
+        for (i in 0 until minOf(metin.length, 400_000)) {
+            val c = metin[i]
+            if (!c.isLetter() || arapcaHarf(c) != (yazi == "ar")) continue
+            harf++
+            when (c) {
+                'ê', 'Ê' -> e++
+                'w', 'x', 'q', 'W', 'X', 'Q' -> wxq++
+                'ێ', 'ڤ', 'ۆ', 'ڕ', 'ڵ' -> ozel++
+            }
+        }
+        if (harf < 200) return Dil(yazi, false)
+        return Dil(yazi, if (yazi == "ar") ozel * 50 > harf else e * 50 > harf && wxq * 50 > harf)
+    }
+
     fun arapcaHarf(c: Char): Boolean =
         c in '\u0600'..'\u06FF' || c in '\u0750'..'\u077F' || c in '\u08A0'..'\u08FF' || c in '\uFB50'..'\uFDFF' || c in '\uFE70'..'\uFEFF'
 

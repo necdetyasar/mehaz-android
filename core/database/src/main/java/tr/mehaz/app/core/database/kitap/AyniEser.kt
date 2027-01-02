@@ -58,8 +58,9 @@ object AyniEser {
 
     /** [kitap] için uygulamanın kendi bulduğu öbür dildeki kitap. */
     fun oneri(kitap: KitapKaydi, digerleri: List<KitapKaydi>): KitapKaydi? {
+        if (kitap.kurtce) return null
         val e = Eser(kitap)
-        return digerleri.firstOrNull { d -> d.dil != kitap.dil && d.id != kitap.id && Eser(d).let { if (kitap.dil == "tr") adlardan(e, it) else adlardan(it, e) } }
+        return digerleri.firstOrNull { d -> d.dil != kitap.dil && !d.kurtce && d.id != kitap.id && Eser(d).let { if (kitap.dil == "tr") adlardan(e, it) else adlardan(it, e) } }
     }
 
     /** Aynı eser olan kitaplar: kitap → kümesinin adı. Eşi olmayan kitap yoktur. Büyük kütüphanede saniyeler sürebilir; arka planda çağrılır. */
@@ -71,7 +72,7 @@ object AyniEser {
         // Öbür kitapta "Yok" denmişse bağ kalkar.
         for (k in kitaplar) k.ayniEser?.let { es -> if ((kayit[es] ?: return@let).ayniEser != "") bagla(k.id, es) }
         // Seçilmemiş kitaplar adlarından; Arapçalar adın ilk kelimesine göre toplanır, tutmayan ada hiç bakılmaz.
-        val bos = kitaplar.filter { it.ayniEser == null }
+        val bos = kitaplar.filter { it.ayniEser == null && !it.kurtce }
         val arapca = bos.filter { it.dil == "ar" }.map(::Eser)
         val ilkler = arapca.groupBy { it.ilkler }
         for (t in bos.filter { it.dil == "tr" }.map(::Eser)) for ((w, l) in ilkler) {

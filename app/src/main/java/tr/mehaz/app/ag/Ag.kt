@@ -9,12 +9,13 @@ import java.net.SocketTimeoutException
 import java.net.URI
 
 /**
- * Uygulamanın internete çıkan tek yeri (K100). Üç iş yapar: [Is.KITAP] Şamile arşivinden bir dosya indirir, [Is.MODELLER] ve
- * [Is.SOHBET] kullanıcının girdiği yapay zekâ adresine gider. Başka adres [izinli]'den geçmez; başka dosyada ağ kodu
- * yazılmaz (`AgTest` denetler). İşlevler bekletir: ana iş parçacığında çağrılmaz.
+ * Uygulamanın internete çıkan tek yeri (K100, K106). Dört iş yapar: [Is.DOSYA] Hugging Face'teki bir depodan kitap ya da model
+ * indirir, [Is.BILGI] aynı sitenin listesini okur, [Is.MODELLER] ve [Is.SOHBET] kullanıcının girdiği yapay zekâ adresine gider.
+ * Başka adres [izinli]'den geçmez; Hugging Face'e hiçbir şey yazılmaz. Başka dosyada ağ kodu yazılmaz (`AgTest` denetler).
+ * İşlevler bekletir: ana iş parçacığında çağrılmaz.
  */
 object Ag {
-    enum class Is { KITAP, MODELLER, SOHBET }
+    enum class Is { DOSYA, BILGI, MODELLER, SOHBET }
 
     /** HTTP durumu yerine dönen sonuçlar. */
     const val AG_YOK = -1
@@ -23,41 +24,48 @@ object Ag {
     /** İnternet var gibi ama sunucuya ulaşılamadı ya da bağlantı koptu. */
     const val KOPTU = -4
 
-    /** İndirilebilen tek yer: Şamile veri kümesi. */
-    const val KITAP_KOKU = "https://huggingface.co/datasets/AuthenticIlm/Shamela4_Full_DB/resolve/"
+    const val HF = "huggingface.co"
+    private val DOSYA_YOLU = Regex("^/(datasets/)?[\\w.-]+/[\\w.-]+/resolve/[\\w.-]+/.+")
+    private val BILGI_YOLU = Regex("^/api/(whoami-v2|datasets|models)(/.*)?$")
 
     private const val EN_BUYUK_GOVDE = 800_000
     private const val EN_BUYUK_CEVAP = 4 * 1024 * 1024
     private const val BAGLANMA_MS = 10_000
     private const val INDIRME_MS = 60_000
+    private const val BILGI_MS = 30_000
+    private val SONRAKI = Regex("<([^>]+)>;\\s*rel=\"next\"")
     private const val YER_PAYI = 50L * 1024 * 1024
 
     /** Kopan istek bu aralarla yeniden gönderilir (ms). */
     private val ARALAR = longArrayOf(400, 1500)
 
-    /** [durum]: HTTP durumu ya da [AG_YOK], [KOPTU], [ZAMAN_ASIMI], [IZINSIZ]. */
-    class Cevap(val durum: Int, val metin: String)
+    /** [durum]: HTTP durumu ya da [AG_YOK], [KOPTU], [ZAMAN_ASIMI], [IZINSIZ]. [sonraki]: listenin devamının adresi. */
+    class Cevap(val durum: Int, val metin: String, val sonraki: String? = null)
 
-    /** Bağlantı düzelince aynı iş yeniden denenebilir. */
-    class AgSorunu(mesaj: String, neden: Throwable? = null) : IOException(mesaj, neden)
+    /** Bağlantı düzelince aynı iş yeniden denenebilir. [bekle]: sunucunun istediği süre (sn). */
+    class AgSorunu(mesaj: String, neden: Throwable? = null, val bekle: Int = 0) : IOException(mesaj, neden)
+
+    /** Sunucu dosyayı vermedi (yok, izin yok). */
+    class Verilmedi(val durum: Int) : IOException("İndirilemedi ($durum).")
 
     fun izinli(i: Is, adres: String): Boolean {
         val u = runCatching { URI(adres) }.getOrNull() ?: return false
         if (u.scheme != "https" || u.host.isNullOrEmpty() || u.userInfo != null) return false
         return when (i) {
-            Is.KITAP -> adres.startsWith(KITAP_KOKU) && u.normalize() == u
+            Is.DOSYA -> u.host == HF && u.port == -1 && DOSYA_YOLU.matches(u.path.orEmpty()) && u.normalize() == u
+            Is.BILGI -> u.host == HF && u.port == -1 && BILGI_YOLU.matches(u.path.orEmpty()) && u.normalize() == u
             Is.MODELLER -> u.path.orEmpty().endsWith("/models")
             Is.SOHBET -> u.path.orEmpty().endsWith("/chat/completions")
         }
     }
 
-    private fun ac(i: Is, adres: String, sure: Int): HttpURLConnection =
+    private fun ac(adres: String, sure: Int): HttpURLConnection =
         (URI(adres).toURL().openConnection() as HttpURLConnection).apply {
             connectTimeout = minOf(sure, BAGLANMA_MS)
             readTimeout = sure
             useCaches = false
-            // Anahtar yalnız kullanıcının yazdığı adrese gider; yönlendirme izlenmez. Kitap dosyası depodan yönlendirilir.
-            instanceFollowRedirects = i == Is.KITAP
+            // Anahtar yalnız girildiği adrese gider; yönlendirme kendiliğinden izlenmez ([indir] anahtarsız izler).
+            instanceFollowRedirects = false
             setRequestProperty("User-Agent", "kitap-okuyucu")
         }
 
@@ -68,7 +76,14 @@ object Ag {
         val g = govde?.toByteArray(Charsets.UTF_8)
         require((g?.size ?: 0) <= EN_BUYUK_GOVDE) { "istek çok uzun" }
         val son = System.nanoTime() + sure * 1_000_000L
-        return tekrarla(ARALAR) { bir(i, adres, anahtar, g, sure, son) }
+        return tekrarla(ARALAR) { bir(adres, anahtar, g, sure, son) }
+    }
+
+    /** Hugging Face'in listesi: depodaki kitaplar, modeller. */
+    fun bilgi(adres: String, anahtar: String = "", sure: Int = BILGI_MS): Cevap {
+        if (!izinli(Is.BILGI, adres)) return Cevap(IZINSIZ, "")
+        val son = System.nanoTime() + sure * 1_000_000L
+        return tekrarla(ARALAR) { bir(adres, anahtar, null, sure, son) }
     }
 
     /** Kopan bağlantıda [is_] yeniden yapılır; öteki sonuçlar (zaman aşımı dahil) olduğu gibi döner. */
@@ -81,11 +96,11 @@ object Ag {
         return is_()
     }
 
-    private fun bir(i: Is, adres: String, anahtar: String, g: ByteArray?, sure: Int, son: Long): Cevap {
+    private fun bir(adres: String, anahtar: String, g: ByteArray?, sure: Int, son: Long): Cevap {
         var b: HttpURLConnection? = null
         var baglandi = false
         return try {
-            b = ac(i, adres, sure)
+            b = ac(adres, sure)
             // Her istek yeni bağlantı açar: telefonun sakladığı eski bağlantıyı sunucu kapatmış olabilir, o da "internet yok" sanılıyordu.
             b.setRequestProperty("Connection", "close")
             if (anahtar.isNotEmpty()) b.setRequestProperty("Authorization", "Bearer $anahtar")
@@ -103,7 +118,7 @@ object Ag {
             val durum = b.responseCode
             val girdi = if (durum in 200..299) b.inputStream else b.errorStream
             val metin = girdi?.use { oku(it, son) } ?: ByteArray(0)
-            Cevap(durum, String(metin, Charsets.UTF_8))
+            Cevap(durum, String(metin, Charsets.UTF_8), b.getHeaderField("Link")?.let { SONRAKI.find(it)?.groupValues?.get(1) })
         } catch (e: SocketTimeoutException) {
             Cevap(if (baglandi) ZAMAN_ASIMI else KOPTU, "")
         } catch (e: java.net.UnknownHostException) {
@@ -128,50 +143,96 @@ object Ag {
         }
     }
 
-    /** Dosyayı [hedef]e indirir. Yarım inen dosya silinir. [ilerleme]: inen, toplam (bilinmiyorsa null). */
-    fun indir(adres: String, hedef: File, iptalMi: () -> Boolean, ilerleme: (Long, Long?) -> Unit) {
-        if (!izinli(Is.KITAP, adres)) throw IOException("İndirilemedi.")
-        val b = ac(Is.KITAP, adres, INDIRME_MS)
-        try {
-            b.setRequestProperty("Accept-Encoding", "identity")
-            val durum = try {
-                b.responseCode
-            } catch (e: SocketTimeoutException) {
-                throw AgSorunu("Sunucu cevap vermedi.", e)
-            } catch (e: IOException) {
-                throw AgSorunu(if (e is java.net.UnknownHostException) "İnternet yok." else "Bağlantı kurulamadı.", e)
+    private val SHA256 = Regex("[0-9a-f]{64}")
+    private const val EN_COK_YONLENDIRME = 5
+
+    /** İnen dosyanın sunucudaki kimliği; yarım dosya ancak aynı kimlikle sürdürülür. */
+    private fun iz(hedef: File) = File(hedef.path + ".iz")
+
+    /**
+     * Dosyayı [hedef]e indirir. Yarım inen dosya kalır, aynı dosya yeniden istenince kaldığı yerden sürer. [anahtar] yalnız
+     * Hugging Face'e gider, dosyanın durduğu sunucuya gitmez. [ilerleme]: inen, toplam (bilinmiyorsa null).
+     * Sunucu dosyanın SHA-256 özetini verdiyse o döner.
+     */
+    fun indir(adres: String, hedef: File, anahtar: String = "", iptalMi: () -> Boolean, ilerleme: (Long, Long?) -> Unit): String? {
+        if (!izinli(Is.DOSYA, adres)) throw IOException("İndirilemedi.")
+        var bas = if (iz(hedef).isFile) hedef.length() else 0L
+        while (true) {
+            var b = istek(adres, anahtar, bas)
+            try {
+                var kimlik = b.getHeaderField("X-Linked-ETag")
+                val boy = b.getHeaderField("X-Linked-Size")?.toLongOrNull()
+                var kalan = EN_COK_YONLENDIRME
+                while (b.responseCode in 300..399) {
+                    val yeni = b.getHeaderField("Location")?.let { runCatching { b.url.toURI().resolve(it) }.getOrNull() }
+                    if (yeni == null || yeni.scheme != "https" || kalan-- == 0) throw IOException("İndirilemedi.")
+                    b.disconnect()
+                    b = istek(yeni.toString(), anahtar.takeIf { yeni.host == HF }.orEmpty(), bas)
+                    kimlik = kimlik ?: b.getHeaderField("X-Linked-ETag")
+                }
+                val durum = b.responseCode
+                if (durum == 429 || durum >= 500) throw AgSorunu("Sunucu yoğun.", bekle = bekleme(b.getHeaderField("Retry-After"), b.getHeaderField("RateLimit")))
+                if (durum !in 200..299 && durum != 416) throw Verilmedi(durum)
+                // İstenen yerden sonrası yoksa (416) dosya ya tamamdır ya da sunucuda değişmiştir; bu cevapta dosyanın kimliği yazmaz.
+                val bitmis = durum == 416 && (boy ?: b.getHeaderField("Content-Range")?.substringAfter('/')?.toLongOrNull()) == bas
+                kimlik = (kimlik ?: b.getHeaderField("ETag").takeIf { durum != 416 })?.removePrefix("W/")?.trim('"')
+                if (bitmis && kimlik == null) kimlik = iz(hedef).readText()
+                // Yarım dosya başka bir dosyanınsa ya da sunucuda değiştiyse baştan iner.
+                if (durum == 416 && !bitmis || bas > 0 && iz(hedef).readText() != kimlik) {
+                    if (bas == 0L) throw Verilmedi(durum)
+                    hedef.delete()
+                    iz(hedef).delete()
+                    bas = 0
+                    continue
+                }
+                if (durum != 416) {
+                    if (durum != 206) bas = 0
+                    val toplam = b.contentLengthLong.takeIf { it >= 0 }?.plus(bas)
+                    if (toplam != null && toplam - bas + YER_PAYI > (hedef.absoluteFile.parentFile?.usableSpace ?: 0)) throw IOException("Yer yetmiyor.")
+                    if (kimlik != null) iz(hedef).writeText(kimlik) else iz(hedef).delete()
+                    kaydet(b.inputStream, toplam, hedef, bas, iptalMi, ilerleme)
+                }
+                iz(hedef).delete()
+                return kimlik?.takeIf(SHA256::matches)
+            } finally {
+                b.disconnect()
             }
-            if (durum == 429 || durum >= 500) throw AgSorunu("Sunucu yoğun.")
-            if (durum !in 200..299) throw IOException("İndirilemedi ($durum).")
-            val toplam = b.contentLengthLong.takeIf { it > 0 }
-            if (toplam != null && toplam + YER_PAYI > (hedef.absoluteFile.parentFile?.usableSpace ?: 0)) throw IOException("Yer yetmiyor.")
-            kaydet(b.inputStream, toplam, hedef, iptalMi, ilerleme)
-        } finally {
-            b.disconnect()
         }
     }
 
-    /** Bağlantı hatası [AgSorunu]'dur; dosyaya yazma hatası (yer bitti) değildir, yeniden denenmez. */
-    internal fun kaydet(girdi: InputStream, toplam: Long?, hedef: File, iptalMi: () -> Boolean, ilerleme: (Long, Long?) -> Unit) {
-        var tamam = false
+    private fun istek(adres: String, anahtar: String, bas: Long): HttpURLConnection {
+        val b = ac(adres, INDIRME_MS)
+        b.setRequestProperty("Accept-Encoding", "identity")
+        if (anahtar.isNotEmpty()) b.setRequestProperty("Authorization", "Bearer $anahtar")
+        if (bas > 0) b.setRequestProperty("Range", "bytes=$bas-")
         try {
-            var inen = 0L
-            var son = 0L
-            hedef.outputStream().use { o ->
-                val tampon = ByteArray(1 shl 16)
-                while (true) {
-                    if (iptalMi()) throw IptalEdildi()
-                    val n = try { girdi.read(tampon) } catch (e: IOException) { throw AgSorunu("Bağlantı koptu.", e) }
-                    if (n < 0) break
-                    o.write(tampon, 0, n)
-                    inen += n
-                    if (inen - son >= 1 shl 18) { son = inen; ilerleme(inen, toplam) }
-                }
-            }
-            if (toplam != null && inen != toplam) throw AgSorunu("Bağlantı koptu.")
-            tamam = true
-        } finally {
-            if (!tamam) hedef.delete()
+            b.responseCode
+        } catch (e: IOException) {
+            b.disconnect()
+            throw AgSorunu(if (e is SocketTimeoutException) "Sunucu cevap vermedi." else if (e is java.net.UnknownHostException) "İnternet yok." else "Bağlantı kurulamadı.", e)
         }
+        return b
+    }
+
+    /** Sunucunun istediği bekleme (sn): `Retry-After` ya da `RateLimit: "api";r=0;t=91`. */
+    internal fun bekleme(sonra: String?, sinir: String?): Int =
+        (sonra?.trim()?.toIntOrNull() ?: sinir?.let { Regex(";\\s*t=(\\d+)").find(it)?.groupValues?.get(1)?.toIntOrNull() } ?: 0).coerceIn(0, 300)
+
+    /** [bas]: dosyada zaten duran bayt. Bağlantı hatası [AgSorunu]'dur; dosyaya yazma hatası (yer bitti) değildir, yeniden denenmez. */
+    internal fun kaydet(girdi: InputStream, toplam: Long?, hedef: File, bas: Long, iptalMi: () -> Boolean, ilerleme: (Long, Long?) -> Unit) {
+        var inen = bas
+        var son = bas
+        java.io.FileOutputStream(hedef, bas > 0).use { o ->
+            val tampon = ByteArray(1 shl 16)
+            while (true) {
+                if (iptalMi()) throw IptalEdildi()
+                val n = try { girdi.read(tampon) } catch (e: IOException) { throw AgSorunu("Bağlantı koptu.", e) }
+                if (n < 0) break
+                o.write(tampon, 0, n)
+                inen += n
+                if (inen - son >= 1 shl 18) { son = inen; ilerleme(inen, toplam) }
+            }
+        }
+        if (toplam != null && inen != toplam) throw AgSorunu("Bağlantı koptu.")
     }
 }

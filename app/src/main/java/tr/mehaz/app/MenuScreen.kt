@@ -59,12 +59,13 @@ import tr.mehaz.app.core.designsystem.MehazTokens
 import tr.mehaz.app.core.designsystem.kalin
 
 /**
- * Ayarlar sekmesinin sayfaları (3.3.1, K86): kökte Görünüm · Yapay zekâ, Arama, Okuma · Yedekleme, Depolama, Bakım ·
+ * Ayarlar sekmesinin sayfaları (3.3.1, K86): kökte Görünüm · Yapay zekâ, Kitap deposu, Arama, Okuma · Yedekleme, Depolama, Bakım ·
  * Hakkında; diğerleri bunların alt sayfasıdır. Yeni ayar bu gruplardan birine girer; aynı iş iki sayfada bulunmaz.
  */
 enum class MenuSayfa(val title: String) {
     GORUNUM("Görünüm"),
     YAPAY_ZEKA("Yapay zekâ"),
+    KITAP_DEPOSU("Kitap deposu"),
     ARAMA("Arama"),
     OKUMA("Okuma"),
     YEDEKLEME("Yedekleme"),
@@ -144,6 +145,7 @@ fun MenuScreen(
         when (sayfa) {
             MenuSayfa.GORUNUM -> GorunumSayfasi(theme, onThemeChange, glassUserEnabled, onGlassUserEnabledChange, glassExplanation)
             MenuSayfa.YAPAY_ZEKA -> YzSayfasi()
+            MenuSayfa.KITAP_DEPOSU -> KitapDeposuSayfasi()
             MenuSayfa.ARAMA -> AramaAyarSayfasi(onYapayZeka = { ac(MenuSayfa.YAPAY_ZEKA) })
             MenuSayfa.OKUMA -> OkumaSayfasi()
             MenuSayfa.YEDEKLEME -> YedekKarti()
@@ -346,7 +348,7 @@ private fun DefterimListesi(padding: PaddingValues, state: MenuState, onOpenKayi
                 onClear = { state.defterSorgu = "" },
                 height = 48.dp,
             )
-            if (!arama) BolumSekmeleri(state)
+            if (!arama) HapSekmeler(DefterBolumu.entries.map { it to it.label }, state.defterBolumu) { state.defterBolumu = it }
             if (hazir != null && hepsi.isEmpty() && !arama) Text(
                 when (bolum) {
                     DefterBolumu.NOTLAR -> "Henüz not yok"
@@ -474,39 +476,6 @@ private fun DefterimListesi(padding: PaddingValues, state: MenuState, onOpenKayi
 
 /** Renk süzgeci yalnız vurgu ve notlarda (yer imi ve pasajın rengi yok). */
 private fun DefterBolumu.renkVar() = this == DefterBolumu.NOTLAR || this == DefterBolumu.VURGULAR
-
-@Composable
-private fun BolumSekmeleri(state: MenuState) {
-    val extra = LocalMehazColors.current
-    // Tek sırada eşit dört bölüm; büyük yazıda yazı küçülür, taşmaz.
-    Surface(
-        shape = RoundedCornerShape(percent = 50),
-        color = MaterialTheme.colorScheme.surface,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(Modifier.padding(4.dp).selectableGroup()) {
-            DefterBolumu.entries.forEach { bolum ->
-                val on = state.defterBolumu == bolum
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 40.dp)
-                        .background(if (on) extra.selected else Color.Transparent, RoundedCornerShape(percent = 50))
-                        .selectable(selected = on, role = Role.Tab, onClick = { state.defterBolumu = bolum })
-                        .padding(horizontal = 4.dp),
-                ) {
-                    BasicText(
-                        bolum.label,
-                        style = MaterialTheme.typography.labelLarge.kalin().copy(color = MaterialTheme.colorScheme.onSurface),
-                        maxLines = 1,
-                        autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = MaterialTheme.typography.labelLarge.fontSize),
-                    )
-                }
-            }
-        }
-    }
-}
 
 @Composable
 private fun EserBasligi(liste: List<Defter.Kayit>) {

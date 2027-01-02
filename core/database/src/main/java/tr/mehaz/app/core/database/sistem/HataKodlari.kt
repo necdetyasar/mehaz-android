@@ -75,8 +75,8 @@ object HataKodlari {
     /** Kitap ekleme adımları (kayıtta sayı olarak durur). */
     val ADIMLAR = listOf("dosya", "tur", "metin", "ocr", "arapca", "duzen", "kunye", "yaz", "dizin", "ozgun")
     private val ADIM_ADLARI = listOf("Dosya kopyalama", "Dosya türü", "Sayfaları okuma", "OCR", "Yazı tipi denetimi", "Paragraf düzeni", "Kaynak bilgileri", "Kütüphaneye yazma", "Arama dizini", "Orijinal dosya")
-    val TURLER = listOf("MEHAZ", "PDF", "TXT", "MD", "EPUB", "DOCX", "OPENITI", "GORSEL", "SAMILE")
-    private val TUR_ADLARI = listOf("Me'haz kütüphanesi", "PDF", "TXT", "Markdown", "EPUB", "Word", "OpenITI", "Fotoğraf", "Şamile")
+    val TURLER = listOf("MEHAZ", "PDF", "TXT", "MD", "EPUB", "DOCX", "OPENITI", "GORSEL", "SAMILE", "HTML")
+    private val TUR_ADLARI = listOf("Me'haz kütüphanesi", "PDF", "TXT", "Markdown", "EPUB", "Word", "OpenITI", "Fotoğraf", "Şamile", "HTML")
 
     /** Adımın ya da türün kayıttaki numarası (1'den); bilinmiyorsa 0. */
     fun adimNo(anahtar: String?): Long = (ADIMLAR.indexOf(anahtar) + 1).toLong()

@@ -27,7 +27,7 @@ class BuyukKutuphaneTest {
     @Test fun herKitabinAdresiIzinliYerde() {
         val l = File("src/main/assets/samile/liste.tsv").inputStream().use(SamileListesi::oku)
         assertTrue(l.kitaplar.size > 5000)
-        for (k in l.kitaplar) assertTrue(k.yol, Ag.izinli(Ag.Is.KITAP, SamileListesi.adres(k)))
+        for (k in l.kitaplar) assertTrue(k.yol, Ag.izinli(Ag.Is.DOSYA, SamileListesi.adres(k)))
     }
 
     @Test fun klasordenYalnizKitaplar() {

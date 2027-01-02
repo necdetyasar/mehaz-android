@@ -16,7 +16,7 @@ data class AramaSuzgeci(
     fun uyar(k: KitapKaydi): Boolean =
         (muellifler.isEmpty() || muellifAnahtari(k) in muellifler) &&
             (eserler.isEmpty() || k.id in eserler) &&
-            (diller.isEmpty() || k.dil in diller || (k.karma && "ar" in diller))
+            (diller.isEmpty() || k.dilKodu in diller || (k.karma && "ar" in diller))
 
     fun uygula(kitaplar: List<KitapKaydi>): List<KitapKaydi> = if (bos) kitaplar else kitaplar.filter(::uyar)
 
@@ -46,8 +46,10 @@ data class AramaSuzgeci(
     }
 
     companion object {
-        /** Kitap dilleri (KitapKaydi.dil) ve adları. */
-        val DILLER = listOf("ar" to "Arapça", "tr" to "Türkçe")
+        /** Kitap dilleri (KitapKaydi.dilKodu) ve adları. */
+        val DILLER = listOf("tr" to "Türkçe", "ar" to "Arapça", "ku" to "Kürtçe")
+
+        fun dilAdi(kod: String): String = DILLER.firstOrNull { it.first == kod }?.second ?: "Türkçe"
 
         /** Müellifi yazılmamış kitaplar tek grupta: anahtar boş metin. */
         fun muellifAnahtari(k: KitapKaydi): String = k.muellif?.trim().orEmpty()
@@ -67,9 +69,10 @@ data class AramaSuzgeci(
 
 /** Araştır › Dil (3.0.0, K76): kitabın diline göre; boş küme = hepsi. */
 enum class DilSecimi(val ad: String, val aciklama: String, val diller: Set<String>) {
-    HEPSI("Hepsi", "Türkçe ve Arapça kitaplarda", emptySet()),
+    HEPSI("Hepsi", "Bütün dillerde", emptySet()),
     TURKCE("Türkçe", "Yalnız Türkçe kitaplarda", setOf("tr")),
     ARAPCA("Arapça", "Yalnız Arapça kitaplarda", setOf("ar")),
+    KURTCE("Kürtçe", "Yalnız Kürtçe kitaplarda", setOf("ku")),
     ;
 
     companion object {

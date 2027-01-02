@@ -322,6 +322,12 @@
           "title": "Sınıflandırılmamış"
         }
       ]
+    },
+    {
+      "id": "cat-13",
+      "title": "Kürtçe Eserler",
+      "coverColor": "#2F5A4A",
+      "children": []
     }
   ]
 }

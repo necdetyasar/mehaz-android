@@ -1,23 +1,12 @@
 package tr.mehaz.app.yz
 
 import android.content.Context
-import android.security.keystore.KeyGenParameterSpec
-import android.security.keystore.KeyProperties
-import android.util.Base64
-import android.util.Log
-import java.security.KeyStore
-import javax.crypto.Cipher
-import javax.crypto.KeyGenerator
-import javax.crypto.SecretKey
-import javax.crypto.spec.GCMParameterSpec
 
 /**
- * Ayarlar › Yapay zekâ (K99, K101): sağlayıcı, adres, modeller ve anahtar. Anahtar koda ve yedeğe girmez; telefonun güvenli
- * donanımındaki şifreyle kapatılıp saklanır, yalnız istek anında açılır.
+ * Ayarlar › Yapay zekâ (K99, K101): sağlayıcı, adres, modeller ve anahtar. Anahtar koda ve yedeğe girmez, şifreli
+ * saklanır ([Anahtarlik]).
  */
 object YzAyari {
-    private const val SIFRE = "mehaz-tercume"
-    private const val ETIKET = "YzAyari"
     private fun kayit(c: Context) = c.getSharedPreferences("tercume", Context.MODE_PRIVATE)
 
     @Volatile private var tarifler: List<SaglayiciTarifi>? = null
@@ -42,27 +31,9 @@ object YzAyari {
 
     fun anahtarVar(c: Context, s: SaglayiciTarifi = secili(c)): Boolean = kayit(c).contains("anahtar-${s.kimlik}")
 
-    fun anahtarYaz(c: Context, s: SaglayiciTarifi, anahtar: String?) {
-        if (anahtar.isNullOrBlank()) { kayit(c).edit().remove("anahtar-${s.kimlik}").apply(); return }
-        val sifreci = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE, sifre()) }
-        val kapali = sifreci.iv + sifreci.doFinal(anahtar.trim().toByteArray())
-        kayit(c).edit().putString("anahtar-${s.kimlik}", Base64.encodeToString(kapali, Base64.NO_WRAP)).apply()
-    }
+    fun anahtarYaz(c: Context, s: SaglayiciTarifi, anahtar: String?) = Anahtarlik.yaz(kayit(c), "anahtar-${s.kimlik}", anahtar)
 
-    private fun anahtar(c: Context, s: SaglayiciTarifi): String? {
-        val b = kayit(c).getString("anahtar-${s.kimlik}", null)?.let { Base64.decode(it, Base64.NO_WRAP) } ?: return null
-        return try {
-            Cipher.getInstance("AES/GCM/NoPadding").run {
-                init(Cipher.DECRYPT_MODE, sifre(), GCMParameterSpec(128, b, 0, IV))
-                String(doFinal(b, IV, b.size - IV))
-            }
-        } catch (e: java.security.GeneralSecurityException) {
-            // Telefonun şifresi sıfırlanmışsa anahtar açılamaz; yeniden girilir.
-            Log.w(ETIKET, "anahtar açılamadı", e)
-            anahtarYaz(c, s, null)
-            null
-        }
-    }
+    private fun anahtar(c: Context, s: SaglayiciTarifi): String? = Anahtarlik.oku(kayit(c), "anahtar-${s.kimlik}")
 
     /**
      * İşin modelleri: önce tarifteki işe özel liste, sonra kullanıcının sırası. Hazırlık binlerce istektir; yalnız tarifte onun için
@@ -95,20 +66,5 @@ object YzAyari {
     fun baglantiDenemesi(c: Context): Pair<String, String>? {
         val s = secili(c)
         return adres(c, s).ifEmpty { return null } to (anahtar(c, s) ?: return null)
-    }
-
-    private const val IV = 12
-
-    @Synchronized
-    private fun sifre(): SecretKey {
-        val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-        (ks.getKey(SIFRE, null) as? SecretKey)?.let { return it }
-        return KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore").run {
-            init(
-                KeyGenParameterSpec.Builder(SIFRE, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
-                    .setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).setKeySize(256).build(),
-            )
-            generateKey()
-        }
     }
 }

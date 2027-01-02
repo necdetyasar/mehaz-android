@@ -48,19 +48,20 @@ internal fun orijinalleriOku(app: android.content.Context): List<Orijinal> {
     val kitaplar = HashMap<String, K>()
     KutuphaneDeposu.yazici.submit {
         KutuphaneDeposu.okuma(app).sorgu(
-            "SELECT source_sha256, title, category, (SELECT count(*) FROM page p WHERE p.book_id=b.id AND p.ocr=1), source_name FROM book b",
+            "SELECT source_sha256, title, category, (SELECT count(*) FROM page p WHERE p.book_id=b.id AND p.ocr=1), source_name, repo_path FROM book b",
         ) { s ->
             val k = K(s.metin(1) ?: "", s.metin(2), s.int(3))
             kitaplar[s.metin(0) ?: ""] = k
-            // Çok ciltli Şamile eserinin orijinali tek dosyadır.
+            // Çok ciltli eserin orijinali tek dosyadır.
             SamileListesi.kaynakNo(s.metin(4))?.let { kitaplar["s$it"] = k }
+            s.metin(5)?.let { kitaplar["d$it"] = k }
         }
     }.get()
     return OzgunDosya.hepsi(app).map { o ->
-        val k = kitaplar[o.sha] ?: o.samile?.let { kitaplar["s$it"] }
+        val k = kitaplar[o.sha] ?: o.samile?.let { kitaplar["s$it"] } ?: o.depo?.let { kitaplar["d$it"] }
         Orijinal(
             o, o.sha, k?.baslik ?: o.silinenBaslik ?: o.ad ?: "Adı bilinmiyor", if (k != null) k.dal else o.silinenDal, k != null,
-            if (o.samile != null) "Şamile" else if (o.fotograf) "${sayiYaz(o.dosyalar.size)} fotoğraf" else o.uzanti.uppercase(java.util.Locale.ROOT), o.boyut, k?.kalan ?: 0,
+            if (o.samile != null) "Şamile" else if (o.sikisik) "Kitaplarım" else if (o.fotograf) "${sayiYaz(o.dosyalar.size)} fotoğraf" else o.uzanti.uppercase(java.util.Locale.ROOT), o.boyut, k?.kalan ?: 0,
         )
     }
 }

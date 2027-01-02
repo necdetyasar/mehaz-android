@@ -14,11 +14,20 @@ import java.io.InputStream
 class AgTest {
     private fun hedef(blok: (File) -> Unit) = File.createTempFile("ag-test", ".bin").let { f -> try { blok(f) } finally { f.delete() } }
 
-    @Test fun yalnizUcIsinAdresiGecer() {
-        val kitap = Ag.KITAP_KOKU + "main/a/pages.jsonl"
-        assertTrue(Ag.izinli(Ag.Is.KITAP, kitap))
-        assertFalse(Ag.izinli(Ag.Is.KITAP, Ag.KITAP_KOKU + "../../../baska"))
-        assertFalse(Ag.izinli(Ag.Is.KITAP, "https://huggingface.co/baska"))
+    @Test fun yalnizDortIsinAdresiGecer() {
+        val kok = "https://huggingface.co/datasets/biri/depo/resolve/main/"
+        val kitap = kok + "a/pages.jsonl"
+        assertTrue(Ag.izinli(Ag.Is.DOSYA, kitap))
+        assertTrue(Ag.izinli(Ag.Is.DOSYA, "https://huggingface.co/datasets/AuthenticIlm/Shamela4_Full_DB/resolve/07554bee/01__%D8%A7/pages.jsonl"))
+        assertTrue(Ag.izinli(Ag.Is.DOSYA, "https://huggingface.co/biri/model/resolve/main/m.gguf"))
+        assertFalse(Ag.izinli(Ag.Is.DOSYA, "$kok../../../../../baska"))
+        assertFalse(Ag.izinli(Ag.Is.DOSYA, "https://huggingface.co/baska"))
+        assertFalse(Ag.izinli(Ag.Is.DOSYA, "https://huggingface.co.ornek.com/datasets/biri/depo/resolve/main/a"))
+        assertFalse(Ag.izinli(Ag.Is.DOSYA, "https://huggingface.co/api/datasets/biri/depo/commit/main"))
+        assertTrue(Ag.izinli(Ag.Is.BILGI, "https://huggingface.co/api/whoami-v2"))
+        assertTrue(Ag.izinli(Ag.Is.BILGI, "https://huggingface.co/api/datasets/biri/depo/tree/main/Kitaplarim?recursive=true"))
+        assertFalse(Ag.izinli(Ag.Is.BILGI, "https://huggingface.co/api/repos/create"))
+        assertFalse(Ag.izinli(Ag.Is.BILGI, "https://ornek.com/api/models"))
         assertTrue(Ag.izinli(Ag.Is.SOHBET, "https://ornek.com/v1/chat/completions"))
         assertFalse(Ag.izinli(Ag.Is.SOHBET, "http://ornek.com/v1/chat/completions"))
         assertFalse(Ag.izinli(Ag.Is.SOHBET, "https://ornek.com/yukle"))
@@ -27,24 +36,28 @@ class AgTest {
     }
 
     @Test fun inenDosyaYazilir() = hedef { f ->
-        Ag.kaydet(ByteArrayInputStream(ByteArray(300_000) { 7 }), 300_000, f, { false }) { _, _ -> }
+        Ag.kaydet(ByteArrayInputStream(ByteArray(300_000) { 7 }), 300_000, f, 0, { false }) { _, _ -> }
         assertEquals(300_000L, f.length())
     }
 
-    @Test fun yarimInenDosyaSilinir() {
-        hedef { f ->
-            assertThrows(Ag.AgSorunu::class.java) { Ag.kaydet(ByteArrayInputStream(ByteArray(10)), 20, f, { false }) { _, _ -> } }
-            assertFalse(f.exists())
-        }
-        hedef { f ->
-            val kopan = object : InputStream() { override fun read(): Int = throw IOException("koptu") }
-            assertThrows(Ag.AgSorunu::class.java) { Ag.kaydet(kopan, null, f, { false }) { _, _ -> } }
-            assertFalse(f.exists())
-        }
-        hedef { f ->
-            assertThrows(IptalEdildi::class.java) { Ag.kaydet(ByteArrayInputStream(ByteArray(10)), 10, f, { true }) { _, _ -> } }
-            assertFalse(f.exists())
-        }
+    @Test fun yarimDosyaKaldigiYerdenSurer() = hedef { f ->
+        assertThrows(Ag.AgSorunu::class.java) { Ag.kaydet(ByteArrayInputStream(ByteArray(10) { 1 }), 30, f, 0, { false }) { _, _ -> } }
+        assertEquals(10L, f.length())
+        val kopan = object : InputStream() { override fun read(): Int = throw IOException("koptu") }
+        assertThrows(Ag.AgSorunu::class.java) { Ag.kaydet(kopan, 30, f, 10, { false }) { _, _ -> } }
+        assertThrows(IptalEdildi::class.java) { Ag.kaydet(ByteArrayInputStream(ByteArray(10)), 30, f, 10, { true }) { _, _ -> } }
+        Ag.kaydet(ByteArrayInputStream(ByteArray(20) { 2 }), 30, f, 10, { false }) { _, _ -> }
+        assertEquals(List(10) { 1.toByte() } + List(20) { 2.toByte() }, f.readBytes().toList())
+        // Baştan inen dosya eskisinin üstüne yazılır.
+        Ag.kaydet(ByteArrayInputStream(ByteArray(5) { 3 }), 5, f, 0, { false }) { _, _ -> }
+        assertEquals(5L, f.length())
+    }
+
+    @Test fun sunucununIstedigiKadarBeklenir() {
+        assertEquals(12, Ag.bekleme("12", null))
+        assertEquals(91, Ag.bekleme(null, "\"api\";r=0;t=91"))
+        assertEquals(300, Ag.bekleme("9999", null))
+        assertEquals(0, Ag.bekleme(null, null))
     }
 
     @Test fun bosluklaAcikTutulanCevapSuresindeKesilir() {

@@ -55,10 +55,10 @@ object KitapSilmeIsi {
         }
     }
 
-    /** Kitapların saklanan orijinalleri; çok ciltli Şamile eserinin orijinali tek dosyadır. */
+    /** Kitapların saklanan orijinalleri; çok ciltli eserin orijinali tek dosyadır. */
     private fun ozgunler(app: Context, idler: List<String>): List<OzgunDosya.Oge> = idler.mapNotNull { id ->
-        KutuphaneDeposu.vt(app).tek("SELECT source_sha256, source_name FROM book WHERE id=?", id) { s ->
-            OzgunDosya.bul(app, s.metin(0)) ?: SamileListesi.kaynakNo(s.metin(1))?.let { OzgunDosya.samile(app, it) }
+        KutuphaneDeposu.vt(app).tek("SELECT source_sha256, source_name, repo_path FROM book WHERE id=?", id) { s ->
+            OzgunDosya.bul(app, s.metin(0)) ?: SamileListesi.kaynakNo(s.metin(1))?.let { OzgunDosya.samile(app, it) } ?: s.metin(2)?.let { OzgunDosya.depo(app, it) }
         }
     }.distinctBy { it.sha }
 
@@ -84,7 +84,8 @@ object KitapSilmeIsi {
                     // 3.0.3 (K80): orijinal dosya yalnız istenirse silinir; kalırsa Orijinal dosyalar'da "Kaldırılanlar" altındadır.
                     for (o in dosyalar) {
                         // Başka cildi rafta duran eserin orijinali durur.
-                        val kalan = o.samile?.let { no -> KutuphaneDeposu.vt(app).tek("SELECT count(*) FROM book WHERE source_name=?", SamileListesi.kaynakAdi(no)) { it.int(0) } } ?: 0
+                        val kalan = o.samile?.let { no -> KutuphaneDeposu.vt(app).tek("SELECT count(*) FROM book WHERE source_name=?", SamileListesi.kaynakAdi(no)) { it.int(0) } }
+                            ?: o.depo?.let { yol -> KutuphaneDeposu.vt(app).tek("SELECT count(*) FROM book WHERE repo_path=?", yol) { it.int(0) } } ?: 0
                         if (kalan > 0) continue
                         if (ozgunDeSil) OzgunDosya.sil(app, o.sha) else OzgunDosya.kitapSilindi(app, o.sha, onay.ozet.baslik, dal)
                     }

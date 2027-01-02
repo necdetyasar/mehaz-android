@@ -245,7 +245,7 @@ private fun AraSecenekleri(ara: AraState, onKapat: () -> Unit) {
         }
     }
     if (ara.mod == AraModu.BUL) SecenekAyraci()
-    // 3.0.0 (K76): Dil — Hepsi · Türkçe · Arapça (kitabın dili; Karma kitap ikisinde de aranır).
+    // 3.0.0 (K76): Dil — Hepsi · Türkçe · Arapça · Kürtçe (kitabın dili; Karma kitap ikisinde de aranır).
     androidx.compose.foundation.layout.Box {
         var dilAcik by remember { mutableStateOf(false) }
         val dilSecimi = DilSecimi.of(s.diller)
@@ -431,7 +431,7 @@ internal fun DalListesi(
                 sayi = sayilar[d.id] ?: 0,
                 aciklama = altSecili?.let { "Seçili: ${it.title}" },
                 onClick = { onSec(KapsamSecimi.anaDal(d)) },
-                ileri = { acikAna = d.id },
+                ileri = if (d.children.isEmpty()) null else ({ acikAna = d.id }),
             )
         }
         altlar.forEach { (d, alt) ->
@@ -553,7 +553,7 @@ private fun DosyaIslemleri(k: KitapKaydi) {
             mesaj = sonuc.fold({ "${sayiYaz(it)} sayfa kaydedildi." }, { "Kaydedilemedi; telefonda yer kalmamış olabilir." })
         }
     }
-    ozgun?.takeIf { !it.fotograf && it.samile == null }?.let { o ->
+    ozgun?.takeIf { !it.fotograf && !it.sikisik }?.let { o ->
         OutlinedButton(
             onClick = {
                 val m = OzgunDosya.baskaUygulamadaAc(context, o, k.baslik)
